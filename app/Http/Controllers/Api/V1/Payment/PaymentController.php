@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\PaymentAccount;
 use App\Models\Plan;
 use App\Models\SubscriptionPayment;
+use App\Services\PremiumEligibilityService;
 use App\Services\SubscriptionPaymentService;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
@@ -115,6 +116,25 @@ class PaymentController extends BaseController
 
             $user = $request->user();
 
+            // Access rule: a student must select a department BEFORE upgrading
+            // to Premium (frontend shows the profile-completion popup for the
+            // same reason; this keeps the rule enforced server-side too).
+            if ($user && ! $user->department_id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Select your department before upgrading to Premium.',
+                    'error_code' => 'DEPARTMENT_REQUIRED',
+                ], 422);
+            }
+
+            // Department Premium eligibility: Premium cannot be sold where
+            // the department has not reached the available-question
+            // threshold yet (dynamically computed — never hardcoded).
+            $denial = PremiumEligibilityService::denial($user);
+            if ($denial !== null) {
+                return response()->json($denial, 422);
+            }
+
             $payment = $this->paymentService->initiatePayment($user, $plan->id, $request->payment_account_id);
 
             return $this->createdResponse([
@@ -164,6 +184,25 @@ class PaymentController extends BaseController
         }
 
         $user = $request->user();
+
+        // Same rule as initiate(): department must be selected before any
+        // Premium upgrade payment is accepted.
+        if ($user && ! $user->department_id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Select your department before upgrading to Premium.',
+                'error_code' => 'DEPARTMENT_REQUIRED',
+            ], 422);
+        }
+
+        // Same rule as initiate(): the department must actually HAVE Premium
+        // available (question threshold reached) before payment proof is
+        // accepted.
+        $denial = PremiumEligibilityService::denial($user);
+        if ($denial !== null) {
+            return response()->json($denial, 422);
+        }
+
         $plan = Plan::where('is_active', true)->find($request->plan_id);
 
         if (!$plan) {
@@ -251,6 +290,14 @@ class PaymentController extends BaseController
         }
 
         $user = $request->user();
+
+        // Same Department Premium eligibility rule: a proof re-upload is part
+        // of the purchase flow, so an ineligible department cannot use it to
+        // finish a payment either.
+        $denial = PremiumEligibilityService::denial($user);
+        if ($denial !== null) {
+            return response()->json($denial, 422);
+        }
 
         // IDOR guard: a student may only re-upload their OWN payment request.
         // Check ownership BEFORE storing the screenshot so a cross-student

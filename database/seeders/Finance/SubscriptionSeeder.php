@@ -2,6 +2,7 @@
 
 namespace Database\Seeders\Finance;
 
+use Database\Seeders\Support\ExistingUsers;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -45,6 +46,16 @@ class SubscriptionSeeder extends Seeder
             ['id' => 19, 'user_id' => 126, 'plan_id' => 2, 'start_date' => '2026-01-01 00:00:00', 'end_date' => '2026-12-31 23:59:59', 'status' => 'active', 'source' => 'admin', 'created_by' => 1, 'created_at' => '2026-01-01 00:00:00', 'updated_at' => '2026-01-01 00:00:00', 'deleted_at' => null],
             ['id' => 20, 'user_id' => 143, 'plan_id' => 2, 'start_date' => '2026-01-01 00:00:00', 'end_date' => '2026-12-31 23:59:59', 'status' => 'active', 'source' => 'admin', 'created_by' => 1, 'created_at' => '2026-01-01 00:00:00', 'updated_at' => '2026-01-01 00:00:00', 'deleted_at' => null],
         ];
+
+        // The bulk user dump was removed — re-point the demo subscriptions at
+        // the accounts that actually exist (admin, encoder, promoter).
+        $data = ExistingUsers::remap($data, 'user_id', null, [], ['created_by']);
+        $data = ExistingUsers::remap($data, 'created_by', null, [], ['created_by']);
+
+        if ($data === []) {
+            $this->command->warn('No users found. Skipping SubscriptionSeeder.');
+            return;
+        }
 
         DB::table('subscriptions')->insertOrIgnore($data);
     }

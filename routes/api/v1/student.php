@@ -42,9 +42,11 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
 Route::middleware(['auth:sanctum', 'roles:admin,student,teacher'])->group(function () {
     Route::get('/performance/me', [StudentPerformanceController::class, 'getMyPerformance']);
     Route::get('/performance/student/{studentId}', [StudentPerformanceController::class, 'getStudentPerformance']);
+    Route::get('/performance/study-analytics', [StudentPerformanceController::class, 'getStudyAnalytics']);
     Route::get('/performance/challenge', [StudentPerformanceController::class, 'getMyChallengeQuestions']);
     Route::get('/performance/topics/search', [StudentPerformanceController::class, 'searchMyTopicPerformance']);
     Route::get('/performance/question-types', [StudentPerformanceController::class, 'getQuestionTypeAnalysis']);
+    Route::get('/performance/study-analytics', [StudentPerformanceController::class, 'getStudyAnalytics']);
 });
 
 // ---------- TESTIMONIALS (Public) ----------

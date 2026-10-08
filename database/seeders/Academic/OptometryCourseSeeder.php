@@ -62,3 +62,4 @@ class OptometryCourseSeeder extends Seeder
         $this->command->info('Seeded ' . count($courses) . ' Optometry exit-exam courses (department ' . $deptId . ').');
     }
 }
+

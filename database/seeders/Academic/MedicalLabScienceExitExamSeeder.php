@@ -1311,3 +1311,5 @@ class MedicalLabScienceExitExamSeeder extends Seeder
         $this->command->info("Seeded {$order} questions with options for Medical Lab Science Exit Exam.");
     }
 }
+
+

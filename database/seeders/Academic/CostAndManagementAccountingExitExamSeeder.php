@@ -1711,3 +1711,5 @@ class CostAndManagementAccountingExitExamSeeder extends Seeder
         $this->command->info('Cost and Management Accounting Exit Exam created with ' . count($questions) . ' questions.');
     }
 }
+
+

@@ -231,7 +231,10 @@ class ExamCategory extends Model
         }
         
         if ($slug === 'realexam' || $slug === 'real-exam' || $this->is_real_exam) {
-            return ['real_exam'];
+            // Catalog name is 'real_state' (exam_modes). 'real_exam' never
+            // matches what clients send or what ExamCategoryRules returns,
+            // so a real-exam category could never start an attempt.
+            return ['real_state'];
         }
         
         // Public academic categories

@@ -1,0 +1,652 @@
+[
+  {
+    "topic": "Nursing and Communication",
+    "question_text": "A clinical nurse gave health education to a community about prevention mechanisms of infectious disease. Then, all the community members practiced the prevention approaches of infectious diseases each day. The health status of the community was maintained. Finally, the community members gave a credit for the primary prevention. What is the most appropriate communication stage for this scenario?",
+    "options": [
+      {"label": "a", "text": "Attracting the audience of attention", "is_correct": 0},
+      {"label": "b", "text": "Understanding the message", "is_correct": 0},
+      {"label": "c", "text": "Reaching the intended audience", "is_correct": 0},
+      {"label": "d", "text": "Improving to health", "is_correct": 1}
+    ],
+    "answer": "d",
+    "explanation": "The scenario describes the ultimate goal of health communication, which is not just to inform or be understood, but to bring about a change in behavior that leads to improved health status. The community adopted the practices (behavior change) and maintained their health (improved health), which is the 'Improving to health' stage.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Gynecology",
+    "question_text": "A 28-year-old woman came to a gynecology OPD with complaints of fever and vaginal discharge of one week duration. She had offensive vaginal discharge and high grade fever. Physical examination revealed the presence of lower abdominal tenderness, cervical motion tenderness, adnexal tenderness and pelvic mass. Laboratory finding suggested leukocytosis of 11,500/mm3. What is the most likely diagnosis in this case?",
+    "options": [
+      {"label": "a", "text": "Torsion of ovarian cyst", "is_correct": 0},
+      {"label": "b", "text": "Vulvovestibulitis", "is_correct": 0},
+      {"label": "c", "text": "Ectopic pregnancy", "is_correct": 0},
+      {"label": "d", "text": "Pelvic Inflammatory Disease (PID) / Tubo-ovarian abscess", "is_correct": 1}
+    ],
+    "answer": "d",
+    "explanation": "The patient presents with classic signs of Pelvic Inflammatory Disease (PID): fever, offensive vaginal discharge, lower abdominal tenderness, cervical motion tenderness, and adnexal tenderness. The presence of a pelvic mass suggests a complication like a tubo-ovarian abscess. Leukocytosis indicates infection. Torsion would present with sudden severe pain, not fever/discharge. Vulvovestibulitis is localized. Ectopic pregnancy would typically present with amenorrhea, abdominal pain, and vaginal bleeding, and a positive pregnancy test.",
+    "blooms_level": "Analysis"
+  },
+  {
+    "topic": "Biostatistics",
+    "question_text": "A biostatistics instructor wanted to assess the daily performance of nursing students and has given quizzes on different days. The result is distributed in descending order 10, 9, 8, 5, 8, 8, 7, 5, 7, 7, 6, 6, 5, 5, 5, 5, 4, 4, 4, 3, 3 and 2. What is the mean of the students' result in this case?",
+    "options": [
+      {"label": "a", "text": "6", "is_correct": 0},
+      {"label": "b", "text": "8", "is_correct": 0},
+      {"label": "c", "text": "5.5", "is_correct": 1},
+      {"label": "d", "text": "7", "is_correct": 0}
+    ],
+    "answer": "c",
+    "explanation": "To find the mean, sum all the values and divide by the total number of values. There are 22 values. Sum = 10+9+8+5+8+8+7+5+7+7+6+6+5+5+5+5+4+4+4+3+3+2 = 121. Mean = 121 / 22 = 5.5",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Pediatrics",
+    "question_text": "A 28-month-old young male child was brought to an emergency unit due to difficulty of breathing and coughing that happened suddenly. Examination revealed wheezing, asymmetric breath sounds and decreased air entry. What is the most likely location of foreign body in this case?",
+    "options": [
+      {"label": "a", "text": "Trachea", "is_correct": 0},
+      {"label": "b", "text": "Bronchus", "is_correct": 1},
+      {"label": "c", "text": "Lung", "is_correct": 0},
+      {"label": "d", "text": "Nasal area", "is_correct": 0}
+    ],
+    "answer": "b",
+    "explanation": "The sudden onset of coughing and difficulty breathing in a toddler is classic for foreign body aspiration. Asymmetric breath sounds and decreased air entry on one side indicate that the object has passed the trachea and lodged in a bronchus (usually the right main bronchus due to its anatomy). A tracheal foreign body would typically cause more severe, bilateral symptoms or a croup-like cough.",
+    "blooms_level": "Analysis"
+  },
+  {
+    "topic": "Occupational Health",
+    "question_text": "A nurse was exposed to a gush of amniotic fluid that splashed to the conjunctiva and oral mucosa while administering oxygen. Since there was no additional assistance at the moment, the nurse continued the management for half an hour. Later assessment of the source case, the patient was found to be HIV positive without clinical symptoms with CD4 cell count of 800cell/mm3. Later on, the detail of the incident together with the laboratory findings was sent to the post responses for a person (PEPF). What is the most appropriate immediate action the PEPF should take?",
+    "options": [
+      {"label": "a", "text": "Start ART treatment as soon as possible", "is_correct": 0},
+      {"label": "b", "text": "Start PEP containing two basic ART drugs", "is_correct": 0},
+      {"label": "c", "text": "Manage as low risk exposure", "is_correct": 0},
+      {"label": "d", "text": "Start PEP containing three basic ART drugs", "is_correct": 1}
+    ],
+    "answer": "d",
+    "explanation": "This is a significant occupational exposure to HIV (mucous membrane exposure to a high-risk fluid). The source patient is HIV positive. According to guidelines, for high-risk exposures, a three-drug PEP regimen is recommended. Starting ART is for the patient, not the exposed nurse. Managing as low risk is incorrect as this is a high-risk exposure. A two-drug regimen is often used for lower-risk exposures.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Obstetrics",
+    "question_text": "A 22-year-old primigravida woman has been admitted to labor ward after she presented with a complaint of vaguing down pain for two days. During initial assessment, she has term sized uterus, 3 uterine contractions lasting for 15 seconds, decent of 3/5, cervical dilatation of 4cm and intact membrane. Four hours after initial examination, she has 4 uterine contractions lasting for 60 seconds, decent of 2/5, cervical dilatation of 6cm and ruptured membranes. What signs are most suggestive of the unsatisfactory progress of labor in this scenario?",
+    "options": [
+      {"label": "a", "text": "Cervical dilatation and descent", "is_correct": 1},
+      {"label": "b", "text": "Uterine contraction and cervical dilatation", "is_correct": 0},
+      {"label": "c", "text": "Cervical dilatation and rupture of membranes", "is_correct": 0},
+      {"label": "d", "text": "Uterine contraction and descent", "is_correct": 0}
+    ],
+    "answer": "a",
+    "explanation": "Normal labor progress is measured by cervical dilatation and fetal descent. In this case, over 4 hours, the cervix changed from 4cm to 6cm (a change of 2cm, which is adequate), but the descent went from 3/5 to 2/5, which is minimal or poor progress. The combination of these two parameters is used to assess labor progress (partogram). The question asks for the signs suggestive of unsatisfactory progress. While contractions improved, the descent was poor. The options list pairs of signs. The most critical indicators of labor progress are dilatation and descent. The scenario shows adequate dilatation but poor descent, making the overall progress unsatisfactory.",
+    "blooms_level": "Analysis"
+  },
+  {
+    "topic": "Burn Management",
+    "question_text": "A 67-year-old female patient came to a hospital with major burn injury with total surface area of 35 percent. The weight of the patient was 60kg. A nurse administered 4200ml of fluid for the first eight hours and 4200ml in the second 16 hours. After 16 hours, the nurse assessed the overall status of the patient. Upon assessment, her blood pressure was 120/80mmHg, pulse rate was 90/min and urine output was 56ml/hr. On laboratory investigation, hemoglobin level of 9mg/dl, serum sodium level of 138mg/dl and serum potassium level of 4.1mg/dl were noted. What is the most appropriate next nursing intervention for this patient?",
+    "options": [
+      {"label": "a", "text": "Assess breath sounds and respiratory rate", "is_correct": 0},
+      {"label": "b", "text": "Elevate head of patient's bed and elevate burned extremities", "is_correct": 0},
+      {"label": "c", "text": "Decrease the rate of intravenous fluid administration", "is_correct": 1},
+      {"label": "d", "text": "Monitor arterial blood gas values and pulse oximetry reading", "is_correct": 0}
+    ],
+    "answer": "c",
+    "explanation": "The patient's urine output is 56ml/hr, which is above the target of 30-50ml/hr for adults. The blood pressure is stable. The administered fluid volume is very high. The Parkland formula for this patient would be 4 x 60kg x 35% = 8400ml in 24 hours. Half (4200ml) is given in the first 8 hours, and the other half (4200ml) in the next 16 hours. The patient has received the full 24-hour calculated amount in just 16 hours. This indicates over-resuscitation. The most appropriate action is to decrease the IV fluid rate to prevent fluid overload.",
+    "blooms_level": "Evaluation"
+  },
+  {
+    "topic": "Diabetes Management",
+    "question_text": "A 40-year-old known patient with diabetes came to an emergency department with vomiting, abdominal pain and muscle cramps. Laboratory findings show random blood sugar of 400mg/dl, serum and urine ketone bodies, and elevated blood urea nitrogen, creatinine and hemoglobin. What is the most appropriate initial nursing intervention in this case?",
+    "options": [
+      {"label": "a", "text": "Administer anti-pain", "is_correct": 0},
+      {"label": "b", "text": "Give oral hypoglycemic agents", "is_correct": 0},
+      {"label": "c", "text": "Hydrate the patient", "is_correct": 1},
+      {"label": "d", "text": "Give insulin", "is_correct": 0}
+    ],
+    "answer": "c",
+    "explanation": "The patient is presenting with Diabetic Ketoacidosis (DKA), characterized by hyperglycemia, ketosis, and acidosis. The initial management of DKA always begins with aggressive fluid resuscitation (hydration) to correct dehydration, which is a major cause of morbidity and mortality. Insulin is given after fluids are started. Oral hypoglycemics are not appropriate for DKA.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Parasitology",
+    "question_text": "A three-year-old child who had a history of ingesting uncooked vegetables was brought to a health center complaining watery stool accompanied with flatus, bulky stool, abdominal cramps and weight loss for a week. On laboratory test, ova of parasite are seen. What is the most likely etiologic agent in this case?",
+    "options": [
+      {"label": "a", "text": "Salmonella", "is_correct": 0},
+      {"label": "b", "text": "Campylobacter jejuni", "is_correct": 0},
+      {"label": "c", "text": "Shigella", "is_correct": 0},
+      {"label": "d", "text": "Giardia lamblia", "is_correct": 1}
+    ],
+    "answer": "d",
+    "explanation": "The symptoms of watery stool, flatus, bulky stool, abdominal cramps, and weight loss are classic for Giardiasis. The history of ingesting uncooked vegetables is a risk factor. Salmonella, Campylobacter, and Shigella typically cause more inflammatory diarrhea (often bloody) and are bacterial, not parasitic (ova).",
+    "blooms_level": "Analysis"
+  },
+  {
+    "topic": "Contraception",
+    "question_text": "A 28-year-old multiparous woman visited a hospital for contraception service. She was on her 14 days of postpartum period and not breastfeeding. She had no history of chronic disease. What is the most appropriate contraceptive method for the client?",
+    "options": [
+      {"label": "a", "text": "Progestin only injectables", "is_correct": 0},
+      {"label": "b", "text": "Combined oral contraceptive", "is_correct": 1},
+      {"label": "c", "text": "Female sterilization", "is_correct": 0},
+      {"label": "d", "text": "Combined vaginal ring", "is_correct": 0}
+    ],
+    "answer": "b",
+    "explanation": "According to WHO Medical Eligibility Criteria for Contraceptive Use, a woman who is 14 days postpartum, not breastfeeding, and has no risk factors for venous thromboembolism (VTE) can safely start combined hormonal contraceptives (CHCs). Progestin-only methods are also an option, but CHCs are appropriate here. Female sterilization is permanent and not typically the first choice for a 28-year-old who may want more children. Combined vaginal ring is also a CHC, but the pill is a more common and practical choice.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Oncology Nursing",
+    "question_text": "A postmenopausal woman was admitted to a hospital with a diagnosis of endothelial cancer. She had irregular postmenopausal bleeding, watery offensive discharge, colicky abdominal pain, and pallor. She experienced fear, feeling of guilty, anxiety and denial. What is the most appropriate nursing intervention for the patient?",
+    "options": [
+      {"label": "a", "text": "Providing emotional therapy", "is_correct": 1},
+      {"label": "b", "text": "Providing antibiotics", "is_correct": 0},
+      {"label": "c", "text": "Providing radiation therapy", "is_correct": 0},
+      {"label": "d", "text": "Providing chemotherapy", "is_correct": 0}
+    ],
+    "answer": "a",
+    "explanation": "The patient is experiencing significant psychological distress (fear, guilt, anxiety, denial) related to her cancer diagnosis. The most appropriate nursing intervention is to address these emotional needs. Providing emotional therapy (or supportive care) is a key nursing role. The other options (antibiotics, radiation, chemotherapy) are medical treatments, not primary nursing interventions for the psychological aspect described.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Health Management",
+    "question_text": "A health manager planned to reduce the burden of communicable diseases in a community, and proposed that health education is the most crucial step to prevent the disease. In order to achieve the goal, the manager assigned skilled man power, and allocated budget and different materials. What characteristic of good planning is missing in this scenario?",
+    "options": [
+      {"label": "a", "text": "Mobilizing resources needed for the task", "is_correct": 0},
+      {"label": "b", "text": "Identifying clear picture of the task to be accomplished", "is_correct": 0},
+      {"label": "c", "text": "Community participation", "is_correct": 1},
+      {"label": "d", "text": "Setting clear objective", "is_correct": 0}
+    ],
+    "answer": "c",
+    "explanation": "The manager identified a goal, mobilized resources (manpower, budget, materials), and had a clear task (health education). However, the scenario does not mention involving the community in the planning process. Good planning requires community participation to ensure the plan is relevant, accepted, and sustainable. The other elements are present in the scenario.",
+    "blooms_level": "Evaluation"
+  },
+  {
+    "topic": "Emergency Nursing",
+    "question_text": "A 62-year-old unconscious male patient was brought to an emergency ward. He has sunken eye and dry lip. His blood pressure is 90/60mmHg, respiratory rate is 25/min, pulse rate is 90/min and temperature is 36.7 degree centigrade. His Glasgow Coma Scale is 6. A nurse administered intravenous fluids, but inappropriate fluid distribution is noted. What is the most appropriate initial nursing intervention in this scenario?",
+    "options": [
+      {"label": "a", "text": "Assess breath sounds and respiratory rate", "is_correct": 1},
+      {"label": "b", "text": "Elevate head of patient's bed and elevate burned extremities", "is_correct": 0},
+      {"label": "c", "text": "Decrease the rate of intravenous fluid administration", "is_correct": 0},
+      {"label": "d", "text": "Monitor arterial blood gas values and pulse oximetry reading", "is_correct": 0}
+    ],
+    "answer": "a",
+    "explanation": "The patient is unconscious (GCS 6), hypotensive, and showing signs of dehydration (sunken eyes, dry lips). He is receiving IV fluids but has 'inappropriate fluid distribution,' which suggests potential fluid overload (pulmonary edema). The most critical initial nursing intervention is to assess for signs of fluid overload, such as crackles in the lungs and increased respiratory rate, before adjusting the fluid rate. Therefore, assessing breath sounds is the priority.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Research Ethics",
+    "question_text": "Investigators informed study participants before starting data collection saying: 'This data will not be disseminated to third party for any purpose without your voluntariness, and the principal investigator will keep the data in a computer with protected password. In addition there are no any identification parameters like name and others from the questionnaire.' What is the most appropriate principle of research ethics applied in this scenario?",
+    "options": [
+      {"label": "a", "text": "Beneficence", "is_correct": 0},
+      {"label": "b", "text": "Respect for communities", "is_correct": 0},
+      {"label": "c", "text": "Autonomy", "is_correct": 1},
+      {"label": "d", "text": "Justice", "is_correct": 0}
+    ],
+    "answer": "c",
+    "explanation": "The principle of autonomy involves respecting the individual's right to self-determination and making their own decisions. In research, this is operationalized through informed consent, voluntary participation, and confidentiality/privacy. The scenario describes ensuring voluntary participation and protecting confidentiality, which are key components of respecting autonomy.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Pediatric Emergency",
+    "question_text": "A child who was relatively well three hours ago was brought to an emergency unit due to sudden loss of consciousness. The child has no history of foreign body aspiration. Physical examination revealed absent breathing and cold extremities. The child is suspected to have cardiac arrest. What is the classic sign to confirm the diagnosis?",
+    "options": [
+      {"label": "a", "text": "Increased heart rate", "is_correct": 0},
+      {"label": "b", "text": "Absent pulse rate", "is_correct": 1},
+      {"label": "c", "text": "Increased blood pressure", "is_correct": 0},
+      {"label": "d", "text": "Decreased urine output", "is_correct": 0}
+    ],
+    "answer": "b",
+    "explanation": "The definitive clinical sign of cardiac arrest is the absence of a palpable central pulse (e.g., carotid or femoral). While absent breathing is also a sign, the absence of a pulse is the classic confirmation. Increased heart rate or blood pressure are not signs of cardiac arrest.",
+    "blooms_level": "Knowledge"
+  },
+  {
+    "topic": "HIV and PMTCT",
+    "question_text": "A 12-hour baby born at home from HIV positive mother was brought to a hospital. HIV status of the mother was confirmed 12 hours after birth. The baby was on exclusive breastfeeding. All vital signs were in the normal range. What is the most priority nursing intervention in this case?",
+    "options": [
+      {"label": "a", "text": "Start NVP + 3TC prophylaxis", "is_correct": 0},
+      {"label": "b", "text": "Start NVP + AZT prophylaxis", "is_correct": 0},
+      {"label": "c", "text": "GIVE NVP syrup prophylaxis", "is_correct": 1},
+      {"label": "d", "text": "Give Co-trimoxazole preventive therapy", "is_correct": 0}
+    ],
+    "answer": "c",
+    "explanation": "For an infant born to an HIV-positive mother who has not received antiretroviral therapy (ART) during pregnancy, the recommended prophylaxis is usually Nevirapine (NVP) alone for a certain period. In some settings, a combination is used. However, the most basic and immediate intervention is to start NVP prophylaxis. Co-trimoxazole is for PCP prophylaxis later. The other options are more complex regimens that may be used depending on maternal ART history.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Health Planning",
+    "question_text": "A medical director of a hospital assessed the overall activities of the organization and found out different problems that hindered the achievement of the set goals. The director ranked the listed problems according to their criticality and frequency. What is the most likely next step of planning process in this scenario?",
+    "options": [
+      {"label": "a", "text": "Selecting objectives and targets", "is_correct": 1},
+      {"label": "b", "text": "Situational analysis", "is_correct": 0},
+      {"label": "c", "text": "Identifying potential obstacles", "is_correct": 0},
+      {"label": "d", "text": "Designing strategies", "is_correct": 0}
+    ],
+    "answer": "a",
+    "explanation": "The planning process typically involves: 1) Situational analysis (identifying problems), 2) Prioritizing problems (as done here), 3) Setting objectives and targets to address the prioritized problems, 4) Designing strategies, and 5) Identifying potential obstacles. After ranking the problems, the next logical step is to set objectives and targets to address them.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Nursing Ethics",
+    "question_text": "A 20-year-old female patient came to an emergency outpatient unit with severe burn to the perineal area. The emergency area was full of other patients and there was no enough space to deliver care as per the patient's need. The nurse planned to give care and informed the patient. However, the patient was not willing to accept the care. What is the most likely reason for refusal of the planned care?",
+    "options": [
+      {"label": "a", "text": "The patient preferred to get care from physician other than nurse", "is_correct": 0},
+      {"label": "b", "text": "The patient feared that the pain become worst during care", "is_correct": 0},
+      {"label": "c", "text": "The patient felt that her case does not need the planned care", "is_correct": 0},
+      {"label": "d", "text": "The patient felt that the caring environment was not convenient", "is_correct": 1}
+    ],
+    "answer": "d",
+    "explanation": "The scenario specifically mentions that the emergency area was full of other patients and there was not enough space. This lack of privacy and a crowded environment is a major reason a patient, especially with a sensitive injury like a perineal burn, would refuse care. The other options are possible but less directly supported by the context provided.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Human Resource Management",
+    "question_text": "A head of a health center wanted to employ two nurses to deliver holistic care services for the populations in the catchment areas. There were a number of applicants who applied for the job. The head saw the applicants' profiles, gave exam, conducted pre-employment interview, and identified potential applicant who best suited for the job. What is the most likely human resource management activities applied in this scenario?",
+    "options": [
+      {"label": "a", "text": "Selection", "is_correct": 1},
+      {"label": "b", "text": "Orientation", "is_correct": 0},
+      {"label": "c", "text": "Planning", "is_correct": 0},
+      {"label": "d", "text": "Recruitment", "is_correct": 0}
+    ],
+    "answer": "a",
+    "explanation": "The process described—reviewing applications, testing, interviewing, and choosing the best candidate—is the definition of selection. Recruitment is the process of attracting applicants. Orientation is for new hires. Planning is determining staffing needs.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Substance Abuse",
+    "question_text": "A 26-year-old young man came to an outpatient department for consultation stating that he is unable to stop use of substance, and he has developed headache, aggressiveness, and generalized tonic-clonic seizures while he does not consume. What is the most appropriate diagnosis in this case?",
+    "options": [
+      {"label": "a", "text": "Caffeine dependency", "is_correct": 0},
+      {"label": "b", "text": "Amphetamine dependency", "is_correct": 0},
+      {"label": "c", "text": "Alcohol dependence", "is_correct": 1},
+      {"label": "d", "text": "Cannabis dependence", "is_correct": 0}
+    ],
+    "answer": "c",
+    "explanation": "The key features are inability to stop using a substance and the development of withdrawal symptoms (headache, aggressiveness, and generalized tonic-clonic seizures) upon cessation. Seizures are a classic and severe sign of alcohol withdrawal. Caffeine, amphetamine, and cannabis withdrawal do not typically cause seizures.",
+    "blooms_level": "Analysis"
+  },
+  {
+    "topic": "Education",
+    "question_text": "A nursing association evaluated all nursing curricula every five years for the purpose of accreditation and in order to decide the standard of education system. What is the most appropriate type of curriculum evaluation stated in this case?",
+    "options": [
+      {"label": "a", "text": "Formative evaluation", "is_correct": 0},
+      {"label": "b", "text": "Summative evaluation", "is_correct": 1},
+      {"label": "c", "text": "Placement evaluation", "is_correct": 0},
+      {"label": "d", "text": "Diagnostic evaluation", "is_correct": 0}
+    ],
+    "answer": "b",
+    "explanation": "Summative evaluation occurs at the end of a program or a specific period (like every five years) to judge its overall effectiveness, worth, or to make decisions about accreditation. Formative evaluation is ongoing. Placement and diagnostic evaluations are for individual students.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Contraception",
+    "question_text": "A 34-year-old woman, who has been treated for breast cancer, came to a health center to receive contraceptive. She has a history of deep vein thrombosis. What is the most appropriate contraceptive method?",
+    "options": [
+      {"label": "a", "text": "Copper-bearing intrauterine device", "is_correct": 1},
+      {"label": "b", "text": "Combined vaginal ring", "is_correct": 0},
+      {"label": "c", "text": "Progestin-only injectables", "is_correct": 0},
+      {"label": "d", "text": "Combined oral contraceptive pills", "is_correct": 0}
+    ],
+    "answer": "a",
+    "explanation": "The patient has a history of deep vein thrombosis (DVT), which is a contraindication for combined hormonal contraceptives (CHCs) like combined oral pills and vaginal rings (WHO MEC Category 4). Progestin-only injectables are generally Category 3 (risks usually outweigh benefits) for women with a history of DVT. The copper-bearing IUD is a safe, non-hormonal option (Category 1) and is the most appropriate choice here.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Neonatology",
+    "question_text": "A 20-day-old newborn who was delivered at home was brought to a clinic after developing severe red-swollen and puscy discharge from eyes of two days duration. The mother had a history of sexually transmitted infections. What is the best management of this case?",
+    "options": [
+      {"label": "a", "text": "Topical corticosteroid application", "is_correct": 0},
+      {"label": "b", "text": "Give epinephrine", "is_correct": 0},
+      {"label": "c", "text": "Washing eyes", "is_correct": 0},
+      {"label": "d", "text": "Give Ceftriaxone IM", "is_correct": 1}
+    ],
+    "answer": "d",
+    "explanation": "The presentation is consistent with Gonococcal ophthalmia neonatorum, a severe conjunctivitis in a newborn typically acquired during passage through the birth canal from a mother with a gonorrheal infection. The treatment of choice is systemic antibiotics, specifically a single dose of Ceftriaxone IM. Topical steroids are contraindicated. Washing eyes is supportive but not curative. Epinephrine is not indicated.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Immunization",
+    "question_text": "An immunization clinic nurse administered vaccine using 16-mm needle through anterolateral thigh muscle. The administered vaccine was important to protect a child from development of fast breathing, chest in drawing and cough. What is the appropriate vaccine dose in this case?",
+    "options": [
+      {"label": "a", "text": "0.1 ml", "is_correct": 0},
+      {"label": "b", "text": "0.5 ml", "is_correct": 1},
+      {"label": "c", "text": "5 ml", "is_correct": 0},
+      {"label": "d", "text": "1 ml", "is_correct": 0}
+    ],
+    "answer": "b",
+    "explanation": "The vaccine described (protecting against fast breathing, chest indrawing, and cough) is the Pneumococcal Conjugate Vaccine (PCV) or possibly Hib, but PCV is a common one given in the anterolateral thigh. The standard dose for most intramuscular vaccines in infants, including PCV and DPT, is 0.5 ml.",
+    "blooms_level": "Knowledge"
+  },
+  {
+    "topic": "Research Methods",
+    "question_text": "A nurse researcher studied a hypothesis which read as 'Frequent consumption of fruits and vegetables is protective for the occurrence of stomach cancer'. He recruited 198 subjects recently diagnosed with stomach cancer and 396 subjects free of stomach cancer. All subjects were asked about their fruit and vegetable consumption during the past one year. What is the most likely study design that the researcher used?",
+    "options": [
+      {"label": "a", "text": "Ecological", "is_correct": 0},
+      {"label": "b", "text": "Case-control", "is_correct": 1},
+      {"label": "c", "text": "Cross-sectional", "is_correct": 0},
+      {"label": "d", "text": "Cohort", "is_correct": 0}
+    ],
+    "answer": "b",
+    "explanation": "The study starts by identifying subjects based on their outcome status (cases with stomach cancer and controls without) and then looks back retrospectively to assess exposure (fruit/vegetable consumption). This is the definition of a case-control study. A cohort study would start with exposure and follow for outcome. A cross-sectional study would assess exposure and outcome at the same time.",
+    "blooms_level": "Analysis"
+  },
+  {
+    "topic": "Medical Ethics",
+    "question_text": "A 26-year-old female patient was admitted to a medical ward with a diagnosis of DKA. The patient selected a treatment option that is best for her after being informed about all treatment options. After five days of treatment, the patient progressed well and was discharged. However, since she has no money to pay, she is kept in the ward till the hospital manager will come and decide. What is the most likely encountered disrespect to the patient?",
+    "options": [
+      {"label": "a", "text": "Non consented care", "is_correct": 0},
+      {"label": "b", "text": "Detention in facility", "is_correct": 1},
+      {"label": "c", "text": "Abandonment of care", "is_correct": 0},
+      {"label": "d", "text": "No dignified care", "is_correct": 0}
+    ],
+    "answer": "b",
+    "explanation": "The patient is being held in the hospital against her will solely due to inability to pay, despite being medically cleared for discharge. This is a form of false imprisonment or detention in a facility. It is an ethical and legal violation.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Pediatrics",
+    "question_text": "A four-year-old child was presented to the health center with diarrhea of five days duration. On physical examination, the skin pinch goes back within two seconds, and the child was very eager to drink water and had WFH z-score greater than -1. What is the most appropriate management of this child according to IMNCI?",
+    "options": [
+      {"label": "a", "text": "Give ORS solution in each loss", "is_correct": 0},
+      {"label": "b", "text": "Give RL solution intravascular over three hours", "is_correct": 0},
+      {"label": "c", "text": "Give ReSoMAL solution in each loss", "is_correct": 0},
+      {"label": "d", "text": "Give ORS over 4-hours period", "is_correct": 1}
+    ],
+    "answer": "d",
+    "explanation": "The child has 'some dehydration' according to IMNCI classification (eager to drink, skin pinch goes back within 2 seconds). The management for some dehydration is to give ORS solution in the clinic over a 4-hour period (Plan B). The child has some dehydration, and the correct treatment is ORS over 4 hours.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Pediatrics",
+    "question_text": "A four-year-old child was brought to a health center with a complaint of cough of three days duration. On assessment, the nurse observed that the child had inspiratory stridor and barking cough. What is the most likely diagnosis of this patient?",
+    "options": [
+      {"label": "a", "text": "Croup", "is_correct": 1},
+      {"label": "b", "text": "Pneumonia", "is_correct": 0},
+      {"label": "c", "text": "Tonsilo-pharyngitis", "is_correct": 0},
+      {"label": "d", "text": "Pulmonary TB", "is_correct": 0}
+    ],
+    "answer": "a",
+    "explanation": "The classic signs of croup (laryngotracheobronchitis) are a barking cough and inspiratory stridor, often following a few days of cold symptoms. Pneumonia would present with tachypnea and crackles. Tonsillopharyngitis would have a sore throat and exudate. TB is a chronic illness.",
+    "blooms_level": "Analysis"
+  },
+  {
+    "topic": "Orthopedics",
+    "question_text": "A 24-year-old male patient was admitted to an orthopedic inpatient unit with a diagnosis of Osteomyelitis. The nurse has taught the patient about nutritional needs used to maintain important amino-acids to facilitate the healing process. What is the most likely anticipated complication prevented with the above intervention?",
+    "options": [
+      {"label": "a", "text": "Protein deficiency", "is_correct": 1},
+      {"label": "b", "text": "Carbohydrate deficiency", "is_correct": 0},
+      {"label": "c", "text": "Vitamin deficiency", "is_correct": 0},
+      {"label": "d", "text": "Mineral deficiency", "is_correct": 0}
+    ],
+    "answer": "a",
+    "explanation": "Amino acids are the building blocks of protein. The teaching is focused on maintaining amino acids to facilitate healing. Therefore, the complication being prevented is protein deficiency, which would impair wound healing and recovery.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Nursing Diagnosis",
+    "question_text": "A 43-year-old patient came to a hospital with complaint of fever, fatigue, chest pain and night sweat for two weeks. On physical examination, the patient has tachycardia, productive cough and uses accessory muscles for breathing. What is the priority nursing diagnosis for this patient?",
+    "options": [
+      {"label": "a", "text": "Fluid volume deficit", "is_correct": 0},
+      {"label": "b", "text": "Ineffective airway clearance", "is_correct": 1},
+      {"label": "c", "text": "Fatigue", "is_correct": 0},
+      {"label": "d", "text": "Hyperthermia", "is_correct": 0}
+    ],
+    "answer": "b",
+    "explanation": "The patient has a productive cough and is using accessory muscles to breathe, which indicates difficulty clearing the airway. According to Maslow's hierarchy, airway and breathing are the highest priority. Therefore, Ineffective Airway Clearance is the priority nursing diagnosis.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Surgical Nursing",
+    "question_text": "A 36-year-old male patient came to an emergency department with complaints of abdominal pain, persistent vomiting and abdominal distension of six hours duration. On physical examination, the patient had high pitched bowel sounds and visible peristaltic waves, tachycardia and his urine output was decreased. What is the priority nursing intervention for this patient?",
+    "options": [
+      {"label": "a", "text": "Maintain NG tube as prescribed to decompress bowel", "is_correct": 0},
+      {"label": "b", "text": "Measure and record all intake and output", "is_correct": 0},
+      {"label": "c", "text": "Place the patient in Fowler's position to minimize pain", "is_correct": 0},
+      {"label": "d", "text": "Administer IV fluids and electrolyte as prescribed", "is_correct": 1}
+    ],
+    "answer": "d",
+    "explanation": "The patient shows signs of hypovolemic shock (tachycardia, decreased urine output) secondary to vomiting and third-spacing from a bowel obstruction. The priority is to restore circulating volume. While NG tube decompression and I&O are important, the immediate life-threatening issue is fluid and electrolyte imbalance, making IV fluid administration the priority.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Dermatology",
+    "question_text": "A 44-year-old female patient with complaint of itching and rashes came to the dermatology clinic. On physical examination, line of scratching is visible on the skin. The patient reported that she has no information on how to care herself. What is the priority nursing diagnosis this patient?",
+    "options": [
+      {"label": "a", "text": "Disturbed body image related to visible rash", "is_correct": 0},
+      {"label": "b", "text": "Impaired skin integrity related to scratching", "is_correct": 1},
+      {"label": "c", "text": "Anxiety related to fear of death", "is_correct": 0},
+      {"label": "d", "text": "Deficient knowledge about disease process", "is_correct": 0}
+    ],
+    "answer": "b",
+    "explanation": "The patient has visible signs of skin breakdown (lines of scratching) due to itching. The priority is to address the actual physical problem (impaired skin integrity) to prevent infection and further damage. While deficient knowledge is present, the actual skin impairment is a higher priority for immediate nursing intervention.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Nutrition",
+    "question_text": "A four-year-old child was brought to pediatric OPD for follow up care. The child was on supplementary feeding in the community based management of acute malnutrition. On examination, child's weight-for-height was 65 percent and no other co-morbidity. What would be the interpretation of the anthropometric measurement of this child?",
+    "options": [
+      {"label": "a", "text": "Mild acute malnutrition", "is_correct": 0},
+      {"label": "b", "text": "Moderate acute malnutrition", "is_correct": 1},
+      {"label": "c", "text": "Severe acute malnutrition", "is_correct": 0},
+      {"label": "d", "text": "Severe chronic malnutrition", "is_correct": 0}
+    ],
+    "answer": "b",
+    "explanation": "According to WHO criteria, a weight-for-height z-score between -2 and -3 SD, or a percentage of the median between 60-70%, indicates Moderate Acute Malnutrition (MAM). A value of 65% falls into this category. Severe acute malnutrition is <60% or <-3 SD.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Endocrinology",
+    "question_text": "A 48-year-old woman came to a medical OPD with complaints loss of appetite, fatigue and progressive weight gain. She also stated that she feels cold even at warm environment and has hoarseness of voice. What is the most likely medical diagnosis of this woman?",
+    "options": [
+      {"label": "a", "text": "Graves' disease", "is_correct": 0},
+      {"label": "b", "text": "Thyroid storm", "is_correct": 0},
+      {"label": "c", "text": "Hypothyroidism", "is_correct": 1},
+      {"label": "d", "text": "Myxedema", "is_correct": 0}
+    ],
+    "answer": "c",
+    "explanation": "The symptoms of loss of appetite, fatigue, weight gain, cold intolerance, and hoarseness of voice are classic for hypothyroidism. Graves' disease and thyroid storm are associated with hyperthyroidism (weight loss, heat intolerance). Myxedema is a severe form of hypothyroidism, but the question asks for the most likely diagnosis, which is hypothyroidism. Myxedema is a specific term for the skin changes and severe state.",
+    "blooms_level": "Analysis"
+  },
+  {
+    "topic": "Nephrology",
+    "question_text": "A 45-year-old female patient with the diagnosis of acute renal failure was admitted to the medical ward. She had edema, difficulty of breathing and urinate 250 mL of urine in the past 24 hours. Her serum Creatinine level was 1.9 mg/dL (Normal range is of creatinine is 0.6–1.2 mg/dL). What is the pathophysiological stage of the patient's renal failure?",
+    "options": [
+      {"label": "a", "text": "Oliguric Phase", "is_correct": 1},
+      {"label": "b", "text": "Diuretic Phase", "is_correct": 0},
+      {"label": "c", "text": "Recovery Phase", "is_correct": 0},
+      {"label": "d", "text": "Initiation Phase", "is_correct": 0}
+    ],
+    "answer": "a",
+    "explanation": "The patient is producing less than 400 mL of urine in 24 hours (250 mL), which defines oliguria. The presence of edema and difficulty breathing (due to fluid overload) further supports this. The oliguric phase is the initial phase of acute kidney injury where urine output drops significantly.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Pharmacology",
+    "question_text": "A nurse was caring and preparing nursing care plan for patient with an end stage renal disease. A physician prescribed oral Furosemide (Lasix) to be added to the therapy. What is the most likely expected serious risk of the above drug?",
+    "options": [
+      {"label": "a", "text": "Hyponatremia", "is_correct": 0},
+      {"label": "b", "text": "Hypokalemia", "is_correct": 1},
+      {"label": "c", "text": "Hypernatremia", "is_correct": 0},
+      {"label": "d", "text": "Hyperkalemia", "is_correct": 0}
+    ],
+    "answer": "b",
+    "explanation": "Furosemide is a loop diuretic that causes the excretion of potassium in the urine. The most serious and common electrolyte imbalance associated with it is hypokalemia.",
+    "blooms_level": "Knowledge"
+  },
+  {
+    "topic": "Nursing Procedures",
+    "question_text": "A nurse prepared a patient for surgery by inserting NG tube. After inserting the tube, the nurse confirmed whether the tube is in the stomach. What is the most appropriate sign used for confirmation?",
+    "options": [
+      {"label": "a", "text": "There is no air bubble from the tip of NG tube in a cup of water", "is_correct": 1},
+      {"label": "b", "text": "The color of litmus paper is not changed after GI aspiration was applied", "is_correct": 0},
+      {"label": "c", "text": "There is central cyanosis and shortness of breath", "is_correct": 0},
+      {"label": "d", "text": "There is no gurgle sound auscultated over abdomen", "is_correct": 0}
+    ],
+    "answer": "a",
+    "explanation": "The standard method to confirm NG tube placement at the bedside is to inject air and listen for a 'whoosh' or gurgle sound over the epigastrium with a stethoscope. If the tube is in the lungs, air bubbles would appear in a cup of water placed at the tip. The absence of bubbles is a sign (though not the gold standard) that it is not in the lungs. The 'no air bubble' sign is a basic safety check.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Neurology",
+    "question_text": "25-year-old male patient was admitted to an ICU and put on mechanical ventilator following car accident. On assessment; his eyes are not open to any stimuli, produces incomprehensible sounds and has abnormal flexion of motor response. What is the level of consciousness of this patient using Glasgow coma scale?",
+    "options": [
+      {"label": "a", "text": "Stupors", "is_correct": 0},
+      {"label": "b", "text": "Somnolent", "is_correct": 0},
+      {"label": "c", "text": "Comatose", "is_correct": 1},
+      {"label": "d", "text": "Semiconscious", "is_correct": 0}
+    ],
+    "answer": "c",
+    "explanation": "The Glasgow Coma Scale (GCS) score is calculated as: Eye (1) + Verbal (2) + Motor (3) = 6. A GCS of 8 or less is generally defined as coma. Therefore, the patient is in a comatose state.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Obstetrics",
+    "question_text": "30-year-old pregnant woman came to a health center to attend her first ANC visit. On examination, the nurse identified that woman's amniotic fluid index to be 24. Fetal weight is 10 percent greater than the gestational age, fetal heartbeat is 110/min and maternal blood pressure is 90/60mmHg. She was diagnosed amniotic fluid disorder. What is the best characteristic that led to this diagnosis?",
+    "options": [
+      {"label": "a", "text": "Increased Fetal weight", "is_correct": 0},
+      {"label": "b", "text": "Fetal heart beat 110/min", "is_correct": 0},
+      {"label": "c", "text": "Amniotic fluid index 24", "is_correct": 1},
+      {"label": "d", "text": "Blood pressure 90/60mmHg", "is_correct": 0}
+    ],
+    "answer": "c",
+    "explanation": "A normal Amniotic Fluid Index (AFI) is typically between 5 and 24 cm. An AFI of 24 cm is at the upper limit or slightly elevated, indicating polyhydramnios. The diagnosis of an amniotic fluid disorder is based on the AFI measurement.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Parasitology",
+    "question_text": "A 43-year-old male patient comes to a hospital with complaint of penetrated skin of two days duration. He also complains hematuria and dysuria. On laboratory, there are ceratariae ova in urine. Most of the time the patient has swimming habit from their local river. What is the most appropriate management for this case?",
+    "options": [
+      {"label": "a", "text": "Cleaning of vegetation in water bodies", "is_correct": 0},
+      {"label": "b", "text": "Administration of Diclofenac", "is_correct": 0},
+      {"label": "c", "text": "Administration of Praziquantel", "is_correct": 1},
+      {"label": "d", "text": "Avoid swimming in water bodies", "is_correct": 0}
+    ],
+    "answer": "c",
+    "explanation": "The presence of 'ceratariae ova' in urine and a history of swimming in a river suggests Schistosoma haematobium infection. The treatment of choice for schistosomiasis is Praziquantel. Avoiding swimming is preventive, not management.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Sexually Transmitted Infections",
+    "question_text": "A 27-year-old patient comes to a hospital with the complaints of acute onset profuse and purulent urethral discharge, urgency, itching sensation of the urethra and burning sensation during micturation. The patient have also painless and regular ulcer on genitalia. What is the most likely diagnosis of this patient?",
+    "options": [
+      {"label": "a", "text": "Herpes genitalia", "is_correct": 0},
+      {"label": "b", "text": "Gonorrhea", "is_correct": 1},
+      {"label": "c", "text": "Chancroid", "is_correct": 0},
+      {"label": "d", "text": "Syphilis", "is_correct": 0}
+    ],
+    "answer": "b",
+    "explanation": "The symptoms of profuse, purulent urethral discharge and dysuria are classic for gonorrhea. The presence of a painless, regular ulcer (chancre) suggests a co-infection with syphilis. However, the primary presenting complaint is the urethral discharge, making gonorrhea the most likely diagnosis for the acute symptoms. The question asks for the most likely diagnosis, which is the one causing the acute symptoms.",
+    "blooms_level": "Analysis"
+  },
+  {
+    "topic": "Nephrology",
+    "question_text": "A 33-year-old patient came to a hospital with complaints of peripheral edema and coca-colored urine. The patient reported a history of frequent attack of tonsillitis and skin infections. On laboratory investigation; the patient's Glomerular Filtration Rate reads 100ml/minute/1.73 m2 (normal GFR is 125mL/min/1.73 m2). What is the most likely fluid and electrolyte balance change expected from the patient?",
+    "options": [
+      {"label": "a", "text": "Decreased urine output", "is_correct": 1},
+      {"label": "b", "text": "Hypernatremia", "is_correct": 0},
+      {"label": "c", "text": "Hypokalemia", "is_correct": 0},
+      {"label": "d", "text": "Marked hypertension", "is_correct": 0}
+    ],
+    "answer": "a",
+    "explanation": "The patient has signs of glomerulonephritis (edema, cola-colored urine, history of infections). The GFR is reduced (100 vs 125), indicating impaired kidney function. In acute glomerulonephritis, fluid retention leads to edema and often decreased urine output. Hypernatremia and hypokalemia are not typical primary findings.",
+    "blooms_level": "Analysis"
+  },
+  {
+    "topic": "Orthopedics",
+    "question_text": "A male patient with closed arm fracture has stayed on traction for about two weeks. The bone healing is progressing well. nurse prepares the patient for discharge from hospital with full arm cast. During discharge, the nurse wanted to give advice patient about the problem he may face during his home stay. What is the most likely problem that the nurse should focus on giving patient education?",
+    "options": [
+      {"label": "a", "text": "Fat embolism", "is_correct": 0},
+      {"label": "b", "text": "Compartment syndrome", "is_correct": 0},
+      {"label": "c", "text": "Infection", "is_correct": 0},
+      {"label": "d", "text": "Muscle atrophy", "is_correct": 1}
+    ],
+    "answer": "d",
+    "explanation": "The patient has been on traction and will be in a cast. The most likely long-term problem they will face at home is muscle atrophy and joint stiffness due to immobilization. Fat embolism and compartment syndrome are acute complications. Infection is a risk but less common than disuse atrophy.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Research Methods",
+    "question_text": "An investigator conducted formal evaluation for a screening program and found out that survival among screened individuals appears longer than that for non-screened individuals. What type of screening bias did she introduce?",
+    "options": [
+      {"label": "a", "text": "Lead-time bias", "is_correct": 1},
+      {"label": "b", "text": "Recall bias", "is_correct": 0},
+      {"label": "c", "text": "Length-biased sampling", "is_correct": 0},
+      {"label": "d", "text": "Volunteer bias", "is_correct": 0}
+    ],
+    "answer": "a",
+    "explanation": "Lead-time bias occurs when screening detects a disease earlier, making it seem like the patient survives longer, even if the treatment doesn't change the outcome. The time of diagnosis is earlier, so the 'survival time' from diagnosis is longer, but the actual time of death is the same.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Nursing Ethics",
+    "question_text": "A nurse observed medication administration error made by his friend working in medical ward. Due to this, the patient developed minor complication and treated. What is the first thing the nurse must do?",
+    "options": [
+      {"label": "a", "text": "Confront his friend", "is_correct": 0},
+      {"label": "b", "text": "Follow secretly and supervise", "is_correct": 0},
+      {"label": "c", "text": "Report to the nurse director", "is_correct": 1},
+      {"label": "d", "text": "Report to the legal judiciary body", "is_correct": 0}
+    ],
+    "answer": "c",
+    "explanation": "The first step in addressing a medication error is to ensure patient safety and follow the chain of command. The nurse should report the incident to the immediate supervisor or nurse director. Confronting the friend directly is unprofessional. Following secretly is not appropriate. Reporting to a legal body is premature.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Management",
+    "question_text": "A nurse who is working as a ward head in a hospital developed annual plan with hospital staff teams. However, they failed to achieve the plan because of inability of mobilizing the human and material resources from the hospital. What is the most likely management function that causes low achievement of this ward?",
+    "options": [
+      {"label": "a", "text": "Planning", "is_correct": 0},
+      {"label": "b", "text": "Controlling", "is_correct": 0},
+      {"label": "c", "text": "Organizing", "is_correct": 1},
+      {"label": "d", "text": "Directing", "is_correct": 0}
+    ],
+    "answer": "c",
+    "explanation": "The management function of organizing involves mobilizing and arranging resources (human and material) to achieve the plan. The failure to achieve the plan is directly attributed to the inability to mobilize these resources, which is a failure in organizing.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Medical Ethics",
+    "question_text": "A 30-year-old female patient was diagnosed with ovarian cancer and the oncologist decided the need for radiation therapy. The nurse in charge explained the risk of infertility secondary to radiation therapy. She refused radiation therapy and at the same time she had strong desire to have children. The procedure was done to save her life; she was cured of ovarian cancer and develop infertility What ethical principle most likely forced the health care team's action?",
+    "options": [
+      {"label": "a", "text": "Autonomy", "is_correct": 0},
+      {"label": "b", "text": "Beneficence", "is_correct": 1},
+      {"label": "c", "text": "Justice", "is_correct": 0},
+      {"label": "d", "text": "Nonmaleficence", "is_correct": 0}
+    ],
+    "answer": "b",
+    "explanation": "Beneficence is the ethical principle of doing good and acting in the best interest of the patient. The healthcare team performed the procedure to save her life, which is a beneficent action, even though it resulted in infertility (a known risk). The patient's autonomy was respected in that she was informed and refused, but the team likely acted under beneficence to save her life.",
+    "blooms_level": "Evaluation"
+  },
+  {
+    "topic": "Neurology",
+    "question_text": "25-year-old male patient was admitted to an ICU and put on mechanical ventilator following car accident. On assessment; his eyes are not open to any stimuli, produces incomprehensible sounds and has abnormal flexion of motor response. What is the level of consciousness of this patient using Glasgow coma scale?",
+    "options": [
+      {"label": "a", "text": "Stupors", "is_correct": 0},
+      {"label": "b", "text": "Somnolent", "is_correct": 0},
+      {"label": "c", "text": "Comatose", "is_correct": 1},
+      {"label": "d", "text": "Semiconscious", "is_correct": 0}
+    ],
+    "answer": "c",
+    "explanation": "The GCS score is Eye (1) + Verbal (2) + Motor (3) = 6. A score of 8 or less is defined as coma.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Psychiatry",
+    "question_text": "A 16-year-old boy with brief psychotic disorder came to a clinic with contractions of muscles that result in abnormal movement, tongue protrusion and difficulty of breathing. Symptoms developed after taking two doses of prescribed haloperidol 5 mg orally. What is the best initial treatment for this boy?",
+    "options": [
+      {"label": "a", "text": "Reduce dose of antipsychotic", "is_correct": 0},
+      {"label": "b", "text": "Give 10 mg diazepam intravenously", "is_correct": 0},
+      {"label": "c", "text": "Discontinue the drug and refer", "is_correct": 1},
+      {"label": "d", "text": "Switch to another antipsychotic", "is_correct": 0}
+    ],
+    "answer": "c",
+    "explanation": "The symptoms described are acute dystonia, a common extrapyramidal side effect of typical antipsychotics like haloperidol. The immediate treatment is to discontinue the offending drug and administer an anticholinergic like benztropine or diphenhydramine. If these are not available, the patient should be referred for appropriate management. Diazepam is not the first-line treatment for acute dystonia.",
+    "blooms_level": "Application"
+  },
+  {
+    "topic": "Health Management",
+    "question_text": "A head of health center discussed the bottlenecks of health care insurance service utilization with community leaders who came from the catchment kebeles. During discussion, the community leaders urged the health center head to address frequent hospital supply stock-out issues. What is the most likely problem prioritization criterion addressed by the head?",
+    "options": [
+      {"label": "a", "text": "Magnitude", "is_correct": 0},
+      {"label": "b", "text": "Sustainability", "is_correct": 0},
+      {"label": "c", "text": "Community concern", "is_correct": 1},
+      {"label": "d", "text": "Feasibility", "is_correct": 0}
+    ],
+    "answer": "c",
+    "explanation": "The problem was raised by community leaders, indicating it is a concern of the community. Prioritizing a problem because the community is concerned about it is the criterion of 'community concern'.",
+    "blooms_level": "Application"
+  }
+]

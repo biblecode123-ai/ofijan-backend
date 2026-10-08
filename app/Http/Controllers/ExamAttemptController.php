@@ -77,6 +77,46 @@ class ExamAttemptController extends Controller
     }
 
     /**
+     * Get security/integrity events for an attempt.
+     * Admin-only: returns the full event timeline with severity, weights,
+     * and metadata for the CMS security viewer.
+     */
+    public function getEvents($id): \Illuminate\Http\JsonResponse
+    {
+        $attempt = \App\Models\ExamAttempt::findOrFail($id);
+
+        $events = \App\Models\ExamAttemptEvent::where('attempt_id', $id)
+            ->orderBy('occurred_at', 'asc')
+            ->get();
+
+        // Aggregate stats
+        $violationEvents = $events->filter(fn ($e) => $e->violation_weight > 0);
+        $totalViolationWeight = $violationEvents->sum('violation_weight');
+        $eventCounts = $events->groupBy('event_type')->map->count();
+        $severityCounts = $events->groupBy('severity')->map->count();
+
+        return response()->json([
+            'data' => $events,
+            'meta' => [
+                'attempt_id' => $attempt->id,
+                'student' => $attempt->user ? ['id' => $attempt->user->id, 'name' => $attempt->user->name, 'email' => $attempt->user->email] : null,
+                'exam' => $attempt->exam ? ['id' => $attempt->exam->id, 'title' => $attempt->exam->exam_title] : null,
+                'status' => $attempt->attempt_status ?? $attempt->status,
+                'score' => $attempt->score,
+                'violation_score' => (int) $attempt->violation_score,
+                'total_events' => $events->count(),
+                'violation_event_count' => $violationEvents->count(),
+                'total_violation_weight' => $totalViolationWeight,
+                'event_counts' => $eventCounts,
+                'severity_counts' => $severityCounts,
+                'started_at' => $attempt->start_time?->toIso8601String(),
+                'ended_at' => optional($attempt->end_time ?? $attempt->completed_at)->toIso8601String(),
+                'auto_submitted' => (bool) $attempt->auto_submitted_at,
+            ],
+        ]);
+    }
+
+    /**
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -198,19 +238,24 @@ class ExamAttemptController extends Controller
 
         $validator = Validator::make($request->all(), [
             'exam_id' => 'required|exists:exams,id',
-            'mode' => 'required|string|in:study,test,gaming,real_exam',
+            // Aliases ('real-exam', 'real-mode', 'real_exam', …) are accepted
+            // here and canonicalized below — the pages send all of them.
+            'mode' => 'required|string',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        // Canonical catalog name (study, test, gaming, real_state).
+        $mode = Exam::normalizeModeName($request->mode);
+
         $exam = Exam::with('category')->findOrFail($request->exam_id);
         $category = $exam->category;
 
         // SaaS Rule: Validate mode
         $allowedModes = $category->getAllowedModes();
-        if (!in_array($request->mode, $allowedModes)) {
+        if (!in_array($mode, $allowedModes, true)) {
             return response()->json([
                 'success' => false,
                 'message' => "Mode '{$request->mode}' is not allowed for category '{$category->name}'. Allowed modes: " . implode(', ', $allowedModes),
@@ -218,7 +263,7 @@ class ExamAttemptController extends Controller
         }
 
         // SaaS Rule: Game Mode requires Premium
-        if ($request->mode === 'gaming') {
+        if ($mode === 'gaming') {
             $user = User::findOrFail($userId);
             if (!$user->isPremium()) {
                 return response()->json([
@@ -275,10 +320,14 @@ class ExamAttemptController extends Controller
         // Get effective time limit for this exam
         $effectiveTimeLimit = $exam->getEffectiveTimeLimit();
 
+        // exam_attempts.mode is enum('study','test','gaming','real_exam') —
+        // store the enum-compatible spelling of the canonical name.
+        $attemptMode = $mode === 'real_state' ? 'real_exam' : $mode;
+
         $attempt = ExamAttempt::create([
             'user_id' => $userId,
             'exam_id' => $request->exam_id,
-            'mode' => $request->mode,
+            'mode' => $attemptMode,
             'source' => $request->header('X-Source') ?? $request->get('source_context'),
             'start_time' => now(),
             'status' => 'started',

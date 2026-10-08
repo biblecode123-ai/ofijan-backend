@@ -42,9 +42,12 @@ class ComputerScienceExitExam2018Seeder extends Seeder
             $this->command->error('JSON file not found: ' . $jsonPath);
             return;
         }
-        $questions = json_decode(File::get($jsonPath), true);
+        // Strip a UTF-8 BOM if present; json_decode() rejects it.
+        $raw = File::get($jsonPath);
+        $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw);
+        $questions = json_decode($raw, true);
         if (!is_array($questions)) {
-            $this->command->error('Invalid JSON in ' . $jsonPath);
+            $this->command->error('Invalid JSON in ' . $jsonPath . ': ' . json_last_error_msg());
             return;
         }
         foreach ($questions as $questionData) {

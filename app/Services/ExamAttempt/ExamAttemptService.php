@@ -59,6 +59,10 @@ class ExamAttemptService
 
     public function startExam(int $userId, int $examId, string $mode, ?string $source = null): array
     {
+        // Canonicalize aliases ('real-exam', 'real-mode', …) so they match the
+        // catalog names the category defaults return.
+        $mode = Exam::normalizeModeName($mode) ?? $mode;
+
         $exam = Exam::with('category')->findOrFail($examId);
         $category = $exam->category;
 
@@ -134,7 +138,9 @@ class ExamAttemptService
         $attempt = ExamAttempt::create([
             'user_id' => $userId,
             'exam_id' => $examId,
-            'mode' => $mode,
+            // exam_attempts.mode is enum(...,'real_exam') — map the canonical
+            // catalog name back to the enum spelling.
+            'mode' => $mode === 'real_state' ? 'real_exam' : $mode,
             'source' => $source,
             'start_time' => now(),
             'expires_at' => $exam->getExpiresAtFor(),

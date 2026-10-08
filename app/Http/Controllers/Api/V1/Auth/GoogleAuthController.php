@@ -17,6 +17,35 @@ use Laravel\Socialite\Facades\Socialite;
 class GoogleAuthController extends BaseController
 {
     /**
+     * Build a frontend URL from the configured SPA origin (FRONTEND_URL).
+     *
+     * Used for every Google web-flow redirect so production lands on the
+     * real frontend instead of a hardcoded localhost address.
+     */
+    private function frontendUrl(string $path = ''): string
+    {
+        $base = rtrim((string) config('app.frontend_url'), '/');
+
+        return $path === '' ? $base : $base.'/'.$path;
+    }
+
+    /**
+     * Redirect to the frontend with a query parameter attached.
+     *
+     * Query values are URL-encoded by http_build_query — never interpolate
+     * tokens or error strings into the URL manually.
+     */
+    private function frontendRedirect(string $path, array $query = [])
+    {
+        $url = $this->frontendUrl($path);
+
+        if ($query !== []) {
+            $url .= '?'.http_build_query($query);
+        }
+
+        return redirect($url);
+    }
+    /**
      * Redirect the user to Google for authentication.
      *
      * @return \Illuminate\Http\JsonResponse
@@ -42,7 +71,7 @@ class GoogleAuthController extends BaseController
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
         } catch (\Exception $e) {
-            return redirect("http://localhost:3000/login?error=google_auth_failed");
+            return $this->frontendRedirect('login', ['error' => 'google_auth_failed']);
         }
 
         $user = User::where('google_id', $googleUser->id)->first();
@@ -59,14 +88,14 @@ class GoogleAuthController extends BaseController
                 'user_agent' => request()->userAgent(),
             ]);
 
-            return redirect("http://localhost:3000/auth/success?token={$token}");
+            return $this->frontendRedirect('auth/success', ['token' => $token]);
         }
 
         $existingUser = User::where('email', $googleUser->email)->first();
 
         if ($existingUser) {
             if ($existingUser->google_id !== null) {
-                return redirect("http://localhost:3000/login?error=email_already_linked");
+                return $this->frontendRedirect('login', ['error' => 'email_already_linked']);
             }
 
             $existingUser->update([
@@ -86,7 +115,7 @@ class GoogleAuthController extends BaseController
                 'user_agent' => request()->userAgent(),
             ]);
 
-            return redirect("http://localhost:3000/auth/success?token={$token}");
+            return $this->frontendRedirect('auth/success', ['token' => $token]);
         }
 
         // Fetch student role id for foreign key
@@ -113,7 +142,7 @@ class GoogleAuthController extends BaseController
             'user_agent' => request()->userAgent(),
         ]);
 
-        return redirect("http://localhost:3000/auth/success?token={$token}");
+        return $this->frontendRedirect('auth/success', ['token' => $token]);
     }
 
     /**
@@ -279,19 +308,19 @@ class GoogleAuthController extends BaseController
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
         } catch (\Exception $e) {
-            return redirect("http://localhost:3000/settings?error=google_link_failed");
+            return $this->frontendRedirect('settings', ['error' => 'google_link_failed']);
         }
 
         $user = Auth::user();
 
         if (!$user) {
-            return redirect("http://localhost:3000/login?error=session_expired");
+            return $this->frontendRedirect('login', ['error' => 'session_expired']);
         }
 
         $existingGoogleUser = User::where('google_id', $googleUser->id)->first();
 
         if ($existingGoogleUser && $existingGoogleUser->id !== $user->id) {
-            return redirect("http://localhost:3000/settings?error=google_already_taken");
+            return $this->frontendRedirect('settings', ['error' => 'google_already_taken']);
         }
 
         $existingEmailUser = User::where('email', $googleUser->email)
@@ -299,7 +328,7 @@ class GoogleAuthController extends BaseController
             ->first();
 
         if ($existingEmailUser) {
-            return redirect("http://localhost:3000/settings?error=email_already_registered");
+            return $this->frontendRedirect('settings', ['error' => 'email_already_registered']);
         }
 
         $user->update([
@@ -308,7 +337,7 @@ class GoogleAuthController extends BaseController
             'email_verified' => true,
         ]);
 
-        return redirect("http://localhost:3000/settings?success=google_linked");
+        return $this->frontendRedirect('settings', ['success' => 'google_linked']);
     }
 
     /**

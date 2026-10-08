@@ -220,24 +220,155 @@ class AuthController extends BaseController
             'telegram_username' => 'nullable|string|max:255',
             'phone_number' => 'nullable|string|max:20',
             'gender' => 'nullable|string|in:male,female,other',
-            'department_id' => 'nullable|integer|exists:departments,id',
-            'university_id' => 'nullable|integer|exists:universities,id',
+            // Ids are resolved (not hard-validated) below: a stale id from an
+            // older list must not fail the whole save — see resolve*Id().
+            'department_id' => 'nullable|integer',
+            'university_id' => 'nullable|integer',
+            'department_name' => 'nullable|string|max:255',
+            'university_name' => 'nullable|string|max:255',
+            // Exam-category selections from the profile form: a list of
+            // category NAMES (strings) or ids. Previously this key was sent
+            // but never validated nor persisted — the save reported success
+            // while the categories were silently dropped, which then locked
+            // the department select ("Select an exam category first") on
+            // every reload.
+            'preferences' => 'sometimes|array',
+            'exam_category_id' => 'nullable|integer',
         ]);
 
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
-        $user->update($request->only([
-            'name', 'email', 'telegram_username',
-            'phone_number', 'gender', 'department_id', 'university_id',
-        ]));
+        $user->update(array_merge(
+            $request->only([
+                'name', 'email', 'telegram_username',
+                'phone_number', 'gender',
+            ]),
+            [
+                'department_id' => $this->resolveDepartmentId($request),
+                'university_id' => $this->resolveUniversityId($request),
+            ]
+        ));
 
-        $user->load('university', 'department', 'role');
+        $this->syncExamPreferences($request, $user);
+
+        $user->load('university', 'department', 'role', 'studentExamPreferences.category');
 
         return $this->successResponse([
             'user' => new UserResource($user),
         ], 'Profile updated successfully');
+    }
+
+    /**
+     * Resolve the department id to persist.
+     *
+     * The profile form sends BOTH the id and the name. An id that no longer
+     * exists (deleted/renamed row, or a bundled fallback list whose ids never
+     * matched the database) used to 422 the entire save — including fields
+     * unrelated to the department, so a student updating their Telegram
+     * username got a bare "Validation failed". Fall back to a name match, and
+     * clear the id when neither resolves.
+     */
+    private function resolveDepartmentId(Request $request)
+    {
+        $id = $request->input('department_id');
+
+        if ($id !== null && \App\Models\Department::whereKey($id)->exists()) {
+            return (int) $id;
+        }
+
+        $name = trim((string) ($request->input('department_name') ?? $request->input('department') ?? ''));
+        if ($name !== '') {
+            $byName = \App\Models\Department::where('name', $name)->value('id');
+            if ($byName) {
+                return (int) $byName;
+            }
+        }
+
+        return null;
+    }
+
+    /** Same contract as resolveDepartmentId() for the university column. */
+    private function resolveUniversityId(Request $request)
+    {
+        $id = $request->input('university_id');
+
+        if ($id !== null && \App\Models\University::whereKey($id)->exists()) {
+            return (int) $id;
+        }
+
+        $name = trim((string) ($request->input('university_name') ?? $request->input('university') ?? ''));
+        if ($name !== '') {
+            $byName = \App\Models\University::where('name', $name)->value('id');
+            if ($byName) {
+                return (int) $byName;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Persist the profile form's exam-category selections.
+     *
+     * The form sends `preferences` (selected category names, in order) plus
+     * `exam_category_id` (the first selection). The table holds one row per
+     * category (student_id, category_id), so the whole set is REPLACED on
+     * every save: deselected categories are removed, new ones inserted —
+     * clearing the list persists as an empty selection too.
+     *
+     * Only runs when the key is present, so other clients of PUT /profile
+     * that don't manage categories are unaffected.
+     */
+    private function syncExamPreferences(Request $request, \App\Models\User $user): void
+    {
+        if (! $request->has('preferences')) {
+            return;
+        }
+
+        $entries = $request->input('preferences');
+        $entries = is_array($entries) ? $entries : [];
+
+        $categoryIds = [];
+        foreach ($entries as $entry) {
+            $id = is_numeric($entry)
+                ? (int) $entry
+                : (int) (\App\Models\ExamCategory::where('name', trim((string) $entry))->value('id'));
+
+            if ($id > 0) {
+                $categoryIds[$id] = $id; // keyed → de-duplicated, order kept
+            }
+        }
+
+        // Legacy single-selection field: keep it as the first category when
+        // the caller sent it but no preferences list (or an empty one).
+        $first = $request->input('exam_category_id');
+        if ($first !== null && is_numeric($first) && $categoryIds === []) {
+            $id = (int) $first;
+            if (\App\Models\ExamCategory::whereKey($id)->exists()) {
+                $categoryIds[$id] = $id;
+            }
+        }
+
+        $keep = array_values($categoryIds);
+        $existing = \App\Models\StudentExamPreference::where('student_id', $user->id)->get();
+
+        foreach ($existing as $row) {
+            if (! in_array((int) $row->category_id, $keep, true)) {
+                $row->delete();
+            }
+        }
+
+        $held = $existing->pluck('category_id')->map(fn ($id) => (int) $id)->all();
+        foreach ($keep as $categoryId) {
+            if (! in_array($categoryId, $held, true)) {
+                \App\Models\StudentExamPreference::create([
+                    'student_id' => $user->id,
+                    'category_id' => $categoryId,
+                ]);
+            }
+        }
     }
 
     /**
@@ -393,6 +524,10 @@ class AuthController extends BaseController
         $user->update([
             'password' => Hash::make($request->password),
             'password_set_at' => now(),
+            // Social sign-ups carry a placeholder email that can't receive
+            // verification links. Setting a password proves the user is
+            // real — auto-verify so the account isn't stuck in limbo.
+            'email_verified_at' => $user->email_verified_at ?? now(),
         ]);
 
         // Activity trail entry, same convention as other auth events.
@@ -426,6 +561,27 @@ class AuthController extends BaseController
 
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors()->toArray(), 'Invalid input data.');
+        }
+
+        $email = $request->input('email');
+
+        // Telegram/Google placeholder emails (tg-{id}@telegram.ofijans.local
+        // or {id}@google.oijans.local) cannot receive a real reset link.
+        // Detect them early and tell the user to set a password from their
+        // profile instead — the same generic response avoids enumeration.
+        if (preg_match('/^(tg-\d+@telegram\.ofijans\.local|[\w.-]+@google\.oijans\.local)$/i', $email)) {
+            \Log::info('Password reset requested for social placeholder email', [
+                'email' => $email,
+                'ip' => $request->ip(),
+            ]);
+
+            return $this->successResponse(
+                [
+                    'social_account' => true,
+                    'hint' => 'Log in with your social account (Telegram/Google) and set a password from your profile.',
+                ],
+                'If an account exists for that email, a reset link has been sent.'
+            );
         }
 
         $status = Password::sendResetLink(

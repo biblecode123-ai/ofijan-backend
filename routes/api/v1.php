@@ -10,6 +10,7 @@
 |
 */
 
+require __DIR__ . '/v1/reading.php';
 require __DIR__ . '/v1/auth.php';
 require __DIR__ . '/v1/common.php';
 require __DIR__ . '/v1/college.php';
@@ -40,6 +41,7 @@ require __DIR__ . '/v1/practice.php';
 require __DIR__ . '/v1/ai.php';
 require __DIR__ . '/v1/delta-sync.php';
 require __DIR__ . '/v1/telegram.php';
+require __DIR__ . '/v1/admin-telegram.php';
 require __DIR__ . '/v1/template.php';
 require __DIR__ . '/v1/ad.php';
 require __DIR__ . '/v1/tutorial-package.php';

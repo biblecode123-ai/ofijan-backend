@@ -1197,3 +1197,5 @@ class DVMExitExamQuestionsSeeder extends Seeder
         $this->command?->info("DVM Exit Exam: Created {$created} questions with options and explanations.");
     }
 }
+
+

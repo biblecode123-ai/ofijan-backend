@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\AI;
 
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\Question;
+use App\Services\AIExplanationForbiddenException;
 use App\Services\AIExplanationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -33,9 +34,14 @@ class AIExplanationController extends BaseController
             $question = Question::findOrFail($request->question_id);
             $studentAnswer = $request->student_answer;
 
-            $aiExplanation = $this->aiExplanationService
-                ->setUserContext($request->user()?->id)
-                ->getExplanation($question, $studentAnswer);
+            try {
+                $aiExplanation = $this->aiExplanationService
+                    ->setUserContext($request->user()?->id)
+                    ->getExplanation($question, $studentAnswer);
+            } catch (AIExplanationForbiddenException $e) {
+                // Active timed attempt in progress — no AI teaching content.
+                return $this->forbiddenResponse($e->getMessage());
+            }
 
             if ($aiExplanation) {
                 return $this->successResponse(['ai_explanation' => $aiExplanation]);

@@ -59,3 +59,4 @@ class BiologyCourseSeeder extends Seeder
         $this->command->info('Seeded ' . count($courses) . ' Biology exit-exam courses (department ' . $deptId . ').');
     }
 }
+

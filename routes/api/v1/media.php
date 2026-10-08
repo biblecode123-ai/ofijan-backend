@@ -31,10 +31,14 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 // Lean list for discovery — no note content, ever.
 Route::get('/short-notes', [StudentShortNoteController::class, 'index']);
 
-// Protected detail: auth + entitlement + per-user rate limit + access logging.
-// Content is only ever delivered through this authorized endpoint.
-Route::middleware(['auth:sanctum', 'throttle:short-notes'])
-    ->get('/short-notes/{id}', [StudentShortNoteController::class, 'show']);
+// Protected detail: auth + entitlement + department ownership + per-user rate
+// limit + access logging. Content is only ever delivered through this
+// authorized endpoint.
+Route::middleware(['auth:sanctum', 'throttle:short-notes', 'department'])->group(function () {
+    Route::get('/short-notes/{id}', [StudentShortNoteController::class, 'show']);
+    Route::get('/short-notes/{id}/stream', [StudentShortNoteController::class, 'stream']);
+    Route::get('/short-notes/{id}/related-questions', [StudentShortNoteController::class, 'relatedQuestions']);
+});
 
 Route::middleware(['auth:sanctum', 'throttle:short-notes'])
     ->post('/short-notes/{id}/protection-events', [StudentShortNoteController::class, 'reportProtectionEvents']);

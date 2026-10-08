@@ -362,9 +362,14 @@ class Exam extends Model
         }
 
         $name = strtolower(trim(str_replace(['-', ' '], '_', $mode)));
+        // A stray double space/hyphen ("REAL  STATE") turned into 'real__state'
+        // and silently failed to match any alias; collapse repeated separators.
+        $name = preg_replace('/_+/', '_', $name);
 
         return match ($name) {
-            'realexam', 'real_exam', 'real_state' => 'real_state',
+            // 'real-mode' normalizes to 'real_mode' above, so it must be
+            // listed too — otherwise the real-mode page can never start.
+            'realexam', 'real_exam', 'real_mode', 'real_state' => 'real_state',
             'study', 'test', 'gaming' => $name,
             default => $name,
         };

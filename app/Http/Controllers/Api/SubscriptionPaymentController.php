@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreSubscriptionPaymentRequest;
 use App\Http\Resources\SubscriptionPaymentResource;
 use App\Models\SubscriptionPayment;
+use App\Services\PremiumEligibilityService;
 use App\Services\SubscriptionPaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,13 @@ class SubscriptionPaymentController extends Controller
     public function store(StoreSubscriptionPaymentRequest $request): JsonResponse
     {
         $data = $request->validated();
+
+        // Department Premium eligibility (same rule as the V1 + legacy
+        // payment endpoints): reject before anything touches disk.
+        $denial = PremiumEligibilityService::denial(auth()->user());
+        if ($denial !== null) {
+            return response()->json($denial, 422);
+        }
 
         // Handle screenshot upload
         $path = '';

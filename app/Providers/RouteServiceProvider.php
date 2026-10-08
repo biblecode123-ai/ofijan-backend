@@ -61,12 +61,15 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting()
     {
-        // Global API rate limit: 120 requests per minute per IP
+        // Global API rate limit: 300 requests per minute per user.
+        // (Was 120 — a single student page mount issues 10-20 calls (profile,
+        // ads, categories, plans, questions, stats), so rapid navigation plus
+        // retries tripped "Too Many Attempts." during normal study sessions.)
         RateLimiter::for('api', function (Request $request) {
             if ($request->user() && $request->user()->hasRole('admin')) {
                 return Limit::perMinute(500);
             }
-            return Limit::perMinute(120)
+            return Limit::perMinute(300)
                 ->by($request->user()?->id ?: $request->ip());
         });
 
@@ -77,12 +80,16 @@ class RouteServiceProvider extends ServiceProvider
                 ->by($request->user()?->id ?: $request->ip());
         });
 
-        // Exam content delivery: an exam's questions are fetched once per
-        // attempt, so 10/min per user is far above normal play but blocks
-        // scripted bank enumeration through the public exam endpoints.
+        // Exam content delivery: students refetch questions on every mode
+        // switch / page navigation (study ↔ test, back-and-forth), so the old
+        // flat 10/min tripped "Too Many Attempts." within a minute of normal
+        // use. Authenticated students get a comfortable 60/min keyed by user;
+        // guests stay at 10/min per IP to keep scripted bank enumeration out.
         RateLimiter::for('exam-content', function (Request $request) {
-            return Limit::perMinute(10)
-                ->by($request->user()?->id ?: $request->ip());
+            if ($request->user()) {
+                return Limit::perMinute(60)->by('user:' . $request->user()->id);
+            }
+            return Limit::perMinute(10)->by('ip:' . $request->ip());
         });
 
         // Stricter limits for sensitive auth endpoints

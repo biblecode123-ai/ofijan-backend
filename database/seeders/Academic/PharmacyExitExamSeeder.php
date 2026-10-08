@@ -1319,3 +1319,5 @@ class PharmacyExitExamSeeder extends Seeder
         $this->command->info("Seeded {$order} questions with options for Pharmacy Exit Exam.");
     }
 }
+
+

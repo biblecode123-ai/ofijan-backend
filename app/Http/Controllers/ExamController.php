@@ -21,7 +21,6 @@ class ExamController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('audience')->only(['show', 'getWithQuestions', 'full']);
     }
 
     use \App\Http\Controllers\Concerns\HasCursorPagination;
@@ -880,7 +879,7 @@ class ExamController extends Controller
      * @param  int  $id
      * @return ExamResource
      */
-    public function getWithQuestions($id): \Illuminate\Http\JsonResponse
+    public function getWithQuestions(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         try {
             $exam = Exam::with([
@@ -891,6 +890,11 @@ class ExamController extends Controller
                 'questions.options',
                 'questions.topic',
                 'questions.course',
+                'questions.passage',
+                // Universal instruction system: per-question and passage-scoped
+                // instructions travel with the payload (answer keys do not).
+                'questions.instructions',
+                'questions.passage.instructions',
             ])->find($id);
 
             if (! $exam) {
@@ -898,6 +902,26 @@ class ExamController extends Controller
             }
 
             $questions = $exam->questions ?? collect([]);
+
+            // ── ACCESS: guest budget / department / premium preview ──────
+            // The `exam.access` middleware already refused anyone who may not
+            // open this exam; the same decision now caps the payload, so
+            // locked questions are never serialized (no answer, is_correct or
+            // explanation can leak through a direct API call).
+            $decision = \App\Services\Exam\ExamAccessService::decide($request, $exam);
+
+            if (! $decision->allowed) {
+                return response()->json($decision->denialPayload(), 403);
+            }
+
+            $orderedIds = \App\Services\Exam\ExamAccessService::orderedQuestionIds($exam);
+            $allowedIds = \App\Services\Exam\ExamAccessService::restrict($decision, $orderedIds);
+            $totalQuestions = count($orderedIds);
+            $position = array_flip($allowedIds);
+            $questions = $questions
+                ->filter(fn ($question) => isset($position[$question->id]))
+                ->sortBy(fn ($question) => $position[$question->id])
+                ->values();
 
             // SECURITY: Determine if this request is from admin/teacher context
             // (via header or role check). Student-facing responses must NEVER
@@ -940,6 +964,42 @@ class ExamController extends Controller
                             'id' => $question->topic->id,
                             'topic_name' => $question->topic->topic_name,
                         ] : null,
+                        // Universal instructions: what the student should do —
+                        // question-scoped first, then passage-scoped. Student-
+                        // visible content; no answer-key exposure.
+                        'instructions' => $question->instructions
+                            ? $question->instructions
+                                ->where('is_active', true)
+                                ->sortBy('order_index')
+                                ->values()
+                                ->map(fn ($i) => [
+                                    'id' => $i->id,
+                                    'content' => $i->content,
+                                    'type' => $i->type,
+                                    'order_index' => $i->order_index,
+                                ])
+                                ->values()
+                                ->all()
+                            : [],
+                        'passage' => $question->passage ? [
+                            'id' => $question->passage->id,
+                            'title' => $question->passage->title,
+                            'content' => $question->passage->content,
+                            'instructions' => $question->passage->instructions
+                                ? $question->passage->instructions
+                                    ->where('is_active', true)
+                                    ->sortBy('order_index')
+                                    ->values()
+                                    ->map(fn ($i) => [
+                                        'id' => $i->id,
+                                        'content' => $i->content,
+                                        'type' => $i->type,
+                                        'order_index' => $i->order_index,
+                                    ])
+                                    ->values()
+                                    ->all()
+                                : [],
+                        ] : null,
                     ];
 
                     return $questionData;
@@ -959,6 +1019,7 @@ class ExamController extends Controller
                 'audience' => $exam->audience ?? 'public',
                 'total_time' => $exam->total_time,
                 'questions' => $mapped,
+                'limit_info' => \App\Services\Exam\ExamAccessService::limitInfo($decision, $allowedIds, $totalQuestions),
             ]);
         } catch (\Throwable $e) {
             Log::error('Error fetching exam questions: '.$e->getMessage(), [
@@ -1016,7 +1077,7 @@ class ExamController extends Controller
      *
      * @param  int  $id
      */
-    public function full($id): \Illuminate\Http\JsonResponse
+    public function full(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         try {
             $exam = Exam::with(['category', 'creator', 'department', 'course', 'instructions'])->find($id);
@@ -1028,9 +1089,24 @@ class ExamController extends Controller
                 ], 404);
             }
 
+            // ── ACCESS: same gate as every other question payload (guest
+            // budget / department / premium preview) — see getWithQuestions.
+            $decision = \App\Services\Exam\ExamAccessService::decide($request, $exam);
+
+            if (! $decision->allowed) {
+                return response()->json($decision->denialPayload(), 403);
+            }
+
+            $orderedIds = \App\Services\Exam\ExamAccessService::orderedQuestionIds($exam);
+            $allowedIds = \App\Services\Exam\ExamAccessService::restrict($decision, $orderedIds);
+            $position = array_flip($allowedIds);
+
             $questions = $exam->questions()
                 ->with(['options', 'topic'])
-                ->get();
+                ->whereIn('questions.id', $allowedIds)
+                ->get()
+                ->sortBy(fn ($question) => $position[$question->id] ?? PHP_INT_MAX)
+                ->values();
 
             // SECURITY: Determine if this request is from admin/teacher context
             // (via header or role check). Student-facing responses must NEVER

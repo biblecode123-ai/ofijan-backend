@@ -18,9 +18,8 @@ class RolesSeeder extends Seeder
 
         DB::beginTransaction();
         try {
-            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-            DB::table('roles')->delete();
-
+            // Production-safe: insert-if-missing only. Never delete existing
+            // roles — deleting here would orphan users/permissions on live DBs.
             $this->seedPart1();
             DB::commit();
         } catch (\Exception $e) {

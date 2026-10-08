@@ -11,9 +11,8 @@ class PlanSeeder extends Seeder
     {
         DB::beginTransaction();
         try {
-            \Illuminate\Support\Facades\Schema::disableForeignKeyConstraints();
-            DB::table('plans')->delete();
-            \Illuminate\Support\Facades\Schema::enableForeignKeyConstraints();
+            // Production-safe: insert-if-missing only. Never delete existing
+            // plans — deleting here would orphan subscriptions on live DBs.
             $this->seedPart1();
             DB::commit();
         } catch (\Exception $e) {

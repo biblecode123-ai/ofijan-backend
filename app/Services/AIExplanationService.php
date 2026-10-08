@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ExamAttempt;
 use App\Models\Question;
 use App\Models\AIQuestionExplanation;
 use App\Services\AIImport\AIProviderManager;
@@ -37,6 +38,12 @@ class AIExplanationService
     public function getExplanation(Question $question, string $studentAnswer): ?string
     {
         $this->aiManager->setFeature('explanation');
+
+        // 0. Guard: no AI tutoring content while an active test/gaming attempt
+        //    is running anywhere. Study-mode attempts never block. Checked
+        //    before the cache lookup so cached explanations are withheld too.
+        $this->assertNoActiveTestAttempt($question, $this->userId);
+
         // 1. Check database cache
         $cached = AIQuestionExplanation::where('question_id', $question->id)
             ->where('student_answer', $studentAnswer)
@@ -66,6 +73,38 @@ class AIExplanationService
         }
 
         return $explanation;
+    }
+
+    /**
+     * Block the request when the user holds an active (started/in_progress)
+     * attempt in a timed mode ('test'/'gaming'/'real_state') on any exam —
+     * including the question's own exam. Study attempts never block.
+     *
+     * @throws AIExplanationForbiddenException
+     */
+    protected function assertNoActiveTestAttempt(Question $question, ?int $userId): void
+    {
+        if ($userId === null) {
+            return; // Not authenticated: controllers reject before reaching here.
+        }
+
+        $activeTimedMode = ExamAttempt::where('user_id', $userId)
+            ->whereIn('status', ['started', 'in_progress'])
+        ;
+
+        $modeColumn = \Schema::hasColumn('exam_attempts', 'mode') ? 'mode' : null;
+        if ($modeColumn !== null) {
+            $activeTimedMode->where(function (\Illuminate\Database\Eloquent\Builder $q) {
+                $q->whereNotIn('mode', ['study'])
+                  ->orWhereNull('mode');
+            });
+        }
+
+        $active = $activeTimedMode->first(['id', 'exam_id']);
+
+        if ($active !== null) {
+            throw new AIExplanationForbiddenException((int) $active->id, (int) $active->exam_id);
+        }
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders\Activity;
 
+use Database\Seeders\Support\ExistingUsers;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -50,6 +51,14 @@ class NotificationSeeder extends Seeder
             ['id' => '38', 'user_id' => '143', 'title' => 'Leaderboard Rank', 'message' => 'You moved up to rank #7 on this week\'s leaderboard!', 'type' => 'success', 'is_read' => '0', 'data' => null, 'created_at' => '2026-04-24 21:50:01', 'updated_at' => '2026-04-24 19:50:01', 'deleted_at' => null],
             ['id' => '39', 'user_id' => '143', 'title' => 'Subscription Expiring', 'message' => 'Your premium subscription expires in 3 days. Renew to keep your privileges.', 'type' => 'warning', 'is_read' => '0', 'data' => null, 'created_at' => '2026-04-24 03:50:01', 'updated_at' => '2026-04-24 18:50:01', 'deleted_at' => null],
         ];
+
+        // Re-point the demo notifications at the accounts that exist now.
+        $data = ExistingUsers::remap($data, 'user_id');
+
+        if ($data === []) {
+            $this->command->warn('No users found. Skipping NotificationSeeder.');
+            return;
+        }
 
         foreach (array_chunk($data, 200) as $chunk) {
             DB::table('notifications')->insertOrIgnore($chunk);

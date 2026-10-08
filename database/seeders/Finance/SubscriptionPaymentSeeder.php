@@ -2,6 +2,7 @@
 
 namespace Database\Seeders\Finance;
 
+use Database\Seeders\Support\ExistingUsers;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -34,6 +35,16 @@ class SubscriptionPaymentSeeder extends Seeder
             ['id' => '22', 'user_id' => '78', 'plan_id' => '2', 'amount' => '200.00', 'screenshot' => 'screenshots/payments/sample_payment_4.jpg', 'status' => 're_upload_requested', 'admin_id' => '1', 'admin_note' => 'Please upload the full receipt, only partial screenshot received', 'transaction_id' => 'MANUAL-78-1022', 'payment_method' => 'CBE Birr', 'created_at' => '2026-05-03 10:15:00', 'updated_at' => '2026-05-04 09:00:00', 'deleted_at' => null, 'approved_at' => null],
             ['id' => '23', 'user_id' => '83', 'plan_id' => '1', 'amount' => '0.00', 'screenshot' => 'screenshots/payments/sample_payment_1.jpg', 'status' => 're_upload_requested', 'admin_id' => '1', 'admin_note' => 'Wrong amount shown in receipt', 'transaction_id' => 'MANUAL-83-1023', 'payment_method' => 'Telebirr', 'created_at' => '2026-05-05 11:00:00', 'updated_at' => '2026-05-06 16:30:00', 'deleted_at' => null, 'approved_at' => null],
         ];
+
+        // The bulk user dump was removed — re-point the demo payments at the
+        // accounts that actually exist (admin approves as the first user).
+        $data = ExistingUsers::remap($data, 'user_id');
+        $data = ExistingUsers::remap($data, 'admin_id', null, [], ['admin_id']);
+
+        if ($data === []) {
+            $this->command->warn('No users found. Skipping SubscriptionPaymentSeeder.');
+            return;
+        }
 
         foreach (array_chunk($data, 200) as $chunk) {
             DB::table('subscription_payments')->insertOrIgnore($chunk);

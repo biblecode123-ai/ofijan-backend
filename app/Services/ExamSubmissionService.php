@@ -25,6 +25,20 @@ class ExamSubmissionService
                 ->pluck('question_id')
                 ->toArray();
 
+            // ACCESS: a capped attempt (non-Premium student on a Premium exam
+            // in an eligible department) only covers the questions the student
+            // was allowed to see. Grading counts exactly that subset — the
+            // questions past the lock were never served, so they must not be
+            // counted as skipped either.
+            $attemptAllowedIds = $attempt->access_question_ids;
+            if (! empty($attemptAllowedIds) && is_array($attemptAllowedIds)) {
+                $allowed = array_flip(array_map('intval', $attemptAllowedIds));
+                $examQuestionIds = array_values(array_filter(
+                    $examQuestionIds,
+                    fn ($questionId) => isset($allowed[(int) $questionId])
+                ));
+            }
+
             $totalQuestions = count($examQuestionIds);
             $correctAnswers = 0;
             $wrongAnswers = 0;
@@ -241,7 +255,17 @@ class ExamSubmissionService
         $examQuestionsData = DB::table('exam_questions')
             ->where('exam_id', $attempt->exam_id)
             ->get();
-        
+
+        // ACCESS: a capped attempt's maximum is the subset it covers (see
+        // processSubmission) — never the whole exam.
+        $attemptAllowedIds = $attempt->access_question_ids;
+        if (! empty($attemptAllowedIds) && is_array($attemptAllowedIds)) {
+            $allowed = array_flip(array_map('intval', $attemptAllowedIds));
+            $examQuestionsData = $examQuestionsData->filter(
+                fn ($q) => isset($allowed[(int) $q->question_id])
+            )->values();
+        }
+
         // Calculate maximum possible points based on each question's points value
         $maxPoints = $examQuestionsData->sum(function ($q) {
             return $q->points ?? 1;
@@ -265,6 +289,10 @@ class ExamSubmissionService
             'pass_mark' => $passMark,
             'passed' => $passed,
             'end_time' => now(),
+            // Trends / attempts-by-month / month-streak queries read
+            // completed_at — without it every submitted attempt looked
+            // "unfinished" to them even though status was completed.
+            'completed_at' => $attempt->completed_at ?? now(),
             'status' => 'completed',
         ]);
     }

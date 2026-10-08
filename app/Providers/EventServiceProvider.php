@@ -62,6 +62,13 @@ class EventServiceProvider extends ServiceProvider
         \App\Events\ExamSubmitted::class => [
             \App\Listeners\UpdateQuestionStatistics::class,
         ],
+
+        // ==============================================================
+        // TELEGRAM - NEW QUESTION NOTIFICATIONS (Workflow B)
+        // ==============================================================
+        \App\Events\QuestionPublished::class => [
+            \App\Listeners\NotifyStudentsOfNewQuestion::class,
+        ],
     ];
 
     /**

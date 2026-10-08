@@ -233,12 +233,17 @@ class ExamAttemptController extends BaseController
             ], 422);
         }
 
-        // Audience entitlement: students must have the plan required by the exam
-        if (! \App\Services\EntitlementService::canAccess($request->user(), $exam->audience ?? 'public', $exam)) {
+        // ── ACCESS: department ownership + Premium preview decided by the one
+        // authority (ExamAccessService). A non-Premium student in a Premium-
+        // eligible department MAY start: the attempt is capped to the first N
+        // questions they are allowed to see (questions 11+ stay locked).
+        $access = \App\Services\Exam\ExamAccessService::decideFor($request->user(), $exam);
+
+        if (! $access->allowed) {
             return response()->json([
                 'success' => false,
-                'message' => 'This exam is not included in your current subscription plan.',
-                'error_code' => 'INSUFFICIENT_ENTITLEMENT',
+                'message' => $access->message,
+                'error_code' => $access->code,
             ], 403);
         }
 
@@ -339,7 +344,8 @@ class ExamAttemptController extends BaseController
             ], 422);
         }
 
-        $questionCount = $exam->questions()->count();
+        $accessQuestionIds = \App\Services\Exam\ExamAccessService::attemptQuestionIds($request->user(), $exam);
+        $questionCount = $accessQuestionIds ? count($accessQuestionIds) : $exam->questions()->count();
 
         // Get effective time limit for this exam
         $effectiveTimeLimit = $exam->getEffectiveTimeLimit();
@@ -348,12 +354,18 @@ class ExamAttemptController extends BaseController
             'user_id' => $userId,
             'exam_id' => $request->exam_id,
             'exam_mode_id' => $examMode->id,
+            // exam_attempts.mode is enum('study','test','gaming','real_exam')
+            // and defaults to 'test' — keep it in sync with exam_mode_id or
+            // every non-test attempt (study/gaming/real) is recorded as 'test',
+            // breaking mode-based analytics and the answer-key security gates.
+            'mode' => $modeName === 'real_state' ? 'real_exam' : $modeName,
             'source' => $request->header('X-Source') ?? $request->get('source_context'),
             'start_time' => now(),
             'expires_at' => $exam->getExpiresAtFor(),
             'status' => 'started',
             'attempt_status' => 'active',
             'total_questions' => $questionCount,
+            'access_question_ids' => $accessQuestionIds,
             'time_taken' => 0,
         ]);
 
@@ -416,12 +428,14 @@ class ExamAttemptController extends BaseController
 
         $exam = Exam::findOrFail($attempt->exam_id);
 
-        // Audience entitlement: the user must still hold the plan for this exam
-        if (! \App\Services\EntitlementService::canAccess($request->user(), $exam->audience ?? 'public', $exam)) {
+        // ── ACCESS: the attempt must still be allowed under the CURRENT rules
+        // (the same decision that capped it at start).
+        $access = \App\Services\Exam\ExamAccessService::decideFor($request->user(), $exam);
+        if (! $access->allowed) {
             return response()->json([
                 'success' => false,
-                'message' => 'Your current subscription plan does not include access to this exam.',
-                'error_code' => 'INSUFFICIENT_ENTITLEMENT',
+                'message' => $access->message,
+                'error_code' => $access->code,
             ], 403);
         }
 
@@ -1108,7 +1122,19 @@ class ExamAttemptController extends BaseController
         // Calculate summary statistics
         $totalQuestions = count($examQuestions);
         $percentage = $totalQuestions > 0 ? round(($correctCount / $totalQuestions) * 100, 2) : 0;
-        $averageTimePerQuestion = $totalQuestions > 0 ? round($totalTimeSpent / $totalQuestions, 2) : 0;
+        // Per-answer times are the primary source; when they're absent (older
+        // quiz attempts submitted in bulk without time_taken_seconds) fall back
+        // to the attempt's wall-clock duration so the metric isn't a bare 0s.
+        if ($totalTimeSpent > 0) {
+            $averageTimePerQuestion = $totalQuestions > 0 ? round($totalTimeSpent / $totalQuestions, 2) : 0;
+        } else {
+            $wallClockSeconds = ($attempt->start_time && $attempt->completed_at)
+                ? max(0, (int) $attempt->start_time->diffInSeconds($attempt->completed_at))
+                : (int) ($attempt->time_taken ?? 0);
+            $averageTimePerQuestion = ($totalQuestions > 0 && $wallClockSeconds > 0)
+                ? round($wallClockSeconds / $totalQuestions, 2)
+                : 0;
+        }
 
         return response()->json([
             'success' => true,
@@ -1119,7 +1145,10 @@ class ExamAttemptController extends BaseController
                     'exam_id' => $attempt->exam_id,
                     'exam_title' => $attempt->exam->exam_title,
                     'category' => $attempt->exam->category?->name,
-                    'mode' => $attempt->examMode?->name,
+                    // exam_mode_id is NULL on legacy quiz attempts (the quiz
+                    // start path didn't stamp it). Resolve a truthful label
+                    // instead of rendering an empty mode badge.
+                    'mode' => $attempt->examMode?->name ?? ($attempt->source === 'quiz' ? 'gaming' : null),
                     'status' => $attempt->status,
                     'score' => $attempt->score,
                     'total_questions' => $totalQuestions,
@@ -1307,6 +1336,7 @@ class ExamAttemptController extends BaseController
         $totalQuestions = 0;
         $totalTimeSpent = 0;
         $totalTimeWithAnswers = 0;
+        $totalWallClockSeconds = 0;
 
         // Completed-attempt level aggregates (pass/fail, by-mode, best/lowest)
         $examsPassed = 0;
@@ -1325,7 +1355,7 @@ class ExamAttemptController extends BaseController
             }
             $scores[] = $score;
 
-            $modeName = $attempt->examMode?->name ?? 'Not Specified';
+            $modeName = $attempt->examMode?->name ?? ($attempt->source === 'quiz' ? 'gaming' : 'Not Specified');
             if (!isset($byMode[$modeName])) {
                 $byMode[$modeName] = [
                     'mode' => $modeName,
@@ -1339,6 +1369,12 @@ class ExamAttemptController extends BaseController
             $byMode[$modeName]['score_sum'] += $score;
             $byMode[$modeName]['questions'] += (int) ($attempt->total_questions ?? 0);
             $byMode[$modeName]['correct'] += (int) ($attempt->correct_answers ?? 0);
+
+            // Wall-clock duration per attempt — the fallback time source when
+            // per-answer times are missing (bulk-graded quiz attempts).
+            if ($attempt->start_time && $attempt->completed_at) {
+                $totalWallClockSeconds += max(0, (int) $attempt->start_time->diffInSeconds($attempt->completed_at));
+            }
         }
 
         foreach ($allAnswers as $answer) {
@@ -1472,7 +1508,7 @@ class ExamAttemptController extends BaseController
                 'date' => $attempt->created_at->format('Y-m-d'),
                 'exam_title' => $attempt->exam->exam_title,
                 'category' => $attempt->exam->category?->name,
-                'mode' => $attempt->examMode?->name,
+                'mode' => $attempt->examMode?->name ?? ($attempt->source === 'quiz' ? 'gaming' : null),
                 'score' => $attempt->score,
                 'passed' => $attempt->getEffectivePassed(),
                 'correct' => $attempt->correct_answers,
@@ -1504,7 +1540,11 @@ class ExamAttemptController extends BaseController
                     'total_correct' => $totalCorrect,
                     'total_incorrect' => $totalQuestions - $totalCorrect,
                     'overall_accuracy' => $totalQuestions > 0 ? round(($totalCorrect / $totalQuestions) * 100, 2) : 0,
-                    'average_time_per_question' => $totalQuestions > 0 ? round($totalTimeSpent / $totalQuestions, 2) : 0,
+                    // Per-answer times preferred; wall-clock fallback keeps the
+                    // metric meaningful for bulk-graded (quiz) attempts.
+                    'average_time_per_question' => $totalTimeSpent > 0
+                        ? ($totalQuestions > 0 ? round($totalTimeSpent / $totalQuestions, 2) : 0)
+                        : ($totalQuestions > 0 && $totalWallClockSeconds > 0 ? round($totalWallClockSeconds / $totalQuestions, 2) : 0),
                     'total_study_time_seconds' => $totalTimeSpent,
                     'mastery' => $calculateMastery($totalQuestions > 0 ? ($totalCorrect / $totalQuestions) * 100 : 0),
                 ],
@@ -1793,7 +1833,7 @@ class ExamAttemptController extends BaseController
                     'date' => $attempt->completed_at->format('Y-m-d'),
                     'exam_title' => $attempt->exam->exam_title ?? 'Unknown exam',
                     'category' => $attempt->exam->category?->name,
-                    'mode' => $attempt->examMode?->name,
+                    'mode' => $attempt->examMode?->name ?? ($attempt->source === 'quiz' ? 'gaming' : null),
                     'score' => $attempt->score,
                     'passed' => ((float) ($attempt->score ?? 0)) >= (float) ($attempt->exam->passing_percentage ?? 50),
                     'correct' => $attempt->correct_answers,

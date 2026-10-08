@@ -44,4 +44,14 @@ class Department extends Model
     {
         return $this->hasMany(Blueprint::class);
     }
+
+    public function studyMaterials()
+    {
+        return $this->hasMany(StudyMaterial::class);
+    }
+
+    public function telegramSetting()
+    {
+        return $this->hasOne(DepartmentTelegramSetting::class);
+    }
 }

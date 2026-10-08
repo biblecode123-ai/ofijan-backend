@@ -899,3 +899,4 @@ class MedicineLicensureExamSeeder extends Seeder
         $this->command->info('Medicine Licensure Exam (2020) created with ' . count($questions) . ' questions.');
     }
 }
+

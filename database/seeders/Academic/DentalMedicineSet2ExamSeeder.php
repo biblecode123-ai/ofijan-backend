@@ -1297,3 +1297,5 @@ class DentalMedicineSet2ExamSeeder extends Seeder
         $this->command->info("Seeded {$order} questions with options for Dental Medicine Preclinical Sciences Set 2.");
     }
 }
+
+

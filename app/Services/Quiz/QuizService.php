@@ -4,6 +4,7 @@ namespace App\Services\Quiz;
 
 use App\Models\Exam;
 use App\Models\ExamAttempt;
+use App\Models\ExamMode;
 use App\Models\League;
 use App\Models\LeagueLeaderboard;
 use App\Models\LeagueMembership;
@@ -161,6 +162,12 @@ class QuizService
                     'user_id' => $user->id,
                     'exam_id' => $exam->id,
                     'source' => 'quiz',
+                    // Stamp the canonical 'gaming' exam mode: quiz attempts are
+                    // launched from the gaming-style quiz player, and the results
+                    // page / per-mode analytics render this value (NULL previously
+                    // rendered a blank mode badge and dropped attempts from
+                    // by-mode breakdowns).
+                    'exam_mode_id' => ExamMode::where('name', 'gaming')->value('id'),
                     'start_time' => now(),
                     'expires_at' => $exam->getExpiresAtFor(),
                     'status' => 'started',
@@ -859,6 +866,10 @@ class QuizService
             'auto_submitted' => (bool) $attempt->time_expired,
             'time_expired' => (bool) $attempt->time_expired,
             'score' => (float) $attempt->score,
+            // Mode for the results-page badge. Legacy quiz attempts have a
+            // NULL exam_mode_id (the quiz start path didn't stamp it), so
+            // resolve a truthful label instead of rendering nothing.
+            'mode' => $attempt->examMode?->name ?? ($attempt->source === 'quiz' ? 'gaming' : null),
             'correct_answers' => (int) ($attempt->correct_answers ?? 0),
             'wrong_answers' => (int) ($attempt->wrong_answers ?? 0),
             'skipped_answers' => (int) ($attempt->skipped_answers ?? 0),
@@ -870,6 +881,25 @@ class QuizService
             'time_used_seconds' => $attempt->start_time && $attempt->completed_at
                 ? max(0, (int) $attempt->start_time->diffInSeconds($attempt->completed_at))
                 : 0,
+            // Avg seconds per question: per-answer times preferred, wall-clock
+            // fallback for attempts submitted without timing (older quiz flows).
+            'average_time_per_question' => (function () use ($attempt): float {
+                $totalQuestions = (int) ($attempt->total_questions ?? 0);
+                if ($totalQuestions <= 0) {
+                    return 0;
+                }
+                $summed = (float) StudentAnswer::where('attempt_id', $attempt->id)
+                    ->whereNotNull('time_taken_seconds')
+                    ->sum('time_taken_seconds');
+                if ($summed > 0) {
+                    return round($summed / $totalQuestions, 2);
+                }
+                $wallClock = $attempt->start_time && $attempt->completed_at
+                    ? max(0, (int) $attempt->start_time->diffInSeconds($attempt->completed_at))
+                    : (int) ($attempt->time_taken ?? 0);
+
+                return $wallClock > 0 ? round($wallClock / $totalQuestions, 2) : 0;
+            })(),
             'question_xp' => $questionXp,
             // Replay the awarded-count from the ledger instead of a flat 0:
             // finalize() reports the real count on the live response, so a
