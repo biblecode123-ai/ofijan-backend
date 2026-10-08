@@ -19,10 +19,16 @@ class AudienceAccessTest extends TestCase
     private Plan $freePlan;
     private Plan $premiumPlan;
     private Plan $tutorialPlan;
+    private ?\App\Models\Department $ownDepartment = null;
 
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Every user in these audience-rule tests must have a department so the
+        // exam-access gate decides on the correct department rule (not a
+        // null-dept DEPARTMENT_MISMATCH/INSUFFICIENT_ENTITLEMENT).
+        $this->ownDepartment = \App\Models\Department::factory()->create(['name' => 'Audience Access Dep']);
 
         $this->freePlan = Plan::create([
             'name' => 'Free', 'price' => '0.00', 'duration_days' => 365, 'is_active' => true,
@@ -37,7 +43,7 @@ class AudienceAccessTest extends TestCase
 
     private function makeUser(string $plan = 'free', bool $expired = false): User
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['department_id' => $this->ownDepartment->id]);
 
         if ($plan !== 'free') {
             $planModel = $this->{$plan.'Plan'};
@@ -57,7 +63,7 @@ class AudienceAccessTest extends TestCase
     private function makeExam(string $audience = 'public'): Exam
     {
         $category = ExamCategory::create(['name' => 'Test Category', 'slug' => 'test-category-'.uniqid()]);
-        $creator = User::factory()->create();
+        $creator = User::factory()->create(['department_id' => $this->ownDepartment->id]);
 
         return Exam::create([
             'exam_title' => 'Audience Test Exam '.$audience,
@@ -72,7 +78,7 @@ class AudienceAccessTest extends TestCase
 
     private function makeMaterial(string $audience = 'public'): StudyMaterial
     {
-        $creator = User::factory()->create();
+        $creator = User::factory()->create(['department_id' => $this->ownDepartment->id]);
 
         return StudyMaterial::create([
             'title' => 'Audience Test Note '.$audience,

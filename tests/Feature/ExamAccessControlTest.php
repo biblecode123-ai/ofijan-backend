@@ -322,6 +322,58 @@ class ExamAccessControlTest extends TestCase
             ->assertJsonPath('requires_auth', true);
     }
 
+    public function test_server_issued_signed_cookie_round_trips_to_the_same_budget(): void
+    {
+        $exam = $this->makeExam($this->ownDeptId, 'public', false, 15);
+
+        // No cookie on the first request → the server MINTS one and hands it
+        // back HMAC-signed (`uuid.sig`, see ExamAccessService::signGuestId).
+        $first = $this->getJson("/api/exams/public/{$exam}/questions");
+        $first->assertOk();
+        $this->assertCount(10, $this->questionIds($first));
+
+        $signed = null;
+        foreach ($first->baseResponse->headers->getCookies() as $cookie) {
+            if ($cookie->getName() === 'ofijan_guest_id') {
+                $signed = $cookie->getValue();
+            }
+        }
+
+        $this->assertNotNull($signed, 'the middleware must issue a guest cookie');
+        $this->assertStringContainsString('.', $signed, 'the issued cookie must be HMAC-signed');
+
+        $verified = \App\Services\Exam\ExamAccessService::verifyGuestCookie($signed);
+        $this->assertNotNull($verified, 'a server-issued cookie must verify as trusted');
+        $this->assertSame(
+            $signed,
+            \App\Services\Exam\ExamAccessService::signGuestId($verified),
+            'verify(sign(id)) must round-trip to the exact cookie value'
+        );
+
+        // A tampered signature must NOT be trusted as that identity…
+        $tampered = $signed . 'x';
+        $this->assertNull(
+            \App\Services\Exam\ExamAccessService::verifyGuestCookie($tampered),
+            'a tampered signature must be rejected'
+        );
+
+        // …and replaying the REAL signed cookie continues the same budget:
+        // same 10 questions re-served, never a fresh set.
+        $second = $this->withCookie('ofijan_guest_id', $signed)
+            ->getJson("/api/exams/public/{$exam}/questions");
+        $second->assertOk();
+        $this->assertSame($this->questionIds($first), $this->questionIds($second),
+            'the signed cookie must map back to the same spent budget');
+
+        // Tampered variant from the same device chains via fingerprint — still
+        // never a fresh budget on another exam.
+        $other = $this->makeExam($this->ownDeptId, 'public', false, 12);
+        $this->withCookie('ofijan_guest_id', $tampered)
+            ->getJson("/api/exams/public/{$other}/questions")
+            ->assertStatus(403)
+            ->assertJsonPath('code', 'GUEST_LIMIT_REACHED');
+    }
+
     public function test_devices_behind_the_same_nat_keep_independent_budgets(): void
     {
         $first = $this->makeExam($this->ownDeptId, 'public', false, 15);
