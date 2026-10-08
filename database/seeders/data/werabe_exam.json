@@ -1,0 +1,118 @@
+[
+  {
+    "topic": "Promotion",
+    "question_text": "Which of the five major promotion tools includes building up a positive corporate image and handling unfavorable stories and events?",
+    "explanation": "Public relations is the promotion tool responsible for building a positive corporate image, managing publicity, and handling unfavorable stories/events.",
+    "options": [
+      {"label": "A", "text": "Sales promotion", "is_correct": 0},
+      {"label": "B", "text": "Personal selling", "is_correct": 0},
+      {"label": "C", "text": "Direct marketing", "is_correct": 0},
+      {"label": "D", "text": "Public relations", "is_correct": 1},
+      {"label": "E", "text": "Advertising", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Promotion",
+    "question_text": "\"Buy it now\" is the message of",
+    "explanation": "\"Buy it now\" is a classic sales promotion message designed to trigger immediate purchase behavior.",
+    "options": [
+      {"label": "A", "text": "Personal selling", "is_correct": 0},
+      {"label": "B", "text": "Advertising", "is_correct": 0},
+      {"label": "C", "text": "A non-personal communication channel", "is_correct": 0},
+      {"label": "D", "text": "Sales promotion", "is_correct": 1},
+      {"label": "E", "text": "Publicity", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Promotion",
+    "question_text": "A.Y. McDonald, a manufacturer of pumps and plumbing valves, employs regional salespeople to sell its products to wholesalers and cities. This is an example of",
+    "explanation": "Employing salespeople to directly sell to wholesalers and cities is face-to-face personal selling.",
+    "options": [
+      {"label": "A", "text": "Sales promotion", "is_correct": 0},
+      {"label": "B", "text": "Personal selling", "is_correct": 1},
+      {"label": "C", "text": "Public relations", "is_correct": 0},
+      {"label": "D", "text": "Direct marketing", "is_correct": 0},
+      {"label": "E", "text": "Advertising", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Promotion",
+    "question_text": "HP's advertising agency assembles words and illustrations into an advertisement that will convey the company's intended brand message. In the communication process, HP is",
+    "explanation": "Encoding is the process of converting the intended message into symbolic form.",
+    "options": [
+      {"label": "A", "text": "Messaging", "is_correct": 0},
+      {"label": "B", "text": "Encoding", "is_correct": 1},
+      {"label": "C", "text": "Sending", "is_correct": 0},
+      {"label": "D", "text": "Decoding", "is_correct": 0},
+      {"label": "E", "text": "Responding", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Environment",
+    "question_text": "Your marketing department is currently researching the size, density, location, age, and occupations of your target market. Which environment is being researched?",
+    "explanation": "Demographics study population characteristics such as size, density, location, age, gender, occupation, and income.",
+    "options": [
+      {"label": "A", "text": "Demographic", "is_correct": 1},
+      {"label": "B", "text": "Psychographic", "is_correct": 0},
+      {"label": "C", "text": "Economic", "is_correct": 0},
+      {"label": "D", "text": "Geographic", "is_correct": 0},
+      {"label": "E", "text": "Cultural", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Environment",
+    "question_text": "The ______ environment consists of factors that affect consumer purchasing power and spending patterns.",
+    "explanation": "The economic environment includes factors like income levels, inflation, recession, and savings rates.",
+    "options": [
+      {"label": "A", "text": "Cultural", "is_correct": 0},
+      {"label": "B", "text": "Political", "is_correct": 0},
+      {"label": "C", "text": "Technological", "is_correct": 0},
+      {"label": "D", "text": "Economic", "is_correct": 1},
+      {"label": "E", "text": "Natural", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing Philosophy",
+    "question_text": "Marketing is a process which aims at",
+    "explanation": "Modern marketing focuses on satisfying customer needs as the primary path to achieving organizational goals.",
+    "options": [
+      {"label": "A", "text": "Production", "is_correct": 0},
+      {"label": "B", "text": "Profit-making", "is_correct": 0},
+      {"label": "C", "text": "The satisfaction of customer needs", "is_correct": 1},
+      {"label": "D", "text": "Selling products", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing Philosophy",
+    "question_text": "The term marketing refers to",
+    "explanation": "Marketing as a philosophy is centered on delivering superior customer value and satisfaction.",
+    "options": [
+      {"label": "A", "text": "Advertising, Sales Promotion, Publicity and Public Relational activities", "is_correct": 0},
+      {"label": "B", "text": "A new product needs ideas, Developments, concepts and improvements", "is_correct": 0},
+      {"label": "C", "text": "Sales Planning, Strategy and Implementation", "is_correct": 0},
+      {"label": "D", "text": "A philosophy that stresses customer value and satisfaction", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "Marketing Management",
+    "question_text": "Marketing is ______, there is a constant tension between the formulated side of marketing and the management side.",
+    "explanation": "Marketing combines creative elements (art) with scientific principles (science).",
+    "options": [
+      {"label": "A", "text": "An art", "is_correct": 0},
+      {"label": "B", "text": "A Science", "is_correct": 0},
+      {"label": "C", "text": "Both an \"art\" and a \"science\"", "is_correct": 1},
+      {"label": "D", "text": "Selling", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing Management",
+    "question_text": "Which of the following statements is correct?",
+    "explanation": "This is the official AMA definition of marketing.",
+    "options": [
+      {"label": "A", "text": "Marketing is the term used to refer only to the sales function within a firm.", "is_correct": 0},
+      {"label": "B", "text": "Marketing managers don't usually get involved in production or distribution decisions.", "is_correct": 0},
+      {"label": "C", "text": "Marketing is an activity that considers only the needs of the organization; not the needs of society as a whole.", "is_correct": 0},
+      {"label": "D", "text": "Marketing is the activity, set of institutions, and processes for creating, communicating, delivering, and exchanging offerings that have value for customers, clients, partners, and society at large.", "is_correct": 1}
+    ]
+  }
+]
