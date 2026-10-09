@@ -10,18 +10,27 @@ use Illuminate\Http\Request;
 
 class DepartmentTelegramController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return \App\Models\Department::all()->map(function ($department) {
+        $query = \App\Models\Department::with(['telegramSetting', 'examCategory']);
+
+        if ($request->filled('exam_category_id') && $request->exam_category_id !== 'all') {
+            $query->where('exam_category_id', $request->exam_category_id);
+        }
+
+        return $query->get()->map(function ($department) {
             $setting = $department->telegramSetting;
             return [
                 'id' => $setting ? $setting->id : null,
                 'department_id' => $department->id,
+                'exam_category_id' => $department->exam_category_id,
                 'department' => $department,
                 'chat_id' => $setting ? $setting->chat_id : null,
                 'questions_per_day' => $setting ? $setting->questions_per_day : 5,
                 'send_time' => $setting ? $setting->send_time : null,
-                'enabled' => $setting ? $setting->enabled : false,
+                'enabled' => $setting ? (bool) $setting->enabled : false,
+                'daily_quiz_enabled' => $setting ? (bool) $setting->daily_quiz_enabled : false,
+                'new_question_notifications_enabled' => $setting ? (bool) $setting->new_question_notifications_enabled : false,
             ];
         });
     }
@@ -31,6 +40,8 @@ class DepartmentTelegramController extends Controller
         $validated = $request->validate([
             'chat_id' => 'required|string',
             'enabled' => 'boolean',
+            'daily_quiz_enabled' => 'boolean',
+            'new_question_notifications_enabled' => 'boolean',
             'questions_per_day' => 'integer|min:1|max:50',
             'send_time' => 'nullable|date_format:H:i',
             'timezone' => 'string',
@@ -51,7 +62,7 @@ class DepartmentTelegramController extends Controller
             return response()->json(['error' => 'Telegram not configured for this department'], 422);
         }
 
-        $result = $telegramService->sendMessage($setting->chat_id, "✅ Ofijan Telegram connection test successful.\n\nDepartment: {$department->name}");
+        $result = $telegramService->sendMessage($setting->chat_id, "Ofijan Telegram connection test successful.\n\nDepartment: {$department->name}");
         
         return response()->json($result);
     }
