@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\ExamAttempt;
 use App\Models\OptionStatistic;
 use App\Models\Question;
-use App\Models\QuestionStat;
 use App\Models\StudentAnswer;
 use App\Events\ExamSubmitted;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +24,20 @@ class ExamSubmissionService
                 ->where('exam_id', $attempt->exam_id)
                 ->pluck('question_id')
                 ->toArray();
+
+            // ACCESS: a capped attempt (non-Premium student on a Premium exam
+            // in an eligible department) only covers the questions the student
+            // was allowed to see. Grading counts exactly that subset — the
+            // questions past the lock were never served, so they must not be
+            // counted as skipped either.
+            $attemptAllowedIds = $attempt->access_question_ids;
+            if (! empty($attemptAllowedIds) && is_array($attemptAllowedIds)) {
+                $allowed = array_flip(array_map('intval', $attemptAllowedIds));
+                $examQuestionIds = array_values(array_filter(
+                    $examQuestionIds,
+                    fn ($questionId) => isset($allowed[(int) $questionId])
+                ));
+            }
 
             $totalQuestions = count($examQuestionIds);
             $correctAnswers = 0;
@@ -62,14 +75,11 @@ class ExamSubmissionService
                         $this->updateOptionStatistics($questionId, $studentAnswer->selected_option_id);
                     }
 
-                    // Update question statistics
-                    $this->updateQuestionStatistics(
-                        $attempt->exam_id,
-                        $questionId,
-                        $isCorrect,
-                        $isSkipped,
-                        $attempt->user_id
-                    );
+                    // NOTE: per-question QuestionStat + StudentQuestionAnalytics
+                    // updates happen exactly once, in the ExamSubmitted listener
+                    // (UpdateQuestionStatistics -> QuestionStatisticsService).
+                    // This method used to also call updateQuestionStatistics()
+                    // here, double-counting every answer in question_stats.
 
                     if ($isSkipped) {
                         $skippedAnswers++;
@@ -82,13 +92,13 @@ class ExamSubmissionService
                 }
             }
 
-            // Count questions that weren't answered as skipped
+            // Count questions that weren't answered as skipped. Their
+            // question_stats entries are recorded by the listener, which
+            // derives the same unanswered set (see QuestionStatisticsService).
             $answeredQuestionIds = array_column($answers, 'question_id');
             foreach ($examQuestionIds as $qId) {
                 if (! in_array($qId, $answeredQuestionIds)) {
                     $skippedAnswers++;
-                    // Update question statistics for skipped question
-                    $this->updateQuestionStatistics($attempt->exam_id, $qId, false, true, $attempt->user_id);
                 }
             }
 
@@ -224,42 +234,6 @@ class ExamSubmissionService
     }
 
     /**
-     * Update question statistics.
-     *
-     * @param  int  $examId
-     * @param  int  $questionId
-     * @param  bool  $isCorrect
-     * @param  bool  $isSkipped
-     * @param  int|null  $studentId
-     * @return void
-     */
-    private function updateQuestionStatistics($examId, $questionId, $isCorrect, $isSkipped, $userId = null)
-    {
-        $stat = QuestionStat::firstOrNew([
-            'exam_id' => $examId,
-            'question_id' => $questionId,
-        ]);
-
-        $stat->recordAnswer($isCorrect, $isSkipped);
-
-        // Update unique users count
-        if ($userId) {
-            $alreadyAnswered = StudentAnswer::where('question_id', $questionId)
-                ->whereHas('attempt', function ($query) use ($examId, $userId) {
-                    $query->where('exam_id', $examId)
-                        ->where('user_id', $userId)
-                        ->where('status', 'completed');
-                })
-                ->exists();
-
-            if (! $alreadyAnswered) {
-                $stat->unique_users_count = ($stat->unique_users_count ?? 0) + 1;
-                $stat->save();
-            }
-        }
-    }
-
-    /**
      * Update the exam attempt with final score.
      *
      * @param  int  $score
@@ -281,7 +255,17 @@ class ExamSubmissionService
         $examQuestionsData = DB::table('exam_questions')
             ->where('exam_id', $attempt->exam_id)
             ->get();
-        
+
+        // ACCESS: a capped attempt's maximum is the subset it covers (see
+        // processSubmission) — never the whole exam.
+        $attemptAllowedIds = $attempt->access_question_ids;
+        if (! empty($attemptAllowedIds) && is_array($attemptAllowedIds)) {
+            $allowed = array_flip(array_map('intval', $attemptAllowedIds));
+            $examQuestionsData = $examQuestionsData->filter(
+                fn ($q) => isset($allowed[(int) $q->question_id])
+            )->values();
+        }
+
         // Calculate maximum possible points based on each question's points value
         $maxPoints = $examQuestionsData->sum(function ($q) {
             return $q->points ?? 1;
@@ -305,6 +289,10 @@ class ExamSubmissionService
             'pass_mark' => $passMark,
             'passed' => $passed,
             'end_time' => now(),
+            // Trends / attempts-by-month / month-streak queries read
+            // completed_at — without it every submitted attempt looked
+            // "unfinished" to them even though status was completed.
+            'completed_at' => $attempt->completed_at ?? now(),
             'status' => 'completed',
         ]);
     }

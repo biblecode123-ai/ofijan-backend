@@ -1330,3 +1330,5 @@ class CivilEngineeringExitExamSeeder extends Seeder
         $this->command->info('A.A.I.T Civil Engineering Model Exit Exam created with ' . count($questions) . ' questions.');
     }
 }
+
+

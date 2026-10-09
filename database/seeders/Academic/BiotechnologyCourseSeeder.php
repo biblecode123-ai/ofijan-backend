@@ -59,3 +59,4 @@ class BiotechnologyCourseSeeder extends Seeder
         $this->command->info('Seeded ' . count($courses) . ' Biotechnology exit-exam courses (department ' . $deptId . ').');
     }
 }
+

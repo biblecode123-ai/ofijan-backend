@@ -2595,3 +2595,5 @@ class AccountingExitExamSeeder extends Seeder
         $this->command->info("Exam: 'Fundamentals of Accounting I & II Exit Exam' (ID: {$examId}) with category: Exit Exam.");
     }
 }
+
+

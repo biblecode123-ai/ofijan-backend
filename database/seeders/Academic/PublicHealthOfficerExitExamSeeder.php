@@ -1331,3 +1331,5 @@ class PublicHealthOfficerExitExamSeeder extends Seeder
         $this->command->info('B.Sc. Public Health Officer National Exit Examination created with ' . count($questions) . ' questions.');
     }
 }
+
+

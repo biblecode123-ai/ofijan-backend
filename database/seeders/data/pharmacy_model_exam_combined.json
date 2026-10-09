@@ -1,0 +1,704 @@
+[
+    {
+        "id": 97,
+        "question": "Which of the following is the most common pathogen in acute otitis media?",
+        "options": [
+            "Viruses",
+            "S. pneumoniae",
+            "H. influenza",
+            "Moraxella catarrhalis"
+        ],
+        "correctAnswer": "b",
+        "explanation": "Streptococcus pneumoniae is the most common bacterial cause of acute otitis media, accounting for approximately 30–40% of cases. Haemophilus influenzae (non-typeable) and Moraxella catarrhalis are also common but less frequent. Viruses can cause otitis media but are not the most common overall pathogen.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 98,
+        "question": "A 16-day-old full-term neonate presents to the emergency department with seizures. Sepsis and meningitis are suspected, and cultures are obtained. Which antibiotic regimen is most appropriate for this neonate?",
+        "options": [
+            "Ceftriaxone and ampicillin",
+            "Ceftoxime and ampicillin",
+            "Clindamycin and gentamycin",
+            "Ceftriaxone and gentamycin"
+        ],
+        "correctAnswer": "b",
+        "explanation": "For neonatal sepsis\/meningitis, the standard empiric regimen is ampicillin plus a third-generation cephalosporin (cefotaxime preferred over ceftriaxone). Ceftriaxone is avoided in neonates because it can displace bilirubin and cause kernicterus. Cefotaxime plus ampicillin covers Group B Streptococcus, Listeria monocytogenes, and gram-negative organisms.",
+        "bloomsLevel": "Applying"
+    },
+    {
+        "id": 99,
+        "question": "Which of the following is not a risk factor of stroke?",
+        "options": [
+            "Hypertension",
+            "Low birth weight",
+            "Diabetes Mellitus",
+            "Optimize head of bed"
+        ],
+        "correctAnswer": "d",
+        "explanation": "\"Optimize head of bed\" is not a risk factor for stroke; it is a nursing intervention. Hypertension, low birth weight (which is associated with increased risk of stroke later in life), and diabetes mellitus are all established risk factors for stroke.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 100,
+        "question": "All of the following can be the outcome of drug metabolism except",
+        "options": [
+            "Conversion of inactive drug into active metabolite",
+            "Conversion of the active drug into the active metabolite",
+            "Conversion of active drug to toxic metabolite",
+            "Conversion of polar drug to non-polar metabolite"
+        ],
+        "correctAnswer": "d",
+        "explanation": "Drug metabolism generally converts non-polar (lipophilic) drugs into polar (hydrophilic) metabolites to facilitate excretion. The reverse—conversion of polar drug to non-polar metabolite—is not a typical outcome of drug metabolism. Prodrug activation (a), active metabolite formation (b), and toxic metabolite formation (c) are all possible outcomes.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 101,
+        "question": "Except for one, all of the following techniques can improve medicine accessibility by lowering costs.",
+        "options": [
+            "Reduction of drug taxes and distribution margins",
+            "Promotion of competition",
+            "Generic substitution",
+            "None of the above"
+        ],
+        "correctAnswer": "d",
+        "explanation": "All of the listed techniques (reduction of taxes\/margins, promotion of competition, and generic substitution) are valid strategies to lower medicine costs and improve accessibility. Therefore, \"None of the above\" is the correct answer since all options are valid.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 102,
+        "question": "Which ointment base is suitable to formulate drug which is liable to hydrolysis?",
+        "options": [
+            "Water-soluble bases",
+            "Hydrocarbon bases",
+            "Absorption base",
+            "Water-Removable Bases"
+        ],
+        "correctAnswer": "b",
+        "explanation": "Hydrocarbon bases (oleaginous bases) such as white petrolatum are anhydrous and contain no water. They are suitable for drugs liable to hydrolysis because hydrolysis requires water. Water-soluble bases, absorption bases, and water-removable bases all contain water or can absorb water, making them unsuitable for moisture-sensitive drugs.",
+        "bloomsLevel": "Applying"
+    },
+    {
+        "id": 103,
+        "question": "A 45 years old male develops severe thrombocytopenia in response to treatment with an anticoagulant. Which of the following drugs is most likely responsible for this patient's thrombocytopenia?",
+        "options": [
+            "Dabigatran",
+            "Warfarin",
+            "Prasugrel",
+            "Unfractionated Heparin"
+        ],
+        "correctAnswer": "d",
+        "explanation": "Unfractionated heparin can cause heparin-induced thrombocytopenia (HIT), a serious immune-mediated reaction characterized by a significant drop in platelet count. Warfarin can cause skin necrosis but not typically thrombocytopenia. Dabigatran and prasugrel are not classically associated with thrombocytopenia.",
+        "bloomsLevel": "Applying"
+    },
+    {
+        "id": 104,
+        "question": "Assume a formulation scientist is considering manufacturing oral suspensions and decided to use surfactants with HLB between 7 & 9. The active pharmaceutical ingredient is most likely",
+        "options": [
+            "Non-diffusible type",
+            "Poorly wettable type",
+            "Diffusible type",
+            "Polymorphic type"
+        ],
+        "correctAnswer": "b",
+        "explanation": "Surfactants with HLB values between 7 and 9 are suitable as wetting agents for poorly wettable powders. They reduce the interfacial tension between the solid particles and the liquid medium, allowing the powder to be wetted and dispersed. HLB 8–18 is for oil-in-water emulsifiers, and HLB 3–6 is for water-in-oil emulsifiers.",
+        "bloomsLevel": "Applying"
+    },
+    {
+        "id": 105,
+        "question": "Which of the following traditional medicine systems follows the principle 'like cures like'.",
+        "options": [
+            "Aromatherapy",
+            "Ayurveda",
+            "Naturopathy",
+            "Homeopathy"
+        ],
+        "correctAnswer": "d",
+        "explanation": "Homeopathy is based on the principle of \"like cures like\" (similia similibus curentur), meaning a substance that causes symptoms in a healthy person can cure similar symptoms in a sick person. Aromatherapy uses essential oils, Ayurveda is a traditional Indian system, and naturopathy uses natural remedies.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 106,
+        "question": "When was DACA re-structured as Food, Medicine and Health Care Administration and Control Authority (EFMHACA) of Ethiopia?",
+        "options": [
+            "1964",
+            "1999",
+            "1995",
+            "2010"
+        ],
+        "correctAnswer": "d",
+        "explanation": "The Drug Administration and Control Authority (DACA) was re-structured as the Food, Medicine and Health Care Administration and Control Authority (EFMHACA) of Ethiopia in 2010 by Proclamation No. 661\/2009. This restructuring expanded its mandate to include food and health care administration.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 107,
+        "question": "In the preparation of pharmaceutical capsule shell, which excipients are contributed for the flexibility of the shell?",
+        "options": [
+            "Glidant and Lubricant",
+            "Binder and filler",
+            "Plasticizer and water",
+            "Disintegrant and antiadherent"
+        ],
+        "correctAnswer": "c",
+        "explanation": "In hard gelatin capsule shells, plasticizers (such as glycerin or sorbitol) and water are added to provide flexibility and prevent brittleness. Glidants and lubricants are used in tablet manufacturing, binders and fillers are for tablet granulation, and disintegrants and antiadherents are tablet excipients.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 108,
+        "question": "Which of the following techniques would be most useful to identify and quantify the presence of a known impurity in a drug substance?",
+        "options": [
+            "NMR",
+            "MS",
+            "HPLC",
+            "IR"
+        ],
+        "correctAnswer": "c",
+        "explanation": "HPLC (High-Performance Liquid Chromatography) is the most useful technique for both identifying and quantifying impurities in drug substances. It provides separation, identification (by retention time), and quantification (by peak area). NMR and MS provide structural information but are less quantitative for routine impurity testing. IR provides structural fingerprints but is not quantitative.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 109,
+        "question": "What is the purpose of a medication reconciliation process in a dispensary?",
+        "options": [
+            "To ensure patients receive the correct medication and dosage",
+            "To manage inventory levels",
+            "To provide pharmaceutical advice to patients",
+            "To provide medical advice to patients"
+        ],
+        "correctAnswer": "a",
+        "explanation": "Medication reconciliation is the process of comparing a patient's medication orders with all medications the patient is currently taking, to identify discrepancies and prevent errors. The primary purpose is to ensure patients receive the correct medication and dosage. It is not primarily for inventory management or providing medical advice.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 110,
+        "question": "What is the advantage of combining beta blockers with long-acting nitrates?",
+        "options": [
+            "Bradycardia due to nitrate is blocked by beta blocker",
+            "Tachycardia due to nitrates is blocked by beta blockers",
+            "Nitrates decreases only after load while beta blockers decrease preload",
+            "Beta-blockers"
+        ],
+        "correctAnswer": "b",
+        "explanation": "Nitrates cause reflex tachycardia as a compensatory response to vasodilation. Beta blockers block this reflex tachycardia, making the combination beneficial in angina management. Nitrates primarily decrease preload, while beta blockers decrease heart rate and contractility.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 111,
+        "question": "Herbal remedies are available in all of the following forms EXCEPT",
+        "options": [
+            "Tinctures and teas",
+            "Standardized extracts",
+            "Freeze-dried extracts",
+            "Injectable solutions"
+        ],
+        "correctAnswer": "d",
+        "explanation": "Herbal remedies are commonly available as tinctures, teas, standardized extracts, and freeze-dried extracts. Injectable solutions are not a standard or common form for herbal remedies due to sterility, safety, and regulatory concerns.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 112,
+        "question": "Which of the following shift led to the decreased intensity of absorption?",
+        "options": [
+            "Bathochromic",
+            "Hyperchromic",
+            "Hyposchromic",
+            "Hypochromic"
+        ],
+        "correctAnswer": "c",
+        "explanation": "A hypsochromic shift (blue shift) is a shift of absorption maximum to shorter wavelengths. A hypochromic shift is a decrease in absorption intensity. The question asks about decreased intensity, so the correct answer should be hypochromic, but since hypochromic is not an option, the question may be flawed. However, among the options, \"Hyposchromic\" (likely a misspelling of hypochromic) is the closest.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 113,
+        "question": "Which antiretroviral drug should be used in HIV patients co-infected with hepatitis B virus?",
+        "options": [
+            "Zidovudine",
+            "Abacavir",
+            "Tenofovir",
+            "Nevirapine"
+        ],
+        "correctAnswer": "c",
+        "explanation": "Tenofovir is active against both HIV and hepatitis B virus (HBV), making it the preferred antiretroviral for HIV\/HBV co-infected patients. It is part of the first-line ART regimen. Zidovudine, abacavir, and nevirapine do not have activity against HBV.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 114,
+        "question": "Why do the more specific objectives of medicine policy differ by country?",
+        "options": [
+            "The structure of the health care system differ by country",
+            "The number of trained pharmacists and physicians vary from country to country",
+            "The capacity of the drug regulatory authority differs from country to country",
+            "All of the above"
+        ],
+        "correctAnswer": "d",
+        "explanation": "National medicine policy objectives differ by country due to differences in healthcare system structure, human resource availability (pharmacists, physicians), and regulatory capacity. All of these factors influence the specific objectives and strategies of a country's medicine policy.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 115,
+        "question": "Which one of the following is not recommended in the workup of patients with suspected meningitis?",
+        "options": [
+            "Performance of lumbar puncture",
+            "Delay of anti-biotics until CT scan results arrive",
+            "Conducting a CBC tests",
+            "Administration of steroid as soon as possible"
+        ],
+        "correctAnswer": "b",
+        "explanation": "In suspected bacterial meningitis, antibiotics should be administered immediately, without waiting for CT scan results, because delay increases mortality and morbidity. Lumbar puncture, CBC, and steroid administration (before or with antibiotics) are appropriate. CT scan is done before LP only if there are signs of raised intracranial pressure.",
+        "bloomsLevel": "Applying"
+    },
+    {
+        "id": 116,
+        "question": "Which of the following is not true about community acquired pneumonia in patients with no hospitalization history and comorbidity?",
+        "options": [
+            "It is predominantly caused by Streptococcus pneumoniae",
+            "Macrolides may be considered to cover atypical organisms",
+            "Ceftazidime is initially considered to cover Pseudomonas aeruginosa",
+            "Changing antibiotics is recommended after 72 hour, if the patient remain febrile"
+        ],
+        "correctAnswer": "c",
+        "explanation": "Ceftazidime is not a first-line empiric choice for community-acquired pneumonia (CAP) in patients without comorbidities. Pseudomonas aeruginosa coverage is not routinely needed in uncomplicated CAP. S. pneumoniae is the most common pathogen, macrolides cover atypicals, and antibiotic change after 72 hours if no improvement is a valid recommendation.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 117,
+        "question": "For TIME-dependent antibiotics, bacterial eradication is a function of:",
+        "options": [
+            "Slow rate of bactericidal action",
+            "Frequent drug administration",
+            "Post antibiotic effect",
+            "Administering large dose once"
+        ],
+        "correctAnswer": "b",
+        "explanation": "Time-dependent antibiotics (e.g., beta-lactams) require that the drug concentration remain above the minimum inhibitory concentration (MIC) for a sufficient percentage of the dosing interval. Frequent administration (or prolonged\/continuous infusion) helps maintain levels above MIC. Concentration-dependent antibiotics (e.g., aminoglycosides) are dosed less frequently with larger doses.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 118,
+        "question": "Which one of the following is false about determine the ultimate question in systematic approach to receiving and answering questions on drugs?",
+        "options": [
+            "It is the actual question for which you are seeking an answer",
+            "It is optional because most of the ultimate question are similar to the original question",
+            "It is helpful to categorize questions for effective search",
+            "It is decided on common agreement with the requester"
+        ],
+        "correctAnswer": "b",
+        "explanation": "Determining the ultimate question is not optional; it is a critical step in the systematic approach to drug information. The ultimate question may differ from the original question and requires clarification with the requester. It helps categorize the question and guide the search strategy.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 119,
+        "question": "Which one of the following is false about acute coronary syndrome?",
+        "options": [
+            "Angina pain during exertion is the whole mark of patients with acute coronary syndrome",
+            "Atherosclerosis is the major cause of acute coronary syndrome",
+            "ST-segment elevated myocardial infarction is more severe that Non-ST-segment elevated acute coronary syndrome",
+            "Combination of Aspirin 81mg po daily and Clopidogrel 75mg po daily prevent recurrent cardiovascular event"
+        ],
+        "correctAnswer": "a",
+        "explanation": "Acute coronary syndrome (ACS) includes unstable angina, NSTEMI, and STEMI. Angina pain during exertion is characteristic of stable angina, not ACS. ACS pain typically occurs at rest or with minimal exertion and is more severe and prolonged. Atherosclerosis is the major cause, STEMI is more severe than NSTEMI, and dual antiplatelet therapy prevents recurrent events.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 120,
+        "question": "Which one of the following is specific to neonatal meningitis?",
+        "options": [
+            "S. pneumoniae",
+            "H. influenza",
+            "Group B streptococci",
+            "E.coli"
+        ],
+        "correctAnswer": "c",
+        "explanation": "Group B Streptococcus (GBS) is the most common cause of neonatal meningitis, along with E. coli and Listeria monocytogenes. S. pneumoniae and H. influenzae are more common in older children and adults. GBS is specifically associated with neonatal infections.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 121,
+        "question": "Concomitant administration of phenobarbital with warfarin may result in",
+        "options": [
+            "Decrease warfarin activity",
+            "Increase risk of bleeding from warfarin",
+            "Decrease phenobarbital activity",
+            "Increase phenobarbital activity"
+        ],
+        "correctAnswer": "a",
+        "explanation": "Phenobarbital is a potent enzyme inducer that increases the metabolism of warfarin, reducing its anticoagulant effect and decreasing warfarin activity. This can lead to decreased INR and increased risk of thrombosis. The interaction does not significantly affect phenobarbital levels.",
+        "bloomsLevel": "Applying"
+    },
+    {
+        "id": 122,
+        "question": "Which of the following regimens would be the best option for a 32-years-old pregnant female recently diagnosed with active TB?",
+        "options": [
+            "Isoniazid, rifampin, and pyrazinamide",
+            "Isoniazid, rifampin, and ethambutol",
+            "Isoniazid, streptomycin, and pyrazinamide",
+            "Isoniazid, streptomycin, and pyrazinamide"
+        ],
+        "correctAnswer": "b",
+        "explanation": "In pregnancy, streptomycin is contraindicated (ototoxic to fetus) and pyrazinamide is generally avoided (limited safety data). The preferred regimen for active TB in pregnancy is isoniazid, rifampin, and ethambutol for 2 months, followed by isoniazid and rifampin for 7 months.",
+        "bloomsLevel": "Applying"
+    },
+    {
+        "id": 123,
+        "question": "A 48-year-old woman was hospitalized in JMC for complicated community-acquired pneumonia and treated with ceftriaxone 1gm BID. On day 4, she develops severe diarrhea. Stool is positive for Clostridium difficile toxin. What is the best treatment?",
+        "options": [
+            "Stool is positive for Clostridium difficile toxin. What is the best treatment?\n\na. Metronidazole 500mg tid 10 days",
+            "Ceftriaxone 1g daily for 7 days",
+            "Doxycycline 100mg daily 10 days",
+            "Vancomycin 1gm Tid for 10 days"
+        ],
+        "correctAnswer": "d",
+        "explanation": "For severe Clostridium difficile infection (CDI), oral vancomycin is the treatment of choice. Metronidazole is an alternative for mild-to-moderate CDI. The patient has severe diarrhea (complicated CAP requiring hospitalization), so oral vancomycin is preferred. Ceftriaxone should be discontinued as it is the precipitating antibiotic.",
+        "bloomsLevel": "Applying"
+    },
+    {
+        "id": 124,
+        "question": "TD is a 45-year-old patient severely immunocompromised with human immunodeficiency virus (HIV) and TB coinfection. Which of the following is the most appropriate treatment approach in this patient?",
+        "options": [
+            "Immunologic failure",
+            "Clinical failure",
+            "Virologic failure",
+            "Nonadherence to medication"
+        ],
+        "correctAnswer": "a",
+        "explanation": "The question appears to ask about the type of treatment failure or the appropriate approach. In HIV\/TB coinfection, the patient may experience immunologic failure (failure to increase CD4 count), virologic failure (failure to suppress viral load), or clinical failure (new opportunistic infections). The term \"immunologic failure\" is the most relevant to the scenario of severe immunocompromise. However, the question is ambiguous.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 125,
+        "question": "Which one of the following is the primary role of alkaloids and glycosides?",
+        "options": [
+            "Reproduction",
+            "Protection",
+            "Survival",
+            "Growth"
+        ],
+        "correctAnswer": "b",
+        "explanation": "Alkaloids and glycosides are secondary metabolites produced by plants primarily for defense\/protection against herbivores, pathogens, and competitors. They are not involved in primary functions like reproduction, survival (in the basic sense), or growth.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 126,
+        "question": "Which of the following is not a common function of a dispensary?",
+        "options": [
+            "Dispensing medication",
+            "Providing pharmaceutical care",
+            "Conducting medical examinations",
+            "Managing inventory"
+        ],
+        "correctAnswer": "c",
+        "explanation": "Dispensaries dispense medications, provide pharmaceutical care, and manage inventory. Conducting medical examinations is a clinical function performed by physicians, not pharmacists in a dispensary.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 127,
+        "question": "Which of the following activities could improve the stability of suspension?",
+        "options": [
+            "Decreasing the particle size of dispersed phase, be used as vehicle for elixirs and linctuses",
+            "Increasing the interfacial tension",
+            "Decreasing the surface area",
+            "Flocculation"
+        ],
+        "correctAnswer": "d",
+        "explanation": "Flocculation is a process where particles aggregate into loose flocs that do not form a hard cake at the bottom, allowing easy redispersion. This improves the physical stability of suspensions. Decreasing particle size (option a) also improves stability, but the option is incorrectly worded. Increasing interfacial tension (b) and decreasing surface area (c) would worsen stability.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 128,
+        "question": "A drug that increases insulin secretion by blocking ATP-sensitive potassium channels on cardiac β cells is",
+        "options": [
+            "Sitagliptin",
+            "Metformin",
+            "Repaglinide",
+            "Acarbose"
+        ],
+        "correctAnswer": "c",
+        "explanation": "Repaglinide is a meglitinide that closes ATP-sensitive potassium channels on pancreatic beta cells, leading to depolarization and increased insulin secretion. Sitagliptin is a DPP-4 inhibitor, metformin is a biguanide, and acarbose is an alpha-glucosidase inhibitor.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 129,
+        "question": "Which of the following is an advantage of using a diode array detector in UV-Visible spectrophotometry?",
+        "options": [
+            "High sensitivity",
+            "Wide dynamic range",
+            "Ability to scan over a range of wavelengths simultaneously",
+            "High resolution"
+        ],
+        "correctAnswer": "c",
+        "explanation": "A diode array detector can simultaneously detect multiple wavelengths, allowing rapid spectral scanning and multi-component analysis. This is its main advantage over single-wavelength detectors. Sensitivity, dynamic range, and resolution are not the primary advantages.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 130,
+        "question": "A 50 year old female hypertensive patient has been placed on a diuretic to control his high blood pressure. However, after a few weeks, he develops an acute gouty attack. If the gouty attack is precipitated by the diuretic therapy, which of the following drugs has he most likely been taking?",
+        "options": [
+            "Acetazolamide",
+            "Eplerenone",
+            "Furosemide",
+            "Hydrochlorothiazide"
+        ],
+        "correctAnswer": "d",
+        "explanation": "Thiazide diuretics (hydrochlorothiazide) increase uric acid levels by decreasing renal excretion of urate, which can precipitate gout. Furosemide (loop diuretic) can also increase uric acid but less commonly. Eplerenone (aldosterone antagonist) and acetazolamide (carbonic anhydrase inhibitor) are less likely to cause gout.",
+        "bloomsLevel": "Applying"
+    },
+    {
+        "id": 131,
+        "question": "In which of the following applications is HPLC commonly used?",
+        "options": [
+            "Separation of proteins and other large biomolecules",
+            "Analysis of elemental composition of samples",
+            "Analysis of volatile compounds in environmental samples",
+            "Quantification of drug substances and drug products"
+        ],
+        "correctAnswer": "d",
+        "explanation": "HPLC is most commonly used in pharmaceutical analysis for the quantification of drug substances and drug products. It can also separate proteins and large biomolecules (with appropriate columns), but its primary pharmaceutical application is drug quantification. Elemental analysis is done by atomic spectroscopy, and volatile compounds are analyzed by GC.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 132,
+        "question": "Pharmacists who are motivated more toward the ethical virtue of nonmaleficence rather than beneficence will be more likely to:",
+        "options": [
+            "Encourage patients to obtain prescriptions for any legitimate indication they might have",
+            "Discourage patients from getting the annual vaccines",
+            "Take extra time during counselling sessions to emphasize all possible side effects",
+            "Recommend specific drug stores from which patients can get quality medicines"
+        ],
+        "correctAnswer": "c",
+        "explanation": "Nonmaleficence emphasizes \"do no harm.\" A pharmacist focused on nonmaleficence would be more likely to thoroughly warn patients about potential side effects and risks to prevent harm. Beneficence focuses on doing good (e.g., encouraging vaccinations, recommending quality sources).",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 133,
+        "question": "A 56-year-old woman with a long history of untreated hypertension is admitted to internal medicine ward because of severe headache and confusion. The patient is oriented to person, but not to time or place. Her blood pressure is 230\/140 mmHg pulse is 86\/min and RR is 1.8\/min. Funduscopic examination reveals optic disk edema, and a dipstick test shows protein in the urine. Which of the following is the most apparent cause of the problem?",
+        "options": [
+            "Clonidine",
+            "Hydralazines",
+            "Furosemide",
+            "Sodium Nitroprusside"
+        ],
+        "correctAnswer": "b",
+        "explanation": "The patient has hypertensive emergency with encephalopathy (severe headache, confusion, optic disk edema). The question asks about the cause of the problem, but the options are treatments. Hydralazine is a direct vasodilator that can cause reflex tachycardia and is not the preferred agent for hypertensive emergency with encephalopathy. Sodium nitroprusside is the drug of choice for hypertensive emergency. The question may be asking which drug is most likely causing the problem, but none of the listed drugs are likely causes of the hypertensive emergency itself. The question is ambiguous.",
+        "bloomsLevel": "Applying"
+    },
+    {
+        "id": 134,
+        "question": "A suspension preparation is manufactured from poorly water soluble drug. From the bulk of the preparation, samples were taken and analyzed for drug content. The results comply with content specification indicated in the pharmacopoeia. Then, the bulk was filled into 120 ml bottles. Later on representative samples were taken from filled bottles, analyzed and assay result showed that drug content of each samples were below pharmacopeial limit. Assume that the analytical instrument is operating properly. What can be a reason for the drug content to be below pharmacopeial limit?",
+        "options": [
+            "Then, the bulk was filled into 120 ml bottles. Later on representative samples were taken from filled bottles, analyzed and assay result showed that drug content of each samples were below pharmacopeial limit. Assume that the analytical instrument is operating properly. What can be a reason for the drug content to be below pharmacopeial limit?\n\na. Small sample sizes may be subjected to analysis",
+            "Failure to shake the bottles prior to sampling",
+            "Filling each bottle with continuous mixing",
+            "Filling each bottle without continuous mixing"
+        ],
+        "correctAnswer": "d",
+        "explanation": "When filling suspensions into bottles without continuous mixing, the drug particles can settle, leading to non-uniform distribution. Some bottles may receive more drug and others less, resulting in below-limit content in some bottles. Continuous mixing during filling ensures uniformity. Failure to shake before sampling (b) would affect the assay of samples, but the problem is at the filling stage.",
+        "bloomsLevel": "Applying"
+    },
+    {
+        "id": 135,
+        "question": "What is the role of a pharmacist in medication management?",
+        "options": [
+            "Ensuring patients receive the correct medication and dosage",
+            "Conducting medical examinations",
+            "Performing ECG investigation",
+            "Diagnosing medical conditions"
+        ],
+        "correctAnswer": "a",
+        "explanation": "The pharmacist's role in medication management includes ensuring appropriate medication selection, dosing, dispensing, and monitoring to optimize patient outcomes. Conducting medical examinations, performing ECG, and diagnosing medical conditions are physician responsibilities.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 136,
+        "question": "A 67-year-old man who had been a known COPD patient for the previous two months was brought in for a prescription refill at the follow-up clinic. He smoked for the past ten years, but he has no prior history of other chronic illnesses. His current medications was: SABA prn, prednisolone 30 mg\/day, fluticasone 160 mcg BID. He currently smoke one piece of cigarette in a week. Which of the following recommendations has effect on improving lung functions of the patient?",
+        "options": [
+            "Inhaled SABA",
+            "Inhaled Corticosteroid",
+            "Systemic corticosteroid",
+            "Optimize head of bed"
+        ],
+        "correctAnswer": "b",
+        "explanation": "Inhaled corticosteroids (ICS) are the most effective long-term controller medications for COPD, improving lung function and reducing exacerbations. The patient is already on fluticasone (ICS). SABA is for acute symptom relief, systemic corticosteroids are for acute exacerbations, and \"optimize head of bed\" is a nursing intervention, not a drug therapy.",
+        "bloomsLevel": "Applying"
+    },
+    {
+        "id": 137,
+        "question": "What is the major concern with a 72-year-old woman using prednisone for knee problems for a prolonged period of time?",
+        "options": [
+            "Hypertension",
+            "Precipitation of a stroke",
+            "Renal insufficiency",
+            "Osteoporosis"
+        ],
+        "correctAnswer": "d",
+        "explanation": "Long-term systemic corticosteroid use (prednisone) is a major risk factor for osteoporosis, especially in postmenopausal women. It also causes hypertension, but osteoporosis is the most significant concern for this patient population. Stroke and renal insufficiency are not direct major concerns of prednisone therapy.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 138,
+        "question": "One of the following statement is not true about Ergot alkaloid ergotamine",
+        "options": [
+            "Ergotamine is used to treat severe throbbing headaches such as migraine and cluster headaches",
+            "Ergotamine is not a pain reliever",
+            "Ergotamine is highly toxic and can result in nausea and vomiting",
+            "The bioavailability of ergotamine by oral route of administration is better than intramuscular or intravenous administration"
+        ],
+        "correctAnswer": "d",
+        "explanation": "Ergotamine has poor oral bioavailability due to extensive first-pass metabolism. Its bioavailability is better via intramuscular or intravenous routes. The other statements are true: it is used for migraine\/cluster headaches, it is not a general pain reliever, and it is highly toxic (nausea, vomiting, vasospasm).",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 139,
+        "question": "LT was admitted to medical ward of JMC before a week with a diagnosis of cirrhosis. Associated with this he developed ascites. Which of the following diuretic regimen is recommended for the management of ascites in LT?",
+        "options": [
+            "Furosemide 40mg daily",
+            "Furosemide 100mg daily + Spironolactone 4mg daily",
+            "Spironolactone 100mg daily + Furosemide 40mg daily",
+            "Hydrochlorothiazide 25mg po daily + spironolactone 100mg po daily"
+        ],
+        "correctAnswer": "c",
+        "explanation": "The recommended diuretic regimen for ascites in cirrhosis is spironolactone (100 mg daily) combined with furosemide (40 mg daily), in a ratio of 100:40 (spironolactone:furosemide). This combination is more effective than either agent alone and helps maintain potassium balance.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 140,
+        "question": "A 20-year-old female asthmatic patient who visited the follow-up clinic complained of daily shortness of breath and more than once a week of night awakening cough. She had previously been taking SABA on her own. Based on the present symptoms, which of the following is appropriate recommendation therapy?",
+        "options": [
+            "Continue SABA prn alone",
+            "Add Low dose of ICS",
+            "Add Low dose of ICS plus LABA",
+            "Add Medium dose of ICS plus LABA"
+        ],
+        "correctAnswer": "b",
+        "explanation": "The patient has mild persistent asthma (daily symptoms, nighttime awakenings more than once a week). According to GINA guidelines, the preferred controller therapy for mild persistent asthma is a low-dose inhaled corticosteroid (ICS). SABA alone is only for intermittent asthma. ICS + LABA is for moderate persistent asthma.",
+        "bloomsLevel": "Applying"
+    },
+    {
+        "id": 141,
+        "question": "Karl Fischer method is used in the determination of",
+        "options": [
+            "Ash content",
+            "Bitterness content",
+            "Moisture content",
+            "Chemical content"
+        ],
+        "correctAnswer": "c",
+        "explanation": "The Karl Fischer method is a specific analytical technique for determining water content (moisture) in samples. It is widely used in pharmaceutical quality control for moisture-sensitive drugs and excipients.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 142,
+        "question": "Which ointment base has excellent skin hydration properties and promotes percutaneous absorption of drug?",
+        "options": [
+            "Water-soluble bases",
+            "Hydrocarbon bases",
+            "Water-Removable Bases",
+            "Absorption bases"
+        ],
+        "correctAnswer": "d",
+        "explanation": "Absorption bases are anhydrous but can absorb water to form emulsions. They have excellent skin hydration properties and promote percutaneous absorption because they form an occlusive layer that hydrates the skin and enhances drug penetration. Hydrocarbon bases are occlusive but less hydrating, water-soluble bases are washable but less occlusive, and water-removable bases are emulsions.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 143,
+        "question": "Which of the following is not a key component of effective communication skills for pharmacists?",
+        "options": [
+            "Active Listening",
+            "Empathy",
+            "Clear and concise language",
+            "Interrupting the patient to save time"
+        ],
+        "correctAnswer": "d",
+        "explanation": "Interrupting the patient is not a component of effective communication; it is a barrier to effective communication. Active listening, empathy, and clear\/concise language are all key components of effective pharmacist-patient communication.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 144,
+        "question": "An instrument used to measure the absorbance of a sample at any wavelength",
+        "options": [
+            "Sphygmomanometer",
+            "Spectrophotometer",
+            "Slit lamp",
+            "Centrifuge"
+        ],
+        "correctAnswer": "b",
+        "explanation": "A spectrophotometer measures the absorbance (or transmittance) of light by a sample at various wavelengths. A sphygmomanometer measures blood pressure, a slit lamp examines the eye, and a centrifuge separates substances by density.",
+        "bloomsLevel": "Remembering"
+    },
+    {
+        "id": 145,
+        "question": "The corticosteroid with high antiinflammatory activity and minimal effects on blood pressure after acute administration is:",
+        "options": [
+            "Cortisone",
+            "Hydrocortisone",
+            "Dexamethasone",
+            "Prednisone"
+        ],
+        "correctAnswer": "c",
+        "explanation": "Dexamethasone is a potent synthetic corticosteroid with high anti-inflammatory activity and minimal mineralocorticoid effects (which can affect blood pressure and electrolyte balance). Hydrocortisone and cortisone have more mineralocorticoid activity. Prednisone has less anti-inflammatory potency than dexamethasone.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 146,
+        "question": "From the following statements, which one is the reason behind the birth of essential medicine concept?",
+        "options": [
+            "Uneven distribution of medicine between developed and undeveloped nations",
+            "The high prices of available medicines",
+            "Safety concerns with some medicines",
+            "All of the above"
+        ],
+        "correctAnswer": "d",
+        "explanation": "The essential medicines concept was born out of concerns about uneven distribution of medicines between developed and developing nations, high prices of available medicines, and safety concerns with some medicines. All of these factors contributed to the development of the WHO Essential Medicines List.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 147,
+        "question": "Which of the following is appropriate statement about Bronchiectasis?",
+        "options": [
+            "It causes airway tube widening",
+            "It clinically manifest as cough with lots of mucus and pus",
+            "It is the same with Bronchitis",
+            "Azithromycin is indicated"
+        ],
+        "correctAnswer": "b",
+        "explanation": "Bronchiectasis is a chronic lung condition characterized by irreversible dilation of the bronchi and bronchioles, leading to chronic cough with copious purulent sputum. It is not the same as bronchitis (which is inflammation without permanent dilation). Azithromycin may be used for its anti-inflammatory effects but is not the primary treatment.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 148,
+        "question": "What is the purpose of using open-ended questions in communication with patients?",
+        "options": [
+            "To encourage the patient to share more information",
+            "To quickly gather necessary information and move on",
+            "To avoid any potential misunderstandings",
+            "To assert authority as a healthcare professional"
+        ],
+        "correctAnswer": "a",
+        "explanation": "Open-ended questions (e.g., \"Tell me more about how you've been feeling\") encourage patients to provide detailed information in their own words, facilitating comprehensive assessment and building rapport. Closed-ended questions are for quick specific information.",
+        "bloomsLevel": "Understanding"
+    },
+    {
+        "id": 149,
+        "question": "A manufacturing company was manufacturing tablets containing metronidazole as an active ingredient. While the manufacturing process was going on a sample of the tablet was taken by an analyst for in process quality control test. During this test, pinking and sticking problems were observed from the manufacturing batch. What is the likely cause?",
+        "options": [
+            "Selecting enclosed letters and designed them as small as possible on punch faces",
+            "Use of low melting excipients in the formulation",
+            "Reduce the amount of binders or adhesives used in the formulation",
+            "Decrease the amount of lubrication used in the formulation"
+        ],
+        "correctAnswer": "d",
+        "explanation": "Sticking (adhesion of granules to the punch faces) is caused by insufficient lubrication or excessive moisture. A decrease in the amount of lubricant would lead to sticking. Pinking (mottling) can be caused by insufficient mixing or colored excipients. Low melting excipients can cause picking\/sticking. The question mentions \"pinking and sticking,\" and reduced lubrication is a likely cause.",
+        "bloomsLevel": "Applying"
+    },
+    {
+        "id": 150,
+        "question": "A 47 year old man has primary hypertension with an average BP of 152\/88 mm Hg and heart rate of 70 beats\/min. Further lab finding shows serum potassium is 4.5 mEq\/L (4.5 mmol\/L), serum creatinine is 0.9 mg\/dL and urine protein is 2+ (100-300mg\/dL). Which of the following therapy would be most appropriate at this time?",
+        "options": [
+            "Hydrochlorothiazide",
+            "Spironolactone",
+            "Atenolol",
+            "Lisinopril"
+        ],
+        "correctAnswer": "d",
+        "explanation": "The patient has stage 1 hypertension with proteinuria (2+), which indicates kidney involvement. ACE inhibitors (lisinopril) are preferred in hypertensive patients with proteinuria because they are renoprotective and reduce proteinuria. Hydrochlorothiazide and spironolactone are not first-line for proteinuric hypertension. Atenolol is not preferred as monotherapy in this scenario.",
+        "bloomsLevel": "Applying"
+    }
+]

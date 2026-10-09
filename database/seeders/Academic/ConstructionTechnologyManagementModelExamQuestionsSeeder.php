@@ -1150,3 +1150,5 @@ class ConstructionTechnologyManagementModelExamQuestionsSeeder extends Seeder
         $this->command->info('Construction Technology and Management Model Exam Questions 1-87 seeded successfully with ' . ($order - 1) . ' questions.');
     }
 }
+
+

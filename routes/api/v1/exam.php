@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Exam\ExamExportController;
+use App\Http\Controllers\Api\V1\Exam\ExamImportController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\Api\V1\Exam\PublicExamController;
 use App\Http\Controllers\Api\V1\Exam\ExamAttemptController;
@@ -26,9 +28,18 @@ Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
 Route::middleware('audience')->get('/exams/public/{id}', [PublicExamController::class, 'show']);
-Route::middleware(['auth:sanctum', 'throttle:exam-content', 'audience'])->get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
+// ACCESS PRIORITY (spec): profile → department → ownership → premium.
+// `department` must therefore run BEFORE the exam gate, so a wrong-department
+// student is told "another department's exam" rather than a premium upgrade
+// for an exam they could never open anyway. `exam.access` then applies the
+// Premium rule (first 10 questions for a non-Premium student in a Premium-
+// eligible department, full access below the threshold) plus the guest budget.
+Route::middleware(['auth:sanctum', 'department', 'exam.access', 'throttle:exam-content'])->get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
 Route::get('/exams', [ExamController::class, 'index']);
-Route::middleware('audience')->get('/exams/{id}', [ExamController::class, 'show']);
+// Exam DETAIL is metadata (title/counts), not content: students must be able
+// to open a Premium exam's page to reach its free first-10 preview. The
+// questions below are where entitlement is enforced.
+Route::middleware(['department'])->get('/exams/{id}', [ExamController::class, 'show']);
 
 // Exam attempt-mode catalog + per-exam allowed modes (CMS + student mode selection)
 Route::middleware('auth:sanctum')->group(function () {
@@ -36,7 +47,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/exams/{id}/allowed-modes', [ExamController::class, 'allowedModes']);
 });
 // SECURITY: /exams/{id}/questions requires authentication to prevent answer-key leakage
-Route::middleware(['auth:sanctum', 'throttle:exam-content', 'audience'])->get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
+Route::middleware(['auth:sanctum', 'department', 'exam.access', 'throttle:exam-content'])->get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 
 // Additional Public Exam Routes
 Route::get('/exams/available', [ExamController::class, 'getAvailableExams']);
@@ -45,7 +56,10 @@ Route::get('/exams/creator/{userId}', [ExamController::class, 'getByCreator']);
 Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
 
 // ---------- PROTECTED EXAM ENDPOINTS ----------
-Route::middleware(['auth:sanctum', 'audience'])->group(function () {
+// Attempts: the controllers apply the SAME ExamAccessService decision as the
+// question endpoints (a Premium-preview attempt covers only the first N
+// questions), so the blanket `audience` deny is replaced by that check.
+Route::middleware(['auth:sanctum', 'department'])->group(function () {
     Route::post('/exams/public/{id}/start', [PublicExamController::class, 'startAttempt']);
     Route::post('/exams/public/attempt/{id}/submit', [PublicExamController::class, 'submitAttempt']);
 });
@@ -86,6 +100,8 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
     Route::post('/exams/from-topic', [ExamController::class, 'createFromTopic']);
     Route::post('/exams/from-questions', [ExamController::class, 'createFromQuestions']);
     Route::get('/exams/search', [ExamController::class, 'search']);
+    Route::get('/exams/export', [ExamExportController::class, 'export']);
+    Route::post('/exams/import', [ExamImportController::class, 'import']);
     Route::get('/exams/category/{categoryId}', [ExamController::class, 'getByCategory']);
     Route::get('/exams/type/{type}', [ExamController::class, 'getByType']);
     Route::get('/exams/topic/{topicId}/category/{categoryId}/questions', [ExamController::class, 'getQuestionsByTopicAndCategory']);
@@ -106,7 +122,7 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 Route::middleware('auth:sanctum')->group(function () {
     // Student exam attempts
     Route::middleware('role:student')->group(function () {
-        Route::post('/student/exams/{examId}/start', [ExamAttemptController::class, 'startExam']);
+        Route::post('/student/exams/{examId}/start', [ExamAttemptController::class, 'startExam'])->middleware('department');
         Route::post('/student/exams/attempts/{attemptId}/answer', [\App\Http\Controllers\Api\V1\Question\StudentAnswerController::class, 'submitAnswer'])
             ->middleware('throttle:30,1'); // 30 answers per minute
         Route::post('/student/exams/attempts/{attemptId}/complete', [ExamAttemptController::class, 'submitExam']);
@@ -141,12 +157,12 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
     Route::post('/real-exams/{exam}/verify-password', [RealExamAttemptController::class, 'verifyPassword'])
         ->middleware('throttle:password');
     Route::post('/real-exams/{exam}/start', [RealExamAttemptController::class, 'start'])
-        ->middleware('throttle:password');
+        ->middleware(['throttle:password', 'department']);
 
     Route::prefix('/real-exam-attempts/{attempt}')->group(function () {
         Route::get('/', [RealExamAttemptController::class, 'show']);
         Route::get('/questions', [RealExamAttemptController::class, 'questions'])
-            ->middleware('throttle:exam-content');
+            ->middleware(['throttle:exam-content', 'department']);
         Route::post('/answers', [RealExamAttemptController::class, 'saveAnswer'])
             ->middleware('throttle:60,1');
         Route::post('/heartbeat', [RealExamAttemptController::class, 'heartbeat'])

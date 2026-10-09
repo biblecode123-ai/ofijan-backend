@@ -30,9 +30,42 @@ class EntitlementService
      */
     public static function canAccess(?User $user, string $audience, $model = null): bool
     {
-        // Public is accessible by everyone, including guests.
+        // Public is accessible by everyone, including guests — UNLESS the
+        // content is flagged premium. Premium exams/notes keep audience=public
+        // so they stay discoverable in every list, but opening one (exam
+        // questions, note stream) still requires an active plan. Staff bypass.
         if ($audience === 'public') {
-            return true;
+            $flaggedPremium = $model !== null && (bool) ($model->is_premium ?? false);
+
+            if (! $flaggedPremium) {
+                return true;
+            }
+
+            if ($user && static::isStaff($user)) {
+                return true;
+            }
+
+            // Premium EXAMS are previewable, not sealed: a signed-in student
+            // keeps access (the question list is capped by ExamAccessService)
+            // and guests get the free 10-question budget. Locked questions are
+            // simply never returned, so no solution data leaks.
+            if ($model instanceof \App\Models\Exam) {
+                return static::canOpenPremiumExam($user);
+            }
+
+            if (! $user) {
+                return false;
+            }
+
+            // Department Premium eligibility: premium entitlements are also
+            // refused while the student's department has not reached the
+            // available-question threshold (Premium cannot be sold there).
+            // Tutorial students and staff are unaffected.
+            if (! static::premiumAvailable($user)) {
+                return false;
+            }
+
+            return $user->isPremium() || $user->isTutorial();
         }
 
         // Staff (admin/encoder/teacher) manage content — always allowed.
@@ -46,7 +79,23 @@ class EntitlementService
 
         switch ($audience) {
             case 'premium':
-                // Tutorial students inherit ALL premium entitlements.
+                // Premium exams: opening the exam (detail, attempt, question
+                // preview) is allowed — the question CAP for non-Premium
+                // students lives in ExamAccessService, and a department below
+                // the Premium threshold has no Premium wall at all. Other
+                // premium content (notes, materials) keeps the strict rule.
+                if ($model instanceof \App\Models\Exam) {
+                    return static::canOpenPremiumExam($user);
+                }
+
+                // Tutorial students inherit ALL premium entitlements, but a
+                // department below the Premium question threshold (and not on
+                // the Tutorial package) must not use premium content — the
+                // same rule that blocks its subscriptions.
+                if (! static::premiumAvailable($user)) {
+                    return false;
+                }
+
                 return $user->isPremium() || $user->isTutorial();
 
             case 'tutorial':
@@ -113,5 +162,48 @@ class EntitlementService
     public static function isStaff(?User $user): bool
     {
         return $user && $user->hasAnyRole(static::STAFF_ROLES);
+    }
+
+    /**
+     * Whether the requester may OPEN a Premium exam (its questions are then
+     * capped by ExamAccessService::decideFor):
+     *   - guests: yes — they stop at the free 10-question budget;
+     *   - students without a department: no — DEPARTMENT_REQUIRED owns that
+     *     case, the premium question keeps its old entitlement answer;
+     *   - Premium/Tutorial subscribers: always yes;
+     *   - every other student: yes — non-subscribers see the first N
+     *     questions (and nothing at all when their department has not
+     *     reached the Premium threshold, because Premium does not exist
+     *     there yet).
+     */
+    protected static function canOpenPremiumExam(?User $user): bool
+    {
+        if ($user === null) {
+            return true;
+        }
+
+        if (static::isStaff($user)) {
+            return true;
+        }
+
+        // Subscribers (Premium or Tutorial) always keep their access — the
+        // department rule never takes away something they already bought.
+        if ($user->isPremium() || $user->isTutorial()) {
+            return true;
+        }
+
+        return (bool) $user->department_id;
+    }
+
+    /**
+     * Department Premium availability (see PremiumEligibilityService):
+     * premium entitlements may only be used when the student's department
+     * has reached the available-question threshold. Users without a
+     * department keep the pre-existing behaviour — the DEPARTMENT_REQUIRED
+     * rule covers them separately.
+     */
+    protected static function premiumAvailable(User $user): bool
+    {
+        return \App\Services\PremiumEligibilityService::premiumEntitlementAvailable($user);
     }
 }

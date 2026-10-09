@@ -108,13 +108,30 @@ Route::get('/platform-stats', [PlatformStatsController::class, 'index']);
 // ---------- ACADEMIC DATA (Public) ----------
 Route::get('/dept-list', function () {
     $departments = \Illuminate\Support\Facades\Cache::remember(
-        'ofijan_' . config('app.env', 'production') . '_dept_list_v2',
+        'ofijan_' . config('app.env', 'production') . '_dept_list_v3',
         3600,
-        fn () => \App\Models\Department::orderBy('name')
-            ->with(['college', 'exams.category'])
-            ->withCount('exams as exams_count')
-            ->withCount('studyMaterials as materials_count')
-            ->get()
+        function () {
+            $departments = \App\Models\Department::orderBy('name')
+                ->with(['college', 'exams.category'])
+                ->withCount('exams as exams_count')
+                ->withCount('studyMaterials as materials_count')
+                ->get();
+
+            // Premium-ready decoration: one grouped query for ALL departments
+            // (no per-department count round-trips). Each row carries the
+            // available-question count so selectors can badge the departments
+            // whose pool reached the Premium threshold.
+            $min = \App\Services\PremiumEligibilityService::minQuestions();
+            $counts = \App\Services\PremiumEligibilityService::availableCountsByDepartment();
+            foreach ($departments as $dept) {
+                $available = $counts[$dept->id] ?? 0;
+                $dept->premium_available_questions = $available;
+                $dept->premium_min_questions = $min;
+                $dept->premium_eligible = $available >= $min;
+            }
+
+            return $departments;
+        }
     );
 
     return response()->json($departments)
@@ -240,11 +257,18 @@ Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
 Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
+// Question delivery — GATED (guest budget + department + premium preview).
+// These unversioned mirrors are exactly what the SPA falls back to, so they
+// must enforce the same rules as /api/v1 or the 10-question guest budget and
+// the department wall could be bypassed by calling them directly.
 Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions'])
-    ->middleware('throttle:exam-content');
-Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
-Route::get('/exams/{id}/full', [ExamController::class, 'full']);
-Route::get('/exams/question/by-exam/{id}', [QuestionController::class, 'indexByExam']);
+    ->middleware(['department', 'exam.access', 'throttle:exam-content']);
+Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions'])
+    ->middleware(['department', 'exam.access']);
+Route::get('/exams/{id}/full', [ExamController::class, 'full'])
+    ->middleware(['department', 'exam.access']);
+Route::get('/exams/question/by-exam/{id}', [QuestionController::class, 'indexByExam'])
+    ->middleware(['department', 'exam.access']);
 Route::get('/exams', [ExamController::class, 'index']);
 Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
 Route::get('/exams/{id}', [ExamController::class, 'show']);

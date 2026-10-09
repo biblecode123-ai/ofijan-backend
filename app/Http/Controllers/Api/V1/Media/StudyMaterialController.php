@@ -159,7 +159,10 @@ class StudyMaterialController extends BaseController
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $filePath = $file->storeAs('study_materials', $fileName, 'public');
+            // Short notes are protected content: keep them on the PRIVATE disk
+            // so no /storage URL can ever serve them without authorization.
+            $disk = ($data['type'] ?? null) === 'short_note' ? 'local' : 'public';
+            $filePath = $file->storeAs('study_materials', $fileName, $disk);
 
             $data['file_path'] = $filePath;
             $data['original_filename'] = $file->getClientOriginalName();
@@ -215,13 +218,20 @@ class StudyMaterialController extends BaseController
             return $this->errorResponse('Downloads are disabled for this content.', 403);
         }
 
-        if (!Storage::disk('public')->exists($studyMaterial->file_path)) {
+        // Private-first: protected files live on the private disk so they are
+        // never reachable through a public /storage URL; legacy files fall
+        // back to the public disk until `study-materials:privatize` runs.
+        $disk = Storage::disk('local')->exists($studyMaterial->file_path)
+            ? Storage::disk('local')
+            : Storage::disk('public');
+
+        if (!Storage::disk('public')->exists($studyMaterial->file_path) && !Storage::disk('local')->exists($studyMaterial->file_path)) {
             return $this->notFoundResponse('File not found on server');
         }
 
         $studyMaterial->increment('download_count');
 
-        return Storage::disk('public')->download(
+        return $disk->download(
             $studyMaterial->file_path,
             $studyMaterial->original_filename ?? 'download.' . $studyMaterial->file_extension
         );
@@ -275,13 +285,20 @@ class StudyMaterialController extends BaseController
         if ($request->hasFile('file')) {
             $file = $request->file('file');
 
-            // Remove the previous file so replacements do not leak storage.
-            if ($studyMaterial->file_path && Storage::disk('public')->exists($studyMaterial->file_path)) {
-                Storage::disk('public')->delete($studyMaterial->file_path);
+            // Remove the previous file so replacements do not leak storage
+            // (the old file may live on either disk — pre- and post-privatize).
+            if ($studyMaterial->file_path) {
+                if (Storage::disk('local')->exists($studyMaterial->file_path)) {
+                    Storage::disk('local')->delete($studyMaterial->file_path);
+                }
+                if (Storage::disk('public')->exists($studyMaterial->file_path)) {
+                    Storage::disk('public')->delete($studyMaterial->file_path);
+                }
             }
 
             $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $data['file_path'] = $file->storeAs('study_materials', $fileName, 'public');
+            $disk = (string) $studyMaterial->type === 'short_note' ? 'local' : 'public';
+            $data['file_path'] = $file->storeAs('study_materials', $fileName, $disk);
             $data['original_filename'] = $file->getClientOriginalName();
             $data['file_extension'] = $file->getClientOriginalExtension();
             $data['file_size'] = $file->getSize();
@@ -319,8 +336,11 @@ class StudyMaterialController extends BaseController
 
     public function destroy(StudyMaterial $studyMaterial): JsonResponse
     {
-        if (Storage::disk('public')->exists($studyMaterial->file_path)) {
-            Storage::disk('public')->delete($studyMaterial->file_path);
+        // The file may live on either disk (pre/post privatization).
+        foreach (['local', 'public'] as $diskName) {
+            if ($studyMaterial->file_path && Storage::disk($diskName)->exists($studyMaterial->file_path)) {
+                Storage::disk($diskName)->delete($studyMaterial->file_path);
+            }
         }
 
         $studyMaterial->delete();

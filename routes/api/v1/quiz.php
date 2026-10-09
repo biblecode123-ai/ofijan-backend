@@ -44,7 +44,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/quizzes/attempts/{attemptId}/submit', [QuizController::class, 'submit']);
     Route::get('/quizzes/attempts/{attemptId}/result', [QuizController::class, 'result']);
     Route::get('/quizzes/{id}', [QuizController::class, 'show']);
-    Route::post('/quizzes/{id}/start', [QuizController::class, 'start']);
+    Route::post('/quizzes/{id}/start', [QuizController::class, 'start'])->middleware('department');
 
     // Leagues (student)
     Route::get('/leagues/me', [LeagueController::class, 'myLeagues']);

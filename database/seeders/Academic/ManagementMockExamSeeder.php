@@ -823,3 +823,5 @@ class ManagementMockExamSeeder extends Seeder
         $this->command->info('Seeded ' . count($questions) . ' questions for Management Mock Exam (Jimma University).');
     }
 }
+
+

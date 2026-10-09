@@ -2289,3 +2289,5 @@ class FinancialManagementExitExamSeeder extends Seeder
         $this->command->info('Financial Management Exit Exam created with ' . count($questions) . ' questions.');
     }
 }
+
+

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 // ---------- PUBLIC ----------
 Route::get('/departments', [DepartmentController::class, 'index']);
 Route::get('/departments/list-all', [DepartmentController::class, 'listAll']);
+Route::get('/departments/{id}/premium-eligibility', [DepartmentController::class, 'premiumEligibility']);
 Route::get('/departments/{id}', [DepartmentController::class, 'show']);
 Route::get('/colleges/{id}/departments', [DepartmentController::class, 'indexByCollege']);
 

@@ -78,6 +78,16 @@ class StudentAnswerController extends BaseController
             return $this->errorResponse('This question is not part of the attempt\'s exam.', 422);
         }
 
+        // ACCESS: a capped attempt (non-Premium student on a Premium exam in
+        // an eligible department) may only answer the questions inside its
+        // allowed subset — question 11+ stays locked even for a hand-crafted
+        // POST, so a locked question can never be reached directly.
+        $attemptAllowedIds = $attempt->access_question_ids;
+        if (! empty($attemptAllowedIds) && is_array($attemptAllowedIds)
+            && ! in_array((int) $question->id, array_map('intval', $attemptAllowedIds), true)) {
+            return $this->errorResponse('This question is locked for your current attempt.', 403);
+        }
+
         $isCorrect = false;
         $correctAnswer = null;
         $pointsEarned = 0;

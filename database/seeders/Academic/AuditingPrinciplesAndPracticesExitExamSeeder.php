@@ -1035,3 +1035,5 @@ class AuditingPrinciplesAndPracticesExitExamSeeder extends Seeder
         $this->command->info('Auditing Principles and Practices Exit Exam created with ' . count($questions) . ' questions.');
     }
 }
+
+

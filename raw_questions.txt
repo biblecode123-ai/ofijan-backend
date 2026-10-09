@@ -1,0 +1,94 @@
+1. The excipients reduce the possibility of the API irritating the body
+C. The API and the excipients each exert a pharmacological effect
+D. The API is too potent to use undiluted
+
+Answer: C
+
+Explanation: Excipients are inactive ingredients added for stabilization, reducing irritation, aiding manufacturing, or diluting potent drugs. They do NOT exert pharmacological effects—that is the role of the API. If excipients had pharmacological effects, they would be active ingredients, not excipients.
+
+2. Belonging to a profession brings a range of benefits but it also attracts a range of obligations. Which of the following is not an obligation associated with being a professional?
+A. To act in the best interests of patients.
+B. To apply a high degree of skill and knowledge to their work.
+C. To be objective and non-judgemental.
+D. To use specialized information and operate under a monopoly.
+
+Answer: D
+
+Explanation: Operating under a monopoly is a privilege/benefit granted by society, not an obligation. Obligations include acting in patients' best interests, applying high skill, and being objective. Monopoly is a characteristic/benefit of a profession, not a duty.
+
+3. Which of the following auxiliary labels requires before dispensing an Oral Suspension of Posaconazole?
+A. Take on an empty stomach.
+B. May cause drowsiness.
+C. For ear use only.
+D. Shake well before use.
+
+Answer: D
+
+Explanation: Posaconazole oral suspension is a suspension—drug particles settle over time. Shaking redisperses particles evenly so the patient receives the correct dose. This is the required auxiliary label for any suspension.
+
+4. A pharmacist receives a new prescription for amoxicillin/clavulanate potassium 500 mg. The prescription reads 1 tab po bid for 10 days. A technician fills the prescription using 250 mg instead since the pharmacy is out of stock of 500 mg tablets. The pharmacist doing the final check should:
+A. Fill the prescription as it is.
+B. Call the physician and get approval regarding this switch.
+C. Not fill the prescription.
+D. Fill the prescription but counsel and inform the patient about this switch.
+
+Answer: B
+
+Explanation: Substituting a different strength without prescriber approval is inappropriate. While 250 mg could be given as 2 tablets to equal 500 mg, this changes directions and may confuse the patient. The pharmacist must contact the prescriber for approval of any change in strength, formulation, or directions.
+
+5. Which of these is not a reason why a knowledge of behavioral and social sciences is important to pharmacists?
+A. It can help us to understand patients better
+B. It can improve adherence to medication
+C. It can help to build a concordant relationship with patients
+D. Knowing what people are thinking is more important than knowledge of medicines
+
+Answer: D
+
+Explanation: Behavioral and social sciences help pharmacists understand patients, improve adherence, and build relationships. However, claiming that "knowing what people are thinking is more important than knowledge of medicines" is false—pharmacists must have comprehensive knowledge of medicines as their core expertise. Behavioral sciences complement, not replace, pharmacological knowledge.
+
+6. What will be the primarily concern regarding a patient when you dispense a lactose based formulation?
+A. Patient's hypersensitivity for lactose
+B. Lactose stability in the formulation
+C. Possible occurrence of lactic acidosis
+D. Patient acceptance of the formulation
+
+Answer: A
+
+Explanation: Lactose is a common excipient in tablets/capsules. Patients with lactose intolerance or hypersensitivity (rare but possible) may experience GI symptoms. The primary concern is whether the patient has a known sensitivity or intolerance to lactose. Lactic acidosis is not a concern with oral lactose.
+
+7. A hood is often used during the drug compounding process. Which of the following describes the main function of a compounding hood?
+A. Maintains a specific air temperature
+B. Prevent a pharmacist from adding too little or too much of a material
+C. Prevents particles from entering or leaving the area
+D. Sterilizes all materials in the area
+
+Answer: C
+
+Explanation: A compounding hood (laminar flow hood or biological safety cabinet) provides a controlled environment that prevents contamination. It maintains air quality by filtering particles and creating a barrier that prevents particles from entering (protecting the product) or leaving (protecting the operator). It does not maintain temperature, measure quantities, or sterilize materials.
+
+8-10. Case: Mr. AG, 35 years, 65 kg. Prescription: Potassium Bromide 30 mg/kg/day (dry powder) for 5 days.
+9. How much Potassium Bromide powder should you dispense?
+A. About 1 g
+B. 2.31 g
+C. 390 mg
+D. 9750 g
+
+Answer: D (Note: Correct calculation yields 9.75 g. Option D appears to be a decimal typo.)
+
+Explanation:
+
+Dose: 30 mg/kg/day × 65 kg = 1950 mg/day = 1.95 g/day
+
+For 5 days: 1.95 g × 5 = 9.75 g
+
+The answer should be 9.75 g. Option D (9750 g) appears to be a decimal error.
+
+10. How do you advise your patient in administration of the preparation?
+A. To take the dry powder as it is (as KBr is susceptible for hydrolysis)
+B. To mix it with dry food before administration
+C. To take plenty of water before and after taking the powder
+D. To mix it with water before administration
+
+Answer: D
+
+Explanation: Potassium bromide is hygroscopic and susceptible to hydrolysis. It should be dissolved in water before administration to ensure accurate dosing and palatability. Taking dry powder as-is could cause irritation and inaccurate dosing.

@@ -162,3 +162,4 @@ class MidwiferyLicensureExamSeeder extends Seeder
         $this->command->info('Midwifery Licensure Exam (2019) created with ' . count($questions) . ' questions.');
     }
 }
+

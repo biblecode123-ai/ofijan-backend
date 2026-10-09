@@ -344,3 +344,4 @@ class EnglishEuee2013Seeder extends Seeder
         return (int) DB::table('sub_topics')->insertGetId($insert);
     }
 }
+

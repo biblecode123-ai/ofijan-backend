@@ -60,6 +60,11 @@ class AttemptOwnershipAndScoringTest extends TestCase
     {
         parent::setUp();
         $this->artisan('db:seed', ['--class' => 'RolesAndPermissionsSeeder']);
+
+        // A student fixture needs a department so the exam-access gate decides
+        // on the correct department rule (not a null-dept DEPARTMENT_MISMATCH).
+        $this->ownDepartment = \App\Models\Department::factory()->create(['name' => 'Ownership Test Dep']);
+
         Cache::flush();
     }
 
@@ -69,6 +74,7 @@ class AttemptOwnershipAndScoringTest extends TestCase
      * One exam (public, pass mark 50) with 3 MCQs worth 2+3+5 = 10 points.
      * Keys: Q1→A, Q2→B, Q3→C. Returns option ids per question.
      */
+    private ?\App\Models\Department $ownDepartment = null;
     private function examWithQuestions(): array
     {
         $creator = User::factory()->create(['role_id' => $this->roleId('admin')]);
@@ -126,9 +132,12 @@ class AttemptOwnershipAndScoringTest extends TestCase
         return (int) DB::table('roles')->where('slug', $slug)->value('id');
     }
 
+    /**
+     * A department-bearing student (the standard fixture for every rule test).
+     */
     private function student(): User
     {
-        return User::factory()->create(['role_id' => $this->roleId('student')]);
+        return User::factory()->create(['role_id' => $this->roleId('student'), 'department_id' => $this->ownDepartment->id]);
     }
 
     private function makeAttempt(int $userId, int $examId): ExamAttempt

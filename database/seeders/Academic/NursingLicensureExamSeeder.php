@@ -1152,3 +1152,4 @@ class NursingLicensureExamSeeder extends Seeder
         $this->command->info('Nursing Licensure Exam (2020) created with ' . count($questions) . ' questions.');
     }
 }
+

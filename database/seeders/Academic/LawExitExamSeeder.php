@@ -1346,3 +1346,5 @@ class LawExitExamSeeder extends Seeder
         $this->command?->info("✅ LL.B Exit Exam seeded: {$order} questions, exam ID {$examId}");
     }
 }
+
+

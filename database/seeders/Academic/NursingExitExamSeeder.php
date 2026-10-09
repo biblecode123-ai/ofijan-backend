@@ -11361,3 +11361,5 @@ class NursingExitExamSeeder extends Seeder
         $this->command->info('Nursing Exit Exam created with ' . count($questions) . ' questions.');
     }
 }
+
+

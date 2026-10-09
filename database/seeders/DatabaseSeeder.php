@@ -43,8 +43,8 @@ class DatabaseSeeder extends Seeder
                 Auth\PermissionSeeder::class,           // insertOrIgnore
                 Auth\PermissionRoleSeeder::class,       // insertOrIgnore
                 Auth\PromoterRolePermissionSeeder::class, // firstOrCreate
-                Academic\PromoterUserSeeder::class,     // create-if-missing; skipped on production
-                Auth\UserRoleSeeder::class,             // assigns roles; demo users only outside production
+                Auth\ProductionUsersSeeder::class, // one admin + one student
+                Auth\UserRoleSeeder::class,             // assigns roles; never creates accounts
                 PointsSettingsSeeder::class,            // updateOrCreate
             ]);
 
@@ -56,6 +56,8 @@ class DatabaseSeeder extends Seeder
                 Academic\DeptExamCategorySeeder::class, // update-only
                 Academic\ExamShuffleSettingsSeeder::class,   // insertOrIgnore
                 Academic\QuestionShuffleRuleSeeder::class,   // insertOrIgnore
+                Academic\AccountingFinanceExitExam2016Seeder::class, // Accounting Finance Exit Exam 2016
+                Academic\ManagementExitExam2018Seeder::class, // Management Exit Exam 2018 Session 2
             ]);
 
             // ── Finance configuration (plans & payment settings) ─────
@@ -101,10 +103,8 @@ class DatabaseSeeder extends Seeder
             Auth\PermissionSeeder::class,
             Auth\PermissionRoleSeeder::class,
             Auth\PromoterRolePermissionSeeder::class,
-            Academic\PromoterUserSeeder::class,
-            Refactored\UsersSeeder::class, // Based on add_studs
+            Auth\ProductionUsersSeeder::class, // one admin + one student
             Auth\UserRoleSeeder::class,
-            Refactored\PersonalAccessTokensSeeder::class,
         ]);
     }
 
@@ -194,9 +194,12 @@ class DatabaseSeeder extends Seeder
             Academic\ConstructionTechnologyManagementQuestionsSeeder::class,
             Academic\ConstructionTechnologyManagementModelExamQuestionsSeeder::class,
             Academic\AAiTCivilEngineeringModelExamSeeder::class,
+            Academic\CoTMModelExamExplanationsSeeder::class,
             Academic\PharmacyExitExam2015Seeder::class,
             Academic\PharmacyExitExam2016Seeder::class,
             Academic\PharmacyExitExam2017Seeder::class,
+            PharmacyExitExam2016JuneSeeder::class,
+            PharmacyExitExam2016JanuarySeeder::class,
             Academic\NursingExitExam2015Seeder::class,
             Academic\NursingExitExam2016Seeder::class,
             Academic\NursingExitExam2017Seeder::class,
@@ -265,6 +268,16 @@ class DatabaseSeeder extends Seeder
             Academic\FinancialManagementExitExamSeeder::class,
             Academic\FinancialMarketsAndInstitutionsExitExamSeeder::class,
             Academic\AuditingPrinciplesAndPracticesExitExamSeeder::class,
+            Academic\AdvancedFinancialAccountingITutorialSeeder::class,
+            Academic\AuditingPrinciplesAndPracticeIModelExamSeeder::class,
+            Academic\CostAndManagerialAccountingIModelExitExamSeeder::class,
+            Academic\CostAndManagerialAccountingIIModelExitExamSeeder::class,
+            Academic\FinancialAccountingIIExitMockExamSeeder::class,
+            Academic\CapitalStructureAndFinancingExamSeeder::class,
+            Academic\FinancialMarketsAndInstitutionsModelExamSeeder::class,
+            Academic\FundamentalsOfAccountingIExamSeeder::class,
+            Academic\FinancialSystemAndFinancialInstitutionsSeeder::class,
+            Academic\FinancialManagementIExamSeeder::class,
             Academic\LawExitExamSeeder::class,
             Academic\NursingExitExamSeeder::class,
             LawCourseSeeder::class,
