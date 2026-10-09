@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Exam\ExamExportController;
+use App\Http\Controllers\Api\V1\Exam\ExamImportController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\Api\V1\Exam\PublicExamController;
 use App\Http\Controllers\Api\V1\Exam\ExamAttemptController;
@@ -98,6 +100,8 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
     Route::post('/exams/from-topic', [ExamController::class, 'createFromTopic']);
     Route::post('/exams/from-questions', [ExamController::class, 'createFromQuestions']);
     Route::get('/exams/search', [ExamController::class, 'search']);
+    Route::get('/exams/export', [ExamExportController::class, 'export']);
+    Route::post('/exams/import', [ExamImportController::class, 'import']);
     Route::get('/exams/category/{categoryId}', [ExamController::class, 'getByCategory']);
     Route::get('/exams/type/{type}', [ExamController::class, 'getByType']);
     Route::get('/exams/topic/{topicId}/category/{categoryId}/questions', [ExamController::class, 'getQuestionsByTopicAndCategory']);
