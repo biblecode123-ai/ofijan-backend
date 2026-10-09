@@ -5,7 +5,11 @@ namespace App\Http\Controllers\Api\V1\Admin\Telegram;
 use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\DepartmentTelegramSetting;
+use App\Models\TelegramDailyPost;
+use App\Models\TelegramDailyPostQuestion;
 use App\Services\Telegram\TelegramService;
+use App\Services\Telegram\DailyQuestionSelectionService;
+use App\Jobs\SendTelegramDailyQuestionsJob;
 use Illuminate\Http\Request;
 
 class DepartmentTelegramController extends Controller
@@ -65,5 +69,40 @@ class DepartmentTelegramController extends Controller
         $result = $telegramService->sendMessage($setting->chat_id, "Ofijan Telegram connection test successful.\n\nDepartment: {$department->name}");
         
         return response()->json($result);
+    }
+
+    public function sendNow(Department $department, DailyQuestionSelectionService $selectionService)
+    {
+        $setting = $department->telegramSetting;
+        if (!$setting || !$setting->chat_id) {
+            return response()->json(['error' => 'Telegram not configured for this department'], 422);
+        }
+
+        $questions = $selectionService->selectQuestions($department, $setting->questions_per_day);
+
+        if ($questions->isEmpty()) {
+            return response()->json(['error' => 'No eligible questions found'], 404);
+        }
+
+        $post = TelegramDailyPost::create([
+            'department_id' => $department->id,
+            'telegram_setting_id' => $setting->id,
+            'chat_id' => $setting->chat_id,
+            'scheduled_for' => now(),
+            'status' => 'pending',
+            'question_count' => $questions->count(),
+        ]);
+
+        foreach ($questions as $index => $question) {
+            TelegramDailyPostQuestion::create([
+                'telegram_daily_post_id' => $post->id,
+                'question_id' => $question->id,
+                'question_order' => $index + 1,
+            ]);
+        }
+
+        SendTelegramDailyQuestionsJob::dispatch($post);
+
+        return response()->json(['message' => 'Questions queued for sending', 'post_id' => $post->id]);
     }
 }
