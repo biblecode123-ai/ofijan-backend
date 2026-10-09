@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\ExamAttempt;
 use App\Models\OptionStatistic;
 use App\Models\Question;
-use App\Models\QuestionStat;
 use App\Models\StudentAnswer;
 use App\Events\ExamSubmitted;
 use Illuminate\Support\Facades\DB;
@@ -76,14 +75,11 @@ class ExamSubmissionService
                         $this->updateOptionStatistics($questionId, $studentAnswer->selected_option_id);
                     }
 
-                    // Update question statistics
-                    $this->updateQuestionStatistics(
-                        $attempt->exam_id,
-                        $questionId,
-                        $isCorrect,
-                        $isSkipped,
-                        $attempt->user_id
-                    );
+                    // NOTE: per-question QuestionStat + StudentQuestionAnalytics
+                    // updates happen exactly once, in the ExamSubmitted listener
+                    // (UpdateQuestionStatistics -> QuestionStatisticsService).
+                    // This method used to also call updateQuestionStatistics()
+                    // here, double-counting every answer in question_stats.
 
                     if ($isSkipped) {
                         $skippedAnswers++;
@@ -96,13 +92,13 @@ class ExamSubmissionService
                 }
             }
 
-            // Count questions that weren't answered as skipped
+            // Count questions that weren't answered as skipped. Their
+            // question_stats entries are recorded by the listener, which
+            // derives the same unanswered set (see QuestionStatisticsService).
             $answeredQuestionIds = array_column($answers, 'question_id');
             foreach ($examQuestionIds as $qId) {
                 if (! in_array($qId, $answeredQuestionIds)) {
                     $skippedAnswers++;
-                    // Update question statistics for skipped question
-                    $this->updateQuestionStatistics($attempt->exam_id, $qId, false, true, $attempt->user_id);
                 }
             }
 
@@ -235,42 +231,6 @@ class ExamSubmissionService
 
         $stat->selected_count = ($stat->selected_count ?? 0) + 1;
         $stat->save();
-    }
-
-    /**
-     * Update question statistics.
-     *
-     * @param  int  $examId
-     * @param  int  $questionId
-     * @param  bool  $isCorrect
-     * @param  bool  $isSkipped
-     * @param  int|null  $studentId
-     * @return void
-     */
-    private function updateQuestionStatistics($examId, $questionId, $isCorrect, $isSkipped, $userId = null)
-    {
-        $stat = QuestionStat::firstOrNew([
-            'exam_id' => $examId,
-            'question_id' => $questionId,
-        ]);
-
-        $stat->recordAnswer($isCorrect, $isSkipped);
-
-        // Update unique users count
-        if ($userId) {
-            $alreadyAnswered = StudentAnswer::where('question_id', $questionId)
-                ->whereHas('attempt', function ($query) use ($examId, $userId) {
-                    $query->where('exam_id', $examId)
-                        ->where('user_id', $userId)
-                        ->where('status', 'completed');
-                })
-                ->exists();
-
-            if (! $alreadyAnswered) {
-                $stat->unique_users_count = ($stat->unique_users_count ?? 0) + 1;
-                $stat->save();
-            }
-        }
     }
 
     /**

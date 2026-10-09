@@ -30,6 +30,11 @@ class Kernel extends ConsoleKernel
         // Rebuild league leaderboards from the XP ledger nightly.
         $schedule->command('quiz:leaderboards')->daily();
 
+        // --- EXAM ATTEMPT HYGIENE ---
+        // Auto-submit regular exam attempts whose expires_at has passed, so
+        // abandoned attempts do not linger in started/in_progress forever.
+        $schedule->command('exams:auto-submit-expired')->everyFiveMinutes();
+
         // --- LEADERBOARD SNAPSHOTS ---
         // Points/referrals/activity snapshots for the legacy points
         // leaderboard (LeaderboardSnapshot). Was never scheduled before.

@@ -76,12 +76,30 @@ class SystemSetting extends Model
     }
 
     /**
+     * Master switch for monetization.
+     *
+     * While payments are ON HOLD (free-launch mode — e.g. during the Google
+     * Play launch window) every service is free: question and attempt limits
+     * are lifted and every account is treated as premium. Flip the
+     * `payments_enabled` setting to true to re-enable monetization without
+     * another code deploy.
+     */
+    public static function paymentsEnabled(): bool
+    {
+        return (bool) self::get('payments_enabled', false);
+    }
+
+    /**
      * Get guest question limit.
      *
      * @return int
      */
     public static function getGuestQuestionLimit()
     {
+        if (! self::paymentsEnabled()) {
+            return -1; // unlimited while payments are on hold
+        }
+
         return (int) self::get('guest_question_limit', 5);
     }
 
@@ -92,6 +110,10 @@ class SystemSetting extends Model
      */
     public static function getNonPremiumQuestionLimit()
     {
+        if (! self::paymentsEnabled()) {
+            return -1; // unlimited while payments are on hold
+        }
+
         return (int) self::get('non_premium_question_limit', 10);
     }
 
@@ -102,6 +124,10 @@ class SystemSetting extends Model
      */
     public static function getGuestExamLimitPerDay()
     {
+        if (! self::paymentsEnabled()) {
+            return -1; // unlimited while payments are on hold
+        }
+
         return (int) self::get('guest_exam_limit_per_day', 3);
     }
 
@@ -112,6 +138,10 @@ class SystemSetting extends Model
      */
     public static function getNonPremiumExamLimitPerDay()
     {
+        if (! self::paymentsEnabled()) {
+            return -1; // unlimited while payments are on hold
+        }
+
         return (int) self::get('non_premium_exam_limit_per_day', 5);
     }
 }

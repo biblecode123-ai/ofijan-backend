@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\V1\Common\UserController;
 use App\Http\Controllers\Api\V1\Common\UserActivityLogController;
+use App\Http\Controllers\Api\V1\Device\DeviceTokenController;
+use App\Http\Controllers\Api\V1\Device\EntitlementController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,6 +15,12 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [UserController::class, 'user']);
     Route::get('/user/telegram-link-code', [UserController::class, 'getTelegramLinkCode']);
+
+    // Android client device registration (FcmTokenManager) + entitlements.
+    // DeviceTokenController::store is rate-limited because the client retries.
+    Route::post('/fcm-token', [DeviceTokenController::class, 'store'])
+        ->middleware('throttle:10,1');
+    Route::get('/me/entitlements', [EntitlementController::class, 'index']);
 });
 
 // ---------- ADMIN USER MANAGEMENT ----------
