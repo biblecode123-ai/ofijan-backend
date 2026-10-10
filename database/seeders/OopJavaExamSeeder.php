@@ -40,7 +40,7 @@ class OopJavaExamSeeder extends Seeder
         foreach ($data['questions'] as $q) {
             // Insert Question
             $questionId = DB::table('questions')->insertGetId([
-                'exam_id' => $examId,
+                // 'exam_id' => $examId, // Removed as per schema update
                 // 'topic_id' => 1, // Commented out to test if constraint allows null
                 'question_text' => $q['question_text'],
                 'question_image' => null,
@@ -53,6 +53,13 @@ class OopJavaExamSeeder extends Seeder
                 'points' => $q['marks'],
                 'created_at' => now(),
                 'updated_at' => now(),
+            ]);
+
+            // Add to pivot table
+            DB::table('exam_questions')->insert([
+                'exam_id' => $examId,
+                'question_id' => $questionId,
+                'order_number' => 0,
             ]);
 
 
