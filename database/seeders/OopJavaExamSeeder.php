@@ -31,7 +31,7 @@ class OopJavaExamSeeder extends Seeder
         $examId = DB::table('exams')->insertGetId([
             'exam_title' => $data['title'],
             'category_id' => 1,
-            'exam_type' => 'normal',
+            // 'exam_type' => 'normal', // Removed, column not found
             'total_time' => 60,
             'created_by' => 1,
             'created_at' => now(),
