@@ -32,18 +32,16 @@ class OopJavaExamSeeder extends Seeder
             'exam_title' => $data['title'],
             'category_id' => 1,
             'total_time' => 60,
-            'points_per_question' => 1,
             'created_by' => 1,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
 
         foreach ($data['questions'] as $q) {
-            // Insert Question - removed topic_id if not required, or set to null if allowed.
-            // Based on constraints, if topic_id is required, this will fail.
-            // Try inserting without topic_id.
-            $questionData = [
+            // Insert Question
+            $questionId = DB::table('questions')->insertGetId([
                 'exam_id' => $examId,
+                // 'topic_id' => 1, // Commented out to test if constraint allows null
                 'question_text' => $q['question_text'],
                 'question_image' => null,
                 'question_type' => 'multiple_choice',
@@ -55,13 +53,8 @@ class OopJavaExamSeeder extends Seeder
                 'points' => $q['marks'],
                 'created_at' => now(),
                 'updated_at' => now(),
-            ];
-            
-            // Only add topic_id if it exists in schema, which it does based on previous DESCRIBE
-            // If it's failing, it's likely a constraint issue.
-            $questionData['topic_id'] = 1; // Try with a dummy valid topic_id if possible, or null
-            
-            $questionId = DB::table('questions')->insertGetId($questionData);
+            ]);
+
 
 
             // Insert Options - Check field name: option_text vs text
