@@ -253,8 +253,11 @@ class OopJavaExamSeeder extends Seeder
         DB::transaction(function () use ($data) {
             // Insert Exam
             $examId = DB::table('exams')->insertGetId([
-                'title' => $data['title'],
-                'description' => $data['brand'],
+                'exam_title' => $data['title'], // Changed 'title' to 'exam_title'
+                'category_id' => 1, // Required field
+                'exam_type' => 'normal', // Required field
+                'total_time' => 60, // Required field
+                'created_by' => 1, // Required field
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
