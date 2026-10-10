@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\Seeders\Academic;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -27,10 +27,13 @@ class OopJavaExamSeeder extends Seeder
             ]
         ];
 
+        // Find the category_id by slug instead of hardcoding
+        $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id') ?? 1;
+
         // Insert Exam
         $examId = DB::table('exams')->insertGetId([
             'exam_title' => $data['title'],
-            'category_id' => 1,
+            'category_id' => $categoryId,
             'total_time' => 60,
             'created_by' => 1,
             'created_at' => now(),

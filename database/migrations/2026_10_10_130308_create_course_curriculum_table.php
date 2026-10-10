@@ -15,6 +15,9 @@ return new class extends Migration
     {
         Schema::create('course_curriculum', function (Blueprint $table) {
             $table->id();
+            $table->string('chapter');
+            $table->string('section');
+            $table->string('topic');
             $table->timestamps();
         });
     }
