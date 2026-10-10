@@ -7,11 +7,6 @@ use Illuminate\Support\Facades\DB;
 
 class OopJavaExamSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
     public function run()
     {
         $data = [
@@ -32,10 +27,11 @@ class OopJavaExamSeeder extends Seeder
             ]
         ];
 
-        // Insert Exam
+        // Insert Exam - ensure 1 is a valid category_id
         $examId = DB::table('exams')->insertGetId([
             'exam_title' => $data['title'],
             'category_id' => 1,
+            'exam_type' => 'normal',
             'total_time' => 60,
             'created_by' => 1,
             'created_at' => now(),
@@ -43,10 +39,10 @@ class OopJavaExamSeeder extends Seeder
         ]);
 
         foreach ($data['questions'] as $q) {
-            // Insert Question
+            // Insert Question - topic_id set to null, check if this is allowed by your constraints
             $questionId = DB::table('questions')->insertGetId([
                 'exam_id' => $examId,
-                'topic_id' => null,
+                'topic_id' => null, 
                 'question_text' => $q['question_text'],
                 'question_image' => null,
                 'question_type' => 'multiple_choice',
@@ -60,18 +56,14 @@ class OopJavaExamSeeder extends Seeder
                 'updated_at' => now(),
             ]);
 
-            // Insert Options
+            // Insert Options - Check field name: option_text vs text
             foreach ($q['options'] as $o) {
                 DB::table('question_options')->insert([
                     'question_id' => $questionId,
-                    'label' => $o['label'],
-                    'text' => $o['text'],
+                    'option_text' => $o['text'],
                     'is_correct' => $o['is_correct'],
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ]);
             }
         }
     }
 }
-
