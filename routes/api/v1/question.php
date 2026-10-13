@@ -45,6 +45,7 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 
     Route::post('/questions', [QuestionController::class, 'store']);
     Route::post('/questions/multiple', [QuestionController::class, 'storeMultiple']);
+    Route::post('/questions/bulk-image-upload', [QuestionController::class, 'bulkImageUpload']);
     Route::put('/questions/{id}', [QuestionController::class, 'update']);
     Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
     Route::put('/questions/{id}/approve', [QuestionController::class, 'approve']);

@@ -14,6 +14,17 @@ class BlueprintController extends Controller
         private BlueprintService $blueprintService
     ) {}
 
+        public function departmentsWithBlueprints(): JsonResponse
+    {
+        $departments = \App\Models\Department::whereHas('blueprints')
+            ->with(['college', 'examCategory'])
+            ->withCount('blueprints as blueprints_count')
+            ->orderBy('name')
+            ->get();
+
+        return response()->json(['data' => $departments]);
+    }
+
     public function index(int $departmentId): JsonResponse
     {
         // dd(auth()->user()->role->slug);

@@ -115,6 +115,7 @@ Route::get('/dept-list', function () {
                 ->with(['college', 'exams.category'])
                 ->withCount('exams as exams_count')
                 ->withCount('studyMaterials as materials_count')
+                ->withCount('blueprints as blueprints_count')
                 ->get();
 
             // Premium-ready decoration: one grouped query for ALL departments
