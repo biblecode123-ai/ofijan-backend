@@ -2,10 +2,10 @@
 
 use App\Http\Controllers\Api\V1\Exam\ExamExportController;
 use App\Http\Controllers\Api\V1\Exam\ExamImportController;
+use App\Http\Controllers\Api\V1\Admin\ExamImportExportController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\Api\V1\Exam\PublicExamController;
 use App\Http\Controllers\Api\V1\Exam\ExamAttemptController;
-use App\Http\Controllers\Api\V1\Exam\ExamShuffleController;
 use App\Http\Controllers\Api\V1\Exam\RealExamAttemptController;
 use App\Http\Controllers\Api\V1\Question\StudentAnswerController;
 use App\Http\Controllers\ExamQuestionController;
@@ -16,11 +16,11 @@ use Illuminate\Support\Facades\Route;
 | Exam Routes - V1
 |--------------------------------------------------------------------------
 */
+
 // get all exams
 Route::get('/allexams', [ExamController::class, 'getallexams']);
 
 // ---------- EXAM QUESTIONS ----------
-// Batch-attach questions to an exam (exam_id may come from the path or body).
 Route::middleware('auth:sanctum')->post('/exam-questions/batch', [ExamQuestionController::class, 'batchAdd']);
 
 // ---------- PUBLIC EXAMS ----------
@@ -28,25 +28,15 @@ Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
 Route::middleware('audience')->get('/exams/public/{id}', [PublicExamController::class, 'show']);
-// ACCESS PRIORITY (spec): profile → department → ownership → premium.
-// `department` must therefore run BEFORE the exam gate, so a wrong-department
-// student is told "another department's exam" rather than a premium upgrade
-// for an exam they could never open anyway. `exam.access` then applies the
-// Premium rule (first 10 questions for a non-Premium student in a Premium-
-// eligible department, full access below the threshold) plus the guest budget.
 Route::middleware(['auth:sanctum', 'department', 'exam.access', 'throttle:exam-content'])->get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
 Route::get('/exams', [ExamController::class, 'index']);
-// Exam DETAIL is metadata (title/counts), not content: students must be able
-// to open a Premium exam's page to reach its free first-10 preview. The
-// questions below are where entitlement is enforced.
 Route::middleware(['department'])->get('/exams/{id}', [ExamController::class, 'show']);
 
-// Exam attempt-mode catalog + per-exam allowed modes (CMS + student mode selection)
+// Exam attempt-mode catalog
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/exam-modes', [ExamController::class, 'modes']);
     Route::get('/exams/{id}/allowed-modes', [ExamController::class, 'allowedModes']);
 });
-// SECURITY: /exams/{id}/questions requires authentication to prevent answer-key leakage
 Route::middleware(['auth:sanctum', 'department', 'exam.access', 'throttle:exam-content'])->get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 
 // Additional Public Exam Routes
@@ -56,35 +46,18 @@ Route::get('/exams/creator/{userId}', [ExamController::class, 'getByCreator']);
 Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
 
 // ---------- PROTECTED EXAM ENDPOINTS ----------
-// Attempts: the controllers apply the SAME ExamAccessService decision as the
-// question endpoints (a Premium-preview attempt covers only the first N
-// questions), so the blanket `audience` deny is replaced by that check.
 Route::middleware(['auth:sanctum', 'department'])->group(function () {
     Route::post('/exams/public/{id}/start', [PublicExamController::class, 'startAttempt']);
     Route::post('/exams/public/attempt/{id}/submit', [PublicExamController::class, 'submitAttempt']);
 });
 
-// ---------- LEGACY QUIZ (DEPRECATED — superseded by /api/v1/quizzes/*) ----------
-// The parallel quiz engines (AdaptiveQuiz, QuizEngine) were removed. The
-// canonical Quiz feature now lives on the existing Exam system under
-// /api/v1/quizzes/*. These legacy paths return 410 Gone.
-Route::middleware('auth:sanctum')->group(function () {
-    $legacyGone = fn () => response()->json([
-        'success' => false,
-        'message' => 'LEGACY_QUIZ_DEPRECATED',
-        'error' => 'The legacy /quiz/* API has been removed. Use /api/v1/quizzes/* (Quiz as an Exam Category).',
-    ], 410);
-
-    Route::post('/quiz/exams/{id}/start', $legacyGone);
-    Route::post('/quiz/exams/{id}/submit', $legacyGone);
-    Route::get('/quiz/exams/{id}/time-remaining', $legacyGone);
-    Route::get('/quiz/history', $legacyGone);
-    Route::get('/quiz/leaderboard', $legacyGone);
-    Route::get('/quiz/leaderboard/user/{userId}', $legacyGone);
-});
-
 // ---------- MULTI-ROLE EXAM CRUD ----------
+Route::post('/exams/test', function() { return 'ok'; });
+Route::post('/exams/validate-json', [ExamImportExportController::class, 'validateNew']);
+Route::post('/exams/create-json', [ExamImportExportController::class, 'createNew']);
+
 Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
+
     Route::post('/exams', [ExamController::class, 'store']);
     Route::put('/exams/{id}', [ExamController::class, 'update']);
     Route::patch('/exams/{id}/settings', [ExamController::class, 'updateSettings']);
@@ -115,7 +88,6 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 
     Route::get('/content/exams', [ExamController::class, 'index']);
     Route::get('/content/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
-
 });
 
 // ---------- EXAM ATTEMPTS ----------
