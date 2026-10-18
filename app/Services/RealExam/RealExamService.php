@@ -30,6 +30,43 @@ final class RealExamService
     }
 
     /**
+     * Gate for teacher-governed Real Exams (exams.lifecycle_status set).
+     *
+     * Draft exams are invisible (404), Ready exams are visible-but-not-
+     * startable (403), Completed exams reject new attempts (403), and
+     * Started exams additionally require an explicit assignment.
+     * Legacy real exams (lifecycle NULL) pass through untouched.
+     *
+     * @return array{0:int,1:string}|null [httpStatus, message] or null when allowed
+     */
+    private static function teacherLifecycleGate(Exam $exam, $user): ?array
+    {
+        if ($exam->lifecycle_status === null) {
+            return null;
+        }
+
+        switch ($exam->lifecycle_status) {
+            case \App\Support\ExamLifecycle::DRAFT:
+                return [404, 'Real exam not found.'];
+
+            case \App\Support\ExamLifecycle::READY:
+                return [403, 'This exam has not started yet. Your teacher will open it when the session begins.'];
+
+            case \App\Support\ExamLifecycle::COMPLETED:
+                return [403, 'This exam is closed. No new attempts can be accepted.'];
+
+            case \App\Support\ExamLifecycle::STARTED:
+                if (! \App\Support\ExamLifecycle::isStudentAssigned($exam, $user)) {
+                    return [403, 'You are not assigned to this exam. Contact your teacher if you believe this is an error.'];
+                }
+
+                return null;
+        }
+
+        return null;
+    }
+
+    /**
      * Verify password + window + eligibility without creating anything.
      *
      * @return array{0:bool,1:int,2:string} [ok, httpStatus, message]
@@ -38,6 +75,14 @@ final class RealExamService
     {
         if (! self::isRealExam($exam)) {
             return [false, 404, 'Real exam not found.'];
+        }
+
+        // Teacher-governed real exams: lifecycle (draft/ready/started/
+        // completed) + explicit assignment are checked BEFORE the generic
+        // is_active flag so students get an accurate reason.
+        $gate = self::teacherLifecycleGate($exam, $user);
+        if ($gate !== null) {
+            return [false, $gate[0], $gate[1]];
         }
 
         if (! $exam->is_active) {
@@ -84,6 +129,13 @@ final class RealExamService
             // Lock the exam row: parallel start requests serialize here, so
             // the limit/active-session checks below cannot both pass.
             $lockedExam = Exam::whereKey($exam->id)->lockForUpdate()->first();
+
+            // Re-run the teacher lifecycle gate against the LOCKED row so a
+            // concurrent teacher completion/transition can never be raced.
+            $gate = self::teacherLifecycleGate($lockedExam, $user);
+            if ($gate !== null) {
+                return [$gate[0], null, $gate[1]];
+            }
 
             // Resume-first: an existing active session (e.g. page refresh)
             // is resumed, never counted against the attempt limit.

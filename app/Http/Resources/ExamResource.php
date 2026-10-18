@@ -18,8 +18,12 @@ class ExamResource extends JsonResource
         return [
             'id' => $this->id,
             'exam_title' => $this->exam_title,
-            'has_password' => $this->password ? true : false,
+            'has_password' => ($this->password !== null && $this->password !== '')
+                || ($this->exam_password_hash !== null && $this->exam_password_hash !== ''),
             'is_active' => $this->is_active ?? true,
+            // Teacher-governed real exam lifecycle (null = not governed).
+            // Ready = visible but not startable; Started = open for entry.
+            'lifecycle_status' => $this->lifecycle_status ?? null,
             'is_premium' => $this->is_premium ?? false,
             'audience' => $this->audience ?? 'public',
             'audience_user_ids' => $this->when($this->relationLoaded('audienceAssignments'), function () {

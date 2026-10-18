@@ -1,0 +1,37 @@
+[2026-10-17 16:16:03] local.WARNING: Department saved without exam_category_id — defaulted to exit-exam fallback {"department_name":"Computer Science","assigned_exam_category_id":14,"hint":"Set an explicit exam_category_id, or run DepartmentCategorySeeder for slug-based classification."} 
+
+[2026-10-17 16:16:03] local.INFO: Creating question for exam , topic   
+
+[2026-10-17 16:16:03] local.INFO: Question 1 created successfully in topic , exam   
+
+[2026-10-17 16:16:05] local.INFO: Telegram new-question notification skipped: no department resolvable {"question_id":1} 
+
+[2026-10-17 16:16:05] local.INFO: Creating question for exam , topic   
+
+[2026-10-17 16:16:05] local.INFO: Question 2 created successfully in topic , exam   
+
+[2026-10-17 16:16:05] local.INFO: Telegram new-question notification skipped: no department resolvable {"question_id":2} 
+
+[2026-10-17 16:16:05] local.INFO: Creating question for exam , topic   
+
+[2026-10-17 16:16:05] local.INFO: Question 3 created successfully in topic , exam   
+
+[2026-10-17 16:16:05] local.INFO: Telegram new-question notification skipped: no department resolvable {"question_id":3} 
+
+[2026-10-17 16:16:05] local.INFO: Creating question for exam , topic   
+
+[2026-10-17 16:16:05] local.INFO: Question 4 created successfully in topic , exam   
+
+[2026-10-17 16:16:05] local.INFO: Telegram new-question notification skipped: no department resolvable {"question_id":4} 
+
+[2026-10-17 16:16:05] local.INFO: Creating question for exam , topic   
+
+[2026-10-17 16:16:05] local.INFO: Question 5 created successfully in topic , exam   
+
+[2026-10-17 16:16:05] local.INFO: Telegram new-question notification skipped: no department resolvable {"question_id":5} 
+
+Seeded local data.
+  Student login : student@ofijan.local / Student123!
+  Department    : Computer Science (School of Computing)
+  Standard exam : #3 - Data Structures — Midterm (Local)
+  Real exam     : #4 - Proctored Final — Computer Science (Local) (password: exam-secret)

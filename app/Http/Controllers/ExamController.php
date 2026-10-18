@@ -198,7 +198,21 @@ class ExamController extends Controller
             $isAdmin = $user && $user->hasAnyRole(['admin', 'encoder', 'teacher']);
 
             if (! $isAdmin && ! $request->query('include_inactive')) {
-                $query->active();
+                $query->where(function ($q) use ($user) {
+                    $q->where('is_active', true);
+
+                    // Teacher-governed REAL exams stay visible to their
+                    // ASSIGNED students in Ready/Started state even though
+                    // Ready exams are is_active=0 (Ready = visible but
+                    // not startable; the start gate lives in RealExamService).
+                    if ($user) {
+                        $q->orWhere(function ($visible) use ($user) {
+                            $visible->whereNotNull('lifecycle_status')
+                                ->whereIn('lifecycle_status', ['ready', 'started'])
+                                ->whereHas('audienceAssignments', fn ($a) => $a->where('user_id', $user->id));
+                        });
+                    }
+                });
             }
 
             if ($request->filled('dept_id')) {

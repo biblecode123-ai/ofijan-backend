@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *
  * @property int $id
  * @property int $teacher_id
- * @property int $user_id
+ * @property int $student_id
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent query()
  * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereStudentId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereTeacherId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereUpdatedAt($value)
  * @mixin \Eloquent
@@ -31,9 +31,12 @@ class TeacherStudent extends Model
 {
     use HasFactory, SoftDeletes;
 
+    // The table column is `student_id` (see create_teacher_students_table
+    // migration). The previous fillable listed `user_id`, which silently
+    // dropped student_id on every create() — breaking the teacher roster.
     protected $fillable = [
         'teacher_id',
-        'user_id',
+        'student_id',
     ];
 
     public function teacher()
@@ -41,8 +44,14 @@ class TeacherStudent extends Model
         return $this->belongsTo(User::class, 'teacher_id');
     }
 
+    public function student()
+    {
+        return $this->belongsTo(User::class, 'student_id');
+    }
+
+    /** Alias kept for callers written against the old relation name. */
     public function user()
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'student_id');
     }
 }

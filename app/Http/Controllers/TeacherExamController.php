@@ -7,8 +7,12 @@ use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\Topic;
 use App\Models\ExamCategory;
+use App\Services\RealExam\RealExamPasswordService;
+use App\Services\RealExam\RealExamService;
+use App\Support\ExamLifecycle;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class TeacherExamController extends Controller
 {
@@ -33,11 +37,21 @@ class TeacherExamController extends Controller
      */
     public function store(Request $request)
     {
+        // The teacher workflow creates REAL EXAMS ONLY (spec §3/§4):
+        // any other category (Study/Test/Gaming/…) is rejected here —
+        // admins/encoders keep the generic /exams CRUD for those.
+        $realCategory = $this->realExamCategory();
+        if (! $realCategory) {
+            return response()->json([
+                'message' => 'The Real Exam category is not configured.',
+            ], 500);
+        }
+
         $validated = $request->validate([
             'exam_title' => 'required|string|max:255',
             'category_id' => 'required|exists:exam_categories,id',
             'total_time' => 'required|integer|min:1',
-            'password' => 'nullable|string|max:255',
+            'password' => 'required|string|min:4|max:255',
             'is_active' => 'boolean',
             'questions' => 'nullable|array',
             'questions.*.question_text' => 'required_with:questions|string',
@@ -52,6 +66,13 @@ class TeacherExamController extends Controller
             'questions.*.passage_id' => 'nullable|exists:passages,id',
         ]);
 
+        if ((int) $validated['category_id'] !== (int) $realCategory->id) {
+            return response()->json([
+                'message' => 'Only the Real Exam category is allowed in the teacher examination workflow.',
+                'errors' => ['category_id' => ['Only the Real Exam category is allowed.']],
+            ], 422);
+        }
+
         $teacher = $request->user();
 
         $exam = DB::transaction(function () use ($validated, $teacher) {
@@ -59,10 +80,16 @@ class TeacherExamController extends Controller
                 'exam_title' => $validated['exam_title'],
                 'category_id' => $validated['category_id'],
                 'total_time' => $validated['total_time'],
-                'password' => $validated['password'] ?? null,
-                'is_active' => $validated['is_active'] ?? true,
+                'is_active' => false, // teacher exams start as DRAFT: invisible to students
+                'is_premium' => false,
+                'audience' => 'specific',
                 'created_by' => $teacher->id,
             ]);
+
+            // Exam access password: one-way hash only (never the legacy
+            // plaintext column), and the exam enters the lifecycle as draft.
+            RealExamPasswordService::setPassword($exam, $validated['password']);
+            $exam->forceFill(['lifecycle_status' => ExamLifecycle::DRAFT])->save();
 
             // Only process questions if they are provided and not empty
             if (!empty($validated['questions'])) {
@@ -132,13 +159,26 @@ class TeacherExamController extends Controller
             ->where('created_by', $teacher->id)
             ->firstOrFail();
 
+        if (ExamLifecycle::isGoverned($exam)
+            && in_array($exam->lifecycle_status, [ExamLifecycle::STARTED, ExamLifecycle::COMPLETED], true)) {
+            return response()->json([
+                'message' => 'This exam has already been started; its configuration is locked.',
+            ], 409);
+        }
+
         $validated = $request->validate([
             'exam_title' => 'string|max:255',
             'category_id' => 'exists:exam_categories,id',
             'total_time' => 'integer|min:1',
-            'password' => 'nullable|string|max:255',
+            'password' => 'nullable|string|min:4|max:255',
             'is_active' => 'boolean',
         ]);
+
+        // Password changes go through the hash service, never plaintext.
+        if (array_key_exists('password', $validated)) {
+            RealExamPasswordService::setPassword($exam, $validated['password']);
+            unset($validated['password']);
+        }
 
         $exam->update($validated);
 
@@ -298,6 +338,21 @@ class TeacherExamController extends Controller
             ->paginate(10); // eager:ok
 
         return response()->json(['categories' => $categories]);
+    }
+
+    /** Canonical real-exam category (slug first, flag fallback). */
+    private function realExamCategory(): ?ExamCategory
+    {
+        $bySlug = ExamCategory::where('slug', 'real-exam')->first();
+        if ($bySlug) {
+            return $bySlug;
+        }
+
+        try {
+            return ExamCategory::where('is_real_exam', true)->first();
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 
     /**

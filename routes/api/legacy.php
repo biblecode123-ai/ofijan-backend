@@ -298,7 +298,8 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
         Route::middleware(['auth:sanctum', 'roles:admin,student,teacher'])->group(
             function () {
                 // Teacher-specific endpoints
-                Route::get('/teacher/topics/{topicId}/questions', [TeacherExamController::class, 'getTopicQuestions']);
+                Route::get('/teacher/topics/{topicId}/questions', [TeacherExamController::class, 'getTopicQuestions'])
+                    ->middleware('roles:admin,teacher'); // answer keys — never for students
 
                 // Reports and analytics
                 Route::get('/reports/performance', [AdminController::class, 'getDashboardStats']);
@@ -363,7 +364,11 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 // ==============================================================
                 // TEACHER ROUTES
                 // ==============================================================
-                Route::prefix('teacher')->group(function () {
+                // SECURITY: this subgroup previously inherited the parent
+                // group's `roles:admin,student,teacher`, letting STUDENTS
+                // create exams and import student accounts. The nested
+                // middleware re-gates it to staff only.
+                Route::prefix('teacher')->middleware('roles:admin,teacher')->group(function () {
                     // Dashboard
                     Route::get('/dashboard', [\App\Http\Controllers\TeacherResultsController::class, 'dashboard']);
 
