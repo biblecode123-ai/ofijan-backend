@@ -35,6 +35,9 @@ class QuestionGroupController extends BaseController
             'title' => 'required|string',
             'description' => 'nullable|string',
             'order_index' => 'nullable|integer',
+            'heading_style' => 'nullable|string',
+            'numbering_style' => 'nullable|string',
+            'passage_id' => 'nullable|exists:passages,id',
         ]);
 
         if ($validator->fails()) {
@@ -63,6 +66,9 @@ class QuestionGroupController extends BaseController
             'title' => 'nullable|string',
             'description' => 'nullable|string',
             'order_index' => 'nullable|integer',
+            'heading_style' => 'nullable|string',
+            'numbering_style' => 'nullable|string',
+            'passage_id' => 'nullable|exists:passages,id',
         ]);
 
         if ($validator->fails()) {

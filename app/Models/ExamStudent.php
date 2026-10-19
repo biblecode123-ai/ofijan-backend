@@ -2,22 +2,30 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Explicit exam → student assignment (table exam_students).
+ * App\Models\ExamStudent
  *
- * Created by the teacher workflow and consulted by the Real Exam
- * lifecycle gate: a student may only start a teacher-governed exam
- * while an ACTIVE row exists for them. The unique (exam_id, student_id)
- * pair makes duplicate assignments impossible at the database level.
+ * Explicit exam -> student assignment created by teachers. This table is the
+ * authoritative "who may take this exam" record for the Real Exam flow:
+ * RealExamService::preflight() consults it, and GET /student/assigned-exams
+ * is built from it.
  *
- * NOTE: this model file was missing from the repository even though the
- * migration and every controller reference exist — the legacy assignment
- * endpoints fatalled with "Class not found" without it.
+ * @property int $id
+ * @property int $exam_id
+ * @property int $student_id
+ * @property int $assigned_by
+ * @property bool $is_active
+ * @property-read \App\Models\Exam $exam
+ * @property-read \App\Models\User $student
+ * @property-read \App\Models\User $assigner
  */
 class ExamStudent extends Model
 {
+    use HasFactory;
+
     protected $table = 'exam_students';
 
     protected $fillable = [
@@ -41,7 +49,10 @@ class ExamStudent extends Model
         return $this->belongsTo(User::class, 'student_id');
     }
 
-    public function assignedBy()
+    public function assigner()
+    {
+        return $this->belongsTo(User::class, 'assigned_by');
+    }
     {
         return $this->belongsTo(User::class, 'assigned_by');
     }

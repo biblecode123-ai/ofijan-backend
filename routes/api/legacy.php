@@ -379,6 +379,10 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                     Route::put('/exams/{id}', [\App\Http\Controllers\TeacherExamController::class, 'update']);
                     Route::delete('/exams/{id}', [\App\Http\Controllers\TeacherExamController::class, 'destroy']);
                     Route::put('/exams/{examId}/time', [\App\Http\Controllers\TeacherExamController::class, 'updateTime']);
+                    // Lifecycle transitions (draft/ready/started/completed/cancelled/archived)
+                    Route::put('/exams/{examId}/status', [\App\Http\Controllers\TeacherExamController::class, 'updateStatus']);
+                    // Teacher-scoped time extension for Real Exam attempts
+                    Route::post('/exams/{examId}/extend-time', [\App\Http\Controllers\Api\V1\Exam\ExamAttemptController::class, 'teacherExtendTime']);
 
                     // Exam questions
                     Route::post('/exams/{examId}/questions', [\App\Http\Controllers\TeacherExamController::class, 'addQuestions']);

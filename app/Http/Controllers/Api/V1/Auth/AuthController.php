@@ -133,6 +133,21 @@ class AuthController extends BaseController
             return $this->forbiddenResponse('Your account is currently inactive. Please contact the administrator.');
         }
 
+        // This endpoint backs the online examination portal, a student-facing
+        // surface: privileged roles (admin, teacher, encoder) must authenticate
+        // through their own entry points. Mirrors the student-only rule already
+        // enforced in TelegramAuthController::login.
+        $roleSlug = $user->role?->slug;
+        if ($roleSlug && $roleSlug !== 'student') {
+            \Log::warning('Non-student account blocked from student login', [
+                'user_id' => $user->id,
+                'role' => $roleSlug,
+                'ip' => $request->ip(),
+            ]);
+
+            return $this->forbiddenResponse('The online examination portal is available to student accounts only.');
+        }
+
         $token = $user->createToken('auth_token', [
             'read:profile',
             'update:profile',
@@ -481,6 +496,7 @@ class AuthController extends BaseController
         $user->update([
             'password' => Hash::make($request->password),
             'password_set_at' => now(),
+            'must_change_password' => false,
         ]);
 
         return $this->successResponse(null, 'Password changed successfully');

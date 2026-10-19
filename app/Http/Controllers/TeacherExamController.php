@@ -49,7 +49,10 @@ class TeacherExamController extends Controller
 
         $validated = $request->validate([
             'exam_title' => 'required|string|max:255',
+            'description' => 'nullable|string',
             'category_id' => 'required|exists:exam_categories,id',
+            'department_id' => 'nullable|integer|exists:departments,id',
+            'passing_percentage' => 'nullable|integer|min:0|max:100',
             'total_time' => 'required|integer|min:1',
             'password' => 'required|string|min:4|max:255',
             'is_active' => 'boolean',
@@ -66,24 +69,49 @@ class TeacherExamController extends Controller
             'questions.*.passage_id' => 'nullable|exists:passages,id',
         ]);
 
-        if ((int) $validated['category_id'] !== (int) $realCategory->id) {
+        $category = ExamCategory::find($validated['category_id']);
+        $isRealExamCategory = $category && (
+            (bool) ($category->is_real_exam ?? false)
+            || in_array(strtolower((string) $category->slug), ['real-exam', 'realexam'], true)
+        );
+
+        // Product rule: teachers create Real Exam category exams only (the CMS
+        // /teacher/exams/create page enforces the same thing client-side).
+        if (! $isRealExamCategory) {
             return response()->json([
-                'message' => 'Only the Real Exam category is allowed in the teacher examination workflow.',
-                'errors' => ['category_id' => ['Only the Real Exam category is allowed.']],
+                'message' => 'Teachers can only create exams in the Real Exam category.',
             ], 422);
         }
 
+        // Real exams are password-gated — same rule as ExamController::store.
+        if (empty($validated['password'])) {
+            return response()->json(['message' => 'Real exam categories require a password.'], 422);
+        }
         $teacher = $request->user();
 
         $exam = DB::transaction(function () use ($validated, $teacher) {
             $exam = Exam::create([
                 'exam_title' => $validated['exam_title'],
+                'description' => $validated['description'] ?? null,
                 'category_id' => $validated['category_id'],
+                'department_id' => $validated['department_id'] ?? null,
+                'passing_percentage' => $validated['passing_percentage'] ?? null,
                 'total_time' => $validated['total_time'],
-                'is_active' => false, // teacher exams start as DRAFT: invisible to students
+                'password' => $validated['password'] ?? null,
+                // Exam's legacy default is is_premium=true, and the model's
+                // creating hook turns that into audience='premium' — which hides
+                // the exam from ordinary students on GET /api/v1/exams (the
+                // catalogue the Online Examination System reads). Teacher exams
+                // are ordinary department exams, so pin them to public.
                 'is_premium' => false,
-                'audience' => 'specific',
+                'audience' => 'public',
+                'is_active' => $validated['is_active'] ?? true,
                 'created_by' => $teacher->id,
+                // Teacher-created Real Exams start as 'ready': students can see
+                // and hold the assignment, but cannot open the attempt until the
+                // teacher changes the status to 'started'.
+                'lifecycle_status' => Exam::LIFECYCLE_READY,
+                'lifecycle_changed_at' => now(),
             ]);
 
             // Exam access password: one-way hash only (never the legacy
@@ -189,7 +217,9 @@ class TeacherExamController extends Controller
     }
 
     /**
-     * Delete exam (soft delete).
+     * Delete exam (soft delete). Only eligible unassigned drafts may be
+     * removed: an exam with student assignments or examination history must
+     * be closed/archived instead, so results are never orphaned.
      */
     public function destroy(Request $request, $id)
     {
@@ -199,9 +229,86 @@ class TeacherExamController extends Controller
             ->where('created_by', $teacher->id)
             ->firstOrFail();
 
+        $hasAssignments = \App\Models\ExamStudent::where('exam_id', $exam->id)
+            ->where('is_active', true)
+            ->exists();
+
+        $hasAttempts = $exam->examAttempts()->exists();
+
+        if ($hasAssignments || $hasAttempts) {
+            return response()->json([
+                'message' => 'This exam cannot be deleted: '
+                    . ($hasAssignments ? 'students are assigned to it' : 'it has examination history')
+                    . '. Close or archive it instead to preserve results.',
+            ], 422);
+        }
+
         $exam->delete();
 
         return response()->json(['message' => 'Exam deleted successfully']);
+    }
+
+    /**
+     * Change the exam lifecycle status (draft/ready/started/completed/
+     * cancelled/archived). Only the teacher who created the exam (or an
+     * admin) may transition it, and only along the legal workflow edges.
+     * Status changes never delete attempts — cancellation, closure and
+     * archiving all preserve examination history.
+     */
+    public function updateStatus(Request $request, $id)
+    {
+        $teacher = $request->user();
+
+        $exam = Exam::where('id', $id)
+            ->where('created_by', $teacher->id)
+            ->firstOrFail();
+
+        $validated = $request->validate([
+            'status' => 'required|string|in:' . implode(',', array_keys(Exam::LIFECYCLE_TRANSITIONS)),
+        ]);
+
+        $target = $validated['status'];
+
+        if ($target === $exam->lifecycle_status) {
+            return response()->json([
+                'message' => 'Exam is already ' . $target . '.',
+                'exam' => $exam->only(['id', 'exam_title', 'lifecycle_status']),
+            ]);
+        }
+
+        if (! $exam->canTransitionTo($target)) {
+            return response()->json([
+                'message' => 'Cannot change status from "' . $exam->lifecycle_status . '" to "' . $target . '".',
+                'allowed' => Exam::LIFECYCLE_TRANSITIONS[$exam->lifecycle_status] ?? [],
+            ], 422);
+        }
+
+        $from = (string) $exam->lifecycle_status;
+
+        $exam->update([
+            'lifecycle_status' => $target,
+            'lifecycle_changed_at' => now(),
+        ]);
+
+        try {
+            \App\Models\UserActivityLog::create([
+                'user_id' => $teacher->id,
+                'activity_type' => 'exam_lifecycle_changed',
+                'description' => 'Exam "' . $exam->exam_title . '" status: ' . $from . ' -> ' . $target,
+                'reference_id' => $exam->id,
+                'metadata' => [
+                    'from' => $from,
+                    'to' => $target,
+                ],
+            ]);
+        } catch (\Exception $e) {
+            \Log::warning('exam_lifecycle_log_failed', ['error' => $e->getMessage()]);
+        }
+
+        return response()->json([
+            'message' => 'Exam status updated to "' . $target . '".',
+            'exam' => $exam->fresh()->only(['id', 'exam_title', 'lifecycle_status', 'lifecycle_changed_at', 'is_active']),
+        ]);
     }
 
     /**
@@ -333,9 +440,9 @@ class TeacherExamController extends Controller
      */
     public function getCategories(Request $request)
     {
-        $categories = ExamCategory::select('id', 'name', 'slug')
+        $categories = ExamCategory::select('id', 'name', 'slug', 'is_real_exam')
             ->orderBy('name')
-            ->paginate(10); // eager:ok
+            ->get(); 
 
         return response()->json(['categories' => $categories]);
     }

@@ -80,6 +80,8 @@ class Exam extends Model
         'active_until',
         'league_id',
         'real_exam_settings',
+        'lifecycle_status',
+        'lifecycle_changed_at',
     ];
 
     protected $casts = [
@@ -90,6 +92,7 @@ class Exam extends Model
         'active_from' => 'datetime',
         'active_until' => 'datetime',
         'real_exam_settings' => 'array',
+        'lifecycle_changed_at' => 'datetime',
     ];
 
     protected $hidden = [
@@ -125,6 +128,51 @@ class Exam extends Model
      * Get the columns to sync for delta sync.
      * Only returns essential columns to minimize data transfer.
      */
+    /**
+     * -----------------------------------------------------------------------
+     * Lifecycle (Real Exam status workflow)
+     * -----------------------------------------------------------------------
+     * draft -> ready -> started -> completed, with cancel (ready/started ->
+     * cancelled) and archive (completed/cancelled -> archived).
+     * RealExamService refuses to start an attempt unless the exam is
+     * 'started'; legacy rows were backfilled to 'started' by migration
+     * 2026_10_19_000001.
+     */
+    public const LIFECYCLE_DRAFT = 'draft';
+    public const LIFECYCLE_READY = 'ready';
+    public const LIFECYCLE_STARTED = 'started';
+    public const LIFECYCLE_COMPLETED = 'completed';
+    public const LIFECYCLE_CANCELLED = 'cancelled';
+    public const LIFECYCLE_ARCHIVED = 'archived';
+
+    public const LIFECYCLE_TRANSITIONS = [
+        self::LIFECYCLE_DRAFT => [self::LIFECYCLE_READY],
+        self::LIFECYCLE_READY => [self::LIFECYCLE_STARTED, self::LIFECYCLE_DRAFT, self::LIFECYCLE_CANCELLED],
+        self::LIFECYCLE_STARTED => [self::LIFECYCLE_COMPLETED, self::LIFECYCLE_CANCELLED],
+        self::LIFECYCLE_COMPLETED => [self::LIFECYCLE_ARCHIVED],
+        self::LIFECYCLE_CANCELLED => [self::LIFECYCLE_ARCHIVED],
+        self::LIFECYCLE_ARCHIVED => [],
+    ];
+
+    public function isLifecycleStatus(string $status): bool
+    {
+        return (string) $this->lifecycle_status === $status;
+    }
+
+    /** Whether the teacher has opened this exam for attempts. */
+    public function isOpenForAttempts(): bool
+    {
+        return $this->isLifecycleStatus(self::LIFECYCLE_STARTED);
+    }
+
+    /** Whether a transition to $status is legal from the current status. */
+    public function canTransitionTo(string $status): bool
+    {
+        $allowed = self::LIFECYCLE_TRANSITIONS[$this->lifecycle_status] ?? [];
+
+        return in_array($status, $allowed, true);
+    }
+
     /**
      * Quiz System: Scope for premium-only exams
      */

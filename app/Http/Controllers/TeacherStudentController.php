@@ -48,6 +48,10 @@ class TeacherStudentController extends Controller
             'email' => 'required|email|unique:users,email',
             'password' => 'nullable|string|min:6',
             'phone_number' => 'nullable|string|max:20',
+            // The CMS sends the department the teacher picked. Without it the
+            // account can sign in but never OPEN an exam: CheckDepartmentAccess
+            // answers DEPARTMENT_REQUIRED for every student with no department.
+            'department_id' => 'nullable|integer|exists:departments,id',
         ]);
 
         $teacher = $request->user();
@@ -59,7 +63,14 @@ class TeacherStudentController extends Controller
                 'password' => Hash::make($validated['password'] ?? 'password123'),
                 'role' => 'student',
                 'phone_number' => $validated['phone_number'] ?? null,
+                'department_id' => $validated['department_id'] ?? null,
                 'is_active' => true,
+                // Teacher-created students must set their own password on first
+                // login. The temporary value above is a throwaway; the real
+                // credential is whatever the teacher supplied (or the default
+                // if none was given).
+                'must_change_password' => true,
+                'password_set_at' => now(),
             ]);
 
             TeacherStudent::create([
@@ -72,7 +83,7 @@ class TeacherStudentController extends Controller
 
         return response()->json([
             'message' => 'Student registered successfully',
-            'student' => $result->only(['id', 'name', 'email', 'phone_number', 'is_active']),
+            'student' => $result->only(['id', 'name', 'email', 'phone_number', 'department_id', 'is_active']),
         ], 201);
     }
 
@@ -235,6 +246,8 @@ class TeacherStudentController extends Controller
                 'role' => 'student',
                 'phone_number' => $phone,
                 'is_active' => true,
+                'must_change_password' => true,
+                'password_set_at' => now(),
             ]);
 
             TeacherStudent::create([

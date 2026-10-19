@@ -924,6 +924,119 @@ class ExamAttemptController extends BaseController
     }
 
     /**
+     * Teacher-scoped time extension for Real Exam attempts.
+     *
+     * Only the teacher who created the exam may extend time for attempts
+     * on that exam. Supports both targeted (single attempt) and whole-exam
+     * (all active attempts) extension via the `attempt_id` / `all_active`
+     * flags. Idempotent: repeated calls accumulate the configured minutes.
+     */
+    public function teacherExtendTime(Request $request, $examId)
+    {
+        $teacher = $request->user();
+
+        $validated = $request->validate([
+            'additional_minutes' => 'required|integer|min:1|max:120',
+            'reason' => 'nullable|string|max:255',
+            'attempt_id' => 'nullable|integer|exists:exam_attempts,id',
+            'all_active' => 'nullable|boolean',
+        ]);
+
+        $exam = Exam::where('id', $examId)
+            ->where('created_by', $teacher->id)
+            ->first();
+
+        if (! $exam) {
+            return response()->json(['message' => 'Exam not found or not owned by you'], 404);
+        }
+
+        if (! \App\Services\RealExam\RealExamService::isRealExam($exam)) {
+            return response()->json(['message' => 'Time extension is only available for Real Exams'], 422);
+        }
+
+        $additionalSeconds = $validated['additional_minutes'] * 60;
+
+        // Whole-exam extension: apply to every active attempt on this exam.
+        if (!empty($validated['all_active'])) {
+            $activeAttempts = ExamAttempt::where('exam_id', $exam->id)
+                ->where('attempt_status', 'active')
+                ->get();
+
+            if ($activeAttempts->isEmpty()) {
+                return response()->json(['message' => 'No active attempts found for this exam'], 422);
+            }
+
+            $updated = 0;
+            foreach ($activeAttempts as $attempt) {
+                $this->applyTimeExtension($attempt, $validated, $additionalSeconds);
+                $updated++;
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => "Time extended by {$validated['additional_minutes']} minutes for {$updated} active attempt(s)",
+                'extended_count' => $updated,
+                'additional_minutes' => $validated['additional_minutes'],
+                'reason' => $validated['reason'] ?? null,
+            ]);
+        }
+
+        // Targeted single-attempt extension.
+        $attempt = ExamAttempt::where('id', $validated['attempt_id'])
+            ->where('exam_id', $exam->id)
+            ->first();
+
+        if (! $attempt) {
+            return response()->json(['message' => 'Attempt not found for this exam'], 404);
+        }
+
+        if ($attempt->attempt_status !== 'active') {
+            return response()->json(['message' => 'Can only extend time for active attempts'], 422);
+        }
+
+        $this->applyTimeExtension($attempt, $validated, $additionalSeconds);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Time extended by {$validated['additional_minutes']} minutes",
+            'attempt_id' => $attempt->id,
+            'extra_time_used' => $attempt->fresh()->extra_time_used,
+            'expires_at' => $attempt->fresh()->expires_at,
+            'remaining_time' => $attempt->fresh()->getRemainingTime(),
+            'additional_minutes' => $validated['additional_minutes'],
+            'reason' => $validated['reason'] ?? null,
+        ]);
+    }
+
+    /**
+     * Persist a time extension on a single attempt and audit-log it.
+     */
+    private function applyTimeExtension(ExamAttempt $attempt, array $validated, int $additionalSeconds): void
+    {
+        $newExtraTime = ($attempt->extra_time_used ?? 0) + $additionalSeconds;
+
+        $attempt->update([
+            'extra_time_used' => $newExtraTime,
+            'expires_at' => $attempt->expires_at
+                ? $attempt->expires_at->copy()->addSeconds($additionalSeconds)
+                : now()->addSeconds($additionalSeconds),
+        ]);
+
+        UserActivityLog::create([
+            'user_id' => auth()->id(),
+            'activity_type' => 'exam_time_extended',
+            'description' => "Extended time by {$validated['additional_minutes']} minutes",
+            'reference_id' => $attempt->id,
+            'metadata' => [
+                'additional_minutes' => $validated['additional_minutes'],
+                'reason' => $validated['reason'] ?? null,
+                'total_extra_time' => $newExtraTime,
+                'scope' => !empty($validated['all_active']) ? 'whole_exam' : 'single_attempt',
+            ],
+        ]);
+    }
+
+    /**
      * Auto-submit all expired in-progress attempts (admin/cron only).
      */
     public function autoSubmitExpired()

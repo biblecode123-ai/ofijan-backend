@@ -89,6 +89,37 @@ final class RealExamService
             return [false, 403, 'This exam is not currently available.'];
         }
 
+        // Lifecycle gate: a Real Exam must be explicitly Started by its
+        // teacher (or admin) before any attempt may begin. 'ready' means
+        // prepared and assigned but not yet open; cancelled/completed/
+        // archived exams never open.
+        $lifecycle = (string) ($exam->lifecycle_status ?? Exam::LIFECYCLE_STARTED);
+        if ($lifecycle !== Exam::LIFECYCLE_STARTED) {
+            $messages = [
+                Exam::LIFECYCLE_DRAFT => 'This exam is not ready yet.',
+                Exam::LIFECYCLE_READY => 'This exam has not been started by the examiner yet. Please wait for the exam to begin.',
+                Exam::LIFECYCLE_COMPLETED => 'This exam has been closed and can no longer be started.',
+                Exam::LIFECYCLE_CANCELLED => 'This exam has been cancelled.',
+                Exam::LIFECYCLE_ARCHIVED => 'This exam is no longer available.',
+            ];
+
+            return [false, 403, $messages[$lifecycle] ?? 'This exam is not currently available.'];
+        }
+
+        // Assignment gate: when a teacher has explicitly assigned students to
+        // this exam, only those students may take it. Exams with zero
+        // assignment rows keep their existing department-level visibility.
+        $hasAssignments = \App\Models\ExamStudent::where('exam_id', $exam->id)
+            ->where('is_active', true)
+            ->exists();
+
+        if ($hasAssignments && ! \App\Models\ExamStudent::where('exam_id', $exam->id)
+            ->where('student_id', $user->id)
+            ->where('is_active', true)
+            ->exists()) {
+            return [false, 403, 'You are not assigned to this exam.'];
+        }
+
         // Department eligibility: the exam must be assigned to a department,
         // and the student must belong to that same department.
         if ($exam->department_id && (int) ($user->department_id ?? 0) !== (int) $exam->department_id) {

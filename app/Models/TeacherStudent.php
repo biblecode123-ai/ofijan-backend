@@ -9,6 +9,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * App\Models\TeacherStudent
  *
+ * Links a teacher to the students they registered. The table column is
+ * student_id (see 2026_06_05_02_093322_create_teacher_students_table); an
+ * earlier version of this model filled 'user_id', which silently dropped the
+ * student reference on every TeacherStudent::create() call.
+ *
  * @property int $id
  * @property int $teacher_id
  * @property int $student_id
@@ -19,21 +24,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read \App\Models\User $teacher
  * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent query()
- * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereStudentId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereTeacherId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|TeacherStudent whereStudentId($value)
  * @mixin \Eloquent
  */
 class TeacherStudent extends Model
 {
     use HasFactory, SoftDeletes;
 
-    // The table column is `student_id` (see create_teacher_students_table
-    // migration). The previous fillable listed `user_id`, which silently
-    // dropped student_id on every create() — breaking the teacher roster.
+    protected $table = 'teacher_students';
+
     protected $fillable = [
         'teacher_id',
         'student_id',
@@ -49,7 +49,9 @@ class TeacherStudent extends Model
         return $this->belongsTo(User::class, 'student_id');
     }
 
-    /** Alias kept for callers written against the old relation name. */
+    /**
+     * Legacy alias kept for older callers that eager-loaded 'user'.
+     */
     public function user()
     {
         return $this->belongsTo(User::class, 'student_id');

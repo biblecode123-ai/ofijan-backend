@@ -119,6 +119,7 @@ class RealExamAttemptController extends BaseController
         }
 
         $fresh = $attempt->fresh();
+        $fresh->exam->load(['questions', 'questionGroups.instructions', 'questionGroups.passage']);
 
         if (RealExamService::isExpired($fresh)) {
             RealExamService::finalizeExpired($fresh);
@@ -132,6 +133,16 @@ class RealExamAttemptController extends BaseController
 
         $order = $fresh->question_order ?: [];
         $byId = $fresh->exam->questions->getDictionary();
+
+        $sections = $fresh->exam->questionGroups->map(fn($g) => [
+            'id' => $g->id,
+            'title' => $g->title,
+            'heading_style' => $g->heading_style,
+            'numbering_style' => $g->numbering_style,
+            'instructions' => $g->instructions->first()?->content,
+            'passage_content' => $g->passage?->content,
+            'question_ids' => $g->questions->pluck('id')->toArray(),
+        ]);
 
         $questions = [];
         foreach ($order as $index => $qid) {
@@ -157,6 +168,7 @@ class RealExamAttemptController extends BaseController
             'exam_id'    => $fresh->exam_id,
             'attempt_id' => $fresh->id,
             'questions'  => $questions,
+            'sections'   => $sections,
         ]);
     }
 

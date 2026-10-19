@@ -122,6 +122,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/exam-attempts/{id}/grade', [ExamAttemptController::class, 'manualGrade']);
         Route::post('/exam-attempts/auto-submit-expired', [ExamAttemptController::class, 'autoSubmitExpired']);
     });
+
+    // Teacher-scoped Real Exam time extension. Teacher-only because the
+    // teacher who created the exam owns the attempt lifecycle; admin retains
+    // the broader extendTime above for any attempt.
+    Route::middleware('role:teacher')->group(function () {
+        Route::post('/teacher/exams/{examId}/extend-time', [ExamAttemptController::class, 'teacherExtendTime']);
+    });
 });
 
 // ---------- REAL EXAM (high-control mode) ----------
