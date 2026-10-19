@@ -225,7 +225,7 @@ class PublicExamController extends BaseController
         try {
             $user = $request->user();
 
-            $exam = Exam::with('category')->find($id);
+            $exam = Exam::with(['category', 'sections.questions'])->find($id);
 
             if (! $exam) {
                 return response()->json([
@@ -325,6 +325,24 @@ class PublicExamController extends BaseController
                 ->sortBy(fn ($question) => $position[$question->id] ?? PHP_INT_MAX)
                 ->values();
 
+            // Build sections payload using new exam_sections table
+            $sections = $exam->sections
+                ->sortBy('order')
+                ->map(fn ($section) => [
+                    'id' => $section->id,
+                    'title' => $section->title,
+                    'heading_style' => $section->heading_style,
+                    'numbering_style' => $section->numbering_style,
+                    'instructions' => $section->instructions,
+                    'shared_material_type' => $section->shared_material_type,
+                    'shared_material_content' => $section->shared_material_content,
+                    'media_references' => $section->media_references,
+                    'formatted_heading' => $section->formatted_heading,
+                    'question_ids' => $section->questions->pluck('id')->toArray(),
+                ])
+                ->values()
+                ->all();
+
             return response()->json([
                 'success' => true,
                 'data' => [
@@ -363,6 +381,7 @@ class PublicExamController extends BaseController
                             ],
                         ];
                     }),
+                    'sections' => $sections,
                     'limit_info' => ExamAccessService::limitInfo($decision, $allowedIds, $totalQuestions),
                     'remaining_attempts' => $this->getRemainingAttempts($user),
                 ],

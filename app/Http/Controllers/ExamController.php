@@ -909,9 +909,8 @@ class ExamController extends Controller
                 // instructions travel with the payload (answer keys do not).
                 'questions.instructions',
                 'questions.passage.instructions',
-                // Section support: load question groups with their instructions and passages
-                'questionGroups.instructions',
-                'questionGroups.passage',
+                // NEW: Load exam sections with their questions
+                'sections.questions',
             ])->find($id);
 
             if (! $exam) {
@@ -1022,17 +1021,20 @@ class ExamController extends Controller
                     return $questionData;
                 });
 
-            // Build sections payload for student display
-            $sections = $exam->questionGroups
-                ->sortBy('order_index')
-                ->map(fn ($group) => [
-                    'id' => $group->id,
-                    'title' => $group->title,
-                    'heading_style' => $group->heading_style ?? 'section',
-                    'numbering_style' => $group->numbering_style ?? 'arabic',
-                    'instructions' => $group->instructions->first()?->content,
-                    'passage_content' => $group->passage?->content,
-                    'question_ids' => $group->questions->pluck('id')->toArray(),
+            // Build sections payload for student display using new exam_sections table
+            $sections = $exam->sections
+                ->sortBy('order')
+                ->map(fn ($section) => [
+                    'id' => $section->id,
+                    'title' => $section->title,
+                    'heading_style' => $section->heading_style,
+                    'numbering_style' => $section->numbering_style,
+                    'instructions' => $section->instructions,
+                    'shared_material_type' => $section->shared_material_type,
+                    'shared_material_content' => $section->shared_material_content,
+                    'media_references' => $section->media_references,
+                    'formatted_heading' => $section->formatted_heading,
+                    'question_ids' => $section->questions->pluck('id')->toArray(),
                 ])
                 ->values()
                 ->all();

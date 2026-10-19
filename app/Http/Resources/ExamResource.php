@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\QuestionResource;
+use App\Http\Resources\ExamSectionResource;
 
 class ExamResource extends JsonResource
 {
@@ -179,6 +180,11 @@ class ExamResource extends JsonResource
                         ];
                     });
                 }
+            ),
+
+            'sections' => $this->when(
+                $this->relationLoaded('sections'),
+                fn() => ExamSectionResource::collection($this->sections),
             ),
         ];
     }

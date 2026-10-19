@@ -364,6 +364,14 @@ class Exam extends Model
     }
 
     /**
+     * Get the sections for this exam.
+     */
+    public function sections()
+    {
+        return $this->hasMany(ExamSection::class, 'exam_id')->ordered();
+    }
+
+    /**
      * Get the question groups for this exam.
      */
     public function questionGroups()

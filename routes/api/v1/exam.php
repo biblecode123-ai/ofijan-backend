@@ -7,6 +7,7 @@ use App\Http\Controllers\ExamController;
 use App\Http\Controllers\Api\V1\Exam\PublicExamController;
 use App\Http\Controllers\Api\V1\Exam\ExamAttemptController;
 use App\Http\Controllers\Api\V1\Exam\RealExamAttemptController;
+use App\Http\Controllers\Api\V1\Exam\ExamSectionController;
 use App\Http\Controllers\Api\V1\Question\StudentAnswerController;
 use App\Http\Controllers\ExamQuestionController;
 use Illuminate\Support\Facades\Route;
@@ -88,6 +89,15 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 
     Route::get('/content/exams', [ExamController::class, 'index']);
     Route::get('/content/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
+
+    // ---------- EXAM SECTIONS ----------
+    Route::post('/exams/{examId}/sections', [ExamSectionController::class, 'store']);
+    Route::put('/exams/{examId}/sections/{sectionId}', [ExamSectionController::class, 'update']);
+    Route::delete('/exams/{examId}/sections/{sectionId}', [ExamSectionController::class, 'destroy']);
+    Route::patch('/exams/{examId}/sections/reorder', [ExamSectionController::class, 'reorder']);
+    Route::post('/sections/{sectionId}/questions', [ExamSectionController::class, 'addQuestion']);
+    Route::delete('/sections/{sectionId}/questions/{questionId}', [ExamSectionController::class, 'removeQuestion']);
+    Route::patch('/sections/{sectionId}/questions/reorder', [ExamSectionController::class, 'reorderQuestions']);
 });
 
 // ---------- EXAM ATTEMPTS ----------

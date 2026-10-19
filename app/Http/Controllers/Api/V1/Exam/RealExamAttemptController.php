@@ -119,7 +119,7 @@ class RealExamAttemptController extends BaseController
         }
 
         $fresh = $attempt->fresh();
-        $fresh->exam->load(['questions', 'questionGroups.instructions', 'questionGroups.passage']);
+        $fresh->exam->load(['questions', 'sections.questions']);
 
         if (RealExamService::isExpired($fresh)) {
             RealExamService::finalizeExpired($fresh);
@@ -134,14 +134,17 @@ class RealExamAttemptController extends BaseController
         $order = $fresh->question_order ?: [];
         $byId = $fresh->exam->questions->getDictionary();
 
-        $sections = $fresh->exam->questionGroups->map(fn($g) => [
-            'id' => $g->id,
-            'title' => $g->title,
-            'heading_style' => $g->heading_style,
-            'numbering_style' => $g->numbering_style,
-            'instructions' => $g->instructions->first()?->content,
-            'passage_content' => $g->passage?->content,
-            'question_ids' => $g->questions->pluck('id')->toArray(),
+        $sections = $fresh->exam->sections->sortBy('order')->map(fn($section) => [
+            'id' => $section->id,
+            'title' => $section->title,
+            'heading_style' => $section->heading_style,
+            'numbering_style' => $section->numbering_style,
+            'instructions' => $section->instructions,
+            'shared_material_type' => $section->shared_material_type,
+            'shared_material_content' => $section->shared_material_content,
+            'media_references' => $section->media_references,
+            'formatted_heading' => $section->formatted_heading,
+            'question_ids' => $section->questions->pluck('id')->toArray(),
         ]);
 
         $questions = [];
