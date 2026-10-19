@@ -909,6 +909,9 @@ class ExamController extends Controller
                 // instructions travel with the payload (answer keys do not).
                 'questions.instructions',
                 'questions.passage.instructions',
+                // Section support: load question groups with their instructions and passages
+                'questionGroups.instructions',
+                'questionGroups.passage',
             ])->find($id);
 
             if (! $exam) {
@@ -1019,6 +1022,21 @@ class ExamController extends Controller
                     return $questionData;
                 });
 
+            // Build sections payload for student display
+            $sections = $exam->questionGroups
+                ->sortBy('order_index')
+                ->map(fn ($group) => [
+                    'id' => $group->id,
+                    'title' => $group->title,
+                    'heading_style' => $group->heading_style ?? 'section',
+                    'numbering_style' => $group->numbering_style ?? 'arabic',
+                    'instructions' => $group->instructions->first()?->content,
+                    'passage_content' => $group->passage?->content,
+                    'question_ids' => $group->questions->pluck('id')->toArray(),
+                ])
+                ->values()
+                ->all();
+
             return response()->json([
                 'id' => $exam->id,
                 'exam_title' => $exam->exam_title,
@@ -1033,6 +1051,7 @@ class ExamController extends Controller
                 'audience' => $exam->audience ?? 'public',
                 'total_time' => $exam->total_time,
                 'questions' => $mapped,
+                'sections' => $sections,
                 'limit_info' => \App\Services\Exam\ExamAccessService::limitInfo($decision, $allowedIds, $totalQuestions),
             ]);
         } catch (\Throwable $e) {
