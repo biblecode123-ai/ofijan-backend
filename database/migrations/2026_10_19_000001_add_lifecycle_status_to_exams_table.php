@@ -31,12 +31,14 @@ return new class extends Migration
 
         // Backfill only for clarity/auditability: existing live exams (and all
         // legacy non-real exams, which this gate does not govern) stay open.
-        DB::table('exams')
-            ->whereNull('lifecycle_status')
-            ->update([
-                'lifecycle_status' => 'started',
-                'lifecycle_changed_at' => DB::raw('created_at'),
-            ]);
+        if (Schema::hasColumn('exams', 'lifecycle_status') && Schema::hasColumn('exams', 'lifecycle_changed_at')) {
+            DB::table('exams')
+                ->whereNull('lifecycle_status')
+                ->update([
+                    'lifecycle_status' => 'started',
+                    'lifecycle_changed_at' => DB::raw('created_at'),
+                ]);
+        }
     }
 
     public function down(): void
