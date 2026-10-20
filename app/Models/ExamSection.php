@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Services\Exam\ExamStructureService;
 
 /**
  * App\Models\ExamSection
@@ -87,32 +88,19 @@ class ExamSection extends Model
 
     /**
      * Get the formatted heading with numbering.
+     *
+     * The number is the position of the section inside the exam, rendered
+     * with the configured numbering style. Titles that already carry their
+     * own number are never numbered twice.
      */
     public function getFormattedHeadingAttribute(): string
     {
-        $prefix = '';
-
-        if ($this->heading_style === 'part') {
-            $prefix = 'Part ';
-        } elseif ($this->heading_style === 'section') {
-            $prefix = 'Section ';
-        }
-
-        if ($this->numbering_style === 'roman') {
-            // Convert order to Roman numeral (1-based)
-            $numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
-            $index = min($this->order, 10) - 1;
-            $prefix .= $numerals[$index] ?? 'I';
-        } elseif ($this->numbering_style === 'arabic') {
-            $prefix .= ($this->order + 1);
-        }
-
-        // For custom heading with no numbering, just return the title
-        if ($this->heading_style === 'custom' && $this->numbering_style === 'none') {
-            return $this->title;
-        }
-
-        return trim($prefix . ': ' . $this->title);
+        return ExamStructureService::heading(
+            (string) $this->heading_style,
+            (string) $this->numbering_style,
+            (string) $this->title,
+            ((int) $this->order) + 1
+        );
     }
 
     /**

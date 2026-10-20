@@ -18,7 +18,9 @@ class TeacherStudentController extends Controller
         $teacher = $request->user();
 
         $students = TeacherStudent::where('teacher_id', $teacher->id)
-            ->with(['student:id,name,email,phone_number,avatar,is_active'])
+            // department_id is part of the select so the CMS can scope the
+            // student assignment list to the exam's department.
+            ->with(['student:id,name,email,phone_number,avatar,is_active,department_id', 'student.department:id,name'])
             ->join('users', 'users.id', '=', 'teacher_students.student_id')
             ->select('teacher_students.*')
             ->orderBy('users.name')

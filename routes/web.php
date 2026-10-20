@@ -17,8 +17,54 @@ use Illuminate\Http\Request;
 |
 */
 
-Route::get('/', function () {
-    return view('welcome');
+/*
+|--------------------------------------------------------------------------
+| Front-end handoff
+|--------------------------------------------------------------------------
+|
+| This backend is an API. Its web root must hand the visitor over to the
+| CMS (Next.js) login page instead of serving Laravel's default welcome
+| screen, which is not part of the product.
+|
+| The SPA origin is resolved in this order: CMS_URL, then FRONTEND_URL
+| (config('app.frontend_url')), then the deployed CMS. A frontend that
+| points at the API host itself is skipped — redirecting there would bounce
+| straight back into this route.
+|
+*/
+
+$spaBaseUrl = function (): string {
+    $appUrl = rtrim((string) config('app.url'), '/');
+
+    $candidates = [
+        config('app.cms_url'),
+        config('app.frontend_url'),
+        'https://ofijan-cms.vercel.app',
+    ];
+
+    foreach ($candidates as $candidate) {
+        $candidate = rtrim((string) $candidate, '/');
+
+        if ($candidate !== '' && $candidate !== $appUrl) {
+            return $candidate;
+        }
+    }
+
+    return '';
+};
+
+Route::get('/', function () use ($spaBaseUrl) {
+    $spaUrl = $spaBaseUrl();
+
+    if ($spaUrl === '') {
+        return response()->json([
+            'success' => true,
+            'message' => 'Ofijan API',
+            'health' => url('/api/health'),
+        ]);
+    }
+
+    return redirect($spaUrl . '/login');
 });
 
 Route::get('/posts/enhance', function () {
@@ -135,6 +181,24 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
     });
 });
 
-Route::fallback(function () {
-    return view('welcome');
+Route::fallback(function (Request $request) use ($spaBaseUrl) {
+    // Unknown web paths never fall back to a marketing page: API-style
+    // requests get a JSON 404, browsers are handed to the SPA.
+    if ($request->expectsJson()) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Not found',
+        ], 404);
+    }
+
+    $spaUrl = $spaBaseUrl();
+
+    if ($spaUrl === '') {
+        return response()->json([
+            'success' => false,
+            'message' => 'Not found',
+        ], 404);
+    }
+
+    return redirect($spaUrl . '/');
 });

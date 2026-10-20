@@ -22,9 +22,17 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // The columns are added independently: the lifecycle_status column was
+        // already introduced by an earlier migration, so guarding the whole
+        // block on it would silently skip lifecycle_changed_at.
         if (! Schema::hasColumn('exams', 'lifecycle_status')) {
             Schema::table('exams', function (Blueprint $table) {
                 $table->string('lifecycle_status', 20)->default('started')->after('is_active')->index();
+            });
+        }
+
+        if (! Schema::hasColumn('exams', 'lifecycle_changed_at')) {
+            Schema::table('exams', function (Blueprint $table) {
                 $table->timestamp('lifecycle_changed_at')->nullable()->after('lifecycle_status');
             });
         }
@@ -43,10 +51,9 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (Schema::hasColumn('exams', 'lifecycle_status')) {
+        if (Schema::hasColumn('exams', 'lifecycle_changed_at')) {
             Schema::table('exams', function (Blueprint $table) {
-                $table->dropIndex(['lifecycle_status']);
-                $table->dropColumn(['lifecycle_status', 'lifecycle_changed_at']);
+                $table->dropColumn('lifecycle_changed_at');
             });
         }
     }

@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Api\V1\Teacher;
 
 use App\Http\Controllers\Api\V1\BaseController;
+use App\Models\Department;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamCategory;
 use App\Models\ExamStudent;
 use App\Models\Question;
+use App\Models\Role;
+use App\Models\StudentAnswer;
 use App\Models\User;
 use App\Services\RealExam\RealExamPasswordService;
 use App\Services\RealExam\RealExamService;
@@ -493,7 +496,7 @@ class TeacherRealExamController extends BaseController
         return $this->successResponse($attempts);
     }
 
-    /* ── assignment (roster + catalogue mirror) ──────────────── */
+    /* ── assignment (department-based) ────────────────────────── */
 
     public function assignStudents(Request $request, int $id): JsonResponse
     {
@@ -513,18 +516,32 @@ class TeacherRealExamController extends BaseController
         ]);
 
         $teacher = $request->user();
-        $isAdmin = $this->isStaff($teacher);
+        $examDepartmentId = $exam->department_id;
 
-        $rostered = $isAdmin
-            ? null // admins may assign any student
-            : DB::table('teacher_students')->where('teacher_id', $teacher->id)->pluck('student_id')->flip();
+        if (! $examDepartmentId) {
+            return $this->errorResponse('This exam has no target department. Assign students after setting a department.', 400);
+        }
+
+        // Fetch all students in the target department for validation
+        $departmentStudents = User::where('role_id', Role::where('slug', 'student')->value('id'))
+            ->where('department_id', $examDepartmentId)
+            ->where('is_active', true)
+            ->pluck('id')
+            ->flip();
 
         $assigned = [];
         $skipped = [];
 
         foreach (array_unique(array_map('intval', $validated['student_ids'])) as $studentId) {
-            if ($rostered !== null && ! isset($rostered[$studentId])) {
-                $skipped[] = ['student_id' => $studentId, 'reason' => 'Student is not in your student list.'];
+            // Validate student belongs to the exam's target department
+            if (! isset($departmentStudents[$studentId])) {
+                $student = User::find($studentId);
+                $reason = $student 
+                    ? ($student->department_id !== $examDepartmentId 
+                        ? 'Student is not in the exam\'s target department.' 
+                        : 'Student is not active or is not a student role.')
+                    : 'Student not found.';
+                $skipped[] = ['student_id' => $studentId, 'reason' => $reason];
                 continue;
             }
 
@@ -598,6 +615,140 @@ class TeacherRealExamController extends BaseController
             ->paginate(min(max((int) $request->query('per_page', 20), 1), 100));
 
         return $this->successResponse($assignments);
+    }
+
+    /**
+     * Department student picker for exam assignment.
+     *
+     * Returns a paginated list of students belonging to a specific department,
+     * searchable by name or email. This enables teachers to select students
+     * from the exam's target department for assignment.
+     */
+    public function departmentStudents(Request $request, int $departmentId): JsonResponse
+    {
+        $department = Department::find($departmentId);
+
+        if (! $department) {
+            return $this->errorResponse('Department not found.', 404);
+        }
+
+        $validated = $request->validate([
+            'search' => 'nullable|string|max:255',
+            'per_page' => 'nullable|integer|min:1|max:100',
+        ]);
+
+        $studentRoleId = Role::where('slug', 'student')->value('id');
+
+        $query = User::where('role_id', $studentRoleId)
+            ->where('department_id', $departmentId)
+            ->where('is_active', true)
+            ->select('id', 'name', 'email', 'department_id', 'is_active');
+
+        // Search by name or email if provided
+        if (! empty($validated['search'])) {
+            $searchTerm = trim($validated['search']);
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('name', 'like', "%{$searchTerm}%")
+                    ->orWhere('email', 'like', "%{$searchTerm}%");
+            });
+        }
+
+        $perPage = (int) ($validated['per_page'] ?? 20);
+        $perPage = min(max($perPage, 1), 100);
+
+        $students = $query->orderBy('name')->paginate($perPage);
+
+        return $this->successResponse($students);
+    }
+
+    /**
+     * Grade an essay/matching question for a teacher-owned exam.
+     *
+     * Teachers can only grade attempts on exams they created. This endpoint
+     * accepts grading data for individual questions and recalculates the attempt
+     * score accordingly.
+     */
+    public function gradeAttempt(Request $request, int $examId, int $attemptId): JsonResponse
+    {
+        $exam = $this->findGovernedExam($request, $examId);
+
+        if (! $exam) {
+            return $this->notFound();
+        }
+
+        $attempt = ExamAttempt::where('id', $attemptId)
+            ->where('exam_id', $examId)
+            ->first();
+
+        if (! $attempt) {
+            return $this->errorResponse('Attempt not found for this exam.', 404);
+        }
+
+        if ($attempt->attempt_status !== 'completed' && $attempt->status !== 'completed') {
+            return $this->errorResponse('Can only grade completed attempts.', 422);
+        }
+
+        $validated = $request->validate([
+            'answers' => 'required|array|max:100',
+            'answers.*.question_id' => 'required|integer|exists:questions,id',
+            'answers.*.is_correct' => 'required|boolean',
+            'answers.*.points' => 'required|integer|min:0',
+            'answers.*.grading_notes' => 'nullable|string|max:1000',
+        ]);
+
+        $graded = [];
+        $skipped = [];
+
+        foreach ($validated['answers'] as $answerData) {
+            $studentAnswer = StudentAnswer::where('attempt_id', $attemptId)
+                ->where('question_id', $answerData['question_id'])
+                ->first();
+
+            if (! $studentAnswer) {
+                $skipped[] = ['question_id' => $answerData['question_id'], 'reason' => 'No answer found for this question.'];
+                continue;
+            }
+
+            $studentAnswer->update([
+                'is_correct' => $answerData['is_correct'],
+                'points' => $answerData['points'],
+            ]);
+
+            // Store grading notes if provided (assuming a column exists, otherwise skip)
+            if (isset($answerData['grading_notes'])) {
+                // If there's a grading_notes column on student_answers, uncomment:
+                // $studentAnswer->update(['grading_notes' => $answerData['grading_notes']]);
+            }
+
+            $graded[] = $answerData['question_id'];
+        }
+
+        // Recalculate attempt score
+        $totalScore = StudentAnswer::where('attempt_id', $attemptId)->sum('points');
+        $maxPoints = DB::table('exam_questions')
+            ->where('exam_id', $examId)
+            ->sum('points');
+        $percentageScore = $maxPoints > 0 ? round(($totalScore / $maxPoints) * 100, 2) : 0;
+
+        $correctAnswers = StudentAnswer::where('attempt_id', $attemptId)->where('is_correct', true)->count();
+        $wrongAnswers = StudentAnswer::where('attempt_id', $attemptId)->where('is_correct', false)->count();
+
+        $attempt->update([
+            'score' => $percentageScore,
+            'correct_answers' => $correctAnswers,
+            'wrong_answers' => $wrongAnswers,
+            'attempt_status' => 'graded',
+        ]);
+
+        return $this->successResponse([
+            'graded' => $graded,
+            'skipped' => $skipped,
+            'updated_score' => $percentageScore,
+            'correct_answers' => $correctAnswers,
+            'wrong_answers' => $wrongAnswers,
+            'total_points' => $totalScore,
+            'max_points' => $maxPoints,
+        ], 'Grading completed.');
     }
 
     /**

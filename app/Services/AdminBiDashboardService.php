@@ -189,6 +189,12 @@ class AdminBiDashboardService
 
             $totalStudents = $this->studentQuery()->count();
 
+            // Total teachers
+            $totalTeachers = $this->userRoleQuery(['teacher'])->count();
+
+            // Total departments
+            $totalDepartments = Department::count();
+
             $totalExams = Exam::count();
             $totalQuestions = Question::count();
             $totalAttempts = ExamAttempt::count();
@@ -216,9 +222,36 @@ class AdminBiDashboardService
             // Monthly attempts
             $monthlyAttempts = ExamAttempt::where('created_at', '>=', $startOfMonth)->count();
 
+            // Per-lifecycle exam counts
+            $lifecycleCounts = [
+                'draft' => Exam::where('lifecycle_status', 'draft')->count(),
+                'ready' => Exam::where('lifecycle_status', 'ready')->count(),
+                'started' => Exam::where('lifecycle_status', 'started')->count(),
+                'completed' => Exam::where('lifecycle_status', 'completed')->count(),
+                'cancelled' => Exam::where('lifecycle_status', 'cancelled')->count(),
+                'archived' => Exam::where('lifecycle_status', 'archived')->count(),
+            ];
+
+            // Recent exam activity (last 7 days)
+            $recentExams = Exam::with('department')
+                ->orderByDesc('created_at')
+                ->limit(10)
+                ->get(['id', 'exam_title', 'lifecycle_status', 'created_at', 'department_id'])
+                ->map(function ($exam) {
+                    return [
+                        'id' => $exam->id,
+                        'exam_title' => $exam->exam_title,
+                        'lifecycle_status' => $exam->lifecycle_status,
+                        'created_at' => $exam->created_at?->format('Y-m-d H:i:s'),
+                        'department_name' => $exam->department?->name ?? 'N/A',
+                    ];
+                });
+
             return [
                 'total_users' => $totalUsers,
                 'total_students' => $totalStudents,
+                'total_teachers' => $totalTeachers,
+                'total_departments' => $totalDepartments,
                 'total_exams' => $totalExams,
                 'total_questions' => $totalQuestions,
                 'total_attempts' => $totalAttempts,
@@ -234,6 +267,8 @@ class AdminBiDashboardService
                 'monthly_new_users' => $monthlyNewUsers,
                 'monthly_attempts' => $monthlyAttempts,
                 'premium_conversion_rate' => $totalStudents > 0 ? round(($premiumUsers / $totalStudents) * 100, 1) : 0,
+                'lifecycle_counts' => $lifecycleCounts,
+                'recent_exams' => $recentExams,
             ];
         });
     }

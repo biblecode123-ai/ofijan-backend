@@ -180,6 +180,86 @@ class AuthController extends BaseController
     }
 
     /**
+     * Staff login for the administrator / teacher dashboards.
+     *
+     * POST /v1/login is reserved for the student-facing examination portal
+     * and refuses privileged roles (see login() above). The staff dashboards
+     * live in the same frontend codebase but authenticate against this
+     * separate entry point, so neither surface can be used to reach the
+     * other's accounts. Same credential check, same throttle, same envelope
+     * shape as login(); only the accepted role set differs.
+     *
+     * SECURITY: refuses student accounts so a student credential can never
+     * mint a staff token, and never issues a token to an inactive account.
+     */
+    public function staffLogin(LoginRequest $request): JsonResponse
+    {
+        $staffRoles = ['admin', 'teacher', 'encoder'];
+
+        if (! Auth::attempt($request->only('email', 'password'))) {
+            \Log::warning('Failed staff login attempt', [
+                'email' => $request->email,
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+
+            return $this->errorResponse('Invalid login credentials', 401);
+        }
+
+        $user = User::where('email', $request->email)->with(['role', 'department'])->first();
+
+        if (! $user->is_active) {
+            \Log::warning('Inactive user attempted staff login', [
+                'user_id' => $user->id,
+                'ip' => $request->ip(),
+            ]);
+
+            return $this->forbiddenResponse('Your account is currently inactive. Please contact the administrator.');
+        }
+
+        $roleSlug = $user->role?->slug;
+        if (! in_array($roleSlug, $staffRoles, true)) {
+            \Log::warning('Non-staff account blocked from staff login', [
+                'user_id' => $user->id,
+                'role' => $roleSlug,
+                'ip' => $request->ip(),
+            ]);
+
+            return $this->forbiddenResponse('Staff sign-in is available to administrator and teacher accounts only. Students must use the student portal sign-in.');
+        }
+
+        $token = $user->createToken('staff_auth_token', [
+            'read:profile',
+            'update:profile',
+            'read:exams',
+            'manage:exams',
+            'read:results',
+            'grade:attempts',
+        ])->plainTextToken;
+
+        \Log::info('Staff user logged in successfully', [
+            'user_id' => $user->id,
+            'role' => $roleSlug,
+            'ip' => $request->ip(),
+        ]);
+
+        UserActivityLog::create([
+            'user_id' => $user->id,
+            'activity_type' => 'login',
+            'description' => 'Staff user logged into the dashboard',
+            'user_agent' => $request->userAgent(),
+            'ip_address' => $request->ip(),
+        ]);
+
+        return $this->successResponse([
+            'user' => new UserResource($user),
+            'token' => $token,
+            'token_type' => 'Bearer',
+            'must_change_password' => (bool) $user->must_change_password,
+        ], 'Login successful');
+    }
+
+    /**
      * Get authenticated user profile.
      *
      * @param  \Illuminate\Http\Request  $request

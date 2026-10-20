@@ -46,3 +46,8 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin/bi/dashboard')-
     Route::get('/department-analytics', [AdminBiDashboardController::class, 'departmentAnalytics']);
     Route::get('/all', [AdminBiDashboardController::class, 'allMetrics']);
 });
+
+// ─── RESULTS EXPORT ─────────────────────────────────────────
+Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
+    Route::get('/results/export', [\App\Http\Controllers\Api\V1\ResultsExportController::class, 'adminExport']);
+});

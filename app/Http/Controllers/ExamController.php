@@ -909,7 +909,13 @@ class ExamController extends Controller
                 // instructions travel with the payload (answer keys do not).
                 'questions.instructions',
                 'questions.passage.instructions',
-                // NEW: Load exam sections with their questions
+                // Exam-level (general) instructions.
+                'instructions',
+                // Legacy part/section architecture — still rendered for exams
+                // that were built before exam_sections existed.
+                'questionGroups.instructions',
+                'questionGroups.passage',
+                // Parts/sections (headings, instructions, shared material).
                 'sections.questions',
             ])->find($id);
 
@@ -1021,7 +1027,23 @@ class ExamController extends Controller
                     return $questionData;
                 });
 
-            // Build sections payload for student display using new exam_sections table
+            // Legacy part/section architecture (question_groups). Kept for
+            // exams that were built before exam_sections existed.
+            $questionGroups = $exam->questionGroups
+                ->sortBy('order_index')
+                ->map(fn ($group) => [
+                    'id' => $group->id,
+                    'title' => $group->title,
+                    'heading_style' => $group->heading_style ?? 'section',
+                    'numbering_style' => $group->numbering_style ?? 'arabic',
+                    'instructions' => $group->instructions->first()?->content,
+                    'passage_content' => $group->passage?->content,
+                    'question_ids' => $group->questions->pluck('id')->toArray(),
+                ])
+                ->values()
+                ->all();
+
+            // Parts/sections built with the exam_sections architecture.
             $sections = $exam->sections
                 ->sortBy('order')
                 ->map(fn ($section) => [
@@ -1039,6 +1061,28 @@ class ExamController extends Controller
                 ->values()
                 ->all();
 
+            // Questions that belong to no part or section are rendered as
+            // independent questions after the last section.
+            $sectionedQuestionIds = collect($sections)
+                ->flatMap(fn ($section) => $section['question_ids'])
+                ->map(fn ($id) => (int) $id)
+                ->unique()
+                ->values();
+
+            $independentQuestionIds = collect($allowedIds)
+                ->map(fn ($id) => (int) $id)
+                ->reject(fn ($id) => $sectionedQuestionIds->contains($id))
+                ->values()
+                ->all();
+
+            $generalInstructions = $exam->instructions
+                ->where('type', 'exam')
+                ->where('is_active', true)
+                ->sortBy('order_index')
+                ->pluck('content')
+                ->filter()
+                ->implode("\n");
+
             return response()->json([
                 'id' => $exam->id,
                 'exam_title' => $exam->exam_title,
@@ -1052,8 +1096,11 @@ class ExamController extends Controller
                 'is_premium' => $exam->is_premium ?? false,
                 'audience' => $exam->audience ?? 'public',
                 'total_time' => $exam->total_time,
+                'general_instructions' => $generalInstructions !== '' ? $generalInstructions : null,
                 'questions' => $mapped,
                 'sections' => $sections,
+                'question_groups' => $questionGroups,
+                'independent_question_ids' => $independentQuestionIds,
                 'limit_info' => \App\Services\Exam\ExamAccessService::limitInfo($decision, $allowedIds, $totalQuestions),
             ]);
         } catch (\Throwable $e) {

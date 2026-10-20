@@ -53,7 +53,4 @@ class ExamStudent extends Model
     {
         return $this->belongsTo(User::class, 'assigned_by');
     }
-    {
-        return $this->belongsTo(User::class, 'assigned_by');
-    }
 }

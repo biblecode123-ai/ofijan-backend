@@ -22,6 +22,9 @@ Route::post('/register/promoter', [AuthController::class, 'registerPromoter'])
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:5,1');
 
+Route::post('/staff-login', [AuthController::class, 'staffLogin'])
+    ->middleware('throttle:5,1');
+
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])
     ->middleware('throttle:3,1');
 

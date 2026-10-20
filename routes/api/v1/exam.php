@@ -91,6 +91,12 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
     Route::get('/content/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 
     // ---------- EXAM SECTIONS ----------
+    // The structure endpoints carry the whole exam layout (general
+    // instructions, parts/sections, shared material, question order) in one
+    // transactional save.
+    Route::get('/exams/{examId}/structure', [ExamSectionController::class, 'structure']);
+    Route::put('/exams/{examId}/structure', [ExamSectionController::class, 'saveStructure']);
+    Route::post('/exams/{examId}/sections/media', [ExamSectionController::class, 'uploadMedia']);
     Route::post('/exams/{examId}/sections', [ExamSectionController::class, 'store']);
     Route::put('/exams/{examId}/sections/{sectionId}', [ExamSectionController::class, 'update']);
     Route::delete('/exams/{examId}/sections/{sectionId}', [ExamSectionController::class, 'destroy']);

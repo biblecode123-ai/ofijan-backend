@@ -64,6 +64,11 @@ return [
     // last resort for single-domain deployments.
     'frontend_url' => env('FRONTEND_URL', env('APP_FRONTEND_URL', env('APP_URL', 'http://localhost'))),
 
+    // The CMS (Next.js) deployment that owns the login page. The API root
+    // hands visitors over to <cms_url>/login. Override with CMS_URL when the
+    // CMS runs on another host.
+    'cms_url' => env('CMS_URL'),
+
     'asset_url' => env('ASSET_URL'),
 
     /*

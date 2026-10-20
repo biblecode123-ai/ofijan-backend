@@ -32,10 +32,25 @@ Route::prefix('teacher')->middleware(['auth:sanctum', 'roles:admin,teacher'])->g
     // Attempt monitoring
     Route::get('/real-exams/{id}/attempts', [TeacherRealExamController::class, 'attempts']);
 
+    // Exam structure: general instructions, parts/sections, shared material
+    // and the question associations. Scoped to the teacher's own exams.
+    Route::get('/exams/{examId}/structure', [\App\Http\Controllers\Api\V1\Exam\ExamSectionController::class, 'structure']);
+    Route::put('/exams/{examId}/structure', [\App\Http\Controllers\Api\V1\Exam\ExamSectionController::class, 'saveStructure']);
+    Route::post('/exams/{examId}/sections/media', [\App\Http\Controllers\Api\V1\Exam\ExamSectionController::class, 'uploadMedia']);
+
     // Assignment (locked once started)
     Route::get('/real-exams/{id}/students', [TeacherRealExamController::class, 'assignedStudents']);
     Route::post('/real-exams/{id}/students', [TeacherRealExamController::class, 'assignStudents']);
     Route::delete('/real-exams/{id}/students/{studentId}', [TeacherRealExamController::class, 'unassignStudent']);
+
+    // Department student picker for assignment
+    Route::get('/departments/{departmentId}/students', [TeacherRealExamController::class, 'departmentStudents']);
+
+    // Teacher grading for essay/matching questions
+    Route::post('/real-exams/{examId}/attempts/{attemptId}/grade', [TeacherRealExamController::class, 'gradeAttempt']);
+
+    // Results export
+    Route::get('/real-exams/{examId}/results/export', [\App\Http\Controllers\Api\V1\ResultsExportController::class, 'teacherExport']);
 
     // Bulk student registration (Excel/CSV)
     Route::get('/students/import-template', [TeacherStudentImportController::class, 'template']);

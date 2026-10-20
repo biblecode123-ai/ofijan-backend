@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Department;
 use App\Models\Exam;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\Topic;
 use App\Models\ExamCategory;
+use App\Models\TeacherStudent;
 use App\Services\RealExam\RealExamPasswordService;
 use App\Services\RealExam\RealExamService;
 use App\Support\ExamLifecycle;
@@ -24,7 +26,7 @@ class TeacherExamController extends Controller
         $teacher = $request->user();
 
         $exams = Exam::where('created_by', $teacher->id)
-            ->with(['category:id,name,slug', 'questions'])
+            ->with(['category:id,name,slug', 'department:id,name', 'questions'])
             ->withCount(['questions', 'examAttempts'])
             ->orderBy('created_at', 'desc')
             ->paginate($request->get('per_page', 10));
@@ -51,7 +53,10 @@ class TeacherExamController extends Controller
             'exam_title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'category_id' => 'required|exists:exam_categories,id',
-            'department_id' => 'nullable|integer|exists:departments,id',
+            // Teacher exams are always scoped to one department: the exam is
+            // only visible to the students of that department and the backend
+            // refuses assignments across departments.
+            'department_id' => 'required|integer|exists:departments,id',
             'passing_percentage' => 'nullable|integer|min:0|max:100',
             'total_time' => 'required|integer|min:1',
             'password' => 'required|string|min:4|max:255',
@@ -88,6 +93,17 @@ class TeacherExamController extends Controller
             return response()->json(['message' => 'Real exam categories require a password.'], 422);
         }
         $teacher = $request->user();
+
+        // The department must belong to the exam category and must be one the
+        // teacher is actually allowed to teach.
+        $departmentError = $this->assertTeacherDepartment(
+            $teacher->id,
+            $category,
+            (int) $validated['department_id']
+        );
+        if ($departmentError) {
+            return $departmentError;
+        }
 
         $exam = DB::transaction(function () use ($validated, $teacher) {
             $exam = Exam::create([
@@ -152,7 +168,7 @@ class TeacherExamController extends Controller
                 }
             }
 
-            return $exam->load(['questions.options', 'category']);
+            return $exam->load(['questions.options', 'category', 'department:id,name']);
         });
 
         return response()->json([
@@ -170,7 +186,7 @@ class TeacherExamController extends Controller
 
         $exam = Exam::where('id', $id)
             ->where('created_by', $teacher->id)
-            ->with(['category', 'questions.options', 'questions.topic'])
+            ->with(['category', 'department:id,name', 'questions.options', 'questions.topic'])
             ->firstOrFail();
 
         return response()->json(['exam' => $exam]);
@@ -196,11 +212,27 @@ class TeacherExamController extends Controller
 
         $validated = $request->validate([
             'exam_title' => 'string|max:255',
+            'description' => 'nullable|string',
             'category_id' => 'exists:exam_categories,id',
+            'department_id' => 'required|integer|exists:departments,id',
             'total_time' => 'integer|min:1',
+            'passing_percentage' => 'nullable|integer|min:0|max:100',
             'password' => 'nullable|string|min:4|max:255',
             'is_active' => 'boolean',
+            'real_exam_settings' => 'nullable|array',
         ]);
+
+        // The exam may not be moved to a department the teacher does not teach,
+        // and never to a department outside the exam category.
+        $category = ExamCategory::find($validated['category_id'] ?? $exam->category_id);
+        $departmentError = $this->assertTeacherDepartment(
+            $teacher->id,
+            $category,
+            (int) $validated['department_id']
+        );
+        if ($departmentError) {
+            return $departmentError;
+        }
 
         // Password changes go through the hash service, never plaintext.
         if (array_key_exists('password', $validated)) {
@@ -208,12 +240,105 @@ class TeacherExamController extends Controller
             unset($validated['password']);
         }
 
+        // Real Exam protection settings are stored as JSON on the exam; the
+        // teacher may only change them on their own exam.
+        if (array_key_exists('real_exam_settings', $validated)) {
+            $existing = is_array($exam->real_exam_settings) ? $exam->real_exam_settings : [];
+            $exam->real_exam_settings = array_merge($existing, (array) $validated['real_exam_settings']);
+            unset($validated['real_exam_settings']);
+        }
+
         $exam->update($validated);
 
         return response()->json([
             'message' => 'Exam updated successfully',
-            'exam' => $exam->fresh(['category', 'questions']),
+            'exam' => $exam->fresh(['category', 'department:id,name', 'questions']),
         ]);
+    }
+
+    /**
+     * Departments the teacher is allowed to target: the departments of the
+     * students registered on their list. Matching is done by id *and* by
+     * name, because the same department exists once per exam category (a
+     * teacher whose students sit in "Computer Science" of the Study category
+     * may still create a Real Exam for "Computer Science" of the Real Exam
+     * category).
+     *
+     * @return array{0: array<int, int>, 1: array<int, string>}
+     */
+    private function teacherDepartmentScope(int $teacherId): array
+    {
+        $ids = [];
+        $names = [];
+
+        $students = TeacherStudent::query()
+            ->where('teacher_students.teacher_id', $teacherId)
+            ->join('users', 'users.id', '=', 'teacher_students.student_id')
+            ->whereNotNull('users.department_id')
+            ->leftJoin('departments', 'departments.id', '=', 'users.department_id')
+            ->select('users.department_id', 'departments.name as department_name')
+            ->distinct()
+            ->get();
+
+        foreach ($students as $student) {
+            if ($student->department_id) {
+                $ids[] = (int) $student->department_id;
+            }
+            if ($student->department_name) {
+                $names[] = mb_strtolower(trim((string) $student->department_name));
+            }
+        }
+
+        return [array_values(array_unique($ids)), array_values(array_unique($names))];
+    }
+
+    /**
+     * Validate the department a teacher wants to attach to an exam.
+     * Returns an error response when the department is not allowed, null when
+     * it is.
+     *
+     * Rules:
+     *  - a teacher who already has students may only target the departments
+     *    of those students (matched by id or by name);
+     *  - a teacher without students may target any department of the exam
+     *    category (bootstrap case) or a legacy department that has no
+     *    category assigned.
+     */
+    private function assertTeacherDepartment(int $teacherId, ?ExamCategory $category, int $departmentId)
+    {
+        $department = Department::find($departmentId);
+
+        if (! $department) {
+            return response()->json([
+                'message' => 'The selected department does not exist.',
+            ], 422);
+        }
+
+        [$allowedIds, $allowedNames] = $this->teacherDepartmentScope($teacherId);
+
+        $inCategory = $category
+            && (int) $department->exam_category_id === (int) $category->id;
+        $unclassified = $department->exam_category_id === null;
+        $teaches = in_array((int) $department->id, $allowedIds, true)
+            || in_array(mb_strtolower(trim((string) $department->name)), $allowedNames, true);
+
+        if ($allowedIds !== [] || $allowedNames !== []) {
+            if (! $teaches) {
+                return response()->json([
+                    'message' => 'You can only create exams for the departments of your own students.',
+                ], 403);
+            }
+
+            return null;
+        }
+
+        if (! $inCategory && ! $unclassified && ! $teaches) {
+            return response()->json([
+                'message' => 'The selected department does not belong to the Real Exam category.',
+            ], 422);
+        }
+
+        return null;
     }
 
     /**

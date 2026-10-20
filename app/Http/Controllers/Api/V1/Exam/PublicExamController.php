@@ -225,7 +225,7 @@ class PublicExamController extends BaseController
         try {
             $user = $request->user();
 
-            $exam = Exam::with(['category', 'sections.questions'])->find($id);
+            $exam = Exam::with(['category', 'sections.questions', 'instructions'])->find($id);
 
             if (! $exam) {
                 return response()->json([
@@ -343,6 +343,28 @@ class PublicExamController extends BaseController
                 ->values()
                 ->all();
 
+            // Questions that belong to no part or section are rendered as
+            // independent questions after the last section.
+            $sectionedQuestionIds = collect($sections)
+                ->flatMap(fn ($section) => $section['question_ids'])
+                ->map(fn ($id) => (int) $id)
+                ->unique()
+                ->values();
+
+            $independentQuestionIds = collect($allowedIds)
+                ->map(fn ($id) => (int) $id)
+                ->reject(fn ($id) => $sectionedQuestionIds->contains($id))
+                ->values()
+                ->all();
+
+            $generalInstructions = $exam->instructions
+                ->where('type', 'exam')
+                ->where('is_active', true)
+                ->sortBy('order_index')
+                ->pluck('content')
+                ->filter()
+                ->implode("\n");
+
             return response()->json([
                 'success' => true,
                 'data' => [
@@ -382,6 +404,8 @@ class PublicExamController extends BaseController
                         ];
                     }),
                     'sections' => $sections,
+                    'general_instructions' => $generalInstructions !== '' ? $generalInstructions : null,
+                    'independent_question_ids' => $independentQuestionIds,
                     'limit_info' => ExamAccessService::limitInfo($decision, $allowedIds, $totalQuestions),
                     'remaining_attempts' => $this->getRemainingAttempts($user),
                 ],

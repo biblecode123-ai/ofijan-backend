@@ -3,89 +3,158 @@
 namespace App\Http\Controllers\Api\V1\Exam;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\ExamSectionRequest;
 use App\Http\Resources\ExamSectionResource;
 use App\Models\Exam;
 use App\Models\ExamSection;
+use App\Models\User;
+use App\Services\Exam\ExamStructureService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ExamSectionController extends Controller
 {
     /**
-     * Store a newly created section for an exam.
+     * GET /exams/{exam}/structure
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $examId
-     * @return \Illuminate\Http\JsonResponse
+     * The complete structure of an exam: general instructions, the parts and
+     * sections with their instructions, shared material and questions, plus
+     * the independent questions.
+     */
+    public function structure(Request $request, int $examId): JsonResponse
+    {
+        $exam = $this->examFor($request, $examId);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Exam structure loaded.',
+            'data' => ExamStructureService::structure($exam),
+        ]);
+    }
+
+    /**
+     * PUT /exams/{exam}/structure
+     *
+     * Persist the whole structure in one transaction: general instructions,
+     * parts/sections, their shared material and the question associations.
+     */
+    public function saveStructure(Request $request, int $examId): JsonResponse
+    {
+        $exam = $this->examFor($request, $examId);
+
+        $validated = $request->validate([
+            'instructions' => 'nullable|string|max:20000',
+            'sections' => 'present|array|max:' . ExamStructureService::MAX_SECTIONS,
+            'sections.*.id' => 'nullable|integer',
+            'sections.*.heading_style' => 'required|in:' . implode(',', ExamStructureService::HEADING_STYLES),
+            'sections.*.numbering_style' => 'required|in:' . implode(',', ExamStructureService::NUMBERING_STYLES),
+            'sections.*.title' => 'required|string|max:255',
+            'sections.*.instructions' => 'nullable|string|max:20000',
+            'sections.*.shared_material_type' => 'required|in:' . implode(',', ExamStructureService::SHARED_MATERIAL_TYPES),
+            'sections.*.shared_material_content' => 'nullable|string|max:50000',
+            'sections.*.media_references' => 'nullable|array',
+            'sections.*.question_ids' => 'nullable|array',
+            'sections.*.question_ids.*' => 'integer|exists:questions,id',
+            'independent_question_ids' => 'nullable|array',
+            'independent_question_ids.*' => 'integer|exists:questions,id',
+        ]);
+
+        $structure = ExamStructureService::save($exam, $validated, $request->user());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Exam structure saved.',
+            'data' => $structure,
+        ]);
+    }
+
+    /**
+     * POST /exams/{exam}/sections/media
+     *
+     * Upload a shared file (diagram, image, chart) for a part or section.
+     * The file type and size are validated here — the client never decides
+     * what ends up on the server.
+     */
+    public function uploadMedia(Request $request, int $examId): JsonResponse
+    {
+        $exam = $this->examFor($request, $examId);
+
+        $request->validate([
+            'file' => 'required|file|mimes:jpg,jpeg,png,webp,gif,pdf|max:5120',
+        ]);
+
+        $file = $request->file('file');
+
+        $name = time() . '_' . \Illuminate\Support\Str::random(8) . '.' . $file->getClientOriginalExtension();
+        $path = $file->storeAs('exam_media', $name, 'public');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'File uploaded.',
+            'data' => [
+                'path' => $path,
+                'url' => rtrim((string) config('app.url'), '/') . '/storage/' . $path,
+                'name' => $file->getClientOriginalName(),
+                'mime' => $file->getClientMimeType(),
+                'size' => $file->getSize(),
+            ],
+        ], 201);
+    }
+
+    /**
+     * Store a newly created section for an exam.
      */
     public function store(Request $request, int $examId): JsonResponse
     {
-        $exam = Exam::findOrFail($examId);
-
-        // Authorization check: only exam owner or admin can create sections
-        $this->authorize('update', $exam);
-
-        // Active exam protection: reject if exam has started attempts
-        if ($exam->isOpenForAttempts() && $exam->examAttempts()->where('status', '!=', 'completed')->exists()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Cannot modify exam structure while attempts are in progress.',
-            ], 423);
-        }
+        $exam = $this->examFor($request, $examId);
 
         $validated = $request->validate([
-            'heading_style' => 'required|in:part,section,custom',
-            'numbering_style' => 'required|in:roman,arabic,none',
+            'heading_style' => 'required|in:' . implode(',', ExamStructureService::HEADING_STYLES),
+            'numbering_style' => 'required|in:' . implode(',', ExamStructureService::NUMBERING_STYLES),
             'title' => 'required|string|max:255',
-            'instructions' => 'nullable|string',
-            'shared_material_type' => 'required|in:none,passage,scenario,table,diagram,other',
-            'shared_material_content' => 'nullable|string',
+            'instructions' => 'nullable|string|max:20000',
+            'shared_material_type' => 'required|in:' . implode(',', ExamStructureService::SHARED_MATERIAL_TYPES),
+            'shared_material_content' => 'nullable|string|max:50000',
             'media_references' => 'nullable|array',
-            'order' => 'required|integer|min:0',
+            'order' => 'nullable|integer|min:0',
         ]);
 
-        $section = $exam->sections()->create($validated);
+        $order = $validated['order'] ?? ((int) $exam->sections()->max('order') + 1);
+
+        $section = $exam->sections()->create([
+            'heading_style' => $validated['heading_style'],
+            'numbering_style' => $validated['numbering_style'],
+            'title' => $validated['title'],
+            'instructions' => $validated['instructions'] ?? null,
+            'shared_material_type' => $validated['shared_material_type'],
+            'shared_material_content' => $validated['shared_material_content'] ?? null,
+            'media_references' => $validated['media_references'] ?? null,
+            'order' => $order,
+        ]);
 
         return response()->json([
             'success' => true,
             'message' => 'Section created successfully.',
-            'data' => new ExamSectionResource($section),
+            'data' => new ExamSectionResource($section->load('questions')),
         ], 201);
     }
 
     /**
      * Update the specified section.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $examId
-     * @param  int  $sectionId
-     * @return \Illuminate\Http\JsonResponse
      */
     public function update(Request $request, int $examId, int $sectionId): JsonResponse
     {
-        $exam = Exam::findOrFail($examId);
+        $exam = $this->examFor($request, $examId);
         $section = $exam->sections()->findOrFail($sectionId);
 
-        // Authorization check
-        $this->authorize('update', $exam);
-
-        // Active exam protection
-        if ($exam->isOpenForAttempts() && $exam->examAttempts()->where('status', '!=', 'completed')->exists()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Cannot modify exam structure while attempts are in progress.',
-            ], 423);
-        }
-
         $validated = $request->validate([
-            'heading_style' => 'sometimes|required|in:part,section,custom',
-            'numbering_style' => 'sometimes|required|in:roman,arabic,none',
+            'heading_style' => 'sometimes|required|in:' . implode(',', ExamStructureService::HEADING_STYLES),
+            'numbering_style' => 'sometimes|required|in:' . implode(',', ExamStructureService::NUMBERING_STYLES),
             'title' => 'sometimes|required|string|max:255',
-            'instructions' => 'nullable|string',
-            'shared_material_type' => 'sometimes|required|in:none,passage,scenario,table,diagram,other',
-            'shared_material_content' => 'nullable|string',
+            'instructions' => 'nullable|string|max:20000',
+            'shared_material_type' => 'sometimes|required|in:' . implode(',', ExamStructureService::SHARED_MATERIAL_TYPES),
+            'shared_material_content' => 'nullable|string|max:50000',
             'media_references' => 'nullable|array',
             'order' => 'sometimes|required|integer|min:0',
         ]);
@@ -95,32 +164,18 @@ class ExamSectionController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Section updated successfully.',
-            'data' => new ExamSectionResource($section),
+            'data' => new ExamSectionResource($section->fresh('questions')),
         ]);
     }
 
     /**
-     * Remove the specified section.
-     *
-     * @param  int  $examId
-     * @param  int  $sectionId
-     * @return \Illuminate\Http\JsonResponse
+     * Remove the specified section. The questions of the section stay in the
+     * exam — they are never deleted with the section.
      */
-    public function destroy(int $examId, int $sectionId): JsonResponse
+    public function destroy(Request $request, int $examId, int $sectionId): JsonResponse
     {
-        $exam = Exam::findOrFail($examId);
+        $exam = $this->examFor($request, $examId);
         $section = $exam->sections()->findOrFail($sectionId);
-
-        // Authorization check
-        $this->authorize('update', $exam);
-
-        // Active exam protection
-        if ($exam->isOpenForAttempts() && $exam->examAttempts()->where('status', '!=', 'completed')->exists()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Cannot modify exam structure while attempts are in progress.',
-            ], 423);
-        }
 
         $section->delete();
 
@@ -132,25 +187,10 @@ class ExamSectionController extends Controller
 
     /**
      * Reorder sections for an exam.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $examId
-     * @return \Illuminate\Http\JsonResponse
      */
     public function reorder(Request $request, int $examId): JsonResponse
     {
-        $exam = Exam::findOrFail($examId);
-
-        // Authorization check
-        $this->authorize('update', $exam);
-
-        // Active exam protection
-        if ($exam->isOpenForAttempts() && $exam->examAttempts()->where('status', '!=', 'completed')->exists()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Cannot modify exam structure while attempts are in progress.',
-            ], 423);
-        }
+        $exam = $this->examFor($request, $examId);
 
         $validated = $request->validate([
             'section_orders' => 'required|array',
@@ -160,9 +200,9 @@ class ExamSectionController extends Controller
 
         DB::transaction(function () use ($validated, $exam) {
             foreach ($validated['section_orders'] as $item) {
-                $section = $exam->sections()->findOrFail($item['section_id']);
-                $section->order = $item['order'];
-                $section->save();
+                $exam->sections()
+                    ->where('id', $item['section_id'])
+                    ->update(['order' => $item['order']]);
             }
         });
 
@@ -175,59 +215,53 @@ class ExamSectionController extends Controller
     /**
      * Add a question to a section.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $sectionId
-     * @return \Illuminate\Http\JsonResponse
+     * A question that is already part of the exam (as an independent
+     * question) moves into the section; a question that already sits in
+     * another section of the same exam is rejected.
      */
     public function addQuestion(Request $request, int $sectionId): JsonResponse
     {
         $section = ExamSection::findOrFail($sectionId);
         $exam = $section->exam;
 
-        // Authorization check
-        $this->authorize('update', $exam);
-
-        // Active exam protection
-        if ($exam->isOpenForAttempts() && $exam->examAttempts()->where('status', '!=', 'completed')->exists()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Cannot modify exam structure while attempts are in progress.',
-            ], 423);
-        }
+        $this->authorizeManage($request, $exam);
 
         $validated = $request->validate([
             'question_id' => 'required|integer|exists:questions,id',
-            'order' => 'required|integer|min:0',
+            'order' => 'nullable|integer|min:0',
         ]);
 
-        // Check if question is already in this section
-        if ($section->questions()->where('question_id', $validated['question_id'])->exists()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Question is already in this section.',
-            ], 422);
+        $questionId = (int) $validated['question_id'];
+
+        if ($section->questions()->where('question_id', $questionId)->exists()) {
+            throw ValidationException::withMessages([
+                'question_id' => 'This question is already part of the section.',
+            ]);
         }
 
-        // Check if question is already in another section of this exam or standalone
-        $existingInExam = DB::table('section_questions as sq')
+        $inAnotherSection = DB::table('section_questions as sq')
             ->join('exam_sections as es', 'sq.section_id', '=', 'es.id')
             ->where('es.exam_id', $exam->id)
-            ->where('sq.question_id', $validated['question_id'])
+            ->where('sq.question_id', $questionId)
             ->exists();
 
-        $existingStandalone = DB::table('exam_questions')
-            ->where('exam_id', $exam->id)
-            ->where('question_id', $validated['question_id'])
-            ->exists();
-
-        if ($existingInExam || $existingStandalone) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Question is already associated with this exam. Remove it from its current location first.',
-            ], 422);
+        if ($inAnotherSection) {
+            throw ValidationException::withMessages([
+                'question_id' => 'This question already belongs to another part or section of this exam.',
+            ]);
         }
 
-        $section->questions()->attach($validated['question_id'], ['order' => $validated['order']]);
+        $order = $validated['order'] ?? ((int) $section->questions()->max('order') + 1);
+
+        $section->questions()->attach($questionId, ['order' => $order]);
+
+        // The question is now part of the exam.
+        if (! DB::table('exam_questions')->where('exam_id', $exam->id)->where('question_id', $questionId)->exists()) {
+            $exam->questions()->attach($questionId, [
+                'order_number' => ((int) DB::table('exam_questions')->where('exam_id', $exam->id)->max('order_number') ?? 0) + 1,
+                'points' => \App\Models\Question::where('id', $questionId)->value('points') ?? 1,
+            ]);
+        }
 
         return response()->json([
             'success' => true,
@@ -236,27 +270,15 @@ class ExamSectionController extends Controller
     }
 
     /**
-     * Remove a question from a section.
-     *
-     * @param  int  $sectionId
-     * @param  int  $questionId
-     * @return \Illuminate\Http\JsonResponse
+     * Remove a question from a section. The question itself is kept and
+     * stays part of the exam.
      */
-    public function removeQuestion(int $sectionId, int $questionId): JsonResponse
+    public function removeQuestion(Request $request, int $sectionId, int $questionId): JsonResponse
     {
         $section = ExamSection::findOrFail($sectionId);
         $exam = $section->exam;
 
-        // Authorization check
-        $this->authorize('update', $exam);
-
-        // Active exam protection
-        if ($exam->isOpenForAttempts() && $exam->examAttempts()->where('status', '!=', 'completed')->exists()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Cannot modify exam structure while attempts are in progress.',
-            ], 423);
-        }
+        $this->authorizeManage($request, $exam);
 
         $section->questions()->detach($questionId);
 
@@ -268,26 +290,13 @@ class ExamSectionController extends Controller
 
     /**
      * Reorder questions within a section.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $sectionId
-     * @return \Illuminate\Http\JsonResponse
      */
     public function reorderQuestions(Request $request, int $sectionId): JsonResponse
     {
         $section = ExamSection::findOrFail($sectionId);
         $exam = $section->exam;
 
-        // Authorization check
-        $this->authorize('update', $exam);
-
-        // Active exam protection
-        if ($exam->isOpenForAttempts() && $exam->examAttempts()->where('status', '!=', 'completed')->exists()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Cannot modify exam structure while attempts are in progress.',
-            ], 423);
-        }
+        $this->authorizeManage($request, $exam);
 
         $validated = $request->validate([
             'question_orders' => 'required|array',
@@ -305,5 +314,51 @@ class ExamSectionController extends Controller
             'success' => true,
             'message' => 'Questions reordered successfully.',
         ]);
+    }
+
+    /**
+     * Load the exam and make sure the acting user may manage it and that
+     * the exam is not locked by a started examination.
+     */
+    private function examFor(Request $request, int $examId): Exam
+    {
+        $exam = Exam::findOrFail($examId);
+
+        $this->authorizeManage($request, $exam);
+
+        $lockReason = ExamStructureService::lockReason($exam);
+
+        if ($lockReason !== null) {
+            abort(423, $lockReason);
+        }
+
+        return $exam;
+    }
+
+    /**
+     * A teacher may only manage their own exams; admins and encoders may
+     * manage every exam.
+     */
+    private function authorizeManage(Request $request, Exam $exam): void
+    {
+        $user = $request->user();
+
+        if (! $user instanceof User) {
+            abort(401, 'Authentication required.');
+        }
+
+        if ($user->id === (int) $exam->created_by) {
+            return;
+        }
+
+        $role = method_exists($user, 'role')
+            ? (optional($user->role()->first())->slug ?? (string) $user->role)
+            : (string) $user->role;
+
+        if (in_array($role, ['admin', 'encoder'], true)) {
+            return;
+        }
+
+        abort(403, 'You are not allowed to manage this exam.');
     }
 }

@@ -26,10 +26,12 @@ class ExamSectionResource extends JsonResource
             'media_references' => $this->media_references,
             'order' => $this->order,
             'formatted_heading' => $this->formatted_heading,
+            // Only the ids travel here: the question bodies (and their answer
+            // keys) are served by the student-safe exam endpoints, never by a
+            // resource that may reach a student context.
             'question_ids' => $this->when($this->relationLoaded('questions'), function () {
-                return $this->questions->pluck('id');
+                return $this->questions->pluck('id')->values();
             }),
-            'questions' => QuestionResource::collection($this->whenLoaded('questions')),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

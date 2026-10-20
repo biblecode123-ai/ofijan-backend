@@ -119,7 +119,7 @@ class RealExamAttemptController extends BaseController
         }
 
         $fresh = $attempt->fresh();
-        $fresh->exam->load(['questions', 'sections.questions']);
+        $fresh->exam->load(['questions', 'sections.questions', 'instructions']);
 
         if (RealExamService::isExpired($fresh)) {
             RealExamService::finalizeExpired($fresh);
@@ -167,9 +167,18 @@ class RealExamAttemptController extends BaseController
             ];
         }
 
+        $generalInstructions = $fresh->exam->instructions
+            ->where('type', 'exam')
+            ->where('is_active', true)
+            ->sortBy('order_index')
+            ->pluck('content')
+            ->filter()
+            ->implode("\n");
+
         return $this->successResponse([
             'exam_id'    => $fresh->exam_id,
             'attempt_id' => $fresh->id,
+            'general_instructions' => $generalInstructions !== '' ? $generalInstructions : null,
             'questions'  => $questions,
             'sections'   => $sections,
         ]);
