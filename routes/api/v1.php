@@ -60,6 +60,7 @@ require __DIR__ . '/v1/affiliate.php';
 require __DIR__ . '/v1/promoter-dashboard.php';
 require __DIR__ . '/v1/database-health.php';
 require __DIR__ . '/v1/admin-bi-dashboard.php';
+require __DIR__ . '/v1/admin-results.php';
 require __DIR__ . '/v1/referrals.php';
 require __DIR__ . '/v1/ai-settings.php';
 require __DIR__ . '/v1/exam-management.php';

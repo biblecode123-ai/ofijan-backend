@@ -712,13 +712,15 @@ class TeacherRealExamController extends BaseController
             $studentAnswer->update([
                 'is_correct' => $answerData['is_correct'],
                 'points' => $answerData['points'],
+                'graded_at' => now(),
+                'graded_by' => $request->user()->id,
+                'metadata' => array_filter(array_merge(
+                    is_array($studentAnswer->metadata) ? $studentAnswer->metadata : [],
+                    isset($answerData['grading_notes'])
+                        ? ['grading_notes' => $answerData['grading_notes']]
+                        : []
+                )) ?: null,
             ]);
-
-            // Store grading notes if provided (assuming a column exists, otherwise skip)
-            if (isset($answerData['grading_notes'])) {
-                // If there's a grading_notes column on student_answers, uncomment:
-                // $studentAnswer->update(['grading_notes' => $answerData['grading_notes']]);
-            }
 
             $graded[] = $answerData['question_id'];
         }
@@ -733,11 +735,34 @@ class TeacherRealExamController extends BaseController
         $correctAnswers = StudentAnswer::where('attempt_id', $attemptId)->where('is_correct', true)->count();
         $wrongAnswers = StudentAnswer::where('attempt_id', $attemptId)->where('is_correct', false)->count();
 
+        $passMark = (int) ($attempt->pass_mark ?? $exam->passing_percentage ?? 50);
+        $passed = (float) $percentageScore >= (float) $passMark;
+
         $attempt->update([
             'score' => $percentageScore,
             'correct_answers' => $correctAnswers,
             'wrong_answers' => $wrongAnswers,
+            'pass_mark' => $passMark,
+            'passed' => $passed,
             'attempt_status' => 'graded',
+        ]);
+
+        // Audit trail: original value, updated value, reason, grader, timestamp.
+        \App\Models\UserActivityLog::create([
+            'user_id' => $request->user()->id,
+            'activity_type' => 'exam_attempt_graded',
+            'reference_id' => (int) $attempt->id,
+            'description' => "Graded attempt #{$attempt->id} on exam #{$examId}",
+            'metadata' => [
+                'attempt_id' => (int) $attempt->id,
+                'exam_id' => (int) $examId,
+                'question_ids' => $graded,
+                'original_score' => $attempt->getOriginal('score'),
+                'new_score' => $percentageScore,
+                'reason' => $validated['reason'] ?? null,
+                'graded_by' => $request->user()->id,
+                'graded_at' => now()->toDateTimeString(),
+            ],
         ]);
 
         return $this->successResponse([
@@ -748,6 +773,8 @@ class TeacherRealExamController extends BaseController
             'wrong_answers' => $wrongAnswers,
             'total_points' => $totalScore,
             'max_points' => $maxPoints,
+            'pass_mark' => $passMark,
+            'passed' => $passed,
         ], 'Grading completed.');
     }
 
