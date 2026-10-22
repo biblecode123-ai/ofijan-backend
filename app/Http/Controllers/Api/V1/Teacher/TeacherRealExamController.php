@@ -684,17 +684,41 @@ class TeacherRealExamController extends BaseController
             return $this->errorResponse('Attempt not found for this exam.', 404);
         }
 
-        if ($attempt->attempt_status !== 'completed' && $attempt->status !== 'completed') {
-            return $this->errorResponse('Can only grade completed attempts.', 422);
+        $gradableStatuses = ['completed', 'submitted', 'graded'];
+        $currentStatus = $attempt->attempt_status ?? $attempt->status ?? '';
+        if (!in_array($currentStatus, $gradableStatuses, true)) {
+            return $this->errorResponse(
+                'Can only grade completed or submitted attempts. Current status: ' . $currentStatus,
+                422
+            );
         }
 
         $validated = $request->validate([
+            'reason' => 'nullable|string|max:500',
             'answers' => 'required|array|max:100',
             'answers.*.question_id' => 'required|integer|exists:questions,id',
             'answers.*.is_correct' => 'required|boolean',
             'answers.*.points' => 'required|integer|min:0',
             'answers.*.grading_notes' => 'nullable|string|max:1000',
         ]);
+
+        $examQuestionPoints = DB::table('exam_questions')
+            ->where('exam_id', $examId)
+            ->pluck('points', 'question_id')
+            ->all();
+
+        // Enforce: Awarded points never exceed the question's maximum
+        foreach ($validated['answers'] as $answerData) {
+            $qMax = $examQuestionPoints[$answerData['question_id']]
+                ?? DB::table('questions')->where('id', $answerData['question_id'])->value('points')
+                ?? 1;
+            if ($answerData['points'] > $qMax) {
+                return $this->errorResponse(
+                    "Awarded points ({$answerData['points']}) exceed maximum ({$qMax}) for question #{$answerData['question_id']}.",
+                    422
+                );
+            }
+        }
 
         $graded = [];
         $skipped = [];

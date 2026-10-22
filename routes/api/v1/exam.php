@@ -54,10 +54,9 @@ Route::middleware(['auth:sanctum', 'department'])->group(function () {
 
 // ---------- MULTI-ROLE EXAM CRUD ----------
 Route::post('/exams/test', function() { return 'ok'; });
-Route::post('/exams/validate-json', [ExamImportExportController::class, 'validateNew']);
-Route::post('/exams/create-json', [ExamImportExportController::class, 'createNew']);
-
 Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
+    Route::post('/exams/validate-json', [ExamImportExportController::class, 'validateNew']);
+    Route::post('/exams/create-json', [ExamImportExportController::class, 'createNew']);
 
     Route::post('/exams', [ExamController::class, 'store']);
     Route::put('/exams/{id}', [ExamController::class, 'update']);

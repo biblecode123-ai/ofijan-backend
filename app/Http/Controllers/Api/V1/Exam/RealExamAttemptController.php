@@ -119,7 +119,7 @@ class RealExamAttemptController extends BaseController
         }
 
         $fresh = $attempt->fresh();
-        $fresh->exam->load(['questions', 'sections.questions', 'instructions']);
+        $fresh->exam->load(['questions.matchingPairs', 'questions.passage', 'sections.questions', 'instructions']);
 
         if (RealExamService::isExpired($fresh)) {
             RealExamService::finalizeExpired($fresh);
@@ -154,17 +154,45 @@ class RealExamAttemptController extends BaseController
                 continue;
             }
 
-            $questions[] = [
+            $qData = [
                 'id'            => $q->id,
                 'order_number'  => $index + 1,
                 'question_text' => $q->question_text,
                 'question_type' => $q->question_type,
                 'points'        => $q->points ?? 1,
+                'question_image'=> $q->question_image,
+                'instructions'  => $q->instructions ? $q->instructions->pluck('content')->implode("\n") : null,
+                'multiple_correct' => $q->question_type === 'multiple_choice' && $q->options->where('is_correct', true)->count() > 1,
+                'passage'       => $q->passage ? [
+                    'id' => $q->passage->id,
+                    'title' => $q->passage->title,
+                    'content' => $q->passage->content,
+                ] : null,
                 'options'       => $q->options->map(fn ($o) => [
                     'id'          => $o->id,
                     'option_text' => $o->option_text,
                 ])->values(),
             ];
+
+            if ($q->question_type === 'matching' && $q->matchingPairs && $q->matchingPairs->isNotEmpty()) {
+                $leftItems = [];
+                $rightItems = [];
+                foreach ($q->matchingPairs as $mp) {
+                    $leftItems[] = ['id' => $mp->id, 'text' => $mp->left_item];
+                    $rightItems[] = ['id' => $mp->id, 'text' => $mp->right_item];
+                }
+                // Stable pseudo-random shuffle seeded by attempt ID and question ID
+                mt_srand($fresh->id + $q->id);
+                shuffle($rightItems);
+                mt_srand();
+
+                $qData['matching_data'] = [
+                    'left_items' => $leftItems,
+                    'right_options' => $rightItems,
+                ];
+            }
+
+            $questions[] = $qData;
         }
 
         $generalInstructions = $fresh->exam->instructions

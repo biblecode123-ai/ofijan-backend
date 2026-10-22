@@ -109,6 +109,25 @@ class StudentAnswer extends Model
 
         // Handle multiple choice questions
         if ($question->question_type === 'multiple_choice' || $question->question_type === 'mcq') {
+            $correctOptions = $question->options()->where('is_correct', true)->pluck('id')->sort()->values()->all();
+
+            // Multiple-correct answers
+            if (count($correctOptions) > 1) {
+                $selectedIds = [];
+                if (!empty($this->answer_text)) {
+                    $decoded = json_decode($this->answer_text, true);
+                    if (is_array($decoded)) {
+                        $selectedIds = array_map('intval', $decoded);
+                    } else {
+                        $selectedIds = array_map('intval', array_filter(explode(',', $this->answer_text)));
+                    }
+                } elseif ($this->selected_option_id) {
+                    $selectedIds = [(int) $this->selected_option_id];
+                }
+                sort($selectedIds);
+                return $selectedIds === $correctOptions;
+            }
+
             if ($this->selected_option_id) {
                 $correctOption = $question->options()->where('is_correct', true)->first();
                 if ($correctOption && $correctOption->id == $this->selected_option_id) {
@@ -133,17 +152,28 @@ class StudentAnswer extends Model
             }
         }
         
-        // Handle matching questions - requires both options to match correctly
+        // Handle matching questions
         if ($question->question_type === 'matching') {
-            // Matching questions require manual evaluation
-            // For now, return false - can be graded manually
+            if (!empty($this->answer_text) && !empty($question->answer)) {
+                $studentMatches = json_decode($this->answer_text, true);
+                $correctMatches = json_decode($question->answer, true);
+                if (is_array($studentMatches) && is_array($correctMatches)) {
+                    ksort($studentMatches);
+                    ksort($correctMatches);
+                    if ($studentMatches === $correctMatches) {
+                        return true;
+                    }
+                }
+                if (strtolower(trim($this->answer_text)) === strtolower(trim($question->answer))) {
+                    return true;
+                }
+            }
+            // Otherwise can be graded manually by teacher/admin
             return false;
         }
         
-        // Handle text/essay answers (requires manual evaluation, default to false)
+        // Handle text/essay answers (requires manual evaluation)
         if ($question->question_type === 'text' || $question->question_type === 'essay') {
-            // For essay questions, we'll need manual evaluation
-            // For now, return false - can be graded manually
             return false;
         }
 

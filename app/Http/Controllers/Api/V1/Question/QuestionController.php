@@ -49,9 +49,16 @@ class QuestionController extends BaseController
             // link to exams only through the exam_questions pivot (there is no
             // exam_id column), so without this eager load the pages cannot
             // attribute questions to exams/departments at all.
-            $questions = Question::with(['topic', 'options', 'createdBy', 'instructions', 'passage.instructions', 'group.instructions', 'exam'])
-                ->orderBy('created_at', 'desc')
-                ->paginate($perPage);
+            $query = Question::with(['topic', 'options', 'createdBy', 'instructions', 'passage.instructions', 'group.instructions', 'exam', 'matchingPairs']);
+
+            if ($request->filled('exam_id')) {
+                $examId = (int) $request->input('exam_id');
+                $query->whereHas('exams', function ($q) use ($examId) {
+                    $q->where('exams.id', $examId);
+                });
+            }
+
+            $questions = $query->orderBy('created_at', 'desc')->paginate($perPage);
 
             return $this->paginatedResponse($questions, 'Questions retrieved successfully');
         } catch (\Exception $e) {
@@ -177,12 +184,17 @@ class QuestionController extends BaseController
                 }
 
                 if ($request->question_type === 'matching' && $request->has('matching_pairs')) {
+                    $pairsMap = [];
                     foreach ($request->matching_pairs as $pair) {
                         MatchingPair::create([
                             'question_id' => $question->id,
                             'left_item' => $pair['left_item'],
                             'right_item' => $pair['right_item'],
                         ]);
+                        $pairsMap[trim($pair['left_item'])] = trim($pair['right_item']);
+                    }
+                    if (empty($question->answer) && !empty($pairsMap)) {
+                        $question->update(['answer' => json_encode($pairsMap)]);
                     }
                 }
 
@@ -355,7 +367,7 @@ class QuestionController extends BaseController
     public function show($id): JsonResponse
     {
         try {
-            $question = Question::with(['topic', 'options', 'createdBy', 'images', 'questionStats', 'instructions', 'passage.instructions', 'group.instructions'])->findOrFail($id);
+            $question = Question::with(['topic', 'options', 'createdBy', 'images', 'questionStats', 'instructions', 'passage.instructions', 'group.instructions', 'matchingPairs'])->findOrFail($id);
             return $this->successResponse(new QuestionResource($question), 'Question retrieved successfully');
         } catch (\Exception $e) {
             return $this->notFoundResponse('Question not found');
@@ -431,12 +443,17 @@ class QuestionController extends BaseController
 
                 if ($request->has('matching_pairs')) {
                     $question->matchingPairs()->delete();
+                    $pairsMap = [];
                     foreach ($request->matching_pairs as $pair) {
                         MatchingPair::create([
                             'question_id' => $question->id,
                             'left_item' => $pair['left_item'],
                             'right_item' => $pair['right_item'],
                         ]);
+                        $pairsMap[trim($pair['left_item'])] = trim($pair['right_item']);
+                    }
+                    if (!empty($pairsMap)) {
+                        $question->update(['answer' => json_encode($pairsMap)]);
                     }
                 }
 
