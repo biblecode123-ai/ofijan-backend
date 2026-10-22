@@ -119,6 +119,7 @@ class RealExamAttemptController extends BaseController
         }
 
         $fresh = $attempt->fresh();
+        $fresh->exam->load(['questions.matchingPairs', 'questions.passage', 'sections.questions', 'instructions']);
 
         if (RealExamService::isExpired($fresh)) {
             RealExamService::finalizeExpired($fresh);
@@ -133,6 +134,19 @@ class RealExamAttemptController extends BaseController
         $order = $fresh->question_order ?: [];
         $byId = $fresh->exam->questions->getDictionary();
 
+        $sections = $fresh->exam->sections->sortBy('order')->map(fn($section) => [
+            'id' => $section->id,
+            'title' => $section->title,
+            'heading_style' => $section->heading_style,
+            'numbering_style' => $section->numbering_style,
+            'instructions' => $section->instructions,
+            'shared_material_type' => $section->shared_material_type,
+            'shared_material_content' => $section->shared_material_content,
+            'media_references' => $section->media_references,
+            'formatted_heading' => $section->formatted_heading,
+            'question_ids' => $section->questions->pluck('id')->toArray(),
+        ]);
+
         $questions = [];
         foreach ($order as $index => $qid) {
             $q = $byId[$qid] ?? null;
@@ -140,23 +154,61 @@ class RealExamAttemptController extends BaseController
                 continue;
             }
 
-            $questions[] = [
+            $qData = [
                 'id'            => $q->id,
                 'order_number'  => $index + 1,
                 'question_text' => $q->question_text,
                 'question_type' => $q->question_type,
                 'points'        => $q->points ?? 1,
+                'question_image'=> $q->question_image,
+                'instructions'  => $q->instructions ? $q->instructions->pluck('content')->implode("\n") : null,
+                'multiple_correct' => $q->question_type === 'multiple_choice' && $q->options->where('is_correct', true)->count() > 1,
+                'passage'       => $q->passage ? [
+                    'id' => $q->passage->id,
+                    'title' => $q->passage->title,
+                    'content' => $q->passage->content,
+                ] : null,
                 'options'       => $q->options->map(fn ($o) => [
                     'id'          => $o->id,
                     'option_text' => $o->option_text,
                 ])->values(),
             ];
+
+            if ($q->question_type === 'matching' && $q->matchingPairs && $q->matchingPairs->isNotEmpty()) {
+                $leftItems = [];
+                $rightItems = [];
+                foreach ($q->matchingPairs as $mp) {
+                    $leftItems[] = ['id' => $mp->id, 'text' => $mp->left_item];
+                    $rightItems[] = ['id' => $mp->id, 'text' => $mp->right_item];
+                }
+                // Stable pseudo-random shuffle seeded by attempt ID and question ID
+                mt_srand($fresh->id + $q->id);
+                shuffle($rightItems);
+                mt_srand();
+
+                $qData['matching_data'] = [
+                    'left_items' => $leftItems,
+                    'right_options' => $rightItems,
+                ];
+            }
+
+            $questions[] = $qData;
         }
+
+        $generalInstructions = $fresh->exam->instructions
+            ->where('type', 'exam')
+            ->where('is_active', true)
+            ->sortBy('order_index')
+            ->pluck('content')
+            ->filter()
+            ->implode("\n");
 
         return $this->successResponse([
             'exam_id'    => $fresh->exam_id,
             'attempt_id' => $fresh->id,
+            'general_instructions' => $generalInstructions !== '' ? $generalInstructions : null,
             'questions'  => $questions,
+            'sections'   => $sections,
         ]);
     }
 

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Department;
 use App\Models\Exam;
 use App\Models\ExamStudent;
 use App\Models\TeacherStudent;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class TeacherExamAssignmentController extends Controller
@@ -33,10 +35,43 @@ class TeacherExamAssignmentController extends Controller
         $assigned = [];
         $skipped = [];
 
+        // A department-scoped exam may only be assigned to students of that
+        // department (matched by id or by name, because the same department
+        // exists once per exam category).
+        $examDepartment = $exam->department_id ? Department::find($exam->department_id) : null;
+        $examDepartmentName = $examDepartment
+            ? mb_strtolower(trim((string) $examDepartment->name))
+            : null;
+
         foreach ($validated['student_ids'] as $studentId) {
             if (!in_array($studentId, $teacherStudentIds)) {
                 $skipped[] = ['student_id' => $studentId, 'reason' => 'Student not in your student list'];
                 continue;
+            }
+
+            if ($examDepartmentName !== null) {
+                $student = User::find($studentId);
+                $studentDepartment = $student && $student->department_id
+                    ? Department::find($student->department_id)
+                    : null;
+
+                $studentDepartmentName = $studentDepartment
+                    ? mb_strtolower(trim((string) $studentDepartment->name))
+                    : null;
+
+                $sameDepartment = $studentDepartment
+                    && ((int) $studentDepartment->id === (int) $examDepartment->id
+                        || $studentDepartmentName === $examDepartmentName);
+
+                // Students without a department cannot be proven to belong to
+                // another one, so they stay assignable.
+                if ($studentDepartment && ! $sameDepartment) {
+                    $skipped[] = [
+                        'student_id' => $studentId,
+                        'reason' => 'Student belongs to another department',
+                    ];
+                    continue;
+                }
             }
 
             $existing = ExamStudent::where('exam_id', $exam->id)
@@ -163,6 +198,28 @@ class TeacherExamAssignmentController extends Controller
             ->toArray();
 
         $assigned = 0;
+
+        // Only students of the exam's department are eligible.
+        $examDepartment = $exam->department_id ? Department::find($exam->department_id) : null;
+        $examDepartmentName = $examDepartment
+            ? mb_strtolower(trim((string) $examDepartment->name))
+            : null;
+
+        if ($examDepartmentName !== null) {
+            $studentIds = array_values(array_filter($studentIds, function ($studentId) use ($examDepartment, $examDepartmentName) {
+                $student = User::find($studentId);
+                $studentDepartment = $student && $student->department_id
+                    ? Department::find($student->department_id)
+                    : null;
+
+                if (! $studentDepartment) {
+                    return true;
+                }
+
+                return (int) $studentDepartment->id === (int) $examDepartment->id
+                    || mb_strtolower(trim((string) $studentDepartment->name)) === $examDepartmentName;
+            }));
+        }
 
         foreach ($studentIds as $studentId) {
             $existing = ExamStudent::where('exam_id', $exam->id)

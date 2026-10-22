@@ -226,6 +226,16 @@ class UserController extends BaseController
                 }
             }
 
+            // Search by name, email, or username
+            if ($request->filled('search')) {
+                $search = $request->input('search');
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('email', 'like', "%{$search}%")
+                      ->orWhere('username', 'like', "%{$search}%");
+                });
+            }
+
             // Paginate results (hybrid cursor/offset for deep-page performance)
             $users = $this->paginateWithCursor($query, $request, $perPage);
 
@@ -267,6 +277,7 @@ class UserController extends BaseController
             'password' => 'required|string|min:8',
             'role' => 'required|in:admin,encoder,student,teacher,promoter',
             'telegram_username' => 'nullable|string|max:255',
+            'department_id' => 'nullable|integer|exists:departments,id',
         ]);
 
         if ($validator->fails()) {
@@ -300,6 +311,11 @@ class UserController extends BaseController
             // Add optional fields
             if ($request->filled('telegram_username')) {
                 $userData['telegram_username'] = trim($request->telegram_username);
+            }
+
+            // Add department_id if provided
+            if ($request->filled('department_id')) {
+                $userData['department_id'] = $request->department_id;
             }
             // F-3: telegram_chat_id is never client-writable, even by admins —
             // the notification target is owned by the verified bot link flow.
@@ -410,6 +426,7 @@ class UserController extends BaseController
             'password' => 'sometimes|required|string|min:8',
             'role' => 'sometimes|required|in:admin,encoder,student,teacher,promoter',
             'telegram_username' => 'nullable|string|max:255',
+            'department_id' => 'nullable|integer|exists:departments,id',
         ]);
 
         if ($validator->fails()) {
@@ -418,12 +435,17 @@ class UserController extends BaseController
 
         // F-3: telegram_chat_id is never client-writable, even by admins.
         $data = $request->only(['name', 'email', 'telegram_username']);
-        
+
         if ($request->has('role')) {
             $role = Role::where('slug', $request->role)->first();
             if ($role) {
                 $data['role_id'] = $role->id;
             }
+        }
+
+        // Add department_id if provided
+        if ($request->filled('department_id')) {
+            $data['department_id'] = $request->department_id;
         }
 
         $user->update($data);

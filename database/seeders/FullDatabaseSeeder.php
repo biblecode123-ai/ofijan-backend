@@ -195,6 +195,7 @@ class FullDatabaseSeeder extends Seeder
             Academic\ComputerScienceExitExamSeeder::class,
             Academic\ComputerScienceModelExitExamSeeder::class,
             Academic\ComputerScienceModelExitExam2015Seeder::class,
+            Academic\OopJavaExamSeeder::class,
             Academic\AdvancedDatabaseExitExam2015Seeder::class,
             Academic\AdvancedProgrammingExitExam2015Seeder::class,
             Academic\ComputerMaintenanceExitExam2015Seeder::class,

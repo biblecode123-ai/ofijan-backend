@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\Seeders\Academic;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -27,23 +27,24 @@ class OopJavaExamSeeder extends Seeder
             ]
         ];
 
+        // Find the category_id by slug instead of hardcoding
+        $categoryId = DB::table('exam_categories')->where('slug', 'exit-exam')->value('id') ?? 1;
+
         // Insert Exam
         $examId = DB::table('exams')->insertGetId([
             'exam_title' => $data['title'],
-            'category_id' => 1,
+            'category_id' => $categoryId,
             'total_time' => 60,
-            'points_per_question' => 1,
             'created_by' => 1,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
 
         foreach ($data['questions'] as $q) {
-            // Insert Question - removed topic_id if not required, or set to null if allowed.
-            // Based on constraints, if topic_id is required, this will fail.
-            // Try inserting without topic_id.
-            $questionData = [
-                'exam_id' => $examId,
+            // Insert Question
+            $questionId = DB::table('questions')->insertGetId([
+                // 'exam_id' => $examId, // Removed as per schema update
+                // 'topic_id' => 1, // Commented out to test if constraint allows null
                 'question_text' => $q['question_text'],
                 'question_image' => null,
                 'question_type' => 'multiple_choice',
@@ -55,13 +56,15 @@ class OopJavaExamSeeder extends Seeder
                 'points' => $q['marks'],
                 'created_at' => now(),
                 'updated_at' => now(),
-            ];
-            
-            // Only add topic_id if it exists in schema, which it does based on previous DESCRIBE
-            // If it's failing, it's likely a constraint issue.
-            $questionData['topic_id'] = 1; // Try with a dummy valid topic_id if possible, or null
-            
-            $questionId = DB::table('questions')->insertGetId($questionData);
+            ]);
+
+            // Add to pivot table
+            DB::table('exam_questions')->insert([
+                'exam_id' => $examId,
+                'question_id' => $questionId,
+                'order_number' => 0,
+            ]);
+
 
 
             // Insert Options - Check field name: option_text vs text

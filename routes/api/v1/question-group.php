@@ -11,4 +11,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
     Route::apiResource('question-groups', QuestionGroupController::class);
+
+    // Custom routes for question association and reordering
+    Route::post('question-groups/{questionGroup}/questions', [QuestionGroupController::class, 'addQuestions']);
+    Route::delete('question-groups/{questionGroup}/questions/{question}', [QuestionGroupController::class, 'removeQuestion']);
+    Route::put('question-groups/{questionGroup}/questions/reorder', [QuestionGroupController::class, 'reorderQuestions']);
+    Route::post('question-groups/reorder', [QuestionGroupController::class, 'reorder']);
 });

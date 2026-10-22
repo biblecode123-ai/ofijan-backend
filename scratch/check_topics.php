@@ -1,16 +1,9 @@
 <?php
-require __DIR__.'/../vendor/autoload.php';
-$app = require __DIR__.'/../bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+require __DIR__ . '/../vendor/autoload.php';
+$app = require_once __DIR__ . '/../bootstrap/app.php';
+$app->make('Illuminate\Contracts\Console\Kernel')->bootstrap();
 
 use Illuminate\Support\Facades\DB;
 
-$defaultTopic = DB::table('topics')->first();
-echo "Sample topic:\n";
-print_r($defaultTopic);
-
-$mgmtTopics = DB::table('topics')->where('topic_name', 'like', '%Manage%')->get();
-echo "\nManagement topics:\n";
-foreach ($mgmtTopics as $t) {
-    echo "ID: {$t->id}, Name: {$t->topic_name}\n";
-}
+$topics = DB::table('topics')->limit(5)->get();
+print_r($topics->toArray());

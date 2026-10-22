@@ -115,6 +115,7 @@ Route::get('/dept-list', function () {
                 ->with(['college', 'exams.category'])
                 ->withCount('exams as exams_count')
                 ->withCount('studyMaterials as materials_count')
+                ->withCount('blueprints as blueprints_count')
                 ->get();
 
             // Premium-ready decoration: one grouped query for ALL departments
@@ -297,7 +298,8 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
         Route::middleware(['auth:sanctum', 'roles:admin,student,teacher'])->group(
             function () {
                 // Teacher-specific endpoints
-                Route::get('/teacher/topics/{topicId}/questions', [TeacherExamController::class, 'getTopicQuestions']);
+                Route::get('/teacher/topics/{topicId}/questions', [TeacherExamController::class, 'getTopicQuestions'])
+                    ->middleware('roles:admin,teacher'); // answer keys — never for students
 
                 // Reports and analytics
                 Route::get('/reports/performance', [AdminController::class, 'getDashboardStats']);
@@ -362,7 +364,11 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 // ==============================================================
                 // TEACHER ROUTES
                 // ==============================================================
-                Route::prefix('teacher')->group(function () {
+                // SECURITY: this subgroup previously inherited the parent
+                // group's `roles:admin,student,teacher`, letting STUDENTS
+                // create exams and import student accounts. The nested
+                // middleware re-gates it to staff only.
+                Route::prefix('teacher')->middleware('roles:admin,teacher')->group(function () {
                     // Dashboard
                     Route::get('/dashboard', [\App\Http\Controllers\TeacherResultsController::class, 'dashboard']);
 
@@ -373,6 +379,10 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                     Route::put('/exams/{id}', [\App\Http\Controllers\TeacherExamController::class, 'update']);
                     Route::delete('/exams/{id}', [\App\Http\Controllers\TeacherExamController::class, 'destroy']);
                     Route::put('/exams/{examId}/time', [\App\Http\Controllers\TeacherExamController::class, 'updateTime']);
+                    // Lifecycle transitions (draft/ready/started/completed/cancelled/archived)
+                    Route::put('/exams/{examId}/status', [\App\Http\Controllers\TeacherExamController::class, 'updateStatus']);
+                    // Teacher-scoped time extension for Real Exam attempts
+                    Route::post('/exams/{examId}/extend-time', [\App\Http\Controllers\Api\V1\Exam\ExamAttemptController::class, 'teacherExtendTime']);
 
                     // Exam questions
                     Route::post('/exams/{examId}/questions', [\App\Http\Controllers\TeacherExamController::class, 'addQuestions']);

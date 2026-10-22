@@ -865,6 +865,13 @@ class ExamAttemptController extends BaseController
 
     /**
      * Manually grade an essay/matching question (admin/teacher only).
+     *
+     * The change is audited through the existing user_activity_logs table:
+     * the original value, the updated value, the reason, the responsible
+     * administrator and the timestamp are all recorded. The attempt score,
+     * pass mark and pass/fail verdict are recalculated with the same rule the
+     * server used when it graded the attempt, so the official result never
+     * drifts away from the awarded marks.
      */
     public function manualGrade(Request $request, $id)
     {
@@ -873,6 +880,7 @@ class ExamAttemptController extends BaseController
             'is_correct' => 'required|boolean',
             'points' => 'required|integer|min:0',
             'feedback' => 'nullable|string|max:1000',
+            'reason' => 'nullable|string|max:255',
         ]);
 
         if ($validator->fails()) {
@@ -893,25 +901,69 @@ class ExamAttemptController extends BaseController
             return response()->json(['message' => 'No answer found for this question'], 404);
         }
 
+        $originalPoints = $studentAnswer->points;
+        $originalIsCorrect = (bool) $studentAnswer->is_correct;
+
+        $metadata = is_array($studentAnswer->metadata) ? $studentAnswer->metadata : [];
+        if (! empty($request->feedback)) {
+            $metadata['grading_notes'] = $request->feedback;
+        }
+
         $studentAnswer->update([
             'is_correct' => $request->is_correct,
             'points' => $request->points,
+            'graded_at' => now(),
+            'graded_by' => $request->user()->id,
+            'metadata' => $metadata ?: null,
         ]);
 
         // Recalculate attempt score
         $totalScore = StudentAnswer::where('attempt_id', $id)->sum('points');
-        $maxPoints = DB::table('exam_questions')
-            ->where('exam_id', $attempt->exam_id)
-            ->sum('points');
+        $maxPoints = $this->maxPointsForAttempt($attempt);
         $percentageScore = $maxPoints > 0 ? round(($totalScore / $maxPoints) * 100, 2) : 0;
 
         $correctAnswers = StudentAnswer::where('attempt_id', $id)->where('is_correct', true)->count();
         $wrongAnswers = StudentAnswer::where('attempt_id', $id)->where('is_correct', false)->count();
 
+        $exam = $attempt->exam ?? \App\Models\Exam::find($attempt->exam_id);
+        $passMark = (int) ($attempt->pass_mark ?? $exam?->passing_percentage ?? 50);
+        $passed = (float) $percentageScore >= (float) $passMark;
+
         $attempt->update([
             'score' => $percentageScore,
             'correct_answers' => $correctAnswers,
             'wrong_answers' => $wrongAnswers,
+            'pass_mark' => $passMark,
+            'passed' => $passed,
+        ]);
+
+        // The attempt is fully evaluated once no answered manual question is
+        // waiting for a grader.
+        if ($this->hasPendingManualGrading($attempt->id)) {
+            $attempt->forceFill(['attempt_status' => 'submitted'])->save();
+        } else {
+            $attempt->forceFill(['attempt_status' => 'graded'])->save();
+        }
+
+        UserActivityLog::create([
+            'user_id' => $request->user()->id,
+            'activity_type' => 'exam_attempt_graded',
+            'reference_id' => (int) $attempt->id,
+            'description' => "Graded question #{$request->question_id} on attempt #{$attempt->id}",
+            'metadata' => [
+                'question_id' => (int) $request->question_id,
+                'attempt_id' => (int) $attempt->id,
+                'original_points' => $originalPoints,
+                'new_points' => (int) $request->points,
+                'original_is_correct' => $originalIsCorrect,
+                'new_is_correct' => (bool) $request->is_correct,
+                'original_score' => $attempt->getOriginal('score'),
+                'new_score' => $percentageScore,
+                'reason' => $request->reason ?? null,
+                'feedback' => $request->feedback ?? null,
+                'graded_by' => $request->user()->id,
+                'graded_at' => now()->toDateTimeString(),
+            ],
         ]);
 
         return response()->json([
@@ -920,6 +972,159 @@ class ExamAttemptController extends BaseController
             'updated_score' => $percentageScore,
             'correct_answers' => $correctAnswers,
             'wrong_answers' => $wrongAnswers,
+            'pass_mark' => $passMark,
+            'passed' => $passed,
+            'grading_status' => $this->hasPendingManualGrading($attempt->id)
+                ? \App\Services\AdminResultsService::GRADING_PENDING
+                : \App\Services\AdminResultsService::GRADING_REVIEWED,
+        ]);
+    }
+
+    /**
+     * The maximum marks an attempt can earn (a capped attempt never covers
+     * the whole exam).
+     */
+    private function maxPointsForAttempt(ExamAttempt $attempt): float
+    {
+        $questions = DB::table('exam_questions')
+            ->where('exam_id', $attempt->exam_id)
+            ->get(['question_id', 'points']);
+
+        $allowed = $attempt->access_question_ids;
+        if (! empty($allowed) && is_array($allowed)) {
+            $allowed = array_flip(array_map('intval', $allowed));
+            $questions = $questions->filter(
+                fn ($q) => isset($allowed[(int) $q->question_id])
+            )->values();
+        }
+
+        return (float) $questions->sum(fn ($q) => $q->points ?? 1);
+    }
+
+    /**
+     * Whether an attempt still holds an answered manual-grading question
+     * that no grader has reviewed yet.
+     */
+    private function hasPendingManualGrading(int $attemptId): bool
+    {
+        return DB::table('student_answers as sa')
+            ->join('questions as q', 'q.id', '=', 'sa.question_id')
+            ->where('sa.attempt_id', $attemptId)
+            ->whereIn('q.question_type', \App\Services\AdminResultsService::MANUAL_QUESTION_TYPES)
+            ->whereNull('sa.graded_at')
+            ->exists();
+    }
+
+    /**
+     * Teacher-scoped time extension for Real Exam attempts.
+     *
+     * Only the teacher who created the exam may extend time for attempts
+     * on that exam. Supports both targeted (single attempt) and whole-exam
+     * (all active attempts) extension via the `attempt_id` / `all_active`
+     * flags. Idempotent: repeated calls accumulate the configured minutes.
+     */
+    public function teacherExtendTime(Request $request, $examId)
+    {
+        $teacher = $request->user();
+
+        $validated = $request->validate([
+            'additional_minutes' => 'required|integer|min:1|max:120',
+            'reason' => 'nullable|string|max:255',
+            'attempt_id' => 'nullable|integer|exists:exam_attempts,id',
+            'all_active' => 'nullable|boolean',
+        ]);
+
+        $exam = Exam::where('id', $examId)
+            ->where('created_by', $teacher->id)
+            ->first();
+
+        if (! $exam) {
+            return response()->json(['message' => 'Exam not found or not owned by you'], 404);
+        }
+
+        if (! \App\Services\RealExam\RealExamService::isRealExam($exam)) {
+            return response()->json(['message' => 'Time extension is only available for Real Exams'], 422);
+        }
+
+        $additionalSeconds = $validated['additional_minutes'] * 60;
+
+        // Whole-exam extension: apply to every active attempt on this exam.
+        if (!empty($validated['all_active'])) {
+            $activeAttempts = ExamAttempt::where('exam_id', $exam->id)
+                ->where('attempt_status', 'active')
+                ->get();
+
+            if ($activeAttempts->isEmpty()) {
+                return response()->json(['message' => 'No active attempts found for this exam'], 422);
+            }
+
+            $updated = 0;
+            foreach ($activeAttempts as $attempt) {
+                $this->applyTimeExtension($attempt, $validated, $additionalSeconds);
+                $updated++;
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => "Time extended by {$validated['additional_minutes']} minutes for {$updated} active attempt(s)",
+                'extended_count' => $updated,
+                'additional_minutes' => $validated['additional_minutes'],
+                'reason' => $validated['reason'] ?? null,
+            ]);
+        }
+
+        // Targeted single-attempt extension.
+        $attempt = ExamAttempt::where('id', $validated['attempt_id'])
+            ->where('exam_id', $exam->id)
+            ->first();
+
+        if (! $attempt) {
+            return response()->json(['message' => 'Attempt not found for this exam'], 404);
+        }
+
+        if ($attempt->attempt_status !== 'active') {
+            return response()->json(['message' => 'Can only extend time for active attempts'], 422);
+        }
+
+        $this->applyTimeExtension($attempt, $validated, $additionalSeconds);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Time extended by {$validated['additional_minutes']} minutes",
+            'attempt_id' => $attempt->id,
+            'extra_time_used' => $attempt->fresh()->extra_time_used,
+            'expires_at' => $attempt->fresh()->expires_at,
+            'remaining_time' => $attempt->fresh()->getRemainingTime(),
+            'additional_minutes' => $validated['additional_minutes'],
+            'reason' => $validated['reason'] ?? null,
+        ]);
+    }
+
+    /**
+     * Persist a time extension on a single attempt and audit-log it.
+     */
+    private function applyTimeExtension(ExamAttempt $attempt, array $validated, int $additionalSeconds): void
+    {
+        $newExtraTime = ($attempt->extra_time_used ?? 0) + $additionalSeconds;
+
+        $attempt->update([
+            'extra_time_used' => $newExtraTime,
+            'expires_at' => $attempt->expires_at
+                ? $attempt->expires_at->copy()->addSeconds($additionalSeconds)
+                : now()->addSeconds($additionalSeconds),
+        ]);
+
+        UserActivityLog::create([
+            'user_id' => auth()->id(),
+            'activity_type' => 'exam_time_extended',
+            'description' => "Extended time by {$validated['additional_minutes']} minutes",
+            'reference_id' => $attempt->id,
+            'metadata' => [
+                'additional_minutes' => $validated['additional_minutes'],
+                'reason' => $validated['reason'] ?? null,
+                'total_extra_time' => $newExtraTime,
+                'scope' => !empty($validated['all_active']) ? 'whole_exam' : 'single_attempt',
+            ],
         ]);
     }
 
