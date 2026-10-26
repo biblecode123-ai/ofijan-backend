@@ -60,6 +60,8 @@ class StudentAnswer extends Model
         'answer_change_count',
         'first_answered_at',
         'question_snapshot',
+        'version',
+        'last_synced_at',
     ];
 
     protected $casts = [
@@ -77,6 +79,8 @@ class StudentAnswer extends Model
         'time_taken_seconds' => 'integer',
         'confidence_level' => 'integer',
         'metadata' => 'array',
+        'version' => 'integer',
+        'last_synced_at' => 'datetime',
     ];
 
     public function attempt()

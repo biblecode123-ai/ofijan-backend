@@ -476,6 +476,139 @@ class ExamAttemptController extends BaseController
     }
 
     /**
+     * POST /student/exams/attempts/{attemptId}/answers/batch
+     * Batch save answers with version tracking (idempotent upsert).
+     */
+    public function batchSaveAnswers(Request $request, $id): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'answers' => 'required|array|max:200',
+            'answers.*.question_id' => 'required|integer|exists:questions,id',
+            'answers.*.selected_option_id' => 'nullable|integer|exists:question_options,id',
+            'answers.*.answer_text' => 'nullable|string|max:10000',
+            'answers.*.version' => 'nullable|integer|min:1',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $attempt = ExamAttempt::findOrFail($id);
+
+        // Authorization check
+        $userId = $request->user()->id;
+        if ($attempt->user_id != $userId) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        // Check if attempt is still active
+        if (!in_array($attempt->status, ['started', 'in_progress'])) {
+            return response()->json([
+                'message' => 'This exam attempt is not active and cannot accept new answers.',
+                'status' => $attempt->status,
+            ], 423);
+        }
+
+        // Auto-submit if time has expired
+        if ($attempt->hasTimeExpired()) {
+            $attempt->update(['time_expired' => true]);
+            return response()->json([
+                'message' => 'Time expired. Exam has been auto-submitted.',
+                'time_expired' => true,
+            ], 423);
+        }
+
+        // Verify all questions belong to this exam
+        $exam = Exam::findOrFail($attempt->exam_id);
+        $questionIds = $exam->questions()->pluck('id')->toArray();
+        $invalidQuestions = collect($request->answers)
+            ->pluck('question_id')
+            ->diff($questionIds);
+
+        if ($invalidQuestions->isNotEmpty()) {
+            return response()->json([
+                'message' => 'Some questions do not belong to this exam.',
+                'invalid_question_ids' => $invalidQuestions->values(),
+            ], 422);
+        }
+
+        DB::beginTransaction();
+        try {
+            $savedAnswers = [];
+            $skippedAnswers = [];
+
+            foreach ($request->answers as $answerData) {
+                $questionId = $answerData['question_id'];
+                $optionId = $answerData['selected_option_id'] ?? null;
+                $answerText = $answerData['answer_text'] ?? null;
+                $clientVersion = $answerData['version'] ?? 1;
+
+                // Skip if no value provided
+                if ($optionId === null && $answerText === null) {
+                    $skippedAnswers[] = $questionId;
+                    continue;
+                }
+
+                // Check existing answer
+                $existingAnswer = StudentAnswer::where('attempt_id', $attempt->id)
+                    ->where('question_id', $questionId)
+                    ->lockForUpdate()
+                    ->first();
+
+                // Version conflict check
+                if ($existingAnswer && $existingAnswer->version > $clientVersion) {
+                    // Server version is newer - skip this answer
+                    $skippedAnswers[] = $questionId;
+                    continue;
+                }
+
+                // Upsert with version increment
+                $newVersion = $existingAnswer ? $existingAnswer->version + 1 : 1;
+
+                StudentAnswer::updateOrCreate(
+                    [
+                        'attempt_id' => $attempt->id,
+                        'question_id' => $questionId,
+                    ],
+                    [
+                        'selected_option_id' => $optionId,
+                        'answer_text' => $answerText,
+                        'version' => $newVersion,
+                        'last_synced_at' => now(),
+                        'answered_at' => $existingAnswer?->answered_at ?? now(),
+                    ]
+                );
+
+                $savedAnswers[] = [
+                    'question_id' => $questionId,
+                    'version' => $newVersion,
+                ];
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'message' => 'Answers saved successfully.',
+                'saved_count' => count($savedAnswers),
+                'skipped_count' => count($skippedAnswers),
+                'saved_answers' => $savedAnswers,
+                'skipped_question_ids' => $skippedAnswers,
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Log::error('Batch save answers failed: ' . $e->getMessage(), [
+                'attempt_id' => $attempt->id,
+                'user_id' => $userId,
+            ]);
+
+            return response()->json([
+                'message' => 'Failed to save answers.',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
+            ], 500);
+        }
+    }
+
+    /**
      * Get exam statistics
      *
      * @param  int  $examId

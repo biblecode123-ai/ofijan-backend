@@ -364,6 +364,121 @@ class RealExamAttemptController extends BaseController
     }
 
     /**
+     * POST /real-exam-attempts/{attempt}/answers/batch
+     * Batch save answers with version tracking (idempotent upsert).
+     */
+    public function batchSaveAnswers(Request $request, ExamAttempt $attempt): JsonResponse
+    {
+        if ($error = $this->authorizeAttempt($attempt)) {
+            return $error;
+        }
+
+        $request->validate([
+            'answers' => 'required|array|max:200',
+            'answers.*.question_id' => 'required|integer',
+            'answers.*.option_id' => 'nullable|integer',
+            'answers.*.answer_text' => 'nullable|string|max:10000',
+            'answers.*.version' => 'nullable|integer|min:1',
+        ]);
+
+        $fresh = $attempt->fresh();
+
+        if (RealExamService::isExpired($fresh)) {
+            RealExamService::finalizeExpired($fresh);
+
+            return $this->errorResponse('This exam attempt has expired.', 423);
+        }
+
+        if ($fresh->attempt_status !== 'active') {
+            return $this->errorResponse('This exam attempt has ended.', 423);
+        }
+
+        // Verify all questions belong to this exam
+        $questionIds = $fresh->exam->questions()->pluck('id')->toArray();
+        $invalidQuestions = collect($request->answers)
+            ->pluck('question_id')
+            ->diff($questionIds);
+
+        if ($invalidQuestions->isNotEmpty()) {
+            return $this->errorResponse(
+                'Some questions do not belong to this exam.',
+                422
+            );
+        }
+
+        DB::beginTransaction();
+        try {
+            $savedAnswers = [];
+            $skippedAnswers = [];
+
+            foreach ($request->answers as $answerData) {
+                $questionId = $answerData['question_id'];
+                $optionId = $answerData['option_id'] ?? null;
+                $answerText = $answerData['answer_text'] ?? null;
+                $clientVersion = $answerData['version'] ?? 1;
+
+                // Skip if no value provided
+                if ($optionId === null && $answerText === null) {
+                    $skippedAnswers[] = $questionId;
+                    continue;
+                }
+
+                // Check existing answer
+                $existingAnswer = \App\Models\StudentAnswer::where('attempt_id', $fresh->id)
+                    ->where('question_id', $questionId)
+                    ->lockForUpdate()
+                    ->first();
+
+                // Version conflict check
+                if ($existingAnswer && $existingAnswer->version > $clientVersion) {
+                    // Server version is newer - skip this answer
+                    $skippedAnswers[] = $questionId;
+                    continue;
+                }
+
+                // Upsert with version increment
+                $newVersion = $existingAnswer ? $existingAnswer->version + 1 : 1;
+
+                \App\Models\StudentAnswer::updateOrCreate(
+                    [
+                        'attempt_id' => $fresh->id,
+                        'question_id' => $questionId,
+                    ],
+                    [
+                        'selected_option_id' => $optionId,
+                        'answer_text' => $answerText,
+                        'version' => $newVersion,
+                        'last_synced_at' => now(),
+                        'answered_at' => $existingAnswer?->answered_at ?? now(),
+                    ]
+                );
+
+                $savedAnswers[] = [
+                    'question_id' => $questionId,
+                    'version' => $newVersion,
+                ];
+            }
+
+            DB::commit();
+
+            return $this->successResponse([
+                'saved_count' => count($savedAnswers),
+                'skipped_count' => count($skippedAnswers),
+                'saved_answers' => $savedAnswers,
+                'skipped_question_ids' => $skippedAnswers,
+            ], 'Answers saved successfully.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Log::error('Real exam batch save answers failed: ' . $e->getMessage(), [
+                'attempt_id' => $fresh->id,
+                'user_id' => $request->user()->id,
+            ]);
+
+            return $this->errorResponse('Failed to save answers.', 500);
+        }
+    }
+
+    /**
      * Ownership + validity guard. Returns null when authorized, otherwise
      * a 404 response (not 403) so other students attempt ids are not
      * distinguishable from nonexistent ones.

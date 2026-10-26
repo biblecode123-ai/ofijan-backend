@@ -112,6 +112,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/student/exams/{examId}/start', [ExamAttemptController::class, 'startExam'])->middleware('department');
         Route::post('/student/exams/attempts/{attemptId}/answer', [\App\Http\Controllers\Api\V1\Question\StudentAnswerController::class, 'submitAnswer'])
             ->middleware('throttle:30,1'); // 30 answers per minute
+        Route::post('/student/exams/attempts/{attemptId}/answers/batch', [ExamAttemptController::class, 'batchSaveAnswers'])
+            ->middleware('throttle:60,1'); // 60 batch saves per minute
         Route::post('/student/exams/attempts/{attemptId}/complete', [ExamAttemptController::class, 'submitExam']);
         Route::post('/student/exams/attempts/{attemptId}/submit', [ExamAttemptController::class, 'submitExam']);
         Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);
@@ -158,6 +160,8 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
         Route::get('/questions', [RealExamAttemptController::class, 'questions'])
             ->middleware(['throttle:exam-content', 'department']);
         Route::post('/answers', [RealExamAttemptController::class, 'saveAnswer'])
+            ->middleware('throttle:60,1');
+        Route::post('/answers/batch', [RealExamAttemptController::class, 'batchSaveAnswers'])
             ->middleware('throttle:60,1');
         Route::post('/heartbeat', [RealExamAttemptController::class, 'heartbeat'])
             ->middleware('throttle:120,1');
