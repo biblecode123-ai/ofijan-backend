@@ -67,7 +67,7 @@ class PublicHealthExitExam2018Seeder extends Seeder
         $questions = [
             // Q1
             [
-                'question_text' => 'Of the following one is type of analytic study?',
+                'question_text' => 'Which of the following one is type of analytic study?',
                 'answer' => 'B. Case control study',
                 'explanation' => 'Analytic studies test hypotheses about exposure–outcome relationships. Case-control is analytic because it compares prior exposure between cases (diseased) and controls (non-diseased). Case series, correlational, and ecological studies are descriptive in nature.',
                 'bloom_level' => 'understand',
