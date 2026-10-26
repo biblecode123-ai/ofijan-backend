@@ -89,6 +89,36 @@ class QuestionResource extends JsonResource
                 });
             }),
 
+            'matching_data' => $this->when($this->question_type === 'matching' && $this->shouldIncludeAnswer($request), function () {
+                // Return matching_data for admin/encoder if it exists
+                if ($this->matching_data) {
+                    return $this->matching_data;
+                }
+                // Fallback: convert matching_pairs to matching_data format
+                if ($this->matchingPairs && $this->matchingPairs->isNotEmpty()) {
+                    $leftItems = [];
+                    $rightOptions = [];
+
+                    foreach ($this->matchingPairs as $index => $pair) {
+                        $leftItems[] = [
+                            'id' => $pair->id,
+                            'text' => $pair->left_item,
+                            'correct_option_id' => $pair->id,
+                        ];
+                        $rightOptions[] = [
+                            'id' => $pair->id,
+                            'text' => $pair->right_item,
+                        ];
+                    }
+
+                    return [
+                        'left_items' => $leftItems,
+                        'right_options' => $rightOptions,
+                    ];
+                }
+                return null;
+            }),
+
             'creator' => $this->whenLoaded('createdBy', function () {
                 return [
                     'id' => $this->createdBy->id,

@@ -158,18 +158,58 @@ class StudentAnswer extends Model
         
         // Handle matching questions
         if ($question->question_type === 'matching') {
-            if (!empty($this->answer_text) && !empty($question->answer)) {
+            if (!empty($this->answer_text)) {
                 $studentMatches = json_decode($this->answer_text, true);
-                $correctMatches = json_decode($question->answer, true);
-                if (is_array($studentMatches) && is_array($correctMatches)) {
-                    ksort($studentMatches);
-                    ksort($correctMatches);
-                    if ($studentMatches === $correctMatches) {
-                        return true;
+
+                // Try new matching_data format first
+                if ($question->matching_data && is_array($studentMatches)) {
+                    $matchingData = $question->matching_data;
+                    $leftItems = $matchingData['left_items'] ?? [];
+                    $rightOptions = $matchingData['right_options'] ?? [];
+
+                    if (!empty($leftItems) && !empty($rightOptions)) {
+                        // Calculate correct matches
+                        $correctCount = 0;
+                        $totalItems = count($leftItems);
+
+                        foreach ($leftItems as $leftItem) {
+                            $leftText = trim($leftItem['text']);
+                            $correctOptionId = $leftItem['correct_option_id'] ?? null;
+
+                            if ($correctOptionId !== null && isset($rightOptions[$correctOptionId])) {
+                                $correctRightText = trim($rightOptions[$correctOptionId]['text']);
+                                $studentRightText = $studentMatches[$leftText] ?? null;
+
+                                if ($studentRightText && trim($studentRightText) === $correctRightText) {
+                                    $correctCount++;
+                                }
+                            }
+                        }
+
+                        // Store partial credit for calculatePoints() to use
+                        $this->metadata = array_merge(
+                            is_array($this->metadata) ? $this->metadata : [],
+                            ['matching_correct_count' => $correctCount, 'matching_total_items' => $totalItems]
+                        );
+
+                        // Consider it correct if all items match (for backward compatibility)
+                        return $correctCount === $totalItems;
                     }
                 }
-                if (strtolower(trim($this->answer_text)) === strtolower(trim($question->answer))) {
-                    return true;
+
+                // Fallback to legacy matching_pairs format
+                if (!empty($question->answer)) {
+                    $correctMatches = json_decode($question->answer, true);
+                    if (is_array($studentMatches) && is_array($correctMatches)) {
+                        ksort($studentMatches);
+                        ksort($correctMatches);
+                        if ($studentMatches === $correctMatches) {
+                            return true;
+                        }
+                    }
+                    if (strtolower(trim($this->answer_text)) === strtolower(trim($question->answer))) {
+                        return true;
+                    }
                 }
             }
             // Otherwise can be graded manually by teacher/admin
@@ -191,15 +231,29 @@ class StudentAnswer extends Model
      */
     public function calculatePoints()
     {
-        if (!$this->is_correct) {
-            return 0;
-        }
-
         // Points are stored in the exam_questions pivot table
         $examQuestion = ExamQuestion::where('exam_id', $this->attempt->exam_id)
             ->where('question_id', $this->question_id)
             ->first();
 
-        return $examQuestion ? $examQuestion->points : 1;
+        $maxPoints = $examQuestion ? $examQuestion->points : 1;
+
+        // Handle partial credit for matching questions
+        if ($this->question && $this->question->question_type === 'matching') {
+            $metadata = is_array($this->metadata) ? $this->metadata : [];
+            $correctCount = $metadata['matching_correct_count'] ?? 0;
+            $totalItems = $metadata['matching_total_items'] ?? 1;
+
+            if ($totalItems > 0 && $correctCount > 0) {
+                // Calculate partial credit: (correct / total) * max_points
+                return (int) round(($correctCount / $totalItems) * $maxPoints);
+            }
+        }
+
+        if (!$this->is_correct) {
+            return 0;
+        }
+
+        return $maxPoints;
     }
 }

@@ -101,6 +101,14 @@ class QuestionController extends BaseController
             'matching_pairs' => 'nullable|array',
             'matching_pairs.*.left_item' => 'required_with:matching_pairs|string',
             'matching_pairs.*.right_item' => 'required_with:matching_pairs|string',
+            'matching_data' => 'nullable|array',
+            'matching_data.left_items' => 'required_with:matching_data|array',
+            'matching_data.left_items.*.text' => 'required_with:matching_data|string',
+            'matching_data.left_items.*.correct_option_id' => 'required_with:matching_data|integer',
+            'matching_data.right_options' => 'required_with:matching_data|array',
+            'matching_data.right_options.*.text' => 'required_with:matching_data|string',
+            'images' => 'nullable|array',
+            'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
             'options' => 'nullable|array',
             'options.*.option_text' => 'required_with:options|string',
             'options.*.is_correct' => 'required_with:options|boolean',
@@ -119,7 +127,7 @@ class QuestionController extends BaseController
 
         try {
             $result = DB::transaction(function () use ($request) {
-                $questionData = $request->except(['images', 'topic', 'matching_pairs', 'options']);
+                $questionData = $request->except(['images', 'topic', 'matching_pairs', 'options', 'matching_data']);
 
                 if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
                     try {
@@ -192,6 +200,32 @@ class QuestionController extends BaseController
                             'right_item' => $pair['right_item'],
                         ]);
                         $pairsMap[trim($pair['left_item'])] = trim($pair['right_item']);
+                    }
+                    if (empty($question->answer) && !empty($pairsMap)) {
+                        $question->update(['answer' => json_encode($pairsMap)]);
+                    }
+                }
+
+                // Handle new matching_data format (Column A / Column B)
+                if ($request->question_type === 'matching' && $request->has('matching_data')) {
+                    $matchingData = $request->matching_data;
+                    $question->matching_data = $matchingData;
+
+                    // Also create legacy matching_pairs for backward compatibility
+                    $pairsMap = [];
+                    if (isset($matchingData['left_items']) && isset($matchingData['right_options'])) {
+                        foreach ($matchingData['left_items'] as $leftItem) {
+                            $rightOptionIndex = $leftItem['correct_option_id'] ?? null;
+                            if ($rightOptionIndex !== null && isset($matchingData['right_options'][$rightOptionIndex])) {
+                                $rightText = $matchingData['right_options'][$rightOptionIndex]['text'];
+                                MatchingPair::create([
+                                    'question_id' => $question->id,
+                                    'left_item' => $leftItem['text'],
+                                    'right_item' => $rightText,
+                                ]);
+                                $pairsMap[trim($leftItem['text'])] = trim($rightText);
+                            }
+                        }
                     }
                     if (empty($question->answer) && !empty($pairsMap)) {
                         $question->update(['answer' => json_encode($pairsMap)]);
@@ -393,6 +427,14 @@ class QuestionController extends BaseController
             'matching_pairs' => 'nullable|array',
             'matching_pairs.*.left_item' => 'required_with:matching_pairs|string',
             'matching_pairs.*.right_item' => 'required_with:matching_pairs|string',
+            'matching_data' => 'nullable|array',
+            'matching_data.left_items' => 'required_with:matching_data|array',
+            'matching_data.left_items.*.text' => 'required_with:matching_data|string',
+            'matching_data.left_items.*.correct_option_id' => 'required_with:matching_data|integer',
+            'matching_data.right_options' => 'required_with:matching_data|array',
+            'matching_data.right_options.*.text' => 'required_with:matching_data|string',
+            'images' => 'nullable|array',
+            'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
             'options' => 'nullable|array',
             'options.*.option_text' => 'required_with:options|string',
             'options.*.is_correct' => 'required_with:options|boolean',
@@ -413,7 +455,7 @@ class QuestionController extends BaseController
             $question = Question::findOrFail($id);
 
             $result = DB::transaction(function () use ($request, $question) {
-                $questionData = $request->except(['matching_pairs', 'options']);
+                $questionData = $request->except(['matching_pairs', 'options', 'matching_data']);
                  // Map frontend field names to database columns
                 if (isset($questionData['knowledge_domain'])) {
                     $questionData['domain'] = $questionData['knowledge_domain'];
@@ -451,6 +493,33 @@ class QuestionController extends BaseController
                             'right_item' => $pair['right_item'],
                         ]);
                         $pairsMap[trim($pair['left_item'])] = trim($pair['right_item']);
+                    }
+                    if (!empty($pairsMap)) {
+                        $question->update(['answer' => json_encode($pairsMap)]);
+                    }
+                }
+
+                // Handle new matching_data format (Column A / Column B)
+                if ($request->has('matching_data')) {
+                    $matchingData = $request->matching_data;
+                    $question->matching_data = $matchingData;
+
+                    // Delete existing matching_pairs and recreate for backward compatibility
+                    $question->matchingPairs()->delete();
+                    $pairsMap = [];
+                    if (isset($matchingData['left_items']) && isset($matchingData['right_options'])) {
+                        foreach ($matchingData['left_items'] as $leftItem) {
+                            $rightOptionIndex = $leftItem['correct_option_id'] ?? null;
+                            if ($rightOptionIndex !== null && isset($matchingData['right_options'][$rightOptionIndex])) {
+                                $rightText = $matchingData['right_options'][$rightOptionIndex]['text'];
+                                MatchingPair::create([
+                                    'question_id' => $question->id,
+                                    'left_item' => $leftItem['text'],
+                                    'right_item' => $rightText,
+                                ]);
+                                $pairsMap[trim($leftItem['text'])] = trim($rightText);
+                            }
+                        }
                     }
                     if (!empty($pairsMap)) {
                         $question->update(['answer' => json_encode($pairsMap)]);
