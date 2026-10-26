@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::table('student_answers', function (Blueprint $table) {
             // Add version tracking to prevent stale writes
             $table->unsignedInteger('version')->default(1)->after('id');
-            $table->timestamp('last_synced_at')->nullable()->after('updated_at');
+            $table->timestamp('last_synced_at')->nullable()->after('answered_at');
 
             // Add unique constraint for upsert
             $table->unique(['attempt_id', 'question_id'], 'unique_attempt_question');
