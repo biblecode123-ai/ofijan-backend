@@ -579,6 +579,7 @@ class QuestionController extends Controller
 
     /**
      * Get questions by topic.
+     * PROTECTED: department + Premium preview enforced by middleware and controller logic.
      *
      * @param  int  $topicId
      */
@@ -592,11 +593,22 @@ class QuestionController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $user = $request->user();
         $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
-        $questions = Question::where('topic_id', $topicId)
+        $query = Question::where('topic_id', $topicId)
             ->with(['topic', 'options', 'createdBy'])
-            ->orderBy('created_at', 'desc')
-            ->paginate($perPage);
+            ->orderBy('created_at', 'desc');
+
+        // Apply Premium preview limit for non-Premium users
+        if ($user && !$user->isPremium()) {
+            $limit = \App\Services\Exam\ExamAccessService::premiumPreviewLimit();
+            $total = $query->count();
+            if ($total > $limit) {
+                $query->limit($limit);
+            }
+        }
+
+        $questions = $query->paginate($perPage);
 
         return QuestionResource::collection($questions);
     }
@@ -1114,6 +1126,7 @@ class QuestionController extends Controller
 
     /**
      * Get questions by chapter.
+     * PROTECTED: department + Premium preview enforced by middleware and controller logic.
      *
      * GET /api/chapters/{id}/questions
      *
@@ -1134,6 +1147,7 @@ class QuestionController extends Controller
         }
 
         $chapter = \App\Models\Chapter::findOrFail($chapterId);
+        $user = $request->user();
 
         // Get questions via: chapter → topics → sub_topics → questions
         $topicIds = $chapter->topics()->pluck('id');
@@ -1152,6 +1166,15 @@ class QuestionController extends Controller
             $query->where('question_type', $request->input('question_type'));
         }
 
+        // Apply Premium preview limit for non-Premium users
+        if ($user && !$user->isPremium()) {
+            $limit = \App\Services\Exam\ExamAccessService::premiumPreviewLimit();
+            $total = $query->count();
+            if ($total > $limit) {
+                $query->limit($limit);
+            }
+        }
+
         $questions = $query->orderBy('created_at', 'desc')->paginate($perPage);
 
         return QuestionResource::collection($questions);
@@ -1159,6 +1182,7 @@ class QuestionController extends Controller
 
     /**
      * Get questions by sub_topic.
+     * PROTECTED: department + Premium preview enforced by middleware and controller logic.
      *
      * GET /api/subtopics/{id}/questions
      *
@@ -1178,6 +1202,7 @@ class QuestionController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $user = $request->user();
         $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
         $query = Question::where('sub_topic_id', $subTopicId)
             ->with(['subTopic.topic', 'options', 'createdBy']);
@@ -1189,6 +1214,15 @@ class QuestionController extends Controller
 
         if ($request->has('question_type')) {
             $query->where('question_type', $request->input('question_type'));
+        }
+
+        // Apply Premium preview limit for non-Premium users
+        if ($user && !$user->isPremium()) {
+            $limit = \App\Services\Exam\ExamAccessService::premiumPreviewLimit();
+            $total = $query->count();
+            if ($total > $limit) {
+                $query->limit($limit);
+            }
         }
 
         $questions = $query->orderBy('created_at', 'desc')->paginate($perPage);

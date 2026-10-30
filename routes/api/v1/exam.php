@@ -28,7 +28,7 @@ Route::middleware('auth:sanctum')->post('/exam-questions/batch', [ExamQuestionCo
 Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
-Route::middleware('audience')->get('/exams/public/{id}', [PublicExamController::class, 'show']);
+Route::middleware(['audience', 'department'])->get('/exams/public/{id}', [PublicExamController::class, 'show']);
 Route::middleware(['auth:sanctum', 'department', 'exam.access', 'throttle:exam-content'])->get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
 Route::get('/exams', [ExamController::class, 'index']);
 Route::middleware(['department'])->get('/exams/{id}', [ExamController::class, 'show']);
@@ -77,17 +77,20 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
     Route::post('/exams/import', [ExamImportController::class, 'import']);
     Route::get('/exams/category/{categoryId}', [ExamController::class, 'getByCategory']);
     Route::get('/exams/type/{type}', [ExamController::class, 'getByType']);
+    // Question endpoints for admin/encoder/teacher CMS - STAFF ONLY
     Route::get('/exams/topic/{topicId}/category/{categoryId}/questions', [ExamController::class, 'getQuestionsByTopicAndCategory']);
     Route::get('/exams/questions/by-title/{title}', [ExamController::class, 'getQuestionsByExamTitle']);
     Route::get('/exams/{examId}/questions/by-topic', [ExamController::class, 'getQuestionsByTopicForExam']);
     Route::get('/exams/category/{categoryId}/top-topics', [ExamController::class, 'getTopTopicsByCategory']);
-    Route::get('/exams/questions-by-topic', [ExamController::class, 'getQuestionsWithSameTopicAcrossExams']);
+    Route::get('/exams/questions-by-topic', [ExamController::class, 'getQuestionsWithSameTopicAcrossExams'])
+        ->middleware(['department', 'exam.access']); // PROTECT this endpoint
     Route::get('/exams/by-questions', [ExamController::class, 'getByQuestionCount']);
     Route::get('/exams/{id}/statistics', [ExamController::class, 'getPerformanceStatistics']);
     Route::get('/exams/{id}/question-analytics', [ExamAttemptController::class, 'getQuestionAnalytics']);
 
     Route::get('/content/exams', [ExamController::class, 'index']);
-    Route::get('/content/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
+    Route::get('/content/exams/{id}/questions', [ExamController::class, 'getWithQuestions'])
+        ->middleware(['department', 'exam.access']); // REDUNDANT but safe
 
     // ---------- EXAM SECTIONS ----------
     // The structure endpoints carry the whole exam layout (general
@@ -151,7 +154,7 @@ Route::middleware('auth:sanctum')->group(function () {
 // ---------- REAL EXAM (high-control mode) ----------
 Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
     Route::post('/real-exams/{exam}/verify-password', [RealExamAttemptController::class, 'verifyPassword'])
-        ->middleware('throttle:password');
+        ->middleware(['throttle:password', 'department']);
     Route::post('/real-exams/{exam}/start', [RealExamAttemptController::class, 'start'])
         ->middleware(['throttle:password', 'department']);
 
