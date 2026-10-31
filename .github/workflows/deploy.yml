@@ -21,6 +21,18 @@ jobs:
     needs: test
     if: github.ref == 'refs/heads/main' && !cancelled()
 
+    env:
+      # Production API — the server the frontend (ofijan.com) actually calls.
+      # LIVE_DEPLOY_* allows a dedicated cPanel account/key; DEPLOY_* remain the
+      # fallback so an existing single-account setup keeps working.
+      DEPLOY_HOST: ${{ secrets.LIVE_DEPLOY_HOST || secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.LIVE_DEPLOY_USER || 'ofijancom' }}
+      DEPLOY_PORT: ${{ secrets.LIVE_DEPLOY_PORT || secrets.DEPLOY_PORT || '22' }}
+      DEPLOY_KEY: ${{ secrets.LIVE_DEPLOY_KEY || secrets.DEPLOY_KEY }}
+      DEPLOY_PATH: ${{ secrets.LIVE_DEPLOY_PATH || '/home/ofijancom/2019api.ofijan.com' }}
+      HEALTH_URL: ${{ secrets.LIVE_HEALTH_URL || 'https://2019api.ofijan.com/api/health' }}
+      ELIGIBILITY_URL: ${{ secrets.LIVE_ELIGIBILITY_URL || 'https://2019api.ofijan.com/api/v1/departments/1/premium-eligibility' }}
+
     steps:
       - uses: actions/checkout@v4
 
@@ -44,17 +56,29 @@ jobs:
           composer install --no-dev --optimize-autoloader \
             --no-interaction --no-progress --prefer-dist
 
+      - name: Check deploy target is configured
+        run: |
+          set -e
+          echo "Deploying to ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}"
+          if [ -z "${DEPLOY_HOST}" ] || [ -z "${DEPLOY_KEY}" ]; then
+            echo "✗ DEPLOY_HOST / DEPLOY_KEY are not configured."
+            echo "  Set the LIVE_DEPLOY_HOST, LIVE_DEPLOY_USER, LIVE_DEPLOY_KEY repository secrets"
+            echo "  (or DEPLOY_HOST / DEPLOY_USER / DEPLOY_KEY) for the ofijancom cPanel account."
+            exit 1
+          fi
+
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.0
         with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.DEPLOY_KEY }}
-          port: ${{ secrets.DEPLOY_PORT || '22' }}
+          host: ${{ env.DEPLOY_HOST }}
+          username: ${{ env.DEPLOY_USER }}
+          key: ${{ env.DEPLOY_KEY }}
+          port: ${{ env.DEPLOY_PORT }}
           script: |
             set -e
-            echo "→ Pulling latest code..."
-            cd /home/barakajz/ofijan.barakaagroplc.com/ofijan-backend
+            echo "→ Pulling latest code into ${{ env.DEPLOY_PATH }}..."
+            cd "${{ env.DEPLOY_PATH }}"
+            git fetch origin main
             git pull origin main
 
             echo "→ Installing dependencies..."
@@ -79,7 +103,7 @@ jobs:
           echo "Waiting for deployment to settle..."
           sleep 10
           for i in {1..5}; do
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://ofijan.barakaagroplc.com/api/health || echo "000")
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$HEALTH_URL" || echo "000")
             echo "Health check attempt $i: HTTP $STATUS"
             if [ "$STATUS" = "200" ]; then
               echo "✓ Health check passed!"
@@ -89,6 +113,13 @@ jobs:
           done
           echo "✗ Health check failed after 5 attempts"
           exit 1
+
+      - name: Verify Premium eligibility endpoint
+        run: |
+          set -e
+          BODY=$(curl -s "$ELIGIBILITY_URL")
+          echo "$BODY"
+          echo "$BODY" | grep -q '"available_questions"'
 
       - name: Notify on failure
         if: failure()
@@ -102,6 +133,6 @@ jobs:
               body: `Deployment from \`${context.sha}\` failed at ${new Date().toISOString()}.
 
             [View run](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`,
-              labels: ['deployment', 'bug']
+              labels: ['deployment', 'bug'],
             });
             console.log(`Created issue #${issue.data.number}`);
