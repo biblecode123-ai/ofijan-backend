@@ -104,13 +104,19 @@ jobs:
           DB_USERNAME: root
           DB_PASSWORD: ""
 
+      # Artifact storage is a shared account-wide quota, so uploading test logs
+      # must never decide the job's result: upload only for failing runs, ignore
+      # a missing log file, and treat a full quota ("Failed to CreateArtifact")
+      # as non-fatal instead of turning a green test run red.
       - name: Upload test results
-        if: always()
+        if: failure()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: test-results-${{ matrix.php }}
           path: storage/logs/*.log
-          retention-days: 7
+          if-no-files-found: ignore
+          retention-days: 3
 
   laravel-lint:
     name: Laravel Pint
