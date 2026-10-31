@@ -599,13 +599,13 @@ class QuestionController extends Controller
             ->with(['topic', 'options', 'createdBy'])
             ->orderBy('created_at', 'desc');
 
-        // Apply Premium preview limit for non-Premium users
-        if ($user && !$user->isPremium()) {
-            $limit = \App\Services\Exam\ExamAccessService::premiumPreviewLimit();
-            $total = $query->count();
-            if ($total > $limit) {
-                $query->limit($limit);
-            }
+        // Premium preview: the cap must be the PAGE SIZE (a limit() set before
+        // paginate() is discarded), otherwise page 2 serves the whole bank.
+        $perPage = \App\Services\Exam\ExamAccessService::freePreviewPageSize(
+            $user, $perPage, (int) $request->input('page', 1)
+        );
+        if ($perPage === 0) {
+            return QuestionResource::collection(new \Illuminate\Pagination\LengthAwarePaginator([], 0, 1));
         }
 
         $questions = $query->paginate($perPage);
@@ -1166,13 +1166,12 @@ class QuestionController extends Controller
             $query->where('question_type', $request->input('question_type'));
         }
 
-        // Apply Premium preview limit for non-Premium users
-        if ($user && !$user->isPremium()) {
-            $limit = \App\Services\Exam\ExamAccessService::premiumPreviewLimit();
-            $total = $query->count();
-            if ($total > $limit) {
-                $query->limit($limit);
-            }
+        // Premium preview: page size is the only effective cap (see getByTopic).
+        $perPage = \App\Services\Exam\ExamAccessService::freePreviewPageSize(
+            $user, $perPage, (int) $request->input('page', 1)
+        );
+        if ($perPage === 0) {
+            return QuestionResource::collection(new \Illuminate\Pagination\LengthAwarePaginator([], 0, 1));
         }
 
         $questions = $query->orderBy('created_at', 'desc')->paginate($perPage);
@@ -1216,13 +1215,12 @@ class QuestionController extends Controller
             $query->where('question_type', $request->input('question_type'));
         }
 
-        // Apply Premium preview limit for non-Premium users
-        if ($user && !$user->isPremium()) {
-            $limit = \App\Services\Exam\ExamAccessService::premiumPreviewLimit();
-            $total = $query->count();
-            if ($total > $limit) {
-                $query->limit($limit);
-            }
+        // Premium preview: page size is the only effective cap (see getByTopic).
+        $perPage = \App\Services\Exam\ExamAccessService::freePreviewPageSize(
+            $user, $perPage, (int) $request->input('page', 1)
+        );
+        if ($perPage === 0) {
+            return QuestionResource::collection(new \Illuminate\Pagination\LengthAwarePaginator([], 0, 1));
         }
 
         $questions = $query->orderBy('created_at', 'desc')->paginate($perPage);

@@ -231,22 +231,22 @@ class PremiumExamGateTest extends TestCase
         $this->assertSame('premium', $info['lock']);
         $this->assertTrue($info['requires_upgrade']);
         $this->assertFalse($info['requires_auth']);
-        $this->assertSame(10, $info['question_limit']);
+        $this->assertSame(5, $info['question_limit']);
         $this->assertSame($total, $info['total_questions']);
-        $this->assertSame(10, $info['showing_questions']);
+        $this->assertSame(5, $info['showing_questions']);
         $this->assertStringContainsString('Upgrade to Premium', $info['message']);
 
-        // Exactly the first 10 canonical questions — questions 11+ are absent
-        // from the payload entirely, so they can neither be read nor leak
+        // Exactly the first 5 canonical questions — question 6 onward is
+        // absent from the payload entirely, so it can neither be read nor leak
         // answer / explanation / is_correct (spec §6).
         $canonical = $this->examQuestionIds($examId);
-        $this->assertSame(array_slice($canonical, 0, 10), $this->questionIds($response));
+        $this->assertSame(array_slice($canonical, 0, 5), $this->questionIds($response));
 
         $content = $response->getContent();
         $this->assertStringNotContainsString('"explanation":"', $content);
         $this->assertStringNotContainsString('"is_correct":true', $content);
         $this->assertStringNotContainsString('"answer":"A"', $content);
-        foreach (array_slice($canonical, 10) as $lockedId) {
+        foreach (array_slice($canonical, 5) as $lockedId) {
             $this->assertSame(
                 0,
                 preg_match('/"id":\s*' . $lockedId . '\b/', $content),
@@ -259,7 +259,7 @@ class PremiumExamGateTest extends TestCase
 
     public function test_free_student_opens_premium_exam_metadata_on_both_detail_endpoints(): void
     {
-        // Spec §7: the exam page must open (it hosts the free first-10
+        // Spec §7: the exam page must open (it hosts the free first-5
         // preview) — detail is title/counts metadata, never question content.
         $exam = $this->premiumExam();
         $student = $this->freeStudent();
@@ -273,9 +273,9 @@ class PremiumExamGateTest extends TestCase
         $this->assertStringNotContainsString('question_text', $public->getContent());
     }
 
-    /* ── 2. Eligible department → first-10 preview ───────────── */
+    /* ── 2. Eligible department → first-5 preview ────────────── */
 
-    public function test_free_student_gets_first_ten_on_authed_questions_endpoint(): void
+    public function test_free_student_gets_first_five_on_authed_questions_endpoint(): void
     {
         config(['services.premium.min_questions' => 5]); // department has 15 available questions
         $exam = $this->premiumExam();
@@ -290,7 +290,7 @@ class PremiumExamGateTest extends TestCase
         );
     }
 
-    public function test_free_student_gets_first_ten_on_public_questions_endpoint(): void
+    public function test_free_student_gets_first_five_on_public_questions_endpoint(): void
     {
         config(['services.premium.min_questions' => 5]);
         $exam = $this->premiumExam();
@@ -319,10 +319,10 @@ class PremiumExamGateTest extends TestCase
         $start->assertOk();
         $attempt = ExamAttempt::find((int) $start->json('attempt.id'));
 
-        $this->assertSame(10, (int) $attempt->total_questions, 'the attempt covers only the preview');
-        $this->assertCount(10, $attempt->access_question_ids ?? []);
+        $this->assertSame(5, (int) $attempt->total_questions, 'the attempt covers only the preview');
+        $this->assertCount(5, $attempt->access_question_ids ?? []);
         $this->assertSame(
-            array_slice($canonical, 0, 10),
+            array_slice($canonical, 0, 5),
             array_map('intval', $attempt->access_question_ids ?? []),
             'the attempt stores exactly the questions the student can see'
         );
@@ -340,14 +340,14 @@ class PremiumExamGateTest extends TestCase
         ]);
 
         $start->assertOk()
-            ->assertJsonPath('access_info.questions_accessible', 10)
+            ->assertJsonPath('access_info.questions_accessible', 5)
             ->assertJsonPath('access_info.total_questions', 15);
 
         $attempt = ExamAttempt::find((int) $start->json('attempt.id'));
 
-        $this->assertSame(10, (int) $attempt->total_questions);
+        $this->assertSame(5, (int) $attempt->total_questions);
         $this->assertSame(
-            array_slice($canonical, 0, 10),
+            array_slice($canonical, 0, 5),
             array_map('intval', $attempt->access_question_ids ?? []),
         );
     }
@@ -444,11 +444,11 @@ class PremiumExamGateTest extends TestCase
         // Gate means GATE: no attempt row may have been created.
         $this->assertDatabaseMissing('exam_attempts', ['exam_id' => $exam]);
 
-        // The exam stays VISIBLE (metadata) — only opening its content is
-        // denied, which is exactly "can see, cannot open" (spec §2).
+        // The exam is NOT disclosed at all: the department wall applies to
+        // metadata too (spec §2 — no visibility, not just no access).
         $this->actingAs($foreign, 'sanctum')
             ->getJson("/api/v1/exams/public/{$exam}")
-            ->assertOk()
-            ->assertJsonPath('id', $exam);
+            ->assertStatus(403)
+            ->assertJsonPath('error_code', 'DEPARTMENT_MISMATCH');
     }
 }

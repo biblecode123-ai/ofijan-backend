@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Subscription\PremiumOpportunityController;
 use App\Http\Controllers\Api\V1\Subscription\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,10 @@ use Illuminate\Support\Facades\Route;
 // ---------- USER SUBSCRIPTION ----------
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/subscriptions/my', [SubscriptionController::class, 'mySubscription']);
+
+    // Personalized Premium value summary for the student dashboard (own
+    // department only; counts and price — never question content).
+    Route::get('/premium/opportunity', [PremiumOpportunityController::class, 'show']);
 });
 
 // ---------- ADMIN SUBSCRIPTION ----------

@@ -132,6 +132,19 @@ class DepartmentController extends BaseController
     public function show($id): JsonResponse
     {
         try {
+            // Department isolation: a signed-in student may only open their
+            // OWN department's page (and therefore its exam list). Staff keep
+            // full access, guests keep the public catalogue.
+            $user = request()->user() ?? auth('sanctum')->user();
+            if ($user && ! \App\Services\EntitlementService::isStaff($user)
+                && $user->department_id && (int) $user->department_id !== (int) $id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This content is for another department.',
+                    'error_code' => 'DEPARTMENT_MISMATCH',
+                ], 403);
+            }
+
             $department = Department::query()
                 ->select('departments.*')
                 ->selectRaw($this->questionsCountSql() . ' as questions_count')

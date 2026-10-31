@@ -32,6 +32,12 @@ class RealExamAttemptController extends BaseController
             return $this->errorResponse($reason, $status);
         }
 
+        // A real exam is an all-or-nothing paper: a Premium real exam requires
+        // the approved entitlement (there is no partial preview here).
+        if ($denied = $this->premiumGate($request, $exam)) {
+            return $denied;
+        }
+
         $settings = new RealExamSettings($exam);
 
         return $this->successResponse([
@@ -63,6 +69,10 @@ class RealExamAttemptController extends BaseController
             return $this->errorResponse($reason, $status);
         }
 
+        if ($denied = $this->premiumGate($request, $exam)) {
+            return $denied;
+        }
+
         [$status, $data, $error] = RealExamService::start($exam, $request->user());
 
         if ($status === 409) {
@@ -84,6 +94,29 @@ class RealExamAttemptController extends BaseController
         }
 
         return $this->successResponse($data, 'Exam started.');
+    }
+
+    /**
+     * Premium entitlement for a REAL exam (no partial preview: either the
+     * whole paper is allowed or the request is refused).
+     */
+    private function premiumGate(Request $request, Exam $exam): ?JsonResponse
+    {
+        $access = \App\Services\Exam\ExamAccessService::decideFor($request->user(), $exam);
+
+        if (! $access->allowed) {
+            return response()->json($access->denialPayload(), 403);
+        }
+
+        if ($access->limited()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This exam requires an active premium subscription.',
+                'error_code' => 'INSUFFICIENT_ENTITLEMENT',
+            ], 403);
+        }
+
+        return null;
     }
 
     /**

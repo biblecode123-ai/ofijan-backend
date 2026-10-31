@@ -88,8 +88,9 @@ return [
 
         // Questions a non-Premium student may open on a Premium exam when
         // their department HAS reached the Premium threshold (questions 1..N
-        // free, N+1 onward locked behind the upgrade).
-        'premium_preview_limit' => env('PREMIUM_PREVIEW_LIMIT', 10),
+        // free, N+1 onward locked behind the upgrade). Ofijan business rule:
+        // the first 5 questions of a Premium exam are the free preview.
+        'premium_preview_limit' => env('PREMIUM_PREVIEW_LIMIT', 5),
 
         // Anti-rotation: a cookieless (or fabricated-cookie) request is
         // chained to the most recent guest budget from the SAME DEVICE

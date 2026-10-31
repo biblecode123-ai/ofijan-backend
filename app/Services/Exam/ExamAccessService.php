@@ -32,7 +32,7 @@ use Throwable;
  *   STUDENT, premium exam,
  *     department ≥ threshold,
  *     no subscription         → first `services.exam_access.premium_preview_limit`
- *                               (default 10) questions; 11+ are locked.
+ *                               (default 5) questions; 6+ are locked.
  *   STUDENT, premium exam,
  *     department ≥ threshold,
  *     Premium/Tutorial        → every question.
@@ -181,7 +181,126 @@ class ExamAccessService
     /** Questions a non-Premium student may open on a Premium exam (eligible department). */
     public static function premiumPreviewLimit(): int
     {
-        return max(0, (int) config('services.exam_access.premium_preview_limit', 10));
+        return max(0, (int) config('services.exam_access.premium_preview_limit', 5));
+    }
+
+    /* ── catalogue visibility (department isolation) ───────────────────── */
+
+    /**
+     * Page size for a curriculum question listing (topic / chapter / subtopic)
+     * that a non-Premium student must never read beyond the free preview.
+     * `take()` before `paginate()` is discarded by the paginator, so the cap
+     * has to be applied as the PAGE SIZE: page 1 serves the remaining preview,
+     * later pages serve 0. Returns the requested size for entitled users.
+     */
+    public static function freePreviewPageSize(?User $user, int $perPage, int $page = 1): int
+    {
+        $perPage = max(1, $perPage);
+
+        if ($user === null || EntitlementService::isStaff($user)
+            || $user->isPremium() || $user->isTutorial()) {
+            return $perPage;
+        }
+
+        $limit = self::premiumPreviewLimit();
+        $offset = max(0, ($page - 1) * $perPage);
+
+        if ($offset >= $limit) {
+            return 0;
+        }
+
+        return min($perPage, $limit - $offset);
+    }
+
+    /**
+     * Restrict an EXAM query to what this requester may SEE at all.
+     *
+     *  - staff                  → every exam (content management);
+     *  - guests                 → unchanged public catalogue (guest policy);
+     *  - student with a dept    → own department + general (no department)
+     *                             exams only — never another department's;
+     *  - student without a dept → general (no department) exams only.
+     *
+     * Filtering happens in SQL, before pagination, so other departments'
+     * examinations are never fetched, counted or serialized.
+     */
+    public static function applyDepartmentScope($query, ?User $user)
+    {
+        if ($user === null || EntitlementService::isStaff($user)) {
+            return $query;
+        }
+
+        if (! $user->department_id) {
+            return $query->whereNull('exams.department_id');
+        }
+
+        return $query->where(function ($q) use ($user) {
+            $q->whereNull('exams.department_id')
+                ->orWhere('exams.department_id', (int) $user->department_id);
+        });
+    }
+
+    /**
+     * Audience filter for EXAM lists: unlike other content, a Premium exam is
+     * visible (and previewable) to any signed-in student — the question cap
+     * lives in decideFor(). Guests keep the existing catalogue rule.
+     */
+    public static function applyExamAudienceScope($query, ?User $user)
+    {
+        if ($user && EntitlementService::isStaff($user)) {
+            return $query;
+        }
+
+        $audiences = ['public'];
+
+        if ($user) {
+            $audiences[] = 'premium';
+            if ($user->isTutorial()) {
+                $audiences[] = 'tutorial';
+            }
+        }
+
+        return $query->where(function ($q) use ($audiences, $user) {
+            $q->whereIn('audience', $audiences);
+
+            if ($user) {
+                $q->orWhere(function ($specific) use ($user) {
+                    $specific->where('audience', 'specific')
+                        ->whereHas('audienceAssignments', fn ($a) => $a->where('user_id', $user->id));
+                });
+            }
+        });
+    }
+
+    /**
+     * Department denial for a single exam (metadata/detail endpoints).
+     * Returns null when the requester may see this exam at all.
+     */
+    public static function departmentDenial(?User $user, Exam $exam): ?ExamAccessDecision
+    {
+        if ($user === null || EntitlementService::isStaff($user)) {
+            return null;
+        }
+
+        if (! $exam->department_id) {
+            return null;
+        }
+
+        if (! $user->department_id) {
+            return ExamAccessDecision::deny(
+                'DEPARTMENT_REQUIRED',
+                'Select your department before accessing department-specific content.'
+            );
+        }
+
+        if ((int) $user->department_id !== (int) $exam->department_id) {
+            return ExamAccessDecision::deny(
+                'DEPARTMENT_MISMATCH',
+                'This content is for another department.'
+            );
+        }
+
+        return null;
     }
 
     /**
@@ -192,19 +311,6 @@ class ExamAccessService
     public static function isPremiumContent(Exam $exam): bool
     {
         return ($exam->audience ?? 'public') === 'premium' || (bool) $exam->is_premium;
-    }
-
-    /**
-     * Quiz and gaming exams keep their pre-existing hard Premium gate: they
-     * are a Premium-only product surface, not a "first 10 free" preview.
-     */
-    public static function requiresHardPremium(Exam $exam): bool
-    {
-        if ($exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz'], true)) {
-            return true;
-        }
-
-        return method_exists($exam, 'isGaming') && $exam->isGaming();
     }
 
     /* ── decisions ─────────────────────────────────────────────────────── */
@@ -288,15 +394,10 @@ class ExamAccessService
             );
         }
 
-        // ── 4./5. Quiz + gaming exams stay Premium-only (existing product rule).
-        if (self::requiresHardPremium($exam) && ! $user->isPremium() && ! $user->isTutorial()) {
-            return ExamAccessDecision::deny(
-                'INSUFFICIENT_ENTITLEMENT',
-                'This exam requires a premium subscription. Please upgrade to access.'
-            );
-        }
-
-        // ── 6. Free exams → full access, no Premium question asked.
+        // ── 4. Free exams → full access, no Premium question asked.
+        // Quiz/gaming surfaces are not hard-gated here: a quiz that is a free
+        // exam keeps working (the gaming-mode entitlement is enforced by the
+        // attempt route), and a Premium quiz follows the same preview rule.
         if (! self::isPremiumContent($exam)) {
             return ExamAccessDecision::allow();
         }

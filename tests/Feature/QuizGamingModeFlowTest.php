@@ -64,6 +64,13 @@ class QuizGamingModeFlowTest extends TestCase
         // as ExamSubmissionAnswerResolutionTest.
         $this->artisan('db:seed', ['--class' => 'RolesAndPermissionsSeeder']);
 
+        // Departments require an exam category (model observer). A freshly
+        // migrated test DB has none, so seed the category fixture first.
+        \App\Models\ExamCategory::firstOrCreate(
+            ['slug' => 'exit-exam'],
+            ['name' => 'Exit Exam', 'category_name' => 'Exit Exam'],
+        );
+
         // A student fixture needs a department so the exam-access gate decides
         // on the correct department rule (not a null-dept DEPARTMENT_MISMATCH).
         $this->ownDepartment = \App\Models\Department::factory()->create(['name' => 'Quiz Gaming Dep']);

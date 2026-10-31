@@ -8,13 +8,43 @@ use App\Models\Plan;
 use App\Models\StudyMaterial;
 use App\Models\Subscription;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class AudienceAccessTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function refreshDatabase(): void
+    {
+        // Fast path for slow local environments (same convention as the other
+        // access suites): trust an already-migrated test DB and isolate each
+        // test in a rolled-back transaction.
+        if (env('BI_SKIP_MIGRATE')) {
+            $database = $this->app->make('db');
+            $database->connection()->beginTransaction();
+            $this->beforeApplicationDestroyed(function () use ($database) {
+                $database->connection()->rollBack();
+            });
+
+            return;
+        }
+
+        try {
+            $this->beforeRefreshingDatabase();
+            $this->usingInMemoryDatabase()
+                ? $this->refreshInMemoryDatabase()
+                : $this->refreshTestDatabase();
+            $this->afterRefreshingDatabase();
+        } catch (QueryException) {
+            $this->markTestSkipped('Migrations not compatible with ' . DB::getDriverName() . ' — requires MySQL');
+        } catch (\BadMethodCallException) {
+            $this->markTestSkipped('SQLite cannot drop foreign keys during migrations — requires MySQL');
+        }
+    }
 
     private Plan $freePlan;
     private Plan $premiumPlan;
@@ -24,6 +54,14 @@ class AudienceAccessTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Departments are always categorised (the observer requires an
+        // exam category). A freshly migrated test DB has none, so create the
+        // category fixture first.
+        ExamCategory::firstOrCreate(
+            ['slug' => 'exit-exam'],
+            ['name' => 'Exit Exam', 'category_name' => 'Exit Exam'],
+        );
 
         // Every user in these audience-rule tests must have a department so the
         // exam-access gate decides on the correct department rule (not a
@@ -39,6 +77,11 @@ class AudienceAccessTest extends TestCase
         $this->tutorialPlan = Plan::create([
             'name' => 'Tutorial', 'price' => '400.00', 'duration_days' => 365, 'is_active' => true,
         ]);
+
+        // These tests are about the AUDIENCE rule, not the department Premium
+        // threshold: keep the threshold low so a Premium plan is usable with
+        // the small fixture catalogue.
+        config(['services.premium.min_questions' => 0]);
     }
 
     private function makeUser(string $plan = 'free', bool $expired = false): User
@@ -113,12 +156,15 @@ class AudienceAccessTest extends TestCase
         $this->asUser($this->makeUser('tutorial'))->getJson("/api/v1/exams/public/{$exam->id}")->assertOk();
     }
 
-    public function test_premium_exam_requires_premium_or_tutorial(): void
+    public function test_premium_exam_is_previewable_for_everyone(): void
     {
         $exam = $this->makeExam('premium');
 
+        // A signed-in free student may open the Premium exam — the QUESTIONS
+        // are capped at the 5-question preview (see PremiumExamGateTest).
+        // Guests keep the existing guest policy: no Premium metadata.
         $this->asUser(null)->getJson("/api/v1/exams/public/{$exam->id}")->assertForbidden();
-        $this->asUser($this->makeUser('free'))->getJson("/api/v1/exams/public/{$exam->id}")->assertForbidden();
+        $this->asUser($this->makeUser('free'))->getJson("/api/v1/exams/public/{$exam->id}")->assertOk();
         $this->asUser($this->makeUser('premium'))->getJson("/api/v1/exams/public/{$exam->id}")->assertOk();
         $this->asUser($this->makeUser('tutorial'))->getJson("/api/v1/exams/public/{$exam->id}")->assertOk();
     }
@@ -153,9 +199,13 @@ class AudienceAccessTest extends TestCase
         $expiredPremium = $this->makeUser('premium', true);
         $expiredTutorial = $this->makeUser('tutorial', true);
 
-        $this->asUser($expiredPremium)->getJson("/api/v1/exams/public/{$premiumExam->id}")->assertForbidden();
+        // Expired Premium = free student: the Premium exam stays previewable
+        // (metadata + first questions), never fully open.
+        $this->asUser($expiredPremium)->getJson("/api/v1/exams/public/{$premiumExam->id}")->assertOk();
+        $this->asUser($expiredTutorial)->getJson("/api/v1/exams/public/{$premiumExam->id}")->assertOk();
+
+        // Tutorial-only content is a hard entitlement: expired tutorial loses it.
         $this->asUser($expiredTutorial)->getJson("/api/v1/exams/public/{$tutorialExam->id}")->assertForbidden();
-        $this->asUser($expiredTutorial)->getJson("/api/v1/exams/public/{$premiumExam->id}")->assertForbidden();
     }
 
     // ---------------------------------------------------------------
@@ -217,10 +267,12 @@ class AudienceAccessTest extends TestCase
         $premium = $this->makeUser('premium');
         $tutorial = $this->makeUser('tutorial');
 
+        // A free student SEES Premium exams (they are previewable) but never
+        // tutorial-only or another student's assigned exam.
         $this->asUser($free)->getJson('/api/v1/exams/public')
             ->assertOk()
             ->assertJsonFragment(['audience' => 'public'])
-            ->assertJsonMissing(['audience' => 'premium'])
+            ->assertJsonFragment(['audience' => 'premium'])
             ->assertJsonMissing(['audience' => 'tutorial']);
 
         $this->asUser($premium)->getJson('/api/v1/exams/public')

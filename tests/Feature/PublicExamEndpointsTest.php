@@ -21,7 +21,7 @@ use Tests\TestCase;/**
  *
  * The historical /exams/daily-quizzes regression tests were removed: those
  * routes were retired by the quiz-engine refactor and nothing calls them.
- */
+ */
 class PublicExamEndpointsTest extends TestCase
 {
     protected function setUp(): void
@@ -31,6 +31,40 @@ class PublicExamEndpointsTest extends TestCase
         if (!Schema::hasTable('exam_categories')) {
             $this->createTables();
             $this->seedData();
+        } else {
+            // On an already-migrated test DB the tables exist but are empty:
+            // makeExam() inserts users with role_id = 1, so the role rows the
+            // suite depends on must exist even when it did not create the
+            // tables itself (previously a foreign-key error).
+            // Roles may already exist from another suite (names are unique),
+            // so ensure them by slug and let makeExam() resolve the real id.
+            foreach (['admin' => 'Administrator', 'student' => 'Student'] as $slug => $name) {
+                if (! DB::table('roles')->where('slug', $slug)->exists()) {
+                    DB::table('roles')->insert([
+                        'name' => $name,
+                        'slug' => $slug,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
+
+            // Departments require a category (observer fallback resolves the
+            // exit-exam slug), and this suite creates departments in makeExam().
+            if (! DB::table('exam_categories')->where('slug', 'exit-exam')->exists()) {
+                $categoryRow = [
+                    'name' => 'Exit Exam',
+                    'slug' => 'exit-exam',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+                // The hand-rolled suite schema has category_name; the real
+                // migrated table does not.
+                if (Schema::hasColumn('exam_categories', 'category_name')) {
+                    $categoryRow['category_name'] = 'Exit Exam';
+                }
+                DB::table('exam_categories')->insert($categoryRow);
+            }
         }
 
         DB::beginTransaction();
@@ -158,16 +192,23 @@ class PublicExamEndpointsTest extends TestCase
             'name'  => 'Quiz Author',
             'email' => 'author_' . uniqid() . '@ofijan.com',
             'password' => bcrypt('password'),
-            'role_id' => 1,
+            'role_id' => DB::table('roles')->where('slug', 'admin')->value('id'),
         ]);
 
-        $category = ExamCategory::create([
+        $categoryData = [
             'name' => ucfirst(str_replace('-', ' ', $categorySlug)),
-            'category_name' => ucfirst(str_replace('-', ' ', $categorySlug)),
             'slug' => $categorySlug,
-        ]);
+        ];
+        if (Schema::hasColumn('exam_categories', 'category_name')) {
+            $categoryData['category_name'] = ucfirst(str_replace('-', ' ', $categorySlug));
+        }
+        $category = ExamCategory::create($categoryData);
 
-        $department = Department::create(['name' => 'Computer Science']);
+        $college = \App\Models\College::create(['name' => 'Test College', 'abbreviation' => 'TC']);
+        $department = Department::create([
+            'name' => 'Computer Science',
+            'college_id' => $college->id,
+        ]);
         $course = Course::create(['name' => 'Algorithms', 'code' => 'CS201']);
 
         $exam = Exam::create([
@@ -190,6 +231,7 @@ class PublicExamEndpointsTest extends TestCase
             $question = Question::create([
                 'question_text' => "Question {$i} for {$title}",
                 'question_type' => 'multiple_choice',
+                'created_by' => $creator->id,
             ]);
             DB::table('exam_questions')->insert([
                 'exam_id'       => $exam->id,
@@ -268,17 +310,17 @@ class PublicExamEndpointsTest extends TestCase
         // A category whose slug is literally 'quiz' (like the frontend's
         // /exams/public?category=quiz filter) — getByCategory had the same
         // withCount('questionsLegacy') 500.
-        $quizCategory = ExamCategory::create([
-            'name'          => 'Quiz',
-            'category_name' => 'Quiz',
-            'slug'          => 'quiz',
-        ]);
+        $quizCategoryData = ['name' => 'Quiz', 'slug' => 'quiz'];
+        if (Schema::hasColumn('exam_categories', 'category_name')) {
+            $quizCategoryData['category_name'] = 'Quiz';
+        }
+        $quizCategory = ExamCategory::create($quizCategoryData);
 
         $creator = User::create([
             'name'     => 'Quiz Author',
             'email'    => 'author_cat_' . uniqid() . '@ofijan.com',
             'password' => bcrypt('password'),
-            'role_id'  => 1,
+            'role_id'  => DB::table('roles')->where('slug', 'admin')->value('id'),
         ]);
 
         $exam = Exam::create([
@@ -295,6 +337,7 @@ class PublicExamEndpointsTest extends TestCase
             $question = Question::create([
                 'question_text' => 'Cat Q ' . $i,
                 'question_type' => 'multiple_choice',
+                'created_by' => $creator->id,
             ]);
             DB::table('exam_questions')->insert([
                 'exam_id'      => $exam->id,

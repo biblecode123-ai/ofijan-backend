@@ -437,14 +437,19 @@ class ExamAccessControlTest extends TestCase
             $this->assertStringNotContainsString('question_text', $response->getContent(), $url);
         }
 
-        // The exam stays VISIBLE (metadata) — only opening its questions is
-        // denied, which is exactly "can see, cannot open".
+        // Department isolation covers visibility, not just content: another
+        // department's exam is not disclosed at all.
         $this->actingAs($foreign, 'sanctum')->getJson("/api/v1/exams/public/{$exam}")
-            ->assertOk()
-            ->assertJsonPath('id', $exam);
+            ->assertStatus(403)
+            ->assertJsonPath('error_code', 'DEPARTMENT_MISMATCH');
 
-        $this->actingAs($foreign, 'sanctum')->getJson('/api/v1/exams/public?page=1')
-            ->assertOk();
+        $list = $this->actingAs($foreign, 'sanctum')->getJson('/api/v1/exams/public?page=1');
+        $list->assertOk();
+        $this->assertNotContains(
+            $exam,
+            array_map(fn ($row) => (int) ($row['id'] ?? 0), $list->json('data') ?? []),
+            'another department\'s exam must not appear in the catalogue'
+        );
     }
 
     public function test_student_without_a_department_must_select_one_first(): void
@@ -510,7 +515,7 @@ class ExamAccessControlTest extends TestCase
 
     /* ── 5./6. Premium exams at or above the threshold ──────── */
 
-    public function test_non_premium_student_gets_only_the_first_ten_questions_when_department_is_eligible(): void
+    public function test_non_premium_student_gets_only_the_first_five_questions_when_department_is_eligible(): void
     {
         config(['services.premium.min_questions' => 5]); // department has 15+ available questions
 
@@ -526,17 +531,17 @@ class ExamAccessControlTest extends TestCase
         $this->assertTrue($info['has_limit']);
         $this->assertSame('premium', $info['lock']);
         $this->assertTrue($info['requires_upgrade']);
-        $this->assertSame(10, $info['question_limit']);
+        $this->assertSame(5, $info['question_limit']);
         $this->assertSame(15, $info['total_questions']);
 
         $ids = $this->questionIds($response);
-        $this->assertCount(10, $ids, 'exactly the first 10 questions are served');
+        $this->assertCount(5, $ids, 'exactly the first 5 questions are served');
 
-        // …which means questions 11+ are absent from the payload entirely —
-        // they can neither be read nor leak answer / explanation / is_correct.
+        // …which means question 6 onward is absent from the payload entirely —
+        // it can neither be read nor leak answer / explanation / is_correct.
         $served = $this->examQuestionIds($exam);
-        $this->assertSame(array_slice($served, 0, 10), $ids);
-        $this->assertSame(5, count(array_slice($served, 10)), '5 questions stay locked');
+        $this->assertSame(array_slice($served, 0, 5), $ids);
+        $this->assertSame(10, count(array_slice($served, 5)), '10 questions stay locked');
 
         $content = $response->getContent();
         $this->assertStringNotContainsString('"explanation":"', $content);
@@ -572,15 +577,15 @@ class ExamAccessControlTest extends TestCase
 
         $response->assertOk();
         $ids = $this->questionIds($response);
-        $this->assertCount(10, $ids, 'the answer-key mirror is capped as well');
+        $this->assertCount(5, $ids, 'the answer-key mirror is capped as well');
 
         $canonical = $this->examQuestionIds($exam);
-        $this->assertSame(array_slice($canonical, 0, 10), $ids);
+        $this->assertSame(array_slice($canonical, 0, 5), $ids);
 
-        // The 5 locked questions are not serialized AT ALL, so their answers
+        // The 10 locked questions are not serialized AT ALL, so their answers
         // and explanations cannot be read from this endpoint either.
         $content = $response->getContent();
-        foreach (array_slice($canonical, 10) as $lockedId) {
+        foreach (array_slice($canonical, 5) as $lockedId) {
             $this->assertSame(
                 0,
                 preg_match('/"id":\s*' . $lockedId . '\b/', $content),
@@ -604,10 +609,10 @@ class ExamAccessControlTest extends TestCase
         $attemptId = (int) $start->json('attempt.id');
         $attempt = ExamAttempt::find($attemptId);
 
-        $this->assertSame(10, (int) $attempt->total_questions, 'the attempt covers only the visible questions');
-        $this->assertCount(10, $attempt->access_question_ids ?? []);
+        $this->assertSame(5, (int) $attempt->total_questions, 'the attempt covers only the visible questions');
+        $this->assertCount(5, $attempt->access_question_ids ?? []);
 
-        // Answering question #11 (locked) via a direct API call must fail.
+        // Answering a locked question via a direct API call must fail.
         $lockedId = (int) DB::table('exam_questions')
             ->where('exam_id', $exam)->orderBy('order_number', 'desc')
             ->value('question_id');
@@ -649,13 +654,59 @@ class ExamAccessControlTest extends TestCase
             $this->actingAs($student, 'sanctum')->getJson("/api/v1/exams/{$exam}/questions")
         ));
 
-        // Same department, same exam, lower threshold → capped at 10.
+        // Same department, same exam, lower threshold → capped at 5.
         config(['services.premium.min_questions' => 7]);
         $this->assertSame(7, PremiumEligibilityService::minQuestions());
         $this->assertTrue(PremiumEligibilityService::isEligible($this->ownDeptId));
-        $this->assertCount(10, $this->questionIds(
+        $this->assertCount(5, $this->questionIds(
             $this->actingAs($student, 'sanctum')->getJson("/api/v1/exams/{$exam}/questions")
         ));
+    }
+
+    /* ── 8. Premium comes from an APPROVED entitlement only ──── */
+
+    public function test_payments_switch_never_grants_premium_to_a_free_student(): void
+    {
+        // Free-launch used to make isPremium() true for every account while
+        // `payments_enabled` was off, which unlocked every Premium exam
+        // without approval. The flag must not confer an entitlement.
+        \App\Models\SystemSetting::set('payments_enabled', false);
+
+        $student = $this->student($this->ownDeptId);
+        $this->assertFalse($student->fresh()->isPremium());
+
+        // Legacy flag without a future expiry is not an entitlement either.
+        $flagged = $this->student($this->ownDeptId, [
+            'is_premium' => true,
+            'premium_expires_at' => now()->subDay(),
+        ]);
+        $this->assertFalse($flagged->fresh()->isPremium());
+
+        // The approved subscription (premiumStudent) DOES.
+        $this->assertTrue($this->premiumStudent($this->ownDeptId)->fresh()->isPremium());
+    }
+
+    public function test_exam_lists_only_return_the_students_own_department(): void
+    {
+        $own = $this->makeExam($this->ownDeptId, 'public', false, 15);
+        $foreign = $this->makeExam($this->otherDeptId, 'public', false, 15);
+        $student = $this->student($this->ownDeptId);
+
+        foreach ([
+            '/api/v1/exams?per_page=50',
+            '/api/v1/allexams?per_page=50',
+            '/api/v1/exams/public?page=1',
+        ] as $url) {
+            $response = $this->actingAs($student, 'sanctum')->getJson($url);
+            $response->assertOk();
+
+            $ids = collect($response->json('data') ?? [])
+                ->map(fn ($row) => (int) ($row['id'] ?? 0))
+                ->all();
+
+            $this->assertContains($own, $ids, "own exam missing from {$url}");
+            $this->assertNotContains($foreign, $ids, "foreign exam leaked through {$url}");
+        }
     }
 
     public function test_available_question_count_is_computed_from_the_database(): void

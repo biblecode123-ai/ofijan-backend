@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api\V1\Device;
 
 use App\Http\Controllers\Api\V1\BaseController;
-use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,10 +14,9 @@ use Illuminate\Http\Request;
  * when this endpoint is unreachable — it never upgrades itself, so this is the
  * only place a plan may be granted.
  *
- * Free-launch mode: while the `payments_enabled` system setting is false, every
- * authenticated account receives the full Pro entitlement set. This mirrors
- * User::isPremium() so the Android app and the server web behaviour never
- * disagree about what a student may access.
+ * SECURITY: this endpoint never grants Pro from a global switch. Plan is
+ * derived from the account's approved entitlement (User::isPremium()) so a
+ * student cannot obtain Premium access without an approved payment.
  *
  * Response shape (consumed by EntitlementResponse.java):
  * {"success":true,"data":{"plan":"PRO","entitlements":[...],"expires_at":null}}
@@ -43,13 +41,6 @@ class EntitlementController extends BaseController
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-
-        if (! SystemSetting::paymentsEnabled()) {
-            return response()->json([
-                'success' => true,
-                'data' => $this->payload('PRO', self::PRO_ENTITLEMENTS, null),
-            ]);
-        }
 
         if ($user->isPremium()) {
             $plan = $this->institutionAccount($user) ? 'INSTITUTION' : 'PRO';

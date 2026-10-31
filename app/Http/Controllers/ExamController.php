@@ -33,18 +33,25 @@ class ExamController extends Controller
         try {
             $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
             $page = (int) $request->query('page', 1);
-            $user = $request->user();
-            $cacheKey = "exams_all_p{$page}_pp{$perPage}".($user ? "_u{$user->id}" : '_guest');
+            $user = ($request->user('sanctum') ?? $request->user());
 
-            $exams = Cache::remember($cacheKey, 120, function () use ($perPage, $user) {
-                $query = Exam::with(['category', 'creator', 'department'])
-                    ->orderBy('created_at', 'desc');
+            $query = Exam::with(['category', 'creator', 'department'])
+                ->orderBy('created_at', 'desc');
 
-                // Audience filter: hide premium/tutorial/specific exams the user cannot access
-                \App\Services\EntitlementService::applyAudienceFilter($query, $user);
+            // Department isolation: a signed-in student only ever receives
+            // their own department (+ general) exams.
+            \App\Services\Exam\ExamAccessService::applyDepartmentScope($query, $user);
 
-                return $query->paginate($perPage);
-            });
+            // Exam audience rule: premium exams stay visible (previewable) to
+            // signed-in students; tutorial/specific keep their entitlement.
+            \App\Services\Exam\ExamAccessService::applyExamAudienceScope($query, $user);
+
+            // Only anonymous catalogue pages are cached: a personalised
+            // response (department / entitlement) must never be reused across
+            // students or departments.
+            $exams = $user
+                ? $query->paginate($perPage)
+                : Cache::remember("exams_all_p{$page}_pp{$perPage}_guest", 120, fn () => $query->paginate($perPage));
 
             return ExamResource::collection($exams);
         } catch (\Exception $e) {
@@ -194,7 +201,7 @@ class ExamController extends Controller
             // This route is public, so resolve the caller from the Sanctum bearer token explicitly:
             // without it every request looked like a guest, which hid premium and inactive exams
             // from the CMS admins who manage them (and from entitled subscribers).
-            $user = $request->user() ?? auth('sanctum')->user();
+            $user = ($request->user('sanctum') ?? $request->user()) ?? auth('sanctum')->user();
             $isAdmin = $user && $user->hasAnyRole(['admin', 'encoder', 'teacher']);
 
             if (! $isAdmin && ! $request->query('include_inactive')) {
@@ -219,8 +226,10 @@ class ExamController extends Controller
                 $query->where('department_id', $request->dept_id);
             }
 
-            // Audience filter: hide premium/tutorial/specific exams the user cannot access
-            \App\Services\EntitlementService::applyAudienceFilter($query, $user);
+            // Department isolation + exam audience rule (ownership is applied
+            // in SQL, before pagination — the frontend never filters for us).
+            \App\Services\Exam\ExamAccessService::applyDepartmentScope($query, $user);
+            \App\Services\Exam\ExamAccessService::applyExamAudienceScope($query, $user);
 
             $exams = $this->paginateWithCursor($query, $request, $perPage);
 
@@ -518,6 +527,13 @@ class ExamController extends Controller
                 return response()->json(['message' => 'Exam not found'], 404);
             }
 
+            // Department isolation (defence in depth — the route also carries
+            // the `department` middleware on the versioned API).
+            $denial = \App\Services\Exam\ExamAccessService::departmentDenial(request()->user() ?? auth('sanctum')->user(), $exam);
+            if ($denial !== null) {
+                return response()->json($denial->denialPayload(), 403);
+            }
+
             return new ExamResource($exam);
         } catch (\Exception $e) {
             \Log::error('ExamController::show error: ' . $e->getMessage(), [
@@ -779,8 +795,9 @@ class ExamController extends Controller
             $query->where('department_id', $request->dept_id);
         }
 
-        // Audience filter
-        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+        // Department isolation + exam audience rule.
+        \App\Services\Exam\ExamAccessService::applyDepartmentScope($query, ($request->user('sanctum') ?? $request->user()));
+        \App\Services\Exam\ExamAccessService::applyExamAudienceScope($query, ($request->user('sanctum') ?? $request->user()));
 
         $exams = $query->paginate($perPage);
 
@@ -800,8 +817,9 @@ class ExamController extends Controller
             $query->where('department_id', $request->dept_id);
         }
 
-        // Audience filter
-        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+        // Department isolation + exam audience rule.
+        \App\Services\Exam\ExamAccessService::applyDepartmentScope($query, ($request->user('sanctum') ?? $request->user()));
+        \App\Services\Exam\ExamAccessService::applyExamAudienceScope($query, ($request->user('sanctum') ?? $request->user()));
 
         $exams = $query->paginate($perPage);
 
@@ -822,8 +840,9 @@ class ExamController extends Controller
             $query->where('department_id', $request->dept_id);
         }
 
-        // Audience filter
-        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+        // Department isolation + exam audience rule.
+        \App\Services\Exam\ExamAccessService::applyDepartmentScope($query, ($request->user('sanctum') ?? $request->user()));
+        \App\Services\Exam\ExamAccessService::applyExamAudienceScope($query, ($request->user('sanctum') ?? $request->user()));
 
         $exams = $query->paginate($perPage);
 
@@ -852,8 +871,9 @@ class ExamController extends Controller
             $query->where('department_id', $request->dept_id);
         }
 
-        // Audience filter
-        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+        // Department isolation + exam audience rule.
+        \App\Services\Exam\ExamAccessService::applyDepartmentScope($query, ($request->user('sanctum') ?? $request->user()));
+        \App\Services\Exam\ExamAccessService::applyExamAudienceScope($query, ($request->user('sanctum') ?? $request->user()));
 
         $exams = $query->paginate($perPage);
 
@@ -865,10 +885,9 @@ class ExamController extends Controller
         $page = $request->query('page', 1);
         $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
         $deptId = $request->query('dept_id');
-        $user = $request->user();
-        $cacheKey = 'public_exams_page_' . $page . '_perpage_' . $perPage . '_dept_' . ($deptId ?? 'all') . ($user ? '_u' . $user->id : '_guest');
+        $user = ($request->user('sanctum') ?? $request->user());
 
-        $exams = Cache::remember($cacheKey, 300, function () use ($request, $perPage, $deptId, $user) {
+        $build = function () use ($perPage, $deptId, $user) {
             $query = Exam::active()
                 ->with(['category', 'creator', 'department', 'course'])
                 ->withCount(['questions'])
@@ -878,11 +897,18 @@ class ExamController extends Controller
                 $query->where('department_id', $deptId);
             }
 
-            // Audience filter
-            \App\Services\EntitlementService::applyAudienceFilter($query, $user);
+            // Department isolation + exam audience rule (SQL, before paging).
+            \App\Services\Exam\ExamAccessService::applyDepartmentScope($query, $user);
+            \App\Services\Exam\ExamAccessService::applyExamAudienceScope($query, $user);
 
             return $query->paginate($perPage);
-        });
+        };
+
+        // Cache the anonymous catalogue only — personalised pages must not be
+        // shared between students or departments.
+        $exams = $user
+            ? $build()
+            : Cache::remember("public_exams_page_{$page}_perpage_{$perPage}_dept_" . ($deptId ?? 'all'), 300, $build);
 
         return ExamResource::collection($exams);
     }
@@ -1121,25 +1147,35 @@ class ExamController extends Controller
      */
     public function getDashboardOverview(): \Illuminate\Http\JsonResponse
     {
-        $totalExams = Exam::count();
-        $examsByType = Exam::join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
+        // Department isolation applies to every aggregate this overview
+        // exposes — a student must not be able to infer another department's
+        // exam catalogue through counts or "popular" lists.
+        $user = request()->user() ?? auth('sanctum')->user();
+
+        $scoped = function ($query) use ($user) {
+            return \App\Services\Exam\ExamAccessService::applyDepartmentScope($query, $user);
+        };
+
+        $totalExams = $scoped(Exam::query())->count();
+        $examsByType = $scoped(Exam::join('exam_categories', 'exams.category_id', '=', 'exam_categories.id'))
             ->select('exam_categories.slug as type', 'exam_categories.name')
             ->selectRaw('COUNT(exams.id) as count')
             ->groupBy('exam_categories.slug', 'exam_categories.name')
             ->get();
 
-        $examsByCategory = Exam::select('category_id')
+        $examsByCategory = $scoped(Exam::query())
+            ->select('category_id')
             ->selectRaw('COUNT(*) as count')
             ->with(['category:id,name'])
             ->groupBy('category_id')
             ->get();
 
-        $recentExams = Exam::with(['category', 'creator'])
+        $recentExams = $scoped(Exam::query())->with(['category', 'creator'])
             ->orderBy('created_at', 'desc')
             ->limit(5)
             ->get();
 
-        $popularExams = Exam::withCount(['examAttempts'])
+        $popularExams = $scoped(Exam::query())->withCount(['examAttempts'])
             ->with(['category', 'creator'])
             ->orderBy('exam_attempts_count', 'desc')
             ->limit(5)
@@ -1297,7 +1333,7 @@ class ExamController extends Controller
     public function getResults($id, Request $request): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::findOrFail($id);
-        $user = $request->user();
+        $user = ($request->user('sanctum') ?? $request->user());
 
         // Check permission (must be creator or admin)
         if (!$user->hasRole('admin') && $exam->created_by !== $user->id) {
@@ -1365,8 +1401,9 @@ class ExamController extends Controller
                 $query->where('department_id', $request->dept_id);
             }
 
-            // Audience filter: hide premium/tutorial/specific exams the user cannot access
-            \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+            // Department isolation + exam audience rule.
+            \App\Services\Exam\ExamAccessService::applyDepartmentScope($query, ($request->user('sanctum') ?? $request->user()));
+            \App\Services\Exam\ExamAccessService::applyExamAudienceScope($query, ($request->user('sanctum') ?? $request->user()));
 
             $exams = $query->paginate($perPage);
 
@@ -1403,6 +1440,11 @@ class ExamController extends Controller
             if ($request->has('max_questions')) {
                 $query->having('questions_count', '<=', $request->max_questions);
             }
+
+            // Department isolation (a student may not enumerate another
+            // department's exams through the question-count filter either).
+            \App\Services\Exam\ExamAccessService::applyDepartmentScope($query, ($request->user('sanctum') ?? $request->user()));
+            \App\Services\Exam\ExamAccessService::applyExamAudienceScope($query, ($request->user('sanctum') ?? $request->user()));
 
             $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
             $exams = $query->orderBy('questions_count', 'desc')->paginate($perPage);

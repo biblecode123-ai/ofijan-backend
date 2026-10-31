@@ -104,7 +104,7 @@ class PublicExamController extends BaseController
      */
     public function index(Request $request): \Illuminate\Http\JsonResponse
     {
-        $user = $request->user();
+        $user = ($request->user('sanctum') ?? $request->user());
         $isPremium = $user && $user->isPremium();
         $categorySlug = $request->query('category');
 
@@ -125,13 +125,19 @@ class PublicExamController extends BaseController
             });
         }
 
-        // Filter by department
-        if ($request->filled('dept_id')) {
+        // Department isolation: a signed-in student only ever receives their
+        // own department (+ general) exams — never another department's.
+        \App\Services\Exam\ExamAccessService::applyDepartmentScope($query, $user);
+
+        // Filter by department (a student cannot widen the scope with this
+        // parameter: the isolation above is applied first and is authoritative).
+        if ($request->filled('dept_id') && ! ($user && ! \App\Services\EntitlementService::isStaff($user))) {
             $query->where('department_id', $request->dept_id);
         }
 
-        // Audience filter: hide premium/tutorial/specific exams the user cannot access
-        \App\Services\EntitlementService::applyAudienceFilter($query, $user);
+        // Audience filter: premium exams stay visible (and previewable) to
+        // signed-in students; tutorial/specific keep their entitlement rule.
+        \App\Services\Exam\ExamAccessService::applyExamAudienceScope($query, $user);
 
         // If not premium, hide quiz/daily-quiz category exams from the main list
         if (! $isPremium) {
@@ -182,7 +188,7 @@ class PublicExamController extends BaseController
      *
      * @param  int  $id
      */
-    public function show($id): \Illuminate\Http\JsonResponse
+    public function show(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         // Validate input parameter
         $validator = Validator::make(['id' => $id], [
@@ -200,6 +206,13 @@ class PublicExamController extends BaseController
         $exam = Exam::with(['category', 'createdBy'])
             ->withCount(['questions as total_questions_count', 'questions as questions_count'])
             ->findOrFail($id);
+
+        // Department isolation: another department's exam is not disclosed at
+        // all (403 with the exact code the frontend maps to its lock dialog).
+        $denial = \App\Services\Exam\ExamAccessService::departmentDenial(($request->user('sanctum') ?? $request->user()), $exam);
+        if ($denial !== null) {
+            return response()->json($denial->denialPayload(), 403);
+        }
 
         return response()->json([
             'id' => $exam->id,
@@ -223,7 +236,7 @@ class PublicExamController extends BaseController
     public function getQuestions(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         try {
-            $user = $request->user();
+            $user = ($request->user('sanctum') ?? $request->user());
 
             $exam = Exam::with(['category', 'sections.questions', 'instructions'])->find($id);
 
@@ -432,7 +445,7 @@ class PublicExamController extends BaseController
     public function startAttempt(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         // Get user if authenticated
-        $user = $request->user();
+        $user = ($request->user('sanctum') ?? $request->user());
 
         // Load exam first to check type
         $exam = Exam::with('category')->findOrFail($id);
@@ -618,7 +631,7 @@ class PublicExamController extends BaseController
         }
 
         // Get user if authenticated
-        $user = $request->user();
+        $user = ($request->user('sanctum') ?? $request->user());
 
         // Verify the attempt belongs to this user/guest session (the column
         // is user_id on exam_attempts; student_id does not exist there).
@@ -727,8 +740,9 @@ class PublicExamController extends BaseController
             $query->where('department_id', $request->dept_id);
         }
 
-        // Audience filter: hide premium/tutorial/specific exams the user cannot access
-        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+        // Department isolation + exam audience rule (see index()).
+        \App\Services\Exam\ExamAccessService::applyDepartmentScope($query, ($request->user('sanctum') ?? $request->user()));
+        \App\Services\Exam\ExamAccessService::applyExamAudienceScope($query, ($request->user('sanctum') ?? $request->user()));
 
         $exams = $query->paginate($perPage);
 

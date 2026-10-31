@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Access-control gate: the suites that prove the three revenue-protecting
+    rules (department isolation, 5-question Premium preview, full Premium
+    access only for approved/unexpired entitlements).
+
+    Run locally against MySQL with: php vendor/bin/phpunit -c phpunit.access.xml
+    (add the "fail on skipped" flag when you want skipped suites to fail too).
+
+    Files are listed explicitly instead of using a filter regex, because
+    PHPUnit 9 exits 0 with "No tests executed!" when a filter matches nothing
+    and only accepts a single positional test path. A renamed or deleted suite
+    therefore fails this gate loudly instead of silently passing.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="AccessControl">
+            <file>./tests/Feature/ExamAccessControlTest.php</file>
+            <file>./tests/Feature/PremiumExamGateTest.php</file>
+            <file>./tests/Feature/PremiumOpportunityTest.php</file>
+            <file>./tests/Feature/AudienceAccessTest.php</file>
+            <file>./tests/Feature/PublicExamEndpointsTest.php</file>
+            <file>./tests/Feature/ExamContentProtectionTest.php</file>
+            <file>./tests/Feature/QuizGamingModeFlowTest.php</file>
+        </testsuite>
+    </testsuites>
+    <coverage processUncoveredFiles="true">
+        <include>
+            <directory suffix=".php">./app</directory>
+        </include>
+    </coverage>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="CACHE_DRIVER" value="array"/>
+        <env name="DB_CONNECTION" value="mysql"/>
+        <env name="DB_HOST" value="127.0.0.1"/>
+        <env name="DB_PORT" value="3306"/>
+        <env name="DB_DATABASE" value="ofijan_results_test"/>
+        <env name="DB_USERNAME" value="root"/>
+        <env name="DB_PASSWORD" value=""/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+    </php>
+</phpunit>

@@ -34,6 +34,19 @@ class ExamContentProtectionTest extends TestCase
      */
     public function refreshDatabase(): void
     {
+        // Fast path for slow local environments (same convention as the other
+        // access suites): trust an already-migrated test DB and isolate each
+        // test in a rolled-back transaction.
+        if (env('BI_SKIP_MIGRATE')) {
+            $database = $this->app->make('db');
+            $database->connection()->beginTransaction();
+            $this->beforeApplicationDestroyed(function () use ($database) {
+                $database->connection()->rollBack();
+            });
+
+            return;
+        }
+
         try {
             // Body of RefreshDatabase::refreshDatabase() (the trait method
             // itself can't be invoked from an override), wrapped so migration

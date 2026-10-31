@@ -2,9 +2,13 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Chapter;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
+use App\Models\Passage;
 use App\Models\StudyMaterial;
+use App\Models\Subtopic;
+use App\Models\Topic;
 use App\Services\EntitlementService;
 use Closure;
 use Illuminate\Http\Request;
@@ -87,6 +91,31 @@ class CheckDepartmentAccess
      */
     private function departmentIds($model): Collection
     {
+        // Curriculum browsing: a topic/chapter/subtopic belongs to the
+        // departments of its course chain. Passages are shared reading
+        // material (no department), so they stay general content.
+        if ($model instanceof Topic) {
+            $chapter = $model->chapter()->with('course.departments')->first();
+
+            return $chapter?->course?->departments->pluck('id')->unique()->values() ?? collect();
+        }
+
+        if ($model instanceof Chapter) {
+            $course = $model->course()->with('departments')->first();
+
+            return $course?->departments->pluck('id')->unique()->values() ?? collect();
+        }
+
+        if ($model instanceof Subtopic) {
+            $topic = $model->topic()->with('chapter.course.departments')->first();
+
+            return $topic?->chapter?->course?->departments->pluck('id')->unique()->values() ?? collect();
+        }
+
+        if ($model instanceof Passage) {
+            return collect();
+        }
+
         if ($model instanceof StudyMaterial) {
             $ids = collect([]);
 
@@ -136,6 +165,23 @@ class CheckDepartmentAccess
 
             if (str_contains($path, 'short-notes') || str_contains($path, 'study-material')) {
                 return StudyMaterial::find($id);
+            }
+
+            // Curriculum question lists: /topics/{id}/questions, etc.
+            if (str_contains($path, 'subtopics/')) {
+                return Subtopic::find($id);
+            }
+
+            if (str_contains($path, 'chapters/')) {
+                return Chapter::find($id);
+            }
+
+            if (str_contains($path, 'topics/')) {
+                return Topic::find($id);
+            }
+
+            if (str_contains($path, 'passages/')) {
+                return Passage::find($id);
             }
 
             // Submit/result routes carry an ATTEMPT id, not an exam id.
