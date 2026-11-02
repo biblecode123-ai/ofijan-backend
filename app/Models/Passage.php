@@ -12,7 +12,16 @@ class Passage extends Model
     protected $fillable = [
         'title',
         'content',
+        'created_by',
     ];
+
+    /**
+     * Get the user who created this passage.
+     */
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
 
     /**
      * Get the questions associated with this passage.

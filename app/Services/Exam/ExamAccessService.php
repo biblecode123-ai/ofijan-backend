@@ -278,12 +278,20 @@ class ExamAccessService
      */
     public static function departmentDenial(?User $user, Exam $exam): ?ExamAccessDecision
     {
-        if ($user === null || EntitlementService::isStaff($user)) {
+        if ($user !== null && EntitlementService::isStaff($user)) {
             return null;
         }
 
         if (! $exam->department_id) {
             return null;
+        }
+
+        if ($user === null) {
+            return ExamAccessDecision::deny(
+                'DEPARTMENT_ACCESS_DENIED',
+                "This is not your department's exam.",
+                requiresAuth: true
+            );
         }
 
         if (! $user->department_id) {
@@ -295,8 +303,8 @@ class ExamAccessService
 
         if ((int) $user->department_id !== (int) $exam->department_id) {
             return ExamAccessDecision::deny(
-                'DEPARTMENT_MISMATCH',
-                'This content is for another department.'
+                'DEPARTMENT_ACCESS_DENIED',
+                "This is not your department's exam."
             );
         }
 
@@ -366,7 +374,9 @@ class ExamAccessService
             return ExamAccessDecision::allow();
         }
 
-        // ── 1./2. Department: own department only (and a student must have one).
+        // ── 1. Department Access Enforcement (Priority 2)
+        // Must ALWAYS be checked before Premium status!
+        // A Premium subscription must NEVER bypass department restrictions.
         if ($exam->department_id) {
             if (! $user->department_id) {
                 return ExamAccessDecision::deny(
@@ -377,13 +387,13 @@ class ExamAccessService
 
             if ((int) $user->department_id !== (int) $exam->department_id) {
                 return ExamAccessDecision::deny(
-                    'DEPARTMENT_MISMATCH',
-                    'This content is for another department.'
+                    'DEPARTMENT_ACCESS_DENIED',
+                    "This is not your department's exam."
                 );
             }
         }
 
-        // ── 3. Audiences that are NOT the plain Premium rule (tutorial /
+        // ── 2. Audiences that are NOT the plain Premium rule (tutorial /
         // explicitly assigned) keep their entitlement check untouched.
         $audience = $exam->audience ?? 'public';
         if (in_array($audience, ['tutorial', 'specific'], true)
@@ -394,40 +404,45 @@ class ExamAccessService
             );
         }
 
-        // ── 4. Free exams → full access, no Premium question asked.
-        // Quiz/gaming surfaces are not hard-gated here: a quiz that is a free
-        // exam keeps working (the gaming-mode entitlement is enforced by the
-        // attempt route), and a Premium quiz follows the same preview rule.
+        // ── 3. Free exams in student's department → full access
         if (! self::isPremiumContent($exam)) {
             return ExamAccessDecision::allow();
         }
 
-        // Premium content from here on.
-
-        if ($user->isPremium() || $user->isTutorial()) {
+        // ── 4. Premium content in student's department:
+        // Priority 6: Student has an active Premium subscription
+        if ($user->isPremium() || $user->isTutorial() || $user->hasActiveSubscription()) {
             return ExamAccessDecision::allow();
         }
 
-        // A student without a department cannot be evaluated against the
-        // threshold — DEPARTMENT_REQUIRED owns department-specific content,
-        // general premium content keeps the entitlement answer.
-        if (! $user->department_id) {
+        // Priority 4: Student has a pending payment awaiting approval
+        $hasPending = $user->subscriptionPayments()
+            ->whereIn('status', ['pending', 're_upload_requested'])
+            ->exists();
+        if ($hasPending) {
             return ExamAccessDecision::deny(
-                'INSUFFICIENT_ENTITLEMENT',
-                'This feature requires an active premium subscription'
+                'PREMIUM_PAYMENT_PENDING',
+                'Your subscription payment is awaiting verification.'
             );
         }
 
-        // ── 7. Department below the threshold: Premium does not exist there,
-        // so nothing is paywalled and no upgrade is ever demanded.
-        if (! PremiumEligibilityService::isEligible((int) $user->department_id)) {
-            return ExamAccessDecision::allow();
+        // Priority 5: Expired subscription
+        $hasExpired = $user->subscriptions()
+            ->where(function ($q) {
+                $q->where('status', 'expired')
+                    ->orWhere('end_date', '<=', now());
+            })->exists() || ($user->premium_expires_at && $user->premium_expires_at->isPast());
+        if ($hasExpired) {
+            return ExamAccessDecision::deny(
+                'PREMIUM_SUBSCRIPTION_EXPIRED',
+                'Your Premium subscription has expired. Please renew to continue.'
+            );
         }
 
-        // ── 8. Eligible department + no subscription → first N questions only.
-        return ExamAccessDecision::allow(
-            questionLimit: self::premiumPreviewLimit(),
-            premiumPreview: true,
+        // Priority 3: No subscription at all
+        return ExamAccessDecision::deny(
+            'PREMIUM_SUBSCRIPTION_REQUIRED',
+            'An active Premium subscription is required to access this exam.'
         );
     }
 
@@ -445,6 +460,26 @@ class ExamAccessService
      */
     public static function decideForGuest(?string $guestId, ?Exam $exam = null): ExamAccessDecision
     {
+        if ($exam) {
+            if ($exam->department_id) {
+                return ExamAccessDecision::deny(
+                    'DEPARTMENT_ACCESS_DENIED',
+                    "This is not your department's exam.",
+                    requiresAuth: true,
+                    guest: true,
+                );
+            }
+
+            if (self::isPremiumContent($exam)) {
+                return ExamAccessDecision::deny(
+                    'PREMIUM_SUBSCRIPTION_REQUIRED',
+                    'An active Premium subscription is required to access this exam.',
+                    requiresAuth: true,
+                    guest: true,
+                );
+            }
+        }
+
         $limit = self::guestQuestionLimit();
 
         try {

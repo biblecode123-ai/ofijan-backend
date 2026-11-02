@@ -29,7 +29,7 @@ Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
 Route::middleware(['audience', 'department'])->get('/exams/public/{id}', [PublicExamController::class, 'show']);
-Route::middleware(['auth:sanctum', 'department', 'exam.access', 'throttle:exam-content'])->get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
+Route::middleware(['auth:sanctum', 'department', 'exam.access', 'premium', 'throttle:exam-content'])->get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
 Route::get('/exams', [ExamController::class, 'index']);
 Route::middleware(['department'])->get('/exams/{id}', [ExamController::class, 'show']);
 
@@ -112,7 +112,7 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 Route::middleware('auth:sanctum')->group(function () {
     // Student exam attempts
     Route::middleware('role:student')->group(function () {
-        Route::post('/student/exams/{examId}/start', [ExamAttemptController::class, 'startExam'])->middleware('department');
+        Route::post('/student/exams/{examId}/start', [ExamAttemptController::class, 'startExam'])->middleware('department', 'exam.access');
         Route::post('/student/exams/attempts/{attemptId}/answer', [\App\Http\Controllers\Api\V1\Question\StudentAnswerController::class, 'submitAnswer'])
             ->middleware('throttle:30,1'); // 30 answers per minute
         Route::post('/student/exams/attempts/{attemptId}/answers/batch', [ExamAttemptController::class, 'batchSaveAnswers'])
@@ -154,9 +154,9 @@ Route::middleware('auth:sanctum')->group(function () {
 // ---------- REAL EXAM (high-control mode) ----------
 Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
     Route::post('/real-exams/{exam}/verify-password', [RealExamAttemptController::class, 'verifyPassword'])
-        ->middleware(['throttle:password', 'department']);
+        ->middleware(['throttle:password', 'department', 'exam.access']);
     Route::post('/real-exams/{exam}/start', [RealExamAttemptController::class, 'start'])
-        ->middleware(['throttle:password', 'department']);
+        ->middleware(['throttle:password', 'department', 'exam.access']);
 
     Route::prefix('/real-exam-attempts/{attempt}')->group(function () {
         Route::get('/', [RealExamAttemptController::class, 'show']);

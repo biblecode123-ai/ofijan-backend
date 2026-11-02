@@ -676,4 +676,14 @@ public function hasLinkedTelegram(): bool
     {
         return $this->rewards()->active()->where('reward_type', 'like', 'premium_%')->exists();
     }
+
+    public function examViews()
+    {
+        return $this->hasMany(StudentExamView::class);
+    }
+
+    public function seenExamIds()
+    {
+        return $this->examViews()->pluck('exam_id')->toArray();
+    }
 }

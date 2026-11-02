@@ -45,14 +45,7 @@ class EntitlementService
                 return true;
             }
 
-            // Premium EXAMS are previewable, not sealed: a signed-in student
-            // keeps access (the question list is capped by ExamAccessService)
-            // and guests get the free 10-question budget. Locked questions are
-            // simply never returned, so no solution data leaks.
-            if ($model instanceof \App\Models\Exam) {
-                return static::canOpenPremiumExam($user);
-            }
-
+            // Premium EXAMS: Require premium entitlement for full access.
             if (! $user) {
                 return false;
             }

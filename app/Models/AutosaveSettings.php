@@ -62,12 +62,16 @@ class AutosaveSettings extends Model
         'retry_max_attempts',
         'retry_initial_delay_ms',
         'retry_max_delay_ms',
+        'local_essay_debounce_seconds',
+        'offline_recovery_enabled',
         'active',
     ];
 
     protected $casts = [
         'time_based_enabled' => 'boolean',
         'answer_count_enabled' => 'boolean',
+        'offline_recovery_enabled' => 'boolean',
+        'local_essay_debounce_seconds' => 'integer',
         'active' => 'boolean',
     ];
 
@@ -80,7 +84,7 @@ class AutosaveSettings extends Model
     {
         return [
             'time_based_enabled' => true,
-            'time_interval_seconds' => 300, // 5 minutes
+            'time_interval_seconds' => 30, // 30 seconds default
             'answer_count_enabled' => true,
             'answer_count_threshold' => 5,
             'max_batch_size' => 50,
@@ -89,6 +93,8 @@ class AutosaveSettings extends Model
             'retry_max_attempts' => 5,
             'retry_initial_delay_ms' => 1000,
             'retry_max_delay_ms' => 30000,
+            'local_essay_debounce_seconds' => 3,
+            'offline_recovery_enabled' => true,
             'active' => true,
         ];
     }
@@ -140,6 +146,8 @@ class AutosaveSettings extends Model
             'retry_max_attempts' => $this->retry_max_attempts,
             'retry_initial_delay_ms' => $this->retry_initial_delay_ms,
             'retry_max_delay_ms' => $this->retry_max_delay_ms,
+            'local_essay_debounce_seconds' => $this->local_essay_debounce_seconds ?? 3,
+            'offline_recovery_enabled' => $this->offline_recovery_enabled ?? true,
             'active' => $this->active,
         ];
     }
@@ -155,7 +163,7 @@ class AutosaveSettings extends Model
         $errors = [];
 
         if (isset($data['time_interval_seconds'])) {
-            if ($data['time_interval_seconds'] < 30 || $data['time_interval_seconds'] > 3600) {
+            if ($data['time_interval_seconds'] < 5 || $data['time_interval_seconds'] > 3600) {
                 $errors['time_interval_seconds'] = 'Time interval must be between 30 and 3600 seconds.';
             }
         }
@@ -181,6 +189,12 @@ class AutosaveSettings extends Model
         if (isset($data['min_sync_interval_seconds'])) {
             if ($data['min_sync_interval_seconds'] < 10 || $data['min_sync_interval_seconds'] > 300) {
                 $errors['min_sync_interval_seconds'] = 'Min sync interval must be between 10 and 300 seconds.';
+            }
+        }
+
+        if (isset($data['local_essay_debounce_seconds'])) {
+            if ($data['local_essay_debounce_seconds'] < 1 || $data['local_essay_debounce_seconds'] > 30) {
+                $errors['local_essay_debounce_seconds'] = 'Local essay debounce must be between 1 and 30 seconds.';
             }
         }
 

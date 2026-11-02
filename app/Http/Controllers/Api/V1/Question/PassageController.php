@@ -15,32 +15,47 @@ use Illuminate\Support\Facades\Validator;
 class PassageController extends BaseController
 {
     /**
-     * Display a listing of passages.
+     * Display a listing of passages created by the authenticated user.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $passages = Passage::select('id', 'title', 'content', 'created_at', 'updated_at')
+        $userId = $request->user()?->id;
+
+        $query = Passage::select('id', 'title', 'content', 'created_by', 'created_at', 'updated_at')
             ->withCount('questions')
-            ->orderBy('created_at', 'desc')
-            ->paginate(15); // eager:ok
+            ->orderBy('created_at', 'desc');
+
+        if ($userId) {
+            $query->where('created_by', $userId);
+        }
+
+        $perPage = (int) $request->input('per_page', 100);
+        $passages = $query->paginate($perPage);
             
         return $this->paginatedResponse($passages, 'Passages retrieved successfully');
     }
 
     /**
-     * Get all passages (simple list for dropdowns).
+     * Get all passages created by the authenticated user (simple list for dropdowns).
      */
-    public function listAll(): JsonResponse
+    public function listAll(Request $request): JsonResponse
     {
-        $passages = Passage::select('id', 'title', 'content')
+        $userId = $request->user()?->id;
+
+        $query = Passage::select('id', 'title', 'content', 'created_by')
             ->withCount('questions')
-            ->orderBy('title', 'asc')
-            ->get();
+            ->orderBy('title', 'asc');
+
+        if ($userId) {
+            $query->where('created_by', $userId);
+        }
+
+        $passages = $query->get();
         return $this->successResponse($passages, 'Passages retrieved successfully');
     }
 
     /**
-     * Store a newly created passage.
+     * Store a newly created passage attributed to the authenticated user.
      */
     public function store(Request $request): JsonResponse
     {
@@ -60,6 +75,7 @@ class PassageController extends BaseController
                 $passage = Passage::create([
                     'title' => $request->title,
                     'content' => $request->content,
+                    'created_by' => $request->user()?->id,
                 ]);
 
                 if ($request->has('question_ids')) {
@@ -98,7 +114,12 @@ class PassageController extends BaseController
         } catch (\Exception $e) {
             return $this->notFoundResponse('Passage not found');
         }
-        
+
+        $userId = $request->user()?->id;
+        if ($userId && $passage->created_by && (int) $passage->created_by !== (int) $userId) {
+            return $this->forbiddenResponse('You can only edit passages created by yourself.');
+        }
+
         $validator = Validator::make($request->all(), [
             'title' => 'nullable|string|max:255',
             'content' => 'required|string',
@@ -116,10 +137,16 @@ class PassageController extends BaseController
     /**
      * Remove the specified passage.
      */
-    public function destroy($id): JsonResponse
+    public function destroy(Request $request, $id): JsonResponse
     {
         try {
             $passage = Passage::findOrFail($id);
+            $userId = $request->user()?->id;
+
+            if ($userId && $passage->created_by && (int) $passage->created_by !== (int) $userId) {
+                return $this->forbiddenResponse('You can only delete passages created by yourself.');
+            }
+
             $passage->delete();
             return $this->noContentResponse('Passage deleted successfully');
         } catch (\Exception $e) {

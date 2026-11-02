@@ -165,7 +165,10 @@ class TeacherRealExamController extends BaseController
         $validated = $request->validate([
             'exam_title' => 'required|string|max:255',
             'description' => 'nullable|string|max:5000',
-            'department_id' => 'required|exists:departments,id',
+            'instructions' => 'nullable|string|max:50000',
+            'department_id' => 'nullable|exists:departments,id',
+            'department_ids' => 'nullable|array',
+            'department_ids.*' => 'integer|exists:departments,id',
             'category_id' => 'nullable|exists:exam_categories,id',
             'total_time' => 'required|integer|min:1|max:480',
             'passing_percentage' => 'nullable|integer|min:0|max:100',
@@ -174,6 +177,13 @@ class TeacherRealExamController extends BaseController
             'question_ids.*' => 'integer|exists:questions,id',
             'settings' => 'nullable|array',
         ]);
+
+        $deptId = $validated['department_id'] ?? ($validated['department_ids'][0] ?? null);
+        if (! $deptId) {
+            return $this->validationErrorResponse([
+                'department_id' => ['A department must be selected for this examination.'],
+            ]);
+        }
 
         // Teachers may ONLY create Real Exams through this workflow.
         if (isset($validated['category_id']) && (int) $validated['category_id'] !== $realCategoryId) {
@@ -191,12 +201,12 @@ class TeacherRealExamController extends BaseController
 
         $user = $request->user();
 
-        $exam = DB::transaction(function () use ($validated, $user, $realCategoryId) {
+                $exam = DB::transaction(function () use ($validated, $user, $realCategoryId, $deptId) {
             $exam = Exam::create([
                 'exam_title' => $validated['exam_title'],
                 'description' => $validated['description'] ?? null,
                 'category_id' => $realCategoryId,
-                'department_id' => $validated['department_id'],
+                'department_id' => $deptId,
                 'total_time' => $validated['total_time'],
                 'passing_percentage' => $validated['passing_percentage'] ?? 50,
                 'created_by' => $user->id,
@@ -214,6 +224,10 @@ class TeacherRealExamController extends BaseController
                 $exam->forceFill([
                     'real_exam_settings' => RealExamSettings::sanitize($validated['settings']),
                 ])->save();
+            }
+
+            if (! empty($validated['instructions'])) {
+                \App\Services\Exam\ExamStructureService::setGeneralInstructions($exam, $validated['instructions']);
             }
 
             $this->syncQuestions($exam, $validated['question_ids'] ?? []);

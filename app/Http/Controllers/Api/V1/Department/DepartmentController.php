@@ -140,8 +140,9 @@ class DepartmentController extends BaseController
                 && $user->department_id && (int) $user->department_id !== (int) $id) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'This content is for another department.',
-                    'error_code' => 'DEPARTMENT_MISMATCH',
+                    'message' => "This is not your department's exam.",
+                    'code' => 'DEPARTMENT_ACCESS_DENIED',
+                    'error_code' => 'DEPARTMENT_ACCESS_DENIED',
                 ], 403);
             }
 

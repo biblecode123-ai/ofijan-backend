@@ -53,7 +53,13 @@ class CheckDepartmentAccess
         // Guests: metadata routes stay visible; content routes that require
         // authentication are stopped by auth:sanctum before this middleware.
         if (! $user) {
-            return $next($request);
+            return response()->json([
+                'success' => false,
+                'code' => 'DEPARTMENT_ACCESS_DENIED',
+                'error_code' => 'DEPARTMENT_ACCESS_DENIED',
+                'message' => "This is not your department's exam.",
+                'requires_auth' => true,
+            ], 401);
         }
 
         // Priority 1+2: a student must have a department selected before
@@ -70,7 +76,7 @@ class CheckDepartmentAccess
         }
 
         if (! $owned->contains(fn ($id) => (int) $id === (int) $user->department_id)) {
-            return $this->deny('DEPARTMENT_MISMATCH', 'This content is for another department.');
+            return $this->deny('DEPARTMENT_ACCESS_DENIED', "This is not your department's exam.");
         }
 
         return $next($request);
@@ -80,8 +86,9 @@ class CheckDepartmentAccess
     {
         return response()->json([
             'success' => false,
-            'message' => $message,
+            'code' => $code,
             'error_code' => $code,
+            'message' => $message,
         ], 403);
     }
 

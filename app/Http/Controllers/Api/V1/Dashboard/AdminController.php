@@ -689,23 +689,26 @@ class AdminController extends BaseController
         }
     }
 
-    public function getAllUsers(Request $request): JsonResponse
+        public function getAllUsers(Request $request): JsonResponse
     {
         try {
             $page = (int) $request->get('page', 1);
-            $limit = (int) $request->get('limit', 15);
-            $search = $request->get('search', '');
+            $limit = (int) ($request->get('perPage') ?: $request->get('per_page') ?: $request->get('limit', 20));
+            $search = trim((string) $request->get('search', ''));
             $role = $request->get('role', '');
+            $departmentId = $request->get('department_id') ?: $request->get('dept_id');
+            $active = $request->get('active');
 
             $page = max(1, $page);
             $limit = min(max(1, $limit), 100);
 
-            $query = User::query()->with(['role', 'dept', 'university']);
+            $query = User::query()->with(['role', 'dept', 'department', 'university']);
 
-            if ($search) {
+            if ($search !== '') {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', '%' . $search . '%')
-                      ->orWhere('email', 'like', '%' . $search . '%');
+                      ->orWhere('email', 'like', '%' . $search . '%')
+                      ->orWhere('phone_number', 'like', '%' . $search . '%');
                 });
             }
 
@@ -713,6 +716,70 @@ class AdminController extends BaseController
                 $roleModel = \App\Models\Role::where('slug', $role)->first();
                 if ($roleModel) {
                     $query->where('role_id', $roleModel->id);
+                }
+            }
+
+            if ($departmentId !== null && $departmentId !== '') {
+                $deptModel = is_numeric($departmentId) ? \App\Models\Department::find((int) $departmentId) : null;
+                $deptName = $deptModel ? $deptModel->name : (string) $departmentId;
+
+                $query->where(function ($q) use ($departmentId, $deptName) {
+                    $hasDeptIdCol = \Illuminate\Support\Facades\Schema::hasColumn('users', 'department_id');
+                    $hasLegacyDeptIdCol = \Illuminate\Support\Facades\Schema::hasColumn('users', 'dept_id');
+                    $hasDeptStringCol = \Illuminate\Support\Facades\Schema::hasColumn('users', 'department');
+                    $applied = false;
+
+                    if (is_numeric($departmentId)) {
+                        $numId = (int) $departmentId;
+                        if ($hasDeptIdCol) {
+                            $q->where('department_id', $numId);
+                            $applied = true;
+                        }
+                        if ($hasLegacyDeptIdCol) {
+                            if ($applied) {
+                                $q->orWhere('dept_id', $numId);
+                            } else {
+                                $q->where('dept_id', $numId);
+                                $applied = true;
+                            }
+                        }
+                    }
+
+                    if ($deptName) {
+                        $closure = function ($sub) use ($deptName, $hasDeptStringCol) {
+                            $sub->whereHas('department', function ($dq) use ($deptName) {
+                                $dq->where('name', $deptName)->orWhere('name', 'like', '%' . $deptName . '%');
+                            })->orWhereHas('dept', function ($dq) use ($deptName) {
+                                $dq->where('name', $deptName)->orWhere('name', 'like', '%' . $deptName . '%');
+                            });
+                            if ($hasDeptStringCol) {
+                                $sub->orWhere('department', $deptName)
+                                    ->orWhere('department', 'like', '%' . $deptName . '%');
+                            }
+                        };
+
+                        if ($applied) {
+                            $q->orWhere($closure);
+                        } else {
+                            $q->where($closure);
+                            $applied = true;
+                        }
+                    }
+
+                    if (!$applied) {
+                        $q->whereHas('department', function ($dq) use ($departmentId) {
+                            if (is_numeric($departmentId)) {
+                                $dq->where('id', (int) $departmentId);
+                            }
+                        });
+                    }
+                });
+            }
+
+            if ($active !== null && $active !== '') {
+                $isActive = filter_var($active, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+                if ($isActive !== null) {
+                    $query->where('is_active', $isActive);
                 }
             }
 
@@ -750,7 +817,9 @@ class AdminController extends BaseController
 
             $formattedUsers = $users->map(function ($user) {
                 $role = $user->getRelationValue('role');
-                $dept = $user->getRelationValue('dept');
+                $dept = $user->getRelationValue('department') ?? $user->getRelationValue('dept');
+                $deptName = $dept?->name ?? (is_string($user->department) ? $user->department : null);
+                $deptId = $user->department_id ?? $user->dept_id ?? $dept?->id;
                 $university = $user->getRelationValue('university');
                 return [
                     'id' => $user->id,
@@ -759,12 +828,18 @@ class AdminController extends BaseController
                     'phone' => $user->phone_number,
                     'role' => $role?->name ?? $role?->slug ?? 'Student',
                     'role_slug' => $role?->slug ?? 'student',
-                    'is_active' => $user->is_active,
-                    'is_premium' => $user->is_premium,
+                    'is_active' => (bool) $user->is_active,
+                    'is_premium' => (bool) $user->is_premium,
                     'joined' => $user->created_at?->format('Y-m-d'),
                     'created_at' => $user->created_at,
-                    'dept_id' => $user->dept_id,
-                    'department' => $dept?->name,
+                    'dept_id' => $deptId,
+                    'department_id' => $deptId,
+                    'department' => $deptName,
+                    'department_detail' => $dept ? [
+                        'id' => $dept->id,
+                        'name' => $dept->name,
+                        'abbreviation' => $dept->abbreviation ?? null,
+                    ] : null,
                     'university_id' => $user->university_id,
                     'university' => $university?->name ?? $university?->name_en ?? $user->university,
                 ];
@@ -773,6 +848,12 @@ class AdminController extends BaseController
             return $this->successResponse([
                 'data' => $formattedUsers,
                 'counts' => $counts,
+                'pagination' => [
+                    'current_page' => $paginator->currentPage(),
+                    'per_page' => $paginator->perPage(),
+                    'total' => $paginator->total(),
+                    'total_pages' => $paginator->lastPage(),
+                ],
             ], 'Success', 200, [
                 'pagination' => [
                     'current_page' => $paginator->currentPage(),

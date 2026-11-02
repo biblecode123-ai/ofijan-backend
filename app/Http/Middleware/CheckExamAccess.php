@@ -18,11 +18,10 @@ use Illuminate\Http\Request;
  *   5. whether the student holds Premium,
  *   6. how many questions this requester may still open.
  *
- * A denial is a 403 carrying the exact `code` the frontend maps to its lock
- * dialog (DEPARTMENT_REQUIRED / DEPARTMENT_MISMATCH / GUEST_LIMIT_REACHED /
- * INSUFFICIENT_ENTITLEMENT). The decision is cached on the request so the
- * controller can cap the payload with the very same numbers — direct API
- * calls, refreshes, URL changes and other exams all go through this gate.
+ * A denial is a 403 (or 401 if unauthenticated) carrying the exact `code`
+ * the frontend maps to its lock dialog (DEPARTMENT_REQUIRED / DEPARTMENT_ACCESS_DENIED /
+ * PREMIUM_SUBSCRIPTION_REQUIRED / PREMIUM_PAYMENT_PENDING / PREMIUM_SUBSCRIPTION_EXPIRED /
+ * GUEST_LIMIT_REACHED / INSUFFICIENT_ENTITLEMENT).
  */
 class CheckExamAccess
 {
@@ -38,7 +37,8 @@ class CheckExamAccess
         $decision = ExamAccessService::decide($request, $exam);
 
         if (! $decision->allowed) {
-            return response()->json($decision->denialPayload(), 403);
+            $status = $decision->requiresAuth ? 401 : 403;
+            return response()->json($decision->denialPayload(), $status);
         }
 
         $response = $next($request);

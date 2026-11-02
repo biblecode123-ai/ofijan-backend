@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Teacher\TeacherDocxImportController;
 use App\Http\Controllers\Api\V1\Teacher\TeacherRealExamController;
 use App\Http\Controllers\Api\V1\Teacher\TeacherStudentImportController;
 use Illuminate\Support\Facades\Route;
@@ -51,6 +52,22 @@ Route::prefix('teacher')->middleware(['auth:sanctum', 'roles:admin,teacher'])->g
 
     // Results export
     Route::get('/real-exams/{examId}/results/export', [\App\Http\Controllers\Api\V1\ResultsExportController::class, 'teacherExport']);
+
+    // Bulk question import from Word documents. Drafts stay outside the
+    // examination until the teacher reviews and imports them.
+    Route::get('/docx-imports/template', [TeacherDocxImportController::class, 'template']);
+    Route::get('/real-exams/{id}/docx-imports', [TeacherDocxImportController::class, 'index']);
+    Route::post('/real-exams/{id}/docx-imports', [TeacherDocxImportController::class, 'store'])
+        ->middleware('throttle:20,1');
+    Route::get('/docx-imports/{id}', [TeacherDocxImportController::class, 'show']);
+    Route::post('/docx-imports/{id}/extract', [TeacherDocxImportController::class, 'extract'])
+        ->middleware('throttle:20,1');
+    Route::patch('/docx-imports/{id}/questions/{questionId}', [TeacherDocxImportController::class, 'updateQuestion']);
+    Route::post('/docx-imports/{id}/questions/{questionId}/skip', [TeacherDocxImportController::class, 'skipQuestion']);
+    Route::post('/docx-imports/{id}/questions/{questionId}/restore', [TeacherDocxImportController::class, 'restoreQuestion']);
+    Route::post('/docx-imports/{id}/import', [TeacherDocxImportController::class, 'import'])
+        ->middleware('throttle:10,1');
+    Route::delete('/docx-imports/{id}', [TeacherDocxImportController::class, 'destroy']);
 
     // Bulk student registration (Excel/CSV)
     Route::get('/students/import-template', [TeacherStudentImportController::class, 'template']);

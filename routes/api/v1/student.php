@@ -17,6 +17,11 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
     // Student dashboard
     Route::get('/student/dashboard', [UserController::class, 'studentDashboard']);
 
+    // Enhanced student dashboard with progress and new exams
+    Route::get('/student/dashboard/progress', [\App\Http\Controllers\Api\V1\Student\StudentDashboardController::class, 'getDashboard']);
+    Route::get('/student/dashboard/new-exams', [\App\Http\Controllers\Api\V1\Student\StudentDashboardController::class, 'getNewExams']);
+    Route::post('/student/exams/{examId}/view', [\App\Http\Controllers\Api\V1\Student\StudentDashboardController::class, 'markExamAsSeen']);
+
     // Student exam preferences — full CRUD + additional endpoints
     // All student-facing routes scope to the authenticated user to prevent IDOR vulnerabilities.
     Route::get('/student/exam-preferences', [StudentExamPreferenceController::class, 'getMyPreferences']);

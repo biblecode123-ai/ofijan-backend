@@ -26,6 +26,8 @@ class CheckPremiumAccess
         if (! $user) {
             return response()->json([
                 'success' => false,
+                'code' => 'PREMIUM_SUBSCRIPTION_REQUIRED',
+                'error_code' => 'PREMIUM_SUBSCRIPTION_REQUIRED',
                 'message' => 'Authentication required',
                 'error' => 'Please login to access this resource'
             ], 401);
@@ -43,11 +45,42 @@ class CheckPremiumAccess
         }
 
         // Check if user has premium status (includes both legacy and subscription-based)
-        if (! $user->isPremium()) {
+        if (! $user->isPremium() && ! $user->hasActiveSubscription()) {
+            // Check if student has pending payment
+            $hasPending = $user->subscriptionPayments()
+                ->whereIn('status', ['pending', 're_upload_requested'])
+                ->exists();
+
+            if ($hasPending) {
+                return response()->json([
+                    'success' => false,
+                    'code' => 'PREMIUM_PAYMENT_PENDING',
+                    'error_code' => 'PREMIUM_PAYMENT_PENDING',
+                    'message' => 'Your subscription payment is awaiting verification.',
+                ], 403);
+            }
+
+            // Check if student has expired subscription
+            $hasExpired = $user->subscriptions()
+                ->where(function ($q) {
+                    $q->where('status', 'expired')
+                        ->orWhere('end_date', '<=', now());
+                })->exists() || ($user->premium_expires_at && $user->premium_expires_at->isPast());
+
+            if ($hasExpired) {
+                return response()->json([
+                    'success' => false,
+                    'code' => 'PREMIUM_SUBSCRIPTION_EXPIRED',
+                    'error_code' => 'PREMIUM_SUBSCRIPTION_EXPIRED',
+                    'message' => 'Your Premium subscription has expired. Please renew to continue.',
+                ], 403);
+            }
+
             return response()->json([
                 'success' => false,
-                'message' => 'Premium subscription required',
-                'error' => 'This feature requires an active premium subscription',
+                'code' => 'PREMIUM_SUBSCRIPTION_REQUIRED',
+                'error_code' => 'PREMIUM_SUBSCRIPTION_REQUIRED',
+                'message' => 'An active Premium subscription is required to access this exam.',
                 'data' => [
                     'is_premium' => false,
                     'upgrade_url' => '/api/subscriptions/plans'

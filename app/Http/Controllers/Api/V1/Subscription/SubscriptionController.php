@@ -15,16 +15,75 @@ class SubscriptionController extends BaseController
     public function mySubscription(Request $request)
     {
         $user = $request->user();
-        $subscription = $user->subscriptions()
+        if ($user->relationLoaded('department') === false) {
+            $user->load('department');
+        }
+
+        $activeSubscription = $user->subscriptions()
             ->with('plan')
             ->where('status', 'active')
             ->where('end_date', '>', now())
+            ->latest('id')
             ->first();
 
+        $latestPayment = $user->subscriptionPayments()
+            ->with('plan')
+            ->latest('id')
+            ->first();
+
+        $latestSub = $activeSubscription ?? $user->subscriptions()
+            ->with('plan')
+            ->latest('id')
+            ->first();
+
+        // Determine student subscription status
+        $status = 'none';
+        if ($user->isPremium() || ($activeSubscription && $activeSubscription->isActive())) {
+            $status = 'active';
+        } elseif ($latestPayment && in_array($latestPayment->status, ['pending', 're_upload_requested'], true)) {
+            $status = 'pending';
+        } elseif ($latestPayment && $latestPayment->status === 'rejected' && (! $latestSub || ! $latestSub->isActive())) {
+            $status = 'rejected';
+        } elseif ($latestSub && ($latestSub->status === 'expired' || $latestSub->end_date <= now() || ($user->premium_expires_at && $user->premium_expires_at->isPast()))) {
+            $status = 'expired';
+        }
+
+        $remainingDays = 0;
+        if ($status === 'active') {
+            $expiresAt = $activeSubscription?->end_date ?? $user->premium_expires_at;
+            if ($expiresAt && $expiresAt->isFuture()) {
+                $remainingDays = (int) ceil(now()->diffInSeconds($expiresAt) / 86400);
+            }
+        }
+
+        $currentPlan = $activeSubscription?->plan ?? $latestPayment?->plan ?? $latestSub?->plan;
+
         return $this->successResponse([
-            'subscription' => $subscription,
+            'status' => $status,
             'is_premium' => $user->isPremium(),
-            'premium_expires_at' => $user->premium_expires_at,
+            'subscription' => $activeSubscription ?? $latestSub,
+            'plan' => $currentPlan,
+            'plan_name' => $currentPlan?->name ?? $latestPayment?->plan_name ?? ($user->isPremium() ? 'Premium' : null),
+            'price' => $currentPlan?->price ?? $latestPayment?->plan_price ?? $latestPayment?->amount ?? null,
+            'start_date' => $activeSubscription?->start_date ?? $latestSub?->start_date ?? $user->premium_started_at,
+            'expiration_date' => $activeSubscription?->end_date ?? $user->premium_expires_at ?? $latestSub?->end_date,
+            'remaining_days' => $remainingDays,
+            'department' => $user->department ? [
+                'id' => $user->department->id,
+                'name' => $user->department->name,
+                'slug' => $user->department->slug ?? null,
+            ] : null,
+            'latest_payment' => $latestPayment,
+            'payment_history' => $user->subscriptionPayments()
+                ->with('plan')
+                ->latest('id')
+                ->take(10)
+                ->get(),
+            'previous_subscriptions' => $user->subscriptions()
+                ->with('plan')
+                ->latest('id')
+                ->take(10)
+                ->get(),
         ]);
     }
 

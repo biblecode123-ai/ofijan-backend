@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 // ---------- USER SUBSCRIPTION ----------
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/subscriptions/my', [SubscriptionController::class, 'mySubscription']);
+    Route::get('/subscriptions/my-subscription', [SubscriptionController::class, 'mySubscription']);
 
     // Personalized Premium value summary for the student dashboard (own
     // department only; counts and price — never question content).

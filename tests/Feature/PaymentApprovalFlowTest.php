@@ -50,10 +50,12 @@ class PaymentApprovalFlowTest extends TestCase
             ?? $this->createUser('admin');
 
         // Fetch or create student user
+        $department = \App\Models\Department::create(['name' => 'Computer Science']);
         $this->studentUser = User::where('email', 'test_student@ofijan.com')->first()
             ?? $this->createUser('student', [
                 'email'         => 'test_student@ofijan.com',
                 'is_premium'    => false,
+                'department_id' => $department->id,
             ]);
 
         // Fetch the premium plan
@@ -71,6 +73,9 @@ class PaymentApprovalFlowTest extends TestCase
         // The BI revenue endpoint caches analytics; array-cache persists
         // across test methods in the same process, so clear it per test.
         Cache::flush();
+        
+        // Ensure department eligibility for testing
+        config(['services.premium.min_questions' => 0]);
 
         // Wrap each test in a transaction for isolation
         DB::beginTransaction();
@@ -148,6 +153,21 @@ class PaymentApprovalFlowTest extends TestCase
             $table->softDeletes();
         });
 
+        Schema::create('payment_accounts', function ($table) {
+            $table->id();
+            $table->string('name');
+            $table->string('account_number')->nullable();
+            $table->string('account_holder_name')->nullable();
+            $table->string('bank_name')->nullable();
+            $table->string('account_type')->nullable();
+            $table->string('qr_code')->nullable();
+            $table->text('instructions')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->integer('sort_order')->default(0);
+            $table->timestamps();
+            $table->softDeletes();
+        });
+
         Schema::create('subscription_payments', function ($table) {
             $table->id();
             $table->unsignedBigInteger('user_id');
@@ -188,20 +208,72 @@ class PaymentApprovalFlowTest extends TestCase
             . "WHERE status IN ('pending', 're_upload_requested')"
         );
 
-        Schema::create('payment_accounts', function ($table) {
+        Schema::create('questions', function ($table) {
             $table->id();
-            $table->string('name');
-            $table->string('account_number')->nullable();
-            $table->string('account_holder_name')->nullable();
-            $table->string('bank_name')->nullable();
-            $table->string('account_type')->nullable();
-            $table->string('qr_code')->nullable();
-            $table->text('instructions')->nullable();
-            $table->boolean('is_active')->default(true);
-            $table->integer('sort_order')->default(0);
+            $table->text('question_text');
+            $table->string('question_type');
+            $table->text('answer')->nullable();
+            $table->integer('points')->default(1);
+            $table->boolean('approved')->default(true);
+            $table->unsignedBigInteger('topic_id')->nullable();
+            $table->unsignedBigInteger('created_by')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
+
+        Schema::create('exam_questions', function ($table) {
+            $table->id();
+            $table->unsignedBigInteger('exam_id');
+            $table->unsignedBigInteger('question_id');
+            $table->integer('order_number')->default(0);
+            $table->integer('points')->default(1);
+            $table->timestamps();
+        });
+
+        Schema::create('exams', function ($table) {
+            $table->id();
+            $table->string('exam_title');
+            $table->unsignedBigInteger('department_id')->nullable();
+            $table->unsignedBigInteger('category_id')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->boolean('is_premium')->default(false);
+            $table->string('audience')->default('public');
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+            $table->string('lifecycle_status')->nullable();
+        });
+
+        Schema::create('topics', function ($table) {
+            $table->id();
+            $table->string('topic_name');
+            $table->unsignedBigInteger('chapter_id')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+        });
+        
+        Schema::create('chapters', function ($table) {
+            $table->id();
+            $table->string('name');
+            $table->unsignedBigInteger('course_id');
+            $table->timestamps();
+            $table->softDeletes();
+        });
+        
+        Schema::create('courses', function ($table) {
+            $table->id();
+            $table->string('name');
+            $table->string('code');
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+            $table->softDeletes();
+        });
+
+        Schema::create('course_department', function ($table) {
+            $table->unsignedBigInteger('course_id');
+            $table->unsignedBigInteger('department_id');
+        });
+
 
         Schema::create('subscriptions', function ($table) {
             $table->id();
