@@ -85,8 +85,9 @@ class PaymentController extends BaseController
                 'description'   => $plan->description,
             ],
             'payment_accounts' => $paymentAccounts,
+            'chapa_enabled'    => true,
             'instructions'     => [
-                '1' => "Send exactly ETB {$plan->price} to one of the accounts listed.",
+                '1' => "Send exactly ETB {$plan->price} to one of the accounts listed or use Chapa.",
                 '2' => 'Save your payment receipt / screenshot.',
                 '3' => 'Return here and upload the receipt to activate your subscription.',
             ],
@@ -404,6 +405,7 @@ class PaymentController extends BaseController
                 'amount'               => (float) $payment->amount,
                 'payment_method'       => $payment->payment_method,
                 'transaction_id'       => $payment->transaction_id,
+                'chapa_reference'      => $payment->payment_method === 'chapa' ? $payment->transaction_id : null,
                 'payment_date'         => $payment->payment_date?->format('M d, Y'),
                 'submitted_at'         => $payment->created_at?->format('M d, Y h:i A'),
                 'receipt_uploaded_at'  => $payment->receipt_uploaded_at?->format('M d, Y h:i A'),

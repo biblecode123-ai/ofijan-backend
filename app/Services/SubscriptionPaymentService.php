@@ -34,6 +34,7 @@ class SubscriptionPaymentService
             'amount'     => $data['amount'] ?? $plan->price,
             'screenshot' => $data['screenshot'] ?? null,
             'status'     => 'pending',
+            'department_id' => $user->department_id,
         ];
 
         // Add optional columns only if they exist in the table.
@@ -207,7 +208,7 @@ class SubscriptionPaymentService
     // Admin: Approve Payment
     // ──────────────────────────────────────────────────
 
-    public function approvePayment(int $paymentId, User $admin): SubscriptionPayment
+    public function approvePayment(int $paymentId, ?User $admin = null): SubscriptionPayment
     {
         DB::beginTransaction();
         try {
@@ -251,6 +252,7 @@ class SubscriptionPaymentService
                 'user_id' => $user->id,
                 'plan_id' => $plan->id,
                 'status'  => 'active',
+                'department_id' => $payment->department_id ?? $user->department_id,
             ];
 
             if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'start_date')) {
@@ -330,7 +332,7 @@ class SubscriptionPaymentService
                 PaymentAuditLog::record($payment, 'approved', $admin, 'admin', [
                     'old_status'    => $oldStatus,
                     'new_status'    => 'approved',
-                    'notes'         => "Approved by {$admin?->name}. Premium activated until {$endDate->format('Y-m-d')}.",
+                    'notes'         => "Approved by " . ($admin?->name ?? 'System') . ". Premium activated until {$endDate->format('Y-m-d')}.",
                     'plan_id'       => $plan->id,
                     'duration_days' => $durationDays,
                     'premium_until' => $endDate->toISOString(),

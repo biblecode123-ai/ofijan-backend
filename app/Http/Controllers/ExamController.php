@@ -36,11 +36,13 @@ class ExamController extends Controller
             $user = ($request->user('sanctum') ?? $request->user());
 
             $query = Exam::with(['category', 'creator', 'department'])
+                ->where(function($q) use ($user) {
+                    if ($user && $user->department_id) {
+                        $q->where('department_id', (int) $user->department_id)
+                          ->orWhereNull('department_id');
+                    }
+                })
                 ->orderBy('created_at', 'desc');
-
-            // Department isolation: a signed-in student only ever receives
-            // their own department (+ general) exams.
-            \App\Services\Exam\ExamAccessService::applyDepartmentScope($query, $user);
 
             // Exam audience rule: premium exams stay visible (previewable) to
             // signed-in students; tutorial/specific keep their entitlement.
@@ -222,14 +224,18 @@ class ExamController extends Controller
                 });
             }
 
-            if ($request->filled('dept_id')) {
-                $query->where('department_id', $request->dept_id);
+            // Department isolation: a signed-in student only ever receives
+            // their own department (+ general) exams.
+            if ($user && ! $isAdmin) {
+                $query->where(function($q) use ($user) {
+                    if ($user->department_id) {
+                        $q->where('department_id', (int) $user->department_id)
+                          ->orWhereNull('department_id');
+                    } else {
+                        $q->whereRaw('1 = 0');
+                    }
+                });
             }
-
-            // Department isolation + exam audience rule (ownership is applied
-            // in SQL, before pagination — the frontend never filters for us).
-            \App\Services\Exam\ExamAccessService::applyDepartmentScope($query, $user);
-            \App\Services\Exam\ExamAccessService::applyExamAudienceScope($query, $user);
 
             $exams = $this->paginateWithCursor($query, $request, $perPage);
 
@@ -403,12 +409,18 @@ class ExamController extends Controller
      * Effective allowed attempt modes for one exam. Used by the student
      * mode-selection page so the frontend never decides availability itself.
      */
-    public function allowedModes($id): \Illuminate\Http\JsonResponse
+    public function allowedModes(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::with(['allowedModes', 'category'])->find($id);
 
         if (!$exam) {
             return response()->json(['message' => 'Exam not found'], 404);
+        }
+
+        $decision = \App\Services\Exam\ExamAccessService::decide($request, $exam);
+        if (! $decision->allowed) {
+            $status = $decision->requiresAuth ? 401 : ($decision->code === 'EXAM_NOT_AVAILABLE' ? 404 : 403);
+            return response()->json($decision->denialPayload(), $status);
         }
 
         return response()->json([
@@ -518,7 +530,7 @@ class ExamController extends Controller
      *
      * @param  int  $id
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
         try {
             $exam = Exam::with(['category', 'creator', 'department', 'course', 'instructions', 'audienceAssignments'])->find($id);
@@ -527,11 +539,11 @@ class ExamController extends Controller
                 return response()->json(['message' => 'Exam not found'], 404);
             }
 
-            // Department isolation (defence in depth — the route also carries
-            // the `department` middleware on the versioned API).
-            $denial = \App\Services\Exam\ExamAccessService::departmentDenial(request()->user() ?? auth('sanctum')->user(), $exam);
-            if ($denial !== null) {
-                return response()->json($denial->denialPayload(), 403);
+            // Enforce both department and premium access rules.
+            $decision = \App\Services\Exam\ExamAccessService::decide($request, $exam);
+            if (! $decision->allowed) {
+                $status = $decision->requiresAuth ? 401 : ($decision->code === 'EXAM_NOT_AVAILABLE' ? 404 : 403);
+                return response()->json($decision->denialPayload(), $status);
             }
 
             return new ExamResource($exam);
@@ -959,7 +971,8 @@ class ExamController extends Controller
             $decision = \App\Services\Exam\ExamAccessService::decide($request, $exam);
 
             if (! $decision->allowed) {
-                return response()->json($decision->denialPayload(), 403);
+                $status = $decision->requiresAuth ? 401 : ($decision->code === 'EXAM_NOT_AVAILABLE' ? 404 : 403);
+                return response()->json($decision->denialPayload(), $status);
             }
 
             $orderedIds = \App\Services\Exam\ExamAccessService::orderedQuestionIds($exam);
@@ -1212,7 +1225,8 @@ class ExamController extends Controller
             $decision = \App\Services\Exam\ExamAccessService::decide($request, $exam);
 
             if (! $decision->allowed) {
-                return response()->json($decision->denialPayload(), 403);
+                $status = $decision->requiresAuth ? 401 : ($decision->code === 'EXAM_NOT_AVAILABLE' ? 404 : 403);
+                return response()->json($decision->denialPayload(), $status);
             }
 
             $orderedIds = \App\Services\Exam\ExamAccessService::orderedQuestionIds($exam);
@@ -1401,9 +1415,16 @@ class ExamController extends Controller
                 $query->where('department_id', $request->dept_id);
             }
 
-            // Department isolation + exam audience rule.
-            \App\Services\Exam\ExamAccessService::applyDepartmentScope($query, ($request->user('sanctum') ?? $request->user()));
-            \App\Services\Exam\ExamAccessService::applyExamAudienceScope($query, ($request->user('sanctum') ?? $request->user()));
+        // Department isolation + exam audience rule.
+        $user = $request->user('sanctum') ?? $request->user();
+        if ($user && !$user->hasAnyRole(['admin', 'encoder', 'teacher'])) {
+             $query->where(function($q) use ($user) {
+                $q->where('department_id', (int) $user->department_id)
+                  ->orWhereNull('department_id');
+             });
+        }
+        \App\Services\Exam\ExamAccessService::applyExamAudienceScope($query, $user);
+
 
             $exams = $query->paginate($perPage);
 

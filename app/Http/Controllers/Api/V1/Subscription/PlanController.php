@@ -11,15 +11,53 @@ class PlanController extends BaseController
 {
     /**
      * GET /api/v1/plans
-     * Public: returns all active plans (both free and paid).
+     * Public: returns all active plans with department eligibility.
      */
     public function index(Request $request)
     {
-        $plans = Plan::where('is_active', true)
-            ->orderByRaw('price DESC')
-            ->get();
+        $user = $request->user('sanctum') ?? $request->user();
+        $departmentId = $request->input('department_id') ?? $user?->department_id;
 
-        return $this->successResponse($plans);
+        $plans = Plan::where('is_active', true)
+            ->orderBy('price', 'asc')
+            ->get()
+            ->map(function ($plan) use ($departmentId) {
+                $features = $plan->feature_limits ?? [];
+                if (is_string($features)) {
+                    $features = json_decode($features, true) ?: [];
+                }
+
+                return [
+                    'id' => $plan->id,
+                    'name' => $plan->name,
+                    'price' => (string) $plan->price,
+                    'amount' => (float) $plan->price,
+                    'currency' => 'ETB',
+                    'duration_days' => (int) $plan->duration_days,
+                    'description' => $plan->description,
+                    'is_active' => (bool) $plan->is_active,
+                    'has_unlimited_access' => (bool) $plan->has_unlimited_access,
+                    'features' => $features,
+                    'feature_limits' => $features,
+                    'department_id' => $departmentId ? (int) $departmentId : null,
+                ];
+            });
+
+        $eligibility = $departmentId ? \App\Services\PremiumEligibilityService::payload((int) $departmentId) : null;
+
+        $response = [
+            'success' => true,
+            'message' => 'Plans retrieved successfully',
+            'meta' => ['version' => 'v1'],
+            'data' => $plans,
+            'plans' => $plans,
+        ];
+
+        if ($eligibility !== null) {
+            $response['eligibility'] = $eligibility;
+        }
+
+        return response()->json($response, 200);
     }
 
     /**

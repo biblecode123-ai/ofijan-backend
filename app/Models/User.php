@@ -226,6 +226,55 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if user has an active subscription for a specific department.
+     */
+    public function hasActiveSubscriptionForDepartment(?int $departmentId): bool
+    {
+        if ($departmentId === null) {
+            return $this->hasActiveSubscription();
+        }
+
+        if ((int) $this->department_id !== (int) $departmentId) {
+            return false;
+        }
+
+        return $this->subscriptions()
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->where(function ($q) use ($departmentId) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'department_id')) {
+                    $q->where('department_id', $departmentId)
+                      ->orWhereNull('department_id');
+                }
+            })
+            ->exists();
+    }
+
+    /**
+     * Check if user has an active Premium subscription for a specific department.
+     */
+    public function isPremiumForDepartment(?int $departmentId): bool
+    {
+        if ($this->hasAnyRole(['admin', 'encoder', 'teacher'])) {
+            return true;
+        }
+
+        if ($departmentId !== null && (int) $this->department_id !== (int) $departmentId) {
+            return false;
+        }
+
+        if ($this->hasActiveSubscriptionForDepartment($departmentId)) {
+            return true;
+        }
+
+        if ($this->is_premium && $this->premium_expires_at && $this->premium_expires_at->isFuture()) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
      * Check if user is a guest (not authenticated).
      *
      * @return bool

@@ -19,6 +19,7 @@ class SubscriptionPayment extends Model
     protected $fillable = [
         'user_id',
         'plan_id',
+        'department_id',
         'plan_name',
         'plan_price',
         'payment_account_id',
@@ -40,10 +41,9 @@ class SubscriptionPayment extends Model
     protected $casts = [
         // FK columns are cast to integers so strict ownership comparisons
         // (e.g. $payment->user_id !== $user->id) work on every driver.
-        // SQLite returns integer columns as strings, which made the strict
-        // re-upload ownership check throw "not your payment" in tests.
         'user_id'              => 'integer',
         'plan_id'              => 'integer',
+        'department_id'        => 'integer',
         'payment_account_id'   => 'integer',
         'admin_id'             => 'integer',
         'amount'               => 'decimal:2',
@@ -111,6 +111,11 @@ class SubscriptionPayment extends Model
     public function plan(): BelongsTo
     {
         return $this->belongsTo(Plan::class);
+    }
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
     }
 
     public function admin(): BelongsTo

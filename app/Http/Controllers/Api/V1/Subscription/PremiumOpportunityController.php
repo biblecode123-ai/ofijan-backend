@@ -77,6 +77,25 @@ class PremiumOpportunityController extends BaseController
 
         $price = $isPremium ? null : $this->premiumPlan();
 
+        $plans = Plan::where('is_active', true)
+            ->where('price', '>', 0)
+            ->orderBy('price', 'asc')
+            ->get()
+            ->map(function ($plan) use ($departmentId) {
+                return [
+                    'id' => $plan->id,
+                    'name' => $plan->name,
+                    'price' => (string) $plan->price,
+                    'amount' => (float) $plan->price,
+                    'currency' => 'ETB',
+                    'duration_days' => (int) $plan->duration_days,
+                    'description' => $plan->description,
+                    'is_active' => (bool) $plan->is_active,
+                    'has_unlimited_access' => (bool) $plan->has_unlimited_access,
+                    'department_id' => $departmentId,
+                ];
+            });
+
         $department = $departmentId !== null
             ? \App\Models\Department::query()->select('id', 'name')->find($departmentId)
             : null;
@@ -102,6 +121,7 @@ class PremiumOpportunityController extends BaseController
             'additional_questions' => $additionalQuestions,
 
             'price' => $price,
+            'plans' => $plans,
             'payment' => [
                 'status' => $paymentStatus,
                 'pending' => $pending,

@@ -127,7 +127,12 @@ class PublicExamController extends BaseController
 
         // Department isolation: a signed-in student only ever receives their
         // own department (+ general) exams — never another department's.
-        \App\Services\Exam\ExamAccessService::applyDepartmentScope($query, $user);
+        if ($user && ! \App\Services\EntitlementService::isStaff($user)) {
+             $query->where(function($q) use ($user) {
+                $q->where('department_id', (int) $user->department_id)
+                  ->orWhereNull('department_id');
+             });
+        }
 
         // Filter by department (a student cannot widen the scope with this
         // parameter: the isolation above is applied first and is authoritative).
@@ -155,6 +160,9 @@ class PublicExamController extends BaseController
                     'exam_title' => $exam->exam_title,
                     'total_time' => $exam->total_time,
                     'audience' => $exam->audience ?? 'public',
+                    'is_premium' => (bool) $exam->is_premium || ($exam->audience ?? 'public') === 'premium',
+                    'isPremium' => (bool) $exam->is_premium || ($exam->audience ?? 'public') === 'premium',
+                    'department_id' => $exam->department_id,
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
                         'category_name' => $exam->category->name,
@@ -203,25 +211,34 @@ class PublicExamController extends BaseController
             ], 400);
         }
 
-        $exam = Exam::with(['category', 'createdBy'])
+        $exam = Exam::with(['category', 'createdBy', 'department'])
             ->withCount(['questions as total_questions_count', 'questions as questions_count'])
             ->findOrFail($id);
 
-        // Department isolation: another department's exam is not disclosed at
-        // all (403 with the exact code the frontend maps to its lock dialog).
-        $denial = \App\Services\Exam\ExamAccessService::departmentDenial(($request->user('sanctum') ?? $request->user()), $exam);
-        if ($denial !== null) {
-            return response()->json($denial->denialPayload(), 403);
+        // Enforce both department and premium access rules.
+        $decision = \App\Services\Exam\ExamAccessService::decide($request, $exam);
+        if (! $decision->allowed) {
+            $status = $decision->requiresAuth ? 401 : ($decision->code === 'EXAM_NOT_AVAILABLE' ? 404 : 403);
+            return response()->json($decision->denialPayload(), $status);
         }
 
         return response()->json([
             'id' => $exam->id,
             'exam_title' => $exam->exam_title,
+            'name' => $exam->exam_title,
             'total_time' => $exam->total_time,
+            'audience' => $exam->audience ?? 'public',
+            'is_premium' => (bool) $exam->is_premium || ($exam->audience ?? 'public') === 'premium',
+            'isPremium' => (bool) $exam->is_premium || ($exam->audience ?? 'public') === 'premium',
+            'department_id' => $exam->department_id,
             'category' => $exam->category ? [
                 'id' => $exam->category->id,
                 'category_name' => $exam->category->name,
                 'slug' => $exam->category->slug,
+            ] : null,
+            'department' => $exam->department ? [
+                'id' => $exam->department->id,
+                'name' => $exam->department->name,
             ] : null,
             'questions_count' => $exam->total_questions_count,
             'created_at' => $exam->created_at,
@@ -264,25 +281,11 @@ class PublicExamController extends BaseController
                     ->exists();
             }
 
-            if ($exam->isGaming() || $isQuiz) {
-                if (! $user) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Login required',
-                        'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require authentication. Please log in to continue.',
-                        'code' => ($isQuiz ? 'QUIZ' : 'GAMING').'_REQUIRES_LOGIN',
-                        'require_login' => true,
-                    ], 401);
-                }
-                if (! $user->isPremium()) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Premium required',
-                        'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require a premium subscription. Please upgrade to access.',
-                        'code' => ($isQuiz ? 'QUIZ' : 'GAMING').'_REQUIRES_PREMIUM',
-                        'require_premium' => true,
-                    ], 403);
-                }
+            // Centralized Exam Access Authorization
+            $decision = ExamAccessService::decide($request, $exam);
+            if (! $decision->allowed) {
+                $status = $decision->requiresAuth ? 401 : ($decision->code === 'EXAM_NOT_AVAILABLE' ? 404 : 403);
+                return response()->json($decision->denialPayload(), $status);
             }
 
             if ($this->hasExceededDailyLimit($user)) {
@@ -294,18 +297,6 @@ class PublicExamController extends BaseController
                     'limit' => $limit,
                     'remaining_attempts' => 0,
                 ], 403);
-            }
-
-            // ── ACCESS: guest budget / department / premium preview ──────
-            // The `exam.access` middleware already denied every requester who
-            // may not open this exam; the SAME decision now CAPS the list, so
-            // questions past the window (guest budget exhausted, or question
-            // 11+ of a Premium exam for a non-Premium student) are never
-            // read from the database, let alone returned with solution data.
-            $decision = ExamAccessService::decide($request, $exam);
-
-            if (! $decision->allowed) {
-                return response()->json($decision->denialPayload(), 403);
             }
 
             $orderedIds = ExamAccessService::orderedQuestionIds($exam);
@@ -452,24 +443,11 @@ class PublicExamController extends BaseController
 
         $isQuiz = $exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz']);
 
-        // Gaming and Quiz exams require authentication and a premium subscription
-        if ($exam->isGaming() || $isQuiz) {
-            if (! $user) {
-                return response()->json([
-                    'message' => 'Login required',
-                    'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require authentication. Please log in to continue.',
-                    'code' => ($isQuiz ? 'QUIZ' : 'GAMING').'_REQUIRES_LOGIN',
-                    'require_login' => true,
-                ], 401);
-            }
-            if (! $user->isPremium()) {
-                return response()->json([
-                    'message' => 'Premium required',
-                    'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require a premium subscription. Please upgrade to access.',
-                    'code' => ($isQuiz ? 'QUIZ' : 'GAMING').'_REQUIRES_PREMIUM',
-                    'require_premium' => true,
-                ], 403);
-            }
+        // Centralized Exam Access Authorization
+        $decision = ExamAccessService::decide($request, $exam);
+        if (! $decision->allowed) {
+            $status = $decision->requiresAuth ? 401 : ($decision->code === 'EXAM_NOT_AVAILABLE' ? 404 : 403);
+            return response()->json($decision->denialPayload(), $status);
         }
 
         // Check daily attempt limit

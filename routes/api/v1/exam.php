@@ -28,15 +28,15 @@ Route::middleware('auth:sanctum')->post('/exam-questions/batch', [ExamQuestionCo
 Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
-Route::middleware(['audience', 'department'])->get('/exams/public/{id}', [PublicExamController::class, 'show']);
+Route::middleware(['audience', 'department', 'exam.access'])->get('/exams/public/{id}', [PublicExamController::class, 'show']);
 Route::middleware(['auth:sanctum', 'department', 'exam.access', 'premium', 'throttle:exam-content'])->get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions']);
 Route::get('/exams', [ExamController::class, 'index']);
-Route::middleware(['department'])->get('/exams/{id}', [ExamController::class, 'show']);
+Route::middleware(['department', 'exam.access'])->get('/exams/{id}', [ExamController::class, 'show']);
 
 // Exam attempt-mode catalog
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/exam-modes', [ExamController::class, 'modes']);
-    Route::get('/exams/{id}/allowed-modes', [ExamController::class, 'allowedModes']);
+    Route::middleware(['department', 'exam.access'])->get('/exams/{id}/allowed-modes', [ExamController::class, 'allowedModes']);
 });
 Route::middleware(['auth:sanctum', 'department', 'exam.access', 'throttle:exam-content'])->get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
 
@@ -47,7 +47,7 @@ Route::get('/exams/creator/{userId}', [ExamController::class, 'getByCreator']);
 Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
 
 // ---------- PROTECTED EXAM ENDPOINTS ----------
-Route::middleware(['auth:sanctum', 'department'])->group(function () {
+Route::middleware(['auth:sanctum', 'department', 'exam.access'])->group(function () {
     Route::post('/exams/public/{id}/start', [PublicExamController::class, 'startAttempt']);
     Route::post('/exams/public/attempt/{id}/submit', [PublicExamController::class, 'submitAttempt']);
 });

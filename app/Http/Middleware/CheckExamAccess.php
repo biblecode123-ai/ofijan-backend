@@ -37,7 +37,7 @@ class CheckExamAccess
         $decision = ExamAccessService::decide($request, $exam);
 
         if (! $decision->allowed) {
-            $status = $decision->requiresAuth ? 401 : 403;
+            $status = $decision->requiresAuth ? 401 : ($decision->code === 'EXAM_NOT_AVAILABLE' ? 404 : 403);
             return response()->json($decision->denialPayload(), $status);
         }
 

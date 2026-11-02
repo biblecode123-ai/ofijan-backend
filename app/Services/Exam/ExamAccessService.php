@@ -230,14 +230,12 @@ class ExamAccessService
             return $query;
         }
 
+        // Enforce strict department filtering
         if (! $user->department_id) {
-            return $query->whereNull('exams.department_id');
+            return $query->whereRaw('1 = 0'); // No department, no exams
         }
 
-        return $query->where(function ($q) use ($user) {
-            $q->whereNull('exams.department_id')
-                ->orWhere('exams.department_id', (int) $user->department_id);
-        });
+        return $query->where('exams.department_id', (int) $user->department_id);
     }
 
     /**
@@ -366,12 +364,20 @@ class ExamAccessService
     public static function decideFor(?User $user, Exam $exam): ExamAccessDecision
     {
         if (! $user) {
-            return self::decideForGuest(null);
+            return self::decideForGuest(null, $exam);
         }
 
         // Staff manage every department's content.
         if (EntitlementService::isStaff($user)) {
             return ExamAccessDecision::allow();
+        }
+
+        // ── 0. Active Exam check
+        if (isset($exam->is_active) && ! $exam->is_active) {
+            return ExamAccessDecision::deny(
+                'EXAM_NOT_AVAILABLE',
+                'This exam is currently not available.'
+            );
         }
 
         // ── 1. Department Access Enforcement (Priority 2)
@@ -410,14 +416,28 @@ class ExamAccessService
         }
 
         // ── 4. Premium content in student's department:
-        // Priority 6: Student has an active Premium subscription
-        if ($user->isPremium() || $user->isTutorial() || $user->hasActiveSubscription()) {
+        // Priority 6: Student has an active Premium subscription for THIS department
+        if ($user->hasActiveSubscriptionForDepartment($exam->department_id) || $user->isPremiumForDepartment($exam->department_id)) {
             return ExamAccessDecision::allow();
+        }
+
+        // Priority 2b: Student has an active subscription in a DIFFERENT department
+        if ($user->hasActiveSubscription() || $user->isPremium()) {
+            return ExamAccessDecision::deny(
+                'DEPARTMENT_ACCESS_DENIED',
+                'Your Premium subscription is for another department. Subscriptions are department-specific.'
+            );
         }
 
         // Priority 4: Student has a pending payment awaiting approval
         $hasPending = $user->subscriptionPayments()
             ->whereIn('status', ['pending', 're_upload_requested'])
+            ->when($exam->department_id, function ($q, $deptId) {
+                $q->where(function ($subQ) use ($deptId) {
+                    $subQ->where('department_id', $deptId)
+                        ->orWhereNull('department_id');
+                });
+            })
             ->exists();
         if ($hasPending) {
             return ExamAccessDecision::deny(
@@ -431,7 +451,14 @@ class ExamAccessService
             ->where(function ($q) {
                 $q->where('status', 'expired')
                     ->orWhere('end_date', '<=', now());
-            })->exists() || ($user->premium_expires_at && $user->premium_expires_at->isPast());
+            })
+            ->when($exam->department_id, function ($q, $deptId) {
+                $q->where(function ($subQ) use ($deptId) {
+                    $subQ->where('department_id', $deptId)
+                        ->orWhereNull('department_id');
+                });
+            })
+            ->exists() || ($user->premium_expires_at && $user->premium_expires_at->isPast());
         if ($hasExpired) {
             return ExamAccessDecision::deny(
                 'PREMIUM_SUBSCRIPTION_EXPIRED',
@@ -461,10 +488,10 @@ class ExamAccessService
     public static function decideForGuest(?string $guestId, ?Exam $exam = null): ExamAccessDecision
     {
         if ($exam) {
-            if ($exam->department_id) {
+            if (isset($exam->is_active) && ! $exam->is_active) {
                 return ExamAccessDecision::deny(
-                    'DEPARTMENT_ACCESS_DENIED',
-                    "This is not your department's exam.",
+                    'EXAM_NOT_AVAILABLE',
+                    'This exam is currently not available.',
                     requiresAuth: true,
                     guest: true,
                 );

@@ -136,12 +136,38 @@ final class ExamAccessDecision
     /** Body of the 403 the middleware answers for a denied request. */
     public function denialPayload(): array
     {
-        return [
+        $payload = [
             'success' => false,
             'message' => $this->message,
             'code' => $this->code,
             'error_code' => $this->code,
             'requires_auth' => $this->requiresAuth,
         ];
+
+        // Attach eligible plans for subscription-related denials so frontend has them immediately
+        if (in_array($this->code, ['PREMIUM_SUBSCRIPTION_REQUIRED', 'SUBSCRIPTION_EXPIRED', 'PREMIUM_SUBSCRIPTION_EXPIRED'], true)) {
+            try {
+                $payload['plans'] = \App\Models\Plan::where('is_active', true)
+                    ->where('price', '>', 0)
+                    ->orderBy('price', 'asc')
+                    ->get()
+                    ->map(fn ($p) => [
+                        'id' => $p->id,
+                        'name' => $p->name,
+                        'price' => (string) $p->price,
+                        'amount' => (float) $p->price,
+                        'currency' => 'ETB',
+                        'duration_days' => (int) $p->duration_days,
+                        'description' => $p->description,
+                        'features' => $p->feature_limits ?? [],
+                    ])
+                    ->values()
+                    ->all();
+            } catch (\Throwable $e) {
+                // Ignore if DB is not available
+            }
+        }
+
+        return $payload;
     }
 }

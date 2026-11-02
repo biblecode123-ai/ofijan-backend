@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Payment\ChapaPaymentController;
 use App\Http\Controllers\Api\V1\Payment\PaymentController;
 use App\Http\Controllers\Api\V1\Payment\PaymentAccountController;
 use Illuminate\Support\Facades\Route;
@@ -14,12 +15,17 @@ use Illuminate\Support\Facades\Route;
 Route::get('/payment-accounts', [PaymentAccountController::class, 'index']);
 Route::get('/payment-accounts/{id}', [PaymentAccountController::class, 'show']);
 
+// ---------- CHAPA WEBHOOK ----------
+Route::post('/payments/chapa/webhook', [ChapaPaymentController::class, 'webhook']);
+
 // ---------- PAYMENT INSTRUCTIONS (Public: plan + accounts for Phase 2) ----------
 Route::get('/plans/{planId}/payment-instructions', [PaymentController::class, 'getPaymentInstructions']);
 
 // ---------- USER PAYMENT ----------
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/payments/initiate', [PaymentController::class, 'initiate']);
+    Route::post('/payments/chapa/initiate', [ChapaPaymentController::class, 'initiate']);
+    Route::post('/payments/chapa/verify/{txRef}', [ChapaPaymentController::class, 'verify']);
     Route::post('/payments/submit-proof', [PaymentController::class, 'submitPaymentProof']);
     Route::post('/payments/{id}/re-upload', [PaymentController::class, 'reUploadReceipt']);
     Route::get('/payments/my', [PaymentController::class, 'myPayments']);
