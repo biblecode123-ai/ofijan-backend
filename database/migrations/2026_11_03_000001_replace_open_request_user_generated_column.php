@@ -9,13 +9,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('subscription_payments')) {
+        if (! Schema::hasTable('subscription_payments')) {
             return;
         }
 
         $driver = DB::connection()->getDriverName();
 
-        if (!in_array($driver, ['mysql', 'mariadb'], true)) {
+        if (! in_array($driver, ['mysql', 'mariadb'], true)) {
             return;
         }
 
@@ -36,7 +36,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasColumn('subscription_payments', 'open_request_status')) {
+        if (! Schema::hasColumn('subscription_payments', 'open_request_status')) {
             Schema::table('subscription_payments', function (Blueprint $table) {
                 $table->unsignedTinyInteger('open_request_status')
                     ->nullable()
