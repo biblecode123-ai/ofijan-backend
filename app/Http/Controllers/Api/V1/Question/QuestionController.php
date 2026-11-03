@@ -426,6 +426,9 @@ class QuestionController extends BaseController
             'images.*' => 'required|image|max:10240|mimes:jpg,jpeg,png,webp',
             'exam_id' => 'required|integer|exists:exams,id',
             'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
+            'topic_id' => 'nullable|integer|exists:topics,id',
+            'chapter_id' => 'nullable|integer|exists:chapters,id',
+            'course_id' => 'nullable|integer|exists:courses,id',
             'question_type' => 'required|in:multiple_choice,true_false,essay,blank',
             'question_text' => 'required|string',
             'points' => 'nullable|integer|min:1',
@@ -472,6 +475,28 @@ class QuestionController extends BaseController
                         'chapter_id' => $chapter->id,
                         'course_id' => $course->id,
                     ];
+                } elseif ($request->filled('topic_id')) {
+                    $topic = \App\Models\Topic::with('chapter.course')->findOrFail((int) $request->input('topic_id'));
+                    if ($request->filled('chapter_id') && (int) $request->input('chapter_id') !== (int) $topic->chapter_id) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'chapter_id' => ['Chapter does not belong to the selected topic.'],
+                        ]);
+                    }
+                    if ($request->filled('course_id') && (int) $request->input('course_id') !== (int) $topic->chapter?->course_id) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'course_id' => ['Course does not belong to the selected topic.'],
+                        ]);
+                    }
+                    $classification['chapter_id'] = $topic->chapter_id;
+                    $classification['course_id'] = $topic->chapter?->course_id;
+                } elseif ($request->filled('chapter_id')) {
+                    $chapter = \App\Models\Chapter::with('course')->findOrFail((int) $request->input('chapter_id'));
+                    if ($request->filled('course_id') && (int) $request->input('course_id') !== (int) $chapter->course_id) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'course_id' => ['Course does not belong to the selected chapter.'],
+                        ]);
+                    }
+                    $classification['course_id'] = $chapter->course_id;
                 }
 
                 $createdQuestions = [];
