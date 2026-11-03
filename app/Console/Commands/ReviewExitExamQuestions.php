@@ -133,7 +133,9 @@ class ReviewExitExamQuestions extends Command
                     }
 
                     if ($updates !== []) {
-                        $question->fill($updates)->save();
+                        DB::transaction(function () use ($question, $updates) {
+                            $question->fill($updates)->save();
+                        });
                         $saved++;
                         $record['applied'] = true;
                         $record['updated_fields'] = array_keys($updates);
