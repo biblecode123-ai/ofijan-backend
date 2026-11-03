@@ -69,16 +69,19 @@ return new class extends Migration
             return;
         }
 
-        // MySQL / MariaDB: emulate the partial index with a generated column.
+        // MySQL / MariaDB: use a generated marker based only on status.
+        // Do not derive this column from user_id: that column has an ON DELETE
+        // CASCADE foreign key, which conflicts with MySQL's generated-column
+        // foreign-key restrictions when the generated column is indexed.
         Schema::table('subscription_payments', function (Blueprint $table) {
-            $table->unsignedBigInteger('open_request_user_id')
+            $table->unsignedTinyInteger('open_request_status')
                 ->nullable()
-                ->storedAs("CASE WHEN status IN ('pending','re_upload_requested') THEN user_id ELSE NULL END");
+                ->storedAs("CASE WHEN status IN ('pending','re_upload_requested') THEN 1 ELSE NULL END");
         });
 
         DB::statement(
             'ALTER TABLE subscription_payments '
-            . 'ADD UNIQUE INDEX subscription_payments_open_request_unique (plan_id, open_request_user_id)'
+            . 'ADD UNIQUE INDEX subscription_payments_open_request_unique (user_id, plan_id, open_request_status)'
         );
     }
 
@@ -96,9 +99,23 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('subscription_payments', function (Blueprint $table) {
-            $table->dropUnique('subscription_payments_open_request_unique');
-            $table->dropColumn('open_request_user_id');
-        });
+        $index = DB::selectOne(
+            'SELECT COUNT(*) AS aggregate FROM information_schema.statistics '
+            . 'WHERE table_schema = DATABASE() '
+            . 'AND table_name = ? AND index_name = ?',
+            ['subscription_payments', 'subscription_payments_open_request_unique']
+        );
+
+        if ((int) ($index->aggregate ?? 0) > 0) {
+            DB::statement('ALTER TABLE subscription_payments DROP INDEX subscription_payments_open_request_unique');
+        }
+
+        foreach (['open_request_status', 'open_request_user_id'] as $column) {
+            if (Schema::hasColumn('subscription_payments', $column)) {
+                Schema::table('subscription_payments', function (Blueprint $table) use ($column) {
+                    $table->dropColumn($column);
+                });
+            }
+        }
     }
 };
