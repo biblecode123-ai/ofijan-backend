@@ -97,28 +97,24 @@ class PremiumAccessAuditController extends BaseController
                 ->where('status', 'active')
                 ->where('end_date', '>', now())
                 ->whereIn('source', ['admin', 'giveaway'])->exists();
-            $activeSubscription = Subscription::where('user_id', $id)
-                ->where('status', 'active')
-                ->where('end_date', '>', now())
-                ->exists();
-            $legacyEntitlement = $user->is_premium
-                && $user->premium_expires_at
-                && $user->premium_expires_at->isFuture();
-
-            if ($approvedPayments || $pendingPayments || $manualGrant || $activeSubscription || $legacyEntitlement) {
-                throw ValidationException::withMessages([
-                    'user' => ['This account has payment or manual-grant evidence and cannot be revoked by this audit action. Review the account manually.'],
-                ]);
-            }
-
             $activeSubscriptions = Subscription::where('user_id', $id)
                 ->where('status', 'active')
                 ->where('end_date', '>', now())
                 ->lockForUpdate()
                 ->get();
+            $legacyEntitlement = $user->is_premium
+                && $user->premium_expires_at
+                && $user->premium_expires_at->isFuture();
 
-            $cancelledIds = $activeSubscriptions->pluck('id')->all();
-            Subscription::whereIn('id', $cancelledIds)->update(['status' => 'cancelled']);
+            if ($approvedPayments || $pendingPayments || $manualGrant || $activeSubscriptions->isNotEmpty() || $legacyEntitlement) {
+                throw ValidationException::withMessages([
+                    'user' => ['This account has payment, active-subscription, or legacy-entitlement evidence and cannot be revoked by this audit action. Review the account manually.'],
+                ]);
+            }
+
+            // Eligible accounts have no active subscriptions; retain this field
+            // in the audit record for compatibility with the CMS response.
+            $cancelledIds = [];
 
             $before = [
                 'is_premium' => (bool) $user->is_premium,
