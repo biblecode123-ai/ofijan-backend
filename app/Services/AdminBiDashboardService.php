@@ -1389,18 +1389,22 @@ class AdminBiDashboardService
                 COUNT(*) as answered_questions,
                 SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct_answers,
                 COUNT(DISTINCT ea.id) as completed_attempts,
-                COUNT(DISTINCT ea.user_id) as participating_students,
+                COUNT(DISTINCT insight_users.id) as participating_students,
                 COUNT(DISTINCT COALESCE(q.course_id, ch.course_id)) as courses_with_activity
             ')->first();
 
-            $aggregate = function (string $idExpression, string $nameExpression) use ($base) {
-                return (clone $base)
+            $aggregate = function (string $idExpression, string $nameExpression, ?string $notNullExpression = null) use ($base) {
+                $query = (clone $base);
+                if ($notNullExpression !== null) {
+                    $query->whereNotNull(DB::raw($notNullExpression));
+                }
+                return $query
                     ->selectRaw($idExpression . ' as item_id')
                     ->selectRaw($nameExpression . ' as name')
                     ->selectRaw('COUNT(*) as answered_questions')
                     ->selectRaw('SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct_answers')
                     ->selectRaw('COUNT(DISTINCT ea.id) as attempts')
-                    ->selectRaw('COUNT(DISTINCT ea.user_id) as students')
+                    ->selectRaw('COUNT(DISTINCT insight_users.id) as students')
                     ->groupByRaw($idExpression . ', ' . $nameExpression)
                     ->havingRaw('COUNT(*) >= 5')
                     ->orderByRaw('(SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) / COUNT(*)) ASC')
@@ -1423,20 +1427,24 @@ class AdminBiDashboardService
             };
 
             $courses = $aggregate('COALESCE(q.course_id, ch.course_id)', 'c.name');
-            $chapters = $aggregate('q.chapter_id', 'ch.name');
-            $topics = $aggregate('q.topic_id', 't.topic_name');
+            $chapters = $aggregate('q.chapter_id', 'ch.name', 'q.chapter_id');
+            $topics = $aggregate('q.topic_id', 't.topic_name', 'q.topic_id');
 
             $answered = (int) ($summary->answered_questions ?? 0);
             $correct = (int) ($summary->correct_answers ?? 0);
             $students = (int) ($summary->participating_students ?? 0);
 
-            $publicHighlights = collect(array_merge($courses, $chapters, $topics))
+            $publicHighlights = collect(array_merge(
+                array_map(fn ($item) => array_merge(['level' => 'Course'], $item), $courses),
+                array_map(fn ($item) => array_merge(['level' => 'Chapter'], $item), $chapters),
+                array_map(fn ($item) => array_merge(['level' => 'Topic'], $item), $topics),
+            ))
                 ->filter(fn ($item) => $item['students'] >= 10 && $item['answered_questions'] >= 20)
                 ->sortBy('success_rate')
                 ->take(8)
                 ->values()
                 ->map(fn ($item) => [
-                    'level' => isset($item['id']) ? 'curriculum' : 'curriculum',
+                    'level' => $item['level'],
                     'name' => $item['name'],
                     'students' => $item['students'],
                     'answered_questions' => $item['answered_questions'],
