@@ -454,6 +454,7 @@ class BiDashboardAnalyticsTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.summary.participating_students', 0)
             ->assertJsonPath('data.summary.answered_questions', 0)
+            ->assertJsonPath('data.difficult_questions', [])
             ->assertJsonPath('data.methodology.minimum_group_size', 10);
 
         $this->biGet($admin, 'student-insights', [
