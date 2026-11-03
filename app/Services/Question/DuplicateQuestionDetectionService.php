@@ -27,7 +27,7 @@ class DuplicateQuestionDetectionService
             ];
         }
 
-        if (!$exam->department_id) {
+        if (! $exam->department_id) {
             return [
                 'department_id' => null,
                 'exact_duplicates' => [],
