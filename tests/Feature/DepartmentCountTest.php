@@ -101,6 +101,51 @@ class DepartmentCountTest extends TestCase
         return collect($payload['data'] ?? [])->firstWhere('id', $deptId);
     }
 
+
+    public function test_admin_statistics_endpoint_returns_compact_per_exam_metadata(): void
+    {
+        $examId = $this->makeExam('Statistics Exam');
+        $questionId = $this->makeQuestion('Statistics question');
+        DB::table('questions')->where('id', $questionId)->update([
+            'explanation' => 'Because the premise is true.',
+            'domain' => 'cognitive',
+            'difficulty' => 'easy',
+            'bloom_level' => 'remember',
+        ]);
+        $this->linkPivot($examId, $questionId, 1);
+
+        Sanctum::actingAs(User::findOrFail($this->creatorId));
+
+        $payload = $this->getJson('/api/v1/admin/departments/statistics')
+            ->assertOk()
+            ->json('data');
+
+        $department = collect($payload)->firstWhere('department_id', $this->deptId);
+        $this->assertNotNull($department);
+        $this->assertSame(1, (int) $department['exams_count']);
+        $this->assertSame(1, (int) $department['total_questions']);
+        $this->assertSame(1, (int) $department['questions']['withExplanation']);
+        $this->assertSame(1, (int) $department['questions']['withAnswer']);
+        $this->assertSame(1, (int) $department['exams'][0]['questions']['withDifficulty']);
+        $this->assertArrayNotHasKey('question_text', $department['exams'][0]);
+    }
+
+    public function test_statistics_endpoint_includes_exams_with_no_questions(): void
+    {
+        $this->makeExam('Empty Statistics Exam');
+        Sanctum::actingAs(User::findOrFail($this->creatorId));
+
+        $payload = $this->getJson('/api/v1/admin/departments/statistics')
+            ->assertOk()
+            ->json('data');
+
+        $department = collect($payload)->firstWhere('department_id', $this->deptId);
+        $this->assertNotNull($department);
+        $this->assertSame(1, (int) $department['exams_count']);
+        $this->assertSame(0, (int) $department['total_questions']);
+        $this->assertSame(0, (int) $department['exams'][0]['questions']['total']);
+    }
+
     public function test_department_questions_count_matches_pivot_not_question_bank(): void
     {
         $examA = $this->makeExam('Count Exam A');
