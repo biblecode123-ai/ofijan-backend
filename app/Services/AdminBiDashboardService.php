@@ -1358,6 +1358,173 @@ class AdminBiDashboardService
     }
     // ────────────────────────────────────────────────────────────
 
+
+    /**
+     * Student learning outcomes and curriculum difficulty, derived from completed
+     * exam attempts and submitted answers. Public highlights are aggregated and
+     * suppressed unless at least ten distinct students contributed.
+     */
+    public function getStudentInsights(?string $dateFrom = null, ?string $dateTo = null): array
+    {
+        $cacheKey = 'bi_student_insights_' . md5(($dateFrom ?? 'all') . '|' . ($dateTo ?? 'all'));
+
+        return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () use ($dateFrom, $dateTo) {
+            $base = DB::table('student_answers as sa')
+                ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
+                ->join('questions as q', 'q.id', '=', 'sa.question_id')
+                ->join('users as insight_users', 'insight_users.id', '=', 'ea.user_id')
+                ->join('roles as insight_roles', 'insight_roles.id', '=', 'insight_users.role_id')
+                ->where('insight_roles.slug', 'student')
+                ->leftJoin('chapters as ch', 'ch.id', '=', 'q.chapter_id')
+                ->leftJoin('topics as t', 't.id', '=', 'q.topic_id')
+                ->leftJoin('courses as c', 'c.id', '=', DB::raw('COALESCE(q.course_id, ch.course_id)'))
+                ->whereNotNull('ea.end_time')
+                ->whereNull('ea.deleted_at')
+                ->whereNull('ch.deleted_at')
+                ->whereNull('t.deleted_at')
+                ->where(function ($query) {
+                    $query->whereNotNull('sa.answered_at')
+                        ->orWhereNotNull('sa.selected_option_id')
+                        ->orWhereNotNull('sa.selected_option')
+                        ->orWhereNotNull('sa.answer_text');
+                })
+                ->where(function ($query) {
+                    $query->where('q.question_type', '!=', 'essay')
+                        ->orWhereNotNull('sa.graded_at');
+                });
+
+            if ($dateFrom) {
+                $base->whereDate('ea.end_time', '>=', $dateFrom);
+            }
+            if ($dateTo) {
+                $base->whereDate('ea.end_time', '<=', $dateTo);
+            }
+
+            $summary = (clone $base)->selectRaw('
+                COUNT(*) as answered_questions,
+                SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct_answers,
+                COUNT(DISTINCT ea.id) as attempts_with_answers,
+                COUNT(DISTINCT insight_users.id) as participating_students,
+                COUNT(DISTINCT COALESCE(q.course_id, ch.course_id)) as courses_with_activity
+            ')->first();
+
+            // Practice-score trend is reported separately from exam-answer correctness.
+            // It is a platform-wide trend, not a matched-student causal improvement claim.
+            $trendStart = $dateFrom
+                ? Carbon::parse($dateFrom)->startOfDay()
+                : now()->subWeeks(7)->startOfWeek();
+            $trendEnd = $dateTo ? Carbon::parse($dateTo)->endOfDay() : now()->endOfWeek();
+
+            $practiceTrend = DB::table('study_quizzes as sq')
+                ->join('users as practice_users', 'practice_users.id', '=', 'sq.student_id')
+                ->join('roles as practice_roles', 'practice_roles.id', '=', 'practice_users.role_id')
+                ->where('practice_roles.slug', 'student')
+                ->where('sq.status', 'completed')
+                ->where('sq.size', '>', 0)
+                ->whereNotNull('sq.score')
+                ->whereBetween('sq.created_at', [$trendStart, $trendEnd])
+                ->selectRaw('YEARWEEK(sq.created_at, 3) as week_key')
+                ->selectRaw('MIN(DATE(sq.created_at)) as week_start')
+                ->selectRaw('COUNT(*) as quizzes')
+                ->selectRaw('COUNT(DISTINCT practice_users.id) as students')
+                ->selectRaw('AVG((sq.score / NULLIF(sq.size, 0)) * 100) as average_score')
+                ->groupByRaw('YEARWEEK(sq.created_at, 3)')
+                ->orderBy('week_key')
+                ->get()
+                ->map(fn ($row) => [
+                    'week_start' => (string) $row->week_start,
+                    'quizzes' => (int) $row->quizzes,
+                    'students' => (int) $row->students,
+                    'average_score' => round((float) $row->average_score, 1),
+                ])->values()->all();
+
+            $aggregate = function (string $idExpression, string $nameExpression, ?string $notNullExpression = null) use ($base) {
+                $query = (clone $base);
+                if ($notNullExpression !== null) {
+                    $query->whereNotNull(DB::raw($notNullExpression));
+                }
+                return $query
+                    ->selectRaw($idExpression . ' as item_id')
+                    ->selectRaw($nameExpression . ' as name')
+                    ->selectRaw('COUNT(*) as answered_questions')
+                    ->selectRaw('SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct_answers')
+                    ->selectRaw('COUNT(DISTINCT ea.id) as attempts')
+                    ->selectRaw('COUNT(DISTINCT insight_users.id) as students')
+                    ->groupByRaw($idExpression . ', ' . $nameExpression)
+                    ->havingRaw('COUNT(*) >= 5')
+                    ->orderByRaw('(SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) / COUNT(*)) ASC')
+                    ->limit(20)
+                    ->get()
+                    ->map(function ($row) {
+                        $answered = (int) $row->answered_questions;
+                        $correct = (int) $row->correct_answers;
+                        return [
+                            'id' => $row->item_id,
+                            'name' => $row->name ?: 'Unclassified',
+                            'answered_questions' => $answered,
+                            'correct_answers' => $correct,
+                            'attempts' => (int) $row->attempts,
+                            'students' => (int) $row->students,
+                            'success_rate' => $answered > 0 ? round(($correct / $answered) * 100, 1) : 0,
+                            'failure_rate' => $answered > 0 ? round((($answered - $correct) / $answered) * 100, 1) : 0,
+                        ];
+                    })->values()->all();
+            };
+
+            $courses = $aggregate('COALESCE(q.course_id, ch.course_id)', 'c.name');
+            $chapters = $aggregate('q.chapter_id', 'ch.name', 'q.chapter_id');
+            $topics = $aggregate('q.topic_id', 't.topic_name', 'q.topic_id');
+
+            $answered = (int) ($summary->answered_questions ?? 0);
+            $correct = (int) ($summary->correct_answers ?? 0);
+            $students = (int) ($summary->participating_students ?? 0);
+
+            $publicHighlights = collect(array_merge(
+                array_map(fn ($item) => array_merge(['level' => 'Course'], $item), $courses),
+                array_map(fn ($item) => array_merge(['level' => 'Chapter'], $item), $chapters),
+                array_map(fn ($item) => array_merge(['level' => 'Topic'], $item), $topics),
+            ))
+                ->filter(fn ($item) => $item['students'] >= 10 && $item['answered_questions'] >= 20)
+                ->sortBy('success_rate')
+                ->take(8)
+                ->values()
+                ->map(fn ($item) => [
+                    'level' => $item['level'],
+                    'name' => $item['name'],
+                    'students' => $item['students'],
+                    'answered_questions' => $item['answered_questions'],
+                    'success_rate' => $item['success_rate'],
+                    'failure_rate' => $item['failure_rate'],
+                ])->all();
+
+            return [
+                'period' => ['date_from' => $dateFrom, 'date_to' => $dateTo],
+                'summary' => [
+                    'participating_students' => $students,
+                    'attempts_with_answers' => (int) ($summary->attempts_with_answers ?? 0),
+                    'answered_questions' => $answered,
+                    'correct_answers' => $correct,
+                    'overall_success_rate' => $answered > 0 ? round(($correct / $answered) * 100, 1) : 0,
+                    'courses_with_activity' => (int) ($summary->courses_with_activity ?? 0),
+                ],
+                'practice_score_trend' => $practiceTrend,
+                'difficulty' => [
+                    'courses' => $courses,
+                    'chapters' => $chapters,
+                    'topics' => $topics,
+                ],
+                'public_highlights' => $publicHighlights,
+                'methodology' => [
+                    'attempt_scope' => 'Only attempts with an end_time are included.',
+                    'answer_scope' => 'Counts submitted answer records; correctness is based on stored grading.',
+                    'minimum_group_size' => 10,
+                    'public_data' => 'Aggregated only; no student-level records are returned.',
+                    'practice_trend' => 'Weekly average scores are based on completed study quizzes; they are descriptive and not proof of causal improvement.',
+                ],
+            ];
+        });
+    }
+
     public function getAllMetrics(): array
     {
         return [

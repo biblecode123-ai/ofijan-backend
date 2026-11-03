@@ -436,4 +436,29 @@ class BiDashboardAnalyticsTest extends TestCase
         $this->biGet($admin, 'mode-analytics', ['date_from' => '2026-05-01', 'date_to' => '2026-01-01'])->assertStatus(422);
         $this->biGet($admin, 'department-analytics', ['date_from' => 'garbage'])->assertStatus(422);
     }
+
+    /** @test */
+    public function student_insights_endpoint_is_admin_only_and_returns_safe_empty_aggregates()
+    {
+        $this->getJson('/api/v1/admin/bi/dashboard/student-insights')->assertStatus(401);
+
+        $student = $this->studentUser();
+        $this->actingAs($student, 'sanctum')
+            ->getJson('/api/v1/admin/bi/dashboard/student-insights')
+            ->assertStatus(403);
+
+        $admin = $this->adminUser();
+        $response = $this->biGet($admin, 'student-insights');
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.summary.participating_students', 0)
+            ->assertJsonPath('data.summary.answered_questions', 0)
+            ->assertJsonPath('data.methodology.minimum_group_size', 10);
+
+        $this->biGet($admin, 'student-insights', [
+            'date_from' => now()->addDay()->toDateString(),
+        ])->assertStatus(422);
+    }
+
 }
