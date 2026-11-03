@@ -174,14 +174,7 @@ class User extends Authenticatable
      */
     public function isPremium(): bool
     {
-        // Free-launch mode: while payments are on hold every account gets
-        // premium-level access (question limits lifted, premium exams visible,
-        // quiz/gaming modes unlocked). Flip the `payments_enabled` system
-        // setting to true to re-enable monetization without a code deploy.
-        if (! SystemSetting::paymentsEnabled()) {
-            return true;
-        }
-
+        // Premium must be earned through a valid legacy entitlement or active subscription.
         // Check legacy premium fields first
         if ($this->is_premium && $this->premium_expires_at && $this->premium_expires_at->isFuture()) {
             return true;
