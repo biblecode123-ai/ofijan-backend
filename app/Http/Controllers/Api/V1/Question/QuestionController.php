@@ -545,7 +545,7 @@ class QuestionController extends BaseController
             $result = DB::transaction(function () use ($request, $question) {
                 $questionData = $request->except(['matching_pairs', 'options', 'matching_data']);
 
-                if ($request->filled('sub_topic_id')) {
+                if ($request->exists('sub_topic_id') && $request->filled('sub_topic_id')) {
                     $subTopic = \App\Models\SubTopic::with('topic.chapter.course')->findOrFail((int) $request->input('sub_topic_id'));
                     $topic = $subTopic->topic;
                     $chapter = $topic?->chapter;
@@ -578,8 +578,9 @@ class QuestionController extends BaseController
                         $questionData['chapter_id'] = $topic->chapter_id;
                         $questionData['course_id'] = $topic->chapter?->course_id;
                     }
-                    $questionData['sub_topic_id'] = null;
-                }
+                    if ($request->exists('sub_topic_id') && $request->input('sub_topic_id') === null) {
+                        $questionData['sub_topic_id'] = null;
+                    }
                  // Map frontend field names to database columns
                 if (isset($questionData['knowledge_domain'])) {
                     $questionData['domain'] = $questionData['knowledge_domain'];
