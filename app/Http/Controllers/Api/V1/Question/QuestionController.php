@@ -190,18 +190,18 @@ class QuestionController extends BaseController
 
                 // A question is classified by one canonical subtopic. Derive all ancestors
                 // server-side; never trust independently supplied parent IDs.
-                $subTopic = \\App\\Models\\SubTopic::with('topic.chapter.course')->findOrFail((int) $request->input('sub_topic_id'));
+                $subTopic = \App\Models\SubTopic::with('topic.chapter.course')->findOrFail((int) $request->input('sub_topic_id'));
                 $topic = $subTopic->topic;
                 $chapter = $topic?->chapter;
                 $course = $chapter?->course;
                 if (! $topic || ! $chapter || ! $course) {
-                    throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                    throw \Illuminate\Validation\ValidationException::withMessages([
                         'sub_topic_id' => ['The selected subtopic must belong to a complete Topic → Chapter → Course hierarchy.'],
                     ]);
                 }
                 foreach (['topic_id' => $topic->id, 'chapter_id' => $chapter->id, 'course_id' => $course->id] as $field => $derivedId) {
                     if ($request->filled($field) && (int) $request->input($field) !== (int) $derivedId) {
-                        throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                        throw \Illuminate\Validation\ValidationException::withMessages([
                             $field => ['This value does not match the selected subtopic hierarchy.'],
                         ]);
                     }
@@ -220,7 +220,9 @@ class QuestionController extends BaseController
                         $fileName = 'questions/'.uniqid().'.'.$image_type;
                         Storage::disk('public')->put($fileName, $image_base64);
                         $questionData['question_image'] = $fileName;
-                    } catch (\Exception $e) {
+                    } catch (\Illuminate\Validation\ValidationException $e) {
+            return $this->validationErrorResponse($e->errors());
+        } catch (\Exception $e) {
                         Log::error('Failed to decode base64 image on store: '.$e->getMessage());
                         unset($questionData['question_image']);
                     }
@@ -365,13 +367,13 @@ class QuestionController extends BaseController
 
                 // Resolve the question's classification from its selected subtopic.
                 // Avoid synthetic "General" topics that bypass the curriculum hierarchy.
-                $subTopic = \\App\\Models\\SubTopic::with('topic.chapter.course')
+                $subTopic = \App\Models\SubTopic::with('topic.chapter.course')
                     ->findOrFail((int) $request->input('sub_topic_id'));
                 $topic = $subTopic->topic;
                 $chapter = $topic?->chapter;
                 $course = $chapter?->course;
                 if (! $topic || ! $chapter || ! $course) {
-                    throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                    throw \Illuminate\Validation\ValidationException::withMessages([
                         'sub_topic_id' => ['The selected subtopic must belong to a complete Topic → Chapter → Course hierarchy.'],
                     ]);
                 }
@@ -429,7 +431,9 @@ class QuestionController extends BaseController
                                 ->whereDate('period_start', '<=', now())
                                 ->whereDate('period_end', '>=', now())
                                 ->increment('current_count');
-                        } catch (\Exception $e) {
+                        } catch (\Illuminate\Validation\ValidationException $e) {
+            return $this->validationErrorResponse($e->errors());
+        } catch (\Exception $e) {
                             Log::warning('Milestone increment failed: '.$e->getMessage());
                         }
 
@@ -532,18 +536,18 @@ class QuestionController extends BaseController
                 $questionData = $request->except(['matching_pairs', 'options', 'matching_data']);
 
                 if ($request->filled('sub_topic_id')) {
-                    $subTopic = \\App\\Models\\SubTopic::with('topic.chapter.course')->findOrFail((int) $request->input('sub_topic_id'));
+                    $subTopic = \App\Models\SubTopic::with('topic.chapter.course')->findOrFail((int) $request->input('sub_topic_id'));
                     $topic = $subTopic->topic;
                     $chapter = $topic?->chapter;
                     $course = $chapter?->course;
                     if (! $topic || ! $chapter || ! $course) {
-                        throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                        throw \Illuminate\Validation\ValidationException::withMessages([
                             'sub_topic_id' => ['The selected subtopic must belong to a complete Topic → Chapter → Course hierarchy.'],
                         ]);
                     }
                     foreach (['topic_id' => $topic->id, 'chapter_id' => $chapter->id, 'course_id' => $course->id] as $field => $derivedId) {
                         if ($request->filled($field) && (int) $request->input($field) !== (int) $derivedId) {
-                            throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                            throw \Illuminate\Validation\ValidationException::withMessages([
                                 $field => ['This value does not match the selected subtopic hierarchy.'],
                             ]);
                         }
@@ -553,7 +557,7 @@ class QuestionController extends BaseController
                     $questionData['chapter_id'] = $chapter->id;
                     $questionData['course_id'] = $course->id;
                 } elseif ($request->filled('topic_id') || $request->filled('chapter_id') || $request->filled('course_id')) {
-                    throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                    throw \Illuminate\Validation\ValidationException::withMessages([
                         'sub_topic_id' => ['Change the academic classification by selecting a subtopic.'],
                     ]);
                 }
@@ -576,7 +580,9 @@ class QuestionController extends BaseController
                         if ($question->question_image && ! filter_var($question->question_image, FILTER_VALIDATE_URL)) {
                             Storage::disk('public')->delete($question->question_image);
                         }
-                    } catch (\Exception $e) {
+                    } catch (\Illuminate\Validation\ValidationException $e) {
+            return $this->validationErrorResponse($e->errors());
+        } catch (\Exception $e) {
                         Log::error('Failed to decode base64 image on update: '.$e->getMessage());
                         unset($questionData['question_image']);
                     }
