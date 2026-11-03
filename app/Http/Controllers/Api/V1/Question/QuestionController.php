@@ -500,6 +500,25 @@ class QuestionController extends BaseController
 
         try {
             $question = Question::findOrFail($id);
+            if ($request->filled('question_text')) {
+                $destinationExamId = $request->input('exam_id')
+                    ?: $question->exams()->value('exams.id');
+                if ($destinationExamId) {
+                    $duplicateCheck = app(\App\Services\Question\DuplicateQuestionDetectionService::class)->check(
+                        (int) $destinationExamId,
+                        (string) $request->input('question_text'),
+                        (int) $question->id
+                    );
+                    if (!empty($duplicateCheck['exact_duplicates'])) {
+                        return response()->json([
+                            'success' => false,
+                            'code' => 'QUESTION_DUPLICATE',
+                            'message' => 'An identical question already exists in this department.',
+                            'data' => $duplicateCheck,
+                        ], 409);
+                    }
+                }
+            }
 
             $result = DB::transaction(function () use ($request, $question) {
                 $questionData = $request->except(['matching_pairs', 'options', 'matching_data']);
@@ -1156,6 +1175,46 @@ class QuestionController extends BaseController
 
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors()->toArray());
+        }
+
+        // Check every item before opening the transaction. Also compare incoming
+        // items with one another so a single import cannot contain exact repeats.
+        try {
+            $duplicateService = app(\App\Services\Question\DuplicateQuestionDetectionService::class);
+            $seenInBatch = [];
+            foreach ($request->input('questions', []) as $questionInput) {
+                $destinationExamId = (int) ($questionInput['exam_id'] ?? 0);
+                if (!$destinationExamId) {
+                    continue;
+                }
+
+                $duplicateCheck = $duplicateService->check(
+                    $destinationExamId,
+                    (string) $questionInput['question_text']
+                );
+                if (!empty($duplicateCheck['exact_duplicates'])) {
+                    return response()->json([
+                        'success' => false,
+                        'code' => 'QUESTION_DUPLICATE',
+                        'message' => 'An identical question already exists in this department.',
+                        'data' => $duplicateCheck,
+                    ], 409);
+                }
+
+                $normalized = $duplicateService->normalizeText((string) $questionInput['question_text']);
+                $batchKey = ($duplicateCheck['department_id'] ?? 'none').':'.hash('sha256', $normalized);
+                if (isset($seenInBatch[$batchKey])) {
+                    return response()->json([
+                        'success' => false,
+                        'code' => 'QUESTION_DUPLICATE_IN_IMPORT',
+                        'message' => 'The import contains the same question more than once in this department.',
+                        'data' => ['first_item_index' => $seenInBatch[$batchKey]],
+                    ], 409);
+                }
+                $seenInBatch[$batchKey] = count($seenInBatch);
+            }
+        } catch (\Throwable $e) {
+            return $this->serverErrorResponse('Failed to verify imported question uniqueness', $e);
         }
 
         try {
