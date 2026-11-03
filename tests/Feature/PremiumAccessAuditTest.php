@@ -36,4 +36,32 @@ class PremiumAccessAuditTest extends TestCase
             'action' => 'revoked',
         ]);
     }
+    /** @test */
+    public function an_active_payment_subscription_cannot_be_revoked_without_a_payment_record(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create();
+
+        $subscription = Subscription::create([
+            'user_id' => $user->id,
+            'plan_id' => null,
+            'start_date' => now()->subDay(),
+            'end_date' => now()->addDays(30),
+            'status' => 'active',
+            'source' => 'payment',
+        ]);
+
+        $this->actingAs($admin, 'sanctum')
+            ->postJson("/api/v1/admin/premium-audit/users/{$user->id}/revoke", [
+                'reason' => 'Active subscription needs payment reconciliation.',
+                'confirmation' => 'REVOKE_PREMIUM',
+            ])
+            ->assertStatus(422);
+
+        $this->assertDatabaseHas('subscriptions', [
+            'id' => $subscription->id,
+            'status' => 'active',
+        ]);
+    }
+
 }
