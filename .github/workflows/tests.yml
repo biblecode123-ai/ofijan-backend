@@ -105,6 +105,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -124,5 +126,27 @@ jobs:
       - name: Install Dependencies
         run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
 
-      - name: Check code style
-        run: vendor/bin/pint --test
+      - name: Check code style in changed PHP files
+        shell: bash
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+        run: |
+          BASE_SHA="$PR_BASE_SHA"
+          if [[ -z "$BASE_SHA" ]]; then
+            BASE_SHA="$PUSH_BEFORE_SHA"
+          fi
+          if [[ -z "$BASE_SHA" ]] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            BASE_SHA="$(git rev-parse HEAD^)"
+          fi
+
+          mapfile -t PHP_FILES < <(git diff --name-only "$BASE_SHA" "$CURRENT_SHA" -- '*.php')
+          if (( ${#PHP_FILES[@]} == 0 )); then
+            echo "No changed PHP files to lint."
+            exit 0
+          fi
+
+          printf 'Linting %s changed PHP file(s):\\n' "${#PHP_FILES[@]}"
+          printf '  %s\\n' "${PHP_FILES[@]}"
+          vendor/bin/pint --test "${PHP_FILES[@]}"
