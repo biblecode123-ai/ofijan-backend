@@ -1366,7 +1366,7 @@ class AdminBiDashboardService
      */
     public function getStudentInsights(?string $dateFrom = null, ?string $dateTo = null): array
     {
-        $cacheKey = 'bi_student_insights_' . md5(($dateFrom ?? 'all') . '|' . ($dateTo ?? 'all'));
+        $cacheKey = 'bi_student_insights_v2_' . md5(($dateFrom ?? 'all') . '|' . ($dateTo ?? 'all'));
 
         return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () use ($dateFrom, $dateTo) {
             $base = DB::table('student_answers as sa')
@@ -1475,6 +1475,81 @@ class AdminBiDashboardService
             $chapters = $aggregate('q.chapter_id', 'ch.name', 'q.chapter_id');
             $topics = $aggregate('q.topic_id', 't.topic_name', 'q.topic_id');
 
+            // Question difficulty is response-derived, not the manually assigned
+            // questions.difficulty value. Count each student once per question,
+            // using that student's latest completed attempt in the selected window.
+            $latestStudentQuestionAttempts = DB::table('student_answers as latest_sa')
+                ->join('exam_attempts as latest_ea', 'latest_ea.id', '=', 'latest_sa.attempt_id')
+                ->join('users as latest_users', 'latest_users.id', '=', 'latest_ea.user_id')
+                ->join('roles as latest_roles', 'latest_roles.id', '=', 'latest_users.role_id')
+                ->where('latest_roles.slug', 'student')
+                ->whereNotNull('latest_ea.end_time')
+                ->whereNull('latest_ea.deleted_at')
+                ->whereNotNull('latest_sa.is_correct')
+                ->where(function ($query) {
+                    $query->whereNotNull('latest_sa.answered_at')
+                        ->orWhereNotNull('latest_sa.selected_option_id')
+                        ->orWhereNotNull('latest_sa.selected_option')
+                        ->orWhereNotNull('latest_sa.answer_text');
+                })
+                ->where(function ($query) {
+                    $query->where('latest_sa.question_id', '>', 0);
+                });
+
+            if ($dateFrom) {
+                $latestStudentQuestionAttempts->whereDate('latest_ea.end_time', '>=', $dateFrom);
+            }
+            if ($dateTo) {
+                $latestStudentQuestionAttempts->whereDate('latest_ea.end_time', '<=', $dateTo);
+            }
+
+            $latestStudentQuestionAttempts = $latestStudentQuestionAttempts
+                ->selectRaw('MAX(latest_ea.id) as latest_attempt_id')
+                ->addSelect('latest_sa.question_id', 'latest_ea.user_id')
+                ->groupBy('latest_sa.question_id', 'latest_ea.user_id');
+
+            $questionDifficultyRows = DB::table('student_answers as sa')
+                ->joinSub($latestStudentQuestionAttempts, 'latest_student_question', function ($join) {
+                    $join->on('latest_student_question.latest_attempt_id', '=', 'sa.attempt_id')
+                        ->on('latest_student_question.question_id', '=', 'sa.question_id');
+                })
+                ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
+                ->select('sa.question_id')
+                ->selectRaw('COUNT(DISTINCT ea.user_id) as total_students')
+                ->selectRaw('COUNT(DISTINCT CASE WHEN sa.is_correct = 1 THEN ea.user_id END) as correct_students')
+                ->selectRaw('COUNT(DISTINCT CASE WHEN sa.is_correct = 0 THEN ea.user_id END) as incorrect_students')
+                ->selectRaw('COUNT(*) as total_responses')
+                ->groupBy('sa.question_id')
+                ->havingRaw('COUNT(DISTINCT ea.user_id) >= 5')
+                ->orderByRaw('(COUNT(DISTINCT CASE WHEN sa.is_correct = 0 THEN ea.user_id END) / NULLIF(COUNT(DISTINCT ea.user_id), 0)) DESC')
+                ->limit(20)
+                ->get();
+
+            $questionModels = Question::whereIn('id', $questionDifficultyRows->pluck('question_id'))
+                ->get(['id', 'question_text', 'question_type'])
+                ->keyBy('id');
+
+            $difficultQuestions = $questionDifficultyRows->map(function ($row) use ($questionModels) {
+                $totalStudents = (int) $row->total_students;
+                $correctStudents = (int) $row->correct_students;
+                $incorrectStudents = (int) $row->incorrect_students;
+                $question = $questionModels->get($row->question_id);
+
+                return [
+                    'question_id' => (int) $row->question_id,
+                    'question_text' => $question?->question_text ?? 'Question #' . $row->question_id,
+                    'question_type' => $question?->question_type,
+                    'total_students' => $totalStudents,
+                    'correct_students' => $correctStudents,
+                    'incorrect_students' => $incorrectStudents,
+                    'total_responses' => (int) $row->total_responses,
+                    'difficulty_rate' => $totalStudents > 0
+                        ? round(($incorrectStudents / $totalStudents) * 100, 1)
+                        : 0,
+                ];
+            })->values()->all();
+
+
             $answered = (int) ($summary->answered_questions ?? 0);
             $correct = (int) ($summary->correct_answers ?? 0);
             $students = (int) ($summary->participating_students ?? 0);
@@ -1513,10 +1588,12 @@ class AdminBiDashboardService
                     'chapters' => $chapters,
                     'topics' => $topics,
                 ],
+                'difficult_questions' => $difficultQuestions,
                 'public_highlights' => $publicHighlights,
                 'methodology' => [
                     'attempt_scope' => 'Only attempts with an end_time are included.',
                     'answer_scope' => 'Counts submitted answer records; correctness is based on stored grading.',
+                    'question_difficulty' => 'Each student is counted once per question using their latest completed attempt in the selected period. Difficulty rate is the percentage of those students whose latest answer was incorrect. Questions require at least five students.',
                     'minimum_group_size' => 10,
                     'public_data' => 'Aggregated only; no student-level records are returned.',
                     'practice_trend' => 'Weekly average scores are based on completed study quizzes; they are descriptive and not proof of causal improvement.',
