@@ -97,11 +97,15 @@ class PremiumAccessAuditController extends BaseController
                 ->where('status', 'active')
                 ->where('end_date', '>', now())
                 ->whereIn('source', ['admin', 'giveaway'])->exists();
+            $activeSubscription = Subscription::where('user_id', $id)
+                ->where('status', 'active')
+                ->where('end_date', '>', now())
+                ->exists();
             $legacyEntitlement = $user->is_premium
                 && $user->premium_expires_at
                 && $user->premium_expires_at->isFuture();
 
-            if ($approvedPayments || $pendingPayments || $manualGrant || $legacyEntitlement) {
+            if ($approvedPayments || $pendingPayments || $manualGrant || $activeSubscription || $legacyEntitlement) {
                 throw ValidationException::withMessages([
                     'user' => ['This account has payment or manual-grant evidence and cannot be revoked by this audit action. Review the account manually.'],
                 ]);
@@ -177,6 +181,7 @@ class PremiumAccessAuditController extends BaseController
     {
         if ((int) $user->approved_payments_count > 0) return 'verified_paid';
         if ((int) $user->manual_grants_count > 0) return 'authorized_manual';
+        if ((int) $user->active_subscriptions_count > 0) return 'needs_review';
         if ($user->is_premium && $user->premium_expires_at && $user->premium_expires_at->isFuture()) return 'needs_review';
         if ((int) $user->pending_payments_count > 0) return 'needs_review';
         return 'suspected_unpaid';
