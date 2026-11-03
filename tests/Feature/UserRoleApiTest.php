@@ -65,6 +65,8 @@ class UserRoleApiTest extends TestCase
             $table->boolean('must_change_password')->default(false);
             $table->string('telegram_username')->nullable();
             $table->string('telegram_chat_id')->nullable();
+            $table->unsignedBigInteger('dept_id')->nullable();
+            $table->unsignedBigInteger('university_id')->nullable();
             $table->string('referral_code')->nullable()->unique();
             $table->rememberToken();
             $table->timestamps();
