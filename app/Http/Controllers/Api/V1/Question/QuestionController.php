@@ -80,14 +80,14 @@ class QuestionController extends BaseController
         }
 
         try {
-            $result = app(\\App\\Services\\Question\\DuplicateQuestionDetectionService::class)->check(
+            $result = app(\App\Services\Question\DuplicateQuestionDetectionService::class)->check(
                 (int) $request->input('exam_id'),
                 (string) $request->input('question_text'),
                 $request->filled('exclude_question_id') ? (int) $request->input('exclude_question_id') : null
             );
 
             return $this->successResponse($result, 'Duplicate check completed');
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             return $this->serverErrorResponse('Failed to check question duplicates', $e);
         }
     }
@@ -153,19 +153,23 @@ class QuestionController extends BaseController
 
         // Exact duplicate protection is enforced by the backend. Near matches
         // remain review warnings so legitimate paraphrases are not blocked.
-        if ($request->filled('exam_id')) {
-            $duplicateCheck = app(\\App\\Services\\Question\\DuplicateQuestionDetectionService::class)->check(
-                (int) $request->input('exam_id'),
-                (string) $request->input('question_text')
-            );
-            if (!empty($duplicateCheck['exact_duplicates'])) {
-                return response()->json([
-                    'success' => false,
-                    'code' => 'QUESTION_DUPLICATE',
-                    'message' => 'An identical question already exists in this department.',
-                    'data' => $duplicateCheck,
-                ], 409);
+        try {
+            if ($request->filled('exam_id')) {
+                $duplicateCheck = app(\App\Services\Question\DuplicateQuestionDetectionService::class)->check(
+                    (int) $request->input('exam_id'),
+                    (string) $request->input('question_text')
+                );
+                if (!empty($duplicateCheck['exact_duplicates'])) {
+                    return response()->json([
+                        'success' => false,
+                        'code' => 'QUESTION_DUPLICATE',
+                        'message' => 'An identical question already exists in this department.',
+                        'data' => $duplicateCheck,
+                    ], 409);
+                }
             }
+        } catch (\Throwable $e) {
+            return $this->serverErrorResponse('Failed to verify question uniqueness', $e);
         }
 
         try {
