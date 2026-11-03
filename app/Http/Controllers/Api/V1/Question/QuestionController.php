@@ -59,31 +59,44 @@ class QuestionController extends BaseController
             // Hierarchy filters use the canonical SubTopic -> Topic -> Chapter -> Course chain.
             // Parent-level filters intentionally include every descendant question.
             $hierarchyFilters = [
-                'sub_topic_id' => ['subTopic', 'id'],
-                'topic_id' => ['subTopic.topic', 'id'],
-                'chapter_id' => ['subTopic.topic.chapter', 'id'],
-                'course_id' => ['subTopic.topic.chapter.course', 'id'],
+                'sub_topic_id' => ['subTopic', 'sub_topic_id'],
+                'topic_id' => ['subTopic.topic', 'topic_id'],
+                'chapter_id' => ['subTopic.topic.chapter', 'chapter_id'],
+                'course_id' => ['subTopic.topic.chapter.course', 'course_id'],
             ];
             foreach ($hierarchyFilters as $parameter => [$relation, $column]) {
                 if ($request->filled($parameter)) {
                     $id = (int) $request->input($parameter);
-                    $query->whereHas($relation, fn ($related) => $related->where($column, $id));
+                    $query->where(function ($filter) use ($relation, $column, $id) {
+                        // Direct classification fields cover questions created at
+                        // topic/chapter/course level; the relation path also finds
+                        // older records whose ancestor fields were not populated.
+                        $filter->where("questions.{$column}", $id)
+                            ->orWhereHas($relation, fn ($related) => $related->where('id', $id));
+                    });
                 }
             }
 
             if ($request->filled('theme_id')) {
                 $themeId = (int) $request->input('theme_id');
-                $query->whereHas('subTopic.topic.chapter.course', function ($courseQuery) use ($themeId) {
-                    $courseQuery->whereIn('courses.id', function ($mapping) use ($themeId) {
-                        $mapping->select('course_id')->from('blueprint_courses')
-                            ->where('blueprint_theme_id', $themeId);
+                $query->where(function ($filter) use ($themeId) {
+                    $filter->whereHas('course', function ($courseQuery) use ($themeId) {
+                        $courseQuery->whereIn('courses.id', function ($mapping) use ($themeId) {
+                            $mapping->select('course_id')->from('blueprint_courses')
+                                ->where('blueprint_theme_id', $themeId);
+                        });
+                    })->orWhereHas('subTopic.topic.chapter.course', function ($courseQuery) use ($themeId) {
+                        $courseQuery->whereIn('courses.id', function ($mapping) use ($themeId) {
+                            $mapping->select('course_id')->from('blueprint_courses')
+                                ->where('blueprint_theme_id', $themeId);
+                        });
                     });
                 });
             }
 
             if ($request->filled('blueprint_id')) {
                 $blueprintId = (int) $request->input('blueprint_id');
-                $query->whereHas('subTopic.topic.chapter.course', function ($courseQuery) use ($blueprintId) {
+                $courseMatchesBlueprint = function ($courseQuery) use ($blueprintId) {
                     $courseQuery->where(function ($mappingQuery) use ($blueprintId) {
                         $mappingQuery->whereIn('courses.id', function ($mapping) use ($blueprintId) {
                             $mapping->select('course_id')->from('blueprint_areas')
@@ -96,6 +109,10 @@ class QuestionController extends BaseController
                                 ->where('blueprint_themes.blueprint_id', $blueprintId);
                         });
                     });
+                };
+                $query->where(function ($filter) use ($courseMatchesBlueprint) {
+                    $filter->whereHas('course', $courseMatchesBlueprint)
+                        ->orWhereHas('subTopic.topic.chapter.course', $courseMatchesBlueprint);
                 });
             }
 
