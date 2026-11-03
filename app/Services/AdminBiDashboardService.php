@@ -1408,6 +1408,36 @@ class AdminBiDashboardService
                 COUNT(DISTINCT COALESCE(q.course_id, ch.course_id)) as courses_with_activity
             ')->first();
 
+            // Practice-score trend is reported separately from exam-answer correctness.
+            // It is a platform-wide trend, not a matched-student causal improvement claim.
+            $trendStart = $dateFrom
+                ? Carbon::parse($dateFrom)->startOfDay()
+                : now()->subWeeks(7)->startOfWeek();
+            $trendEnd = $dateTo ? Carbon::parse($dateTo)->endOfDay() : now()->endOfWeek();
+
+            $practiceTrend = DB::table('study_quizzes as sq')
+                ->join('users as practice_users', 'practice_users.id', '=', 'sq.student_id')
+                ->join('roles as practice_roles', 'practice_roles.id', '=', 'practice_users.role_id')
+                ->where('practice_roles.slug', 'student')
+                ->where('sq.status', 'completed')
+                ->where('sq.size', '>', 0)
+                ->whereNotNull('sq.score')
+                ->whereBetween('sq.created_at', [$trendStart, $trendEnd])
+                ->selectRaw('YEARWEEK(sq.created_at, 3) as week_key')
+                ->selectRaw('MIN(DATE(sq.created_at)) as week_start')
+                ->selectRaw('COUNT(*) as quizzes')
+                ->selectRaw('COUNT(DISTINCT practice_users.id) as students')
+                ->selectRaw('AVG((sq.score / NULLIF(sq.size, 0)) * 100) as average_score')
+                ->groupByRaw('YEARWEEK(sq.created_at, 3)')
+                ->orderBy('week_key')
+                ->get()
+                ->map(fn ($row) => [
+                    'week_start' => (string) $row->week_start,
+                    'quizzes' => (int) $row->quizzes,
+                    'students' => (int) $row->students,
+                    'average_score' => round((float) $row->average_score, 1),
+                ])->values()->all();
+
             $aggregate = function (string $idExpression, string $nameExpression, ?string $notNullExpression = null) use ($base) {
                 $query = (clone $base);
                 if ($notNullExpression !== null) {
@@ -1477,6 +1507,7 @@ class AdminBiDashboardService
                     'overall_success_rate' => $answered > 0 ? round(($correct / $answered) * 100, 1) : 0,
                     'courses_with_activity' => (int) ($summary->courses_with_activity ?? 0),
                 ],
+                'practice_score_trend' => $practiceTrend,
                 'difficulty' => [
                     'courses' => $courses,
                     'chapters' => $chapters,
@@ -1488,6 +1519,7 @@ class AdminBiDashboardService
                     'answer_scope' => 'Counts submitted answer records; correctness is based on stored grading.',
                     'minimum_group_size' => 10,
                     'public_data' => 'Aggregated only; no student-level records are returned.',
+                    'practice_trend' => 'Weekly average scores are based on completed study quizzes; they are descriptive and not proof of causal improvement.',
                 ],
             ];
         });
