@@ -147,6 +147,6 @@ jobs:
             exit 0
           fi
 
-          printf 'Linting %s changed PHP file(s):\\n' "${#PHP_FILES[@]}"
-          printf '  %s\\n' "${PHP_FILES[@]}"
+          printf 'Linting %s changed PHP file(s):\n' "${#PHP_FILES[@]}"
+          printf '  %s\n' "${PHP_FILES[@]}"
           vendor/bin/pint --test "${PHP_FILES[@]}"
