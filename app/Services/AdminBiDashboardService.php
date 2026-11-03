@@ -1376,7 +1376,9 @@ class AdminBiDashboardService
                 ->leftJoin('topics as t', 't.id', '=', 'q.topic_id')
                 ->leftJoin('courses as c', 'c.id', '=', DB::raw('COALESCE(q.course_id, ch.course_id)'))
                 ->whereNotNull('ea.end_time')
-                ->whereNull('sa.deleted_at');
+                ->whereNull('ea.deleted_at')
+                ->whereNull('ch.deleted_at')
+                ->whereNull('t.deleted_at');
 
             if ($dateFrom) {
                 $base->whereDate('ea.end_time', '>=', $dateFrom);
