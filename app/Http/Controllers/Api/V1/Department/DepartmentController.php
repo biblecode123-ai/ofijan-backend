@@ -68,6 +68,81 @@ class DepartmentController extends BaseController
      * threshold, and the exact student-facing message when it is not there
      * yet. Nothing is hardcoded — both numbers come from config + database.
      */
+
+    /**
+     * Return compact SQL aggregates for CMS department and exam metadata.
+     * One row per exam; question/option records are never serialized.
+     */
+    public function statistics(): JsonResponse
+    {
+        try {
+            $rows = DB::table('exams as e')
+                ->leftJoin('exam_questions as eq', 'eq.exam_id', '=', 'e.id')
+                ->leftJoin('questions as q', 'q.id', '=', 'eq.question_id')
+                ->whereNull('e.deleted_at')
+                ->select(['e.department_id', 'e.id as exam_id', 'e.exam_title'])
+                ->selectRaw('COUNT(DISTINCT q.id) as total')
+                ->selectRaw("COUNT(DISTINCT CASE WHEN q.explanation IS NOT NULL AND TRIM(CAST(q.explanation AS CHAR)) <> '' THEN q.id END) as withExplanation")
+                ->selectRaw("COUNT(DISTINCT CASE WHEN q.explanation IS NULL OR TRIM(CAST(q.explanation AS CHAR)) = '' THEN q.id END) as withoutExplanation")
+                ->selectRaw("COUNT(DISTINCT CASE WHEN (q.answer IS NOT NULL AND TRIM(CAST(q.answer AS CHAR)) <> '') OR EXISTS (SELECT 1 FROM question_options qo WHERE qo.question_id = q.id AND qo.is_correct = 1) THEN q.id END) as withAnswer")
+                ->selectRaw("COUNT(DISTINCT CASE WHEN EXISTS (SELECT 1 FROM question_options qo WHERE qo.question_id = q.id) THEN q.id END) as withOptions")
+                ->selectRaw('COUNT(DISTINCT CASE WHEN q.topic_id IS NOT NULL THEN q.id END) as withTopic')
+                ->selectRaw('COUNT(DISTINCT CASE WHEN q.sub_topic_id IS NOT NULL THEN q.id END) as withSubTopic')
+                ->selectRaw("COUNT(DISTINCT CASE WHEN q.difficulty IS NOT NULL AND q.difficulty <> '' THEN q.id END) as withDifficulty")
+                ->selectRaw("COUNT(DISTINCT CASE WHEN q.domain IS NOT NULL AND q.domain <> '' THEN q.id END) as withKnowledgeDomain")
+                ->selectRaw("COUNT(DISTINCT CASE WHEN q.bloom_level IS NOT NULL AND q.bloom_level <> '' THEN q.id END) as withBloomLevel")
+                ->selectRaw("COUNT(DISTINCT CASE WHEN EXISTS (SELECT 1 FROM question_images qi WHERE qi.question_id = q.id) THEN q.id END) as withImage")
+                ->selectRaw('COUNT(DISTINCT CASE WHEN q.passage_id IS NOT NULL THEN q.id END) as withPassage')
+                ->selectRaw("COUNT(DISTINCT CASE WHEN q.topic_id IS NOT NULL OR q.sub_topic_id IS NOT NULL OR (q.difficulty IS NOT NULL AND q.difficulty <> '') OR (q.domain IS NOT NULL AND q.domain <> '') OR (q.bloom_level IS NOT NULL AND q.bloom_level <> '') OR q.passage_id IS NOT NULL OR q.group_id IS NOT NULL OR EXISTS (SELECT 1 FROM question_images qi WHERE qi.question_id = q.id) THEN q.id END) as withOtherMetadata")
+                ->groupBy('e.department_id', 'e.id', 'e.exam_title')
+                ->orderBy('e.department_id')
+                ->orderBy('e.exam_title')
+                ->get();
+
+            $keys = [
+                'total', 'withExplanation', 'withoutExplanation', 'withAnswer',
+                'withOptions', 'withTopic', 'withSubTopic', 'withDifficulty',
+                'withKnowledgeDomain', 'withBloomLevel', 'withImage',
+                'withPassage', 'withOtherMetadata',
+            ];
+            $summaries = [];
+
+            foreach ($rows as $row) {
+                $departmentId = (int) $row->department_id;
+                $stats = [];
+                foreach ($keys as $key) {
+                    $stats[$key] = (int) ($row->{$key} ?? 0);
+                }
+
+                if (! isset($summaries[$departmentId])) {
+                    $summaries[$departmentId] = [
+                        'department_id' => $departmentId,
+                        'exams_count' => 0,
+                        'total_questions' => 0,
+                        'questions' => array_fill_keys($keys, 0),
+                        'exams' => [],
+                    ];
+                }
+
+                $summaries[$departmentId]['exams'][] = [
+                    'exam_id' => (int) $row->exam_id,
+                    'exam_title' => $row->exam_title,
+                    'questions' => $stats,
+                ];
+                $summaries[$departmentId]['exams_count']++;
+                $summaries[$departmentId]['total_questions'] += $stats['total'];
+                foreach ($keys as $key) {
+                    $summaries[$departmentId]['questions'][$key] += $stats[$key];
+                }
+            }
+
+            return $this->successResponse(array_values($summaries), 'Department statistics retrieved successfully');
+        } catch (\\Throwable $e) {
+            report($e);
+            return $this->serverErrorResponse('Failed to load department statistics');
+        }
+    }
+
     public function premiumEligibility($id): JsonResponse
     {
         $department = Department::find($id);
