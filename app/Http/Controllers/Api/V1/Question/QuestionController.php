@@ -112,11 +112,6 @@ class QuestionController extends BaseController
             if ($request->filled('approved')) {
                 $query->where('approved', filter_var($request->input('approved'), FILTER_VALIDATE_BOOLEAN));
             }
-            if ($request->filled('search')) {
-                $term = trim((string) $request->input('search'));
-                $query->where('question_text', 'like', '%' . addcslashes($term, '%_\\\\') . '%');
-            }
-
             $questions = $query->orderByDesc('created_at')->orderByDesc('id')->paginate($perPage)->withQueryString();
 
             return $this->paginatedResponse($questions, 'Questions retrieved successfully');
