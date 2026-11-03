@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Question;
 use App\Services\AI\OpenAIService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Throwable;
@@ -118,22 +119,28 @@ class ReviewExitExamQuestions extends Command
                             $matched = $question->options->first(fn ($option) =>
                                 Str::lower((string) $option->option_label) === Str::lower($result['label'])
                             );
-
                             if ($matched) {
-                                foreach ($question->options as $option) {
-                                    $shouldBeCorrect = $option->id === $matched->id;
-                                    if ((bool) $option->is_correct !== $shouldBeCorrect) {
-                                        $option->is_correct = $shouldBeCorrect;
-                                        $option->save();
-                                    }
-                                }
                                 $updates['answer'] = (string) $matched->option_text;
                             }
                         }
                     }
 
                     if ($updates !== []) {
-                        DB::transaction(function () use ($question, $updates) {
+                        DB::transaction(function () use ($question, $updates, $result, $hasAttempts) {
+                            if (! $hasAttempts && $result['label'] !== null) {
+                                $matched = $question->options->first(fn ($option) =>
+                                    Str::lower((string) $option->option_label) === Str::lower($result['label'])
+                                );
+                                if ($matched) {
+                                    foreach ($question->options as $option) {
+                                        $shouldBeCorrect = $option->id === $matched->id;
+                                        if ((bool) $option->is_correct !== $shouldBeCorrect) {
+                                            $option->is_correct = $shouldBeCorrect;
+                                            $option->save();
+                                        }
+                                    }
+                                }
+                            }
                             $question->fill($updates)->save();
                         });
                         $saved++;
