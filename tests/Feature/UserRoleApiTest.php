@@ -96,6 +96,26 @@ class UserRoleApiTest extends TestCase
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
 
+        // AdminController eagerly loads these soft-deleting relations.
+        Schema::create('departments', function ($table) {
+            $table->id();
+            $table->string('name');
+            $table->string('abbreviation')->nullable();
+            $table->softDeletes();
+            $table->timestamps();
+        });
+
+        Schema::create('universities', function ($table) {
+            $table->id();
+            $table->string('name')->nullable();
+            $table->string('name_en')->nullable();
+            $table->string('name_am')->nullable();
+            $table->string('slug')->nullable();
+            $table->string('institution_type')->nullable();
+            $table->softDeletes();
+            $table->timestamps();
+        });
+
         // UserResource evaluates subscription and Telegram relationships even
         // when this focused test uses a deliberately minimal in-memory schema.
         Schema::create('subscriptions', function ($table) {
