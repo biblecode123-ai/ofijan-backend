@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Services\\Question;
+namespace App\Services\Question;
 
-use App\\Models\\Exam;
-use App\\Models\\Question;
-use Illuminate\\Support\\Collection;
+use App\Models\Exam;
+use App\Models\Question;
+use Illuminate\Support\Collection;
 
 class DuplicateQuestionDetectionService
 {
@@ -80,8 +80,8 @@ class DuplicateQuestionDetectionService
     {
         $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $text = mb_strtolower($text, 'UTF-8');
-        $text = preg_replace('/[^\\p{L}\\p{N}]+/u', ' ', $text) ?? '';
-        return trim(preg_replace('/\\s+/u', ' ', $text) ?? '');
+        $text = preg_replace('/[^\p{L}\p{N}]+/u', ' ', $text) ?? '';
+        return trim(preg_replace('/\s+/u', ' ', $text) ?? '');
     }
 
     private function similarity(string $left, string $right): float
