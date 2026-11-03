@@ -17,6 +17,7 @@ Route::get('/departments/{id}', [DepartmentController::class, 'show']);
 Route::get('/colleges/{id}/departments', [DepartmentController::class, 'indexByCollege']);
 
 // ---------- ADMIN ----------
+Route::middleware(['auth:sanctum', 'role:admin'])->get('/admin/departments/statistics', [DepartmentController::class, 'statistics']);
 Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::post('/departments', [DepartmentController::class, 'store']);
     Route::put('/departments/{id}', [DepartmentController::class, 'update']);
