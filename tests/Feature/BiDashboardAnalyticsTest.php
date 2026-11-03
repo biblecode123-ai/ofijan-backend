@@ -484,11 +484,45 @@ class BiDashboardAnalyticsTest extends TestCase
             ]);
         }
 
+        // A separate question with only four distinct students must stay below
+        // the minimum sample-size threshold and must not appear in the ranking.
+        $underSampledQuestionId = (int) DB::table('questions')->insertGetId([
+            'exam_id' => $examId,
+            'topic_id' => $topicId,
+            'question_text' => 'This question has too few responses.',
+            'question_type' => 'mcq',
+            'created_by' => $creatorId,
+            'approved' => 1,
+            'order_number' => 2,
+            'points' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        for ($index = 0; $index < 4; $index++) {
+            $student = $this->studentUser();
+            $attemptId = $this->attempt($student->id, $examId, [
+                'start_time' => $latestCompletedAt->copy()->subHour(),
+                'end_time' => $latestCompletedAt,
+                'created_at' => $latestCompletedAt,
+                'updated_at' => $latestCompletedAt,
+            ]);
+            DB::table('student_answers')->insert([
+                'attempt_id' => $attemptId,
+                'question_id' => $underSampledQuestionId,
+                'is_correct' => 0,
+                'answered_at' => $latestCompletedAt,
+            ]);
+        }
+
         $admin = $this->adminUser();
         $response = $this->biGet($admin, 'student-insights')->assertOk();
-        $question = collect($response->json('data.difficult_questions'))
-            ->firstWhere('question_id', $questionId);
+        $rankedQuestions = collect($response->json('data.difficult_questions'));
+        $question = $rankedQuestions->firstWhere('question_id', $questionId);
 
+        $this->assertNull(
+            $rankedQuestions->firstWhere('question_id', $underSampledQuestionId),
+            'question with fewer than five distinct student responses must not be ranked'
+        );
         $this->assertNotNull($question, 'question with five distinct student responses should be ranked');
         $this->assertEquals(5, $question['total_students']);
         $this->assertEquals(1, $question['correct_students']);
