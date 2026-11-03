@@ -164,15 +164,16 @@ class DepartmentController extends BaseController
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         try {
+            $perPage = min(max((int) $request->query('per_page', 50), 1), 100);
             $departments = Department::query()
                 ->select('departments.*')
                 ->selectRaw($this->questionsCountSql() . ' as questions_count')
                 ->with(['college', 'examCategory'])
                 ->withCount('exams')
-                ->paginate(10);
+                ->paginate($perPage);
             return $this->paginatedResponse($departments, 'Departments retrieved successfully');
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to load departments');
@@ -185,16 +186,17 @@ class DepartmentController extends BaseController
      * @param  int  $collegeId
      * @return \Illuminate\Http\JsonResponse
      */
-    public function indexByCollege($collegeId): JsonResponse
+    public function indexByCollege(Request $request, $collegeId): JsonResponse
     {
         try {
+            $perPage = min(max((int) $request->query('per_page', 50), 1), 100);
             $departments = Department::query()
                 ->select('departments.*')
                 ->selectRaw($this->questionsCountSql() . ' as questions_count')
                 ->where('college_id', $collegeId)
                 ->with('examCategory')
                 ->withCount('exams')
-                ->paginate(10);
+                ->paginate($perPage);
             return $this->paginatedResponse($departments, 'Departments retrieved successfully');
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to load departments');
