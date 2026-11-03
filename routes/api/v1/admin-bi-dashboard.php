@@ -44,6 +44,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin/bi/dashboard')-
     Route::get('/retakes', [AdminBiDashboardController::class, 'retakes']);
     Route::get('/mode-analytics', [AdminBiDashboardController::class, 'modeAnalytics']);
     Route::get('/department-analytics', [AdminBiDashboardController::class, 'departmentAnalytics']);
+    Route::get('/student-insights', [AdminBiDashboardController::class, 'studentInsights']);
     Route::get('/all', [AdminBiDashboardController::class, 'allMetrics']);
 });
 
