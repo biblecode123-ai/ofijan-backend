@@ -16,7 +16,7 @@ class DuplicateQuestionDetectionService
     public function check(int $examId, string $questionText, ?int $excludeQuestionId = null): array
     {
         $exam = Exam::query()->select(['id', 'exam_title', 'department_id'])->findOrFail($examId);
-        $normalized = $this->normalize($questionText);
+        $normalized = $this->normalizeText($questionText);
 
         if ($normalized === '') {
             return [
@@ -49,7 +49,7 @@ class DuplicateQuestionDetectionService
             ->orderBy('id')
             ->chunkById(250, function (Collection $questions) use ($normalized, &$exact, &$possible) {
                 foreach ($questions as $candidate) {
-                    $candidateText = $this->normalize((string) $candidate->question_text);
+                    $candidateText = $this->normalizeText((string) $candidate->question_text);
                     if ($candidateText === '') {
                         continue;
                     }
@@ -76,7 +76,7 @@ class DuplicateQuestionDetectionService
         ];
     }
 
-    private function normalize(string $text): string
+    public function normalizeText(string $text): string
     {
         $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $text = mb_strtolower($text, 'UTF-8');
