@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -36,6 +37,7 @@ class PremiumAccessAuditTest extends TestCase
             'action' => 'revoked',
         ]);
     }
+
     /** @test */
     public function an_active_payment_subscription_cannot_be_revoked_without_a_payment_record(): void
     {
@@ -63,5 +65,4 @@ class PremiumAccessAuditTest extends TestCase
             'status' => 'active',
         ]);
     }
-
 }
