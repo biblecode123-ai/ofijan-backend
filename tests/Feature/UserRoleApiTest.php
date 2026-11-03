@@ -125,6 +125,7 @@ class UserRoleApiTest extends TestCase
             $table->string('status')->default('inactive');
             $table->timestamp('end_date')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
 
         Schema::create('telegram_accounts', function ($table) {
