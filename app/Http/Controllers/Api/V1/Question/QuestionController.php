@@ -220,9 +220,7 @@ class QuestionController extends BaseController
                         $fileName = 'questions/'.uniqid().'.'.$image_type;
                         Storage::disk('public')->put($fileName, $image_base64);
                         $questionData['question_image'] = $fileName;
-                    } catch (\Illuminate\Validation\ValidationException $e) {
-            return $this->validationErrorResponse($e->errors());
-        } catch (\Exception $e) {
+                    } catch (\Exception $e) {
                         Log::error('Failed to decode base64 image on store: '.$e->getMessage());
                         unset($questionData['question_image']);
                     }
@@ -327,6 +325,8 @@ class QuestionController extends BaseController
             });
 
             return $this->createdResponse($result, 'Question created successfully');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return $this->validationErrorResponse($e->errors());
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to create question', $e);
         }
@@ -431,9 +431,7 @@ class QuestionController extends BaseController
                                 ->whereDate('period_start', '<=', now())
                                 ->whereDate('period_end', '>=', now())
                                 ->increment('current_count');
-                        } catch (\Illuminate\Validation\ValidationException $e) {
-            return $this->validationErrorResponse($e->errors());
-        } catch (\Exception $e) {
+                        } catch (\Exception $e) {
                             Log::warning('Milestone increment failed: '.$e->getMessage());
                         }
 
@@ -467,6 +465,8 @@ class QuestionController extends BaseController
 
             return $this->createdResponse($result, "Successfully created {$result['created_count']} questions");
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return $this->validationErrorResponse($e->errors());
         } catch (\Exception $e) {
             Log::error('Bulk image upload failed: ' . $e->getMessage());
             return $this->serverErrorResponse('Failed to bulk upload images', $e);
@@ -580,9 +580,7 @@ class QuestionController extends BaseController
                         if ($question->question_image && ! filter_var($question->question_image, FILTER_VALIDATE_URL)) {
                             Storage::disk('public')->delete($question->question_image);
                         }
-                    } catch (\Illuminate\Validation\ValidationException $e) {
-            return $this->validationErrorResponse($e->errors());
-        } catch (\Exception $e) {
+                    } catch (\Exception $e) {
                         Log::error('Failed to decode base64 image on update: '.$e->getMessage());
                         unset($questionData['question_image']);
                     }
@@ -650,6 +648,8 @@ class QuestionController extends BaseController
             });
 
             return $this->successResponse($result, 'Question updated successfully');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return $this->validationErrorResponse($e->errors());
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to update question', $e);
         }
