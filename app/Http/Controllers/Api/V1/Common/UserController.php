@@ -159,85 +159,106 @@ class UserController extends BaseController
     public function index(Request $request)
     {
         try {
-            // Get pagination parameters with validation
-            $perPage = (int) $request->input('per_page', 10);
-            
-            // Ensure valid pagination values
-            $perPage = min(max($perPage, 1), 100); // Limit between 1 and 100
+            $validated = $request->validate([
+                'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+                'page' => ['sometimes', 'integer', 'min:1'],
+                'role' => ['sometimes', 'in:admin,encoder,student,teacher,promoter'],
+                'plan' => ['sometimes', 'in:all,free,premium,tutorial'],
+                'is_premium' => ['sometimes', 'boolean'],
+                'is_active' => ['sometimes', 'boolean'],
+                'has_telegram' => ['sometimes', 'boolean'],
+                'registered_period' => ['sometimes', 'in:today,yesterday,this_week,last_7_days,this_month,last_month,this_year,last_year'],
+                'date_from' => ['sometimes', 'date'],
+                'date_to' => ['sometimes', 'date', 'after_or_equal:date_from'],
+                'search' => ['sometimes', 'string', 'max:255'],
+                'q' => ['sometimes', 'string', 'max:255'],
+            ]);
 
-            // Core eager loads: only role_id FK exists on users table.
-            // university and department use string columns, not FK, so eager loading
-            // those belongsTo relations would produce pointless WHERE id IN (NULL) subqueries.
-            // The UserResource already uses relationLoaded() guards so absent relations are safe.
-            $query = User::with(['role']);
+            $perPage = min(max((int) $request->input('per_page', $request->input('limit', 10)), 1), 100);
+            $query = User::query()->with('role');
 
-            // Optionally load extra relationships when explicitly requested
             $relationships = explode(',', $request->input('with', ''));
             $allowedRelationships = ['questions', 'exams', 'examAttempts', 'studentExamPreferences', 'UserActivityLogs'];
             $relationshipsToLoad = array_intersect($relationships, $allowedRelationships);
-            if (!empty($relationshipsToLoad)) {
-                $query->with($relationshipsToLoad);
+            if ($relationshipsToLoad) $query->with($relationshipsToLoad);
+
+            if ($request->filled('role')) {
+                $query->whereHas('role', fn ($q) => $q->where('slug', $request->input('role')));
             }
 
-            // Filter by role if requested
-            if ($request->has('role') && in_array($request->input('role'), ['admin', 'encoder', 'student', 'teacher', 'promoter'])) {
-                $roleSlug = $request->input('role');
-                $query->whereHas('role', function ($q) use ($roleSlug) {
-                    $q->where('slug', $roleSlug);
-                });
+            // Entitlement-aware plan filters: include active subscription-backed Premium/Tutorial
+            // users as well as valid legacy user flags. Do not rely on the flag alone.
+            $activePremium = function ($q) {
+                $q->where('status', 'active')->where('end_date', '>', now())
+                    ->whereHas('plan', fn ($p) => $p->where('name', 'like', '%premium%'));
+            };
+            $activeTutorial = function ($q) {
+                $q->where('status', 'active')->where('end_date', '>', now())
+                    ->whereHas('plan', fn ($p) => $p->where('name', 'like', '%tutorial%'));
+            };
+            $legacyPremium = fn ($q) => $q->where('is_premium', true)
+                ->whereNotNull('premium_expires_at')->where('premium_expires_at', '>', now());
+
+            $plan = $request->input('plan');
+            if ($plan === 'premium' || ($request->has('is_premium') && $request->boolean('is_premium'))) {
+                $query->where(fn ($q) => $q->where($legacyPremium)->orWhereHas('subscriptions', $activePremium));
+            } elseif ($plan === 'tutorial') {
+                $query->whereHas('subscriptions', $activeTutorial);
+            } elseif ($plan === 'free' || ($request->has('is_premium') && !$request->boolean('is_premium'))) {
+                $query->where(fn ($q) => $q
+                    ->where(fn ($legacy) => $legacy->where('is_premium', false)
+                        ->orWhereNull('premium_expires_at')
+                        ->orWhere('premium_expires_at', '<=', now()))
+                    ->whereDoesntHave('subscriptions', $activePremium)
+                    ->whereDoesntHave('subscriptions', $activeTutorial));
+            } elseif ($plan === 'all' || !$plan) {
+                // No plan restriction.
             }
 
-            // Filter by premium status if requested
-            if ($request->has('is_premium')) {
-                $isPremium = filter_var($request->input('is_premium'), FILTER_VALIDATE_BOOLEAN);
-                if ($isPremium) {
-                    $query->where('is_premium', true)
-                        ->where(function ($q) {
-                        $q->whereNull('premium_expires_at')
-                            ->orWhere('premium_expires_at', '>', now());
-                    });
-                }
-                else {
-                    $query->where(function ($q) {
-                        $q->where('is_premium', false)
-                            ->orWhere(function ($sq) {
-                            $sq->whereNotNull('premium_expires_at')
-                                ->where('premium_expires_at', '<=', now());
-                        });
-                    });
-                }
-            }
-            
-            // Filter by active status
             if ($request->has('is_active')) {
-                $query->where('is_active', filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN));
+                $query->where('is_active', $request->boolean('is_active'));
             }
 
-            // Filter by telegram availability if requested
             if ($request->has('has_telegram')) {
-                $hasTelegram = filter_var($request->input('has_telegram'), FILTER_VALIDATE_BOOLEAN);
-                if ($hasTelegram) {
-                    $query->whereNotNull('telegram_chat_id')->where('telegram_chat_id', '!=', '');
-                }
-                else {
-                    $query->where(function ($q) {
-                        $q->whereNull('telegram_chat_id')->orWhere('telegram_chat_id', '');
-                    });
-                }
+                $query->when($request->boolean('has_telegram'),
+                    fn ($q) => $q->whereNotNull('telegram_chat_id')->where('telegram_chat_id', '!=', ''),
+                    fn ($q) => $q->where(fn ($sq) => $sq->whereNull('telegram_chat_id')->orWhere('telegram_chat_id', ''))
+                );
             }
 
-            // Search by name, email, or username
-            if ($request->filled('search')) {
-                $search = $request->input('search');
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('email', 'like', "%{$search}%")
-                      ->orWhere('username', 'like', "%{$search}%");
-                });
+            $search = trim((string) $request->input('search', $request->input('q', '')));
+            if ($search !== '') {
+                $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('username', 'like', "%{$search}%")
+                    ->orWhere('phone_number', 'like', "%{$search}%"));
             }
 
-            // Paginate results (hybrid cursor/offset for deep-page performance)
-            $users = $this->paginateWithCursor($query, $request, $perPage);
+            // Calendar periods use the application timezone. Explicit date_from/date_to
+            // take precedence and are inclusive for the selected calendar dates.
+            $period = $request->input('registered_period');
+            $from = $request->input('date_from');
+            $to = $request->input('date_to');
+            $now = now();
+            if (!$from && !$to && $period) {
+                switch ($period) {
+                    case 'today': $from = $now->copy()->startOfDay(); $to = $now->copy()->endOfDay(); break;
+                    case 'yesterday': $from = $now->copy()->subDay()->startOfDay(); $to = $now->copy()->subDay()->endOfDay(); break;
+                    case 'this_week': $from = $now->copy()->startOfWeek(); $to = $now->copy()->endOfWeek(); break;
+                    case 'last_7_days': $from = $now->copy()->subDays(6)->startOfDay(); $to = $now->copy()->endOfDay(); break;
+                    case 'this_month': $from = $now->copy()->startOfMonth(); $to = $now->copy()->endOfMonth(); break;
+                    case 'last_month': $from = $now->copy()->subMonthNoOverflow()->startOfMonth(); $to = $now->copy()->subMonthNoOverflow()->endOfMonth(); break;
+                    case 'this_year': $from = $now->copy()->startOfYear(); $to = $now->copy()->endOfYear(); break;
+                    case 'last_year': $from = $now->copy()->subYear()->startOfYear(); $to = $now->copy()->subYear()->endOfYear(); break;
+                }
+            }
+            if ($from) $query->where('users.created_at', '>=', $from instanceof \\Carbon\\CarbonInterface ? $from : \\Illuminate\\Support\\Carbon::parse($from)->startOfDay());
+            if ($to) $query->where('users.created_at', '<=', $to instanceof \\Carbon\\CarbonInterface ? $to : \\Illuminate\\Support\\Carbon::parse($to)->endOfDay());
+
+            // This page uses numbered pagination. Keep offset pagination for every page;
+            // the generic hybrid helper silently switches page > 20 to cursor mode.
+            $users = $query->orderByDesc('users.created_at')->orderByDesc('users.id')
+                ->paginate($perPage, ['*'], 'page', (int) $request->input('page', 1));
 
             return UserResource::collection($users);
         } catch (\Exception $e) {
