@@ -346,6 +346,32 @@ class AdminBiDashboardController extends Controller
         }
     }
     /**
+     * GET /admin/bi/dashboard/student-insights
+     * Aggregated learning outcomes and curriculum difficulty. Optional date_from/date_to.
+     */
+    public function studentInsights(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), $this->windowRules());
+
+        if ($validator->fails()) {
+            return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
+        }
+
+        try {
+            return response()->json([
+                'success' => true,
+                'data' => $this->dashboardService->getStudentInsights(
+                    $request->get('date_from'),
+                    $request->get('date_to'),
+                ),
+            ]);
+        } catch (\\Throwable $e) {
+            \\Illuminate\\Support\\Facades\\Log::error('BI student insights error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Failed to load student insights'], 500);
+        }
+    }
+
+    /**
      * GET /admin/bi/dashboard/all
      * Returns all metrics in a single call for the main dashboard page.
      */
