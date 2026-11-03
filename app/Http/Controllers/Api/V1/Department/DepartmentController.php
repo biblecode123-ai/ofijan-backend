@@ -62,15 +62,6 @@ class DepartmentController extends BaseController
     }
 
     /**
-     * GET /api/v1/departments/{id}/premium-eligibility
-     *
-     * Dynamic Premium availability for one department: how many AVAILABLE
-     * (published, usable, assigned) questions it has, the configured
-     * threshold, and the exact student-facing message when it is not there
-     * yet. Nothing is hardcoded — both numbers come from config + database.
-     */
-
-    /**
      * Return compact SQL aggregates for CMS department and exam metadata.
      * One row per exam; question/option records are never serialized.
      */
@@ -145,6 +136,14 @@ class DepartmentController extends BaseController
         }
     }
 
+    /**
+     * GET /api/v1/departments/{id}/premium-eligibility
+     *
+     * Dynamic Premium availability for one department: how many AVAILABLE
+     * (published, usable, assigned) questions it has, the configured
+     * threshold, and the exact student-facing message when it is not there
+     * yet. Nothing is hardcoded — both numbers come from config + database.
+     */
     public function premiumEligibility($id): JsonResponse
     {
         $department = Department::find($id);
