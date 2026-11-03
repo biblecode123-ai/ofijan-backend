@@ -1523,7 +1523,7 @@ class AdminBiDashboardService
                 ->selectRaw('COUNT(*) as total_responses')
                 ->groupBy('sa.question_id')
                 ->havingRaw('COUNT(DISTINCT ea.user_id) >= 5')
-                ->orderByRaw('(COUNT(DISTINCT CASE WHEN sa.is_correct = 0 THEN ea.user_id END) / NULLIF(COUNT(DISTINCT ea.user_id), 0)) DESC')
+                ->orderByRaw('(1.0 * COUNT(DISTINCT CASE WHEN sa.is_correct = 0 THEN ea.user_id END) / NULLIF(COUNT(DISTINCT ea.user_id), 0)) DESC')
                 ->limit(20)
                 ->get();
 
