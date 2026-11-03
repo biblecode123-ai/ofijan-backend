@@ -1480,6 +1480,7 @@ class AdminBiDashboardService
             // using that student's latest completed attempt in the selected window.
             $latestStudentQuestionAttempts = DB::table('student_answers as latest_sa')
                 ->join('exam_attempts as latest_ea', 'latest_ea.id', '=', 'latest_sa.attempt_id')
+                ->join('questions as latest_q', 'latest_q.id', '=', 'latest_sa.question_id')
                 ->join('users as latest_users', 'latest_users.id', '=', 'latest_ea.user_id')
                 ->join('roles as latest_roles', 'latest_roles.id', '=', 'latest_users.role_id')
                 ->where('latest_roles.slug', 'student')
@@ -1493,7 +1494,8 @@ class AdminBiDashboardService
                         ->orWhereNotNull('latest_sa.answer_text');
                 })
                 ->where(function ($query) {
-                    $query->where('latest_sa.question_id', '>', 0);
+                    $query->where('latest_q.question_type', '!=', 'essay')
+                        ->orWhereNotNull('latest_sa.graded_at');
                 });
 
             if ($dateFrom) {
