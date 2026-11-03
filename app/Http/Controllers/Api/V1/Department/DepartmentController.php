@@ -139,7 +139,7 @@ class DepartmentController extends BaseController
             }
 
             return $this->successResponse(array_values($summaries), 'Department statistics retrieved successfully');
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             report($e);
             return $this->serverErrorResponse('Failed to load department statistics');
         }
