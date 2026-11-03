@@ -171,7 +171,7 @@ class QuestionController extends BaseController
             'answer' => 'nullable|string',
             'course_id' => 'nullable|integer|exists:courses,id',
             'chapter_id' => 'nullable|integer|exists:chapters,id',
-            'sub_topic_id' => 'required|integer|exists:sub_topics,id',
+            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
             'knowledge_domain' => 'nullable|string',
         ]);
 
@@ -183,28 +183,31 @@ class QuestionController extends BaseController
             $result = DB::transaction(function () use ($request) {
                 $questionData = $request->except(['images', 'topic', 'matching_pairs', 'options', 'matching_data']);
 
-                // A question is classified by one canonical subtopic. Derive all ancestors
-                // server-side; never trust independently supplied parent IDs.
-                $subTopic = \App\Models\SubTopic::with('topic.chapter.course')->findOrFail((int) $request->input('sub_topic_id'));
-                $topic = $subTopic->topic;
-                $chapter = $topic?->chapter;
-                $course = $chapter?->course;
-                if (! $topic || ! $chapter || ! $course) {
-                    throw \Illuminate\Validation\ValidationException::withMessages([
-                        'sub_topic_id' => ['The selected subtopic must belong to a complete Topic → Chapter → Course hierarchy.'],
-                    ]);
-                }
-                foreach (['topic_id' => $topic->id, 'chapter_id' => $chapter->id, 'course_id' => $course->id] as $field => $derivedId) {
-                    if ($request->filled($field) && (int) $request->input($field) !== (int) $derivedId) {
+                // Subtopic is optional. When supplied, it is authoritative and its
+                // ancestors are derived. Otherwise retain valid classification at
+                // topic, chapter, or course level without inventing a General topic.
+                if ($request->filled('sub_topic_id')) {
+                    $subTopic = \App\Models\SubTopic::with('topic.chapter.course')->findOrFail((int) $request->input('sub_topic_id'));
+                    $topic = $subTopic->topic;
+                    $chapter = $topic?->chapter;
+                    $course = $chapter?->course;
+                    if (! $topic || ! $chapter || ! $course) {
                         throw \Illuminate\Validation\ValidationException::withMessages([
-                            $field => ['This value does not match the selected subtopic hierarchy.'],
+                            'sub_topic_id' => ['The selected subtopic must belong to a valid Topic → Chapter → Course hierarchy.'],
                         ]);
                     }
+                    foreach (['topic_id' => $topic->id, 'chapter_id' => $chapter->id, 'course_id' => $course->id] as $field => $derivedId) {
+                        if ($request->filled($field) && (int) $request->input($field) !== (int) $derivedId) {
+                            throw \Illuminate\Validation\ValidationException::withMessages([
+                                $field => ['This value does not match the selected subtopic hierarchy.'],
+                            ]);
+                        }
+                    }
+                    $questionData['sub_topic_id'] = $subTopic->id;
+                    $questionData['topic_id'] = $topic->id;
+                    $questionData['chapter_id'] = $chapter->id;
+                    $questionData['course_id'] = $course->id;
                 }
-                $questionData['sub_topic_id'] = $subTopic->id;
-                $questionData['topic_id'] = $topic->id;
-                $questionData['chapter_id'] = $chapter->id;
-                $questionData['course_id'] = $course->id;
 
                 if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
                     try {
@@ -231,7 +234,7 @@ class QuestionController extends BaseController
                         ->max('order_number') + 1;
                 }
 
-                // Topic and ancestor IDs were resolved from the required subtopic above.
+                // Optional subtopic classification was resolved above when supplied.
                 unset($questionData['topic'], $questionData['topic_name']);
 
 
@@ -360,17 +363,29 @@ class QuestionController extends BaseController
                     ->where('exam_id', $examId)
                     ->max('order_number') ?? 0;
 
-                // Resolve the question's classification from its selected subtopic.
-                // Avoid synthetic "General" topics that bypass the curriculum hierarchy.
-                $subTopic = \App\Models\SubTopic::with('topic.chapter.course')
-                    ->findOrFail((int) $request->input('sub_topic_id'));
-                $topic = $subTopic->topic;
-                $chapter = $topic?->chapter;
-                $course = $chapter?->course;
-                if (! $topic || ! $chapter || ! $course) {
-                    throw \Illuminate\Validation\ValidationException::withMessages([
-                        'sub_topic_id' => ['The selected subtopic must belong to a complete Topic → Chapter → Course hierarchy.'],
-                    ]);
+                // Subtopic is optional for image-based question creation.
+                $classification = [
+                    'sub_topic_id' => null,
+                    'topic_id' => $request->input('topic_id'),
+                    'chapter_id' => $request->input('chapter_id'),
+                    'course_id' => $request->input('course_id'),
+                ];
+                if ($request->filled('sub_topic_id')) {
+                    $subTopic = \App\Models\SubTopic::with('topic.chapter.course')->findOrFail((int) $request->input('sub_topic_id'));
+                    $topic = $subTopic->topic;
+                    $chapter = $topic?->chapter;
+                    $course = $chapter?->course;
+                    if (! $topic || ! $chapter || ! $course) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'sub_topic_id' => ['The selected subtopic must belong to a valid Topic → Chapter → Course hierarchy.'],
+                        ]);
+                    }
+                    $classification = [
+                        'sub_topic_id' => $subTopic->id,
+                        'topic_id' => $topic->id,
+                        'chapter_id' => $chapter->id,
+                        'course_id' => $course->id,
+                    ];
                 }
 
                 $createdQuestions = [];
@@ -392,10 +407,10 @@ class QuestionController extends BaseController
                             'question_text' => $questionText,
                             'question_type' => $questionType,
                             'exam_id' => $examId,
-                            'sub_topic_id' => $subTopic->id,
-                            'topic_id' => $topic->id,
-                            'chapter_id' => $chapter->id,
-                            'course_id' => $course->id,
+                            'sub_topic_id' => $classification['sub_topic_id'],
+                            'topic_id' => $classification['topic_id'],
+                            'chapter_id' => $classification['chapter_id'],
+                            'course_id' => $classification['course_id'],
                             'created_by' => $userId,
                             'points' => $points,
                             'approved' => true,
@@ -516,7 +531,7 @@ class QuestionController extends BaseController
             'answer' => 'nullable|string',
             'course_id' => 'nullable|integer|exists:courses,id',
             'chapter_id' => 'nullable|integer|exists:chapters,id',
-            'sub_topic_id' => 'sometimes|required|integer|exists:sub_topics,id',
+            'sub_topic_id' => 'sometimes|nullable|integer|exists:sub_topics,id',
             'knowledge_domain' => 'nullable|string',
         ]);
 
@@ -537,7 +552,7 @@ class QuestionController extends BaseController
                     $course = $chapter?->course;
                     if (! $topic || ! $chapter || ! $course) {
                         throw \Illuminate\Validation\ValidationException::withMessages([
-                            'sub_topic_id' => ['The selected subtopic must belong to a complete Topic → Chapter → Course hierarchy.'],
+                            'sub_topic_id' => ['The selected subtopic must belong to a valid Topic → Chapter → Course hierarchy.'],
                         ]);
                     }
                     foreach (['topic_id' => $topic->id, 'chapter_id' => $chapter->id, 'course_id' => $course->id] as $field => $derivedId) {
@@ -547,14 +562,23 @@ class QuestionController extends BaseController
                             ]);
                         }
                     }
-                    $questionData['sub_topic_id'] = $subTopic->id;
                     $questionData['topic_id'] = $topic->id;
                     $questionData['chapter_id'] = $chapter->id;
                     $questionData['course_id'] = $course->id;
                 } elseif ($request->filled('topic_id') || $request->filled('chapter_id') || $request->filled('course_id')) {
-                    throw \Illuminate\Validation\ValidationException::withMessages([
-                        'sub_topic_id' => ['Change the academic classification by selecting a subtopic.'],
-                    ]);
+                    // Subtopic is optional; validate any supplied parent chain without forcing a subtopic.
+                    if ($request->filled('topic_id')) {
+                        $topic = \App\Models\Topic::with('chapter.course')->findOrFail((int) $request->input('topic_id'));
+                        if ($request->filled('chapter_id') && (int) $request->input('chapter_id') !== (int) $topic->chapter_id) {
+                            throw \Illuminate\Validation\ValidationException::withMessages(['chapter_id' => ['Chapter does not belong to the selected topic.']]);
+                        }
+                        if ($request->filled('course_id') && (int) $request->input('course_id') !== (int) $topic->chapter?->course_id) {
+                            throw \Illuminate\Validation\ValidationException::withMessages(['course_id' => ['Course does not belong to the selected topic.']]);
+                        }
+                        $questionData['chapter_id'] = $topic->chapter_id;
+                        $questionData['course_id'] = $topic->chapter?->course_id;
+                    }
+                    $questionData['sub_topic_id'] = null;
                 }
                  // Map frontend field names to database columns
                 if (isset($questionData['knowledge_domain'])) {
