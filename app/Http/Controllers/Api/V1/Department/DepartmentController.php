@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class DepartmentController extends BaseController
 {
@@ -76,6 +77,7 @@ class DepartmentController extends BaseController
     public function statistics(): JsonResponse
     {
         try {
+            $passageCondition = Schema::hasColumn('questions', 'passage_id') ? 'q.passage_id IS NOT NULL' : '0 = 1';
             $rows = DB::table('exams as e')
                 ->leftJoin('exam_questions as eq', 'eq.exam_id', '=', 'e.id')
                 ->leftJoin('questions as q', 'q.id', '=', 'eq.question_id')
@@ -93,7 +95,7 @@ class DepartmentController extends BaseController
                 ->selectRaw("COUNT(DISTINCT CASE WHEN q.bloom_level IS NOT NULL AND q.bloom_level <> '' THEN q.id END) as withBloomLevel")
                 ->selectRaw("COUNT(DISTINCT CASE WHEN EXISTS (SELECT 1 FROM question_images qi WHERE qi.question_id = q.id) THEN q.id END) as withImage")
                 ->selectRaw('COUNT(DISTINCT CASE WHEN ' . $passageCondition . ' THEN q.id END) as withPassage')
-                ->selectRaw("COUNT(DISTINCT CASE WHEN q.topic_id IS NOT NULL OR q.sub_topic_id IS NOT NULL OR (q.difficulty IS NOT NULL AND q.difficulty <> '') OR (q.domain IS NOT NULL AND q.domain <> '') OR (q.bloom_level IS NOT NULL AND q.bloom_level <> '') OR ' . $passageCondition . ' OR q.group_id IS NOT NULL OR EXISTS (SELECT 1 FROM question_images qi WHERE qi.question_id = q.id) THEN q.id END) as withOtherMetadata")
+                ->selectRaw("COUNT(DISTINCT CASE WHEN q.topic_id IS NOT NULL OR q.sub_topic_id IS NOT NULL OR (q.difficulty IS NOT NULL AND q.difficulty <> '') OR (q.domain IS NOT NULL AND q.domain <> '') OR (q.bloom_level IS NOT NULL AND q.bloom_level <> '') OR (" . $passageCondition . ") OR q.group_id IS NOT NULL OR EXISTS (SELECT 1 FROM question_images qi WHERE qi.question_id = q.id) THEN q.id END) as withOtherMetadata")
                 ->groupBy('e.department_id', 'e.id', 'e.exam_title')
                 ->orderBy('e.department_id')
                 ->orderBy('e.exam_title')
