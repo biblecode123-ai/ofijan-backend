@@ -1378,7 +1378,17 @@ class AdminBiDashboardService
                 ->whereNotNull('ea.end_time')
                 ->whereNull('ea.deleted_at')
                 ->whereNull('ch.deleted_at')
-                ->whereNull('t.deleted_at');
+                ->whereNull('t.deleted_at')
+                ->where(function ($query) {
+                    $query->whereNotNull('sa.answered_at')
+                        ->orWhereNotNull('sa.selected_option_id')
+                        ->orWhereNotNull('sa.selected_option')
+                        ->orWhereNotNull('sa.answer_text');
+                })
+                ->where(function ($query) {
+                    $query->where('q.question_type', '!=', 'essay')
+                        ->orWhereNotNull('sa.graded_at');
+                });
 
             if ($dateFrom) {
                 $base->whereDate('ea.end_time', '>=', $dateFrom);
@@ -1390,7 +1400,7 @@ class AdminBiDashboardService
             $summary = (clone $base)->selectRaw('
                 COUNT(*) as answered_questions,
                 SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct_answers,
-                COUNT(DISTINCT ea.id) as completed_attempts,
+                COUNT(DISTINCT ea.id) as attempts_with_answers,
                 COUNT(DISTINCT insight_users.id) as participating_students,
                 COUNT(DISTINCT COALESCE(q.course_id, ch.course_id)) as courses_with_activity
             ')->first();
@@ -1458,7 +1468,7 @@ class AdminBiDashboardService
                 'period' => ['date_from' => $dateFrom, 'date_to' => $dateTo],
                 'summary' => [
                     'participating_students' => $students,
-                    'completed_attempts' => (int) ($summary->completed_attempts ?? 0),
+                    'attempts_with_answers' => (int) ($summary->attempts_with_answers ?? 0),
                     'answered_questions' => $answered,
                     'correct_answers' => $correct,
                     'overall_success_rate' => $answered > 0 ? round(($correct / $answered) * 100, 1) : 0,
