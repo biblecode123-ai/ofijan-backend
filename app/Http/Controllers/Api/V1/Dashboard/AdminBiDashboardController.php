@@ -365,8 +365,8 @@ class AdminBiDashboardController extends Controller
                     $request->get('date_to'),
                 ),
             ]);
-        } catch (\\Throwable $e) {
-            \\Illuminate\\Support\\Facades\\Log::error('BI student insights error: ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            \Illuminate\\Support\\Facades\\Log::error('BI student insights error: ' . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Failed to load student insights'], 500);
         }
     }
