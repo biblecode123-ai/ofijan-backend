@@ -271,6 +271,28 @@ class QuestionController extends BaseController
                     $questionData['topic_id'] = $topic->id;
                     $questionData['chapter_id'] = $chapter->id;
                     $questionData['course_id'] = $course->id;
+                } elseif ($request->filled('topic_id')) {
+                    $topic = \App\Models\Topic::with('chapter.course')->findOrFail((int) $request->input('topic_id'));
+                    if ($request->filled('chapter_id') && (int) $request->input('chapter_id') !== (int) $topic->chapter_id) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'chapter_id' => ['Chapter does not belong to the selected topic.'],
+                        ]);
+                    }
+                    if ($request->filled('course_id') && (int) $request->input('course_id') !== (int) $topic->chapter?->course_id) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'course_id' => ['Course does not belong to the selected topic.'],
+                        ]);
+                    }
+                    $questionData['chapter_id'] = $topic->chapter_id;
+                    $questionData['course_id'] = $topic->chapter?->course_id;
+                } elseif ($request->filled('chapter_id')) {
+                    $chapter = \App\Models\Chapter::with('course')->findOrFail((int) $request->input('chapter_id'));
+                    if ($request->filled('course_id') && (int) $request->input('course_id') !== (int) $chapter->course_id) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'course_id' => ['Course does not belong to the selected chapter.'],
+                        ]);
+                    }
+                    $questionData['course_id'] = $chapter->course_id;
                 }
 
                 if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
