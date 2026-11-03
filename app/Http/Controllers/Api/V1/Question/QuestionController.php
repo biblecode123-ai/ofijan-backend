@@ -331,6 +331,7 @@ class QuestionController extends BaseController
             'images' => 'required|array|min:1',
             'images.*' => 'required|image|max:10240|mimes:jpg,jpeg,png,webp',
             'exam_id' => 'required|integer|exists:exams,id',
+            'sub_topic_id' => 'required|integer|exists:sub_topics,id',
             'question_type' => 'required|in:multiple_choice,true_false,essay,blank',
             'question_text' => 'required|string',
             'points' => 'nullable|integer|min:1',
@@ -354,11 +355,18 @@ class QuestionController extends BaseController
                     ->where('exam_id', $examId)
                     ->max('order_number') ?? 0;
 
-                // Get or create default topic
-                $topic = \App\Models\Topic::firstOrCreate(
-                    ['topic_name' => 'General'],
-                    ['subject' => null, 'description' => null, 'is_active' => true]
-                );
+                // Resolve the question's classification from its selected subtopic.
+                // Avoid synthetic "General" topics that bypass the curriculum hierarchy.
+                $subTopic = \\App\\Models\\SubTopic::with('topic.chapter.course')
+                    ->findOrFail((int) $request->input('sub_topic_id'));
+                $topic = $subTopic->topic;
+                $chapter = $topic?->chapter;
+                $course = $chapter?->course;
+                if (! $topic || ! $chapter || ! $course) {
+                    throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                        'sub_topic_id' => ['The selected subtopic must belong to a complete Topic → Chapter → Course hierarchy.'],
+                    ]);
+                }
 
                 $createdQuestions = [];
                 $failedImages = [];
@@ -379,7 +387,10 @@ class QuestionController extends BaseController
                             'question_text' => $questionText,
                             'question_type' => $questionType,
                             'exam_id' => $examId,
+                            'sub_topic_id' => $subTopic->id,
                             'topic_id' => $topic->id,
+                            'chapter_id' => $chapter->id,
+                            'course_id' => $course->id,
                             'created_by' => $userId,
                             'points' => $points,
                             'approved' => true,
