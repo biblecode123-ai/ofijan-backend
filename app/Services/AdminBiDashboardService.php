@@ -1476,46 +1476,69 @@ class AdminBiDashboardService
             $topics = $aggregate('q.topic_id', 't.topic_name', 'q.topic_id');
 
             // Question difficulty is response-derived, not the manually assigned
-            // questions.difficulty value. Count each student once per question,
-            // using that student's latest completed attempt in the selected window.
-            $latestStudentQuestionAttempts = DB::table('student_answers as latest_sa')
-                ->join('exam_attempts as latest_ea', 'latest_ea.id', '=', 'latest_sa.attempt_id')
-                ->join('questions as latest_q', 'latest_q.id', '=', 'latest_sa.question_id')
-                ->join('users as latest_users', 'latest_users.id', '=', 'latest_ea.user_id')
-                ->join('roles as latest_roles', 'latest_roles.id', '=', 'latest_users.role_id')
-                ->where('latest_roles.slug', 'student')
-                ->whereNotNull('latest_ea.end_time')
-                ->whereNull('latest_ea.deleted_at')
-                ->whereNotNull('latest_sa.is_correct')
+            // questions.difficulty value. Select the latest completed response
+            // chronologically (end_time), using attempt ID only as a deterministic
+            // tie-breaker when two attempts have the same completion timestamp.
+            $questionResponses = DB::table('student_answers as sa')
+                ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
+                ->join('questions as q', 'q.id', '=', 'sa.question_id')
+                ->join('users as insight_users', 'insight_users.id', '=', 'ea.user_id')
+                ->join('roles as insight_roles', 'insight_roles.id', '=', 'insight_users.role_id')
+                ->where('insight_roles.slug', 'student')
+                ->whereNotNull('ea.end_time')
+                ->whereNull('ea.deleted_at')
+                ->whereNotNull('sa.is_correct')
                 ->where(function ($query) {
-                    $query->whereNotNull('latest_sa.answered_at')
-                        ->orWhereNotNull('latest_sa.selected_option_id')
-                        ->orWhereNotNull('latest_sa.selected_option')
-                        ->orWhereNotNull('latest_sa.answer_text');
+                    $query->whereNotNull('sa.answered_at')
+                        ->orWhereNotNull('sa.selected_option_id')
+                        ->orWhereNotNull('sa.selected_option')
+                        ->orWhereNotNull('sa.answer_text');
                 })
                 ->where(function ($query) {
-                    $query->whereNotIn('latest_q.question_type', ['essay', 'text'])
-                        ->orWhereNotNull('latest_sa.graded_at');
+                    $query->whereNotIn('q.question_type', ['essay', 'text'])
+                        ->orWhereNotNull('sa.graded_at');
                 });
 
             if ($dateFrom) {
-                $latestStudentQuestionAttempts->whereDate('latest_ea.end_time', '>=', $dateFrom);
+                $questionResponses->whereDate('ea.end_time', '>=', $dateFrom);
             }
             if ($dateTo) {
-                $latestStudentQuestionAttempts->whereDate('latest_ea.end_time', '<=', $dateTo);
+                $questionResponses->whereDate('ea.end_time', '<=', $dateTo);
             }
 
-            $latestStudentQuestionAttempts = $latestStudentQuestionAttempts
-                ->selectRaw('MAX(latest_ea.id) as latest_attempt_id')
-                ->addSelect('latest_sa.question_id', 'latest_ea.user_id')
-                ->groupBy('latest_sa.question_id', 'latest_ea.user_id');
+            // A later completed response for the same student/question supersedes
+            // this row, even when the later response is still awaiting manual grading.
+            $questionResponses->whereNotExists(function ($newer) use ($dateFrom, $dateTo) {
+                $newer->selectRaw('1')
+                    ->from('student_answers as newer_sa')
+                    ->join('exam_attempts as newer_ea', 'newer_ea.id', '=', 'newer_sa.attempt_id')
+                    ->whereColumn('newer_sa.question_id', 'sa.question_id')
+                    ->whereColumn('newer_ea.user_id', 'ea.user_id')
+                    ->whereNotNull('newer_ea.end_time')
+                    ->whereNull('newer_ea.deleted_at')
+                    ->where(function ($submitted) {
+                        $submitted->whereNotNull('newer_sa.answered_at')
+                            ->orWhereNotNull('newer_sa.selected_option_id')
+                            ->orWhereNotNull('newer_sa.selected_option')
+                            ->orWhereNotNull('newer_sa.answer_text');
+                    })
+                    ->where(function ($later) {
+                        $later->whereColumn('newer_ea.end_time', '>', 'ea.end_time')
+                            ->orWhere(function ($tie) {
+                                $tie->whereColumn('newer_ea.end_time', '=', 'ea.end_time')
+                                    ->whereColumn('newer_ea.id', '>', 'ea.id');
+                            });
+                    });
 
-            $questionDifficultyRows = DB::table('student_answers as sa')
-                ->joinSub($latestStudentQuestionAttempts, 'latest_student_question', function ($join) {
-                    $join->on('latest_student_question.latest_attempt_id', '=', 'sa.attempt_id')
-                        ->on('latest_student_question.question_id', '=', 'sa.question_id');
-                })
-                ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
+                if ($dateFrom) {
+                    $newer->whereDate('newer_ea.end_time', '>=', $dateFrom);
+                }
+                if ($dateTo) {
+                    $newer->whereDate('newer_ea.end_time', '<=', $dateTo);
+                }
+            });
+
+            $questionDifficultyRows = $questionResponses
                 ->select('sa.question_id')
                 ->selectRaw('COUNT(DISTINCT ea.user_id) as total_students')
                 ->selectRaw('COUNT(DISTINCT CASE WHEN sa.is_correct = 1 THEN ea.user_id END) as correct_students')
