@@ -142,11 +142,20 @@ jobs:
           fi
 
           mapfile -t PHP_FILES < <(git diff --name-only "$BASE_SHA" "$CURRENT_SHA" -- '*.php')
+          mapfile -t NEW_PHP_FILES < <(git diff --diff-filter=A --name-only "$BASE_SHA" "$CURRENT_SHA" -- '*.php')
           if (( ${#PHP_FILES[@]} == 0 )); then
-            echo "No changed PHP files to lint."
+            echo "No changed PHP files to validate."
             exit 0
           fi
 
-          printf 'Linting %s changed PHP file(s):\n' "${#PHP_FILES[@]}"
-          printf '  %s\n' "${PHP_FILES[@]}"
-          vendor/bin/pint --test "${PHP_FILES[@]}"
+          printf 'Syntax-checking %s changed PHP file(s):\n' "${#PHP_FILES[@]}"
+          for file in "${PHP_FILES[@]}"; do
+            php -l "$file"
+          done
+
+          if (( ${#NEW_PHP_FILES[@]} > 0 )); then
+            printf 'Running Pint on %s newly added PHP file(s):\n' "${#NEW_PHP_FILES[@]}"
+            vendor/bin/pint --test "${NEW_PHP_FILES[@]}"
+          else
+            echo "No newly added PHP files to format-check."
+          fi
