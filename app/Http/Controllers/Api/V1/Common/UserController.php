@@ -159,7 +159,7 @@ class UserController extends BaseController
     public function index(Request $request)
     {
         try {
-            $validated = $request->validate([
+            $request->validate([
                 'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
                 'page' => ['sometimes', 'integer', 'min:1'],
                 'role' => ['sometimes', 'in:admin,encoder,student,teacher,promoter'],
@@ -169,7 +169,7 @@ class UserController extends BaseController
                 'has_telegram' => ['sometimes', 'boolean'],
                 'registered_period' => ['sometimes', 'in:today,yesterday,this_week,last_7_days,this_month,last_month,this_year,last_year'],
                 'date_from' => ['sometimes', 'date'],
-                'date_to' => ['sometimes', 'date', 'after_or_equal:date_from'],
+                'date_to' => ['sometimes', 'date'],
                 'search' => ['sometimes', 'string', 'max:255'],
                 'q' => ['sometimes', 'string', 'max:255'],
             ]);
