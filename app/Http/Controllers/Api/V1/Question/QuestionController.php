@@ -66,6 +66,32 @@ class QuestionController extends BaseController
         }
     }
 
+    /** Check for duplicate questions within the destination exam's department. */
+    public function checkDuplicates(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'exam_id' => 'required|integer|exists:exams,id',
+            'question_text' => 'required|string',
+            'exclude_question_id' => 'nullable|integer|exists:questions,id',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors()->toArray());
+        }
+
+        try {
+            $result = app(\\App\\Services\\Question\\DuplicateQuestionDetectionService::class)->check(
+                (int) $request->input('exam_id'),
+                (string) $request->input('question_text'),
+                $request->filled('exclude_question_id') ? (int) $request->input('exclude_question_id') : null
+            );
+
+            return $this->successResponse($result, 'Duplicate check completed');
+        } catch (\\Throwable $e) {
+            return $this->serverErrorResponse('Failed to check question duplicates', $e);
+        }
+    }
+
     /**
      * Store a newly created resource in storage.
      */
@@ -123,6 +149,23 @@ class QuestionController extends BaseController
 
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors()->toArray());
+        }
+
+        // Exact duplicate protection is enforced by the backend. Near matches
+        // remain review warnings so legitimate paraphrases are not blocked.
+        if ($request->filled('exam_id')) {
+            $duplicateCheck = app(\\App\\Services\\Question\\DuplicateQuestionDetectionService::class)->check(
+                (int) $request->input('exam_id'),
+                (string) $request->input('question_text')
+            );
+            if (!empty($duplicateCheck['exact_duplicates'])) {
+                return response()->json([
+                    'success' => false,
+                    'code' => 'QUESTION_DUPLICATE',
+                    'message' => 'An identical question already exists in this department.',
+                    'data' => $duplicateCheck,
+                ], 409);
+            }
         }
 
         try {
