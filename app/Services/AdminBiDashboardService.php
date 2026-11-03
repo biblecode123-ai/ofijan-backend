@@ -1358,6 +1358,118 @@ class AdminBiDashboardService
     }
     // ────────────────────────────────────────────────────────────
 
+
+    /**
+     * Student learning outcomes and curriculum difficulty, derived from completed
+     * exam attempts and submitted answers. Public highlights are aggregated and
+     * suppressed unless at least ten distinct students contributed.
+     */
+    public function getStudentInsights(?string $dateFrom = null, ?string $dateTo = null): array
+    {
+        $cacheKey = 'bi_student_insights_' . md5(($dateFrom ?? 'all') . '|' . ($dateTo ?? 'all'));
+
+        return $this->cacheOrCompute($cacheKey, self::CACHE_TTL, function () use ($dateFrom, $dateTo) {
+            $base = DB::table('student_answers as sa')
+                ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
+                ->join('questions as q', 'q.id', '=', 'sa.question_id')
+                ->leftJoin('chapters as ch', 'ch.id', '=', 'q.chapter_id')
+                ->leftJoin('topics as t', 't.id', '=', 'q.topic_id')
+                ->leftJoin('courses as c', 'c.id', '=', DB::raw('COALESCE(q.course_id, ch.course_id)'))
+                ->whereNotNull('ea.end_time')
+                ->whereNull('sa.deleted_at');
+
+            if ($dateFrom) {
+                $base->whereDate('ea.end_time', '>=', $dateFrom);
+            }
+            if ($dateTo) {
+                $base->whereDate('ea.end_time', '<=', $dateTo);
+            }
+
+            $summary = (clone $base)->selectRaw('
+                COUNT(*) as answered_questions,
+                SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct_answers,
+                COUNT(DISTINCT ea.id) as completed_attempts,
+                COUNT(DISTINCT ea.user_id) as participating_students,
+                COUNT(DISTINCT COALESCE(q.course_id, ch.course_id)) as courses_with_activity
+            ')->first();
+
+            $aggregate = function (string $idExpression, string $nameExpression) use ($base) {
+                return (clone $base)
+                    ->selectRaw($idExpression . ' as item_id')
+                    ->selectRaw($nameExpression . ' as name')
+                    ->selectRaw('COUNT(*) as answered_questions')
+                    ->selectRaw('SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct_answers')
+                    ->selectRaw('COUNT(DISTINCT ea.id) as attempts')
+                    ->selectRaw('COUNT(DISTINCT ea.user_id) as students')
+                    ->groupByRaw($idExpression . ', ' . $nameExpression)
+                    ->havingRaw('COUNT(*) >= 5')
+                    ->orderByRaw('(SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) / COUNT(*)) ASC')
+                    ->limit(20)
+                    ->get()
+                    ->map(function ($row) {
+                        $answered = (int) $row->answered_questions;
+                        $correct = (int) $row->correct_answers;
+                        return [
+                            'id' => $row->item_id,
+                            'name' => $row->name ?: 'Unclassified',
+                            'answered_questions' => $answered,
+                            'correct_answers' => $correct,
+                            'attempts' => (int) $row->attempts,
+                            'students' => (int) $row->students,
+                            'success_rate' => $answered > 0 ? round(($correct / $answered) * 100, 1) : 0,
+                            'failure_rate' => $answered > 0 ? round((($answered - $correct) / $answered) * 100, 1) : 0,
+                        ];
+                    })->values()->all();
+            };
+
+            $courses = $aggregate('COALESCE(q.course_id, ch.course_id)', 'c.name');
+            $chapters = $aggregate('q.chapter_id', 'ch.name');
+            $topics = $aggregate('q.topic_id', 't.topic_name');
+
+            $answered = (int) ($summary->answered_questions ?? 0);
+            $correct = (int) ($summary->correct_answers ?? 0);
+            $students = (int) ($summary->participating_students ?? 0);
+
+            $publicHighlights = collect(array_merge($courses, $chapters, $topics))
+                ->filter(fn ($item) => $item['students'] >= 10 && $item['answered_questions'] >= 20)
+                ->sortBy('success_rate')
+                ->take(8)
+                ->values()
+                ->map(fn ($item) => [
+                    'level' => isset($item['id']) ? 'curriculum' : 'curriculum',
+                    'name' => $item['name'],
+                    'students' => $item['students'],
+                    'answered_questions' => $item['answered_questions'],
+                    'success_rate' => $item['success_rate'],
+                    'failure_rate' => $item['failure_rate'],
+                ])->all();
+
+            return [
+                'period' => ['date_from' => $dateFrom, 'date_to' => $dateTo],
+                'summary' => [
+                    'participating_students' => $students,
+                    'completed_attempts' => (int) ($summary->completed_attempts ?? 0),
+                    'answered_questions' => $answered,
+                    'correct_answers' => $correct,
+                    'overall_success_rate' => $answered > 0 ? round(($correct / $answered) * 100, 1) : 0,
+                    'courses_with_activity' => (int) ($summary->courses_with_activity ?? 0),
+                ],
+                'difficulty' => [
+                    'courses' => $courses,
+                    'chapters' => $chapters,
+                    'topics' => $topics,
+                ],
+                'public_highlights' => $publicHighlights,
+                'methodology' => [
+                    'attempt_scope' => 'Only attempts with an end_time are included.',
+                    'answer_scope' => 'Counts submitted answer records; correctness is based on stored grading.',
+                    'minimum_group_size' => 10,
+                    'public_data' => 'Aggregated only; no student-level records are returned.',
+                ],
+            ];
+        });
+    }
+
     public function getAllMetrics(): array
     {
         return [
