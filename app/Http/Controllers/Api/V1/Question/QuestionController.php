@@ -84,9 +84,17 @@ class QuestionController extends BaseController
             if ($request->filled('blueprint_id')) {
                 $blueprintId = (int) $request->input('blueprint_id');
                 $query->whereHas('subTopic.topic.chapter.course', function ($courseQuery) use ($blueprintId) {
-                    $courseQuery->whereIn('courses.id', function ($mapping) use ($blueprintId) {
-                        $mapping->select('course_id')->from('blueprint_areas')
-                            ->where('blueprint_id', $blueprintId)->whereNotNull('course_id');
+                    $courseQuery->where(function ($mappingQuery) use ($blueprintId) {
+                        $mappingQuery->whereIn('courses.id', function ($mapping) use ($blueprintId) {
+                            $mapping->select('course_id')->from('blueprint_areas')
+                                ->where('blueprint_id', $blueprintId)->whereNotNull('course_id');
+                        })->orWhereIn('courses.id', function ($mapping) use ($blueprintId) {
+                            // Legacy blueprint structure: Blueprint -> Theme -> BlueprintCourse -> Course.
+                            $mapping->select('blueprint_courses.course_id')
+                                ->from('blueprint_courses')
+                                ->join('blueprint_themes', 'blueprint_themes.id', '=', 'blueprint_courses.blueprint_theme_id')
+                                ->where('blueprint_themes.blueprint_id', $blueprintId);
+                        });
                     });
                 });
             }
