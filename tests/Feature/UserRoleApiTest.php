@@ -93,6 +93,24 @@ class UserRoleApiTest extends TestCase
 
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
+
+        // UserResource evaluates subscription and Telegram relationships even
+        // when this focused test uses a deliberately minimal in-memory schema.
+        Schema::create('subscriptions', function ($table) {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('plan_id')->nullable();
+            $table->string('status')->default('inactive');
+            $table->timestamp('end_date')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('telegram_accounts', function ($table) {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->string('telegram_user_id')->nullable();
+            $table->timestamps();
+        });
     }
 
     // ─── Seeding ─────────────────────────────────────────────────
