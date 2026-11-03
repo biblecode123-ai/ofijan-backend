@@ -93,9 +93,9 @@ class BiDashboardAnalyticsTest extends TestCase
         ]);
     }
 
-    private function attempt(int $userId, int $examId, array $attrs = []): void
+    private function attempt(int $userId, int $examId, array $attrs = []): int
     {
-        DB::table('exam_attempts')->insert(array_merge([
+        return (int) DB::table('exam_attempts')->insertGetId(array_merge([
             'user_id' => $userId,
             'exam_id' => $examId,
             'mode' => 'test',
@@ -423,6 +423,78 @@ class BiDashboardAnalyticsTest extends TestCase
         }
         $this->assertNotEmpty($data['exam_analytics']);
         $this->assertNotEmpty($data['retakes']['attempts_per_user_exam'] ?? []);
+    }
+
+    /** @test */
+    public function student_insights_ranks_question_difficulty_by_latest_completion_time_not_attempt_id()
+    {
+        $examId = $this->makeExam('Difficulty Analytics Exam', 50);
+        $creatorId = $this->creatorId();
+        $topicId = (int) DB::table('topics')->insertGetId([
+            'topic_name' => 'Difficulty Analytics Topic',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $questionId = (int) DB::table('questions')->insertGetId([
+            'exam_id' => $examId,
+            'topic_id' => $topicId,
+            'question_text' => 'Which option is correct?',
+            'question_type' => 'mcq',
+            'created_by' => $creatorId,
+            'approved' => 1,
+            'order_number' => 1,
+            'points' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $latestCompletedAt = now()->subDay();
+        $olderCompletedAt = now()->subDays(2);
+
+        // Insert the chronologically newer attempt FIRST, so it has the lower ID.
+        // The higher-ID older attempt must not override its answer.
+        for ($index = 0; $index < 5; $index++) {
+            $student = $this->studentUser();
+            $latestCorrect = $index === 0;
+
+            $latestAttemptId = $this->attempt($student->id, $examId, [
+                'start_time' => $latestCompletedAt->copy()->subHour(),
+                'end_time' => $latestCompletedAt,
+                'created_at' => $latestCompletedAt,
+                'updated_at' => $latestCompletedAt,
+            ]);
+            DB::table('student_answers')->insert([
+                'attempt_id' => $latestAttemptId,
+                'question_id' => $questionId,
+                'is_correct' => $latestCorrect ? 1 : 0,
+                'answered_at' => $latestCompletedAt,
+            ]);
+
+            $olderAttemptId = $this->attempt($student->id, $examId, [
+                'start_time' => $olderCompletedAt->copy()->subHour(),
+                'end_time' => $olderCompletedAt,
+                'created_at' => $olderCompletedAt,
+                'updated_at' => $olderCompletedAt,
+            ]);
+            DB::table('student_answers')->insert([
+                'attempt_id' => $olderAttemptId,
+                'question_id' => $questionId,
+                'is_correct' => $latestCorrect ? 0 : 1,
+                'answered_at' => $olderCompletedAt,
+            ]);
+        }
+
+        $admin = $this->adminUser();
+        $response = $this->biGet($admin, 'student-insights')->assertOk();
+        $question = collect($response->json('data.difficult_questions'))
+            ->firstWhere('question_id', $questionId);
+
+        $this->assertNotNull($question, 'question with five distinct student responses should be ranked');
+        $this->assertEquals(5, $question['total_students']);
+        $this->assertEquals(1, $question['correct_students']);
+        $this->assertEquals(4, $question['incorrect_students']);
+        $this->assertEquals(5, $question['total_responses']);
+        $this->assertEquals(80.0, $question['difficulty_rate']);
     }
 
     /** @test */
