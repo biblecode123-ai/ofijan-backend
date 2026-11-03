@@ -49,16 +49,67 @@ class QuestionController extends BaseController
             // link to exams only through the exam_questions pivot (there is no
             // exam_id column), so without this eager load the pages cannot
             // attribute questions to exams/departments at all.
-            $query = Question::with(['topic', 'options', 'createdBy', 'instructions', 'passage.instructions', 'group.instructions', 'exam', 'matchingPairs']);
+            $query = Question::with([
+                'topic.chapter.course',
+                'subTopic.topic.chapter.course',
+                'options', 'createdBy', 'instructions', 'passage.instructions',
+                'group.instructions', 'exam', 'matchingPairs',
+            ]);
 
-            if ($request->filled('exam_id')) {
-                $examId = (int) $request->input('exam_id');
-                $query->whereHas('exams', function ($q) use ($examId) {
-                    $q->where('exams.id', $examId);
+            // Hierarchy filters use the canonical SubTopic -> Topic -> Chapter -> Course chain.
+            // Parent-level filters intentionally include every descendant question.
+            $hierarchyFilters = [
+                'sub_topic_id' => ['subTopic', 'id'],
+                'topic_id' => ['subTopic.topic', 'id'],
+                'chapter_id' => ['subTopic.topic.chapter', 'id'],
+                'course_id' => ['subTopic.topic.chapter.course', 'id'],
+            ];
+            foreach ($hierarchyFilters as $parameter => [$relation, $column]) {
+                if ($request->filled($parameter)) {
+                    $id = (int) $request->input($parameter);
+                    $query->whereHas($relation, fn ($related) => $related->where($column, $id));
+                }
+            }
+
+            if ($request->filled('theme_id')) {
+                $themeId = (int) $request->input('theme_id');
+                $query->whereHas('subTopic.topic.chapter.course', function ($courseQuery) use ($themeId) {
+                    $courseQuery->whereIn('courses.id', function ($mapping) use ($themeId) {
+                        $mapping->select('course_id')->from('blueprint_courses')
+                            ->where('blueprint_theme_id', $themeId);
+                    });
                 });
             }
 
-            $questions = $query->orderBy('created_at', 'desc')->paginate($perPage);
+            if ($request->filled('blueprint_id')) {
+                $blueprintId = (int) $request->input('blueprint_id');
+                $query->whereHas('subTopic.topic.chapter.course', function ($courseQuery) use ($blueprintId) {
+                    $courseQuery->whereIn('courses.id', function ($mapping) use ($blueprintId) {
+                        $mapping->select('course_id')->from('blueprint_areas')
+                            ->where('blueprint_id', $blueprintId)->whereNotNull('course_id');
+                    });
+                });
+            }
+
+            if ($request->filled('exam_id')) {
+                $examId = (int) $request->input('exam_id');
+                $query->whereHas('exams', fn ($q) => $q->where('exams.id', $examId));
+            }
+            if ($request->filled('question_type')) {
+                $query->where('question_type', $request->input('question_type'));
+            }
+            if ($request->filled('difficulty')) {
+                $query->where('difficulty', $request->input('difficulty'));
+            }
+            if ($request->filled('approved')) {
+                $query->where('approved', filter_var($request->input('approved'), FILTER_VALIDATE_BOOLEAN));
+            }
+            if ($request->filled('search')) {
+                $term = trim((string) $request->input('search'));
+                $query->where('question_text', 'like', '%' . addcslashes($term, '%_\\\\') . '%');
+            }
+
+            $questions = $query->orderByDesc('created_at')->orderByDesc('id')->paginate($perPage)->withQueryString();
 
             return $this->paginatedResponse($questions, 'Questions retrieved successfully');
         } catch (\Exception $e) {
@@ -117,7 +168,7 @@ class QuestionController extends BaseController
             'answer' => 'nullable|string',
             'course_id' => 'nullable|integer|exists:courses,id',
             'chapter_id' => 'nullable|integer|exists:chapters,id',
-            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
+            'sub_topic_id' => 'required|integer|exists:sub_topics,id',
             'knowledge_domain' => 'nullable|string',
         ]);
 
@@ -128,6 +179,29 @@ class QuestionController extends BaseController
         try {
             $result = DB::transaction(function () use ($request) {
                 $questionData = $request->except(['images', 'topic', 'matching_pairs', 'options', 'matching_data']);
+
+                // A question is classified by one canonical subtopic. Derive all ancestors
+                // server-side; never trust independently supplied parent IDs.
+                $subTopic = \\App\\Models\\SubTopic::with('topic.chapter.course')->findOrFail((int) $request->input('sub_topic_id'));
+                $topic = $subTopic->topic;
+                $chapter = $topic?->chapter;
+                $course = $chapter?->course;
+                if (! $topic || ! $chapter || ! $course) {
+                    throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                        'sub_topic_id' => ['The selected subtopic must belong to a complete Topic → Chapter → Course hierarchy.'],
+                    ]);
+                }
+                foreach (['topic_id' => $topic->id, 'chapter_id' => $chapter->id, 'course_id' => $course->id] as $field => $derivedId) {
+                    if ($request->filled($field) && (int) $request->input($field) !== (int) $derivedId) {
+                        throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                            $field => ['This value does not match the selected subtopic hierarchy.'],
+                        ]);
+                    }
+                }
+                $questionData['sub_topic_id'] = $subTopic->id;
+                $questionData['topic_id'] = $topic->id;
+                $questionData['chapter_id'] = $chapter->id;
+                $questionData['course_id'] = $course->id;
 
                 if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
                     try {
@@ -154,29 +228,10 @@ class QuestionController extends BaseController
                         ->max('order_number') + 1;
                 }
 
-                // Resolve a topic so every question is always linked to a valid topic_id.
-                // The QuestionObserver requires a topic_id; the frontend may send either a
-                // numeric topic_id, a topic name string (topic / topic_name), or nothing at all.
-                if (empty($questionData['topic_id'])) {
-                    $topicName = trim((string) ($request->input('topic') ?? $request->input('topic_name') ?? ''));
-                    if ($topicName !== '') {
-                        $topic = \App\Models\Topic::firstOrCreate(
-                            ['topic_name' => $topicName],
-                            ['subject' => null, 'description' => null, 'is_active' => true]
-                        );
-                        $questionData['topic_id'] = $topic->id;
-                    }
-                }
-
-                if (empty($questionData['topic_id'])) {
-                    $topic = \App\Models\Topic::firstOrCreate(
-                        ['topic_name' => 'General'],
-                        ['subject' => null, 'description' => null, 'is_active' => true]
-                    );
-                    $questionData['topic_id'] = $topic->id;
-                }
-
+                // Topic and ancestor IDs were resolved from the required subtopic above.
                 unset($questionData['topic'], $questionData['topic_name']);
+
+
 
                 $question = Question::create($questionData);
 
@@ -443,7 +498,7 @@ class QuestionController extends BaseController
             'answer' => 'nullable|string',
             'course_id' => 'nullable|integer|exists:courses,id',
             'chapter_id' => 'nullable|integer|exists:chapters,id',
-            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
+            'sub_topic_id' => 'sometimes|required|integer|exists:sub_topics,id',
             'knowledge_domain' => 'nullable|string',
         ]);
 
@@ -456,6 +511,33 @@ class QuestionController extends BaseController
 
             $result = DB::transaction(function () use ($request, $question) {
                 $questionData = $request->except(['matching_pairs', 'options', 'matching_data']);
+
+                if ($request->filled('sub_topic_id')) {
+                    $subTopic = \\App\\Models\\SubTopic::with('topic.chapter.course')->findOrFail((int) $request->input('sub_topic_id'));
+                    $topic = $subTopic->topic;
+                    $chapter = $topic?->chapter;
+                    $course = $chapter?->course;
+                    if (! $topic || ! $chapter || ! $course) {
+                        throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                            'sub_topic_id' => ['The selected subtopic must belong to a complete Topic → Chapter → Course hierarchy.'],
+                        ]);
+                    }
+                    foreach (['topic_id' => $topic->id, 'chapter_id' => $chapter->id, 'course_id' => $course->id] as $field => $derivedId) {
+                        if ($request->filled($field) && (int) $request->input($field) !== (int) $derivedId) {
+                            throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                                $field => ['This value does not match the selected subtopic hierarchy.'],
+                            ]);
+                        }
+                    }
+                    $questionData['sub_topic_id'] = $subTopic->id;
+                    $questionData['topic_id'] = $topic->id;
+                    $questionData['chapter_id'] = $chapter->id;
+                    $questionData['course_id'] = $course->id;
+                } elseif ($request->filled('topic_id') || $request->filled('chapter_id') || $request->filled('course_id')) {
+                    throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                        'sub_topic_id' => ['Change the academic classification by selecting a subtopic.'],
+                    ]);
+                }
                  // Map frontend field names to database columns
                 if (isset($questionData['knowledge_domain'])) {
                     $questionData['domain'] = $questionData['knowledge_domain'];
