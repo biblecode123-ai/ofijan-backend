@@ -1494,7 +1494,7 @@ class AdminBiDashboardService
                         ->orWhereNotNull('latest_sa.answer_text');
                 })
                 ->where(function ($query) {
-                    $query->where('latest_q.question_type', '!=', 'essay')
+                    $query->whereNotIn('latest_q.question_type', ['essay', 'text'])
                         ->orWhereNotNull('latest_sa.graded_at');
                 });
 
