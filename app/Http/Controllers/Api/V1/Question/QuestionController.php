@@ -339,7 +339,7 @@ class QuestionController extends BaseController
             'images' => 'required|array|min:1',
             'images.*' => 'required|image|max:10240|mimes:jpg,jpeg,png,webp',
             'exam_id' => 'required|integer|exists:exams,id',
-            'sub_topic_id' => 'required|integer|exists:sub_topics,id',
+            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
             'question_type' => 'required|in:multiple_choice,true_false,essay,blank',
             'question_text' => 'required|string',
             'points' => 'nullable|integer|min:1',
@@ -581,7 +581,9 @@ class QuestionController extends BaseController
                     if ($request->exists('sub_topic_id') && $request->input('sub_topic_id') === null) {
                         $questionData['sub_topic_id'] = null;
                     }
-                 // Map frontend field names to database columns
+                }
+
+                // Map frontend field names to database columns
                 if (isset($questionData['knowledge_domain'])) {
                     $questionData['domain'] = $questionData['knowledge_domain'];
                     unset($questionData['knowledge_domain']);
