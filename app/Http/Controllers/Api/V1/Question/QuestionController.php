@@ -606,11 +606,13 @@ class QuestionController extends BaseController
         try {
             $question = Question::findOrFail($id);
             if ($request->filled('question_text')) {
-                $destinationExamId = $request->input('exam_id')
-                    ?: $question->exams()->value('exams.id');
-                if ($destinationExamId) {
+                $destinationExamIds = $request->filled('exam_id')
+                    ? [(int) $request->input('exam_id')]
+                    : $question->exams()->pluck('exams.id')->map(fn ($examId) => (int) $examId)->all();
+
+                foreach (array_unique($destinationExamIds) as $destinationExamId) {
                     $duplicateCheck = app(\App\Services\Question\DuplicateQuestionDetectionService::class)->check(
-                        (int) $destinationExamId,
+                        $destinationExamId,
                         (string) $request->input('question_text'),
                         (int) $question->id
                     );
@@ -1346,17 +1348,20 @@ class QuestionController extends BaseController
                     ], 409);
                 }
 
-                $normalized = $duplicateService->normalizeText((string) $questionInput['question_text']);
-                $batchKey = ($duplicateCheck['department_id'] ?? 'none').':'.hash('sha256', $normalized);
-                if (isset($seenInBatch[$batchKey])) {
-                    return response()->json([
-                        'success' => false,
-                        'code' => 'QUESTION_DUPLICATE_IN_IMPORT',
-                        'message' => 'The import contains the same question more than once in this department.',
-                        'data' => ['first_item_index' => $seenInBatch[$batchKey]],
-                    ], 409);
+                $departmentId = $duplicateCheck['department_id'] ?? null;
+                if ($departmentId !== null) {
+                    $normalized = $duplicateService->normalizeText((string) $questionInput['question_text']);
+                    $batchKey = $departmentId.':'.hash('sha256', $normalized);
+                    if (isset($seenInBatch[$batchKey])) {
+                        return response()->json([
+                            'success' => false,
+                            'code' => 'QUESTION_DUPLICATE_IN_IMPORT',
+                            'message' => 'The import contains the same question more than once in this department.',
+                            'data' => ['first_item_index' => $seenInBatch[$batchKey]],
+                        ], 409);
+                    }
+                    $seenInBatch[$batchKey] = count($seenInBatch);
                 }
-                $seenInBatch[$batchKey] = count($seenInBatch);
             }
         } catch (\Throwable $e) {
             return $this->serverErrorResponse('Failed to verify imported question uniqueness', $e);
