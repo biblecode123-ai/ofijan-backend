@@ -40,7 +40,7 @@ class DuplicateQuestionDetectionService
         $possible = [];
 
         Question::query()
-            ->whereKeyNot($excludeQuestionId)
+            ->when($excludeQuestionId, fn ($query) => $query->where('questions.id', '!=', $excludeQuestionId))
             ->whereHas('exams', function ($query) use ($exam) {
                 $query->where('exams.department_id', $exam->department_id);
             })
