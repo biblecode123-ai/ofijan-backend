@@ -86,6 +86,7 @@ class ChapaPaymentController extends BaseController
                 ]);
             });
 
+            $returnUrl = config('services.chapa.return_url') ?: rtrim(config('app.frontend_url'), '/') . '/payment/result';
             $checkout = $this->chapa->initialize([
                 'amount' => (string) $plan->price,
                 'currency' => 'ETB',
@@ -94,8 +95,7 @@ class ChapaPaymentController extends BaseController
                 'last_name' => $nameParts[1] ?? 'Ofijan',
                 'tx_ref' => $txRef,
                 'callback_url' => url('/api/v1/payments/chapa/callback'),
-                'return_url' => rtrim(config('services.chapa.return_url', config('app.frontend_url') . '/payment/result'), '/')
-                    . '?tx_ref=' . urlencode($txRef),
+                'return_url' => rtrim($returnUrl, '/') . '?tx_ref=' . urlencode($txRef),
                 'customization' => [
                     'title' => 'Ofijan Premium',
                     'description' => 'Premium subscription: ' . $plan->name,
@@ -105,6 +105,11 @@ class ChapaPaymentController extends BaseController
             if (empty($checkout['checkout_url'])) {
                 throw new \RuntimeException('Chapa did not return a checkout URL.');
             }
+
+            $payment->update([
+                'gateway_reference' => $checkout['ref_id'] ?? $checkout['reference'] ?? null,
+                'gateway_checkout_url' => $checkout['checkout_url'],
+            ]);
 
             return $this->createdResponse([
                 'payment_id' => $payment->id,
@@ -230,7 +235,7 @@ class ChapaPaymentController extends BaseController
 
     private function redirectToFrontend(string $status, ?string $txRef)
     {
-        $url = rtrim(config('services.chapa.return_url', config('app.frontend_url') . '/payment/result'), '/');
+        $url = rtrim(config('services.chapa.return_url') ?: rtrim(config('app.frontend_url'), '/') . '/payment/result', '/');
         return redirect()->away($url . '?' . http_build_query(array_filter([
             'status' => $status,
             'tx_ref' => $txRef,
