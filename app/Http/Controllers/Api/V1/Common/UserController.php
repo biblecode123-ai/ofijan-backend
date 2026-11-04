@@ -252,8 +252,8 @@ class UserController extends BaseController
                     case 'last_year': $from = $now->copy()->subYear()->startOfYear(); $to = $now->copy()->subYear()->endOfYear(); break;
                 }
             }
-            if ($from) $query->where('users.created_at', '>=', $from instanceof \\Carbon\\CarbonInterface ? $from : \\Illuminate\\Support\\Carbon::parse($from)->startOfDay());
-            if ($to) $query->where('users.created_at', '<=', $to instanceof \\Carbon\\CarbonInterface ? $to : \\Illuminate\\Support\\Carbon::parse($to)->endOfDay());
+            if ($from) $query->where('users.created_at', '>=', $from instanceof \Carbon\CarbonInterface ? $from : \Illuminate\Support\Carbon::parse($from)->startOfDay());
+            if ($to) $query->where('users.created_at', '<=', $to instanceof \Carbon\CarbonInterface ? $to : \Illuminate\Support\Carbon::parse($to)->endOfDay());
 
             // This page uses numbered pagination. Keep offset pagination for every page;
             // the generic hybrid helper silently switches page > 20 to cursor mode.
