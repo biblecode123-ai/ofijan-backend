@@ -24,6 +24,8 @@ class SubscriptionPayment extends Model
         'payment_account_id',
         'amount',
         'transaction_id',
+        'gateway_reference',
+        'gateway_checkout_url',
         'payment_method',
         'screenshot',
         'previous_screenshot',

@@ -207,11 +207,11 @@ class SubscriptionPaymentService
     // Admin: Approve Payment
     // ──────────────────────────────────────────────────
 
-    public function approvePayment(int $paymentId, User $admin): SubscriptionPayment
+    public function approvePayment(int $paymentId, ?User $admin = null): SubscriptionPayment
     {
         DB::beginTransaction();
         try {
-            $payment = SubscriptionPayment::with('plan', 'user')->findOrFail($paymentId);
+            $payment = SubscriptionPayment::with('plan', 'user')->lockForUpdate()->findOrFail($paymentId);
 
             // Fix: allow approving both pending and re_upload_requested payments
             if (!$payment->isActionable()) {
@@ -327,10 +327,10 @@ class SubscriptionPaymentService
 
             // Audit log (non-critical - must never 500 a successful approval)
             try {
-                PaymentAuditLog::record($payment, 'approved', $admin, 'admin', [
+                PaymentAuditLog::record($payment, 'approved', $admin, $admin ? 'admin' : 'system', [
                     'old_status'    => $oldStatus,
                     'new_status'    => 'approved',
-                    'notes'         => "Approved by {$admin?->name}. Premium activated until {$endDate->format('Y-m-d')}.",
+                    'notes'         => ($admin ? "Approved by {$admin->name}." : 'Automatically verified by Chapa.') . " Premium active until {$endDate->format('Y-m-d')}.",
                     'plan_id'       => $plan->id,
                     'duration_days' => $durationDays,
                     'premium_until' => $endDate->toISOString(),

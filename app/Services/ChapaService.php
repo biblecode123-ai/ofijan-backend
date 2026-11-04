@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
+
+class ChapaService
+{
+    private string $baseUrl;
+    private ?string $secretKey;
+
+    public function __construct()
+    {
+        $this->baseUrl = rtrim((string) config('services.chapa.base_url', 'https://api.chapa.co/v1'), '/');
+        $this->secretKey = config('services.chapa.secret_key');
+    }
+
+    public function initialize(array $payload): array
+    {
+        if (!$this->secretKey) {
+            throw new RuntimeException('Chapa is not configured. Set CHAPA_SECRET_KEY.');
+        }
+
+        $response = Http::acceptJson()
+            ->withToken($this->secretKey)
+            ->timeout(20)
+            ->post($this->baseUrl . '/transaction/initialize', $payload);
+
+        $data = $response->json();
+
+        if (!$response->successful() || ($data['status'] ?? null) !== 'success' || empty($data['data']['checkout_url'])) {
+            Log::warning('Chapa initialization rejected', [
+                'http_status' => $response->status(),
+                'tx_ref' => $payload['tx_ref'] ?? null,
+                'response' => $data,
+            ]);
+            throw new RuntimeException($data['message'] ?? 'Chapa could not initialize this payment.');
+        }
+
+        return $data['data'];
+    }
+
+    public function verify(string $transactionReference): array
+    {
+        if (!$this->secretKey) {
+            throw new RuntimeException('Chapa is not configured. Set CHAPA_SECRET_KEY.');
+        }
+
+        $response = Http::acceptJson()
+            ->withToken($this->secretKey)
+            ->timeout(20)
+            ->get($this->baseUrl . '/transaction/verify/' . rawurlencode($transactionReference));
+
+        $data = $response->json();
+
+        if (!$response->successful() || ($data['status'] ?? null) !== 'success' || !is_array($data['data'] ?? null)) {
+            Log::warning('Chapa verification request failed', [
+                'http_status' => $response->status(),
+                'tx_ref' => $transactionReference,
+                'response' => $data,
+            ]);
+            throw new RuntimeException('Unable to verify this Chapa transaction.');
+        }
+
+        return $data['data'];
+    }
+}

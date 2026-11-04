@@ -39,6 +39,13 @@ return [
 
 
 
+    'chapa' => [
+        'base_url' => env('CHAPA_BASE_URL', 'https://api.chapa.co/v1'),
+        'secret_key' => env('CHAPA_SECRET_KEY'),
+        'public_key' => env('CHAPA_PUBLIC_KEY'),
+        'return_url' => env('CHAPA_RETURN_URL'),
+    ],
+
     'telegram' => [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
         'bot_username' => env('TELEGRAM_BOT_USERNAME', 'ofijandailyquiz_bot'),
