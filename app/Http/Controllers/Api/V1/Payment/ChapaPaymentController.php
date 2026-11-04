@@ -179,7 +179,11 @@ class ChapaPaymentController extends BaseController
 
             return $this->redirectToFrontend('success', $txRef);
         } catch (Throwable $e) {
-            \Log::error('Chapa callback verification failed', [
+            if ($payment->fresh()?->status === 'approved') {
+                return $this->redirectToFrontend('success', $txRef);
+            }
+
+            \\Log::error('Chapa callback verification failed', [
                 'payment_id' => $payment->id,
                 'tx_ref' => $txRef,
                 'error' => $e->getMessage(),
