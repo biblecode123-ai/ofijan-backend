@@ -34,7 +34,6 @@ class SubscriptionPaymentService
             'amount'     => $data['amount'] ?? $plan->price,
             'screenshot' => $data['screenshot'] ?? null,
             'status'     => 'pending',
-            'department_id' => $user->department_id,
         ];
 
         // Add optional columns only if they exist in the table.
@@ -42,6 +41,7 @@ class SubscriptionPaymentService
         // (not an Exception) on SQLite — use hasColumn(), which works on every
         // driver, so the student flow runs identically in tests and production.
         $optionalFields = [
+            'department_id'       => $user->department_id,
             'plan_name'           => $plan->name,
             'plan_price'          => $plan->price,
             'payment_account_id'  => $data['payment_account_id'] ?? null,
@@ -252,8 +252,11 @@ class SubscriptionPaymentService
                 'user_id' => $user->id,
                 'plan_id' => $plan->id,
                 'status'  => 'active',
-                'department_id' => $payment->department_id ?? $user->department_id,
             ];
+
+            if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'department_id')) {
+                $subscriptionData['department_id'] = $payment->department_id ?? $user->department_id;
+            }
 
             if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'start_date')) {
                 $subscriptionData['start_date'] = $startDate;
