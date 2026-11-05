@@ -58,6 +58,7 @@ class SubscriptionPaymentService
             // Immutable department snapshot; client-supplied department ids are ignored.
             'department_id'       => $user->department_id,
             'plan_price'          => $plan->price,
+            'plan_duration_days'  => $plan->duration_days,
             'payment_account_id'  => $data['payment_account_id'] ?? null,
             'payment_method'      => $data['payment_method'] ?? null,
             'transaction_id'      => $data['transaction_id'] ?? null,
@@ -151,6 +152,8 @@ class SubscriptionPaymentService
                 $updateFields = [
                     'payment_account_id'  => $data['payment_account_id'] ?? null,
                     'amount'              => $data['amount'],
+                    'plan_price'          => $plan->price,
+                    'plan_duration_days'  => $plan->duration_days,
                     'transaction_id'      => $transactionId,
                     'payment_method'      => $paymentMethod,
                     'screenshot'          => $screenshotPath,
