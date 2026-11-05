@@ -212,6 +212,25 @@ class User extends Authenticatable
     }
 
     /**
+     * Get the active subscription for the user's current department.
+     */
+    public function activeDepartmentSubscription(): ?Subscription
+    {
+        if (! $this->department_id) {
+            return null;
+        }
+
+        return $this->subscriptions()
+            ->where('department_id', $this->department_id)
+            ->where('status', 'active')
+            ->where('start_date', '<=', now())
+            ->where('end_date', '>', now())
+            ->with('plan')
+            ->latest('end_date')
+            ->first();
+    }
+
+    /**
      * Check if user is a guest (not authenticated).
      *
      * @return bool
