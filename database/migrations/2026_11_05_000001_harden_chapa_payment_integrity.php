@@ -16,6 +16,21 @@ return new class extends Migration
             });
         }
 
+        // Automated Chapa approvals have no human approver. The original
+        // approved_payments migration made approved_by NOT NULL with CASCADE,
+        // which makes every server-verified payment fail at ledger insertion.
+        // Preserve the actor as nullable and retain the ledger if an admin is deleted.
+        if (Schema::hasTable('approved_payments')
+            && Schema::hasColumn('approved_payments', 'approved_by')) {
+            Schema::table('approved_payments', function (Blueprint $table) {
+                $table->dropForeign('approved_payments_approved_by_foreign');
+                $table->unsignedBigInteger('approved_by')->nullable()->change();
+                $table->foreign('approved_by')
+                    ->references('id')->on('users')
+                    ->nullOnDelete();
+            });
+        }
+
         if (Schema::hasTable('approved_payments')) {
             Schema::table('approved_payments', function (Blueprint $table) {
                 if (! Schema::hasColumn('approved_payments', 'status')) {
