@@ -53,7 +53,7 @@ class SubscriptionController extends BaseController
             ->where('end_date', '>', now())
             ->orderByDesc('end_date')
             ->value('end_date');
-        $baseDate = $currentDepartmentEnd ? \\Illuminate\\Support\\Carbon::parse($currentDepartmentEnd) : now();
+        $baseDate = $currentDepartmentEnd ? \Illuminate\Support\Carbon::parse($currentDepartmentEnd) : now();
 
         $startDate = $baseDate;
         $endDate = $baseDate->copy()->addDays($durationDays);
@@ -122,7 +122,7 @@ class SubscriptionController extends BaseController
             ->where('end_date', '>', now())
             ->orderByDesc('end_date')
             ->value('end_date');
-        $baseDate = $currentDepartmentEnd ? \\Illuminate\\Support\\Carbon::parse($currentDepartmentEnd) : now();
+        $baseDate = $currentDepartmentEnd ? \Illuminate\Support\Carbon::parse($currentDepartmentEnd) : now();
 
         $startDate = $baseDate;
         $endDate = $baseDate->copy()->addDays($durationDays);
