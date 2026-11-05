@@ -41,7 +41,7 @@ class SubscriptionPaymentService
         $plan = Plan::where('is_active', true)->findOrFail($data['plan_id']);
 
         if (strcasecmp(trim((string) ($data['payment_method'] ?? '')), 'Chapa') === 0) {
-            throw \\Illuminate\\Validation\\ValidationException::withMessages([
+            throw \Illuminate\Validation\ValidationException::withMessages([
                 'payment_method' => 'Chapa payments must use the secure online checkout endpoint.',
             ]);
         }
@@ -244,7 +244,7 @@ class SubscriptionPaymentService
 
             if ($existing) {
                 if (strcasecmp(trim((string) $existing->payment_method), 'Chapa') === 0) {
-                    throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                    throw \Illuminate\Validation\ValidationException::withMessages([
                         'payment_method' => 'A Chapa checkout is already pending for this plan. Verify it before starting a manual payment.',
                     ]);
                 }
