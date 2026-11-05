@@ -40,6 +40,12 @@ class SubscriptionPaymentService
 
         $plan = Plan::findOrFail($data['plan_id']);
 
+        if (isset($data['amount']) && abs((float) $data['amount'] - (float) $plan->price) > 0.009) {
+            throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                'amount' => 'The submitted amount does not match the selected plan price.',
+            ]);
+        }
+
         // Build insert data with only columns that exist in the table
         $insertData = [
             'user_id'    => $user->id,
