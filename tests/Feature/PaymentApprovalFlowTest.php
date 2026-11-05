@@ -672,6 +672,48 @@ class PaymentApprovalFlowTest extends TestCase
     }
 
     /** @test */
+    public function renewal_extends_the_existing_department_subscription_using_the_purchased_duration_snapshot()
+    {
+        $existingEnd = now()->addDays(12)->startOfSecond();
+
+        Subscription::create([
+            'user_id' => $this->studentUser->id,
+            'department_id' => $this->studentUser->department_id,
+            'plan_id' => $this->premiumPlan->id,
+            'start_date' => now()->subDays(18),
+            'end_date' => $existingEnd,
+            'status' => 'active',
+            'subscription_payment_id' => null,
+        ]);
+
+        $payment = SubscriptionPayment::create([
+            'user_id' => $this->studentUser->id,
+            'department_id' => $this->studentUser->department_id,
+            'plan_id' => $this->premiumPlan->id,
+            'plan_name' => $this->premiumPlan->name,
+            'plan_price' => $this->premiumPlan->price,
+            'plan_duration_days' => 30,
+            'amount' => $this->premiumPlan->price,
+            'payment_method' => 'Telebirr',
+            'transaction_id' => 'TX-RENEW-' . uniqid(),
+            'status' => 'pending',
+        ]);
+
+        // Changing the current plan must not change this already-purchased term.
+        $this->premiumPlan->update(['duration_days' => 60]);
+
+        $response = $this->actingAs($this->adminUser, 'sanctum')
+            ->postJson("/api/v1/admin/payments/{$payment->id}/approve");
+
+        $response->assertOk();
+
+        $renewal = Subscription::where('subscription_payment_id', $payment->id)->firstOrFail();
+        $this->assertEquals($existingEnd->toDateTimeString(), $renewal->start_date->toDateTimeString());
+        $this->assertEquals($existingEnd->copy()->addDays(30)->toDateTimeString(), $renewal->end_date->toDateTimeString());
+        $this->assertDatabaseHas('approved_payments', ['payment_request_id' => $payment->id, 'status' => 'approved']);
+    }
+
+    /** @test */
     public function admin_can_approve_payment_and_approved_payment_record_is_created()
     {
         // ── Step 1: Student submits payment proof ──────────────
