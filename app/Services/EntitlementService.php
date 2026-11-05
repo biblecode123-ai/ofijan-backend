@@ -61,11 +61,19 @@ class EntitlementService
             // refused while the student's department has not reached the
             // available-question threshold (Premium cannot be sold there).
             // Tutorial students and staff are unaffected.
+            if ($user->isTutorial()) {
+                return true;
+            }
+
+            if (DepartmentPremiumService::isFreeLaunch()) {
+                return true;
+            }
+
             if (! static::premiumAvailable($user)) {
                 return false;
             }
 
-            return $user->isPremium() || $user->isTutorial();
+            return DepartmentPremiumService::hasAccess($user, $model->department_id ?? $user->department_id);
         }
 
         // Staff (admin/encoder/teacher) manage content — always allowed.
@@ -92,11 +100,19 @@ class EntitlementService
                 // department below the Premium question threshold (and not on
                 // the Tutorial package) must not use premium content — the
                 // same rule that blocks its subscriptions.
+                if ($user->isTutorial()) {
+                    return true;
+                }
+
+                if (DepartmentPremiumService::isFreeLaunch()) {
+                    return true;
+                }
+
                 if (! static::premiumAvailable($user)) {
                     return false;
                 }
 
-                return $user->isPremium() || $user->isTutorial();
+                return DepartmentPremiumService::hasAccess($user, $model->department_id ?? $user->department_id);
 
             case 'tutorial':
                 return $user->isTutorial();
@@ -122,7 +138,8 @@ class EntitlementService
             if ($user->isTutorial()) {
                 $audiences[] = 'premium';
                 $audiences[] = 'tutorial';
-            } elseif ($user->isPremium()) {
+            } elseif (DepartmentPremiumService::isFreeLaunch()
+                || DepartmentPremiumService::hasAccess($user, $user->department_id)) {
                 $audiences[] = 'premium';
             }
         }
@@ -186,13 +203,26 @@ class EntitlementService
             return true;
         }
 
-        // Subscribers (Premium or Tutorial) always keep their access — the
-        // department rule never takes away something they already bought.
-        if ($user->isPremium() || $user->isTutorial()) {
+        // Tutorial remains its separate legacy entitlement. Paid/reward Premium
+        // must match the department of this exam; the old global flag is not enough.
+        if ($user->isTutorial()) {
             return true;
         }
 
-        return (bool) $user->department_id;
+        if (DepartmentPremiumService::isFreeLaunch()) {
+            return true;
+        }
+
+        if (! $user->department_id) {
+            return false;
+        }
+
+        return DepartmentPremiumService::hasAccess(
+            $user,
+            $model instanceof \\App\\Models\\Exam
+                ? ($model->department_id ?? $user->department_id)
+                : $user->department_id
+        ) || (bool) $user->department_id;
     }
 
     /**
