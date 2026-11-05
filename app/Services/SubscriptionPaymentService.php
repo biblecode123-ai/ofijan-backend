@@ -134,14 +134,14 @@ class SubscriptionPaymentService
 
             // Never let a manual receipt submission mutate an existing Chapa
             // transaction (or let a client relabel a payment as another method).
-            if ($existingPending && strcasecmp((string) $existingPending->payment_method, 'Chapa') === 0) {
-                throw \\Illuminate\\Validation\\ValidationException::withMessages([
+            if ($existingPending && strcasecmp(trim((string) $existingPending->payment_method), 'Chapa') === 0) {
+                throw \Illuminate\\Validation\\ValidationException::withMessages([
                     'payment_method' => 'A Chapa checkout is already pending for this plan. Verify or resolve that transaction before submitting a manual receipt.',
                 ]);
             }
 
-            if (strcasecmp((string) $paymentMethod, 'Chapa') === 0) {
-                throw \\Illuminate\\Validation\\ValidationException::withMessages([
+            if (strcasecmp(trim((string) $paymentMethod), 'Chapa') === 0) {
+                throw \Illuminate\\Validation\\ValidationException::withMessages([
                     'payment_method' => 'Chapa payments must be initiated through the secure Chapa checkout endpoint.',
                 ]);
             }
