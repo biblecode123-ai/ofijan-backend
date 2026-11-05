@@ -236,6 +236,18 @@ class SubscriptionPaymentService
                 throw new \Exception('Cannot approve payment for a free plan.');
             }
 
+            // FIX: Idempotency check - already approved?
+            if ($payment->status === 'approved') {
+                return $payment;
+            }
+
+            // FIX: Prevent duplicate subscription creation
+            if (Subscription::where('subscription_payment_id', $payment->id)->exists()) {
+                // Should not happen if status is not 'approved', but good for defensive coding
+                $payment->update(['status' => 'approved']);
+                return $payment;
+            }
+
             // FIX 1: Prevent unverified Chapa payments from manual admin approval
             if ($payment->payment_method === 'Chapa' && $admin !== null) {
                 throw new \Exception('Chapa payments cannot be manually approved. Use the automatic verification flow.');
