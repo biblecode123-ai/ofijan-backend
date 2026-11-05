@@ -524,7 +524,7 @@ class SubscriptionPaymentService
                 // A refund/reversal received before local approval cannot grant
                 // access; close the request so it cannot later be manually approved.
                 $payment->update([
-                    'status' => 'rejected',
+                    'status' => $targetStatus,
                     'admin_note' => 'Chapa reported this transaction as ' . $targetStatus . '.',
                 ]);
             }
