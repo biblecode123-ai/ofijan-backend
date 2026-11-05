@@ -15,6 +15,14 @@ class ChapaService
     {
         $this->baseUrl = rtrim((string) config('services.chapa.base_url', 'https://api.chapa.co/v1'), '/');
         $this->secretKey = config('services.chapa.secret_key');
+
+        $parts = parse_url($this->baseUrl);
+        $allowedHosts = ['api.chapa.co', 'api.chapa.global'];
+        if (!is_array($parts)
+            || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+            || !in_array(strtolower((string) ($parts['host'] ?? '')), $allowedHosts, true)) {
+            throw new RuntimeException('Chapa base URL must use HTTPS and an official Chapa API host.');
+        }
     }
 
     public function initialize(array $payload): array
