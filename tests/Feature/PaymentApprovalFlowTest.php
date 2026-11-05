@@ -370,6 +370,67 @@ class PaymentApprovalFlowTest extends TestCase
     }
 
     /** @test */
+    public function admin_cannot_manually_approve_a_chapa_payment()
+    {
+        $payment = SubscriptionPayment::create([
+            'user_id' => $this->studentUser->id,
+            'plan_id' => $this->premiumPlan->id,
+            'plan_name' => $this->premiumPlan->name,
+            'plan_price' => $this->premiumPlan->price,
+            'amount' => $this->premiumPlan->price,
+            'payment_method' => 'Chapa',
+            'transaction_id' => 'OFJ-ADMIN-GUARD-' . uniqid(),
+            'status' => 'pending',
+        ]);
+
+        $response = $this->actingAs($this->adminUser, 'sanctum')
+            ->postJson("/api/v1/admin/payments/{$payment->id}/approve");
+
+        $response->assertStatus(409);
+        $this->assertDatabaseHas('subscription_payments', [
+            'id' => $payment->id,
+            'status' => 'pending',
+            'payment_method' => 'Chapa',
+        ]);
+        $this->assertDatabaseMissing('subscriptions', [
+            'subscription_payment_id' => $payment->id,
+        ]);
+        $this->assertDatabaseMissing('approved_payments', [
+            'payment_request_id' => $payment->id,
+        ]);
+    }
+
+    /** @test */
+    public function chapa_payment_cannot_be_approved_without_explicit_provider_verification()
+    {
+        $payment = SubscriptionPayment::create([
+            'user_id' => $this->studentUser->id,
+            'plan_id' => $this->premiumPlan->id,
+            'plan_name' => $this->premiumPlan->name,
+            'plan_price' => $this->premiumPlan->price,
+            'amount' => $this->premiumPlan->price,
+            'payment_method' => 'Chapa',
+            'transaction_id' => 'OFJ-SERVICE-GUARD-' . uniqid(),
+            'status' => 'pending',
+        ]);
+
+        try {
+            app(\\App\\Services\\SubscriptionPaymentService::class)->approvePayment($payment->id);
+            $this->fail('A Chapa payment must not be approved without server-side verification.');
+        } catch (\\Exception $e) {
+            $this->assertStringContainsString('server-side Chapa verification', $e->getMessage());
+        }
+
+        $this->assertDatabaseHas('subscription_payments', [
+            'id' => $payment->id,
+            'status' => 'pending',
+        ]);
+        $this->assertDatabaseMissing('subscriptions', [
+            'subscription_payment_id' => $payment->id,
+        ]);
+    }
+
+    /** @test */
     public function admin_can_approve_payment_and_approved_payment_record_is_created()
     {
         // ── Step 1: Student submits payment proof ──────────────
