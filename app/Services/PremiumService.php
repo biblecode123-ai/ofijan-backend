@@ -76,7 +76,7 @@ class PremiumService
     {
         // Points redemption must have a department to bind the reward to.
         if (! $user->department_id) {
-            throw new \\InvalidArgumentException('Select your department before redeeming Premium points.');
+            throw new \InvalidArgumentException('Select your department before redeeming Premium points.');
         }
 
         // Enforce max unlocks limit (skipped for auto-renewals since they use processAutoRenewals)
@@ -142,7 +142,7 @@ class PremiumService
     public function awardPremium(User $user, string $rewardType, string $source = 'admin_award', ?int $departmentId = null): UserReward
     {
         if (! $departmentId) {
-            throw new \\InvalidArgumentException('A department is required for an admin-awarded Premium reward.');
+            throw new \InvalidArgumentException('A department is required for an admin-awarded Premium reward.');
         }
 
         $durationDays = match($rewardType) {
