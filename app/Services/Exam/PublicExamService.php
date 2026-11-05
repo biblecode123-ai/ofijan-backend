@@ -96,7 +96,7 @@ class PublicExamService
      */
     public function getPublicExams(?User $user = null, ?string $categorySlug = null, ?string $search = null, int $perPage = 12): array
     {
-        $isPremium = $user && $user->subscriptions()->where('status', 'active')->exists();
+        $isPremium = $user && (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial());
 
         $query = Exam::with(['category', 'createdBy'])
             ->withCount(['questions as total_questions_count', 'questions as questions_count'])
@@ -342,7 +342,7 @@ class PublicExamService
                     ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_LOGIN'
                 );
             }
-            $isPremium = $user->subscriptions()->where('status', 'active')->exists();
+             $isPremium = DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial();
             if (!$isPremium) {
                 throw new \App\Exceptions\PremiumRequiredException(
                     ($isQuiz ? 'Quiz' : 'Gaming') . ' exams require a premium subscription.',
