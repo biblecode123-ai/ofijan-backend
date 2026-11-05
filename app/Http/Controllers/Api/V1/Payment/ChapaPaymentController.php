@@ -98,7 +98,11 @@ class ChapaPaymentController extends BaseController
                 'return_url' => rtrim($returnUrl, '/') . '?tx_ref=' . urlencode($txRef),
                 'customization' => [
                     'title' => 'Ofijan Premium',
-                    'description' => 'Premium subscription: ' . $plan->name,
+                    'description' => trim(preg_replace(
+                        '/[^A-Za-z0-9 _.-]/',
+                        '',
+                        'Premium subscription: ' . (string) $plan->name
+                    )) ?: 'Premium subscription',
                 ],
             ]);
 
