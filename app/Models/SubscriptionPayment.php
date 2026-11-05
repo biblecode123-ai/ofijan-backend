@@ -213,6 +213,8 @@ class SubscriptionPayment extends Model
             'pending'              => 'Pending Verification',
             'approved'             => 'Approved',
             'rejected'             => 'Rejected',
+            'refunded'             => 'Refunded',
+            'reversed'             => 'Reversed',
             're_upload_requested'  => 'Re-upload Requested',
             default                => 'Unknown',
         };
