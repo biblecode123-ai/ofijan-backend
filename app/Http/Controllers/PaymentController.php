@@ -9,6 +9,7 @@ use App\Services\SubscriptionPaymentService;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Legacy payment API (backward-compatible /api/* routes).
@@ -177,6 +178,9 @@ class PaymentController extends Controller
                     'payment_date'       => $request->payment_date,
                     'notes'              => $request->notes,
                 ], $path);
+            } catch (\Illuminate\Validation\ValidationException $e) {
+                Storage::disk('public')->delete($path);
+                return response()->json(['errors' => $e->errors()], 422);
             } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
                 \Log::warning('Legacy submit-proof: plan not found or inactive', [
                     'plan_id' => $request->plan_id,
