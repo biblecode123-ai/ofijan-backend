@@ -433,7 +433,7 @@ class PublicExamController extends Controller
                     'require_login' => true,
                 ], 401);
             }
-            $isPremium = $user->subscriptions()->where('status', 'active')->exists();
+            $isPremium = DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial();
             if (! $isPremium) {
                 return response()->json([
                     'message' => 'Premium required',
