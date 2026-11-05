@@ -215,6 +215,13 @@ class PaymentController extends BaseController
             return $this->errorResponse('Cannot submit payment for a free plan', 400);
         }
 
+        // Manual proof amounts are checked against the server-owned plan price.
+        if (abs((float) $request->amount - (float) $plan->price) > 0.009) {
+            return $this->validationErrorResponse([
+                'amount' => ['The submitted amount does not match the selected plan price.'],
+            ]);
+        }
+
         // The whole submission flow (reuse an open request OR create a fresh
         // one, plus audit trail) lives in the shared service so the V1 and
         // legacy APIs can never drift. Approved/rejected payments are never
