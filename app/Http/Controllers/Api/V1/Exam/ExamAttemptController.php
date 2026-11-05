@@ -264,7 +264,7 @@ class ExamAttemptController extends BaseController
         // gaming mode must not silently paywall them.
         if ($request->mode === 'gaming' && ! $exam->isQuiz()) {
             $user = User::findOrFail($userId);
-            if (!$user->isPremium()) {
+            if (!(DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Game Mode requires a premium subscription.',
