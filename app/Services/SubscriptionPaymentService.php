@@ -31,21 +31,12 @@ class SubscriptionPaymentService
             ]);
         }
 
-        $eligibilityDenial = PremiumEligibilityService::denial($user);
-        if ($eligibilityDenial !== null) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'department_id' => $eligibilityDenial['message'],
-            ]);
-        }
-
         $plan = Plan::findOrFail($data['plan_id']);
 
         // Build insert data with only columns that exist in the table
         $insertData = [
             'user_id'    => $user->id,
             'plan_id'    => $plan->id,
-            // Snapshot the authenticated student's department; never accept a client-supplied scope.
-            'department_id' => $user->department_id,
             'amount'     => $data['amount'] ?? $plan->price,
             'screenshot' => $data['screenshot'] ?? null,
             'status'     => 'pending',
@@ -57,6 +48,8 @@ class SubscriptionPaymentService
         // driver, so the student flow runs identically in tests and production.
         $optionalFields = [
             'plan_name'           => $plan->name,
+            // Immutable department snapshot; client-supplied department ids are ignored.
+            'department_id'       => $user->department_id,
             'plan_price'          => $plan->price,
             'payment_account_id'  => $data['payment_account_id'] ?? null,
             'payment_method'      => $data['payment_method'] ?? null,
@@ -265,11 +258,12 @@ class SubscriptionPaymentService
             $subscriptionData = [
                 'user_id' => $user->id,
                 'plan_id' => $plan->id,
-                // Preserve the department recorded when the payment was initiated.
-                'department_id' => $payment->department_id,
                 'status'  => 'active',
             ];
 
+            if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'department_id')) {
+                $subscriptionData['department_id'] = $payment->department_id;
+            }
             if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'start_date')) {
                 $subscriptionData['start_date'] = $startDate;
             }
