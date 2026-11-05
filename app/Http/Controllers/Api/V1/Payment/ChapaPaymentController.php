@@ -188,7 +188,7 @@ class ChapaPaymentController extends BaseController
                 return $this->redirectToFrontend('pending', $txRef);
             }
 
-            if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled'], true)) {
+            if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled', 'failed/cancelled', 'incomplete', 'blocked'], true)) {
                 if ($payment->status !== 'approved') {
                     $payment->update([
                         'status' => 'rejected',
@@ -295,22 +295,39 @@ class ChapaPaymentController extends BaseController
     public function webhook(Request $request)
     {
         $secret = (string) config('services.chapa.webhook_secret');
-        $signature = (string) $request->header('x-chapa-signature', '');
+        $payloadSignature = (string) $request->header('x-chapa-signature', '');
+        $secretSignature = (string) $request->header('chapa-signature', '');
         $rawBody = $request->getContent();
 
-        if ($secret === '' || $signature === '' || !preg_match('/^[a-f0-9]{64}$/i', $signature)) {
-            return response()->json(['message' => 'Invalid webhook signature.'], 401);
-        }
-
-        $expected = hash_hmac('sha256', $rawBody, $secret);
-        if (!hash_equals(strtolower($expected), strtolower($signature))) {
-            return response()->json(['message' => 'Invalid webhook signature.'], 401);
+        if ($secret === '') {
+            return response()->json(['message' => 'Webhook verification is not configured.'], 503);
         }
 
         try {
             $event = json_decode($rawBody, true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
             return response()->json(['message' => 'Invalid webhook payload.'], 400);
+        }
+
+        // Chapa sends x-chapa-signature as HMAC(raw event payload, secret).
+        // Its legacy chapa-signature header is HMAC(secret, secret). Accept
+        // either valid header, as required by Chapa's standard webhook docs.
+        $validPayloadSignature = $payloadSignature !== ''
+            && preg_match('/^[a-f0-9]{64}$/i', $payloadSignature)
+            && hash_equals(
+                strtolower(hash_hmac('sha256', $rawBody, $secret)),
+                strtolower($payloadSignature)
+            );
+
+        $validSecretSignature = $secretSignature !== ''
+            && preg_match('/^[a-f0-9]{64}$/i', $secretSignature)
+            && hash_equals(
+                strtolower(hash_hmac('sha256', $secret, $secret)),
+                strtolower($secretSignature)
+            );
+
+        if (!$validPayloadSignature && !$validSecretSignature) {
+            return response()->json(['message' => 'Invalid webhook signature.'], 401);
         }
 
         $txRef = (string) ($event['tx_ref'] ?? $event['trx_ref'] ?? '');
