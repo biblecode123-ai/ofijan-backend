@@ -61,8 +61,14 @@ class SubscriptionController extends Controller
         $admin = $request->user();
 
         $durationDays = (int) $request->input('duration_days', 365);
-        $startDate = now();
-        $endDate = now()->addDays($durationDays);
+        $currentDepartmentEnd = Subscription::where('user_id', $user->id)
+            ->where('department_id', (int) $request->input('department_id'))
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->orderByDesc('end_date')
+            ->value('end_date');
+        $startDate = $currentDepartmentEnd ? \\Illuminate\\Support\\Carbon::parse($currentDepartmentEnd) : now();
+        $endDate = $startDate->copy()->addDays($durationDays);
 
         $plan = Plan::where('name', 'Premium')->first();
 
@@ -149,8 +155,14 @@ class SubscriptionController extends Controller
         $admin = $request->user();
 
         $durationDays = (int) $request->input('duration_days', 365);
-        $startDate = now();
-        $endDate = now()->addDays($durationDays);
+        $currentDepartmentEnd = Subscription::where('user_id', $user->id)
+            ->where('department_id', (int) $request->input('department_id'))
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->orderByDesc('end_date')
+            ->value('end_date');
+        $startDate = $currentDepartmentEnd ? \\Illuminate\\Support\\Carbon::parse($currentDepartmentEnd) : now();
+        $endDate = $startDate->copy()->addDays($durationDays);
 
         $plan = Plan::where('name', 'Premium')->first();
 
