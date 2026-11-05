@@ -21,6 +21,7 @@ Route::get('/plans/{planId}/payment-instructions', [PaymentController::class, 'g
 
 // ---------- CHAPA CALLBACK (provider-to-server; verification is mandatory) ----------
 Route::match(['GET', 'POST'], '/payments/chapa/callback', [ChapaPaymentController::class, 'callback']);
+Route::post('/payments/chapa/webhook', [ChapaPaymentController::class, 'webhook']);
 
 // ---------- USER PAYMENT ----------
 Route::middleware('auth:sanctum')->group(function () {
