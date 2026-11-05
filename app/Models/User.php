@@ -174,17 +174,10 @@ class User extends Authenticatable
      */
     public function isPremium(): bool
     {
-        // Check legacy premium fields first
-        if ($this->is_premium && $this->premium_expires_at && $this->premium_expires_at->isFuture()) {
-            return true;
-        }
-
-        // Check subscription-based premium
-        $sub = $this->activeSubscription();
-        if (!$sub || !$sub->plan) return false;
-        
-        $name = strtolower($sub->plan->name);
-        return str_contains($name, 'premium') || str_contains($name, 'tutorial');
+        // The legacy global flag has no reliable department history. The
+        // central service enforces the current department and free-launch rule.
+        return \App\Services\DepartmentPremiumService::hasAccess($this, $this->department_id)
+            || $this->isTutorial();
     }
 
     /**
@@ -382,11 +375,8 @@ class User extends Authenticatable
      */
     public function isPremiumActive(): bool
     {
-        if (!$this->is_premium || !$this->premium_expires_at) {
-            return false;
-        }
-
-        return $this->premium_expires_at->isFuture();
+        return \App\Services\DepartmentPremiumService::hasAccess($this, $this->department_id)
+            || $this->isTutorial();
     }
 
     /**
