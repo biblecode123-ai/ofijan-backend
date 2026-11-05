@@ -113,6 +113,7 @@ class DepartmentScopedPremiumTest extends TestCase
     {
         $user = User::factory()->create(['department_id' => $this->departmentA]);
         $plan = $this->premiumPlan();
+        config(['services.premium.min_questions' => 0]);
 
         $payments = app(SubscriptionPaymentService::class);
         $payment = $payments->createPayment($user, ['plan_id' => $plan->id]);
