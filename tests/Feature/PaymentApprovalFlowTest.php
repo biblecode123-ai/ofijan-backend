@@ -582,6 +582,7 @@ class PaymentApprovalFlowTest extends TestCase
         config([
             'services.chapa.secret_key' => 'CHASECK_TEST-example',
             'services.chapa.base_url' => 'https://api.chapa.co/v1',
+            'services.chapa.environment' => 'test',
         ]);
 
         $txRef = 'OFJ-FAILED-' . strtoupper(uniqid());
@@ -606,6 +607,7 @@ class PaymentApprovalFlowTest extends TestCase
                     'status' => 'failed',
                     'amount' => (string) $this->premiumPlan->price,
                     'currency' => 'ETB',
+                    'mode' => 'test',
                 ],
             ], 200),
         ]);
@@ -625,6 +627,7 @@ class PaymentApprovalFlowTest extends TestCase
             'services.chapa.webhook_secret' => 'test-webhook-secret',
             'services.chapa.secret_key' => 'CHASECK_TEST-example',
             'services.chapa.base_url' => 'https://api.chapa.co/v1',
+            'services.chapa.environment' => 'test',
         ]);
 
         $txRef = 'OFJ-REFUND-' . strtoupper(uniqid());
