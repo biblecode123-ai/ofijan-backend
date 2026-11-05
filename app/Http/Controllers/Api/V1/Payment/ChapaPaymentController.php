@@ -180,7 +180,7 @@ class ChapaPaymentController extends BaseController
             if ($verifiedRef !== $txRef
                 || abs($verifiedAmount - (float) $payment->amount) > 0.009
                 || $verifiedCurrency !== 'ETB') {
-                \\Log::warning('Chapa verification did not match the stored payment', [
+                \Log::warning('Chapa verification did not match the stored payment', [
                     'payment_id' => $payment->id,
                     'tx_ref' => $txRef,
                     'verified_ref' => $verifiedRef,
@@ -254,7 +254,7 @@ class ChapaPaymentController extends BaseController
             if (($verified['tx_ref'] ?? null) !== $payment->transaction_id
                 || abs($verifiedAmount - (float) $payment->amount) > 0.009
                 || $verifiedCurrency !== 'ETB') {
-                \\Log::warning('Chapa student verification did not match stored payment', ['payment_id' => $payment->id]);
+                \Log::warning('Chapa student verification did not match stored payment', ['payment_id' => $payment->id]);
                 return $this->successResponse(['status' => 'pending', 'payment' => $payment], 'Chapa has not confirmed this payment yet.');
             }
 
@@ -300,7 +300,7 @@ class ChapaPaymentController extends BaseController
 
         try {
             $event = json_decode($rawBody, true, 512, JSON_THROW_ON_ERROR);
-        } catch (\\JsonException $e) {
+        } catch (\JsonException $e) {
             return response()->json(['message' => 'Invalid webhook payload.'], 400);
         }
 
@@ -315,7 +315,7 @@ class ChapaPaymentController extends BaseController
 
         // Unknown references are acknowledged to prevent endless provider retries.
         if (!$payment) {
-            \\Log::warning('Chapa webhook referenced an unknown transaction.', ['tx_ref' => $txRef]);
+            \Log::warning('Chapa webhook referenced an unknown transaction.', ['tx_ref' => $txRef]);
             return response()->json(['received' => true], 200);
         }
 
@@ -329,7 +329,7 @@ class ChapaPaymentController extends BaseController
             if ($verifiedRef !== $txRef
                 || abs($verifiedAmount - (float) $payment->amount) > 0.009
                 || $verifiedCurrency !== 'ETB') {
-                \\Log::warning('Chapa webhook verification mismatch.', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
+                \Log::warning('Chapa webhook verification mismatch.', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
                 return response()->json(['message' => 'Payment verification mismatch.'], 409);
             }
 
@@ -349,7 +349,7 @@ class ChapaPaymentController extends BaseController
 
             return response()->json(['received' => true], 200);
         } catch (Throwable $e) {
-            \\Log::error('Chapa webhook processing failed.', [
+            \Log::error('Chapa webhook processing failed.', [
                 'payment_id' => $payment->id,
                 'tx_ref' => $txRef,
                 'error' => $e->getMessage(),
