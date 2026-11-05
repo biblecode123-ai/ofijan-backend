@@ -676,6 +676,11 @@ class SubscriptionPaymentService
     {
         $payment = SubscriptionPayment::findOrFail($paymentId);
 
+        if (strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0
+            || strcasecmp(trim((string) ($data['payment_method'] ?? '')), 'Chapa') === 0) {
+            throw new \\Exception('Chapa payments cannot be created or changed through the manual receipt re-upload workflow.');
+        }
+
         if ($payment->user_id !== $user->id) {
             throw new \Exception('You can only re-upload to your own payment request.');
         }
