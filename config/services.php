@@ -40,13 +40,15 @@ return [
 
 
     'chapa' => [
+        'base_url' => env('CHAPA_BASE_URL', 'https://api.chapa.co/v1'),
+        'secret_key' => env('CHAPA_SECRET_KEY', env('CHAPA_TEST_SECRET_KEY')),
+        'public_key' => env('CHAPA_PUBLIC_KEY', env('CHAPA_TEST_PUBLIC_KEY')),
+        'return_url' => env('CHAPA_RETURN_URL'),
         'environment' => env('CHAPA_ENVIRONMENT', 'test'),
-        'public_key'  => env('CHAPA_TEST_PUBLIC_KEY'),
-        'secret_key'  => env('CHAPA_TEST_SECRET_KEY'),
         'encryption_key' => env('CHAPA_ENCRYPTION_KEY'),
         'webhook_secret' => env('CHAPA_WEBHOOK_SECRET'),
         'api_version' => env('CHAPA_API_VERSION', 'v2'),
-        'currency'    => env('CHAPA_CURRENCY', 'ETB'),
+        'currency' => env('CHAPA_CURRENCY', 'ETB'),
     ],
 
     'telegram' => [

@@ -51,12 +51,23 @@ class PremiumEligibilityService
         return max(0, (int) config('services.premium.min_questions', self::DEFAULT_MIN_QUESTIONS));
     }
 
-    /** The exact student-facing message; threshold interpolated dynamically. */
-    public static function unavailableMessage(?int $minQuestions = null): string
+    /**
+     * Student-facing eligibility message with the real department count.
+     * The threshold and remaining count are calculated dynamically.
+     */
+    public static function unavailableMessage(?int $minQuestions = null, ?int $availableQuestions = null): string
     {
         $min = $minQuestions ?? self::minQuestions();
 
-        return "Premium is not available yet for this department. We are adding more questions and study materials. Premium will become available when this department reaches {$min} questions.";
+        if ($availableQuestions === null) {
+            return "Premium is not available for this department yet. It will become available when the department reaches the minimum of {$min} available questions.";
+        }
+
+        $remaining = max(0, $min - $availableQuestions);
+        $questionLabel = $availableQuestions === 1 ? 'question' : 'questions';
+        $remainingLabel = $remaining === 1 ? 'more question' : 'more questions';
+
+        return "Premium is not available for your department yet. Your department currently has {$availableQuestions} available {$questionLabel}; {$remaining} {$remainingLabel} needed to reach the {$min}-question minimum. You can continue using the free features and check again after more questions are added.";
     }
 
     /**
@@ -154,7 +165,7 @@ class PremiumEligibilityService
             'available_questions' => $available,
             'min_questions' => $minQuestions,
             'eligible' => $eligible,
-            'message' => $eligible ? null : self::unavailableMessage($minQuestions),
+            'message' => $eligible ? null : self::unavailableMessage($minQuestions, $available),
         ];
     }
 

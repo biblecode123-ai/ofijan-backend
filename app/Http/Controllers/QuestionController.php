@@ -167,6 +167,9 @@ class QuestionController extends Controller
             $query->with([
                 'subTopic.topic.chapter.course', // Full curriculum hierarchy
                 'exam',
+                // A question can be attached to multiple exams via exam_questions.
+                // Return only IDs here to keep the global questions payload small.
+                'exams:id',
                 'topic',
                 'course',
                 'chapter',

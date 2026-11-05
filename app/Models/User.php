@@ -179,7 +179,6 @@ class User extends Authenticatable
         // subscription to a Premium/Tutorial plan. A global "free launch"
         // switch must never promote every account to Premium: that is exactly
         // how students used to unlock Premium exams without approval.
-
         // Check legacy premium fields first
         if ($this->is_premium && $this->premium_expires_at && $this->premium_expires_at->isFuture()) {
             return true;
