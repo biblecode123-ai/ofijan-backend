@@ -136,7 +136,7 @@ class PaymentController extends Controller
                 return response()->json(['errors' => ['plan_id' => ['The selected paid plan is not available.']]], 422);
             }
 
-            if (abs((float) $request->amount - (float) $plan->price) > 0.009) {
+            if (number_format((float) $request->amount, 2, '.', '') !== number_format((float) $plan->price, 2, '.', '')) {
                 return response()->json(['errors' => ['amount' => ['The submitted amount does not match the selected plan price.']]], 422);
             }
 
