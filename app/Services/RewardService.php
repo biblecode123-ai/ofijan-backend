@@ -163,8 +163,9 @@ class RewardService
      */
     public function awardCustomReward(User $user, string $rewardType, array $meta = [], ?int $departmentId = null): UserReward
     {
-        if (str_starts_with($rewardType, 'premium_') && ! $departmentId) {
-            throw new \InvalidArgumentException('A department is required for an admin-awarded Premium reward.');
+        if (str_starts_with($rewardType, 'premium_')
+            && (! $departmentId || ! $user->department_id || (int) $departmentId !== (int) $user->department_id)) {
+            throw new \InvalidArgumentException('The selected department must match the student\'s current department.');
         }
 
         $attributes = [
