@@ -12,11 +12,17 @@ class SubscriptionService
 {
     public function mySubscription(User $user): array
     {
-        $subscription = $user->activeSubscription()->with('plan')->first();
+        $subscription = $user->subscriptions()
+            ->where('department_id', $user->department_id)
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->with('plan')
+            ->latest('end_date')
+            ->first();
 
         return [
             'subscription' => $subscription,
-            'is_premium' => $user->isPremium(),
+            'is_premium' => DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial(),
             'premium_expires_at' => $user->premium_expires_at,
         ];
     }
