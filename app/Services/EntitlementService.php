@@ -57,6 +57,11 @@ class EntitlementService
                 return false;
             }
 
+            // Tutorial remains a separate global entitlement for non-exam content.
+            if ($user->isTutorial()) {
+                return true;
+            }
+
             if (! static::contentBelongsToUserDepartment($user, $model)) {
                 return false;
             }
@@ -101,17 +106,14 @@ class EntitlementService
                     return static::canOpenPremiumExam($user, $model);
                 }
 
-                // A subscription cannot unlock content owned by another department.
-                if (! static::contentBelongsToUserDepartment($user, $model)) {
-                    return false;
-                }
-
-                // Tutorial students inherit ALL premium entitlements, but a
-                // department below the Premium question threshold (and not on
-                // the Tutorial package) must not use premium content — the
-                // same rule that blocks its subscriptions.
+                // Tutorial remains a separate global entitlement for non-exam content.
                 if ($user->isTutorial()) {
                     return true;
+                }
+
+                // A department subscription cannot unlock content owned by another department.
+                if (! static::contentBelongsToUserDepartment($user, $model)) {
+                    return false;
                 }
 
                 if (DepartmentPremiumService::isFreeLaunch()) {
