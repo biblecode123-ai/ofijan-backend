@@ -106,10 +106,10 @@ class ChapaPaymentController extends BaseController
                     'notes' => 'Chapa online checkout initiated.',
                 ];
 
-                if (\\Illuminate\\Support\\Facades\\Schema::hasColumn('subscription_payments', 'department_id')) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn('subscription_payments', 'department_id')) {
                     $paymentData['department_id'] = $user->department_id;
                 }
-                if (\\Illuminate\\Support\\Facades\\Schema::hasColumn('subscription_payments', 'plan_duration_days')) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn('subscription_payments', 'plan_duration_days')) {
                     $paymentData['plan_duration_days'] = $plan->duration_days;
                 }
 
