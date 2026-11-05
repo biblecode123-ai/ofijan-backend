@@ -305,10 +305,8 @@ class ChapaPaymentController extends BaseController
             return $this->successResponse(['status' => $payment->status, 'payment' => $payment], 'This Chapa payment was refunded or reversed.');
         }
 
-        if ($payment->status === 'approved') {
-            return $this->successResponse(['status' => 'success', 'payment' => $payment], 'Payment already verified.');
-        }
-
+        // Even locally approved transactions are re-verified on an explicit
+        // status refresh so a later provider refund/reversal can be reconciled.
         try {
             $verified = $this->chapa->verify($payment->transaction_id);
             $verifiedStatus = strtolower((string) ($verified['status'] ?? ''));
