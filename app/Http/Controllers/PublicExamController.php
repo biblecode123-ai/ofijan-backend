@@ -9,6 +9,7 @@ use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\ExamSubmissionService;
 use App\Services\Exam\ExamAccessService;
+use App\Services\DepartmentPremiumService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -486,7 +487,7 @@ class PublicExamController extends Controller
 
         // Create exam attempt
         // Determine mode - support both old and new values for backward compatibility
-        $mode = $user === null ? 'study' : ($user->isPremium() ? 'gaming' : 'test');
+        $mode = $user === null ? 'study' : (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial() ? 'gaming' : 'test');
 
         // Support backward compatibility for old client apps
         // Only allow mode override for guest users or valid mode values that user is entitled to
@@ -508,7 +509,7 @@ class PublicExamController extends Controller
                     $mode = 'study';
                 } elseif ($mappedMode === 'gaming') {
                     // Only premium users can get gaming mode
-                    $mode = $user->isPremium() ? 'gaming' : 'test';
+                    $mode = DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial() ? 'gaming' : 'test';
                 } else {
                     $mode = $mappedMode;
                 }
@@ -516,10 +517,10 @@ class PublicExamController extends Controller
                 // Direct mode values - validate user entitlement
                 if ($user === null) {
                     $mode = 'study'; // Guests can only use study mode
-                } elseif ($requestedMode === 'gaming' && ! $user->isPremium()) {
+                } elseif ($requestedMode === 'gaming' && ! DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial()) {
                     // Non-premium users cannot switch to gaming mode
                     $mode = 'test';
-                } elseif ($requestedMode === 'gaming' && $user->isPremium()) {
+                } elseif ($requestedMode === 'gaming' && DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial()) {
                     $mode = 'gaming';
                 } else {
                     $mode = $requestedMode;
