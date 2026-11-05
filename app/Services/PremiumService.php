@@ -23,13 +23,17 @@ class PremiumService
     {
         $userPoints = $this->pointService->getUserPoints($user);
         
-        // Check if user already has active premium
-        if ($user->isPremium()) {
+        // Rewards are department-scoped; the legacy global flag cannot block a different department.
+        if (! $user->department_id || DepartmentPremiumService::hasAccess($user, $user->department_id)) {
             return false;
         }
 
-        // Check if user already has active premium reward
-        if ($user->hasActivePremiumReward()) {
+        $hasDepartmentReward = $user->rewards()
+            ->active()
+            ->where('department_id', $user->department_id)
+            ->where('reward_type', 'like', 'premium_%')
+            ->exists();
+        if ($hasDepartmentReward) {
             return false;
         }
 
@@ -70,6 +74,11 @@ class PremiumService
      */
     public function unlockPremium(User $user, string $rewardType, bool $autoRenew = false): UserReward
     {
+        // Points redemption must have a department to bind the reward to.
+        if (! $user->department_id) {
+            throw new \\InvalidArgumentException('Select your department before redeeming Premium points.');
+        }
+
         // Enforce max unlocks limit (skipped for auto-renewals since they use processAutoRenewals)
         $this->enforceMaxUnlocks($user);
         $durationDays = match($rewardType) {
@@ -130,8 +139,12 @@ class PremiumService
     /**
      * Manually award premium (admin action).
      */
-    public function awardPremium(User $user, string $rewardType, string $source = 'admin_award'): UserReward
+    public function awardPremium(User $user, string $rewardType, string $source = 'admin_award', ?int $departmentId = null): UserReward
     {
+        if (! $departmentId) {
+            throw new \\InvalidArgumentException('A department is required for an admin-awarded Premium reward.');
+        }
+
         $durationDays = match($rewardType) {
             'premium_7_days' => 7,
             'premium_30_days' => 30,
@@ -141,6 +154,7 @@ class PremiumService
 
         return UserReward::create([
             'user_id' => $user->id,
+            'department_id' => $departmentId,
             'reward_type' => $rewardType,
             'status' => 'active',
             'start_date' => now(),
