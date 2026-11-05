@@ -291,6 +291,23 @@ class SubscriptionPaymentService
                 throw new \Exception('Payment can only be approved when status is pending or re-upload-requested.');
             }
 
+            if ($isLateVerifiedChapaSuccess) {
+                $newerPaymentExists = SubscriptionPayment::where('user_id', $payment->user_id)
+                    ->where('plan_id', $payment->plan_id)
+                    ->where('id', '>', $payment->id)
+                    ->whereIn('status', ['pending', 're_upload_requested', 'approved'])
+                    ->exists();
+
+                if ($newerPaymentExists) {
+                    Log::critical('Late Chapa success conflicts with a newer payment request; automatic fulfillment was blocked.', [
+                        'payment_id' => $payment->id,
+                        'user_id' => $payment->user_id,
+                        'plan_id' => $payment->plan_id,
+                    ]);
+                    throw new \\RuntimeException('A newer payment request exists. This late Chapa success requires financial reconciliation before Premium can be activated.');
+                }
+            }
+
             // Resolve relationships safely in case FK pointers are broken or un-hydrated
             $user = $payment->user ?? User::find($payment->user_id);
             if (!$user) {
