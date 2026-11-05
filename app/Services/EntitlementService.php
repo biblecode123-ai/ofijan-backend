@@ -219,7 +219,7 @@ class EntitlementService
 
         return DepartmentPremiumService::hasAccess(
             $user,
-            $model instanceof \\App\\Models\\Exam
+            $model instanceof \App\Models\Exam
                 ? ($model->department_id ?? $user->department_id)
                 : $user->department_id
         ) || (bool) $user->department_id;
