@@ -484,49 +484,39 @@ class SubscriptionPaymentService
             $oldStatus = $payment->status;
             $note = 'Chapa confirmed a ' . $targetStatus . ' transaction. The associated Premium entitlement has been disabled.';
 
-            if ($oldStatus === 'approved') {
-                $payment->update([
-                    'status' => $targetStatus,
-                    'admin_note' => $note,
-                ]);
+            $payment->update([
+                'status' => $targetStatus,
+                'admin_note' => $note,
+            ]);
 
-                $subscription = Subscription::where('subscription_payment_id', $payment->id)
+            // Reconcile linked records even if the local payment status was
+            // previously changed incorrectly; the verified provider reversal
+            // is authoritative for this exact transaction reference.
+            $subscription = Subscription::where('subscription_payment_id', $payment->id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($subscription && $subscription->status !== 'cancelled') {
+                $subscription->update(['status' => 'cancelled']);
+            }
+
+            if (\\Illuminate\\Support\\Facades\\Schema::hasTable('approved_payments')) {
+                $ledger = ApprovedPayment::where('payment_request_id', $payment->id)
                     ->lockForUpdate()
                     ->first();
 
-                if ($subscription) {
-                    $subscription->update(['status' => 'cancelled']);
+                if ($ledger) {
+                    $ledger->update([
+                        'status' => $targetStatus,
+                        'reversed_at' => now(),
+                        'reversal_reason' => $note,
+                    ]);
+                } elseif ($oldStatus === 'approved' || $subscription) {
+                    Log::error('Chapa reversal found no approved-payment ledger row.', [
+                        'payment_id' => $payment->id,
+                        'target_status' => $targetStatus,
+                    ]);
                 }
-
-                if (\Illuminate\Support\Facades\Schema::hasTable('approved_payments')) {
-                    $ledger = ApprovedPayment::where('payment_request_id', $payment->id)
-                        ->lockForUpdate()
-                        ->first();
-
-                    if ($ledger) {
-                        $ledger->update([
-                            'status' => $targetStatus,
-                            'reversed_at' => now(),
-                            'reversal_reason' => $note,
-                        ]);
-                    } else {
-                        Log::error('Chapa reversal found no approved-payment ledger row.', [
-                            'payment_id' => $payment->id,
-                            'target_status' => $targetStatus,
-                        ]);
-                    }
-                }
-
-                // DepartmentPremiumService reads active department-scoped
-                // subscriptions and rewards. Do not rewrite legacy global
-                // Premium flags here; they may represent unrelated grants.
-            } else {
-                // A refund/reversal received before local approval cannot grant
-                // access; close the request so it cannot later be manually approved.
-                $payment->update([
-                    'status' => $targetStatus,
-                    'admin_note' => 'Chapa reported this transaction as ' . $targetStatus . '.',
-                ]);
             }
 
             try {
