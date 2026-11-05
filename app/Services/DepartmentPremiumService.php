@@ -15,10 +15,15 @@ use App\Models\UserReward;
  */
 class DepartmentPremiumService
 {
+    public static function isFreeLaunch(): bool
+    {
+        return ! SystemSetting::paymentsEnabled();
+    }
+
     public static function hasAccess(User $user, ?int $departmentId): bool
     {
         // Preserve Ofijan's existing free-launch behavior while checkout is disabled.
-        if (! SystemSetting::paymentsEnabled()) {
+        if (self::isFreeLaunch()) {
             return true;
         }
 
