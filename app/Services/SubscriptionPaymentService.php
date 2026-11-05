@@ -461,7 +461,7 @@ class SubscriptionPaymentService
     public function reverseChapaPayment(int $paymentId, string $providerStatus, bool $providerVerified = false): SubscriptionPayment
     {
         if (!$providerVerified) {
-            throw new \\RuntimeException('A Chapa refund or reversal requires verified provider evidence.');
+            throw new \RuntimeException('A Chapa refund or reversal requires verified provider evidence.');
         }
 
         $targetStatus = match (strtolower(trim($providerStatus))) {
