@@ -58,8 +58,19 @@ class PaymentController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $plan = Plan::findOrFail($request->plan_id);
+        $plan = Plan::where('is_active', true)->findOrFail($request->plan_id);
         $user = $request->user();
+
+        if (SubscriptionPayment::where('user_id', $user->id)
+            ->where('plan_id', $plan->id)
+            ->where('payment_method', 'Chapa')
+            ->whereIn('status', ['pending', 're_upload_requested'])
+            ->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'A Chapa checkout is already pending for this plan. Continue or verify that transaction instead.',
+            ], 409);
+        }
 
         // Department Premium eligibility (same rule as the V1 endpoint):
         // Premium cannot be bought where the department has not reached the
@@ -119,6 +130,30 @@ class PaymentController extends Controller
 
             $user = $request->user();
 
+            $plan = Plan::where('is_active', true)->find($request->plan_id);
+            if (!$plan || (float) $plan->price <= 0) {
+                return response()->json(['errors' => ['plan_id' => ['The selected paid plan is not available.']]], 422);
+            }
+
+            if (abs((float) $request->amount - (float) $plan->price) > 0.009) {
+                return response()->json(['errors' => ['amount' => ['The submitted amount does not match the selected plan price.']]], 422);
+            }
+
+            if (strcasecmp(trim((string) $request->input('payment_method', '')), 'Chapa') === 0) {
+                return response()->json(['errors' => ['payment_method' => ['Use the secure Chapa checkout endpoint for online payments.']]], 422);
+            }
+
+            if (SubscriptionPayment::where('user_id', $user->id)
+                ->where('plan_id', $plan->id)
+                ->where('payment_method', 'Chapa')
+                ->whereIn('status', ['pending', 're_upload_requested'])
+                ->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'A Chapa checkout is already pending for this plan.',
+                ], 409);
+            }
+
             // Same Department Premium eligibility rule as initiate() — checked
             // BEFORE the screenshot touches disk so an ineligible department
             // never leaves an orphaned upload.
@@ -148,6 +183,7 @@ class PaymentController extends Controller
                     'user_id' => $user->id,
                 ]);
 
+                Storage::disk('public')->delete($path);
                 // 422 = the client can correct this (pick a different plan).
                 return response()->json([
                     'errors' => ['plan_id' => ['The selected plan is not available for payment.']],
