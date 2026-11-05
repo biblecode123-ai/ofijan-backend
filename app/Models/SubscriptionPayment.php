@@ -170,7 +170,11 @@ class SubscriptionPayment extends Model
 
     public function scopeAwaitingReview($query)
     {
-        return $query->whereIn('status', ['pending', 're_upload_requested']);
+        return $query->whereIn('status', ['pending', 're_upload_requested'])
+            ->where(function ($paymentQuery) {
+                $paymentQuery->whereNull('payment_method')
+                    ->orWhereRaw('LOWER(TRIM(payment_method)) <> ?', ['chapa']);
+            });
     }
 
     // ──────────────────────────────────────────────────
@@ -197,10 +201,25 @@ class SubscriptionPayment extends Model
         return $this->status === 're_upload_requested';
     }
 
-    /** Returns true if the admin can take action on this payment */
+    /**
+     * Chapa checkouts are gateway-managed; only manual receipts belong in
+     * the administrator's review queue.
+     */
+    public function isChapaPayment(): bool
+    {
+        return strcasecmp(trim((string) $this->payment_method), 'Chapa') === 0;
+    }
+
+    public function requiresAdminReview(): bool
+    {
+        return !$this->isChapaPayment()
+            && in_array($this->status, ['pending', 're_upload_requested'], true);
+    }
+
+    /** Returns true only when an administrator may act on this payment. */
     public function isActionable(): bool
     {
-        return in_array($this->status, ['pending', 're_upload_requested']);
+        return $this->requiresAdminReview();
     }
 
     // ──────────────────────────────────────────────────
@@ -209,14 +228,44 @@ class SubscriptionPayment extends Model
 
     public function getStatusLabelAttribute(): string
     {
+        if ($this->isChapaPayment() && $this->status === 'pending') {
+            return 'Awaiting Chapa Confirmation';
+        }
+
         return match ($this->status) {
-            'pending'              => 'Pending Verification',
+            'pending'              => 'Pending Administrator Review',
             'approved'             => 'Approved',
-            'rejected'             => 'Rejected',
+            'rejected'             => $this->isChapaPayment() ? 'Chapa Payment Failed' : 'Rejected',
             'refunded'             => 'Refunded',
             'reversed'             => 'Reversed',
             're_upload_requested'  => 'Re-upload Requested',
             default                => 'Unknown',
+        };
+    }
+
+    public function getPaymentFlowAttribute(): string
+    {
+        return $this->isChapaPayment() ? 'chapa_gateway' : 'manual_review';
+    }
+
+    public function getPaymentStateAttribute(): string
+    {
+        if ($this->isChapaPayment()) {
+            return match ($this->status) {
+                'approved' => 'paid',
+                'rejected' => 'failed',
+                'refunded' => 'refunded',
+                'reversed' => 'reversed',
+                default => 'awaiting_chapa_confirmation',
+            };
+        }
+
+        return match ($this->status) {
+            'approved' => 'paid',
+            'rejected' => 'rejected',
+            're_upload_requested' => 'awaiting_student_receipt',
+            'pending' => 'awaiting_admin_review',
+            default => (string) $this->status,
         };
     }
 
