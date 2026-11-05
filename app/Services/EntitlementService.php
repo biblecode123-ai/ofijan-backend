@@ -172,6 +172,19 @@ class EntitlementService
             });
         }
 
+        if ($user && $query->getModel() instanceof \App\Models\StudyMaterial) {
+            $query->where(function ($scope) use ($user) {
+                $scope->where(function ($global) {
+                    $global->whereNull('department_id')->whereNull('course_id');
+                });
+
+                if ($user->department_id) {
+                    $scope->orWhere('department_id', $user->department_id)
+                        ->orWhereHas('course.departments', fn ($department) => $department->where('departments.id', $user->department_id));
+                }
+            });
+        }
+
         $visible = static::visibleAudiences($user);
 
         return $query->where(function ($q) use ($visible, $user) {
@@ -250,6 +263,15 @@ class EntitlementService
     protected static function contentDepartmentId(User $user, $model): ?int
     {
         $contentDepartmentId = $model->department_id ?? null;
+
+        if ($contentDepartmentId === null && $model instanceof \App\Models\StudyMaterial && $model->course_id) {
+            $courseDepartmentIds = $model->course?->departments?->pluck('id')->map(fn ($id) => (int) $id);
+            if ($courseDepartmentIds && $courseDepartmentIds->isNotEmpty()) {
+                return $user->department_id && $courseDepartmentIds->contains((int) $user->department_id)
+                    ? (int) $user->department_id
+                    : null;
+            }
+        }
 
         if ($contentDepartmentId !== null) {
             if (! $user->department_id || (int) $contentDepartmentId !== (int) $user->department_id) {
