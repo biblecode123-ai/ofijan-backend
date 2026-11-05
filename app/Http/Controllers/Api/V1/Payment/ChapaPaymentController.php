@@ -199,40 +199,6 @@ class ChapaPaymentController extends BaseController
                 return $this->redirectToFrontend($verifiedStatus, $txRef);
             }
 
-            if (in_array($verifiedStatus, ['refunded', 'reversed'], true)) {
-                if (abs($verifiedAmount - (float) $payment->amount) > 0.009 || $verifiedCurrency !== 'ETB') {
-                    return $this->successResponse(['status' => 'pending', 'payment' => $payment], 'Chapa has not confirmed this payment yet.');
-                }
-                $payment = $this->payments->reverseChapaPayment($payment->id, $verifiedStatus);
-                return $this->successResponse(['status' => $verifiedStatus, 'payment' => $payment], 'Chapa confirmed that this payment was ' . $verifiedStatus . '.');
-            }
-
-            $eventType = strtolower((string) ($event['event'] ?? ''));
-            $eventStatus = strtolower((string) ($event['status'] ?? ''));
-            $reversalStatus = null;
-            if (in_array($eventType, ['charge.refunded', 'charge.reversed'], true)
-                || in_array($eventStatus, ['refunded', 'reversed'], true)
-                || in_array($verifiedStatus, ['refunded', 'reversed'], true)) {
-                $reversalStatus = (str_contains($eventType, 'reversed')
-                    || $eventStatus === 'reversed'
-                    || $verifiedStatus === 'reversed') ? 'reversed' : 'refunded';
-            }
-
-            if ($reversalStatus !== null) {
-                $eventAmount = isset($event['amount']) ? (float) $event['amount'] : (float) $verifiedAmount;
-                $eventCurrency = strtoupper((string) ($event['currency'] ?? $verifiedCurrency));
-                if (abs($verifiedAmount - (float) $payment->amount) > 0.009
-                    || $verifiedCurrency !== 'ETB'
-                    || abs($eventAmount - (float) $payment->amount) > 0.009
-                    || $eventCurrency !== 'ETB') {
-                    \\Log::warning('Chapa reversal event amount or currency mismatch.', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
-                    return response()->json(['message' => 'Payment verification mismatch.'], 409);
-                }
-
-                $this->payments->reverseChapaPayment($payment->id, $reversalStatus);
-                return response()->json(['received' => true], 200);
-            }
-
             if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled', 'failed/cancelled', 'incomplete', 'blocked'], true)) {
                 if ($payment->status !== 'approved') {
                     $payment->update([
@@ -311,7 +277,15 @@ class ChapaPaymentController extends BaseController
                 return $this->successResponse(['status' => 'pending', 'payment' => $payment], 'Chapa has not confirmed this payment yet.');
             }
 
-            if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled'], true)) {
+            if (in_array($verifiedStatus, ['refunded', 'reversed'], true)) {
+                if (abs($verifiedAmount - (float) $payment->amount) > 0.009 || $verifiedCurrency !== 'ETB') {
+                    return $this->successResponse(['status' => 'pending', 'payment' => $payment], 'Chapa has not confirmed this payment yet.');
+                }
+                $payment = $this->payments->reverseChapaPayment($payment->id, $verifiedStatus);
+                return $this->successResponse(['status' => $verifiedStatus, 'payment' => $payment], 'Chapa confirmed that this payment was ' . $verifiedStatus . '.');
+            }
+
+            if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled', 'failed/cancelled', 'incomplete', 'blocked'], true)) {
                 $payment->update([
                     'status' => 'rejected',
                     'admin_note' => 'Chapa reported this transaction as ' . $verifiedStatus . '. A new checkout may be started.',
@@ -390,8 +364,8 @@ class ChapaPaymentController extends BaseController
         }
 
         $txRef = (string) ($event['tx_ref'] ?? $event['trx_ref'] ?? '');
-        if ($txRef === '') {
-            return response()->json(['message' => 'Missing transaction reference.'], 422);
+        if ($txRef === '' || strlen($txRef) > 100) {
+            return response()->json(['message' => 'Missing or invalid transaction reference.'], 422);
         }
 
         $payment = SubscriptionPayment::where('transaction_id', $txRef)
@@ -420,7 +394,34 @@ class ChapaPaymentController extends BaseController
                 return response()->json(['message' => 'Payment verification mismatch.'], 409);
             }
 
-            if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled'], true)) {
+            $eventType = strtolower((string) ($event['event'] ?? ''));
+            $eventStatus = strtolower((string) ($event['status'] ?? ''));
+            $reversalStatus = null;
+
+            if (in_array($eventType, ['charge.refunded', 'charge.reversed'], true)
+                || in_array($eventStatus, ['refunded', 'reversed'], true)
+                || in_array($verifiedStatus, ['refunded', 'reversed'], true)) {
+                $reversalStatus = (str_contains($eventType, 'reversed')
+                    || $eventStatus === 'reversed'
+                    || $verifiedStatus === 'reversed') ? 'reversed' : 'refunded';
+            }
+
+            if ($reversalStatus !== null) {
+                $eventAmount = isset($event['amount']) ? (float) $event['amount'] : (float) $verifiedAmount;
+                $eventCurrency = strtoupper((string) ($event['currency'] ?? $verifiedCurrency));
+                if (abs($verifiedAmount - (float) $payment->amount) > 0.009
+                    || $verifiedCurrency !== 'ETB'
+                    || abs($eventAmount - (float) $payment->amount) > 0.009
+                    || $eventCurrency !== 'ETB') {
+                    \\Log::warning('Chapa reversal event amount or currency mismatch.', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
+                    return response()->json(['message' => 'Payment verification mismatch.'], 409);
+                }
+
+                $this->payments->reverseChapaPayment($payment->id, $reversalStatus);
+                return response()->json(['received' => true], 200);
+            }
+
+            if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled', 'failed/cancelled', 'incomplete', 'blocked'], true)) {
                 if ($payment->status !== 'approved') {
                     $payment->update([
                         'status' => 'rejected',
