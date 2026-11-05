@@ -151,8 +151,8 @@ class PremiumService
      */
     public function awardPremium(User $user, string $rewardType, string $source = 'admin_award', ?int $departmentId = null): UserReward
     {
-        if (! $departmentId) {
-            throw new \InvalidArgumentException('A department is required for an admin-awarded Premium reward.');
+        if (! $departmentId || ! $user->department_id || (int) $departmentId !== (int) $user->department_id) {
+            throw new \InvalidArgumentException('The selected department must match the student\'s current department.');
         }
 
         $durationDays = match($rewardType) {
