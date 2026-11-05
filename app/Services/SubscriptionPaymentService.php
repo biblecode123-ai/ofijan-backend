@@ -407,7 +407,7 @@ class SubscriptionPaymentService
                     $filteredApproved[$col] = $val;
                 }
             }
-            ApprovedPayment::firstOrCreate(
+            ApprovedPayment::updateOrCreate(
                 ['payment_request_id' => $payment->id],
                 $filteredApproved
             );
