@@ -760,6 +760,75 @@ class PaymentApprovalFlowTest extends TestCase
     }
 
     /** @test */
+    public function student_verification_reconciles_a_provider_confirmed_refund()
+    {
+        config([
+            'services.chapa.secret_key' => 'CHASECK_TEST-example',
+            'services.chapa.base_url' => 'https://api.chapa.co/v1',
+            'services.chapa.environment' => 'test',
+        ]);
+
+        $txRef = 'OFJ-STUDENT-REFUND-' . strtoupper(uniqid());
+        $payment = SubscriptionPayment::create([
+            'user_id' => $this->studentUser->id,
+            'department_id' => $this->studentUser->department_id,
+            'plan_id' => $this->premiumPlan->id,
+            'plan_name' => $this->premiumPlan->name,
+            'plan_price' => $this->premiumPlan->price,
+            'plan_duration_days' => $this->premiumPlan->duration_days,
+            'amount' => $this->premiumPlan->price,
+            'payment_method' => 'Chapa',
+            'transaction_id' => $txRef,
+            'status' => 'approved',
+        ]);
+
+        $subscription = Subscription::create([
+            'user_id' => $this->studentUser->id,
+            'department_id' => $this->studentUser->department_id,
+            'plan_id' => $this->premiumPlan->id,
+            'start_date' => now()->subDay(),
+            'end_date' => now()->addDays(29),
+            'status' => 'active',
+            'subscription_payment_id' => $payment->id,
+        ]);
+
+        ApprovedPayment::create([
+            'payment_request_id' => $payment->id,
+            'user_id' => $this->studentUser->id,
+            'subscription_id' => $subscription->id,
+            'plan_id' => $this->premiumPlan->id,
+            'amount' => $this->premiumPlan->price,
+            'payment_method' => 'Chapa',
+            'transaction_id' => $txRef,
+            'approved_by' => null,
+            'approved_at' => now(),
+            'plan_name' => $this->premiumPlan->name,
+            'plan_price' => $this->premiumPlan->price,
+        ]);
+
+        Http::fake([
+            'api.chapa.co/v1/transaction/verify/' . $txRef => Http::response([
+                'status' => 'success',
+                'data' => [
+                    'tx_ref' => $txRef,
+                    'status' => 'refunded',
+                    'amount' => (string) $this->premiumPlan->price,
+                    'currency' => 'ETB',
+                    'mode' => 'test',
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->actingAs($this->studentUser, 'sanctum')
+            ->postJson('/api/v1/payments/chapa/verify', ['tx_ref' => $txRef]);
+
+        $response->assertOk()->assertJsonPath('data.status', 'refunded');
+        $this->assertDatabaseHas('subscription_payments', ['id' => $payment->id, 'status' => 'refunded']);
+        $this->assertDatabaseHas('subscriptions', ['id' => $subscription->id, 'status' => 'cancelled']);
+        $this->assertDatabaseHas('approved_payments', ['payment_request_id' => $payment->id, 'status' => 'refunded']);
+    }
+
+    /** @test */
     public function renewal_extends_the_existing_department_subscription_using_the_purchased_duration_snapshot()
     {
         $existingEnd = now()->addDays(12)->startOfSecond();
