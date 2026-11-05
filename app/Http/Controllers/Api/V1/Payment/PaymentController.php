@@ -401,6 +401,11 @@ class PaymentController extends BaseController
                 'id'                   => $payment->id,
                 'status'               => $payment->status,
                 'status_label'         => $payment->status_label,
+                'payment_flow'         => $payment->isChapaPayment() ? 'chapa_gateway' : 'manual_review',
+                'payment_state'        => $payment->isChapaPayment()
+                    ? ($payment->status === 'approved' ? 'paid' : ($payment->status === 'rejected' ? 'failed' : 'awaiting_chapa_confirmation'))
+                    : ($payment->status === 'approved' ? 'paid' : ($payment->status === 'rejected' ? 'rejected' : 'awaiting_admin_review')),
+                'requires_admin_review' => $payment->requiresAdminReview(),
                 'amount'               => (float) $payment->amount,
                 'payment_method'       => $payment->payment_method,
                 'transaction_id'       => $payment->transaction_id,
