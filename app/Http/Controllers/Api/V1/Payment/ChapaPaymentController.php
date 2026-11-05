@@ -240,13 +240,8 @@ class ChapaPaymentController extends BaseController
             }
 
             if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled', 'failed/cancelled', 'incomplete', 'blocked'], true)) {
-                if ($payment->status !== 'approved') {
-                    $payment->update([
-                        'status' => 'rejected',
-                        'admin_note' => 'Chapa reported this transaction as ' . $verifiedStatus . '. A new checkout may be started.',
-                    ]);
-                }
-                return $this->redirectToFrontend($payment->status === 'approved' ? 'success' : 'failed', $txRef);
+                $this->recordFailedCheckoutAttempt($payment, $verifiedStatus);
+                return $this->redirectToFrontend($payment->fresh()?->status === 'approved' ? 'success' : 'failed', $txRef);
             }
 
             if ($verifiedStatus !== 'success') {
@@ -324,11 +319,14 @@ class ChapaPaymentController extends BaseController
             }
 
             if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled', 'failed/cancelled', 'incomplete', 'blocked'], true)) {
-                $payment->update([
-                    'status' => 'rejected',
-                    'admin_note' => 'Chapa reported this transaction as ' . $verifiedStatus . '. A new checkout may be started.',
-                ]);
-                return $this->successResponse(['status' => 'failed', 'payment' => $payment->fresh()], 'Chapa reports that this payment failed. You may try again.');
+                $retryAvailable = $this->recordFailedCheckoutAttempt($payment, $verifiedStatus);
+                return $this->successResponse([
+                    'status' => 'failed',
+                    'retry_available' => $retryAvailable,
+                    'payment' => $payment->fresh(),
+                ], $retryAvailable
+                    ? 'Chapa reports a failed attempt. You can retry using the same checkout.'
+                    : 'Chapa reports that this payment failed and its retry window has ended.');
             }
 
             if ($verifiedStatus !== 'success') {
@@ -477,12 +475,7 @@ class ChapaPaymentController extends BaseController
             }
 
             if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled', 'failed/cancelled', 'incomplete', 'blocked'], true)) {
-                if ($payment->status !== 'approved') {
-                    $payment->update([
-                        'status' => 'rejected',
-                        'admin_note' => 'Chapa reported this transaction as ' . $verifiedStatus . '.',
-                    ]);
-                }
+                $this->recordFailedCheckoutAttempt($payment, $verifiedStatus);
                 return response()->json(['received' => true], 200);
             }
 
@@ -515,6 +508,33 @@ class ChapaPaymentController extends BaseController
             ]);
             return response()->json(['message' => 'Webhook processing failed.'], 500);
         }
+    }
+
+    /**
+     * Chapa allows retries against the same checkout for a merchant-configured
+     * window. Keep the request open during that period so a student cannot
+     * accidentally start a second charge while retrying the original checkout.
+     */
+    private function recordFailedCheckoutAttempt(SubscriptionPayment $payment, string $providerStatus): bool
+    {
+        if ($payment->status === 'approved') {
+            return false;
+        }
+
+        $retryWindow = max(0, (int) config('services.chapa.retry_window_minutes', 60));
+        $retryAvailable = strtolower($providerStatus) !== 'blocked'
+            && $retryWindow > 0
+            && $payment->created_at !== null
+            && $payment->created_at->gt(now()->subMinutes($retryWindow));
+
+        $payment->update([
+            'status' => $retryAvailable ? 'pending' : 'rejected',
+            'admin_note' => $retryAvailable
+                ? "Chapa reported {$providerStatus}. Retry the existing checkout within {$retryWindow} minutes of its creation."
+                : "Chapa reported {$providerStatus}; the configured checkout retry window has ended.",
+        ]);
+
+        return $retryAvailable;
     }
 
     /**
