@@ -21,6 +21,10 @@ class PremiumService
      */
     public function checkPremiumEligibility(User $user): bool
     {
+        if (! $user->department_id || ! PremiumEligibilityService::isEligible((int) $user->department_id)) {
+            return false;
+        }
+
         $userPoints = $this->pointService->getUserPoints($user);
         
         // Rewards are department-scoped; the legacy global flag cannot block a different department.
@@ -77,6 +81,9 @@ class PremiumService
         // Points redemption must have a department to bind the reward to.
         if (! $user->department_id) {
             throw new \InvalidArgumentException('Select your department before redeeming Premium points.');
+        }
+        if (! PremiumEligibilityService::isEligible((int) $user->department_id)) {
+            throw new \InvalidArgumentException(PremiumEligibilityService::unavailableMessage());
         }
 
         // Enforce max unlocks limit (skipped for auto-renewals since they use processAutoRenewals)
