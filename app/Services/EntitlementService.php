@@ -50,7 +50,7 @@ class EntitlementService
             // and guests get the free 10-question budget. Locked questions are
             // simply never returned, so no solution data leaks.
             if ($model instanceof \App\Models\Exam) {
-                return static::canOpenPremiumExam($user);
+                return static::canOpenPremiumExam($user, $model);
             }
 
             if (! $user) {
@@ -93,7 +93,7 @@ class EntitlementService
                 // the Premium threshold has no Premium wall at all. Other
                 // premium content (notes, materials) keeps the strict rule.
                 if ($model instanceof \App\Models\Exam) {
-                    return static::canOpenPremiumExam($user);
+                    return static::canOpenPremiumExam($user, $model);
                 }
 
                 // Tutorial students inherit ALL premium entitlements, but a
@@ -193,7 +193,7 @@ class EntitlementService
      *     reached the Premium threshold, because Premium does not exist
      *     there yet).
      */
-    protected static function canOpenPremiumExam(?User $user): bool
+    protected static function canOpenPremiumExam(?User $user, $model = null): bool
     {
         if ($user === null) {
             return true;
