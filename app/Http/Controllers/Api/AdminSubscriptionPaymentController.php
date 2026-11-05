@@ -26,6 +26,13 @@ class AdminSubscriptionPaymentController extends Controller
 
         if ($status) {
             $query->where('status', $status);
+
+            if (in_array($status, ['pending', 're_upload_requested'], true)) {
+                $query->where(function ($paymentQuery) {
+                    $paymentQuery->whereNull('payment_method')
+                        ->orWhereRaw('LOWER(TRIM(payment_method)) <> ?', ['chapa']);
+                });
+            }
         }
 
         $payments = $query->latest()->paginate(20);
