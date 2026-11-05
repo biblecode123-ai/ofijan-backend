@@ -13,7 +13,8 @@ class ChapaService
 
     public function __construct()
     {
-        $this->baseUrl = rtrim((string) config('services.chapa.base_url', 'https://api.chapa.co/v1'), '/');
+        $configuredBaseUrl = trim((string) config('services.chapa.base_url', 'https://api.chapa.co/v1'));
+        $this->baseUrl = rtrim($configuredBaseUrl !== '' ? $configuredBaseUrl : 'https://api.chapa.co/v1', '/');
         $this->secretKey = config('services.chapa.secret_key');
 
         $parts = parse_url($this->baseUrl);
@@ -61,7 +62,7 @@ class ChapaService
                 $message = 'Chapa could not initialize this payment.';
             }
 
-            throw new RuntimeException((string) $message);
+            throw new RuntimeException('Chapa could not initialize this payment. Please try again.');
         }
 
         return $data['data'];
