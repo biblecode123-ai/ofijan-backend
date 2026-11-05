@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\DepartmentPremiumService;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class UserResource extends JsonResource
@@ -25,6 +26,9 @@ class UserResource extends JsonResource
         $filledFields = collect($profileFields)->filter(fn($v) => !is_null($v) && $v !== '')->count();
         $totalFields = count($profileFields);
         $profileCompletionPercentage = $totalFields > 0 ? round(($filledFields / $totalFields) * 100) : 0;
+        $activeSubscription = $this->isTutorial()
+            ? $this->activeSubscription()
+            : $this->activeDepartmentSubscription();
 
         return [
             'id' => $this->id,
@@ -44,8 +48,8 @@ class UserResource extends JsonResource
             'is_premium' => $this->isPremium(),
             'is_tutorial' => $this->isTutorial(),
             'plan_label' => $this->isTutorial() ? 'tutorial' : ($this->isPremium() ? 'premium' : 'free'),
-            'subscription_plan' => $this->activeSubscription()?->plan?->name ?? 'free',
-            'premium_expires_at' => $this->premium_expires_at,
+            'subscription_plan' => $activeSubscription?->plan?->name ?? 'free',
+            'premium_expires_at' => DepartmentPremiumService::expiresAt($this, $this->department_id),
             'telegram_username' => $this->telegram_username,
             'telegram_chat_id' => $this->telegram_chat_id,
 
