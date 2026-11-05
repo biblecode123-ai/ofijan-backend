@@ -179,16 +179,11 @@ class ChapaPaymentController extends BaseController
             $verifiedAmount = (float) ($verified['amount'] ?? 0);
             $verifiedCurrency = strtoupper((string) ($verified['currency'] ?? ''));
 
-            if (!$this->matchesConfiguredEnvironment($verified)
-                || $verifiedRef !== $txRef
-                || abs($verifiedAmount - (float) $payment->amount) > 0.009
-                || $verifiedCurrency !== 'ETB') {
-                \Log::warning('Chapa verification did not match the stored payment', [
+            if (!$this->matchesConfiguredEnvironment($verified) || $verifiedRef !== $txRef) {
+                \Log::warning('Chapa verification reference or environment mismatch', [
                     'payment_id' => $payment->id,
                     'tx_ref' => $txRef,
                     'verified_ref' => $verifiedRef,
-                    'verified_amount' => $verifiedAmount,
-                    'verified_currency' => $verifiedCurrency,
                 ]);
                 return $this->redirectToFrontend('pending', $txRef);
             }
@@ -196,7 +191,7 @@ class ChapaPaymentController extends BaseController
             if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled'], true)) {
                 if ($payment->status !== 'approved') {
                     $payment->update([
-                    'status' => 'rejected',
+                        'status' => 'rejected',
                         'admin_note' => 'Chapa reported this transaction as ' . $verifiedStatus . '. A new checkout may be started.',
                     ]);
                 }
@@ -204,6 +199,11 @@ class ChapaPaymentController extends BaseController
             }
 
             if ($verifiedStatus !== 'success') {
+                return $this->redirectToFrontend('pending', $txRef);
+            }
+
+            if (abs($verifiedAmount - (float) $payment->amount) > 0.009 || $verifiedCurrency !== 'ETB') {
+                \Log::warning('Chapa success response amount or currency mismatch', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
                 return $this->redirectToFrontend('pending', $txRef);
             }
 
@@ -257,10 +257,8 @@ class ChapaPaymentController extends BaseController
             $verifiedCurrency = strtoupper((string) ($verified['currency'] ?? ''));
 
             if (!$this->matchesConfiguredEnvironment($verified)
-                || ($verified['tx_ref'] ?? null) !== $payment->transaction_id
-                || abs($verifiedAmount - (float) $payment->amount) > 0.009
-                || $verifiedCurrency !== 'ETB') {
-                \Log::warning('Chapa student verification did not match stored payment', ['payment_id' => $payment->id]);
+                || ($verified['tx_ref'] ?? null) !== $payment->transaction_id) {
+                \Log::warning('Chapa student verification reference or environment mismatch', ['payment_id' => $payment->id]);
                 return $this->successResponse(['status' => 'pending', 'payment' => $payment], 'Chapa has not confirmed this payment yet.');
             }
 
@@ -273,6 +271,11 @@ class ChapaPaymentController extends BaseController
             }
 
             if ($verifiedStatus !== 'success') {
+                return $this->successResponse(['status' => 'pending', 'payment' => $payment], 'Chapa has not confirmed this payment yet.');
+            }
+
+            if (abs($verifiedAmount - (float) $payment->amount) > 0.009 || $verifiedCurrency !== 'ETB') {
+                \Log::warning('Chapa student verification amount or currency mismatch', ['payment_id' => $payment->id]);
                 return $this->successResponse(['status' => 'pending', 'payment' => $payment], 'Chapa has not confirmed this payment yet.');
             }
 
@@ -332,11 +335,8 @@ class ChapaPaymentController extends BaseController
             $verifiedAmount = (float) ($verified['amount'] ?? 0);
             $verifiedCurrency = strtoupper((string) ($verified['currency'] ?? ''));
 
-            if (!$this->matchesConfiguredEnvironment($verified)
-                || $verifiedRef !== $txRef
-                || abs($verifiedAmount - (float) $payment->amount) > 0.009
-                || $verifiedCurrency !== 'ETB') {
-                \Log::warning('Chapa webhook verification mismatch.', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
+            if (!$this->matchesConfiguredEnvironment($verified) || $verifiedRef !== $txRef) {
+                \Log::warning('Chapa webhook reference or environment mismatch.', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
                 return response()->json(['message' => 'Payment verification mismatch.'], 409);
             }
 
@@ -348,6 +348,15 @@ class ChapaPaymentController extends BaseController
                     ]);
                 }
                 return response()->json(['received' => true], 200);
+            }
+
+            if ($verifiedStatus !== 'success') {
+                return response()->json(['received' => true], 200);
+            }
+
+            if (abs($verifiedAmount - (float) $payment->amount) > 0.009 || $verifiedCurrency !== 'ETB') {
+                \Log::warning('Chapa webhook amount or currency mismatch.', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
+                return response()->json(['message' => 'Payment verification mismatch.'], 409);
             }
 
             if ($verifiedStatus === 'success') {
