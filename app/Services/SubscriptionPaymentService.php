@@ -236,6 +236,11 @@ class SubscriptionPaymentService
                 throw new \Exception('Cannot approve payment for a free plan.');
             }
 
+            // FIX 1: Prevent unverified Chapa payments from manual admin approval
+            if ($payment->payment_method === 'Chapa' && $admin !== null) {
+                throw new \Exception('Chapa payments cannot be manually approved. Use the automatic verification flow.');
+            }
+
             $oldStatus = $payment->status;
             $durationDays = (int) ($plan->duration_days ?? 30);
             $startDate = now();
@@ -284,30 +289,26 @@ class SubscriptionPaymentService
 
             // Create approved payment record (single source of truth for revenue) if table exists
             if (\Illuminate\Support\Facades\Schema::hasTable('approved_payments')) {
-                try {
-                    $approvedData = [
-                        'payment_request_id' => $payment->id,
-                        'user_id'            => $user->id,
-                        'subscription_id'    => $subscription?->id,
-                        'plan_id'            => $plan->id,
-                        'amount'             => $payment->amount ?? $plan->price ?? 0,
-                        'payment_method'     => $payment->payment_method,
-                        'transaction_id'     => $payment->transaction_id,
-                        'approved_by'        => $admin?->id,
-                        'approved_at'        => now(),
-                        'plan_name'          => $plan->name ?? $payment->plan_name ?? 'Premium Plan',
-                        'plan_price'         => $plan->price ?? $payment->plan_price ?? 0,
-                    ];
-                    $filteredApproved = [];
-                    foreach ($approvedData as $col => $val) {
-                        if (\Illuminate\Support\Facades\Schema::hasColumn('approved_payments', $col)) {
-                            $filteredApproved[$col] = $val;
-                        }
+                $approvedData = [
+                    'payment_request_id' => $payment->id,
+                    'user_id'            => $user->id,
+                    'subscription_id'    => $subscription?->id,
+                    'plan_id'            => $plan->id,
+                    'amount'             => $payment->amount ?? $plan->price ?? 0,
+                    'payment_method'     => $payment->payment_method,
+                    'transaction_id'     => $payment->transaction_id,
+                    'approved_by'        => $admin?->id,
+                    'approved_at'        => now(),
+                    'plan_name'          => $plan->name ?? $payment->plan_name ?? 'Premium Plan',
+                    'plan_price'         => $plan->price ?? $payment->plan_price ?? 0,
+                ];
+                $filteredApproved = [];
+                foreach ($approvedData as $col => $val) {
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('approved_payments', $col)) {
+                        $filteredApproved[$col] = $val;
                     }
-                    ApprovedPayment::create($filteredApproved);
-                } catch (\Throwable $e) {
-                    Log::error('Failed to create approved_payments record: ' . $e->getMessage());
                 }
+                ApprovedPayment::create($filteredApproved);
             }
 
             // Activate premium on user safely
