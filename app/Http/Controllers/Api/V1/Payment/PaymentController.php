@@ -554,6 +554,11 @@ class PaymentController extends BaseController
         }
 
         $admin   = $request->user();
+        $gatewayPayment = SubscriptionPayment::findOrFail($id);
+        if (strcasecmp(trim((string) $gatewayPayment->payment_method), 'Chapa') === 0) {
+            return $this->errorResponse('Chapa payment outcomes are controlled by verified provider responses.', 409);
+        }
+
         $payment = $this->paymentService->rejectPayment(
             $id,
             $admin,
@@ -593,6 +598,11 @@ class PaymentController extends BaseController
         }
 
         $admin   = $request->user();
+        $gatewayPayment = SubscriptionPayment::findOrFail($id);
+        if (strcasecmp(trim((string) $gatewayPayment->payment_method), 'Chapa') === 0) {
+            return $this->errorResponse('Chapa payments cannot enter the manual receipt re-upload workflow.', 409);
+        }
+
         $payment = $this->paymentService->requestReUpload($id, $admin, $request->admin_note, $telegramService);
 
         try {
