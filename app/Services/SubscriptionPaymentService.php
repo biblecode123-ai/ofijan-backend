@@ -637,7 +637,7 @@ class SubscriptionPaymentService
 
     public function getUserPaymentHistory(User $user, int $perPage = 15)
     {
-        return SubscriptionPayment::with('plan', 'admin', 'paymentAccount')
+        return SubscriptionPayment::with('plan', 'admin', 'paymentAccount', 'subscription')
             ->where('user_id', $user->id)
             ->latest()
             ->paginate($perPage);
