@@ -549,24 +549,42 @@ class ChapaPaymentController extends BaseController
      */
     private function recordFailedCheckoutAttempt(SubscriptionPayment $payment, string $providerStatus): bool
     {
-        if ($payment->status === 'approved') {
-            return false;
-        }
+        return DB::transaction(function () use ($payment, $providerStatus): bool {
+            $lockedPayment = SubscriptionPayment::whereKey($payment->id)
+                ->lockForUpdate()
+                ->first();
 
-        $retryWindow = max(0, (int) config('services.chapa.retry_window_minutes', 60));
-        $retryAvailable = strtolower($providerStatus) !== 'blocked'
-            && $retryWindow > 0
-            && $payment->created_at !== null
-            && $payment->created_at->gt(now()->subMinutes($retryWindow));
+            if (!$lockedPayment || in_array($lockedPayment->status, ['approved', 'refunded', 'reversed'], true)) {
+                return false;
+            }
 
-        $payment->update([
-            'status' => $retryAvailable ? 'pending' : 'rejected',
-            'admin_note' => $retryAvailable
-                ? "Chapa reported {$providerStatus}. Retry the existing checkout within {$retryWindow} minutes of its creation."
-                : "Chapa reported {$providerStatus}; the configured checkout retry window has ended.",
-        ]);
+            // A delayed failure notification must not reopen an old checkout
+            // when a newer payment for this same plan is already in progress.
+            $newerOpenPaymentExists = SubscriptionPayment::where('user_id', $lockedPayment->user_id)
+                ->where('plan_id', $lockedPayment->plan_id)
+                ->where('id', '>', $lockedPayment->id)
+                ->whereIn('status', ['pending', 're_upload_requested'])
+                ->exists();
 
-        return $retryAvailable;
+            if ($newerOpenPaymentExists) {
+                return false;
+            }
+
+            $retryWindow = max(0, (int) config('services.chapa.retry_window_minutes', 60));
+            $retryAvailable = strtolower($providerStatus) !== 'blocked'
+                && $retryWindow > 0
+                && $lockedPayment->created_at !== null
+                && $lockedPayment->created_at->gt(now()->subMinutes($retryWindow));
+
+            $lockedPayment->update([
+                'status' => $retryAvailable ? 'pending' : 'rejected',
+                'admin_note' => $retryAvailable
+                    ? "Chapa reported {$providerStatus}. Retry the existing checkout within {$retryWindow} minutes of its creation."
+                    : "Chapa reported {$providerStatus}; the configured checkout retry window has ended.",
+            ]);
+
+            return $retryAvailable;
+        });
     }
 
     /**
