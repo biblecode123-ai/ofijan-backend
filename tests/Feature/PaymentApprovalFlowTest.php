@@ -668,6 +668,7 @@ class PaymentApprovalFlowTest extends TestCase
         $this->assertDatabaseHas('subscription_payments', ['id' => $payment->id, 'status' => 'refunded']);
         $this->assertDatabaseHas('subscriptions', ['id' => $subscription->id, 'status' => 'cancelled']);
         $this->assertDatabaseHas('approved_payments', ['payment_request_id' => $payment->id, 'status' => 'refunded']);
+        $this->assertSame(0, ApprovedPayment::approved()->count());
     }
 
     /** @test */
