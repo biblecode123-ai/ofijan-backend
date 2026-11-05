@@ -96,6 +96,8 @@ class PremiumService
             // Create reward
             $reward = UserReward::create([
                 'user_id' => $user->id,
+                // Points-based Premium is scoped to the student's current department.
+                'department_id' => $user->department_id,
                 'reward_type' => $rewardType,
                 'status' => 'active',
                 'start_date' => now(),
@@ -296,6 +298,8 @@ class PremiumService
 
                     $newReward = UserReward::create([
                         'user_id' => $user->id,
+                        // Renewal retains the original entitlement scope, even if the profile changed.
+                        'department_id' => $reward->department_id,
                         'reward_type' => $reward->reward_type,
                         'status' => 'active',
                         'start_date' => $reward->end_date,
