@@ -420,7 +420,7 @@ class PaymentApprovalFlowTest extends TestCase
         ]);
 
         try {
-            app(\App\\Services\\SubscriptionPaymentService::class)->approvePayment($payment->id);
+            app(\App\Services\SubscriptionPaymentService::class)->approvePayment($payment->id);
             $this->fail('A Chapa payment must not be approved without server-side verification.');
         } catch (\Exception $e) {
             $this->assertStringContainsString('server-side Chapa verification', $e->getMessage());
@@ -482,8 +482,8 @@ class PaymentApprovalFlowTest extends TestCase
             'status' => 'pending',
         ]);
 
-        \Illuminate\\Support\\Facades\\Http::fake([
-            'api.chapa.co/v1/transaction/verify/' . $txRef => \Illuminate\\Support\\Facades\\Http::response([
+        \Illuminate\Support\Facades\Http::fake([
+            'api.chapa.co/v1/transaction/verify/' . $txRef => \Illuminate\Support\Facades\Http::response([
                 'status' => 'success',
                 'data' => [
                     'tx_ref' => $txRef,
