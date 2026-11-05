@@ -83,6 +83,15 @@ class ChapaService
 
         $data = $response->json();
 
+        // Chapa may return 404 while a transaction has not been paid yet.
+        // Treat this as a non-final state, not a server error or a failed payment.
+        if ($response->status() === 404) {
+            return [
+                'tx_ref' => $transactionReference,
+                'status' => 'pending',
+            ];
+        }
+
         if (!$response->successful() || ($data['status'] ?? null) !== 'success' || !is_array($data['data'] ?? null)) {
             Log::warning('Chapa verification request failed', [
                 'http_status' => $response->status(),
