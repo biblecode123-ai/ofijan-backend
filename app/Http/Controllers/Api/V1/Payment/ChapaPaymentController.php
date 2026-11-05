@@ -242,7 +242,14 @@ class ChapaPaymentController extends BaseController
             $payment = $this->payments->approvePayment($payment->id, null);
             return $this->successResponse(['status' => 'success', 'payment' => $payment], 'Payment verified and Premium activated.');
         } catch (Throwable $e) {
-            \Log::error('Student Chapa verification failed', ['payment_id' => $payment->id, 'error' => $e->getMessage()]);
+            // A concurrent callback may have completed fulfillment while this
+            // request was waiting on Chapa. Re-read before returning an error.
+            $payment = $payment->fresh();
+            if ($payment && $payment->status === 'approved') {
+                return $this->successResponse(['status' => 'success', 'payment' => $payment], 'Payment already verified and Premium activated.');
+            }
+
+            \Log::error('Student Chapa verification failed', ['payment_id' => $payment?->id, 'error' => $e->getMessage()]);
             return $this->errorResponse('Unable to verify payment right now. Please try again.', 502);
         }
     }
