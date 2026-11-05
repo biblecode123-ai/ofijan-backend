@@ -171,15 +171,6 @@ class User extends Authenticatable
      * Legacy global flags are retained for compatibility but are not
      * authoritative once department-scoped payments are enabled.
      */
-    /**
-     * Serialize Premium status as the student's current department entitlement,
-     * not the legacy global database flag.
-     */
-    public function getIsPremiumAttribute($value): bool
-    {
-        return $this->isPremium();
-    }
-
     public function isPremium(): bool
     {
         // The legacy global flag has no reliable department history. The
