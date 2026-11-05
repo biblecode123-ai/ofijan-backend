@@ -299,6 +299,14 @@ class PaymentApprovalFlowTest extends TestCase
     {
         $role = Role::where('slug', $roleSlug)->first();
         $name = $roleSlug === 'admin' ? 'Admin User' : 'Test Student';
+        $departmentId = DB::table('departments')->value('id');
+        if (! $departmentId) {
+            $departmentId = DB::table('departments')->insertGetId([
+                'name' => 'Payment Test Department',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
 
         return User::factory()->create(array_merge([
             'name'       => $name,
@@ -306,6 +314,7 @@ class PaymentApprovalFlowTest extends TestCase
                 ? 'admin_' . uniqid() . '@ofijan.com'
                 : 'student_' . uniqid() . '@ofijan.com',
             'role_id'    => $role->id,
+            'department_id' => $roleSlug === 'student' ? $departmentId : null,
             'is_active'  => true,
             'is_premium' => false,
         ], $overrides));
