@@ -743,7 +743,7 @@ class PaymentApprovalFlowTest extends TestCase
                 'status' => 'success',
                 'data' => [
                     'tx_ref' => $txRef,
-                    'status' => 'success',
+                    'status' => 'refunded',
                     'amount' => (string) $this->premiumPlan->price,
                     'currency' => 'ETB',
                     'mode' => 'test',
