@@ -134,7 +134,7 @@ class SubscriptionPaymentService
         return DB::transaction(function () use ($user, $data, $screenshotPath) {
             $plan = Plan::where('is_active', true)->findOrFail($data['plan_id']);
 
-            if (abs((float) $data['amount'] - (float) $plan->price) > 0.009) {
+            if (number_format((float) $data['amount'], 2, '.', '') !== number_format((float) $plan->price, 2, '.', '')) {
                 throw \Illuminate\Validation\ValidationException::withMessages([
                     'amount' => 'The submitted amount does not match the selected plan price.',
                 ]);
