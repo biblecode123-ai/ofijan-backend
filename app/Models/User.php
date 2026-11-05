@@ -172,6 +172,15 @@ class User extends Authenticatable
      * 1. is_premium flag with valid premium_expires_at date
      * 2. Active subscription in subscriptions table
      */
+    /**
+     * Serialize Premium status as the student's current department entitlement,
+     * not the legacy global database flag.
+     */
+    public function getIsPremiumAttribute($value): bool
+    {
+        return $this->isPremium();
+    }
+
     public function isPremium(): bool
     {
         // The legacy global flag has no reliable department history. The
