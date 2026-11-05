@@ -410,7 +410,7 @@ class PaymentController extends BaseController
     public function pending()
     {
         $payments = SubscriptionPayment::with(['user', 'plan', 'paymentAccount'])
-            ->whereIn('status', ['pending', 're_upload_requested'])
+            ->awaitingReview()
             ->orderBy('created_at', 'asc')
             ->paginate(15);
 
@@ -448,6 +448,9 @@ class PaymentController extends BaseController
                 'id'                   => $payment->id,
                 'status'               => $payment->status,
                 'status_label'         => $payment->status_label,
+                'payment_flow'         => $payment->payment_flow,
+                'payment_state'        => $payment->payment_state,
+                'requires_admin_review' => $payment->requires_admin_review,
                 'amount'               => (float) $payment->amount,
                 'payment_method'       => $payment->payment_method,
                 'transaction_id'       => $payment->transaction_id,
@@ -1001,6 +1004,9 @@ class PaymentController extends BaseController
             'id'                   => $payment->id,
             'status'               => $payment->status,
             'status_label'         => $payment->status_label,
+            'payment_flow'         => $payment->payment_flow,
+            'payment_state'        => $payment->payment_state,
+            'requires_admin_review' => $payment->requires_admin_review,
             'amount'               => (float) $payment->amount,
             'plan_name'            => $payment->plan_name ?? $payment->plan?->name,
             'payment_method'       => $payment->payment_method,
