@@ -34,7 +34,7 @@ class ChapaService
             Log::warning('Chapa initialization rejected', [
                 'http_status' => $response->status(),
                 'tx_ref' => $payload['tx_ref'] ?? null,
-                'response' => $data,
+                'provider_message' => is_scalar($data['message'] ?? null) ? substr((string) $data['message'], 0, 300) : null,
             ]);
             $message = $data['message'] ?? 'Chapa could not initialize this payment.';
 
