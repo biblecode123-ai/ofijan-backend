@@ -200,6 +200,7 @@ class UserController extends BaseController
             $activePremiumReward = function ($q) {
                 $q->where('status', 'active')
                     ->where('start_date', '<=', now())
+                    ->where('start_date', '<=', now())
                     ->where('end_date', '>', now())
                     ->whereColumn('user_rewards.department_id', 'users.department_id')
                     ->where('reward_type', 'like', 'premium_%');
