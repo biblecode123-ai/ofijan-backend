@@ -605,6 +605,73 @@ class PaymentApprovalFlowTest extends TestCase
     }
 
     /** @test */
+    public function delayed_chapa_failure_does_not_reopen_an_old_request_when_a_newer_checkout_is_pending()
+    {
+        config([
+            'services.chapa.secret_key' => 'CHASECK_TEST-example',
+            'services.chapa.base_url' => 'https://api.chapa.co/v1',
+            'services.chapa.environment' => 'test',
+            'services.chapa.retry_window_minutes' => 60,
+        ]);
+
+        $oldTxRef = 'OFJ-OLD-' . strtoupper(uniqid());
+        $oldPayment = SubscriptionPayment::create([
+            'user_id' => $this->studentUser->id,
+            'department_id' => $this->studentUser->department_id,
+            'plan_id' => $this->premiumPlan->id,
+            'plan_name' => $this->premiumPlan->name,
+            'plan_price' => $this->premiumPlan->price,
+            'plan_duration_days' => $this->premiumPlan->duration_days,
+            'amount' => $this->premiumPlan->price,
+            'payment_method' => 'Chapa',
+            'transaction_id' => $oldTxRef,
+            'status' => 'rejected',
+        ]);
+
+        $newTxRef = 'OFJ-NEW-' . strtoupper(uniqid());
+        $newPayment = SubscriptionPayment::create([
+            'user_id' => $this->studentUser->id,
+            'department_id' => $this->studentUser->department_id,
+            'plan_id' => $this->premiumPlan->id,
+            'plan_name' => $this->premiumPlan->name,
+            'plan_price' => $this->premiumPlan->price,
+            'plan_duration_days' => $this->premiumPlan->duration_days,
+            'amount' => $this->premiumPlan->price,
+            'payment_method' => 'Chapa',
+            'transaction_id' => $newTxRef,
+            'status' => 'pending',
+        ]);
+
+        Http::fake([
+            'api.chapa.co/v1/transaction/verify/' . $oldTxRef => Http::response([
+                'status' => 'success',
+                'data' => [
+                    'tx_ref' => $oldTxRef,
+                    'status' => 'failed',
+                    'amount' => (string) $this->premiumPlan->price,
+                    'currency' => 'ETB',
+                    'mode' => 'test',
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->actingAs($this->studentUser, 'sanctum')
+            ->postJson('/api/v1/payments/chapa/verify', ['tx_ref' => $oldTxRef]);
+
+        $response->assertOk()
+            ->assertJsonPath('data.status', 'failed');
+
+        $this->assertDatabaseHas('subscription_payments', [
+            'id' => $oldPayment->id,
+            'status' => 'rejected',
+        ]);
+        $this->assertDatabaseHas('subscription_payments', [
+            'id' => $newPayment->id,
+            'status' => 'pending',
+        ]);
+    }
+
+    /** @test */
     public function student_can_resume_their_existing_chapa_checkout_without_creating_a_second_payment()
     {
         $checkoutUrl = 'https://checkout.chapa.co/pay/existing-test-checkout';
