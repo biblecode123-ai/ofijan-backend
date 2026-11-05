@@ -60,6 +60,14 @@ class AdminSubscriptionPaymentController extends Controller
      */
     public function approve(int $id): JsonResponse
     {
+        $paymentRecord = SubscriptionPayment::findOrFail($id);
+        if (strcasecmp(trim((string) $paymentRecord->payment_method), 'Chapa') === 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Chapa payments are verified automatically and cannot be manually approved.',
+            ], 409);
+        }
+
         try {
             $payment = $this->paymentService->approvePayment($id, auth()->user());
 
@@ -82,6 +90,14 @@ class AdminSubscriptionPaymentController extends Controller
      */
     public function reject(int $id, RejectSubscriptionPaymentRequest $request): JsonResponse
     {
+        $paymentRecord = SubscriptionPayment::findOrFail($id);
+        if (strcasecmp(trim((string) $paymentRecord->payment_method), 'Chapa') === 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Chapa payment outcomes are controlled by verified provider responses.',
+            ], 409);
+        }
+
         $reason = $request->validated('notes');
         $payment = $this->paymentService->rejectPayment($id, auth()->user(), $reason);
 

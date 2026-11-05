@@ -44,6 +44,12 @@ return [
         'secret_key' => env('CHAPA_SECRET_KEY'),
         'public_key' => env('CHAPA_PUBLIC_KEY'),
         'return_url' => env('CHAPA_RETURN_URL'),
+        // Configure this exact secret in the Chapa dashboard webhook settings.
+        'webhook_secret' => env('CHAPA_WEBHOOK_SECRET'),
+        // Optional explicit environment check when Chapa includes mode in a response.
+        'environment' => env('CHAPA_ENVIRONMENT'),
+        // Match this to the retry interval configured in the Chapa dashboard.
+        'retry_window_minutes' => env('CHAPA_RETRY_WINDOW_MINUTES', 60),
     ],
 
     'telegram' => [

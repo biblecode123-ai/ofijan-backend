@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -22,6 +23,7 @@ class SubscriptionPayment extends Model
         'department_id',
         'plan_name',
         'plan_price',
+        'plan_duration_days',
         'payment_account_id',
         'amount',
         'transaction_id',
@@ -51,6 +53,7 @@ class SubscriptionPayment extends Model
         'admin_id'             => 'integer',
         'amount'               => 'decimal:2',
         'plan_price'           => 'decimal:2',
+        'plan_duration_days'   => 'integer',
         'approved_at'          => 'datetime',
         'receipt_uploaded_at'  => 'datetime',
         'payment_date'         => 'date',
@@ -131,6 +134,11 @@ class SubscriptionPayment extends Model
         return $this->belongsTo(PaymentAccount::class);
     }
 
+    public function subscription(): HasOne
+    {
+        return $this->hasOne(Subscription::class, 'subscription_payment_id');
+    }
+
     public function auditLogs(): HasMany
     {
         return $this->hasMany(PaymentAuditLog::class, 'payment_id')->orderBy('created_at', 'asc');
@@ -205,6 +213,8 @@ class SubscriptionPayment extends Model
             'pending'              => 'Pending Verification',
             'approved'             => 'Approved',
             'rejected'             => 'Rejected',
+            'refunded'             => 'Refunded',
+            'reversed'             => 'Reversed',
             're_upload_requested'  => 'Re-upload Requested',
             default                => 'Unknown',
         };

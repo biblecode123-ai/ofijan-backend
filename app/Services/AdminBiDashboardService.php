@@ -79,7 +79,7 @@ class AdminBiDashboardService
     private function getApprovedRevenue(string $column = 'amount'): float
     {
         if ($this->hasApprovedPaymentsTable()) {
-            $sum = (float) ApprovedPayment::sum($column);
+            $sum = (float) ApprovedPayment::approved()->sum($column);
             Log::info("BI Revenue Debug: ApprovedPayments sum: " . $sum);
             return $sum;
         }
@@ -94,7 +94,7 @@ class AdminBiDashboardService
     private function getApprovedRevenueBetween(\Carbon\Carbon $start, \Carbon\Carbon $end): float
     {
         if ($this->hasApprovedPaymentsTable()) {
-            return (float) ApprovedPayment::whereBetween('approved_at', [$start, $end])
+            return (float) ApprovedPayment::approved()->whereBetween('approved_at', [$start, $end])
                 ->sum('amount');
         }
         return (float) SubscriptionPayment::where('status', 'approved')
@@ -108,7 +108,7 @@ class AdminBiDashboardService
     private function getPayingSubscribersCount(): int
     {
         if ($this->hasApprovedPaymentsTable()) {
-            $count = (int) ApprovedPayment::distinct('user_id')->count('user_id');
+            $count = (int) ApprovedPayment::approved()->distinct('user_id')->count('user_id');
             Log::info("BI Revenue Debug: ApprovedPayments count: " . $count);
             return $count;
         }
@@ -129,7 +129,7 @@ class AdminBiDashboardService
     private function getRevenueByPlan(): array
     {
         if ($this->hasApprovedPaymentsTable()) {
-            return ApprovedPayment::select('plan_name', DB::raw('COUNT(*) as count'), DB::raw('SUM(amount) as total'))
+            return ApprovedPayment::approved()->select('plan_name', DB::raw('COUNT(*) as count'), DB::raw('SUM(amount) as total'))
                 ->groupBy('plan_name')
                 ->orderByDesc('total')
                 ->get()

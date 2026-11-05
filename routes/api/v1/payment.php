@@ -1,9 +1,8 @@
 <?php
-use App\Http\Controllers\Api\V1\Payment\ChapaPaymentController;
 
-use App\Http\Controllers\Api\V1\Payment\PaymentController;
-use App\Http\Controllers\Api\V1\Payment\PaymentAccountController;
 use App\Http\Controllers\Api\V1\Payment\ChapaPaymentController;
+use App\Http\Controllers\Api\V1\Payment\PaymentAccountController;
+use App\Http\Controllers\Api\V1\Payment\PaymentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -20,13 +19,14 @@ Route::get('/payment-accounts/{id}', [PaymentAccountController::class, 'show']);
 Route::get('/plans/{planId}/payment-instructions', [PaymentController::class, 'getPaymentInstructions']);
 
 // ---------- CHAPA CALLBACK (provider-to-server; verification is mandatory) ----------
-Route::match(['GET', 'POST'], '/payments/chapa/callback', [ChapaPaymentController::class, 'callback']);
+Route::match(['GET', 'POST'], '/payments/chapa/callback', [ChapaPaymentController::class, 'callback'])->middleware('throttle:30,1');
+Route::post('/payments/chapa/webhook', [ChapaPaymentController::class, 'webhook'])->middleware('throttle:60,1');
 
 // ---------- USER PAYMENT ----------
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/payments/initiate', [PaymentController::class, 'initiate']);
-    Route::post('/payments/chapa/initiate', [ChapaPaymentController::class, 'initiate']);
-    Route::post('/payments/chapa/verify', [ChapaPaymentController::class, 'verify']);
+    Route::post('/payments/chapa/initiate', [ChapaPaymentController::class, 'initiate'])->middleware('throttle:5,1');
+    Route::post('/payments/chapa/verify', [ChapaPaymentController::class, 'verify'])->middleware('throttle:20,1');
     Route::post('/payments/submit-proof', [PaymentController::class, 'submitPaymentProof']);
     Route::post('/payments/{id}/re-upload', [PaymentController::class, 'reUploadReceipt']);
     Route::get('/payments/my', [PaymentController::class, 'myPayments']);

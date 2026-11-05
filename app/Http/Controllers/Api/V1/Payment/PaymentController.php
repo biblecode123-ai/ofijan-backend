@@ -135,6 +135,19 @@ class PaymentController extends BaseController
                 return response()->json($denial, 422);
             }
 
+            $openChapaPayment = SubscriptionPayment::where('user_id', $user->id)
+                ->where('plan_id', $plan->id)
+                ->where('payment_method', 'Chapa')
+                ->whereIn('status', ['pending', 're_upload_requested'])
+                ->exists();
+
+            if ($openChapaPayment) {
+                return $this->errorResponse(
+                    'A Chapa checkout is already pending for this plan. Continue or verify that transaction instead.',
+                    409
+                );
+            }
+
             $payment = $this->paymentService->initiatePayment($user, $plan->id, $request->payment_account_id);
 
             return $this->createdResponse([
@@ -215,6 +228,32 @@ class PaymentController extends BaseController
             return $this->errorResponse('Cannot submit payment for a free plan', 400);
         }
 
+        // Manual proof amounts are checked against the server-owned plan price.
+        if (number_format((float) $request->amount, 2, '.', '') !== number_format((float) $plan->price, 2, '.', '')) {
+            return $this->validationErrorResponse([
+                'amount' => ['The submitted amount does not match the selected plan price.'],
+            ]);
+        }
+
+        if (strcasecmp(trim((string) $request->input('payment_method', '')), 'Chapa') === 0) {
+            return $this->validationErrorResponse([
+                'payment_method' => ['Use the secure Chapa checkout endpoint for online payments.'],
+            ]);
+        }
+
+        $openChapaPayment = SubscriptionPayment::where('user_id', $request->user()->id)
+            ->where('plan_id', $plan->id)
+            ->where('payment_method', 'Chapa')
+            ->whereIn('status', ['pending', 're_upload_requested'])
+            ->first();
+
+        if ($openChapaPayment) {
+            return $this->errorResponse(
+                'A Chapa checkout is already pending for this plan. Verify or resolve it before submitting a manual receipt.',
+                409
+            );
+        }
+
         // The whole submission flow (reuse an open request OR create a fresh
         // one, plus audit trail) lives in the shared service so the V1 and
         // legacy APIs can never drift. Approved/rejected payments are never
@@ -236,7 +275,11 @@ class PaymentController extends BaseController
                 'payment_date'       => $request->payment_date,
                 'notes'              => $request->notes,
             ], $path);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($path);
+            return $this->validationErrorResponse($e->errors());
         } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($path);
             \Log::error("Payment creation failed: " . $e->getMessage(), [
                 'user_id'  => $user->id,
                 'plan_id'  => $plan->id,
@@ -307,6 +350,10 @@ class PaymentController extends BaseController
         $payment = SubscriptionPayment::find($id);
         if (!$payment || (int) $payment->user_id !== (int) $user->id) {
             return $this->notFoundResponse('Payment request not found.');
+        }
+        if (strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0
+            || strcasecmp(trim((string) $request->input('payment_method', '')), 'Chapa') === 0) {
+            return $this->errorResponse('Chapa payments cannot enter the manual receipt re-upload workflow.', 409);
         }
         if ($payment->status !== 're_upload_requested') {
             return $this->errorResponse('This payment request is not awaiting re-upload.', 400);
@@ -482,6 +529,15 @@ class PaymentController extends BaseController
     {
         $payment = SubscriptionPayment::findOrFail($id);
 
+        // Online gateway payments cannot be manually approved from the CMS.
+        // Their only approval path is a successful server-side Chapa verification.
+        if (strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0) {
+            return $this->errorResponse(
+                'Chapa payments are verified automatically. Use the Chapa verification flow; manual approval is disabled.',
+                409
+            );
+        }
+
         // FIXED: was checking !== 'pending', now uses isActionable()
         if (!$payment->isActionable()) {
             return $this->errorResponse(
@@ -513,12 +569,14 @@ class PaymentController extends BaseController
             \Log::error("Telegram notification failed: " . $e->getMessage());
         }
 
-        $durationDays = $payment->plan?->duration_days ?? 30;
+        $durationDays = $payment->plan_duration_days ?? $payment->plan?->duration_days ?? 30;
         $approvedAt = $payment->approved_at ?? now();
+        $subscription = $payment->subscription ?? \App\Models\Subscription::where('subscription_payment_id', $payment->id)->first();
+        $premiumUntil = $subscription?->end_date ?? $approvedAt->copy()->addDays($durationDays);
 
         return $this->successResponse([
             'payment'       => $payment,
-            'premium_until' => $approvedAt->copy()->addDays($durationDays)->toISOString(),
+            'premium_until' => $premiumUntil->toISOString(),
         ], 'Payment approved successfully. Premium subscription activated.');
     }
 
@@ -538,6 +596,11 @@ class PaymentController extends BaseController
         }
 
         $admin   = $request->user();
+        $gatewayPayment = SubscriptionPayment::findOrFail($id);
+        if (strcasecmp(trim((string) $gatewayPayment->payment_method), 'Chapa') === 0) {
+            return $this->errorResponse('Chapa payment outcomes are controlled by verified provider responses.', 409);
+        }
+
         $payment = $this->paymentService->rejectPayment(
             $id,
             $admin,
@@ -577,6 +640,11 @@ class PaymentController extends BaseController
         }
 
         $admin   = $request->user();
+        $gatewayPayment = SubscriptionPayment::findOrFail($id);
+        if (strcasecmp(trim((string) $gatewayPayment->payment_method), 'Chapa') === 0) {
+            return $this->errorResponse('Chapa payments cannot enter the manual receipt re-upload workflow.', 409);
+        }
+
         $payment = $this->paymentService->requestReUpload($id, $admin, $request->admin_note, $telegramService);
 
         try {
@@ -937,14 +1005,20 @@ class PaymentController extends BaseController
             'plan_name'            => $payment->plan_name ?? $payment->plan?->name,
             'payment_method'       => $payment->payment_method,
             'transaction_id'       => $payment->transaction_id,
+            'checkout_url'         => strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0
+                ? $payment->gateway_checkout_url
+                : null,
             'payment_date'         => $payment->payment_date?->format('M d, Y'),
             'submitted_at'         => $payment->created_at?->format('M d, Y h:i A'),
             'admin_note'           => $payment->admin_note,
             'rejection_reason_label' => $payment->rejection_reason_label,
             'screenshot_url'       => $payment->screenshot_url,
             // Subscription details (after approval)
-            'premium_until'        => $payment->isApproved() && $payment->approved_at && $payment->plan
-                ? $payment->approved_at->addDays($payment->plan->duration_days)->format('M d, Y')
+            'premium_until'        => $payment->isApproved()
+                ? ($payment->subscription?->end_date?->format('M d, Y')
+                    ?? ($payment->approved_at && $payment->plan
+                        ? $payment->approved_at->copy()->addDays($payment->plan_duration_days ?? $payment->plan->duration_days)->format('M d, Y')
+                        : null))
                 : null,
         ];
     }

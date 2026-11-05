@@ -39,6 +39,66 @@ class ChapaServiceTest extends TestCase
         });
     }
 
+    public function test_it_rejects_a_test_secret_key_when_live_mode_is_configured(): void
+    {
+        config([
+            'services.chapa.base_url' => 'https://api.chapa.co/v1',
+            'services.chapa.secret_key' => 'CHASECK_TEST-example',
+            'services.chapa.environment' => 'live',
+        ]);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('does not match CHAPA_ENVIRONMENT');
+
+        app(ChapaService::class);
+    }
+
+    public function test_it_rejects_non_official_or_insecure_api_hosts(): void
+    {
+        config([
+            'services.chapa.base_url' => 'http://attacker.example/v1',
+            'services.chapa.secret_key' => 'CHASECK_TEST-example',
+        ]);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('official Chapa API host');
+
+        app(ChapaService::class);
+    }
+
+    public function test_it_treats_only_the_explicit_unpaid_404_as_pending(): void
+    {
+        config([
+            'services.chapa.base_url' => 'https://api.chapa.co/v1',
+            'services.chapa.secret_key' => 'CHASECK_TEST-example',
+            'services.chapa.environment' => 'test',
+        ]);
+
+        Http::fake([
+            'api.chapa.co/v1/transaction/verify/unpaid-ref' => Http::response([
+                'status' => null,
+                'message' => 'Payment not paid yet',
+                'data' => null,
+            ], 404),
+            'api.chapa.co/v1/transaction/verify/unknown-ref' => Http::response([
+                'status' => 'failed',
+                'message' => 'Invalid transaction or Transaction not found',
+                'data' => null,
+            ], 404),
+        ]);
+
+        $service = app(ChapaService::class);
+
+        $this->assertSame([
+            'tx_ref' => 'unpaid-ref',
+            'status' => 'pending',
+        ], $service->verify('unpaid-ref'));
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('could not find this transaction reference');
+        $service->verify('unknown-ref');
+    }
+
     public function test_it_verifies_a_transaction_using_the_merchant_reference(): void
     {
         config([
