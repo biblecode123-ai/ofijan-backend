@@ -275,7 +275,11 @@ class PaymentController extends BaseController
                 'payment_date'       => $request->payment_date,
                 'notes'              => $request->notes,
             ], $path);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($path);
+            return $this->validationErrorResponse($e->errors());
         } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($path);
             \Log::error("Payment creation failed: " . $e->getMessage(), [
                 'user_id'  => $user->id,
                 'plan_id'  => $plan->id,
