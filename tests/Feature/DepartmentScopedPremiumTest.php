@@ -157,7 +157,7 @@ class DepartmentScopedPremiumTest extends TestCase
         $user = User::factory()->create(['department_id' => null]);
         SystemSetting::set('payments_enabled', false);
 
-        $this->assertTrue(DepartmentPremiumService::hasAccess($user, $this->departmentA));
+        $this->assertFalse(DepartmentPremiumService::hasAccess($user, $this->departmentA));
         $this->assertTrue(DepartmentPremiumService::hasAccess($user, null));
     }
 }
