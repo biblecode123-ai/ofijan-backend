@@ -351,6 +351,10 @@ class PaymentController extends BaseController
         if (!$payment || (int) $payment->user_id !== (int) $user->id) {
             return $this->notFoundResponse('Payment request not found.');
         }
+        if (strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0
+            || strcasecmp(trim((string) $request->input('payment_method', '')), 'Chapa') === 0) {
+            return $this->errorResponse('Chapa payments cannot enter the manual receipt re-upload workflow.', 409);
+        }
         if ($payment->status !== 're_upload_requested') {
             return $this->errorResponse('This payment request is not awaiting re-upload.', 400);
         }
