@@ -133,6 +133,11 @@ class SubscriptionPayment extends Model
         return $this->belongsTo(PaymentAccount::class);
     }
 
+    public function subscription(): HasOne
+    {
+        return $this->hasOne(Subscription::class, 'subscription_payment_id');
+    }
+
     public function auditLogs(): HasMany
     {
         return $this->hasMany(PaymentAuditLog::class, 'payment_id')->orderBy('created_at', 'asc');
