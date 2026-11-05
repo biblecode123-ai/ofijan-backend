@@ -44,6 +44,7 @@ class SubscriptionController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'duration_days' => 'required|integer|min:1',
+            'department_id' => 'required|integer|exists:departments,id',
         ]);
 
         if ($validator->fails()) {
@@ -67,6 +68,7 @@ class SubscriptionController extends Controller
         $subscription = Subscription::create([
             'user_id' => $user->id,
             'plan_id' => $plan?->id,
+            'department_id' => (int) $request->input('department_id'),
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -134,6 +136,7 @@ class SubscriptionController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'duration_days' => 'required|integer|min:1',
+            'department_id' => 'required|integer|exists:departments,id',
         ]);
 
         if ($validator->fails()) {
@@ -153,6 +156,7 @@ class SubscriptionController extends Controller
         $subscription = Subscription::create([
             'user_id' => $user->id,
             'plan_id' => $plan?->id,
+            'department_id' => (int) $request->input('department_id'),
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
