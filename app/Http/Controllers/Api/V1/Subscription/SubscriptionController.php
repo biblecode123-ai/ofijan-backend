@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
+use App\Services\DepartmentPremiumService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -17,13 +18,14 @@ class SubscriptionController extends BaseController
         $user = $request->user();
         $subscription = $user->subscriptions()
             ->with('plan')
+            ->where('department_id', $user->department_id)
             ->where('status', 'active')
             ->where('end_date', '>', now())
             ->first();
 
         return $this->successResponse([
             'subscription' => $subscription,
-            'is_premium' => $user->isPremium(),
+            'is_premium' => DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial(),
             'premium_expires_at' => $user->premium_expires_at,
         ]);
     }
