@@ -16,17 +16,14 @@ class SubscriptionController extends BaseController
     public function mySubscription(Request $request)
     {
         $user = $request->user();
-        $subscription = $user->subscriptions()
-            ->with('plan')
-            ->where('department_id', $user->department_id)
-            ->where('status', 'active')
-            ->where('end_date', '>', now())
-            ->first();
+        $subscription = $user->isTutorial()
+            ? $user->activeSubscription()
+            : $user->activeDepartmentSubscription();
 
         return $this->successResponse([
             'subscription' => $subscription,
             'is_premium' => DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial(),
-            'premium_expires_at' => $user->premium_expires_at,
+            'premium_expires_at' => DepartmentPremiumService::expiresAt($user, $user->department_id),
         ]);
     }
 
