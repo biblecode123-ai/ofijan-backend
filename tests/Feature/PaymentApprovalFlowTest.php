@@ -511,6 +511,7 @@ class PaymentApprovalFlowTest extends TestCase
                     'status' => 'success',
                     'amount' => (string) $this->premiumPlan->price,
                     'currency' => 'ETB',
+                    'mode' => 'test',
                 ],
             ], 200),
         ]);
