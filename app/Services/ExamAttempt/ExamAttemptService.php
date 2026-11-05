@@ -9,6 +9,7 @@ use App\Models\OptionStatistic;
 use App\Models\QuestionStat;
 use App\Models\UserActivityLog;
 use App\Services\ExamSubmissionService;
+use App\Services\DepartmentPremiumService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -77,7 +78,7 @@ class ExamAttemptService
 
         if ($mode === 'gaming') {
             $user = \App\Models\User::findOrFail($userId);
-            if (!$user->isPremium()) {
+            if (!(DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
                 return [
                     'success' => false,
                     'message' => 'Game Mode requires a premium subscription.',

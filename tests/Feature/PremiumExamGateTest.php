@@ -6,6 +6,7 @@ use App\Models\ExamAttempt;
 use App\Models\ExamMode;
 use App\Models\Plan;
 use App\Models\Subscription;
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\PremiumEligibilityService;
 use Illuminate\Database\QueryException;
@@ -84,6 +85,7 @@ class PremiumExamGateTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        SystemSetting::set('payments_enabled', true);
 
         // The student start route resolves `mode` against the exam_modes
         // catalog BEFORE the access decision — without a matching row the
@@ -192,6 +194,7 @@ class PremiumExamGateTest extends TestCase
         Subscription::create([
             'user_id' => $user->id,
             'plan_id' => $plan->id,
+            'department_id' => $this->ownDeptId,
             'start_date' => now()->subDays(10),
             'end_date' => now()->addMonths(11),
             'status' => 'active',
