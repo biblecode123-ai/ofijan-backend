@@ -128,6 +128,12 @@ class SubscriptionPaymentService
         return DB::transaction(function () use ($user, $data, $screenshotPath) {
             $plan = Plan::where('is_active', true)->findOrFail($data['plan_id']);
 
+            if (abs((float) $data['amount'] - (float) $plan->price) > 0.009) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'amount' => 'The submitted amount does not match the selected plan price.',
+                ]);
+            }
+
             $existingPending = SubscriptionPayment::where('user_id', $user->id)
                 ->where('plan_id', $plan->id)
                 ->whereIn('status', ['pending', 're_upload_requested'])
@@ -436,6 +442,10 @@ class SubscriptionPaymentService
     {
         $payment = SubscriptionPayment::findOrFail($paymentId);
 
+        if (strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0) {
+            throw new \Exception('Chapa payment outcomes are controlled by verified provider responses.');
+        }
+
         if (!$payment->isActionable()) {
             throw new \Exception('Payment can only be rejected when status is pending or re-upload-requested.');
         }
@@ -485,6 +495,10 @@ class SubscriptionPaymentService
     public function requestReUpload(int $paymentId, User $admin, string $reason, ?TelegramService $telegramService = null): SubscriptionPayment
     {
         $payment = SubscriptionPayment::with('plan', 'user')->findOrFail($paymentId);
+
+        if (strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0) {
+            throw new \Exception('Chapa payments cannot enter the manual receipt re-upload workflow.');
+        }
 
         if (!$payment->isActionable()) {
             throw new \Exception('Can only request re-upload for pending or previously re-upload-requested payments.');
