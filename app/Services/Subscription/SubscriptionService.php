@@ -24,7 +24,7 @@ class SubscriptionService
     public function makePremium(User $user, User $admin, int $durationDays = 365, ?int $departmentId = null): array
     {
         if (! $departmentId) {
-            throw new \\InvalidArgumentException('A department is required for an admin Premium grant.');
+            throw new \InvalidArgumentException('A department is required for an admin Premium grant.');
         }
 
         $currentEnd = Subscription::where('user_id', $user->id)
@@ -124,7 +124,7 @@ class SubscriptionService
     public function giveaway(User $user, User $admin, int $durationDays = 365, ?int $departmentId = null): array
     {
         if (! $departmentId) {
-            throw new \\InvalidArgumentException('A department is required for an admin Premium grant.');
+            throw new \InvalidArgumentException('A department is required for an admin Premium grant.');
         }
 
         $currentEnd = Subscription::where('user_id', $user->id)
