@@ -161,9 +161,13 @@ class RewardService
     /**
      * Award custom reward (admin action).
      */
-    public function awardCustomReward(User $user, string $rewardType, array $meta = []): UserReward
+    public function awardCustomReward(User $user, string $rewardType, array $meta = [], ?int $departmentId = null): UserReward
     {
-        return UserReward::create([
+        if (str_starts_with($rewardType, 'premium_') && ! $departmentId) {
+            throw new \\InvalidArgumentException('A department is required for an admin-awarded Premium reward.');
+        }
+
+        $attributes = [
             'user_id' => $user->id,
             'reward_type' => $rewardType,
             'status' => 'active',
@@ -171,7 +175,14 @@ class RewardService
             'end_date' => $this->getRewardExpiry($rewardType),
             'source' => 'admin_award',
             'meta' => $meta,
-        ]);
+        ];
+
+        if (str_starts_with($rewardType, 'premium_')
+            && \\Illuminate\\Support\\Facades\\Schema::hasColumn('user_rewards', 'department_id')) {
+            $attributes['department_id'] = $departmentId;
+        }
+
+        return UserReward::create($attributes);
     }
 
     /**
