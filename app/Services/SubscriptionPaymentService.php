@@ -303,7 +303,7 @@ class SubscriptionPaymentService
             }
 
             // Guard: cannot approve free plans
-            $checkAmount = $payment->plan_price ?? $payment->amount ?? $plan->price ?? 0;
+            $checkAmount = $payment->amount ?? $payment->plan_price ?? $plan->price ?? 0;
             if ((float) $checkAmount <= 0) {
                 throw new \Exception('Cannot approve payment for a free plan.');
             }
