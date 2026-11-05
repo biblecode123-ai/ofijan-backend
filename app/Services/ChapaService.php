@@ -83,13 +83,29 @@ class ChapaService
 
         $data = $response->json();
 
-        // Chapa may return 404 while a transaction has not been paid yet.
-        // Treat this as a non-final state, not a server error or a failed payment.
+        // Chapa documents two different 404 outcomes: a legitimate checkout
+        // that has not been paid yet, and an invalid/unknown transaction ref.
+        // Only the explicit unpaid response is a pending state; treating every
+        // 404 as pending would hide wrong refs and cross-environment mistakes.
         if ($response->status() === 404) {
-            return [
+            $providerMessage = strtolower(trim((string) ($data['message'] ?? '')));
+
+            if (str_contains($providerMessage, 'payment not paid yet')) {
+                return [
+                    'tx_ref' => $transactionReference,
+                    'status' => 'pending',
+                ];
+            }
+
+            Log::warning('Chapa verification reference was not found', [
+                'http_status' => 404,
                 'tx_ref' => $transactionReference,
-                'status' => 'pending',
-            ];
+                'provider_message' => is_scalar($data['message'] ?? null)
+                    ? substr((string) $data['message'], 0, 300)
+                    : null,
+            ]);
+
+            throw new RuntimeException('Chapa could not find this transaction reference.');
         }
 
         if (!$response->successful() || ($data['status'] ?? null) !== 'success' || !is_array($data['data'] ?? null)) {
