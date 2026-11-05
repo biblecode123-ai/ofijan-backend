@@ -22,13 +22,21 @@ class DepartmentPremiumService
 
     public static function hasAccess(User $user, ?int $departmentId): bool
     {
-        // Preserve Ofijan's existing free-launch behavior while checkout is disabled.
+        // Department ownership is not bypassed by free launch: an unassigned
+        // student cannot use a department-specific entitlement, and a profile
+        // change never transfers access to a different department.
+        if ($departmentId !== null && (! $user->department_id
+            || (int) $departmentId !== (int) $user->department_id)) {
+            return false;
+        }
+
+        // Preserve Ofijan's existing global free-launch behavior for the
+        // student's own department (and global content with no department).
         if (self::isFreeLaunch()) {
             return true;
         }
 
-        if (! $departmentId || ! $user->department_id
-            || (int) $departmentId !== (int) $user->department_id) {
+        if (! $departmentId || ! $user->department_id) {
             return false;
         }
 
