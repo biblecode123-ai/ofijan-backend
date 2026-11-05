@@ -229,7 +229,7 @@ class PaymentController extends BaseController
         }
 
         // Manual proof amounts are checked against the server-owned plan price.
-        if (abs((float) $request->amount - (float) $plan->price) > 0.009) {
+        if (number_format((float) $request->amount, 2, '.', '') !== number_format((float) $plan->price, 2, '.', '')) {
             return $this->validationErrorResponse([
                 'amount' => ['The submitted amount does not match the selected plan price.'],
             ]);
