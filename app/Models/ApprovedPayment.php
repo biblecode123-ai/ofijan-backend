@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property float $amount
  * @property string|null $payment_method
  * @property string|null $transaction_id
- * @property int $approved_by
+ * @property int|null $approved_by
  * @property \Illuminate\Support\Carbon $approved_at
  * @property string|null $plan_name
  * @property float $plan_price
