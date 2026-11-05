@@ -31,6 +31,8 @@ class SubscriptionPaymentService
         $insertData = [
             'user_id'    => $user->id,
             'plan_id'    => $plan->id,
+            // Snapshot the authenticated student's department; never accept a client-supplied scope.
+            'department_id' => $user->department_id,
             'amount'     => $data['amount'] ?? $plan->price,
             'screenshot' => $data['screenshot'] ?? null,
             'status'     => 'pending',
@@ -250,6 +252,8 @@ class SubscriptionPaymentService
             $subscriptionData = [
                 'user_id' => $user->id,
                 'plan_id' => $plan->id,
+                // Preserve the department recorded when the payment was initiated.
+                'department_id' => $payment->department_id,
                 'status'  => 'active',
             ];
 
