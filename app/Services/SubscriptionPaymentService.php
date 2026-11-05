@@ -131,6 +131,12 @@ class SubscriptionPaymentService
             $transactionId = $data['transaction_id'] ?? 'MANUAL-' . $user->id . '-' . now()->timestamp;
             $paymentMethod = $data['payment_method'] ?? 'Manual';
 
+            if ($existingPending && $existingPending->isChapaPayment()) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'payment_method' => 'A Chapa checkout is already pending for this plan. Check its status before submitting a manual receipt.',
+                ]);
+            }
+
             if ($existingPending) {
                 $oldStatus = $existingPending->status;
 
@@ -228,8 +234,17 @@ class SubscriptionPaymentService
         try {
             $payment = SubscriptionPayment::with('plan', 'user')->lockForUpdate()->findOrFail($paymentId);
 
-            // Fix: allow approving both pending and re_upload_requested payments
-            if (!$payment->isActionable()) {
+            // Only the verified Chapa callback/verification path may approve
+            // a gateway payment. Admin approval is exclusively for manual receipts.
+            if ($payment->isChapaPayment() && $admin !== null) {
+                throw new \Exception('Chapa payments are verified automatically and cannot be manually approved.');
+            }
+
+            if ($payment->isChapaPayment()) {
+                if ($admin !== null || $payment->status !== 'pending') {
+                    throw new \Exception('Chapa payments can only be fulfilled by verified gateway confirmation.');
+                }
+            } elseif (!$payment->isActionable()) {
                 throw new \Exception('Payment can only be approved when status is pending or re-upload-requested.');
             }
 
