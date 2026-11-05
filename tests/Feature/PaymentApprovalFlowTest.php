@@ -457,6 +457,24 @@ class PaymentApprovalFlowTest extends TestCase
         );
 
         $response->assertStatus(401);
+
+        // Chapa also documents the legacy chapa-signature header. If that
+        // header is valid, it is sufficient even when x-chapa-signature fails.
+        $legacySignature = hash_hmac('sha256', 'test-webhook-secret', 'test-webhook-secret');
+        $legacyResponse = $this->call(
+            'POST',
+            '/api/v1/payments/chapa/webhook',
+            [],
+            [],
+            [],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_X_CHAPA_SIGNATURE' => str_repeat('0', 64),
+                'HTTP_CHAPA_SIGNATURE' => $legacySignature,
+            ],
+            $payload
+        );
+        $legacyResponse->assertStatus(200);
     }
 
     /** @test */
