@@ -28,6 +28,7 @@ require __DIR__ . '/v1/passage.php';
 require __DIR__ . '/v1/instruction.php';
 require __DIR__ . '/v1/student.php';
 require __DIR__ . '/v1/subscription.php';
+require __DIR__ . '/v1/premium-audit.php';
 require __DIR__ . '/v1/payment.php';
 require __DIR__ . '/v1/plan.php';
 require __DIR__ . '/v1/dashboard.php';

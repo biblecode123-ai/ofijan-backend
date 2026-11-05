@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 // ---------- USER SUBSCRIPTION ----------
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/subscriptions/my', [SubscriptionController::class, 'mySubscription']);
+    Route::get('/premium/opportunity', [SubscriptionController::class, 'premiumOpportunity']);
 });
 
 // ---------- ADMIN SUBSCRIPTION ----------
