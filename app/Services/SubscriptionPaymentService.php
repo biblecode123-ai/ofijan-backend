@@ -222,15 +222,26 @@ class SubscriptionPaymentService
     // Admin: Approve Payment
     // ──────────────────────────────────────────────────
 
-    public function approvePayment(int $paymentId, ?User $admin = null): SubscriptionPayment
+    public function approvePayment(int $paymentId, ?User $admin = null, bool $chapaVerified = false): SubscriptionPayment
     {
         DB::beginTransaction();
         try {
             $payment = SubscriptionPayment::with('plan', 'user')->lockForUpdate()->findOrFail($paymentId);
 
-            // Fix: allow approving both pending and re_upload_requested payments
+            // Repeated provider callbacks and verification requests are safe.
+            if ($payment->isApproved()) {
+                return $payment->load('user', 'plan', 'admin', 'paymentAccount');
+            }
+
+            // Chapa payments require an explicit server-side verification
+            // result. Admin receipt approval cannot approve an online payment.
+            if (strcasecmp((string) $payment->payment_method, 'Chapa') === 0
+                && ($admin !== null || !$chapaVerified)) {
+                throw new \\Exception('Chapa payments can only be approved after successful server-side Chapa verification.');
+            }
+
             if (!$payment->isActionable()) {
-                throw new \Exception('Payment can only be approved when status is pending or re-upload-requested.');
+                throw new \\Exception('Payment can only be approved when status is pending or re-upload-requested.');
             }
 
             // Resolve relationships safely in case FK pointers are broken or un-hydrated
@@ -251,9 +262,36 @@ class SubscriptionPaymentService
             }
 
             $oldStatus = $payment->status;
-            $durationDays = (int) ($plan->duration_days ?? 30);
+            $durationDays = (int) ($payment->plan_duration_days ?? $plan->duration_days ?? 30);
+            if ($durationDays < 1) {
+                throw new \\Exception('The purchased plan has an invalid subscription duration.');
+            }
+
             $startDate = now();
-            $endDate   = now()->addDays($durationDays);
+            $subscriptionEndColumn = \\Illuminate\\Support\\Facades\\Schema::hasColumn('subscriptions', 'end_date')
+                ? 'end_date'
+                : (\\Illuminate\\Support\\Facades\\Schema::hasColumn('subscriptions', 'expires_at') ? 'expires_at' : null);
+
+            if ($subscriptionEndColumn !== null) {
+                $activeSubscriptions = Subscription::where('user_id', $user->id)
+                    ->where('status', 'active')
+                    ->where($subscriptionEndColumn, '>', now());
+
+                if (\\Illuminate\\Support\\Facades\\Schema::hasColumn('subscriptions', 'department_id')) {
+                    $activeSubscriptions->where('department_id', $payment->department_id);
+                }
+
+                $latestActive = $activeSubscriptions
+                    ->orderByDesc($subscriptionEndColumn)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($latestActive) {
+                    $startDate = Carbon::parse($latestActive->{$subscriptionEndColumn});
+                }
+            }
+
+            $endDate = $startDate->copy()->addDays($durationDays);
 
             $payment->update([
                 'status'      => 'approved',
@@ -295,44 +333,39 @@ class SubscriptionPaymentService
 
             $subscription = Subscription::create($subscriptionData);
 
-            // Create approved payment record (single source of truth for revenue) if table exists
-            if (\Illuminate\Support\Facades\Schema::hasTable('approved_payments')) {
-                try {
-                    $approvedData = [
-                        'payment_request_id' => $payment->id,
-                        'user_id'            => $user->id,
-                        'subscription_id'    => $subscription?->id,
-                        'plan_id'            => $plan->id,
-                        'amount'             => $payment->amount ?? $plan->price ?? 0,
-                        'payment_method'     => $payment->payment_method,
-                        'transaction_id'     => $payment->transaction_id,
-                        'approved_by'        => $admin?->id,
-                        'approved_at'        => now(),
-                        'plan_name'          => $plan->name ?? $payment->plan_name ?? 'Premium Plan',
-                        'plan_price'         => $plan->price ?? $payment->plan_price ?? 0,
-                    ];
-                    $filteredApproved = [];
-                    foreach ($approvedData as $col => $val) {
-                        if (\Illuminate\Support\Facades\Schema::hasColumn('approved_payments', $col)) {
-                            $filteredApproved[$col] = $val;
-                        }
-                    }
-                    ApprovedPayment::create($filteredApproved);
-                } catch (\Throwable $e) {
-                    Log::error('Failed to create approved_payments record: ' . $e->getMessage());
-                }
+            // Financial ledger creation is part of the approval transaction.
+            // Fail closed: never grant an entitlement without its revenue record.
+            if (!\\Illuminate\\Support\\Facades\\Schema::hasTable('approved_payments')) {
+                throw new \\RuntimeException('Approved-payment ledger table is missing; payment approval was rolled back.');
             }
 
-            // Activate premium on user safely
-            try {
-                $user->activatePremium($durationDays);
-            } catch (\Throwable $e) {
-                Log::error('activatePremium failed: ' . $e->getMessage());
-                $user->update([
-                    'is_premium' => true,
-                    'premium_expires_at' => $endDate,
-                ]);
+            $approvedData = [
+                'payment_request_id' => $payment->id,
+                'user_id'            => $user->id,
+                'subscription_id'    => $subscription->id,
+                'plan_id'            => $plan->id,
+                'amount'             => $payment->amount ?? $plan->price ?? 0,
+                'payment_method'     => $payment->payment_method,
+                'transaction_id'     => $payment->transaction_id,
+                'approved_by'        => $admin?->id,
+                'approved_at'        => now(),
+                'plan_name'          => $payment->plan_name ?? $plan->name ?? 'Premium Plan',
+                'plan_price'         => $payment->plan_price ?? $plan->price,
+            ];
+            $filteredApproved = [];
+            foreach ($approvedData as $col => $val) {
+                if (\\Illuminate\\Support\\Facades\\Schema::hasColumn('approved_payments', $col)) {
+                    $filteredApproved[$col] = $val;
+                }
             }
+            ApprovedPayment::firstOrCreate(
+                ['payment_request_id' => $payment->id],
+                $filteredApproved
+            );
+
+            // Do not silently fall back to a global Premium flag if the
+            // entitlement cache update fails; roll back the full approval.
+            $user->activatePremium($durationDays);
 
             DB::commit();
 
