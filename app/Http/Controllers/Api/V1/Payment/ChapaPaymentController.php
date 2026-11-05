@@ -171,6 +171,10 @@ class ChapaPaymentController extends BaseController
             return $this->redirectToFrontend('not_found', $txRef);
         }
 
+        if (in_array($payment->status, ['refunded', 'reversed'], true)) {
+            return $this->redirectToFrontend($payment->status, $txRef);
+        }
+
         try {
             $verified = $this->chapa->verify($txRef);
             $verifiedRef = (string) ($verified['tx_ref'] ?? '');
@@ -185,6 +189,22 @@ class ChapaPaymentController extends BaseController
                     'verified_ref' => $verifiedRef,
                 ]);
                 return $this->redirectToFrontend('pending', $txRef);
+            }
+
+            if (in_array($verifiedStatus, ['refunded', 'reversed'], true)) {
+                if (abs($verifiedAmount - (float) $payment->amount) > 0.009 || $verifiedCurrency !== 'ETB') {
+                    return $this->redirectToFrontend('pending', $txRef);
+                }
+                $this->payments->reverseChapaPayment($payment->id, $verifiedStatus);
+                return $this->redirectToFrontend($verifiedStatus, $txRef);
+            }
+
+            if (in_array($verifiedStatus, ['refunded', 'reversed'], true)) {
+                if (abs($verifiedAmount - (float) $payment->amount) > 0.009 || $verifiedCurrency !== 'ETB') {
+                    return $this->successResponse(['status' => 'pending', 'payment' => $payment], 'Chapa has not confirmed this payment yet.');
+                }
+                $payment = $this->payments->reverseChapaPayment($payment->id, $verifiedStatus);
+                return $this->successResponse(['status' => $verifiedStatus, 'payment' => $payment], 'Chapa confirmed that this payment was ' . $verifiedStatus . '.');
             }
 
             if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled', 'failed/cancelled', 'incomplete', 'blocked'], true)) {
@@ -243,6 +263,10 @@ class ChapaPaymentController extends BaseController
 
         if (!$payment) {
             return $this->notFoundResponse('Chapa payment not found.');
+        }
+
+        if (in_array($payment->status, ['refunded', 'reversed'], true)) {
+            return $this->successResponse(['status' => $payment->status, 'payment' => $payment], 'This Chapa payment was refunded or reversed.');
         }
 
         if ($payment->status === 'approved') {
