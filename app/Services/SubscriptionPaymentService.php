@@ -500,7 +500,7 @@ class SubscriptionPaymentService
                 $subscription->update(['status' => 'cancelled']);
             }
 
-            if (\\Illuminate\\Support\\Facades\\Schema::hasTable('approved_payments')) {
+            if (\Illuminate\Support\Facades\Schema::hasTable('approved_payments')) {
                 $ledger = ApprovedPayment::where('payment_request_id', $payment->id)
                     ->lockForUpdate()
                     ->first();
