@@ -312,11 +312,13 @@ class ChapaPaymentController extends BaseController
         // Chapa sends x-chapa-signature as HMAC(raw event payload, secret).
         // Its legacy chapa-signature header is HMAC(secret, secret). Accept
         // either valid header, as required by Chapa's standard webhook docs.
+        $canonicalBody = json_encode($event, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         $validPayloadSignature = $payloadSignature !== ''
             && preg_match('/^[a-f0-9]{64}$/i', $payloadSignature)
-            && hash_equals(
-                strtolower(hash_hmac('sha256', $rawBody, $secret)),
-                strtolower($payloadSignature)
+            && (
+                hash_equals(strtolower(hash_hmac('sha256', $rawBody, $secret)), strtolower($payloadSignature))
+                || (is_string($canonicalBody)
+                    && hash_equals(strtolower(hash_hmac('sha256', $canonicalBody, $secret)), strtolower($payloadSignature)))
             );
 
         $validSecretSignature = $secretSignature !== ''
