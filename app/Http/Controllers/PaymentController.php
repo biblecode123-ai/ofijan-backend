@@ -278,9 +278,11 @@ class PaymentController extends Controller
             return response()->json(['error' => $e->getMessage()], 400);
         }
 
-        $durationDays = $payment->plan?->duration_days ?? 30;
+        $durationDays = $payment->plan_duration_days ?? $payment->plan?->duration_days ?? 30;
         $approvedAt   = $payment->approved_at ?? now();
-        $endDate      = $approvedAt->copy()->addDays($durationDays);
+        $subscription = Subscription::where('subscription_payment_id', $payment->id)->first();
+        $startDate    = $subscription?->start_date ?? $approvedAt;
+        $endDate      = $subscription?->end_date ?? $approvedAt->copy()->addDays($durationDays);
 
         // Notify admins of the success
         try {
@@ -294,7 +296,7 @@ class PaymentController extends Controller
             'message' => 'Payment approved successfully',
             'payment' => $payment,
             'subscription' => [
-                'start_date' => $approvedAt,
+                'start_date' => $startDate,
                 'end_date'   => $endDate,
             ],
         ]);
