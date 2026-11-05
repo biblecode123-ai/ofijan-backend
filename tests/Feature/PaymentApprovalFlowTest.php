@@ -487,6 +487,7 @@ class PaymentApprovalFlowTest extends TestCase
             'services.chapa.webhook_secret' => 'test-webhook-secret',
             'services.chapa.secret_key' => 'CHASECK_TEST-example',
             'services.chapa.base_url' => 'https://api.chapa.co/v1',
+            'services.chapa.environment' => 'test',
         ]);
 
         $txRef = 'OFJ-WEBHOOK-' . strtoupper(uniqid());
@@ -535,6 +536,44 @@ class PaymentApprovalFlowTest extends TestCase
         $this->assertDatabaseHas('subscription_payments', ['id' => $payment->id, 'status' => 'approved']);
         $this->assertSame(1, Subscription::where('subscription_payment_id', $payment->id)->count());
         $this->assertSame(1, ApprovedPayment::where('payment_request_id', $payment->id)->count());
+    }
+
+    /** @test */
+    public function student_can_resume_their_existing_chapa_checkout_without_creating_a_second_payment()
+    {
+        $checkoutUrl = 'https://checkout.chapa.co/pay/existing-test-checkout';
+        $txRef = 'OFJ-RESUME-' . strtoupper(uniqid());
+
+        $payment = SubscriptionPayment::create([
+            'user_id' => $this->studentUser->id,
+            'department_id' => $this->studentUser->department_id,
+            'plan_id' => $this->premiumPlan->id,
+            'plan_name' => $this->premiumPlan->name,
+            'plan_price' => $this->premiumPlan->price,
+            'plan_duration_days' => $this->premiumPlan->duration_days,
+            'amount' => $this->premiumPlan->price,
+            'payment_method' => 'Chapa',
+            'transaction_id' => $txRef,
+            'gateway_checkout_url' => $checkoutUrl,
+            'status' => 'pending',
+        ]);
+
+        $response = $this->actingAs($this->studentUser, 'sanctum')
+            ->postJson('/api/v1/payments/chapa/initiate', ['plan_id' => $this->premiumPlan->id]);
+
+        $response->assertOk()
+            ->assertJsonPath('data.payment_id', $payment->id)
+            ->assertJsonPath('data.tx_ref', $txRef)
+            ->assertJsonPath('data.checkout_url', $checkoutUrl)
+            ->assertJsonPath('data.resumed', true);
+
+        $this->assertSame(
+            1,
+            SubscriptionPayment::where('user_id', $this->studentUser->id)
+                ->where('plan_id', $this->premiumPlan->id)
+                ->where('payment_method', 'Chapa')
+                ->count()
+        );
     }
 
     /** @test */
