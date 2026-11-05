@@ -167,10 +167,9 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user has premium status.
-     * Premium is determined by either:
-     * 1. is_premium flag with valid premium_expires_at date
-     * 2. Active subscription in subscriptions table
+     * Check Premium entitlement for the user's current department.
+     * Legacy global flags are retained for compatibility but are not
+     * authoritative once department-scoped payments are enabled.
      */
     /**
      * Serialize Premium status as the student's current department entitlement,
