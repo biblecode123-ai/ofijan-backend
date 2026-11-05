@@ -565,12 +565,14 @@ class PaymentController extends BaseController
             \Log::error("Telegram notification failed: " . $e->getMessage());
         }
 
-        $durationDays = $payment->plan?->duration_days ?? 30;
+        $durationDays = $payment->plan_duration_days ?? $payment->plan?->duration_days ?? 30;
         $approvedAt = $payment->approved_at ?? now();
+        $subscription = $payment->subscription ?? \\App\\Models\\Subscription::where('subscription_payment_id', $payment->id)->first();
+        $premiumUntil = $subscription?->end_date ?? $approvedAt->copy()->addDays($durationDays);
 
         return $this->successResponse([
             'payment'       => $payment,
-            'premium_until' => $approvedAt->copy()->addDays($durationDays)->toISOString(),
+            'premium_until' => $premiumUntil->toISOString(),
         ], 'Payment approved successfully. Premium subscription activated.');
     }
 
@@ -1008,8 +1010,11 @@ class PaymentController extends BaseController
             'rejection_reason_label' => $payment->rejection_reason_label,
             'screenshot_url'       => $payment->screenshot_url,
             // Subscription details (after approval)
-            'premium_until'        => $payment->isApproved() && $payment->approved_at && $payment->plan
-                ? $payment->approved_at->addDays($payment->plan->duration_days)->format('M d, Y')
+            'premium_until'        => $payment->isApproved()
+                ? ($payment->subscription?->end_date?->format('M d, Y')
+                    ?? ($payment->approved_at && $payment->plan
+                        ? $payment->approved_at->copy()->addDays($payment->plan_duration_days ?? $payment->plan->duration_days)->format('M d, Y')
+                        : null))
                 : null,
         ];
     }
