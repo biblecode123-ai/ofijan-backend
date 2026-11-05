@@ -3,9 +3,14 @@
 namespace App\Http\Controllers\Api\V1\Subscription;
 
 use App\Http\Controllers\Api\V1\BaseController;
+use App\Models\Exam;
+use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
+use App\Services\EntitlementService;
+use App\Services\Exam\ExamAccessService;
+use App\Services\PremiumEligibilityService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -25,6 +30,106 @@ class SubscriptionController extends BaseController
             'subscription' => $subscription,
             'is_premium' => $user->isPremium(),
             'premium_expires_at' => $user->premium_expires_at,
+        ]);
+    }
+
+    /**
+     * GET /api/v1/premium/opportunity
+     *
+     * Returns the authenticated student's department-specific Premium
+     * opportunity using live exam, question, plan and payment data.
+     */
+    public function premiumOpportunity(Request $request)
+    {
+        $user = $request->user();
+        $user->loadMissing('department');
+
+        $departmentId = $user->department_id ? (int) $user->department_id : null;
+        $hasDepartment = $departmentId !== null;
+        $isTutorial = $user->isTutorial();
+        $isStaff = EntitlementService::isStaff($user);
+
+        $eligibility = $hasDepartment
+            ? PremiumEligibilityService::payload($departmentId)
+            : null;
+
+        $premiumAvailable = $isTutorial || $isStaff || (
+            $hasDepartment && (bool) ($eligibility['eligible'] ?? false)
+        );
+
+        $previewPerExam = ExamAccessService::premiumPreviewLimit();
+        $premiumExams = collect();
+
+        if ($hasDepartment) {
+            $premiumExams = Exam::query()
+                ->active()
+                ->where('department_id', $departmentId)
+                ->where(function ($query) {
+                    $query->where('audience', 'premium')
+                        ->orWhere('is_premium', true);
+                })
+                ->withCount('questions')
+                ->get(['id']);
+        }
+
+        $examCount = $premiumExams->count();
+        $totalQuestions = (int) $premiumExams->sum('questions_count');
+        $previewQuestions = (int) $premiumExams->sum(
+            fn (Exam $exam) => min((int) $exam->questions_count, $previewPerExam)
+        );
+
+        // Tutorial is a separate product, not a regular Premium plan.
+        // All other active paid plans are returned by /plans and can be
+        // presented by the frontend without hardcoded prices.
+        $premiumPlan = Plan::query()
+            ->where('is_active', true)
+            ->where('price', '>', 0)
+            ->whereRaw('LOWER(name) NOT LIKE ?', ['%tutorial%'])
+            ->orderBy('price')
+            ->first();
+
+        $latestPayment = SubscriptionPayment::query()
+            ->where('user_id', $user->id)
+            ->latest()
+            ->first();
+
+        $paymentStatus = $latestPayment?->status;
+        $paymentPending = in_array($paymentStatus, ['pending', 're_upload_requested'], true);
+
+        return $this->successResponse([
+            'department' => $user->department ? [
+                'id' => $user->department->id,
+                'name' => $user->department->name,
+            ] : null,
+            'has_department' => $hasDepartment,
+            'premium_active' => $user->isPremium(),
+            'is_tutorial' => $isTutorial,
+            'premium_available' => $premiumAvailable,
+            'eligibility_message' => $hasDepartment
+                ? ($eligibility['message'] ?? null)
+                : 'Please select your department to check Premium availability.',
+            'available_questions' => (int) ($eligibility['available_questions'] ?? 0),
+            'min_questions' => (int) ($eligibility['min_questions'] ?? PremiumEligibilityService::minQuestions()),
+            'exams_count' => $examCount,
+            'total_questions' => $totalQuestions,
+            'preview_per_exam' => $previewPerExam,
+            'preview_questions' => $previewQuestions,
+            'additional_questions' => max(0, $totalQuestions - $previewQuestions),
+            'price' => $premiumPlan ? [
+                'plan_id' => $premiumPlan->id,
+                'name' => $premiumPlan->name,
+                'amount' => (float) $premiumPlan->price,
+                'currency' => 'ETB',
+                'duration_days' => (int) $premiumPlan->duration_days,
+            ] : null,
+            'payment' => [
+                'status' => $paymentStatus,
+                'pending' => $paymentPending,
+                'rejected' => $paymentStatus === 'rejected',
+                // There is no "expired" payment status in the current schema.
+                'expired' => false,
+                'last_payment_at' => $latestPayment?->created_at?->toISOString(),
+            ],
         ]);
     }
 
