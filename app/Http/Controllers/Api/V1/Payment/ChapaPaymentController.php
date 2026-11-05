@@ -179,7 +179,8 @@ class ChapaPaymentController extends BaseController
             $verifiedAmount = (float) ($verified['amount'] ?? 0);
             $verifiedCurrency = strtoupper((string) ($verified['currency'] ?? ''));
 
-            if ($verifiedRef !== $txRef
+            if (!$this->matchesConfiguredEnvironment($verified)
+                || $verifiedRef !== $txRef
                 || abs($verifiedAmount - (float) $payment->amount) > 0.009
                 || $verifiedCurrency !== 'ETB') {
                 \Log::warning('Chapa verification did not match the stored payment', [
@@ -255,7 +256,8 @@ class ChapaPaymentController extends BaseController
             $verifiedAmount = (float) ($verified['amount'] ?? 0);
             $verifiedCurrency = strtoupper((string) ($verified['currency'] ?? ''));
 
-            if (($verified['tx_ref'] ?? null) !== $payment->transaction_id
+            if (!$this->matchesConfiguredEnvironment($verified)
+                || ($verified['tx_ref'] ?? null) !== $payment->transaction_id
                 || abs($verifiedAmount - (float) $payment->amount) > 0.009
                 || $verifiedCurrency !== 'ETB') {
                 \Log::warning('Chapa student verification did not match stored payment', ['payment_id' => $payment->id]);
@@ -330,7 +332,8 @@ class ChapaPaymentController extends BaseController
             $verifiedAmount = (float) ($verified['amount'] ?? 0);
             $verifiedCurrency = strtoupper((string) ($verified['currency'] ?? ''));
 
-            if ($verifiedRef !== $txRef
+            if (!$this->matchesConfiguredEnvironment($verified)
+                || $verifiedRef !== $txRef
                 || abs($verifiedAmount - (float) $payment->amount) > 0.009
                 || $verifiedCurrency !== 'ETB') {
                 \Log::warning('Chapa webhook verification mismatch.', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
@@ -360,6 +363,21 @@ class ChapaPaymentController extends BaseController
             ]);
             return response()->json(['message' => 'Webhook processing failed.'], 500);
         }
+    }
+
+    /**
+     * If an environment is explicitly configured, require Chapa's verified
+     * response to identify the same environment (test or live).
+     */
+    private function matchesConfiguredEnvironment(array $verified): bool
+    {
+        $expected = strtolower(trim((string) config('services.chapa.environment')));
+        if ($expected === '') {
+            return true;
+        }
+
+        $actual = strtolower(trim((string) ($verified['mode'] ?? '')));
+        return $actual !== '' && hash_equals($expected, $actual);
     }
 
     private function redirectToFrontend(string $status, ?string $txRef)
