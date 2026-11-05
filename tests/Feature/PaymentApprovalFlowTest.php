@@ -539,6 +539,52 @@ class PaymentApprovalFlowTest extends TestCase
     }
 
     /** @test */
+    public function ambiguous_chapa_initialization_stays_pending_and_blocks_a_second_charge()
+    {
+        config([
+            'services.chapa.secret_key' => 'CHASECK_TEST-example',
+            'services.chapa.base_url' => 'https://api.chapa.co/v1',
+            'services.chapa.environment' => 'test',
+        ]);
+
+        IlluminateSupportFacadesHttp::fake([
+            'api.chapa.co/v1/transaction/initialize' => function () {
+                throw new IlluminateHttpClientConnectionException('Simulated timeout after request dispatch.');
+            },
+        ]);
+
+        $first = $this->actingAs($this->studentUser, 'sanctum')
+            ->postJson('/api/v1/payments/chapa/initiate', ['plan_id' => $this->premiumPlan->id]);
+
+        $first->assertStatus(502)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('data.requires_verification', true);
+
+        $txRef = $first->json('data.tx_ref');
+        $this->assertNotEmpty($txRef);
+        $this->assertDatabaseHas('subscription_payments', [
+            'transaction_id' => $txRef,
+            'payment_method' => 'Chapa',
+            'status' => 'pending',
+        ]);
+
+        $second = $this->actingAs($this->studentUser, 'sanctum')
+            ->postJson('/api/v1/payments/chapa/initiate', ['plan_id' => $this->premiumPlan->id]);
+
+        $second->assertStatus(409)
+            ->assertJsonPath('data.tx_ref', $txRef)
+            ->assertJsonPath('data.requires_verification', true);
+
+        $this->assertSame(
+            1,
+            SubscriptionPayment::where('user_id', $this->studentUser->id)
+                ->where('plan_id', $this->premiumPlan->id)
+                ->where('payment_method', 'Chapa')
+                ->count()
+        );
+    }
+
+    /** @test */
     public function student_can_resume_their_existing_chapa_checkout_without_creating_a_second_payment()
     {
         $checkoutUrl = 'https://checkout.chapa.co/pay/existing-test-checkout';
