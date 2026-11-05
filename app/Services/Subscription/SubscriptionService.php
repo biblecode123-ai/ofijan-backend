@@ -21,11 +21,19 @@ class SubscriptionService
         ];
     }
 
-    public function makePremium(User $user, User $admin, int $durationDays = 365): array
+    public function makePremium(User $user, User $admin, int $durationDays = 365, ?int $departmentId = null): array
     {
-        $baseDate = ($user->premium_expires_at && $user->premium_expires_at->isFuture())
-            ? $user->premium_expires_at
-            : now();
+        if (! $departmentId) {
+            throw new \\InvalidArgumentException('A department is required for an admin Premium grant.');
+        }
+
+        $currentEnd = Subscription::where('user_id', $user->id)
+            ->where('department_id', $departmentId)
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->orderByDesc('end_date')
+            ->value('end_date');
+        $baseDate = $currentEnd ? Carbon::parse($currentEnd) : now();
 
         $startDate = $baseDate;
         $endDate = $baseDate->copy()->addDays($durationDays);
@@ -35,6 +43,7 @@ class SubscriptionService
         $subscription = Subscription::create([
             'user_id' => $user->id,
             'plan_id' => $plan?->id,
+            'department_id' => $departmentId,
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -65,17 +74,22 @@ class SubscriptionService
         ]);
     }
 
-    public function extendSubscription(User $user, int $days, User $admin): array
+    public function extendSubscription(User $user, int $days, User $admin, int $departmentId): array
     {
-        $currentExpiration = $user->premium_expires_at && $user->premium_expires_at->isFuture()
-            ? $user->premium_expires_at
-            : now();
+        $activeEnd = Subscription::where('user_id', $user->id)
+            ->where('department_id', $departmentId)
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->orderByDesc('end_date')
+            ->value('end_date');
+        $currentExpiration = $activeEnd ? Carbon::parse($activeEnd) : now();
 
-        $newExpiration = $currentExpiration->addDays($days);
+        $newExpiration = $currentExpiration->copy()->addDays($days);
 
         $subscription = Subscription::create([
             'user_id' => $user->id,
-            'plan_id' => Subscription::where('user_id', $user->id)->latest('start_date')->value('plan_id'),
+            'plan_id' => Subscription::where('user_id', $user->id)->where('department_id', $departmentId)->latest('start_date')->value('plan_id'),
+            'department_id' => $departmentId,
             'start_date' => $currentExpiration,
             'end_date' => $newExpiration,
             'status' => 'active',
@@ -107,11 +121,19 @@ class SubscriptionService
         ]);
     }
 
-    public function giveaway(User $user, User $admin, int $durationDays = 365): array
+    public function giveaway(User $user, User $admin, int $durationDays = 365, ?int $departmentId = null): array
     {
-        $baseDate = ($user->premium_expires_at && $user->premium_expires_at->isFuture())
-            ? $user->premium_expires_at
-            : now();
+        if (! $departmentId) {
+            throw new \\InvalidArgumentException('A department is required for an admin Premium grant.');
+        }
+
+        $currentEnd = Subscription::where('user_id', $user->id)
+            ->where('department_id', $departmentId)
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->orderByDesc('end_date')
+            ->value('end_date');
+        $baseDate = $currentEnd ? Carbon::parse($currentEnd) : now();
 
         $startDate = $baseDate;
         $endDate = $baseDate->copy()->addDays($durationDays);
@@ -121,6 +143,7 @@ class SubscriptionService
         $subscription = Subscription::create([
             'user_id' => $user->id,
             'plan_id' => $plan?->id,
+            'department_id' => $departmentId,
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
