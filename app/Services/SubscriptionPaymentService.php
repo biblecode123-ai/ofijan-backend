@@ -304,7 +304,7 @@ class SubscriptionPaymentService
                         'user_id' => $payment->user_id,
                         'plan_id' => $payment->plan_id,
                     ]);
-                    throw new \\RuntimeException('A newer payment request exists. This late Chapa success requires financial reconciliation before Premium can be activated.');
+                    throw new \RuntimeException('A newer payment request exists. This late Chapa success requires financial reconciliation before Premium can be activated.');
                 }
             }
 
