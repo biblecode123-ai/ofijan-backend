@@ -195,7 +195,7 @@ class ChapaPaymentController extends BaseController
                 if (abs($verifiedAmount - (float) $payment->amount) > 0.009 || $verifiedCurrency !== 'ETB') {
                     return $this->redirectToFrontend('pending', $txRef);
                 }
-                $this->payments->reverseChapaPayment($payment->id, $verifiedStatus);
+                $this->payments->reverseChapaPayment($payment->id, $verifiedStatus, true);
                 return $this->redirectToFrontend($verifiedStatus, $txRef);
             }
 
@@ -417,7 +417,7 @@ class ChapaPaymentController extends BaseController
                     return response()->json(['message' => 'Payment verification mismatch.'], 409);
                 }
 
-                $this->payments->reverseChapaPayment($payment->id, $reversalStatus);
+                $this->payments->reverseChapaPayment($payment->id, $reversalStatus, true);
                 return response()->json(['received' => true], 200);
             }
 
