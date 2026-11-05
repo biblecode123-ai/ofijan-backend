@@ -179,6 +179,16 @@ class RewardService
      */
     public function canRedeem(User $user, string $rewardType): bool
     {
+        if (str_starts_with($rewardType, 'premium_')) {
+            if (! $user->department_id || DepartmentPremiumService::hasAccess($user, $user->department_id)) {
+                return false;
+            }
+
+            if (! PremiumEligibilityService::isEligible((int) $user->department_id)) {
+                return false;
+            }
+        }
+
         $userPoints = $this->pointService->getUserPoints($user);
         $costKey = "reward_cost_{$rewardType}";
         $pointsCost = (int) $this->pointService->getSetting($costKey, 0);
