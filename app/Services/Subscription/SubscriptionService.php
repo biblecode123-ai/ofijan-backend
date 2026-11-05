@@ -30,8 +30,8 @@ class SubscriptionService
 
     public function makePremium(User $user, User $admin, int $durationDays = 365, ?int $departmentId = null): array
     {
-        if (! $departmentId) {
-            throw new \InvalidArgumentException('A department is required for an admin Premium grant.');
+        if (! $departmentId || ! $user->department_id || (int) $departmentId !== (int) $user->department_id) {
+            throw new \InvalidArgumentException('The selected department must match the student\'s current department.');
         }
 
         $currentEnd = Subscription::where('user_id', $user->id)
@@ -83,6 +83,10 @@ class SubscriptionService
 
     public function extendSubscription(User $user, int $days, User $admin, int $departmentId): array
     {
+        if (! $user->department_id || (int) $departmentId !== (int) $user->department_id) {
+            throw new \InvalidArgumentException('The selected department must match the student\'s current department.');
+        }
+
         $activeEnd = Subscription::where('user_id', $user->id)
             ->where('department_id', $departmentId)
             ->where('status', 'active')
@@ -130,8 +134,8 @@ class SubscriptionService
 
     public function giveaway(User $user, User $admin, int $durationDays = 365, ?int $departmentId = null): array
     {
-        if (! $departmentId) {
-            throw new \InvalidArgumentException('A department is required for a Premium giveaway.');
+        if (! $departmentId || ! $user->department_id || (int) $departmentId !== (int) $user->department_id) {
+            throw new \InvalidArgumentException('The selected department must match the student\'s current department.');
         }
 
         $currentEnd = Subscription::where('user_id', $user->id)
