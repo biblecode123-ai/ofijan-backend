@@ -31,6 +31,13 @@ class SubscriptionPaymentService
             ]);
         }
 
+        $eligibilityDenial = PremiumEligibilityService::denial($user);
+        if ($eligibilityDenial !== null) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'department_id' => $eligibilityDenial['message'],
+            ]);
+        }
+
         $plan = Plan::findOrFail($data['plan_id']);
 
         // Build insert data with only columns that exist in the table
