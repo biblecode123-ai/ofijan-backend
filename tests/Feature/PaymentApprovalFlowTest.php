@@ -482,8 +482,8 @@ class PaymentApprovalFlowTest extends TestCase
             'status' => 'pending',
         ]);
 
-        \\Illuminate\\Support\\Facades\\Http::fake([
-            'api.chapa.co/v1/transaction/verify/' . $txRef => \\Illuminate\\Support\\Facades\\Http::response([
+        \Illuminate\\Support\\Facades\\Http::fake([
+            'api.chapa.co/v1/transaction/verify/' . $txRef => \Illuminate\\Support\\Facades\\Http::response([
                 'status' => 'success',
                 'data' => [
                     'tx_ref' => $txRef,
