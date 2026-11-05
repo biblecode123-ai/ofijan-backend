@@ -94,7 +94,7 @@ class ChapaServiceTest extends TestCase
             'status' => 'pending',
         ], $service->verify('unpaid-ref'));
 
-        $this->expectException(\\RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('could not find this transaction reference');
         $service->verify('unknown-ref');
     }
