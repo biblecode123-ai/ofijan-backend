@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Course;
 use App\Models\Department;
 use App\Models\StudyMaterial;
+use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -45,6 +46,7 @@ class ProtectedShortNoteTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        SystemSetting::set('payments_enabled', true);
         // The DepartmentObserver falls back to the first exam_categories row
         // when a department has no explicit category — guarantee one exists in
         // the (schema-only) shared test database.
@@ -64,9 +66,9 @@ class ProtectedShortNoteTest extends TestCase
         // study_materials_course_id_foreign (SQLite ignores FKs).
         $college = \App\Models\College::create(['name' => 'Test College']);
         $this->course = Course::create(['code' => 'ANAT', 'name' => 'Anatomy']);
-        $this->course->departments()->attach(
-            Department::create(['name' => 'Test Department', 'college_id' => $college->id])->id
-        );
+        $department = Department::create(['name' => 'Test Department', 'college_id' => $college->id]);
+        $this->course->departments()->attach($department->id);
+        $this->student->update(['department_id' => $department->id]);
     }
 
     private function makeNote(array $overrides = []): StudyMaterial

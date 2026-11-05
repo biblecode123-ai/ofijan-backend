@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Device;
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\SystemSetting;
 use App\Models\User;
+use App\Services\DepartmentPremiumService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -51,12 +52,13 @@ class EntitlementController extends BaseController
             ]);
         }
 
-        if ($user->isPremium()) {
+        if (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial()) {
             $plan = $this->institutionAccount($user) ? 'INSTITUTION' : 'PRO';
+            $expiresAt = $this->departmentPremiumExpiry($user);
 
             return response()->json([
                 'success' => true,
-                'data' => $this->payload($plan, self::PRO_ENTITLEMENTS, $user->premium_expires_at),
+                'data' => $this->payload($plan, self::PRO_ENTITLEMENTS, $expiresAt),
             ]);
         }
 
@@ -72,7 +74,13 @@ class EntitlementController extends BaseController
      */
     private function institutionAccount(User $user): bool
     {
-        $subscription = $user->activeSubscription();
+        $subscription = $user->subscriptions()
+            ->where('department_id', $user->department_id)
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->with('plan')
+            ->latest('end_date')
+            ->first();
         if (! $subscription || ! $subscription->plan) {
             return false;
         }
@@ -80,6 +88,29 @@ class EntitlementController extends BaseController
         $name = strtolower((string) $subscription->plan->name);
 
         return str_contains($name, 'institution') || str_contains($name, 'school');
+    }
+
+    private function departmentPremiumExpiry(User $user)
+    {
+        if ($user->isTutorial()) {
+            return $user->activeSubscription()?->end_date;
+        }
+
+        $subscriptionEnd = $user->subscriptions()
+            ->where('department_id', $user->department_id)
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->max('end_date');
+
+        $rewardEnd = $user->rewards()
+            ->active()
+            ->where('department_id', $user->department_id)
+            ->where('reward_type', 'like', 'premium_%')
+            ->max('end_date');
+
+        $latest = collect([$subscriptionEnd, $rewardEnd])->filter()->max();
+
+        return $latest ? \Illuminate\Support\Carbon::parse($latest) : null;
     }
 
     private function payload(string $plan, array $entitlements, $expiresAt): array

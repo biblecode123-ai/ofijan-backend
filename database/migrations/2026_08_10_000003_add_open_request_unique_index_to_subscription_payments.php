@@ -16,16 +16,21 @@ use Illuminate\Support\Facades\Schema;
  * renewals keep working.
  *
  * MySQL/MariaDB have no native partial indexes, so the open state is emulated
- * with a generated status marker. SQLite/PostgreSQL use a native partial index.
+ * with a generated column that is user_id for open rows and NULL for closed
+ * rows (unique indexes ignore NULLs). SQLite/PostgreSQL use a native partial
+ * index instead.
  */
 return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('subscription_payments')) {
+        if (!Schema::hasTable('subscription_payments')) {
             return;
         }
 
+        // 1) Close any duplicate open requests that the pre-index race may have
+        //    already created, keeping only the most recent one per (user, plan),
+        //    so the unique index can be created on existing data.
         $duplicates = DB::table('subscription_payments')
             ->select('user_id', 'plan_id')
             ->whereIn('status', ['pending', 're_upload_requested'])
@@ -46,11 +51,12 @@ return new class extends Migration
                 ->whereIn('status', ['pending', 're_upload_requested'])
                 ->where('id', '!=', $keepId)
                 ->update([
-                    'status' => 'rejected',
+                    'status'     => 'rejected',
                     'admin_note' => 'Auto-closed: duplicate open request superseded by migration.',
                 ]);
         }
 
+        // 2) Create the partial unique index (driver-aware).
         $driver = DB::connection()->getDriverName();
 
         if (in_array($driver, ['sqlite', 'pgsql'], true)) {
@@ -63,25 +69,22 @@ return new class extends Migration
             return;
         }
 
-        if (! in_array($driver, ['mysql', 'mariadb'], true)) {
-            throw new RuntimeException("Unsupported database driver for payment uniqueness: {$driver}");
-        }
-
+        // MySQL / MariaDB: emulate the partial index with a generated column.
         Schema::table('subscription_payments', function (Blueprint $table) {
-            $table->unsignedTinyInteger('open_request_status')
+            $table->unsignedBigInteger('open_request_user_id')
                 ->nullable()
-                ->storedAs("CASE WHEN status IN ('pending','re_upload_requested') THEN 1 ELSE NULL END");
+                ->storedAs("CASE WHEN status IN ('pending','re_upload_requested') THEN user_id ELSE NULL END");
         });
 
         DB::statement(
             'ALTER TABLE subscription_payments '
-            . 'ADD UNIQUE INDEX subscription_payments_open_request_unique (user_id, plan_id, open_request_status)'
+            . 'ADD UNIQUE INDEX subscription_payments_open_request_unique (plan_id, open_request_user_id)'
         );
     }
 
     public function down(): void
     {
-        if (! Schema::hasTable('subscription_payments')) {
+        if (!Schema::hasTable('subscription_payments')) {
             return;
         }
 
@@ -93,23 +96,9 @@ return new class extends Migration
             return;
         }
 
-        $index = DB::selectOne(
-            'SELECT COUNT(*) AS aggregate FROM information_schema.statistics '
-            . 'WHERE table_schema = DATABASE() '
-            . 'AND table_name = ? AND index_name = ?',
-            ['subscription_payments', 'subscription_payments_open_request_unique']
-        );
-
-        if ((int) ($index->aggregate ?? 0) > 0) {
-            DB::statement('ALTER TABLE subscription_payments DROP INDEX subscription_payments_open_request_unique');
-        }
-
-        foreach (['open_request_status', 'open_request_user_id'] as $column) {
-            if (Schema::hasColumn('subscription_payments', $column)) {
-                Schema::table('subscription_payments', function (Blueprint $table) use ($column) {
-                    $table->dropColumn($column);
-                });
-            }
-        }
+        Schema::table('subscription_payments', function (Blueprint $table) {
+            $table->dropUnique('subscription_payments_open_request_unique');
+            $table->dropColumn('open_request_user_id');
+        });
     }
 };

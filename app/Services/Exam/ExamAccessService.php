@@ -6,6 +6,7 @@ use App\Models\Exam;
 use App\Models\GuestUsage;
 use App\Models\User;
 use App\Services\EntitlementService;
+use App\Services\DepartmentPremiumService;
 use App\Services\PremiumEligibilityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -289,7 +290,10 @@ class ExamAccessService
         }
 
         // ── 4./5. Quiz + gaming exams stay Premium-only (existing product rule).
-        if (self::requiresHardPremium($exam) && ! $user->isPremium() && ! $user->isTutorial()) {
+        $premiumDepartmentId = $exam->department_id ?: $user->department_id;
+        $hasDepartmentPremium = DepartmentPremiumService::hasAccess($user, $premiumDepartmentId);
+
+        if (self::requiresHardPremium($exam) && ! $hasDepartmentPremium && ! $user->isTutorial()) {
             return ExamAccessDecision::deny(
                 'INSUFFICIENT_ENTITLEMENT',
                 'This exam requires a premium subscription. Please upgrade to access.'
@@ -303,7 +307,7 @@ class ExamAccessService
 
         // Premium content from here on.
 
-        if ($user->isPremium() || $user->isTutorial()) {
+        if ($hasDepartmentPremium || $user->isTutorial()) {
             return ExamAccessDecision::allow();
         }
 

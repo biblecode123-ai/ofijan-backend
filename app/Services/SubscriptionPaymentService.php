@@ -25,6 +25,19 @@ class SubscriptionPaymentService
 
     public function createPayment(User $user, array $data): SubscriptionPayment
     {
+        if (! $user->department_id) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'department_id' => 'Select your department before purchasing Premium.',
+            ]);
+        }
+
+        $eligibilityDenial = PremiumEligibilityService::denial($user);
+        if ($eligibilityDenial !== null) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'department_id' => $eligibilityDenial['message'],
+            ]);
+        }
+
         $plan = Plan::findOrFail($data['plan_id']);
 
         // Build insert data with only columns that exist in the table
@@ -42,6 +55,8 @@ class SubscriptionPaymentService
         // driver, so the student flow runs identically in tests and production.
         $optionalFields = [
             'plan_name'           => $plan->name,
+            // Immutable department snapshot; client-supplied department ids are ignored.
+            'department_id'       => $user->department_id,
             'plan_price'          => $plan->price,
             'payment_account_id'  => $data['payment_account_id'] ?? null,
             'payment_method'      => $data['payment_method'] ?? null,
@@ -253,6 +268,9 @@ class SubscriptionPaymentService
                 'status'  => 'active',
             ];
 
+            if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'department_id')) {
+                $subscriptionData['department_id'] = $payment->department_id;
+            }
             if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'start_date')) {
                 $subscriptionData['start_date'] = $startDate;
             }

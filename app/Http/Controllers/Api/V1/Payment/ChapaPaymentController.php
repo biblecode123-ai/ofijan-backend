@@ -73,7 +73,7 @@ class ChapaPaymentController extends BaseController
 
         try {
             $payment = DB::transaction(function () use ($user, $plan, $txRef) {
-                return SubscriptionPayment::create([
+                $paymentData = [
                     'user_id' => $user->id,
                     'plan_id' => $plan->id,
                     'plan_name' => $plan->name,
@@ -83,7 +83,13 @@ class ChapaPaymentController extends BaseController
                     'payment_method' => 'Chapa',
                     'status' => 'pending',
                     'notes' => 'Chapa online checkout initiated.',
-                ]);
+                ];
+
+                if (\Illuminate\Support\Facades\Schema::hasColumn('subscription_payments', 'department_id')) {
+                    $paymentData['department_id'] = $user->department_id;
+                }
+
+                return SubscriptionPayment::create($paymentData);
             });
 
             $returnUrl = config('services.chapa.return_url') ?: rtrim(config('app.frontend_url'), '/') . '/payment/result';

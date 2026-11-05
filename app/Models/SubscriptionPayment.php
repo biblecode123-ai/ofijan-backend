@@ -19,6 +19,7 @@ class SubscriptionPayment extends Model
     protected $fillable = [
         'user_id',
         'plan_id',
+        'department_id',
         'plan_name',
         'plan_price',
         'payment_account_id',
@@ -108,6 +109,11 @@ class SubscriptionPayment extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
     }
 
     public function plan(): BelongsTo

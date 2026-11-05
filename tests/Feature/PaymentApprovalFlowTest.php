@@ -299,6 +299,39 @@ class PaymentApprovalFlowTest extends TestCase
     {
         $role = Role::where('slug', $roleSlug)->first();
         $name = $roleSlug === 'admin' ? 'Admin User' : 'Test Student';
+        $departmentId = DB::table('departments')->value('id');
+        if (! $departmentId) {
+            $departmentData = ['name' => 'Payment Test Department'];
+
+            if (Schema::hasColumn('departments', 'college_id')) {
+                $collegeId = DB::table('colleges')->value('id');
+                if (! $collegeId) {
+                    $collegeId = DB::table('colleges')->insertGetId([
+                        'name' => 'Payment Test College',
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+                $departmentData['college_id'] = $collegeId;
+            }
+
+            if (Schema::hasColumn('departments', 'exam_category_id')) {
+                $categoryId = DB::table('exam_categories')->value('id');
+                if (! $categoryId) {
+                    $categoryId = DB::table('exam_categories')->insertGetId([
+                        'name' => 'Payment Test Category',
+                        'slug' => 'payment-test-' . uniqid(),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+                $departmentData['exam_category_id'] = $categoryId;
+            }
+
+            $departmentData['created_at'] = now();
+            $departmentData['updated_at'] = now();
+            $departmentId = DB::table('departments')->insertGetId($departmentData);
+        }
 
         return User::factory()->create(array_merge([
             'name'       => $name,
@@ -306,6 +339,7 @@ class PaymentApprovalFlowTest extends TestCase
                 ? 'admin_' . uniqid() . '@ofijan.com'
                 : 'student_' . uniqid() . '@ofijan.com',
             'role_id'    => $role->id,
+            'department_id' => $roleSlug === 'student' ? $departmentId : null,
             'is_active'  => true,
             'is_premium' => false,
         ], $overrides));

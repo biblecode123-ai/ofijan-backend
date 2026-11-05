@@ -62,10 +62,8 @@ class TopicController extends BaseController
 
             $search = $request->query('search', $request->query('query', ''));
             if ($search) {
-                $query->where(function ($searchQuery) use ($search) {
-                    $searchQuery->where('topic_name', 'like', '%' . $search . '%')
-                        ->orWhere('description', 'like', '%' . $search . '%');
-                });
+                $query->where('topic_name', 'like', '%' . $search . '%')
+                      ->orWhere('description', 'like', '%' . $search . '%');
             }
 
             $query->withCount('questions');
