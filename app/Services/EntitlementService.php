@@ -57,6 +57,10 @@ class EntitlementService
                 return false;
             }
 
+            if (! static::contentBelongsToUserDepartment($user, $model)) {
+                return false;
+            }
+
             // Department Premium eligibility: premium entitlements are also
             // refused while the student's department has not reached the
             // available-question threshold (Premium cannot be sold there).
@@ -95,6 +99,11 @@ class EntitlementService
                 // premium content (notes, materials) keeps the strict rule.
                 if ($model instanceof \App\Models\Exam) {
                     return static::canOpenPremiumExam($user, $model);
+                }
+
+                // A subscription cannot unlock content owned by another department.
+                if (! static::contentBelongsToUserDepartment($user, $model)) {
+                    return false;
                 }
 
                 // Tutorial students inherit ALL premium entitlements, but a
@@ -229,8 +238,14 @@ class EntitlementService
             return true;
         }
 
-        // Tutorial remains its separate legacy entitlement. Paid/reward Premium
-        // must match the department of this exam; the old global flag is not enough.
+        // Department ownership is always enforced, even during free launch
+        // and for Tutorial users; staff are the only cross-department bypass.
+        if ($model instanceof \App\Models\Exam && $model->department_id
+            && (! $user->department_id || (int) $model->department_id !== (int) $user->department_id)) {
+            return false;
+        }
+
+        // Tutorial remains its separate legacy entitlement.
         if ($user->isTutorial()) {
             return true;
         }
@@ -239,19 +254,37 @@ class EntitlementService
             return true;
         }
 
-        if (! $user->department_id) {
-            return false;
-        }
-
-        if ($model instanceof \App\Models\Exam
-            && $model->department_id
-            && (int) $model->department_id !== (int) $user->department_id) {
+        if (! $user->department_id && $model instanceof \App\Models\Exam && $model->department_id) {
             return false;
         }
 
         // Non-subscribers with a department may open the exam for the preview
         // cap enforced by ExamAccessService. A matching subscription is not
         // required at this discovery stage.
+        return true;
+    }
+
+    /**
+     * Whether a non-exam content item belongs to the student's department.
+     * Items with no department/course assignment are treated as global.
+     */
+    protected static function contentBelongsToUserDepartment(User $user, $model): bool
+    {
+        $contentDepartmentId = $model->department_id ?? null;
+
+        if ($contentDepartmentId !== null) {
+            return $user->department_id
+                && (int) $contentDepartmentId === (int) $user->department_id;
+        }
+
+        if ($model instanceof \App\Models\StudyMaterial && $model->course_id) {
+            $courseDepartmentIds = $model->course?->departments?->pluck('id')->map(fn ($id) => (int) $id);
+            if ($courseDepartmentIds && $courseDepartmentIds->isNotEmpty()) {
+                return $user->department_id
+                    && $courseDepartmentIds->contains((int) $user->department_id);
+            }
+        }
+
         return true;
     }
 
