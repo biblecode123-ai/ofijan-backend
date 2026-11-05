@@ -76,6 +76,8 @@ class ChapaPaymentController extends BaseController
                 return SubscriptionPayment::create([
                     'user_id' => $user->id,
                     'plan_id' => $plan->id,
+                    // Capture the authenticated department at checkout initiation.
+                    'department_id' => $user->department_id,
                     'plan_name' => $plan->name,
                     'plan_price' => $plan->price,
                     'amount' => $plan->price,
