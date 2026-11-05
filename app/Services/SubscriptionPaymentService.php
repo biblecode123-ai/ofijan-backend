@@ -463,14 +463,14 @@ class SubscriptionPaymentService
         $targetStatus = match (strtolower(trim($providerStatus))) {
             'refunded', 'charge.refunded' => 'refunded',
             'reversed', 'charge.reversed' => 'reversed',
-            default => throw new \\InvalidArgumentException('Unsupported Chapa reversal status.'),
+            default => throw new \InvalidArgumentException('Unsupported Chapa reversal status.'),
         };
 
         return DB::transaction(function () use ($paymentId, $targetStatus) {
             $payment = SubscriptionPayment::with('user')->lockForUpdate()->findOrFail($paymentId);
 
             if (strcasecmp(trim((string) $payment->payment_method), 'Chapa') !== 0) {
-                throw new \\RuntimeException('Only Chapa payments can be reversed through the provider workflow.');
+                throw new \RuntimeException('Only Chapa payments can be reversed through the provider workflow.');
             }
 
             if (in_array($payment->status, ['refunded', 'reversed'], true)) {
@@ -494,7 +494,7 @@ class SubscriptionPaymentService
                     $subscription->update(['status' => 'cancelled']);
                 }
 
-                if (\\Illuminate\\Support\\Facades\\Schema::hasTable('approved_payments')) {
+                if (\Illuminate\Support\Facades\Schema::hasTable('approved_payments')) {
                     $ledger = ApprovedPayment::where('payment_request_id', $payment->id)
                         ->lockForUpdate()
                         ->first();
@@ -519,10 +519,10 @@ class SubscriptionPaymentService
                     ->max('end_date');
 
                 $userUpdates = [];
-                if (\\Illuminate\\Support\\Facades\\Schema::hasColumn('users', 'is_premium')) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'is_premium')) {
                     $userUpdates['is_premium'] = $latestExpiry !== null;
                 }
-                if (\\Illuminate\\Support\\Facades\\Schema::hasColumn('users', 'premium_expires_at')) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'premium_expires_at')) {
                     $userUpdates['premium_expires_at'] = $latestExpiry;
                 }
                 if ($userUpdates && $payment->user) {
@@ -544,7 +544,7 @@ class SubscriptionPaymentService
                     'notes' => $note,
                     'provider_status' => $targetStatus,
                 ]);
-            } catch (\\Throwable $e) {
+            } catch (\Throwable $e) {
                 Log::error('Failed to write Chapa reversal audit log: ' . $e->getMessage(), [
                     'payment_id' => $payment->id,
                 ]);
