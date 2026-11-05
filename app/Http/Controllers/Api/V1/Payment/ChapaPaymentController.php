@@ -78,7 +78,6 @@ class ChapaPaymentController extends BaseController
                     'plan_id' => $plan->id,
                     'plan_name' => $plan->name,
                     'plan_price' => $plan->price,
-                    'plan_duration_days' => $plan->duration_days,
                     'amount' => $plan->price,
                     'transaction_id' => $txRef,
                     'payment_method' => 'Chapa',
@@ -88,6 +87,9 @@ class ChapaPaymentController extends BaseController
 
                 if (\Illuminate\Support\Facades\Schema::hasColumn('subscription_payments', 'department_id')) {
                     $paymentData['department_id'] = $user->department_id;
+                }
+                if (\Illuminate\Support\Facades\Schema::hasColumn('subscription_payments', 'plan_duration_days')) {
+                    $paymentData['plan_duration_days'] = $plan->duration_days;
                 }
 
                 return SubscriptionPayment::create($paymentData);
