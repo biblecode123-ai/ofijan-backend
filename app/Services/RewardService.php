@@ -180,7 +180,7 @@ class RewardService
     public function canRedeem(User $user, string $rewardType): bool
     {
         if (str_starts_with($rewardType, 'premium_')) {
-            if (! $user->department_id || DepartmentPremiumService::hasAccess($user, $user->department_id)) {
+            if (! $user->department_id || $user->isTutorial() || DepartmentPremiumService::hasAccess($user, $user->department_id)) {
                 return false;
             }
 
