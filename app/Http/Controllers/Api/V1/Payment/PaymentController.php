@@ -222,6 +222,25 @@ class PaymentController extends BaseController
             ]);
         }
 
+        if (strcasecmp(trim((string) $request->input('payment_method', '')), 'Chapa') === 0) {
+            return $this->validationErrorResponse([
+                'payment_method' => ['Use the secure Chapa checkout endpoint for online payments.'],
+            ]);
+        }
+
+        $openChapaPayment = SubscriptionPayment::where('user_id', $request->user()->id)
+            ->where('plan_id', $plan->id)
+            ->where('payment_method', 'Chapa')
+            ->whereIn('status', ['pending', 're_upload_requested'])
+            ->first();
+
+        if ($openChapaPayment) {
+            return $this->errorResponse(
+                'A Chapa checkout is already pending for this plan. Verify or resolve it before submitting a manual receipt.',
+                409
+            );
+        }
+
         // The whole submission flow (reuse an open request OR create a fresh
         // one, plus audit trail) lives in the shared service so the V1 and
         // legacy APIs can never drift. Approved/rejected payments are never
