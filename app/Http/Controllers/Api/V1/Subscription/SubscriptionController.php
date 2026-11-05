@@ -32,6 +32,7 @@ class SubscriptionController extends BaseController
     {
         $validator = Validator::make($request->all(), [
             'duration_days' => 'required|integer|min:1',
+            'department_id' => 'required|integer|exists:departments,id',
         ]);
 
         if ($validator->fails()) {
@@ -56,6 +57,7 @@ class SubscriptionController extends BaseController
         $subscription = Subscription::create([
             'user_id' => $user->id,
             'plan_id' => $plan?->id,
+            'department_id' => (int) $request->input('department_id'),
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -95,6 +97,7 @@ class SubscriptionController extends BaseController
     {
         $validator = Validator::make($request->all(), [
             'duration_days' => 'required|integer|min:1',
+            'department_id' => 'required|integer|exists:departments,id',
         ]);
 
         if ($validator->fails()) {
@@ -119,6 +122,7 @@ class SubscriptionController extends BaseController
         $subscription = Subscription::create([
             'user_id' => $user->id,
             'plan_id' => $plan?->id,
+            'department_id' => (int) $request->input('department_id'),
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -264,6 +268,7 @@ class SubscriptionController extends BaseController
     {
         $validator = Validator::make($request->all(), [
             'days' => 'required|integer|min:1|max:3650',
+            'department_id' => 'required|integer|exists:departments,id',
         ]);
 
         if ($validator->fails()) {
@@ -274,7 +279,7 @@ class SubscriptionController extends BaseController
         $admin = $request->user();
 
         $service = new \App\Services\Subscription\SubscriptionService();
-        $result = $service->extendSubscription($user, (int) $request->input('days'), $admin);
+        $result = $service->extendSubscription($user, (int) $request->input('days'), $admin, (int) $request->input('department_id'));
 
         return $this->successResponse([
             'message' => 'Subscription extended successfully',
