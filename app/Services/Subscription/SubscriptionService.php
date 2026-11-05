@@ -5,6 +5,7 @@ namespace App\Services\Subscription;
 use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
+use App\Services\DepartmentPremiumService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 
@@ -130,7 +131,7 @@ class SubscriptionService
     public function giveaway(User $user, User $admin, int $durationDays = 365, ?int $departmentId = null): array
     {
         if (! $departmentId) {
-            throw new \InvalidArgumentException('A department is required for an admin Premium grant.');
+            throw new \InvalidArgumentException('A department is required for a Premium giveaway.');
         }
 
         $currentEnd = Subscription::where('user_id', $user->id)
