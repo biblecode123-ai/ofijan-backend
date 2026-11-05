@@ -443,7 +443,7 @@ class ChapaPaymentController extends BaseController
 
             if ($expectedEnvironment !== '' && $eventEnvironment !== ''
                 && !hash_equals($expectedEnvironment, $eventEnvironment)) {
-                \\Log::warning('Chapa webhook event environment mismatch.', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
+                \Log::warning('Chapa webhook event environment mismatch.', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
                 return response()->json(['message' => 'Webhook environment mismatch.'], 409);
             }
 
