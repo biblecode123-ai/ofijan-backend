@@ -47,7 +47,7 @@ class SubscriptionService
 
         $plan = \App\Models\Plan::where('name', 'Premium')->first();
 
-        $subscription = Subscription::create([
+        $subscription = $this->createScopedSubscription([
             'user_id' => $user->id,
             'plan_id' => $plan?->id,
             'department_id' => $departmentId,
@@ -93,7 +93,7 @@ class SubscriptionService
 
         $newExpiration = $currentExpiration->copy()->addDays($days);
 
-        $subscription = Subscription::create([
+        $subscription = $this->createScopedSubscription([
             'user_id' => $user->id,
             'plan_id' => Subscription::where('user_id', $user->id)->where('department_id', $departmentId)->latest('start_date')->value('plan_id'),
             'department_id' => $departmentId,
@@ -147,7 +147,7 @@ class SubscriptionService
 
         $plan = \App\Models\Plan::where('name', 'Premium')->first();
 
-        $subscription = Subscription::create([
+        $subscription = $this->createScopedSubscription([
             'user_id' => $user->id,
             'plan_id' => $plan?->id,
             'department_id' => $departmentId,
@@ -279,4 +279,17 @@ class SubscriptionService
 
         return $premiumUsers;
     }
+    /**
+     * Keep the service compatible with minimal legacy schemas while the
+     * department-scope migration is deployed. Production always has the column.
+     */
+    private function createScopedSubscription(array $attributes): Subscription
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'department_id')) {
+            unset($attributes['department_id']);
+        }
+
+        return Subscription::create($attributes);
+    }
+
 }
