@@ -73,7 +73,8 @@ class EntitlementService
                 return false;
             }
 
-            return DepartmentPremiumService::hasAccess($user, $model->department_id ?? $user->department_id);
+            $departmentId = static::contentDepartmentId($user, $model);
+            return $departmentId !== null && DepartmentPremiumService::hasAccess($user, $departmentId);
         }
 
         // Staff (admin/encoder/teacher) manage content — always allowed.
@@ -112,7 +113,8 @@ class EntitlementService
                     return false;
                 }
 
-                return DepartmentPremiumService::hasAccess($user, $model->department_id ?? $user->department_id);
+                $departmentId = static::contentDepartmentId($user, $model);
+            return $departmentId !== null && DepartmentPremiumService::hasAccess($user, $departmentId);
 
             case 'tutorial':
                 return $user->isTutorial();
@@ -217,12 +219,36 @@ class EntitlementService
             return false;
         }
 
-        return DepartmentPremiumService::hasAccess(
-            $user,
-            $model instanceof \App\Models\Exam
-                ? ($model->department_id ?? $user->department_id)
-                : $user->department_id
-        ) || (bool) $user->department_id;
+        if ($model instanceof \App\Models\Exam
+            && $model->department_id
+            && (int) $model->department_id !== (int) $user->department_id) {
+            return false;
+        }
+
+        // Non-subscribers with a department may open the exam for the preview
+        // cap enforced by ExamAccessService. A matching subscription is not
+        // required at this discovery stage.
+        return true;
+    }
+
+    /**
+     * Resolve and validate the department that owns a premium content item.
+     * Content assigned to another department is never unlocked by a student's
+     * subscription, even if the student previously subscribed there.
+     */
+    protected static function contentDepartmentId(User $user, $model): ?int
+    {
+        $contentDepartmentId = $model->department_id ?? null;
+
+        if ($contentDepartmentId !== null) {
+            if (! $user->department_id || (int) $contentDepartmentId !== (int) $user->department_id) {
+                return null;
+            }
+
+            return (int) $contentDepartmentId;
+        }
+
+        return $user->department_id ? (int) $user->department_id : null;
     }
 
     /**
