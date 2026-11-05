@@ -569,7 +569,7 @@ class PaymentApprovalFlowTest extends TestCase
 
         Http::fake([
             'api.chapa.co/v1/transaction/initialize' => function () {
-                throw new \\Illuminate\\Http\\Client\\ConnectionException('Simulated timeout after request dispatch.');
+                throw new \Illuminate\Http\Client\ConnectionException('Simulated timeout after request dispatch.');
             },
         ]);
 
