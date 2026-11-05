@@ -516,6 +516,48 @@ class PaymentApprovalFlowTest extends TestCase
     }
 
     /** @test */
+    public function failed_chapa_callback_marks_payment_rejected_for_retry()
+    {
+        config([
+            'services.chapa.secret_key' => 'CHASECK_TEST-example',
+            'services.chapa.base_url' => 'https://api.chapa.co/v1',
+        ]);
+
+        $txRef = 'OFJ-FAILED-' . strtoupper(uniqid());
+        $payment = SubscriptionPayment::create([
+            'user_id' => $this->studentUser->id,
+            'department_id' => $this->studentUser->department_id,
+            'plan_id' => $this->premiumPlan->id,
+            'plan_name' => $this->premiumPlan->name,
+            'plan_price' => $this->premiumPlan->price,
+            'plan_duration_days' => $this->premiumPlan->duration_days,
+            'amount' => $this->premiumPlan->price,
+            'payment_method' => 'Chapa',
+            'transaction_id' => $txRef,
+            'status' => 'pending',
+        ]);
+
+        IlluminateSupportFacadesHttp::fake([
+            'api.chapa.co/v1/transaction/verify/' . $txRef => IlluminateSupportFacadesHttp::response([
+                'status' => 'success',
+                'data' => [
+                    'tx_ref' => $txRef,
+                    'status' => 'failed',
+                    'amount' => (string) $this->premiumPlan->price,
+                    'currency' => 'ETB',
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->get('/api/v1/payments/chapa/callback?tx_ref=' . urlencode($txRef));
+
+        $response->assertRedirect();
+        $this->assertStringContainsString('status=failed', $response->headers->get('Location'));
+        $this->assertDatabaseHas('subscription_payments', ['id' => $payment->id, 'status' => 'rejected']);
+        $this->assertDatabaseMissing('subscriptions', ['subscription_payment_id' => $payment->id]);
+    }
+
+    /** @test */
     public function admin_can_approve_payment_and_approved_payment_record_is_created()
     {
         // ── Step 1: Student submits payment proof ──────────────
