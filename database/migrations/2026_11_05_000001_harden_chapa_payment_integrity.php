@@ -68,27 +68,15 @@ return new class extends Migration
 
     public function down(): void
     {
+        // Intentionally retain compatibility columns and the nullable
+        // approver relationship. This migration adds some fields only when
+        // absent, so a blind rollback cannot distinguish fields it created
+        // from fields that existed beforehand. Dropping them could destroy
+        // payment history or deployment-specific schema.
         if (Schema::hasTable('approved_payments')
             && Schema::hasColumn('approved_payments', 'payment_request_id')) {
             Schema::table('approved_payments', function (Blueprint $table) {
                 $table->dropUnique('approved_payments_payment_request_id_unique');
-            });
-        }
-
-        if (Schema::hasTable('approved_payments')) {
-            Schema::table('approved_payments', function (Blueprint $table) {
-                foreach (['reversal_reason', 'reversed_at', 'status'] as $column) {
-                    if (Schema::hasColumn('approved_payments', $column)) {
-                        $table->dropColumn($column);
-                    }
-                }
-            });
-        }
-
-        if (Schema::hasTable('subscription_payments')
-            && Schema::hasColumn('subscription_payments', 'plan_duration_days')) {
-            Schema::table('subscription_payments', function (Blueprint $table) {
-                $table->dropColumn('plan_duration_days');
             });
         }
     }
