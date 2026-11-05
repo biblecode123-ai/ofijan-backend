@@ -17,7 +17,7 @@ class ChapaService
         $this->secretKey = config('services.chapa.secret_key');
 
         $parts = parse_url($this->baseUrl);
-        $allowedHosts = ['api.chapa.co', 'api.chapa.global'];
+        $allowedHosts = ['api.chapa.co'];
         if (!is_array($parts)
             || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
             || !in_array(strtolower((string) ($parts['host'] ?? '')), $allowedHosts, true)) {
