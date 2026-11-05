@@ -28,7 +28,7 @@ class PremiumService
         $userPoints = $this->pointService->getUserPoints($user);
         
         // Rewards are department-scoped; the legacy global flag cannot block a different department.
-        if (! $user->department_id || DepartmentPremiumService::hasAccess($user, $user->department_id)) {
+        if (! $user->department_id || $user->isTutorial() || DepartmentPremiumService::hasAccess($user, $user->department_id)) {
             return false;
         }
 
@@ -81,6 +81,9 @@ class PremiumService
         // Points redemption must have a department to bind the reward to.
         if (! $user->department_id) {
             throw new \InvalidArgumentException('Select your department before redeeming Premium points.');
+        }
+        if ($user->isTutorial() || DepartmentPremiumService::hasAccess($user, $user->department_id)) {
+            throw new \InvalidArgumentException('You already have Premium access in this entitlement scope.');
         }
         if (! PremiumEligibilityService::isEligible((int) $user->department_id)) {
             throw new \InvalidArgumentException(PremiumEligibilityService::unavailableMessage());
