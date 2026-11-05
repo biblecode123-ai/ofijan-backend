@@ -202,7 +202,7 @@ class ChapaPaymentController extends BaseController
             $failureEvent = in_array($eventStatus, ['failed', 'cancelled', 'canceled', 'failed/cancelled', 'incomplete', 'blocked'], true)
                 || in_array($eventType, ['charge.failed', 'charge.cancelled', 'charge.canceled'], true);
 
-            if ($failureEvent) {
+            if ($failureEvent && $verifiedStatus !== 'success') {
                 $eventAmount = isset($event['amount']) ? (float) $event['amount'] : (float) $verifiedAmount;
                 $eventCurrency = strtoupper((string) ($event['currency'] ?? $verifiedCurrency));
                 if (abs($verifiedAmount - (float) $payment->amount) > 0.009
