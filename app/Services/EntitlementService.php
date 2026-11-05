@@ -74,10 +74,6 @@ class EntitlementService
                 return true;
             }
 
-            if (DepartmentPremiumService::isFreeLaunch()) {
-                return true;
-            }
-
             if (! static::premiumAvailable($user)) {
                 return false;
             }
@@ -116,10 +112,6 @@ class EntitlementService
                     return false;
                 }
 
-                if (DepartmentPremiumService::isFreeLaunch()) {
-                    return true;
-                }
-
                 if (! static::premiumAvailable($user)) {
                     return false;
                 }
@@ -151,8 +143,7 @@ class EntitlementService
             if ($user->isTutorial()) {
                 $audiences[] = 'premium';
                 $audiences[] = 'tutorial';
-            } elseif (DepartmentPremiumService::isFreeLaunch()
-                || DepartmentPremiumService::hasAccess($user, $user->department_id)) {
+            } elseif (DepartmentPremiumService::hasAccess($user, $user->department_id)) {
                 $audiences[] = 'premium';
             }
         }
@@ -244,8 +235,8 @@ class EntitlementService
             return true;
         }
 
-        // Department ownership is always enforced, even during free launch
-        // and for Tutorial users; staff are the only cross-department bypass.
+        // Department ownership is always enforced for students; staff are
+        // the only cross-department bypass.
         if ($model instanceof \App\Models\Exam && $model->department_id
             && (! $user->department_id || (int) $model->department_id !== (int) $user->department_id)) {
             return false;
@@ -253,10 +244,6 @@ class EntitlementService
 
         // Tutorial remains its separate legacy entitlement.
         if ($user->isTutorial()) {
-            return true;
-        }
-
-        if (DepartmentPremiumService::isFreeLaunch()) {
             return true;
         }
 

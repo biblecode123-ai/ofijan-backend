@@ -156,12 +156,24 @@ class DepartmentScopedPremiumTest extends TestCase
         $this->assertFalse(DepartmentPremiumService::hasAccess($user, $this->departmentB));
     }
 
-    public function test_free_launch_keeps_global_access_while_payments_are_disabled(): void
+    public function test_disabling_payments_never_grants_premium_entitlement(): void
     {
-        $user = User::factory()->create(['department_id' => null]);
+        $user = User::factory()->create(['department_id' => $this->departmentA]);
         SystemSetting::set('payments_enabled', false);
 
+        $this->assertFalse(DepartmentPremiumService::isFreeLaunch());
         $this->assertFalse(DepartmentPremiumService::hasAccess($user, $this->departmentA));
-        $this->assertTrue(DepartmentPremiumService::hasAccess($user, null));
+        $this->assertFalse($user->fresh()->isPremium());
+        $this->assertNull(DepartmentPremiumService::expiresAt($user, $this->departmentA));
+    }
+
+    public function test_payment_setting_does_not_remove_free_user_limits(): void
+    {
+        SystemSetting::set('payments_enabled', false);
+        SystemSetting::set('non_premium_question_limit', 10);
+        SystemSetting::set('non_premium_exam_limit_per_day', 5);
+
+        $this->assertSame(10, SystemSetting::getNonPremiumQuestionLimit());
+        $this->assertSame(5, SystemSetting::getNonPremiumExamLimitPerDay());
     }
 }

@@ -3,31 +3,30 @@
 namespace App\Services;
 
 use App\Models\Subscription;
-use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\UserReward;
 
 /**
  * Department-scoped Premium entitlement checks.
  *
- * The legacy users.is_premium flag is intentionally NOT treated as proof of
- * department access once payments are enabled: it has no department history.
+ * The legacy users.is_premium flag is never treated as proof of department
+ * access because it has no reliable department history.
  */
 class DepartmentPremiumService
 {
+    /**
+     * Legacy compatibility method. Free-launch no longer grants Premium;
+     * payment availability and entitlement checks are deliberately separate.
+     */
     public static function isFreeLaunch(): bool
     {
-        return ! SystemSetting::paymentsEnabled();
+        return false;
     }
 
     public static function expiresAt(User $user, ?int $departmentId): ?\Illuminate\Support\Carbon
     {
         if ($departmentId !== null && (! $user->department_id
             || (int) $departmentId !== (int) $user->department_id)) {
-            return null;
-        }
-
-        if (self::isFreeLaunch()) {
             return null;
         }
 
@@ -62,18 +61,11 @@ class DepartmentPremiumService
 
     public static function hasAccess(User $user, ?int $departmentId): bool
     {
-        // Department ownership is not bypassed by free launch: an unassigned
-        // student cannot use a department-specific entitlement, and a profile
-        // change never transfers access to a different department.
+        // Department ownership is always enforced. A profile change never
+        // transfers a subscription to a different department.
         if ($departmentId !== null && (! $user->department_id
             || (int) $departmentId !== (int) $user->department_id)) {
             return false;
-        }
-
-        // Preserve Ofijan's existing global free-launch behavior for the
-        // student's own department (and global content with no department).
-        if (self::isFreeLaunch()) {
-            return true;
         }
 
         if (! $departmentId || ! $user->department_id) {
