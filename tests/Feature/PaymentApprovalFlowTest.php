@@ -688,6 +688,64 @@ class PaymentApprovalFlowTest extends TestCase
     }
 
     /** @test */
+    public function late_chapa_success_does_not_automatically_fulfill_over_a_newer_payment()
+    {
+        config([
+            'services.chapa.secret_key' => 'CHASECK_TEST-example',
+            'services.chapa.base_url' => 'https://api.chapa.co/v1',
+            'services.chapa.environment' => 'test',
+        ]);
+
+        $txRef = 'OFJ-LATE-SUCCESS-' . strtoupper(uniqid());
+        $oldChapaPayment = SubscriptionPayment::create([
+            'user_id' => $this->studentUser->id,
+            'department_id' => $this->studentUser->department_id,
+            'plan_id' => $this->premiumPlan->id,
+            'plan_name' => $this->premiumPlan->name,
+            'plan_price' => $this->premiumPlan->price,
+            'plan_duration_days' => $this->premiumPlan->duration_days,
+            'amount' => $this->premiumPlan->price,
+            'payment_method' => 'Chapa',
+            'transaction_id' => $txRef,
+            'status' => 'rejected',
+        ]);
+
+        $newerManualPayment = SubscriptionPayment::create([
+            'user_id' => $this->studentUser->id,
+            'department_id' => $this->studentUser->department_id,
+            'plan_id' => $this->premiumPlan->id,
+            'plan_name' => $this->premiumPlan->name,
+            'plan_price' => $this->premiumPlan->price,
+            'plan_duration_days' => $this->premiumPlan->duration_days,
+            'amount' => $this->premiumPlan->price,
+            'payment_method' => 'CBE Birr',
+            'transaction_id' => 'MANUAL-' . strtoupper(uniqid()),
+            'status' => 'pending',
+        ]);
+
+        Http::fake([
+            'api.chapa.co/v1/transaction/verify/' . $txRef => Http::response([
+                'status' => 'success',
+                'data' => [
+                    'tx_ref' => $txRef,
+                    'status' => 'success',
+                    'amount' => (string) $this->premiumPlan->price,
+                    'currency' => 'ETB',
+                    'mode' => 'test',
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->get('/api/v1/payments/chapa/callback?tx_ref=' . urlencode($txRef));
+
+        $response->assertRedirect();
+        $this->assertStringContainsString('status=pending', $response->headers->get('Location'));
+        $this->assertDatabaseHas('subscription_payments', ['id' => $oldChapaPayment->id, 'status' => 'rejected']);
+        $this->assertDatabaseHas('subscription_payments', ['id' => $newerManualPayment->id, 'status' => 'pending']);
+        $this->assertDatabaseMissing('subscriptions', ['subscription_payment_id' => $oldChapaPayment->id]);
+    }
+
+    /** @test */
     public function failed_chapa_callback_closes_request_after_retry_window()
     {
         config([
