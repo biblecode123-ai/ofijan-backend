@@ -47,7 +47,7 @@ class ChapaServiceTest extends TestCase
             'services.chapa.environment' => 'live',
         ]);
 
-        $this->expectException(\\RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('does not match CHAPA_ENVIRONMENT');
 
         app(ChapaService::class);
@@ -60,7 +60,7 @@ class ChapaServiceTest extends TestCase
             'services.chapa.secret_key' => 'CHASECK_TEST-example',
         ]);
 
-        $this->expectException(\\RuntimeException::class);
+        $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('official Chapa API host');
 
         app(ChapaService::class);
