@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1\Payment;
 
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\Plan;
-use App\Models\PaymentAuditLog;
 use App\Models\SubscriptionPayment;
 use App\Services\ChapaService;
 use App\Services\PremiumEligibilityService;
@@ -160,7 +159,7 @@ class ChapaPaymentController extends BaseController
     {
         $txRef = (string) ($request->query('trx_ref') ?: $request->query('tx_ref') ?: $request->input('trx_ref') ?: $request->input('tx_ref'));
 
-        if ($txRef === '') {
+        if ($txRef === '' || strlen($txRef) > 100) {
             return $this->redirectToFrontend('failed', null);
         }
 
@@ -299,6 +298,10 @@ class ChapaPaymentController extends BaseController
         $secretSignature = (string) $request->header('chapa-signature', '');
         $rawBody = $request->getContent();
 
+        if (strlen($rawBody) > 65536) {
+            return response()->json(['message' => 'Webhook payload is too large.'], 413);
+        }
+
         if ($secret === '') {
             return response()->json(['message' => 'Webhook verification is not configured.'], 503);
         }
@@ -306,6 +309,10 @@ class ChapaPaymentController extends BaseController
         try {
             $event = json_decode($rawBody, true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
+            return response()->json(['message' => 'Invalid webhook payload.'], 400);
+        }
+
+        if (!is_array($event)) {
             return response()->json(['message' => 'Invalid webhook payload.'], 400);
         }
 
