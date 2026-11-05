@@ -160,6 +160,42 @@ class ChapaPaymentController extends BaseController
                 'payment_method' => 'Chapa',
             ], 'Chapa checkout initialized successfully.');
         } catch (Throwable $e) {
+            // The database partial-unique index is the final protection against
+            // simultaneous initiation requests. If another request won that
+            // race, return its checkout/reference instead of a misleading 502.
+            if (!isset($payment)) {
+                $racedPayment = SubscriptionPayment::where('user_id', $user->id)
+                    ->where('plan_id', $plan->id)
+                    ->whereIn('status', ['pending', 're_upload_requested'])
+                    ->latest('id')
+                    ->first();
+
+                if ($racedPayment && strcasecmp(trim((string) $racedPayment->payment_method), 'Chapa') === 0) {
+                    if ($racedPayment->gateway_checkout_url) {
+                        return $this->successResponse([
+                            'payment_id' => $racedPayment->id,
+                            'tx_ref' => $racedPayment->transaction_id,
+                            'checkout_url' => $racedPayment->gateway_checkout_url,
+                            'amount' => (float) $racedPayment->amount,
+                            'currency' => 'ETB',
+                            'payment_method' => 'Chapa',
+                            'resumed' => true,
+                        ], 'Your existing Chapa checkout is ready to continue.');
+                    }
+
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'A Chapa checkout is already being initialized. Verify this transaction before trying again.',
+                        'data' => [
+                            'payment_id' => $racedPayment->id,
+                            'tx_ref' => $racedPayment->transaction_id,
+                            'status' => $racedPayment->status,
+                            'requires_verification' => true,
+                        ],
+                    ], 409);
+                }
+            }
+
             if (isset($payment)) {
                 $payment->update([
                     'admin_note' => 'Chapa initialization outcome is uncertain. Verify this transaction before retrying.',
