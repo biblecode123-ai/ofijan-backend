@@ -453,6 +453,107 @@ class SubscriptionPaymentService
         }
     }
 
+    /**
+     * Reconcile a provider-confirmed refund or reversal. The matching
+     * department subscription is disabled, the payment is removed from the
+     * approved state, and the revenue ledger is marked accordingly.
+     */
+    public function reverseChapaPayment(int $paymentId, string $providerStatus): SubscriptionPayment
+    {
+        $targetStatus = match (strtolower(trim($providerStatus))) {
+            'refunded', 'charge.refunded' => 'refunded',
+            'reversed', 'charge.reversed' => 'reversed',
+            default => throw new \\InvalidArgumentException('Unsupported Chapa reversal status.'),
+        };
+
+        return DB::transaction(function () use ($paymentId, $targetStatus) {
+            $payment = SubscriptionPayment::with('user')->lockForUpdate()->findOrFail($paymentId);
+
+            if (strcasecmp(trim((string) $payment->payment_method), 'Chapa') !== 0) {
+                throw new \\RuntimeException('Only Chapa payments can be reversed through the provider workflow.');
+            }
+
+            if (in_array($payment->status, ['refunded', 'reversed'], true)) {
+                return $payment;
+            }
+
+            $oldStatus = $payment->status;
+            $note = 'Chapa confirmed a ' . $targetStatus . ' transaction. The associated Premium entitlement has been disabled.';
+
+            if ($oldStatus === 'approved') {
+                $payment->update([
+                    'status' => $targetStatus,
+                    'admin_note' => $note,
+                ]);
+
+                $subscription = Subscription::where('subscription_payment_id', $payment->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($subscription) {
+                    $subscription->update(['status' => 'cancelled']);
+                }
+
+                if (\\Illuminate\\Support\\Facades\\Schema::hasTable('approved_payments')) {
+                    $ledger = ApprovedPayment::where('payment_request_id', $payment->id)
+                        ->lockForUpdate()
+                        ->first();
+
+                    if ($ledger) {
+                        $ledger->update([
+                            'status' => $targetStatus,
+                            'reversed_at' => now(),
+                            'reversal_reason' => $note,
+                        ]);
+                    } else {
+                        Log::error('Chapa reversal found no approved-payment ledger row.', [
+                            'payment_id' => $payment->id,
+                            'target_status' => $targetStatus,
+                        ]);
+                    }
+                }
+
+                $latestExpiry = Subscription::where('user_id', $payment->user_id)
+                    ->where('status', 'active')
+                    ->where('end_date', '>', now())
+                    ->max('end_date');
+
+                $userUpdates = [];
+                if (\\Illuminate\\Support\\Facades\\Schema::hasColumn('users', 'is_premium')) {
+                    $userUpdates['is_premium'] = $latestExpiry !== null;
+                }
+                if (\\Illuminate\\Support\\Facades\\Schema::hasColumn('users', 'premium_expires_at')) {
+                    $userUpdates['premium_expires_at'] = $latestExpiry;
+                }
+                if ($userUpdates && $payment->user) {
+                    $payment->user->update($userUpdates);
+                }
+            } else {
+                // A refund/reversal received before local approval cannot grant
+                // access; close the request so it cannot later be manually approved.
+                $payment->update([
+                    'status' => 'rejected',
+                    'admin_note' => 'Chapa reported this transaction as ' . $targetStatus . '.',
+                ]);
+            }
+
+            try {
+                PaymentAuditLog::record($payment->fresh(), $targetStatus, null, 'system', [
+                    'old_status' => $oldStatus,
+                    'new_status' => $payment->fresh()->status,
+                    'notes' => $note,
+                    'provider_status' => $targetStatus,
+                ]);
+            } catch (\\Throwable $e) {
+                Log::error('Failed to write Chapa reversal audit log: ' . $e->getMessage(), [
+                    'payment_id' => $payment->id,
+                ]);
+            }
+
+            return $payment->fresh();
+        });
+    }
+
     // ──────────────────────────────────────────────────
     // Admin: Reject Payment
     // ──────────────────────────────────────────────────
