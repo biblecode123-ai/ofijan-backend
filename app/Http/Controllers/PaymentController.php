@@ -450,6 +450,7 @@ class PaymentController extends Controller
     public function pending()
     {
         $payments = SubscriptionPayment::with(['user', 'plan'])
+            ->awaitingReview()
             ->where('status', 'pending')
             ->orderBy('created_at', 'asc')
             ->paginate(10);
