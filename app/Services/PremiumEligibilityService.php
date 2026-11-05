@@ -184,7 +184,7 @@ class PremiumEligibilityService
         // Minimal legacy/test schemas may not have the question bank yet.
         // Production migrations always provide it; do not turn a missing table
         // into a failed payment request during schema bootstrap.
-        if (! \\Illuminate\\Support\\Facades\\Schema::hasTable('questions')) {
+        if (! \Illuminate\Support\Facades\Schema::hasTable('questions')) {
             return null;
         }
 
