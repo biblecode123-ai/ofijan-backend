@@ -62,23 +62,36 @@ class ChapaPaymentController extends BaseController
             ->first();
 
         if ($existing) {
-            // If the browser closed after Chapa initialized, return the exact
-            // owned checkout instead of forcing a duplicate charge attempt.
-            if (strcasecmp(trim((string) $existing->payment_method), 'Chapa') === 0
-                && $existing->gateway_checkout_url) {
-                return $this->successResponse([
-                    'payment_id' => $existing->id,
-                    'tx_ref' => $existing->transaction_id,
-                    'checkout_url' => $existing->gateway_checkout_url,
-                    'amount' => (float) $existing->amount,
-                    'currency' => 'ETB',
-                    'payment_method' => 'Chapa',
-                    'resumed' => true,
-                ], 'Your existing Chapa checkout is ready to continue.');
+            if (strcasecmp(trim((string) $existing->payment_method), 'Chapa') === 0) {
+                // Resume the exact checkout if available. If initialization
+                // timed out, expose its reference for reconciliation and never
+                // create another potentially payable transaction.
+                if ($existing->gateway_checkout_url) {
+                    return $this->successResponse([
+                        'payment_id' => $existing->id,
+                        'tx_ref' => $existing->transaction_id,
+                        'checkout_url' => $existing->gateway_checkout_url,
+                        'amount' => (float) $existing->amount,
+                        'currency' => 'ETB',
+                        'payment_method' => 'Chapa',
+                        'resumed' => true,
+                    ], 'Your existing Chapa checkout is ready to continue.');
+                }
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'A previous Chapa checkout has an uncertain initialization result. Verify this transaction before trying again.',
+                    'data' => [
+                        'payment_id' => $existing->id,
+                        'tx_ref' => $existing->transaction_id,
+                        'status' => $existing->status,
+                        'requires_verification' => true,
+                    ],
+                ], 409);
             }
 
             return $this->errorResponse(
-                'You already have an open payment request for this plan. Verify or resolve it before starting another payment.',
+                'You already have an open payment request for this plan. Complete or resolve it before starting another payment.',
                 409
             );
         }
@@ -150,19 +163,27 @@ class ChapaPaymentController extends BaseController
         } catch (Throwable $e) {
             if (isset($payment)) {
                 $payment->update([
-                    'status' => 'rejected',
-                    'admin_note' => 'Chapa checkout initialization failed.',
+                    'admin_note' => 'Chapa initialization outcome is uncertain. Verify this transaction before retrying.',
                 ]);
             }
 
-            \Log::error('Chapa checkout initialization failed', [
+            \Log::error('Chapa checkout initialization did not complete', [
                 'user_id' => $user->id,
                 'plan_id' => $plan->id,
                 'tx_ref' => $txRef,
                 'error' => $e->getMessage(),
             ]);
 
-            return $this->errorResponse('Unable to start Chapa checkout. Please try again or choose Manual Payment.', 502);
+            return response()->json([
+                'success' => false,
+                'message' => 'We could not confirm whether Chapa created this checkout. Do not start another payment; verify this transaction first.',
+                'data' => isset($payment) ? [
+                    'payment_id' => $payment->id,
+                    'tx_ref' => $payment->transaction_id,
+                    'status' => $payment->status,
+                    'requires_verification' => true,
+                ] : null,
+            ], 502);
         }
     }
 
