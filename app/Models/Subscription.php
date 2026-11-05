@@ -52,6 +52,7 @@ class Subscription extends Model
         'source',
         'created_by',
         'subscription_payment_id',
+        'department_id',
     ];
 
     protected $casts = [
@@ -65,6 +66,11 @@ class Subscription extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
     }
 
     /**
