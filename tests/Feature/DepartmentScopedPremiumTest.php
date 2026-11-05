@@ -84,6 +84,7 @@ class DepartmentScopedPremiumTest extends TestCase
         ]);
 
         $this->assertTrue(DepartmentPremiumService::hasAccess($user, $this->departmentA));
+        $this->assertTrue($user->isPremium());
         $this->assertFalse(DepartmentPremiumService::hasAccess($user, $this->departmentB));
     }
 
@@ -107,6 +108,7 @@ class DepartmentScopedPremiumTest extends TestCase
         ]);
 
         $this->assertFalse(DepartmentPremiumService::hasAccess($user, $this->departmentA));
+        $this->assertFalse($user->isPremium());
     }
 
     public function test_payment_department_snapshot_is_copied_to_subscription_and_not_transferred(): void
@@ -150,6 +152,7 @@ class DepartmentScopedPremiumTest extends TestCase
         ]);
 
         $this->assertTrue(DepartmentPremiumService::hasAccess($user, $this->departmentA));
+        $this->assertTrue($user->isPremium());
         $this->assertFalse(DepartmentPremiumService::hasAccess($user, $this->departmentB));
     }
 
