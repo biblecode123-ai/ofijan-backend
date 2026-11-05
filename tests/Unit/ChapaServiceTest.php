@@ -66,6 +66,39 @@ class ChapaServiceTest extends TestCase
         app(ChapaService::class);
     }
 
+    public function test_it_treats_only_the_explicit_unpaid_404_as_pending(): void
+    {
+        config([
+            'services.chapa.base_url' => 'https://api.chapa.co/v1',
+            'services.chapa.secret_key' => 'CHASECK_TEST-example',
+            'services.chapa.environment' => 'test',
+        ]);
+
+        Http::fake([
+            'api.chapa.co/v1/transaction/verify/unpaid-ref' => Http::response([
+                'status' => null,
+                'message' => 'Payment not paid yet',
+                'data' => null,
+            ], 404),
+            'api.chapa.co/v1/transaction/verify/unknown-ref' => Http::response([
+                'status' => 'failed',
+                'message' => 'Invalid transaction or Transaction not found',
+                'data' => null,
+            ], 404),
+        ]);
+
+        $service = app(ChapaService::class);
+
+        $this->assertSame([
+            'tx_ref' => 'unpaid-ref',
+            'status' => 'pending',
+        ], $service->verify('unpaid-ref'));
+
+        $this->expectException(\\RuntimeException::class);
+        $this->expectExceptionMessage('could not find this transaction reference');
+        $service->verify('unknown-ref');
+    }
+
     public function test_it_verifies_a_transaction_using_the_merchant_reference(): void
     {
         config([
