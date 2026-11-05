@@ -51,12 +51,16 @@ class ApprovedPayment extends Model
         'approved_at',
         'plan_name',
         'plan_price',
+        'status',
+        'reversed_at',
+        'reversal_reason',
     ];
 
     protected $casts = [
         'amount'      => 'decimal:2',
         'plan_price'  => 'decimal:2',
         'approved_at' => 'datetime',
+        'reversed_at' => 'datetime',
     ];
 
     // ──────────────────────────────────────────────────
