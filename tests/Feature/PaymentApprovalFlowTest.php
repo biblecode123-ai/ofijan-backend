@@ -248,7 +248,7 @@ class PaymentApprovalFlowTest extends TestCase
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('subscription_id')->references('id')->on('subscriptions')->onDelete('set null');
             $table->foreign('plan_id')->references('id')->on('plans')->onDelete('set null');
-            $table->foreign('approved_by')->references('id')->on('users')->onDelete('cascade');
+            $table->foreign('approved_by')->references('id')->on('users')->onDelete('set null');
 
             $table->index('approved_at');
             $table->index(['approved_at', 'plan_id']);
