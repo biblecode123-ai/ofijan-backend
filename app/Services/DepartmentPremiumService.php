@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Subscription;
+use App\Models\User;
+use App\Models\UserReward;
+
+/**
+ * Department-scoped Premium entitlement checks.
+ *
+ * The legacy users.is_premium flag is intentionally NOT treated as proof of
+ * department access once payments are enabled: it has no department history.
+ */
+class DepartmentPremiumService
+{
+    public static function hasAccess(User $user, ?int $departmentId): bool
+    {
+        // Preserve Ofijan's existing free-launch behavior while checkout is disabled.
+        if (! SystemSetting::paymentsEnabled()) {
+            return true;
+        }
+
+        if (! $departmentId) {
+            return false;
+        }
+
+        $hasPaidSubscription = Subscription::query()
+            ->where('user_id', $user->id)
+            ->where('department_id', $departmentId)
+            ->where('status', 'active')
+            ->where('start_date', '<=', now())
+            ->where('end_date', '>', now())
+            ->whereHas('plan', function ($query) {
+                $query->where('price', '>', 0)
+                    ->where('name', 'not like', '%tutorial%');
+            })
+            ->exists();
+
+        if ($hasPaidSubscription) {
+            return true;
+        }
+
+        return UserReward::query()
+            ->where('user_id', $user->id)
+            ->where('department_id', $departmentId)
+            ->where('reward_type', 'like', 'premium_%')
+            ->active()
+            ->exists();
+    }
+}
