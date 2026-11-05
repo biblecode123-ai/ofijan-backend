@@ -207,6 +207,32 @@ class ChapaPaymentController extends BaseController
                 return $this->successResponse(['status' => $verifiedStatus, 'payment' => $payment], 'Chapa confirmed that this payment was ' . $verifiedStatus . '.');
             }
 
+            $eventType = strtolower((string) ($event['event'] ?? ''));
+            $eventStatus = strtolower((string) ($event['status'] ?? ''));
+            $reversalStatus = null;
+            if (in_array($eventType, ['charge.refunded', 'charge.reversed'], true)
+                || in_array($eventStatus, ['refunded', 'reversed'], true)
+                || in_array($verifiedStatus, ['refunded', 'reversed'], true)) {
+                $reversalStatus = (str_contains($eventType, 'reversed')
+                    || $eventStatus === 'reversed'
+                    || $verifiedStatus === 'reversed') ? 'reversed' : 'refunded';
+            }
+
+            if ($reversalStatus !== null) {
+                $eventAmount = isset($event['amount']) ? (float) $event['amount'] : (float) $verifiedAmount;
+                $eventCurrency = strtoupper((string) ($event['currency'] ?? $verifiedCurrency));
+                if (abs($verifiedAmount - (float) $payment->amount) > 0.009
+                    || $verifiedCurrency !== 'ETB'
+                    || abs($eventAmount - (float) $payment->amount) > 0.009
+                    || $eventCurrency !== 'ETB') {
+                    \\Log::warning('Chapa reversal event amount or currency mismatch.', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
+                    return response()->json(['message' => 'Payment verification mismatch.'], 409);
+                }
+
+                $this->payments->reverseChapaPayment($payment->id, $reversalStatus);
+                return response()->json(['received' => true], 200);
+            }
+
             if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled', 'failed/cancelled', 'incomplete', 'blocked'], true)) {
                 if ($payment->status !== 'approved') {
                     $payment->update([
@@ -375,6 +401,10 @@ class ChapaPaymentController extends BaseController
         // Unknown references are acknowledged to prevent endless provider retries.
         if (!$payment) {
             \Log::warning('Chapa webhook referenced an unknown transaction.', ['tx_ref' => $txRef]);
+            return response()->json(['received' => true], 200);
+        }
+
+        if (in_array($payment->status, ['refunded', 'reversed'], true)) {
             return response()->json(['received' => true], 200);
         }
 
