@@ -239,6 +239,9 @@ class PaymentApprovalFlowTest extends TestCase
             $table->timestamp('approved_at')->useCurrent();
             $table->string('plan_name', 255)->nullable();
             $table->decimal('plan_price', 10, 2)->default(0);
+            $table->string('status', 30)->default('approved');
+            $table->timestamp('reversed_at')->nullable();
+            $table->string('reversal_reason', 255)->nullable();
             $table->timestamps();
 
             $table->foreign('payment_request_id')->references('id')->on('subscription_payments')->onDelete('cascade');
@@ -573,6 +576,98 @@ class PaymentApprovalFlowTest extends TestCase
         $this->assertStringContainsString('status=failed', $response->headers->get('Location'));
         $this->assertDatabaseHas('subscription_payments', ['id' => $payment->id, 'status' => 'rejected']);
         $this->assertDatabaseMissing('subscriptions', ['subscription_payment_id' => $payment->id]);
+    }
+
+    /** @test */
+    public function signed_chapa_refund_webhook_revokes_only_the_related_subscription()
+    {
+        config([
+            'services.chapa.webhook_secret' => 'test-webhook-secret',
+            'services.chapa.secret_key' => 'CHASECK_TEST-example',
+            'services.chapa.base_url' => 'https://api.chapa.co/v1',
+        ]);
+
+        $txRef = 'OFJ-REFUND-' . strtoupper(uniqid());
+        $this->studentUser->update([
+            'is_premium' => true,
+            'premium_expires_at' => now()->addDays(30),
+        ]);
+
+        $payment = SubscriptionPayment::create([
+            'user_id' => $this->studentUser->id,
+            'department_id' => $this->studentUser->department_id,
+            'plan_id' => $this->premiumPlan->id,
+            'plan_name' => $this->premiumPlan->name,
+            'plan_price' => $this->premiumPlan->price,
+            'plan_duration_days' => $this->premiumPlan->duration_days,
+            'amount' => $this->premiumPlan->price,
+            'payment_method' => 'Chapa',
+            'transaction_id' => $txRef,
+            'status' => 'approved',
+        ]);
+
+        $subscription = Subscription::create([
+            'user_id' => $this->studentUser->id,
+            'department_id' => $this->studentUser->department_id,
+            'plan_id' => $this->premiumPlan->id,
+            'start_date' => now()->subDays(1),
+            'end_date' => now()->addDays(29),
+            'status' => 'active',
+            'subscription_payment_id' => $payment->id,
+        ]);
+
+        ApprovedPayment::create([
+            'payment_request_id' => $payment->id,
+            'user_id' => $this->studentUser->id,
+            'subscription_id' => $subscription->id,
+            'plan_id' => $this->premiumPlan->id,
+            'amount' => $this->premiumPlan->price,
+            'payment_method' => 'Chapa',
+            'transaction_id' => $txRef,
+            'approved_by' => null,
+            'approved_at' => now(),
+            'plan_name' => $this->premiumPlan->name,
+            'plan_price' => $this->premiumPlan->price,
+        ]);
+
+        IlluminateSupportFacadesHttp::fake([
+            'api.chapa.co/v1/transaction/verify/' . $txRef => IlluminateSupportFacadesHttp::response([
+                'status' => 'success',
+                'data' => [
+                    'tx_ref' => $txRef,
+                    'status' => 'success',
+                    'amount' => (string) $this->premiumPlan->price,
+                    'currency' => 'ETB',
+                    'mode' => 'test',
+                ],
+            ], 200),
+        ]);
+
+        $payload = json_encode([
+            'event' => 'charge.refunded',
+            'status' => 'refunded',
+            'tx_ref' => $txRef,
+            'amount' => (string) $this->premiumPlan->price,
+            'currency' => 'ETB',
+            'mode' => 'test',
+        ]);
+        $signature = hash_hmac('sha256', $payload, 'test-webhook-secret');
+
+        $response = $this->call(
+            'POST',
+            '/api/v1/payments/chapa/webhook',
+            [],
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_CHAPA_SIGNATURE' => $signature],
+            $payload
+        );
+
+        $response->assertStatus(200);
+        $this->assertDatabaseHas('subscription_payments', ['id' => $payment->id, 'status' => 'refunded']);
+        $this->assertDatabaseHas('subscriptions', ['id' => $subscription->id, 'status' => 'cancelled']);
+        $this->assertDatabaseHas('approved_payments', ['payment_request_id' => $payment->id, 'status' => 'refunded']);
+        $this->assertDatabaseHas('users', ['id' => $this->studentUser->id, 'is_premium' => false]);
     }
 
     /** @test */
