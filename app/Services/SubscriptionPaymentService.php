@@ -38,7 +38,13 @@ class SubscriptionPaymentService
             ]);
         }
 
-        $plan = Plan::findOrFail($data['plan_id']);
+        $plan = Plan::where('is_active', true)->findOrFail($data['plan_id']);
+
+        if (strcasecmp(trim((string) ($data['payment_method'] ?? '')), 'Chapa') === 0) {
+            throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                'payment_method' => 'Chapa payments must use the secure online checkout endpoint.',
+            ]);
+        }
 
         if (isset($data['amount']) && abs((float) $data['amount'] - (float) $plan->price) > 0.009) {
             throw \Illuminate\Validation\ValidationException::withMessages([
@@ -227,7 +233,7 @@ class SubscriptionPaymentService
     public function initiatePayment(User $user, int $planId, ?int $paymentAccountId = null): SubscriptionPayment
     {
         return DB::transaction(function () use ($user, $planId, $paymentAccountId) {
-            $plan = Plan::findOrFail($planId);
+            $plan = Plan::where('is_active', true)->findOrFail($planId);
 
             $existing = SubscriptionPayment::where('user_id', $user->id)
                 ->where('plan_id', $plan->id)
@@ -237,6 +243,11 @@ class SubscriptionPaymentService
                 ->first();
 
             if ($existing) {
+                if (strcasecmp(trim((string) $existing->payment_method), 'Chapa') === 0) {
+                    throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                        'payment_method' => 'A Chapa checkout is already pending for this plan. Verify it before starting a manual payment.',
+                    ]);
+                }
                 return $existing;
             }
 
@@ -265,7 +276,7 @@ class SubscriptionPaymentService
 
             // Chapa payments require an explicit server-side verification
             // result. Admin receipt approval cannot approve an online payment.
-            if (strcasecmp((string) $payment->payment_method, 'Chapa') === 0
+            if (strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0
                 && ($admin !== null || !$chapaVerified)) {
                 throw new \Exception('Chapa payments can only be approved after successful server-side Chapa verification.');
             }
