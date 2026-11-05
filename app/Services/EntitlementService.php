@@ -161,6 +161,17 @@ class EntitlementService
             return $query;
         }
 
+        // When the content model has a department column, keep other
+        // departments out of the student's discovery list as well as its detail API.
+        if ($user && \Illuminate\Support\Facades\Schema::hasColumn($query->getModel()->getTable(), 'department_id')) {
+            $query->where(function ($departmentQuery) use ($user) {
+                $departmentQuery->whereNull('department_id');
+                if ($user->department_id) {
+                    $departmentQuery->orWhere('department_id', $user->department_id);
+                }
+            });
+        }
+
         $visible = static::visibleAudiences($user);
 
         return $query->where(function ($q) use ($visible, $user) {
