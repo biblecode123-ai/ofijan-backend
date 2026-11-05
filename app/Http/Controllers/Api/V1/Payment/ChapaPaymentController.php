@@ -318,7 +318,7 @@ class ChapaPaymentController extends BaseController
                 if (abs($verifiedAmount - (float) $payment->amount) > 0.009 || $verifiedCurrency !== 'ETB') {
                     return $this->successResponse(['status' => 'pending', 'payment' => $payment], 'Chapa has not confirmed this payment yet.');
                 }
-                $payment = $this->payments->reverseChapaPayment($payment->id, $verifiedStatus);
+                $payment = $this->payments->reverseChapaPayment($payment->id, $verifiedStatus, true);
                 return $this->successResponse(['status' => $verifiedStatus, 'payment' => $payment], 'Chapa confirmed that this payment was ' . $verifiedStatus . '.');
             }
 
@@ -433,6 +433,15 @@ class ChapaPaymentController extends BaseController
 
             $eventType = strtolower((string) ($event['event'] ?? ''));
             $eventStatus = strtolower((string) ($event['status'] ?? ''));
+            $expectedEnvironment = strtolower(trim((string) config('services.chapa.environment')));
+            $eventEnvironment = strtolower(trim((string) ($event['mode'] ?? '')));
+
+            if ($expectedEnvironment !== '' && $eventEnvironment !== ''
+                && !hash_equals($expectedEnvironment, $eventEnvironment)) {
+                \\Log::warning('Chapa webhook event environment mismatch.', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
+                return response()->json(['message' => 'Webhook environment mismatch.'], 409);
+            }
+
             $reversalStatus = null;
 
             if (in_array($eventType, ['charge.refunded', 'charge.reversed'], true)
@@ -444,6 +453,14 @@ class ChapaPaymentController extends BaseController
             }
 
             if ($reversalStatus !== null) {
+                // A signed event is a notification, not the financial source
+                // of truth. Require the server-to-server verification endpoint
+                // to confirm the reversal before removing entitlement.
+                if (!in_array($verifiedStatus, ['refunded', 'reversed'], true)) {
+                    return response()->json(['message' => 'Chapa reversal is not yet confirmed by verification.'], 503);
+                }
+
+                $reversalStatus = $verifiedStatus;
                 $eventAmount = isset($event['amount']) ? (float) $event['amount'] : (float) $verifiedAmount;
                 $eventCurrency = strtoupper((string) ($event['currency'] ?? $verifiedCurrency));
                 if (abs($verifiedAmount - (float) $payment->amount) > 0.009
