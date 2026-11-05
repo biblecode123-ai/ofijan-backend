@@ -1,9 +1,9 @@
 <?php
 
-namespace Tests\\Unit;
+namespace Tests\Unit;
 
-use App\\Models\\SubscriptionPayment;
-use PHPUnit\\Framework\\TestCase;
+use App\Models\SubscriptionPayment;
+use PHPUnit\Framework\TestCase;
 
 class SubscriptionPaymentWorkflowTest extends TestCase
 {
