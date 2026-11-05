@@ -567,7 +567,7 @@ class PaymentController extends BaseController
 
         $durationDays = $payment->plan_duration_days ?? $payment->plan?->duration_days ?? 30;
         $approvedAt = $payment->approved_at ?? now();
-        $subscription = $payment->subscription ?? \\App\\Models\\Subscription::where('subscription_payment_id', $payment->id)->first();
+        $subscription = $payment->subscription ?? \App\Models\Subscription::where('subscription_payment_id', $payment->id)->first();
         $premiumUntil = $subscription?->end_date ?? $approvedAt->copy()->addDays($durationDays);
 
         return $this->successResponse([
