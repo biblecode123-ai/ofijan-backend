@@ -527,7 +527,7 @@ class PublicExamController extends BaseController
                     $mode = 'study';
                 } elseif ($mappedMode === 'gaming') {
                     // Only premium users can get gaming mode
-                    $mode = $user->isPremium() ? 'gaming' : 'test';
+                    $mode = DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) ? 'gaming' : 'test';
                 } else {
                     $mode = $mappedMode;
                 }
@@ -535,10 +535,10 @@ class PublicExamController extends BaseController
                 // Direct mode values - validate user entitlement
                 if ($user === null) {
                     $mode = 'study'; // Guests can only use study mode
-                } elseif ($requestedMode === 'gaming' && ! $user->isPremium()) {
+                } elseif ($requestedMode === 'gaming' && ! DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id)) {
                     // Non-premium users cannot switch to gaming mode
                     $mode = 'test';
-                } elseif ($requestedMode === 'gaming' && $user->isPremium()) {
+                } elseif ($requestedMode === 'gaming' && DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id)) {
                     $mode = 'gaming';
                 } else {
                     $mode = $requestedMode;
