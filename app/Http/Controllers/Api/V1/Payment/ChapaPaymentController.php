@@ -45,35 +45,7 @@ class ChapaPaymentController extends BaseController
             ->first();
 
         if ($existing) {
-            if (strcasecmp(trim((string) $existing->payment_method), 'Chapa') === 0) {
-                if ($existing->gateway_checkout_url) {
-                    return $this->successResponse([
-                        'payment_id' => $existing->id,
-                        'tx_ref' => $existing->transaction_id,
-                        'checkout_url' => $existing->gateway_checkout_url,
-                        'amount' => (float) $existing->amount,
-                        'currency' => 'ETB',
-                        'payment_method' => 'Chapa',
-                        'resumed' => true,
-                    ], 'Your existing Chapa checkout is ready to continue.');
-                }
-
-                return response()->json([
-                    'success' => false,
-                    'message' => 'A previous Chapa checkout has an uncertain initialization result. Verify this transaction before trying again.',
-                    'data' => [
-                        'payment_id' => $existing->id,
-                        'tx_ref' => $existing->transaction_id,
-                        'status' => $existing->status,
-                        'requires_verification' => true,
-                    ],
-                ], 409);
-            }
-
-            return $this->errorResponse(
-                'You already have an open payment request for this plan. Complete or resolve it before starting another payment.',
-                409
-            );
+            return $this->existingPaymentResponse($existing);
         }
 
         if (!$user->department_id) {
@@ -103,7 +75,25 @@ class ChapaPaymentController extends BaseController
         $txRef = 'OFJ' . strtoupper(Str::random(16));
 
         try {
-            $payment = DB::transaction(function () use ($user, $plan, $txRef) {
+            $creation = DB::transaction(function () use ($user, $plan, $txRef) {
+                // Serialize checkout creation per student. Two simultaneous
+                // requests must not both pass the earlier open-payment check.
+                $user->newQuery()
+                    ->whereKey($user->getKey())
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $existing = SubscriptionPayment::where('user_id', $user->id)
+                    ->where('plan_id', $plan->id)
+                    ->whereIn('status', ['pending', 're_upload_requested'])
+                    ->lockForUpdate()
+                    ->latest('id')
+                    ->first();
+
+                if ($existing) {
+                    return ['existing' => $existing];
+                }
+
                 $paymentData = [
                     'user_id' => $user->id,
                     'plan_id' => $plan->id,
@@ -116,15 +106,21 @@ class ChapaPaymentController extends BaseController
                     'notes' => 'Chapa online checkout initiated.',
                 ];
 
-                if (\Illuminate\Support\Facades\Schema::hasColumn('subscription_payments', 'department_id')) {
+                if (\\Illuminate\\Support\\Facades\\Schema::hasColumn('subscription_payments', 'department_id')) {
                     $paymentData['department_id'] = $user->department_id;
                 }
-                if (\Illuminate\Support\Facades\Schema::hasColumn('subscription_payments', 'plan_duration_days')) {
+                if (\\Illuminate\\Support\\Facades\\Schema::hasColumn('subscription_payments', 'plan_duration_days')) {
                     $paymentData['plan_duration_days'] = $plan->duration_days;
                 }
 
-                return SubscriptionPayment::create($paymentData);
+                return ['payment' => SubscriptionPayment::create($paymentData)];
             });
+
+            if (isset($creation['existing'])) {
+                return $this->existingPaymentResponse($creation['existing']);
+            }
+
+            $payment = $creation['payment'];
 
             $returnUrl = config('services.chapa.return_url') ?: rtrim(config('app.frontend_url'), '/') . '/payment/result';
             $checkout = $this->chapa->initialize([
@@ -188,6 +184,42 @@ class ChapaPaymentController extends BaseController
                 ] : null,
             ], 502);
         }
+    }
+
+    /**
+     * Reuse an existing open request instead of creating another charge.
+     */
+    private function existingPaymentResponse(SubscriptionPayment $existing)
+    {
+        if (strcasecmp(trim((string) $existing->payment_method), 'Chapa') === 0) {
+            if ($existing->gateway_checkout_url) {
+                return $this->successResponse([
+                    'payment_id' => $existing->id,
+                    'tx_ref' => $existing->transaction_id,
+                    'checkout_url' => $existing->gateway_checkout_url,
+                    'amount' => (float) $existing->amount,
+                    'currency' => 'ETB',
+                    'payment_method' => 'Chapa',
+                    'resumed' => true,
+                ], 'Your existing Chapa checkout is ready to continue.');
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'A previous Chapa checkout has an uncertain initialization result. Verify this transaction before trying again.',
+                'data' => [
+                    'payment_id' => $existing->id,
+                    'tx_ref' => $existing->transaction_id,
+                    'status' => $existing->status,
+                    'requires_verification' => true,
+                ],
+            ], 409);
+        }
+
+        return $this->errorResponse(
+            'You already have an open payment request for this plan. Complete or resolve it before starting another payment.',
+            409
+        );
     }
 
     /**
