@@ -27,7 +27,8 @@ class DepartmentPremiumService
             return true;
         }
 
-        if (! $departmentId) {
+        if (! $departmentId || ! $user->department_id
+            || (int) $departmentId !== (int) $user->department_id) {
             return false;
         }
 
