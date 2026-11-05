@@ -135,6 +135,19 @@ class PaymentController extends BaseController
                 return response()->json($denial, 422);
             }
 
+            $openChapaPayment = SubscriptionPayment::where('user_id', $user->id)
+                ->where('plan_id', $plan->id)
+                ->where('payment_method', 'Chapa')
+                ->whereIn('status', ['pending', 're_upload_requested'])
+                ->exists();
+
+            if ($openChapaPayment) {
+                return $this->errorResponse(
+                    'A Chapa checkout is already pending for this plan. Continue or verify that transaction instead.',
+                    409
+                );
+            }
+
             $payment = $this->paymentService->initiatePayment($user, $plan->id, $request->payment_account_id);
 
             return $this->createdResponse([
@@ -982,6 +995,9 @@ class PaymentController extends BaseController
             'plan_name'            => $payment->plan_name ?? $payment->plan?->name,
             'payment_method'       => $payment->payment_method,
             'transaction_id'       => $payment->transaction_id,
+            'checkout_url'         => strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0
+                ? $payment->gateway_checkout_url
+                : null,
             'payment_date'         => $payment->payment_date?->format('M d, Y'),
             'submitted_at'         => $payment->created_at?->format('M d, Y h:i A'),
             'admin_note'           => $payment->admin_note,
