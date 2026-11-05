@@ -189,29 +189,45 @@ class UserController extends BaseController
             // Entitlement-aware plan filters: include active subscription-backed Premium/Tutorial
             // users as well as valid legacy user flags. Do not rely on the flag alone.
             $activePremium = function ($q) {
-                $q->where('status', 'active')->where('end_date', '>', now())
-                    ->whereHas('plan', fn ($p) => $p->where('name', 'like', '%premium%'));
+                $q->where('status', 'active')
+                    ->where('start_date', '<=', now())
+                    ->where('end_date', '>', now())
+                    ->whereColumn('subscriptions.department_id', 'users.department_id')
+                    ->whereHas('plan', fn ($p) => $p
+                        ->where('price', '>', 0)
+                        ->where('name', 'not like', '%tutorial%'));
+            };
+            $activePremiumReward = function ($q) {
+                $q->where('status', 'active')
+                    ->where('start_date', '<=', now())
+                    ->where('end_date', '>', now())
+                    ->whereColumn('user_rewards.department_id', 'users.department_id')
+                    ->where('reward_type', 'like', 'premium_%');
             };
             $activeTutorial = function ($q) {
                 $q->where('status', 'active')->where('end_date', '>', now())
                     ->whereHas('plan', fn ($p) => $p->where('name', 'like', '%tutorial%'));
             };
-            $legacyPremium = fn ($q) => $q->where('is_premium', true)
-                ->whereNotNull('premium_expires_at')->where('premium_expires_at', '>', now());
 
+            $freeLaunch = ! \App\Models\SystemSetting::paymentsEnabled();
             $plan = $request->input('plan');
             if ($plan === 'premium' || ($request->has('is_premium') && $request->boolean('is_premium'))) {
-                $query->where(fn ($q) => $q->where($legacyPremium)->orWhereHas('subscriptions', $activePremium));
+                if (! $freeLaunch) {
+                    $query->where(fn ($q) => $q
+                        ->whereHas('subscriptions', $activePremium)
+                        ->orWhereHas('rewards', $activePremiumReward));
+                }
             } elseif ($plan === 'tutorial') {
                 $query->whereHas('subscriptions', $activeTutorial);
-            } elseif ($plan === 'free' || ($request->has('is_premium') && !$request->boolean('is_premium'))) {
-                $query->where(fn ($q) => $q
-                    ->where(fn ($legacy) => $legacy->where('is_premium', false)
-                        ->orWhereNull('premium_expires_at')
-                        ->orWhere('premium_expires_at', '<=', now()))
-                    ->whereDoesntHave('subscriptions', $activePremium)
-                    ->whereDoesntHave('subscriptions', $activeTutorial));
-            } elseif ($plan === 'all' || !$plan) {
+            } elseif ($plan === 'free' || ($request->has('is_premium') && ! $request->boolean('is_premium'))) {
+                if ($freeLaunch) {
+                    $query->whereRaw('1 = 0');
+                } else {
+                    $query->whereDoesntHave('subscriptions', $activePremium)
+                        ->whereDoesntHave('rewards', $activePremiumReward)
+                        ->whereDoesntHave('subscriptions', $activeTutorial);
+                }
+            } elseif ($plan === 'all' || ! $plan) {
                 // No plan restriction.
             }
 
