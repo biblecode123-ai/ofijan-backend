@@ -131,6 +131,20 @@ class SubscriptionPaymentService
             $transactionId = $data['transaction_id'] ?? 'MANUAL-' . $user->id . '-' . now()->timestamp;
             $paymentMethod = $data['payment_method'] ?? 'Manual';
 
+            // Never let a manual receipt submission mutate an existing Chapa
+            // transaction (or let a client relabel a payment as another method).
+            if ($existingPending && strcasecmp((string) $existingPending->payment_method, 'Chapa') === 0) {
+                throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                    'payment_method' => 'A Chapa checkout is already pending for this plan. Verify or resolve that transaction before submitting a manual receipt.',
+                ]);
+            }
+
+            if (strcasecmp((string) $paymentMethod, 'Chapa') === 0) {
+                throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                    'payment_method' => 'Chapa payments must be initiated through the secure Chapa checkout endpoint.',
+                ]);
+            }
+
             if ($existingPending) {
                 $oldStatus = $existingPending->status;
 
