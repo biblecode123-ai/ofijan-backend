@@ -58,11 +58,27 @@ class ChapaPaymentController extends BaseController
         $existing = SubscriptionPayment::where('user_id', $user->id)
             ->where('plan_id', $plan->id)
             ->whereIn('status', ['pending', 're_upload_requested'])
+            ->latest('id')
             ->first();
 
         if ($existing) {
+            // If the browser closed after Chapa initialized, return the exact
+            // owned checkout instead of forcing a duplicate charge attempt.
+            if (strcasecmp(trim((string) $existing->payment_method), 'Chapa') === 0
+                && $existing->gateway_checkout_url) {
+                return $this->successResponse([
+                    'payment_id' => $existing->id,
+                    'tx_ref' => $existing->transaction_id,
+                    'checkout_url' => $existing->gateway_checkout_url,
+                    'amount' => (float) $existing->amount,
+                    'currency' => 'ETB',
+                    'payment_method' => 'Chapa',
+                    'resumed' => true,
+                ], 'Your existing Chapa checkout is ready to continue.');
+            }
+
             return $this->errorResponse(
-                'You already have an open payment request for this plan. Complete or resolve it before starting another payment.',
+                'You already have an open payment request for this plan. Verify or resolve it before starting another payment.',
                 409
             );
         }
