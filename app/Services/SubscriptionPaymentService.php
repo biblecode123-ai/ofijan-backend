@@ -517,21 +517,9 @@ class SubscriptionPaymentService
                     }
                 }
 
-                $latestExpiry = Subscription::where('user_id', $payment->user_id)
-                    ->where('status', 'active')
-                    ->where('end_date', '>', now())
-                    ->max('end_date');
-
-                $userUpdates = [];
-                if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'is_premium')) {
-                    $userUpdates['is_premium'] = $latestExpiry !== null;
-                }
-                if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'premium_expires_at')) {
-                    $userUpdates['premium_expires_at'] = $latestExpiry;
-                }
-                if ($userUpdates && $payment->user) {
-                    $payment->user->update($userUpdates);
-                }
+                // DepartmentPremiumService reads active department-scoped
+                // subscriptions and rewards. Do not rewrite legacy global
+                // Premium flags here; they may represent unrelated grants.
             } else {
                 // A refund/reversal received before local approval cannot grant
                 // access; close the request so it cannot later be manually approved.
