@@ -7,6 +7,7 @@ use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\UserReward;
 use App\Models\Subscription;
+use App\Services\SubscriptionPaymentService;
 use App\Services\DepartmentPremiumService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -106,6 +107,30 @@ class DepartmentScopedPremiumTest extends TestCase
         ]);
 
         $this->assertFalse(DepartmentPremiumService::hasAccess($user, $this->departmentA));
+    }
+
+    public function test_payment_department_snapshot_is_copied_to_subscription_and_not_transferred(): void
+    {
+        $user = User::factory()->create(['department_id' => $this->departmentA]);
+        $plan = $this->premiumPlan();
+
+        $payments = app(SubscriptionPaymentService::class);
+        $payment = $payments->createPayment($user, ['plan_id' => $plan->id]);
+
+        $this->assertSame($this->departmentA, (int) $payment->department_id);
+
+        $payments->approvePayment($payment->id);
+
+        $subscription = Subscription::where('subscription_payment_id', $payment->id)->firstOrFail();
+        $this->assertSame($this->departmentA, (int) $subscription->department_id);
+        $this->assertTrue(DepartmentPremiumService::hasAccess($user, $this->departmentA));
+
+        // A later profile change must not rewrite the purchase snapshot or
+        // make the old department subscription follow the student.
+        $user->update(['department_id' => $this->departmentB]);
+        $this->assertSame($this->departmentA, (int) $subscription->fresh()->department_id);
+        $this->assertFalse(DepartmentPremiumService::hasAccess($user, $this->departmentA));
+        $this->assertFalse(DepartmentPremiumService::hasAccess($user, $this->departmentB));
     }
 
     public function test_points_reward_unlocks_only_its_recorded_department(): void
