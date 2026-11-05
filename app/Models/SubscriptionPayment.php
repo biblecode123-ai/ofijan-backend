@@ -216,6 +216,11 @@ class SubscriptionPayment extends Model
             && in_array($this->status, ['pending', 're_upload_requested'], true);
     }
 
+    public function getRequiresAdminReviewAttribute(): bool
+    {
+        return $this->requiresAdminReview();
+    }
+
     /** Returns true only when an administrator may act on this payment. */
     public function isActionable(): bool
     {
