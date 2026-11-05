@@ -154,6 +154,10 @@ class PaymentApprovalFlowTest extends TestCase
             $table->unsignedBigInteger('plan_id')->nullable();
             $table->string('plan_name')->nullable();
             $table->decimal('plan_price', 10, 2)->default(0);
+            $table->unsignedInteger('plan_duration_days')->nullable();
+            $table->unsignedBigInteger('department_id')->nullable();
+            $table->string('gateway_reference')->nullable();
+            $table->text('gateway_checkout_url')->nullable();
             $table->unsignedBigInteger('payment_account_id')->nullable();
             $table->decimal('amount', 10, 2)->default(0);
             $table->string('transaction_id')->nullable();
@@ -206,6 +210,7 @@ class PaymentApprovalFlowTest extends TestCase
         Schema::create('subscriptions', function ($table) {
             $table->id();
             $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('department_id')->nullable();
             $table->unsignedBigInteger('plan_id')->nullable();
             $table->timestamp('start_date');
             $table->timestamp('end_date');
@@ -223,14 +228,14 @@ class PaymentApprovalFlowTest extends TestCase
 
         Schema::create('approved_payments', function ($table) {
             $table->id();
-            $table->unsignedBigInteger('payment_request_id');
+            $table->unsignedBigInteger('payment_request_id')->unique();
             $table->unsignedBigInteger('user_id');
             $table->unsignedBigInteger('subscription_id')->nullable();
             $table->unsignedBigInteger('plan_id')->nullable();
             $table->decimal('amount', 10, 2)->default(0);
             $table->string('payment_method', 100)->nullable();
             $table->string('transaction_id', 255)->nullable();
-            $table->unsignedBigInteger('approved_by');
+            $table->unsignedBigInteger('approved_by')->nullable();
             $table->timestamp('approved_at')->useCurrent();
             $table->string('plan_name', 255)->nullable();
             $table->decimal('plan_price', 10, 2)->default(0);
@@ -415,9 +420,9 @@ class PaymentApprovalFlowTest extends TestCase
         ]);
 
         try {
-            app(\\App\\Services\\SubscriptionPaymentService::class)->approvePayment($payment->id);
+            app(\App\\Services\\SubscriptionPaymentService::class)->approvePayment($payment->id);
             $this->fail('A Chapa payment must not be approved without server-side verification.');
-        } catch (\\Exception $e) {
+        } catch (\Exception $e) {
             $this->assertStringContainsString('server-side Chapa verification', $e->getMessage());
         }
 
@@ -428,6 +433,86 @@ class PaymentApprovalFlowTest extends TestCase
         $this->assertDatabaseMissing('subscriptions', [
             'subscription_payment_id' => $payment->id,
         ]);
+    }
+
+    /** @test */
+    public function chapa_webhook_rejects_missing_or_invalid_signature()
+    {
+        config(['services.chapa.webhook_secret' => 'test-webhook-secret']);
+
+        $payload = json_encode([
+            'event' => 'charge.success',
+            'tx_ref' => 'OFJ-UNTRUSTED-' . uniqid(),
+            'status' => 'success',
+        ]);
+
+        $response = $this->call(
+            'POST',
+            '/api/v1/payments/chapa/webhook',
+            [],
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_X_CHAPA_SIGNATURE' => str_repeat('0', 64)],
+            $payload
+        );
+
+        $response->assertStatus(401);
+    }
+
+    /** @test */
+    public function valid_chapa_webhook_verifies_and_fulfills_once()
+    {
+        config([
+            'services.chapa.webhook_secret' => 'test-webhook-secret',
+            'services.chapa.secret_key' => 'CHASECK_TEST-example',
+            'services.chapa.base_url' => 'https://api.chapa.co/v1',
+        ]);
+
+        $txRef = 'OFJ-WEBHOOK-' . strtoupper(uniqid());
+        $payment = SubscriptionPayment::create([
+            'user_id' => $this->studentUser->id,
+            'department_id' => $this->studentUser->department_id,
+            'plan_id' => $this->premiumPlan->id,
+            'plan_name' => $this->premiumPlan->name,
+            'plan_price' => $this->premiumPlan->price,
+            'plan_duration_days' => $this->premiumPlan->duration_days,
+            'amount' => $this->premiumPlan->price,
+            'payment_method' => 'Chapa',
+            'transaction_id' => $txRef,
+            'status' => 'pending',
+        ]);
+
+        \\Illuminate\\Support\\Facades\\Http::fake([
+            'api.chapa.co/v1/transaction/verify/' . $txRef => \\Illuminate\\Support\\Facades\\Http::response([
+                'status' => 'success',
+                'data' => [
+                    'tx_ref' => $txRef,
+                    'status' => 'success',
+                    'amount' => (string) $this->premiumPlan->price,
+                    'currency' => 'ETB',
+                ],
+            ], 200),
+        ]);
+
+        $payload = json_encode(['event' => 'charge.success', 'tx_ref' => $txRef, 'status' => 'success']);
+        $signature = hash_hmac('sha256', $payload, 'test-webhook-secret');
+
+        for ($attempt = 0; $attempt < 2; $attempt++) {
+            $response = $this->call(
+                'POST',
+                '/api/v1/payments/chapa/webhook',
+                [],
+                [],
+                [],
+                ['CONTENT_TYPE' => 'application/json', 'HTTP_X_CHAPA_SIGNATURE' => $signature],
+                $payload
+            );
+            $response->assertStatus(200);
+        }
+
+        $this->assertDatabaseHas('subscription_payments', ['id' => $payment->id, 'status' => 'approved']);
+        $this->assertSame(1, Subscription::where('subscription_payment_id', $payment->id)->count());
+        $this->assertSame(1, ApprovedPayment::where('payment_request_id', $payment->id)->count());
     }
 
     /** @test */
