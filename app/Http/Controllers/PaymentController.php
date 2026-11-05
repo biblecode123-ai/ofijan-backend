@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Plan;
+use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
 use App\Services\PremiumEligibilityService;
 use App\Services\SubscriptionPaymentService;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 
 /**
  * Legacy payment API (backward-compatible /api/* routes).
