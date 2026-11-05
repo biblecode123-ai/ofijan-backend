@@ -643,12 +643,13 @@ class PaymentApprovalFlowTest extends TestCase
     }
 
     /** @test */
-    public function failed_chapa_callback_marks_payment_rejected_for_retry()
+    public function failed_chapa_callback_keeps_request_open_during_retry_window()
     {
         config([
             'services.chapa.secret_key' => 'CHASECK_TEST-example',
             'services.chapa.base_url' => 'https://api.chapa.co/v1',
             'services.chapa.environment' => 'test',
+            'services.chapa.retry_window_minutes' => 60,
         ]);
 
         $txRef = 'OFJ-FAILED-' . strtoupper(uniqid());
@@ -682,8 +683,52 @@ class PaymentApprovalFlowTest extends TestCase
 
         $response->assertRedirect();
         $this->assertStringContainsString('status=failed', $response->headers->get('Location'));
-        $this->assertDatabaseHas('subscription_payments', ['id' => $payment->id, 'status' => 'rejected']);
+        $this->assertDatabaseHas('subscription_payments', ['id' => $payment->id, 'status' => 'pending']);
         $this->assertDatabaseMissing('subscriptions', ['subscription_payment_id' => $payment->id]);
+    }
+
+    /** @test */
+    public function failed_chapa_callback_closes_request_after_retry_window()
+    {
+        config([
+            'services.chapa.secret_key' => 'CHASECK_TEST-example',
+            'services.chapa.base_url' => 'https://api.chapa.co/v1',
+            'services.chapa.environment' => 'test',
+            'services.chapa.retry_window_minutes' => 0,
+        ]);
+
+        $txRef = 'OFJ-FAILED-EXPIRED-' . strtoupper(uniqid());
+        $payment = SubscriptionPayment::create([
+            'user_id' => $this->studentUser->id,
+            'department_id' => $this->studentUser->department_id,
+            'plan_id' => $this->premiumPlan->id,
+            'plan_name' => $this->premiumPlan->name,
+            'plan_price' => $this->premiumPlan->price,
+            'plan_duration_days' => $this->premiumPlan->duration_days,
+            'amount' => $this->premiumPlan->price,
+            'payment_method' => 'Chapa',
+            'transaction_id' => $txRef,
+            'status' => 'pending',
+        ]);
+
+        Http::fake([
+            'api.chapa.co/v1/transaction/verify/' . $txRef => Http::response([
+                'status' => 'success',
+                'data' => [
+                    'tx_ref' => $txRef,
+                    'status' => 'failed',
+                    'amount' => (string) $this->premiumPlan->price,
+                    'currency' => 'ETB',
+                    'mode' => 'test',
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->get('/api/v1/payments/chapa/callback?tx_ref=' . urlencode($txRef));
+
+        $response->assertRedirect();
+        $this->assertStringContainsString('status=failed', $response->headers->get('Location'));
+        $this->assertDatabaseHas('subscription_payments', ['id' => $payment->id, 'status' => 'rejected']);
     }
 
     /** @test */
