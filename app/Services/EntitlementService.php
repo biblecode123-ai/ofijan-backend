@@ -163,22 +163,22 @@ class EntitlementService
 
         // When the content model has a department column, keep other
         // departments out of the student's discovery list as well as its detail API.
-        if ($user && \Illuminate\Support\Facades\Schema::hasColumn($query->getModel()->getTable(), 'department_id')) {
+        if (\Illuminate\Support\Facades\Schema::hasColumn($query->getModel()->getTable(), 'department_id')) {
             $query->where(function ($departmentQuery) use ($user) {
                 $departmentQuery->whereNull('department_id');
-                if ($user->department_id) {
+                if ($user?->department_id) {
                     $departmentQuery->orWhere('department_id', $user->department_id);
                 }
             });
         }
 
-        if ($user && $query->getModel() instanceof \App\Models\StudyMaterial) {
+        if ($query->getModel() instanceof \App\Models\StudyMaterial) {
             $query->where(function ($scope) use ($user) {
                 $scope->where(function ($global) {
                     $global->whereNull('department_id')->whereNull('course_id');
                 });
 
-                if ($user->department_id) {
+                if ($user?->department_id) {
                     $scope->orWhere('department_id', $user->department_id)
                         ->orWhereHas('course.departments', fn ($department) => $department->where('departments.id', $user->department_id));
                 }
