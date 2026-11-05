@@ -25,6 +25,19 @@ class SubscriptionPaymentService
 
     public function createPayment(User $user, array $data): SubscriptionPayment
     {
+        if (! $user->department_id) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'department_id' => 'Select your department before purchasing Premium.',
+            ]);
+        }
+
+        $eligibilityDenial = PremiumEligibilityService::denial($user);
+        if ($eligibilityDenial !== null) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'department_id' => $eligibilityDenial['message'],
+            ]);
+        }
+
         $plan = Plan::findOrFail($data['plan_id']);
 
         // Build insert data with only columns that exist in the table
