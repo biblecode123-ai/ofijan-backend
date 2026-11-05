@@ -58,6 +58,13 @@ class SubscriptionController extends Controller
         }
 
         $user = User::findOrFail($id);
+        $departmentId = (int) $request->input('department_id');
+        if (! $user->department_id || (int) $user->department_id !== $departmentId) {
+            return response()->json([
+                'success' => false,
+                'message' => 'The selected department must match the student\'s current department.',
+            ], 422);
+        }
         $admin = $request->user();
 
         $durationDays = (int) $request->input('duration_days', 365);
@@ -152,6 +159,13 @@ class SubscriptionController extends Controller
         }
 
         $user = User::findOrFail($id);
+        $departmentId = (int) $request->input('department_id');
+        if (! $user->department_id || (int) $user->department_id !== $departmentId) {
+            return response()->json([
+                'success' => false,
+                'message' => 'The selected department must match the student\'s current department.',
+            ], 422);
+        }
         $admin = $request->user();
 
         $durationDays = (int) $request->input('duration_days', 365);
