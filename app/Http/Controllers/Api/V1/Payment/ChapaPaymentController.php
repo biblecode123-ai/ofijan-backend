@@ -413,7 +413,7 @@ class ChapaPaymentController extends BaseController
                     || $verifiedCurrency !== 'ETB'
                     || abs($eventAmount - (float) $payment->amount) > 0.009
                     || $eventCurrency !== 'ETB') {
-                    \\Log::warning('Chapa reversal event amount or currency mismatch.', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
+                    \Log::warning('Chapa reversal event amount or currency mismatch.', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
                     return response()->json(['message' => 'Payment verification mismatch.'], 409);
                 }
 
