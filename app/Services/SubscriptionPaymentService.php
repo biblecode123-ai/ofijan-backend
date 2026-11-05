@@ -46,7 +46,7 @@ class SubscriptionPaymentService
             ]);
         }
 
-        if (isset($data['amount']) && abs((float) $data['amount'] - (float) $plan->price) > 0.009) {
+        if (isset($data['amount']) && number_format((float) $data['amount'], 2, '.', '') !== number_format((float) $plan->price, 2, '.', '')) {
             throw \Illuminate\Validation\ValidationException::withMessages([
                 'amount' => 'The submitted amount does not match the selected plan price.',
             ]);
