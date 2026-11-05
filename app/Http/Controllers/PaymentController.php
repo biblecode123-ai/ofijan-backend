@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Plan;
+use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
 use App\Services\PremiumEligibilityService;
 use App\Services\SubscriptionPaymentService;
