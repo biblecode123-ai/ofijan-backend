@@ -47,9 +47,13 @@ class SubscriptionController extends BaseController
         $durationDays = (int) $request->input('duration_days', 365);
 
         // Extend from current expiry if still active, otherwise from now
-        $baseDate = ($user->premium_expires_at && $user->premium_expires_at->isFuture())
-            ? $user->premium_expires_at
-            : now();
+        $currentDepartmentEnd = Subscription::where('user_id', $user->id)
+            ->where('department_id', (int) $request->input('department_id'))
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->orderByDesc('end_date')
+            ->value('end_date');
+        $baseDate = $currentDepartmentEnd ? \\Illuminate\\Support\\Carbon::parse($currentDepartmentEnd) : now();
 
         $startDate = $baseDate;
         $endDate = $baseDate->copy()->addDays($durationDays);
@@ -112,9 +116,13 @@ class SubscriptionController extends BaseController
         $durationDays = (int) $request->input('duration_days', 365);
 
         // Extend from current expiry if still active, otherwise from now
-        $baseDate = ($user->premium_expires_at && $user->premium_expires_at->isFuture())
-            ? $user->premium_expires_at
-            : now();
+        $currentDepartmentEnd = Subscription::where('user_id', $user->id)
+            ->where('department_id', (int) $request->input('department_id'))
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->orderByDesc('end_date')
+            ->value('end_date');
+        $baseDate = $currentDepartmentEnd ? \\Illuminate\\Support\\Carbon::parse($currentDepartmentEnd) : now();
 
         $startDate = $baseDate;
         $endDate = $baseDate->copy()->addDays($durationDays);
