@@ -36,12 +36,6 @@ class ChapaPaymentController extends BaseController
 
         $user = $request->user();
 
-        // Fail before creating a pending payment row if deployment credentials
-        // are missing; configuration errors must not strand a student's plan.
-        if (trim((string) config('services.chapa.secret_key')) === '') {
-            return $this->errorResponse('Chapa checkout is temporarily unavailable because payment credentials are not configured.', 503);
-        }
-
         if (!$user->department_id) {
             return response()->json([
                 'success' => false,
@@ -101,6 +95,12 @@ class ChapaPaymentController extends BaseController
                 'You already have an open payment request for this plan. Complete or resolve it before starting another payment.',
                 409
             );
+        }
+
+        // Fail before creating a pending payment row if deployment credentials
+        // are missing; configuration errors must not strand a student's plan.
+        if (trim((string) config('services.chapa.secret_key')) === '') {
+            return $this->errorResponse('Chapa checkout is temporarily unavailable because payment credentials are not configured.', 503);
         }
 
         $nameParts = preg_split('/\s+/', trim((string) $user->name), 2);
