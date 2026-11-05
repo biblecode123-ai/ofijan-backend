@@ -241,9 +241,17 @@ class ChapaPaymentController extends BaseController
     {
         $signature = $request->header('Chapa-Signature');
         $secret = config('services.chapa.webhook_secret');
-        if ($secret && $signature) {
+
+        // Security: If a webhook secret is configured, require a valid signature.
+        if ($secret) {
+            if (!$signature) {
+                \Log::warning('Chapa webhook received without signature.');
+                return response()->json(['message' => 'Signature missing'], 401);
+            }
+
             $computed = hash_hmac('sha256', $request->getContent(), $secret);
             if (!hash_equals($computed, $signature)) {
+                \Log::warning('Chapa webhook invalid signature.');
                 return response()->json(['message' => 'Invalid signature'], 401);
             }
         }

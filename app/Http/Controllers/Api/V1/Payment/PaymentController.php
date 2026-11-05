@@ -938,6 +938,8 @@ class PaymentController extends BaseController
             'amount'               => (float) $payment->amount,
             'plan_name'            => $payment->plan_name ?? $payment->plan?->name,
             'payment_method'       => $payment->payment_method,
+            'payment_flow'         => $payment->payment_method === 'Chapa' ? 'chapa_gateway' : 'manual_review',
+            'requires_admin_review'=> $payment->payment_method !== 'Chapa' && in_array($payment->status, ['pending', 're_upload_requested']),
             'transaction_id'       => $payment->transaction_id,
             'payment_date'         => $payment->payment_date?->format('M d, Y'),
             'submitted_at'         => $payment->created_at?->format('M d, Y h:i A'),
