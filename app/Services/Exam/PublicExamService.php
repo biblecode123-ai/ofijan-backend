@@ -188,8 +188,8 @@ class PublicExamService
                     ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_LOGIN'
                 );
             }
-            $isPremium = $user->subscriptions()->where('status', 'active')->exists();
-            if (!$isPremium) {
+            $hasDepartmentPremium = DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial();
+            if (! $hasDepartmentPremium) {
                 throw new \App\Exceptions\PremiumRequiredException(
                     ($isQuiz ? 'Quiz' : 'Gaming') . ' exams require a premium subscription. Please upgrade to access.',
                     ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_PREMIUM'
@@ -368,7 +368,7 @@ class PublicExamService
         $totalQuestions = $exam->questions->count();
         $questionsToAttempt = $questionLimit > 0 ? min($questionLimit, $totalQuestions) : $totalQuestions;
 
-        $mode = $user === null ? 'study' : (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial() ? 'gaming' : 'test');
+        $mode = $user === null ? 'study' : ((DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial()) ? 'gaming' : 'test');
 
         if ($requestedMode) {
             $modeMap = [
