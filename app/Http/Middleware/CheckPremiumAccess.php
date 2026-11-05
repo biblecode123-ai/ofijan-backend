@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\EntitlementService;
+use App\Services\DepartmentPremiumService;
 use App\Services\PremiumEligibilityService;
 use Closure;
 use Illuminate\Http\Request;
@@ -43,7 +44,7 @@ class CheckPremiumAccess
         }
 
         // Check if user has premium status (includes both legacy and subscription-based)
-        if (! $user->isPremium()) {
+        if (! (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial())) {
             return response()->json([
                 'success' => false,
                 'message' => 'Premium subscription required',
