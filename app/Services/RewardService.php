@@ -164,7 +164,7 @@ class RewardService
     public function awardCustomReward(User $user, string $rewardType, array $meta = [], ?int $departmentId = null): UserReward
     {
         if (str_starts_with($rewardType, 'premium_') && ! $departmentId) {
-            throw new \\InvalidArgumentException('A department is required for an admin-awarded Premium reward.');
+            throw new \InvalidArgumentException('A department is required for an admin-awarded Premium reward.');
         }
 
         $attributes = [
@@ -178,7 +178,7 @@ class RewardService
         ];
 
         if (str_starts_with($rewardType, 'premium_')
-            && \\Illuminate\\Support\\Facades\\Schema::hasColumn('user_rewards', 'department_id')) {
+            && \Illuminate\Support\Facades\Schema::hasColumn('user_rewards', 'department_id')) {
             $attributes['department_id'] = $departmentId;
         }
 
