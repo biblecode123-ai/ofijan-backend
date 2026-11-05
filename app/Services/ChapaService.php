@@ -15,7 +15,24 @@ class ChapaService
     {
         $configuredBaseUrl = trim((string) config('services.chapa.base_url', 'https://api.chapa.co/v1'));
         $this->baseUrl = rtrim($configuredBaseUrl !== '' ? $configuredBaseUrl : 'https://api.chapa.co/v1', '/');
-        $this->secretKey = config('services.chapa.secret_key');
+        $this->secretKey = is_string(config('services.chapa.secret_key'))
+            ? trim((string) config('services.chapa.secret_key'))
+            : null;
+
+        $environment = strtolower(trim((string) config('services.chapa.environment')));
+        if ($environment !== '' && !in_array($environment, ['test', 'live'], true)) {
+            throw new RuntimeException('CHAPA_ENVIRONMENT must be either test or live.');
+        }
+
+        if ($environment !== '' && $this->secretKey !== null && $this->secretKey !== '') {
+            $isTestKey = str_starts_with($this->secretKey, 'CHASECK_TEST-');
+            $isLiveKey = str_starts_with($this->secretKey, 'CHASECK-') && !$isTestKey;
+
+            if (($environment === 'test' && !$isTestKey)
+                || ($environment === 'live' && !$isLiveKey)) {
+                throw new RuntimeException('The configured Chapa secret key prefix does not match CHAPA_ENVIRONMENT.');
+            }
+        }
 
         $parts = parse_url($this->baseUrl);
         $allowedHosts = ['api.chapa.co'];
