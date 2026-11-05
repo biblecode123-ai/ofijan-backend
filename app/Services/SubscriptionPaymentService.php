@@ -244,6 +244,7 @@ class SubscriptionPaymentService
 
             // Repeated provider callbacks and verification requests are safe.
             if ($payment->isApproved()) {
+                DB::commit();
                 return $payment->load('user', 'plan', 'admin', 'paymentAccount');
             }
 
@@ -251,11 +252,11 @@ class SubscriptionPaymentService
             // result. Admin receipt approval cannot approve an online payment.
             if (strcasecmp((string) $payment->payment_method, 'Chapa') === 0
                 && ($admin !== null || !$chapaVerified)) {
-                throw new \\Exception('Chapa payments can only be approved after successful server-side Chapa verification.');
+                throw new \Exception('Chapa payments can only be approved after successful server-side Chapa verification.');
             }
 
             if (!$payment->isActionable()) {
-                throw new \\Exception('Payment can only be approved when status is pending or re-upload-requested.');
+                throw new \Exception('Payment can only be approved when status is pending or re-upload-requested.');
             }
 
             // Resolve relationships safely in case FK pointers are broken or un-hydrated
@@ -278,20 +279,20 @@ class SubscriptionPaymentService
             $oldStatus = $payment->status;
             $durationDays = (int) ($payment->plan_duration_days ?? $plan->duration_days ?? 30);
             if ($durationDays < 1) {
-                throw new \\Exception('The purchased plan has an invalid subscription duration.');
+                throw new \Exception('The purchased plan has an invalid subscription duration.');
             }
 
             $startDate = now();
-            $subscriptionEndColumn = \\Illuminate\\Support\\Facades\\Schema::hasColumn('subscriptions', 'end_date')
+            $subscriptionEndColumn = \Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'end_date')
                 ? 'end_date'
-                : (\\Illuminate\\Support\\Facades\\Schema::hasColumn('subscriptions', 'expires_at') ? 'expires_at' : null);
+                : (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'expires_at') ? 'expires_at' : null);
 
             if ($subscriptionEndColumn !== null) {
                 $activeSubscriptions = Subscription::where('user_id', $user->id)
                     ->where('status', 'active')
                     ->where($subscriptionEndColumn, '>', now());
 
-                if (\\Illuminate\\Support\\Facades\\Schema::hasColumn('subscriptions', 'department_id')) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'department_id')) {
                     $activeSubscriptions->where('department_id', $payment->department_id);
                 }
 
@@ -349,8 +350,8 @@ class SubscriptionPaymentService
 
             // Financial ledger creation is part of the approval transaction.
             // Fail closed: never grant an entitlement without its revenue record.
-            if (!\\Illuminate\\Support\\Facades\\Schema::hasTable('approved_payments')) {
-                throw new \\RuntimeException('Approved-payment ledger table is missing; payment approval was rolled back.');
+            if (!\Illuminate\Support\Facades\Schema::hasTable('approved_payments')) {
+                throw new \RuntimeException('Approved-payment ledger table is missing; payment approval was rolled back.');
             }
 
             $approvedData = [
@@ -368,7 +369,7 @@ class SubscriptionPaymentService
             ];
             $filteredApproved = [];
             foreach ($approvedData as $col => $val) {
-                if (\\Illuminate\\Support\\Facades\\Schema::hasColumn('approved_payments', $col)) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn('approved_payments', $col)) {
                     $filteredApproved[$col] = $val;
                 }
             }
