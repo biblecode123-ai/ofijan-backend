@@ -281,7 +281,13 @@ class SubscriptionPaymentService
                 throw new \Exception('Chapa payments can only be approved after successful server-side Chapa verification.');
             }
 
-            if (!$payment->isActionable()) {
+            $isVerifiedChapaPayment = strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0 && $chapaVerified;
+            $isLateVerifiedChapaSuccess = $isVerifiedChapaPayment && $payment->status === 'rejected';
+
+            // A delayed provider success can arrive after an earlier failed
+            // notification closed the request. A fresh server verification
+            // may reconcile that same Chapa transaction; manual methods cannot.
+            if (!$payment->isActionable() && !$isLateVerifiedChapaSuccess) {
                 throw new \Exception('Payment can only be approved when status is pending or re-upload-requested.');
             }
 
@@ -338,6 +344,8 @@ class SubscriptionPaymentService
                 'status'      => 'approved',
                 'admin_id'    => $admin?->id,
                 'approved_at' => now(),
+                'admin_note' => null,
+                'rejection_reason' => null,
             ]);
 
             // Create linked subscription safely checking schema columns
