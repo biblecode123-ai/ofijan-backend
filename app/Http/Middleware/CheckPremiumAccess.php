@@ -36,7 +36,7 @@ class CheckPremiumAccess
         // threshold has no Premium offer at all — say so with the exact
         // message instead of a generic "upgrade" prompt (staff and Tutorial
         // students are unaffected).
-        if (! EntitlementService::isStaff($user) && ! $user->isTutorial()) {
+        if (! EntitlementService::isStaff($user) && ! $user->isTutorial() && ! DepartmentPremiumService::isFreeLaunch()) {
             $denial = PremiumEligibilityService::denial($user);
             if ($denial !== null) {
                 return response()->json($denial, 403);
