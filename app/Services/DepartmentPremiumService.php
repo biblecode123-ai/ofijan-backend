@@ -51,6 +51,7 @@ class DepartmentPremiumService
             ->where('user_id', $user->id)
             ->where('department_id', $departmentId)
             ->where('reward_type', 'like', 'premium_%')
+            ->where('start_date', '<=', now())
             ->active()
             ->max('end_date');
 
