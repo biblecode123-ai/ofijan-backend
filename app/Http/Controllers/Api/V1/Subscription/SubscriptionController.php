@@ -42,6 +42,10 @@ class SubscriptionController extends BaseController
         }
 
         $user = User::findOrFail($id);
+        $departmentId = (int) $request->input('department_id');
+        if (! $user->department_id || (int) $user->department_id !== $departmentId) {
+            return $this->errorResponse('The selected department must match the student\'s current department.', 422);
+        }
         $admin = $request->user();
 
         $durationDays = (int) $request->input('duration_days', 365);
@@ -111,6 +115,10 @@ class SubscriptionController extends BaseController
         }
 
         $user = User::findOrFail($id);
+        $departmentId = (int) $request->input('department_id');
+        if (! $user->department_id || (int) $user->department_id !== $departmentId) {
+            return $this->errorResponse('The selected department must match the student\'s current department.', 422);
+        }
         $admin = $request->user();
 
         $durationDays = (int) $request->input('duration_days', 365);
@@ -286,6 +294,10 @@ class SubscriptionController extends BaseController
         }
 
         $user = User::findOrFail($id);
+        $departmentId = (int) $request->input('department_id');
+        if (! $user->department_id || (int) $user->department_id !== $departmentId) {
+            return $this->errorResponse('The selected department must match the student\'s current department.', 422);
+        }
         $admin = $request->user();
 
         $service = new \App\Services\Subscription\SubscriptionService();
