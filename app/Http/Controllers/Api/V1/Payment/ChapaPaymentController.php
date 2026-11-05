@@ -193,11 +193,13 @@ class ChapaPaymentController extends BaseController
             }
 
             if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled'], true)) {
-                $payment->update([
+                if ($payment->status !== 'approved') {
+                    $payment->update([
                     'status' => 'rejected',
-                    'admin_note' => 'Chapa reported this transaction as ' . $verifiedStatus . '. A new checkout may be started.',
-                ]);
-                return $this->redirectToFrontend('failed', $txRef);
+                        'admin_note' => 'Chapa reported this transaction as ' . $verifiedStatus . '. A new checkout may be started.',
+                    ]);
+                }
+                return $this->redirectToFrontend($payment->status === 'approved' ? 'success' : 'failed', $txRef);
             }
 
             if ($verifiedStatus !== 'success') {
