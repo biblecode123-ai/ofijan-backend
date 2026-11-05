@@ -90,7 +90,6 @@ class SubscriptionController extends BaseController
 
         $latestPayment = SubscriptionPayment::query()
             ->where('user_id', $user->id)
-            ->whereIn('status', ['pending', 're_upload_requested', 'rejected'])
             ->latest()
             ->first();
 
@@ -103,7 +102,7 @@ class SubscriptionController extends BaseController
                 'name' => $user->department->name,
             ] : null,
             'has_department' => $hasDepartment,
-            'premium_active' => $user->isPremium() && ! $isTutorial,
+            'premium_active' => $user->isPremium(),
             'is_tutorial' => $isTutorial,
             'premium_available' => $premiumAvailable,
             'eligibility_message' => $hasDepartment
