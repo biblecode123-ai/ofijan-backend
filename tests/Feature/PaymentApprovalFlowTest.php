@@ -559,8 +559,8 @@ class PaymentApprovalFlowTest extends TestCase
             'status' => 'pending',
         ]);
 
-        IlluminateSupportFacadesHttp::fake([
-            'api.chapa.co/v1/transaction/verify/' . $txRef => IlluminateSupportFacadesHttp::response([
+        Http::fake([
+            'api.chapa.co/v1/transaction/verify/' . $txRef => Http::response([
                 'status' => 'success',
                 'data' => [
                     'tx_ref' => $txRef,
@@ -631,8 +631,8 @@ class PaymentApprovalFlowTest extends TestCase
             'plan_price' => $this->premiumPlan->price,
         ]);
 
-        IlluminateSupportFacadesHttp::fake([
-            'api.chapa.co/v1/transaction/verify/' . $txRef => IlluminateSupportFacadesHttp::response([
+        Http::fake([
+            'api.chapa.co/v1/transaction/verify/' . $txRef => Http::response([
                 'status' => 'success',
                 'data' => [
                     'tx_ref' => $txRef,
