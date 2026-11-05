@@ -110,7 +110,7 @@ class PremiumService
             }
 
             // Create reward
-            $reward = UserReward::create([
+            $reward = $this->createDepartmentScopedReward([
                 'user_id' => $user->id,
                 // Points-based Premium is scoped to the student's current department.
                 'department_id' => $user->department_id,
@@ -159,7 +159,7 @@ class PremiumService
             default => 7,
         };
 
-        return UserReward::create([
+        return $this->createDepartmentScopedReward([
             'user_id' => $user->id,
             'department_id' => $departmentId,
             'reward_type' => $rewardType,
@@ -317,7 +317,7 @@ class PremiumService
                     // Create new reward extending from previous end date
                     $newEndDate = $reward->end_date->copy()->addDays($durationDays);
 
-                    $newReward = UserReward::create([
+                    $newReward = $this->createDepartmentScopedReward([
                         'user_id' => $user->id,
                         // Renewal retains the original entitlement scope, even if the profile changed.
                         'department_id' => $reward->department_id,
@@ -427,4 +427,16 @@ class PremiumService
             ],
         ];
     }
+    /**
+     * Keep reward writes compatible while the department column is rolled out.
+     */
+    private function createDepartmentScopedReward(array $attributes): UserReward
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasColumn('user_rewards', 'department_id')) {
+            unset($attributes['department_id']);
+        }
+
+        return UserReward::create($attributes);
+    }
+
 }
