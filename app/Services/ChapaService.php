@@ -36,7 +36,15 @@ class ChapaService
                 'tx_ref' => $payload['tx_ref'] ?? null,
                 'response' => $data,
             ]);
-            throw new RuntimeException($data['message'] ?? 'Chapa could not initialize this payment.');
+            $message = $data['message'] ?? 'Chapa could not initialize this payment.';
+            if (is_array($message) || is_object($message)) {
+                $message = json_encode($message, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            }
+            if (! is_scalar($message) || trim((string) $message) === '') {
+                $message = 'Chapa could not initialize this payment.';
+            }
+
+            throw new RuntimeException((string) $message);
         }
 
         return $data['data'];
