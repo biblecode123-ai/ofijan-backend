@@ -74,7 +74,13 @@ class EntitlementController extends BaseController
      */
     private function institutionAccount(User $user): bool
     {
-        $subscription = $user->activeSubscription();
+        $subscription = $user->subscriptions()
+            ->where('department_id', $user->department_id)
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->with('plan')
+            ->latest('end_date')
+            ->first();
         if (! $subscription || ! $subscription->plan) {
             return false;
         }
