@@ -190,9 +190,25 @@ class SubscriptionPayment extends Model
     }
 
     /** Returns true if the admin can take action on this payment */
+    /**
+     * Chapa transactions are gateway-managed and must never enter manual
+     * administrator review, even while their local status is pending.
+     */
+    public function isChapaPayment(): bool
+    {
+        return strcasecmp(trim((string) $this->payment_method), 'Chapa') === 0;
+    }
+
+    public function requiresAdminReview(): bool
+    {
+        return !$this->isChapaPayment()
+            && in_array($this->status, ['pending', 're_upload_requested'], true);
+    }
+
+    /** Returns true only when a human administrator may act on this payment. */
     public function isActionable(): bool
     {
-        return in_array($this->status, ['pending', 're_upload_requested']);
+        return $this->requiresAdminReview();
     }
 
     // ──────────────────────────────────────────────────
@@ -201,8 +217,12 @@ class SubscriptionPayment extends Model
 
     public function getStatusLabelAttribute(): string
     {
+        if ($this->isChapaPayment() && $this->status === 'pending') {
+            return 'Awaiting Chapa Confirmation';
+        }
+
         return match ($this->status) {
-            'pending'              => 'Pending Verification',
+            'pending'              => 'Pending Administrator Review',
             'approved'             => 'Approved',
             'rejected'             => 'Rejected',
             're_upload_requested'  => 'Re-upload Requested',
