@@ -36,37 +36,16 @@ class ChapaPaymentController extends BaseController
 
         $user = $request->user();
 
-        if (!$user->department_id) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Select your department before upgrading to Premium.',
-                'error_code' => 'DEPARTMENT_REQUIRED',
-            ], 422);
-        }
-
-        $denial = PremiumEligibilityService::denial($user);
-        if ($denial !== null) {
-            return response()->json($denial, 422);
-        }
-
-        $plan = Plan::where('is_active', true)->find($request->integer('plan_id'));
-        if (!$plan || (float) $plan->price <= 0) {
-            return $this->errorResponse('The selected plan is not available for paid checkout.', 422);
-        }
-
-        // The existing open-request invariant is shared by manual and online
-        // payments: a student cannot create two simultaneous requests for one plan.
+        // Existing requests take priority over today's plan/department rules:
+        // a student must be able to resume a checkout they already started.
         $existing = SubscriptionPayment::where('user_id', $user->id)
-            ->where('plan_id', $plan->id)
+            ->where('plan_id', $request->integer('plan_id'))
             ->whereIn('status', ['pending', 're_upload_requested'])
             ->latest('id')
             ->first();
 
         if ($existing) {
             if (strcasecmp(trim((string) $existing->payment_method), 'Chapa') === 0) {
-                // Resume the exact checkout if available. If initialization
-                // timed out, expose its reference for reconciliation and never
-                // create another potentially payable transaction.
                 if ($existing->gateway_checkout_url) {
                     return $this->successResponse([
                         'payment_id' => $existing->id,
@@ -97,13 +76,30 @@ class ChapaPaymentController extends BaseController
             );
         }
 
-        // Fail before creating a pending payment row if deployment credentials
-        // are missing; configuration errors must not strand a student's plan.
+        if (!$user->department_id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Select your department before upgrading to Premium.',
+                'error_code' => 'DEPARTMENT_REQUIRED',
+            ], 422);
+        }
+
+        $denial = PremiumEligibilityService::denial($user);
+        if ($denial !== null) {
+            return response()->json($denial, 422);
+        }
+
+        $plan = Plan::where('is_active', true)->find($request->integer('plan_id'));
+        if (!$plan || (float) $plan->price <= 0) {
+            return $this->errorResponse('The selected plan is not available for paid checkout.', 422);
+        }
+
+        // Fail before inserting a payment if deployment credentials are missing.
         if (trim((string) config('services.chapa.secret_key')) === '') {
             return $this->errorResponse('Chapa checkout is temporarily unavailable because payment credentials are not configured.', 503);
         }
 
-        $nameParts = preg_split('/\s+/', trim((string) $user->name), 2);
+        $nameParts = preg_split('/\\s+/', trim((string) $user->name), 2);
         $txRef = 'OFJ' . strtoupper(Str::random(16));
 
         try {
