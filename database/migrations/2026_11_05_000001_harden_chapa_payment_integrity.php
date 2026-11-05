@@ -16,6 +16,20 @@ return new class extends Migration
             });
         }
 
+        if (Schema::hasTable('approved_payments')) {
+            Schema::table('approved_payments', function (Blueprint $table) {
+                if (! Schema::hasColumn('approved_payments', 'status')) {
+                    $table->string('status', 30)->default('approved')->after('plan_price');
+                }
+                if (! Schema::hasColumn('approved_payments', 'reversed_at')) {
+                    $table->timestamp('reversed_at')->nullable()->after('status');
+                }
+                if (! Schema::hasColumn('approved_payments', 'reversal_reason')) {
+                    $table->string('reversal_reason', 255)->nullable()->after('reversed_at');
+                }
+            });
+        }
+
         if (Schema::hasTable('approved_payments')
             && Schema::hasColumn('approved_payments', 'payment_request_id')) {
             $duplicates = DB::table('approved_payments')
@@ -43,6 +57,16 @@ return new class extends Migration
             && Schema::hasColumn('approved_payments', 'payment_request_id')) {
             Schema::table('approved_payments', function (Blueprint $table) {
                 $table->dropUnique('approved_payments_payment_request_id_unique');
+            });
+        }
+
+        if (Schema::hasTable('approved_payments')) {
+            Schema::table('approved_payments', function (Blueprint $table) {
+                foreach (['reversal_reason', 'reversed_at', 'status'] as $column) {
+                    if (Schema::hasColumn('approved_payments', $column)) {
+                        $table->dropColumn($column);
+                    }
+                }
             });
         }
 
