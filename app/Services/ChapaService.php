@@ -33,6 +33,7 @@ class ChapaService
 
         $response = Http::acceptJson()
             ->withToken($this->secretKey)
+            ->connectTimeout(5)
             ->timeout(20)
             ->post($this->baseUrl . '/transaction/initialize', $payload);
 
@@ -74,6 +75,7 @@ class ChapaService
 
         $response = Http::acceptJson()
             ->withToken($this->secretKey)
+            ->connectTimeout(5)
             ->timeout(20)
             ->get($this->baseUrl . '/transaction/verify/' . rawurlencode($transactionReference));
 
@@ -83,7 +85,7 @@ class ChapaService
             Log::warning('Chapa verification request failed', [
                 'http_status' => $response->status(),
                 'tx_ref' => $transactionReference,
-                'response' => $data,
+                'provider_message' => is_scalar($data['message'] ?? null) ? substr((string) $data['message'], 0, 300) : null,
             ]);
             throw new RuntimeException('Unable to verify this Chapa transaction.');
         }
