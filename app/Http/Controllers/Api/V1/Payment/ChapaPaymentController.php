@@ -455,6 +455,13 @@ class ChapaPaymentController extends BaseController
             }
 
             if ($verifiedStatus !== 'success') {
+                if ($eventType === 'charge.success' || $eventStatus === 'success') {
+                    // Ask Chapa to retry while its verification API is still
+                    // reporting pending; never acknowledge a success event
+                    // before we can independently confirm it.
+                    return response()->json(['message' => 'Chapa verification is not final yet.'], 503);
+                }
+
                 return response()->json(['received' => true], 200);
             }
 
