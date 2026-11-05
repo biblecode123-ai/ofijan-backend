@@ -78,6 +78,7 @@ class ChapaPaymentController extends BaseController
                     'plan_id' => $plan->id,
                     'plan_name' => $plan->name,
                     'plan_price' => $plan->price,
+                    'plan_duration_days' => $plan->duration_days,
                     'amount' => $plan->price,
                     'transaction_id' => $txRef,
                     'payment_method' => 'Chapa',
@@ -177,14 +178,32 @@ class ChapaPaymentController extends BaseController
             $verifiedCurrency = strtoupper((string) ($verified['currency'] ?? ''));
 
             if ($verifiedRef !== $txRef
-                || $verifiedStatus !== 'success'
                 || abs($verifiedAmount - (float) $payment->amount) > 0.009
                 || $verifiedCurrency !== 'ETB') {
+                \\Log::warning('Chapa verification did not match the stored payment', [
+                    'payment_id' => $payment->id,
+                    'tx_ref' => $txRef,
+                    'verified_ref' => $verifiedRef,
+                    'verified_amount' => $verifiedAmount,
+                    'verified_currency' => $verifiedCurrency,
+                ]);
+                return $this->redirectToFrontend('pending', $txRef);
+            }
+
+            if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled'], true)) {
+                $payment->update([
+                    'status' => 'rejected',
+                    'admin_note' => 'Chapa reported this transaction as ' . $verifiedStatus . '. A new checkout may be started.',
+                ]);
+                return $this->redirectToFrontend('failed', $txRef);
+            }
+
+            if ($verifiedStatus !== 'success') {
                 return $this->redirectToFrontend('pending', $txRef);
             }
 
             if ($payment->status !== 'approved') {
-                $this->payments->approvePayment($payment->id, null);
+                $this->payments->approvePayment($payment->id, null, true);
             }
 
             return $this->redirectToFrontend('success', $txRef);
@@ -233,17 +252,109 @@ class ChapaPaymentController extends BaseController
             $verifiedCurrency = strtoupper((string) ($verified['currency'] ?? ''));
 
             if (($verified['tx_ref'] ?? null) !== $payment->transaction_id
-                || $verifiedStatus !== 'success'
                 || abs($verifiedAmount - (float) $payment->amount) > 0.009
                 || $verifiedCurrency !== 'ETB') {
+                \\Log::warning('Chapa student verification did not match stored payment', ['payment_id' => $payment->id]);
                 return $this->successResponse(['status' => 'pending', 'payment' => $payment], 'Chapa has not confirmed this payment yet.');
             }
 
-            $payment = $this->payments->approvePayment($payment->id, null);
+            if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled'], true)) {
+                $payment->update([
+                    'status' => 'rejected',
+                    'admin_note' => 'Chapa reported this transaction as ' . $verifiedStatus . '. A new checkout may be started.',
+                ]);
+                return $this->successResponse(['status' => 'failed', 'payment' => $payment->fresh()], 'Chapa reports that this payment failed. You may try again.');
+            }
+
+            if ($verifiedStatus !== 'success') {
+                return $this->successResponse(['status' => 'pending', 'payment' => $payment], 'Chapa has not confirmed this payment yet.');
+            }
+
+            $payment = $this->payments->approvePayment($payment->id, null, true);
             return $this->successResponse(['status' => 'success', 'payment' => $payment], 'Payment verified and Premium activated.');
         } catch (Throwable $e) {
             \Log::error('Student Chapa verification failed', ['payment_id' => $payment->id, 'error' => $e->getMessage()]);
             return $this->errorResponse('Unable to verify payment right now. Please try again.', 502);
+        }
+    }
+
+    /**
+     * POST /api/v1/payments/chapa/webhook
+     * Chapa's notification is only a trigger: authenticate its raw body, then
+     * independently verify the transaction with Chapa before fulfillment.
+     */
+    public function webhook(Request $request)
+    {
+        $secret = (string) config('services.chapa.webhook_secret');
+        $signature = (string) $request->header('x-chapa-signature', '');
+        $rawBody = $request->getContent();
+
+        if ($secret === '' || $signature === '' || !preg_match('/^[a-f0-9]{64}$/i', $signature)) {
+            return response()->json(['message' => 'Invalid webhook signature.'], 401);
+        }
+
+        $expected = hash_hmac('sha256', $rawBody, $secret);
+        if (!hash_equals(strtolower($expected), strtolower($signature))) {
+            return response()->json(['message' => 'Invalid webhook signature.'], 401);
+        }
+
+        try {
+            $event = json_decode($rawBody, true, 512, JSON_THROW_ON_ERROR);
+        } catch (\\JsonException $e) {
+            return response()->json(['message' => 'Invalid webhook payload.'], 400);
+        }
+
+        $txRef = (string) ($event['tx_ref'] ?? $event['trx_ref'] ?? '');
+        if ($txRef === '') {
+            return response()->json(['message' => 'Missing transaction reference.'], 422);
+        }
+
+        $payment = SubscriptionPayment::where('transaction_id', $txRef)
+            ->where('payment_method', 'Chapa')
+            ->first();
+
+        // Unknown references are acknowledged to prevent endless provider retries.
+        if (!$payment) {
+            \\Log::warning('Chapa webhook referenced an unknown transaction.', ['tx_ref' => $txRef]);
+            return response()->json(['received' => true], 200);
+        }
+
+        try {
+            $verified = $this->chapa->verify($txRef);
+            $verifiedRef = (string) ($verified['tx_ref'] ?? '');
+            $verifiedStatus = strtolower((string) ($verified['status'] ?? ''));
+            $verifiedAmount = (float) ($verified['amount'] ?? 0);
+            $verifiedCurrency = strtoupper((string) ($verified['currency'] ?? ''));
+
+            if ($verifiedRef !== $txRef
+                || abs($verifiedAmount - (float) $payment->amount) > 0.009
+                || $verifiedCurrency !== 'ETB') {
+                \\Log::warning('Chapa webhook verification mismatch.', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
+                return response()->json(['message' => 'Payment verification mismatch.'], 409);
+            }
+
+            if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled'], true)) {
+                if ($payment->status !== 'approved') {
+                    $payment->update([
+                        'status' => 'rejected',
+                        'admin_note' => 'Chapa reported this transaction as ' . $verifiedStatus . '.',
+                    ]);
+                }
+                return response()->json(['received' => true], 200);
+            }
+
+            if ($verifiedStatus === 'success') {
+                $this->payments->approvePayment($payment->id, null, true);
+            }
+
+            return response()->json(['received' => true], 200);
+        } catch (Throwable $e) {
+            \\Log::error('Chapa webhook processing failed.', [
+                'payment_id' => $payment->id,
+                'tx_ref' => $txRef,
+                'error' => $e->getMessage(),
+            ]);
+            return response()->json(['message' => 'Webhook processing failed.'], 500);
         }
     }
 
