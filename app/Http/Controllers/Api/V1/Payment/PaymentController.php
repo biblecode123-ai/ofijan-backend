@@ -482,6 +482,15 @@ class PaymentController extends BaseController
     {
         $payment = SubscriptionPayment::findOrFail($id);
 
+        // Online gateway payments cannot be manually approved from the CMS.
+        // Their only approval path is a successful server-side Chapa verification.
+        if (strcasecmp((string) $payment->payment_method, 'Chapa') === 0) {
+            return $this->errorResponse(
+                'Chapa payments are verified automatically. Use the Chapa verification flow; manual approval is disabled.',
+                409
+            );
+        }
+
         // FIXED: was checking !== 'pending', now uses isActionable()
         if (!$payment->isActionable()) {
             return $this->errorResponse(
