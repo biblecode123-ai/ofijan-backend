@@ -539,6 +539,25 @@ class PaymentApprovalFlowTest extends TestCase
     }
 
     /** @test */
+    public function missing_chapa_credentials_do_not_create_a_stranded_payment_request()
+    {
+        config(['services.chapa.secret_key' => null]);
+
+        $response = $this->actingAs($this->studentUser, 'sanctum')
+            ->postJson('/api/v1/payments/chapa/initiate', ['plan_id' => $this->premiumPlan->id]);
+
+        $response->assertStatus(503)->assertJsonPath('success', false);
+
+        $this->assertSame(
+            0,
+            SubscriptionPayment::where('user_id', $this->studentUser->id)
+                ->where('plan_id', $this->premiumPlan->id)
+                ->where('payment_method', 'Chapa')
+                ->count()
+        );
+    }
+
+    /** @test */
     public function ambiguous_chapa_initialization_stays_pending_and_blocks_a_second_charge()
     {
         config([
