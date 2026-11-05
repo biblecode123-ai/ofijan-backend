@@ -458,8 +458,12 @@ class SubscriptionPaymentService
      * department subscription is disabled, the payment is removed from the
      * approved state, and the revenue ledger is marked accordingly.
      */
-    public function reverseChapaPayment(int $paymentId, string $providerStatus): SubscriptionPayment
+    public function reverseChapaPayment(int $paymentId, string $providerStatus, bool $providerVerified = false): SubscriptionPayment
     {
+        if (!$providerVerified) {
+            throw new \\RuntimeException('A Chapa refund or reversal requires verified provider evidence.');
+        }
+
         $targetStatus = match (strtolower(trim($providerStatus))) {
             'refunded', 'charge.refunded' => 'refunded',
             'reversed', 'charge.reversed' => 'reversed',
