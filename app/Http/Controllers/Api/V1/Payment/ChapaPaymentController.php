@@ -199,29 +199,6 @@ class ChapaPaymentController extends BaseController
                 return $this->redirectToFrontend($verifiedStatus, $txRef);
             }
 
-            $failureEvent = in_array($eventStatus, ['failed', 'cancelled', 'canceled', 'failed/cancelled', 'incomplete', 'blocked'], true)
-                || in_array($eventType, ['charge.failed', 'charge.cancelled', 'charge.canceled'], true);
-
-            if ($failureEvent && $verifiedStatus !== 'success') {
-                $eventAmount = isset($event['amount']) ? (float) $event['amount'] : (float) $verifiedAmount;
-                $eventCurrency = strtoupper((string) ($event['currency'] ?? $verifiedCurrency));
-                if (abs($verifiedAmount - (float) $payment->amount) > 0.009
-                    || $verifiedCurrency !== 'ETB'
-                    || abs($eventAmount - (float) $payment->amount) > 0.009
-                    || $eventCurrency !== 'ETB') {
-                    \\Log::warning('Chapa failure event amount or currency mismatch.', ['payment_id' => $payment->id, 'tx_ref' => $txRef]);
-                    return response()->json(['message' => 'Payment verification mismatch.'], 409);
-                }
-
-                if ($payment->status !== 'approved') {
-                    $payment->update([
-                        'status' => 'rejected',
-                        'admin_note' => 'Chapa reported this transaction as ' . ($eventStatus ?: $eventType) . '.',
-                    ]);
-                }
-                return response()->json(['received' => true], 200);
-            }
-
             if (in_array($verifiedStatus, ['failed', 'cancelled', 'canceled', 'failed/cancelled', 'incomplete', 'blocked'], true)) {
                 if ($payment->status !== 'approved') {
                     $payment->update([
