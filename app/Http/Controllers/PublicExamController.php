@@ -34,7 +34,7 @@ class PublicExamController extends Controller
         if ($user === null) {
             return SystemSetting::getGuestExamLimitPerDay();
         }
-        if ($user->subscriptions()->where('status', 'active')->exists()) {
+        if (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial()) {
             return -1; // Premium user — unlimited
         }
 
@@ -101,7 +101,7 @@ class PublicExamController extends Controller
     public function index(Request $request): \Illuminate\Http\JsonResponse
     {
         $user = $request->user();
-        $isPremium = $user && $user->subscriptions()->where('status', 'active')->exists();
+        $isPremium = $user && (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial());
         $categorySlug = $request->query('category');
 
         $query = Exam::with(['category', 'createdBy'])
@@ -225,7 +225,7 @@ class PublicExamController extends Controller
                         'require_login' => true,
                     ], 401);
                 }
-                $isPremium = $user->subscriptions()->where('status', 'active')->exists();
+                $isPremium = DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial();
                 if (! $isPremium) {
                     return response()->json([
                         'success' => false,
