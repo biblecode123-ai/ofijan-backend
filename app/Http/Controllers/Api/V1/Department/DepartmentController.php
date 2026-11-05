@@ -14,6 +14,62 @@ use Illuminate\Support\Facades\Schema;
 class DepartmentController extends BaseController
 {
     /**
+     * Export department curriculum as JSON.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function export($id): JsonResponse
+    {
+        $department = Department::with([
+            'courses.chapters.topics.subtopics'
+        ])->findOrFail($id);
+
+        $data = [
+            "schema_version" => "1.0",
+            "export_type" => "department_curriculum",
+            "exported_at" => now()->toIso8601String(),
+            "source" => "Ofijan CMS",
+            "department" => [
+                "id" => $department->id,
+                "name" => $department->name,
+                "description" => $department->description,
+                "code" => $department->abbreviation,
+            ],
+            "curriculum" => $department->courses->map(function ($course) {
+                return [
+                    "id" => $course->id,
+                    "name" => $course->name,
+                    "description" => $course->description,
+                    "chapters" => $course->chapters->map(function ($chapter) {
+                        return [
+                            "id" => $chapter->id,
+                            "name" => $chapter->name,
+                            "description" => $chapter->description,
+                            "topics" => $chapter->topics->map(function ($topic) {
+                                return [
+                                    "id" => $topic->id,
+                                    "name" => $topic->topic_name,
+                                    "description" => $topic->description,
+                                    "subtopics" => $topic->subtopics->map(function ($subtopic) {
+                                        return [
+                                            "id" => $subtopic->id,
+                                            "name" => $subtopic->name,
+                                            "description" => $subtopic->description,
+                                        ];
+                                    }),
+                                ];
+                            }),
+                        ];
+                    }),
+                ];
+            }),
+        ];
+
+        return response()->json($data);
+    }
+
+    /**
      * Get all departments for dropdowns (unpaginated).
      * Supports ?search= query parameter and ?category_id= filter.
      *
