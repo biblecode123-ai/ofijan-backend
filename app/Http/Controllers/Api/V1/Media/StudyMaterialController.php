@@ -74,7 +74,11 @@ class StudyMaterialController extends BaseController
             $query->whereNull('parent_material_id');
         }
 
-        if ($request->boolean('without_course')) {\n            $query->whereNull('course_id');\n        }\n\n        foreach (['department_id', 'course_id'] as $field) {
+        if ($request->boolean('without_course')) {
+            $query->whereNull('course_id');
+        }
+
+        foreach (['department_id', 'course_id'] as $field) {
             if ($request->filled($field)) {
                 $query->where($field, $request->integer($field));
             }
