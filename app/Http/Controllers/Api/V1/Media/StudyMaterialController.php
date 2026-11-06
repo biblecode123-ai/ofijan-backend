@@ -265,9 +265,12 @@ class StudyMaterialController extends BaseController
             $data['file_size'] = null;
         }
 
-        if (array_key_exists('material_url', $data)) {
-            $data['youtube_id'] = $data['youtube_id'] ?? $this->extractYouTubeId($data['material_url']);
+        if (array_key_exists('material_url', $data) || $nextMaterialType === 'youtube_link') {
+            $effectiveUrl = $data['material_url'] ?? $studyMaterial->material_url;
+            $data['youtube_id'] = $data['youtube_id'] ?? $this->extractYouTubeId($effectiveUrl);
         }
+        unset($data['file']);
+
         DB::transaction(function () use ($studyMaterial, $data) {
             $studyMaterial->update($data);
 
