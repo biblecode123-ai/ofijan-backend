@@ -57,6 +57,7 @@ class StudyMaterialController extends BaseController
             'parent_material_id' => 'nullable|integer|exists:study_materials,id',
             'search' => 'nullable|string|max:255',
             'per_page' => 'nullable|integer|min:1|max:100',
+            'without_course' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -73,7 +74,7 @@ class StudyMaterialController extends BaseController
             $query->whereNull('parent_material_id');
         }
 
-        foreach (['department_id', 'course_id'] as $field) {
+        if ($request->boolean('without_course')) {\n            $query->whereNull('course_id');\n        }\n\n        foreach (['department_id', 'course_id'] as $field) {
             if ($request->filled($field)) {
                 $query->where($field, $request->integer($field));
             }
