@@ -317,18 +317,25 @@ class StudyMaterialController extends BaseController
         }
         unset($data['file']);
 
-        DB::transaction(function () use ($studyMaterial, $data) {
-            $studyMaterial->update($data);
+        try {
+            DB::transaction(function () use ($studyMaterial, $data) {
+                $studyMaterial->update($data);
 
-            // Keep every attached resource at the same curriculum location as its parent note.
-            $curriculum = [];
-            foreach (['department_id', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id'] as $field) {
-                $curriculum[$field] = $studyMaterial->{$field};
+                // Keep every attached resource at the same curriculum location as its parent note.
+                $curriculum = [];
+                foreach (['department_id', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id'] as $field) {
+                    $curriculum[$field] = $studyMaterial->{$field};
+                }
+                if ($studyMaterial->childMaterials()->exists()) {
+                    $studyMaterial->childMaterials()->update($curriculum);
+                }
+            });
+        } catch (\Throwable $e) {
+            if ($hasNewFile && !empty($data['file_path'])) {
+                Storage::disk('public')->delete($data['file_path']);
             }
-            if ($studyMaterial->childMaterials()->exists()) {
-                $studyMaterial->childMaterials()->update($curriculum);
-            }
-        });
+            throw $e;
+        }
 
         if ($oldFilePath && $oldFilePath !== $studyMaterial->file_path) {
             Storage::disk('public')->delete($oldFilePath);
@@ -339,18 +346,22 @@ class StudyMaterialController extends BaseController
 
     public function destroy(StudyMaterial $studyMaterial): JsonResponse
     {
-        $children = $studyMaterial->childMaterials()->get();
-        foreach ($children as $child) {
-            if ($child->file_path) {
-                Storage::disk('public')->delete($child->file_path);
-            }
-            $child->delete();
+        $filePaths = $studyMaterial->childMaterials()
+            ->whereNotNull('file_path')
+            ->pluck('file_path')
+            ->all();
+        if ($studyMaterial->file_path) {
+            $filePaths[] = $studyMaterial->file_path;
         }
 
-        if ($studyMaterial->file_path) {
-            Storage::disk('public')->delete($studyMaterial->file_path);
+        DB::transaction(function () use ($studyMaterial) {
+            $studyMaterial->childMaterials()->delete();
+            $studyMaterial->delete();
+        });
+
+        foreach (array_unique($filePaths) as $filePath) {
+            Storage::disk('public')->delete($filePath);
         }
-        $studyMaterial->delete();
 
         return $this->noContentResponse('Study material and attached resources deleted successfully');
     }
