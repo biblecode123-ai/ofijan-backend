@@ -19,10 +19,13 @@ return new class extends Migration
             }
         });
 
-        // YouTube-only lessons do not have a local file.
+        // YouTube-only lessons do not have a local file; external URLs can exceed 255 chars.
         Schema::table('study_materials', function (Blueprint $table) {
             if (Schema::hasColumn('study_materials', 'file_path')) {
                 $table->string('file_path')->nullable()->change();
+            }
+            if (Schema::hasColumn('study_materials', 'material_url')) {
+                $table->text('material_url')->nullable()->change();
             }
         });
     }
@@ -37,6 +40,9 @@ return new class extends Migration
             }
             if (Schema::hasColumn('study_materials', 'file_path')) {
                 $table->string('file_path')->nullable(false)->change();
+            }
+            if (Schema::hasColumn('study_materials', 'material_url')) {
+                $table->string('material_url')->nullable()->change();
             }
         });
     }
