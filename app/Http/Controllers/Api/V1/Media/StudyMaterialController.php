@@ -58,21 +58,26 @@ class StudyMaterialController extends BaseController
             'search' => 'nullable|string|max:255',
             'per_page' => 'nullable|integer|min:1|max:100',
             'without_course' => 'nullable|boolean',
+            'include_inactive' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
+        $canViewInactive = $request->boolean('include_inactive') && $this->canManageStudyMaterials();
         $query = StudyMaterial::with(['department', 'course', 'chapter', 'topic', 'subTopic', 'creator'])
-            ->where('type', 'short_note')
-            ->where('is_active', true);
+            ->where('type', 'short_note');
+        if (!$canViewInactive) {
+            $query->where('is_active', true);
+        }
 
         if ($request->filled('parent_material_id')) {
-            $parent = StudyMaterial::query()
-                ->where('type', 'short_note')
-                ->where('is_active', true)
-                ->find($request->integer('parent_material_id'));
+            $parentQuery = StudyMaterial::query()->where('type', 'short_note');
+            if (!$canViewInactive) {
+                $parentQuery->where('is_active', true);
+            }
+            $parent = $parentQuery->find($request->integer('parent_material_id'));
             if (!$parent) {
                 return $this->notFoundResponse('Parent Short Note not found or inactive');
             }
@@ -197,7 +202,7 @@ class StudyMaterialController extends BaseController
 
     public function show(StudyMaterial $studyMaterial): JsonResponse
     {
-        if (!$studyMaterial->is_active) {
+        if (!$studyMaterial->is_active && !$this->canManageStudyMaterials()) {
             return $this->notFoundResponse('Material not found or inactive');
         }
 
@@ -314,6 +319,19 @@ class StudyMaterialController extends BaseController
         $studyMaterial->delete();
 
         return $this->noContentResponse('Study material and attached resources deleted successfully');
+    }
+
+    private function canManageStudyMaterials(): bool
+    {
+        $user = auth()->user();
+        if (!$user) {
+            return false;
+        }
+
+        $role = $user->getAttribute('role');
+        $roleSlug = is_object($role) ? ($role->slug ?? null) : $role;
+
+        return in_array($roleSlug, ['admin', 'encoder', 'teacher'], true);
     }
 
     private function extractYouTubeId(?string $url): ?string
