@@ -6,6 +6,8 @@ use App\Http\Middleware\MultiRoleMiddleware;
 use App\Models\StudyMaterial;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class StudyMaterialShortNoteApiTest extends TestCase
