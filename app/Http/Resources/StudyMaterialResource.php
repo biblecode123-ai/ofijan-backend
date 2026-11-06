@@ -16,6 +16,7 @@ class StudyMaterialResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'parent_material_id' => $this->parent_material_id,
             'title' => $this->title,
             'description' => $this->description,
             'type' => $this->type,
@@ -54,6 +55,7 @@ class StudyMaterialResource extends JsonResource
             'topic' => new TopicResource($this->whenLoaded('topic')),
             'sub_topic' => new SubTopicResource($this->whenLoaded('subTopic')),
             'creator' => new UserResource($this->whenLoaded('creator')),
+            'child_materials' => StudyMaterialResource::collection($this->whenLoaded('childMaterials')),
         ];
     }
 }
