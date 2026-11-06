@@ -260,6 +260,25 @@ class StudyMaterialController extends BaseController
         }
 
         $data = $validator->validated();
+
+        if ($studyMaterial->parent_material_id) {
+            $parent = $studyMaterial->parentMaterial;
+            foreach (['department_id', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id'] as $field) {
+                if (array_key_exists($field, $data) && $data[$field] != $parent->{$field}) {
+                    return $this->validationErrorResponse([
+                        $field => ['An attached resource must use its parent Short Note curriculum location.'],
+                    ]);
+                }
+            }
+        }
+
+        if ($studyMaterial->childMaterials()->exists()
+            && ($data['type'] ?? $studyMaterial->type) !== 'short_note') {
+            return $this->validationErrorResponse([
+                'type' => ['A Short Note with attached resources must remain a Short Note.'],
+            ]);
+        }
+
         $nextMaterialType = $data['material_type'] ?? $studyMaterial->material_type;
         $hasNewFile = $request->hasFile('file');
         $hasUrl = array_key_exists('material_url', $data) ? !empty($data['material_url']) : !empty($studyMaterial->material_url);
