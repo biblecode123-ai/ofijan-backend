@@ -24,6 +24,27 @@ class StudyMaterialShortNoteApiTest extends TestCase
         $this->admin = User::factory()->admin()->create();
     }
 
+
+    public function test_legacy_study_material_upload_still_infers_file_type(): void
+    {
+        Storage::fake('public');
+
+        $response = $this->actingAs($this->admin, 'sanctum')
+            ->post('/api/v1/study-materials', [
+                'title' => 'Legacy PDF upload',
+                'type' => 'short_note',
+                'file' => UploadedFile::fake()->create('legacy-handout.pdf', 20, 'application/pdf'),
+            ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('data.material_type', 'pdf');
+
+        $this->assertDatabaseHas('study_materials', [
+            'title' => 'Legacy PDF upload',
+            'material_type' => 'pdf',
+        ]);
+    }
+
     public function test_can_create_youtube_short_note_without_a_file(): void
     {
         $response = $this->actingAs($this->admin, 'sanctum')
