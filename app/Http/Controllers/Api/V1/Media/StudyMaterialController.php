@@ -6,34 +6,90 @@ use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\StudyMaterial;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class StudyMaterialController extends BaseController
 {
+    private const MATERIAL_TYPES = ['pdf', 'doc', 'docx', 'txt', 'image', 'video', 'youtube_link', 'other'];
+
     public function index(Request $request): JsonResponse
     {
-        $query = StudyMaterial::with(['department', 'creator'])->where('is_active', true);
+        $query = StudyMaterial::with(['department', 'course', 'chapter', 'topic', 'subTopic', 'creator'])
+            ->where('is_active', true);
 
-        if ($request->has('type')) {
-            $query->where('type', $request->type);
+        if ($request->filled('type')) {
+            $query->where('type', $request->input('type'));
         }
-
-        if ($request->has('department_id')) {
-            $query->where('department_id', $request->department_id);
+        if ($request->filled('department_id')) {
+            $query->where('department_id', $request->input('department_id'));
         }
-
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
+        if ($request->filled('course_id')) {
+            $query->where('course_id', $request->input('course_id'));
+        }
+        if ($request->boolean('without_course')) {
+            $query->whereNull('course_id');
+        }
+        if ($request->filled('search')) {
+            $search = trim((string) $request->input('search'));
+            $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                    ->orWhere('description', 'like', "%{$search}%");
             });
         }
 
-        $materials = $query->latest()->paginate(15);
+        $perPage = min(max((int) $request->input('per_page', 15), 1), 100);
+        return $this->paginatedResponse($query->latest()->paginate($perPage));
+    }
 
-        return $this->paginatedResponse($materials);
+    /**
+     * Short Note collection endpoint.
+     * Without parent_material_id it returns top-level notes only.
+     * With parent_material_id it returns only that note's attached resources.
+     */
+    public function shortNotes(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'department_id' => 'nullable|integer|exists:departments,id',
+            'course_id' => 'nullable|integer|exists:courses,id',
+            'parent_material_id' => 'nullable|integer|exists:study_materials,id',
+            'search' => 'nullable|string|max:255',
+            'per_page' => 'nullable|integer|min:1|max:100',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors());
+        }
+
+        $query = StudyMaterial::with(['department', 'course', 'chapter', 'topic', 'subTopic', 'creator'])
+            ->where('type', 'short_note')
+            ->where('is_active', true);
+
+        if ($request->filled('parent_material_id')) {
+            $query->where('parent_material_id', $request->integer('parent_material_id'));
+        } else {
+            $query->whereNull('parent_material_id');
+        }
+
+        foreach (['department_id', 'course_id'] as $field) {
+            if ($request->filled($field)) {
+                $query->where($field, $request->integer($field));
+            }
+        }
+
+        if ($request->filled('search')) {
+            $search = trim((string) $request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('content', 'like', "%{$search}%");
+            });
+        }
+
+        $perPage = min(max((int) $request->input('per_page', 15), 1), 100);
+        return $this->paginatedResponse($query->latest()->paginate($perPage));
     }
 
     public function store(Request $request): JsonResponse
@@ -41,34 +97,90 @@ class StudyMaterialController extends BaseController
         $validator = Validator::make($request->all(), [
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'type' => 'required|in:blueprint,short_note,book,other',
-            'department_id' => 'nullable|exists:departments,id',
-            'file' => 'required|file|mimes:pdf,doc,docx,ppt,pptx,txt,zip|max:51200',
+            'content' => 'nullable|string',
+            'type' => ['required', Rule::in(['blueprint', 'short_note', 'book', 'other'])],
+            'material_type' => ['required', Rule::in(self::MATERIAL_TYPES)],
+            'file' => 'nullable|file|mimes:pdf,doc,docx,ppt,pptx,txt,zip,jpg,jpeg,png,gif,webp,mp4,webm,avi|max:102400',
+            'material_url' => 'nullable|url|max:2048',
+            'youtube_id' => 'nullable|string|max:50',
+            'video_duration' => 'nullable|integer|min:0',
+            'department_id' => 'nullable|integer|exists:departments,id',
+            'course_id' => 'nullable|integer|exists:courses,id',
+            'chapter_id' => 'nullable|integer|exists:chapters,id',
+            'topic_id' => 'nullable|integer|exists:topics,id',
+            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
+            'parent_material_id' => 'nullable|integer|exists:study_materials,id',
+            'is_active' => 'sometimes|boolean',
+            'is_recommended' => 'sometimes|boolean',
         ]);
+
+        $validator->after(function ($validator) use ($request) {
+            $materialType = $request->input('material_type');
+            if ($materialType === 'youtube_link') {
+                if (!$request->filled('material_url')) {
+                    $validator->errors()->add('material_url', 'A YouTube URL is required for YouTube resources.');
+                }
+            } elseif (!$request->hasFile('file')) {
+                $validator->errors()->add('file', 'Upload a file for this resource type.');
+            }
+
+            if ($request->filled('parent_material_id')) {
+                $parent = StudyMaterial::find($request->integer('parent_material_id'));
+                if (!$parent || $parent->type !== 'short_note' || $parent->parent_material_id !== null) {
+                    $validator->errors()->add('parent_material_id', 'Choose a top-level Short Note as the resource parent.');
+                } elseif ($parent->department_id != $request->input('department_id')
+                    || $parent->course_id != $request->input('course_id')
+                    || $parent->chapter_id != $request->input('chapter_id')
+                    || $parent->topic_id != $request->input('topic_id')
+                    || $parent->sub_topic_id != $request->input('sub_topic_id')) {
+                    $validator->errors()->add('parent_material_id', 'Attached resources must use the same curriculum location as their parent note.');
+                }
+            }
+        });
 
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors());
         }
 
+        $data = $validator->validated();
         $file = $request->file('file');
+        $filePath = $file ? $file->store('study_materials', 'public') : null;
+        $youtubeId = $data['youtube_id'] ?? $this->extractYouTubeId($data['material_url'] ?? null);
 
-        $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-        $filePath = $file->storeAs('study_materials', $fileName, 'public');
+        try {
+            $material = DB::transaction(function () use ($data, $file, $filePath, $youtubeId) {
+                return StudyMaterial::create([
+                    'parent_material_id' => $data['parent_material_id'] ?? null,
+                    'title' => $data['title'],
+                    'description' => $data['description'] ?? null,
+                    'content' => $data['content'] ?? null,
+                    'type' => $data['type'],
+                    'material_type' => $data['material_type'],
+                    'youtube_id' => $youtubeId,
+                    'file_path' => $filePath,
+                    'material_url' => $data['material_url'] ?? null,
+                    'original_filename' => $file?->getClientOriginalName(),
+                    'file_extension' => $file?->getClientOriginalExtension(),
+                    'file_size' => $file?->getSize(),
+                    'video_duration' => $data['video_duration'] ?? null,
+                    'department_id' => $data['department_id'] ?? null,
+                    'course_id' => $data['course_id'] ?? null,
+                    'chapter_id' => $data['chapter_id'] ?? null,
+                    'topic_id' => $data['topic_id'] ?? null,
+                    'sub_topic_id' => $data['sub_topic_id'] ?? null,
+                    'created_by' => auth()->id(),
+                    'is_active' => $data['is_active'] ?? true,
+                    'is_recommended' => $data['is_recommended'] ?? false,
+                ]);
+            });
+        } catch (\Throwable $e) {
+            if ($filePath) {
+                Storage::disk('public')->delete($filePath);
+            }
+            throw $e;
+        }
 
-        $material = StudyMaterial::create([
-            'title' => $request->title,
-            'description' => $request->description,
-            'type' => $request->type,
-            'file_path' => $filePath,
-            'original_filename' => $file->getClientOriginalName(),
-            'file_extension' => $file->getClientOriginalExtension(),
-            'file_size' => $file->getSize(),
-            'department_id' => $request->department_id,
-            'created_by' => auth()->id() ?? 1,
-            'is_active' => true,
-        ]);
-
-        return $this->createdResponse($material, 'Study material uploaded successfully');
+        return $this->createdResponse($material->load(['department', 'course', 'chapter', 'topic', 'subTopic', 'creator']), 'Study material uploaded successfully');
     }
 
     public function show(StudyMaterial $studyMaterial): JsonResponse
@@ -77,8 +189,7 @@ class StudyMaterialController extends BaseController
             return $this->notFoundResponse('Material not found or inactive');
         }
 
-        $studyMaterial->load(['department', 'creator']);
-
+        $studyMaterial->load(['department', 'course', 'chapter', 'topic', 'subTopic', 'creator', 'childMaterials']);
         return $this->resourceResponse($studyMaterial);
     }
 
@@ -87,13 +198,11 @@ class StudyMaterialController extends BaseController
         if (!$studyMaterial->is_active) {
             return $this->notFoundResponse('Material not found or inactive');
         }
-
-        if (!Storage::disk('public')->exists($studyMaterial->file_path)) {
+        if (!$studyMaterial->file_path || !Storage::disk('public')->exists($studyMaterial->file_path)) {
             return $this->notFoundResponse('File not found on server');
         }
 
         $studyMaterial->increment('download_count');
-
         return Storage::disk('public')->download(
             $studyMaterial->file_path,
             $studyMaterial->original_filename ?? 'download.' . $studyMaterial->file_extension
@@ -103,30 +212,97 @@ class StudyMaterialController extends BaseController
     public function update(Request $request, StudyMaterial $studyMaterial): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'title' => 'sometimes|string|max:255',
-            'description' => 'nullable|string',
-            'type' => 'sometimes|in:blueprint,short_note,book,other',
-            'department_id' => 'nullable|exists:departments,id',
+            'title' => 'sometimes|required|string|max:255',
+            'description' => 'sometimes|nullable|string',
+            'content' => 'sometimes|nullable|string',
+            'type' => ['sometimes', 'required', Rule::in(['blueprint', 'short_note', 'book', 'other'])],
+            'material_type' => ['sometimes', 'required', Rule::in(self::MATERIAL_TYPES)],
+            'material_url' => 'sometimes|nullable|url|max:2048',
+            'youtube_id' => 'sometimes|nullable|string|max:50',
+            'video_duration' => 'sometimes|nullable|integer|min:0',
+            'file' => 'sometimes|file|mimes:pdf,doc,docx,ppt,pptx,txt,zip,jpg,jpeg,png,gif,webp,mp4,webm,avi|max:102400',
+            'department_id' => 'sometimes|nullable|integer|exists:departments,id',
+            'course_id' => 'sometimes|nullable|integer|exists:courses,id',
+            'chapter_id' => 'sometimes|nullable|integer|exists:chapters,id',
+            'topic_id' => 'sometimes|nullable|integer|exists:topics,id',
+            'sub_topic_id' => 'sometimes|nullable|integer|exists:sub_topics,id',
             'is_active' => 'sometimes|boolean',
+            'is_recommended' => 'sometimes|boolean',
         ]);
 
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors());
         }
 
-        $studyMaterial->update($validator->validated());
+        $data = $validator->validated();
+        $nextMaterialType = $data['material_type'] ?? $studyMaterial->material_type;
+        $hasNewFile = $request->hasFile('file');
+        $hasUrl = array_key_exists('material_url', $data) ? !empty($data['material_url']) : !empty($studyMaterial->material_url);
 
-        return $this->successResponse($studyMaterial, 'Study material updated successfully');
+        if ($nextMaterialType === 'youtube_link' && !$hasUrl) {
+            return $this->validationErrorResponse(['material_url' => ['A YouTube URL is required for YouTube resources.']]);
+        }
+        if ($nextMaterialType !== 'youtube_link' && !$hasNewFile && !$studyMaterial->file_path && !$hasUrl) {
+            return $this->validationErrorResponse(['file' => ['A file is required for this resource type.']]);
+        }
+
+        $oldFilePath = $studyMaterial->file_path;
+        if ($hasNewFile) {
+            $newFilePath = $request->file('file')->store('study_materials', 'public');
+            $data['file_path'] = $newFilePath;
+            $data['original_filename'] = $request->file('file')->getClientOriginalName();
+            $data['file_extension'] = $request->file('file')->getClientOriginalExtension();
+            $data['file_size'] = $request->file('file')->getSize();
+        }
+
+        if (array_key_exists('material_url', $data)) {
+            $data['youtube_id'] = $data['youtube_id'] ?? $this->extractYouTubeId($data['material_url']);
+        }
+        $studyMaterial->update($data);
+
+        if ($hasNewFile && $oldFilePath && $oldFilePath !== $studyMaterial->file_path) {
+            Storage::disk('public')->delete($oldFilePath);
+        }
+
+        return $this->successResponse($studyMaterial->fresh()->load(['department', 'course', 'chapter', 'topic', 'subTopic', 'creator', 'childMaterials']), 'Study material updated successfully');
     }
 
     public function destroy(StudyMaterial $studyMaterial): JsonResponse
     {
-        if (Storage::disk('public')->exists($studyMaterial->file_path)) {
-            Storage::disk('public')->delete($studyMaterial->file_path);
+        $children = $studyMaterial->childMaterials()->get();
+        foreach ($children as $child) {
+            if ($child->file_path) {
+                Storage::disk('public')->delete($child->file_path);
+            }
+            $child->delete();
         }
 
+        if ($studyMaterial->file_path) {
+            Storage::disk('public')->delete($studyMaterial->file_path);
+        }
         $studyMaterial->delete();
 
-        return $this->noContentResponse('Study material deleted successfully');
+        return $this->noContentResponse('Study material and attached resources deleted successfully');
+    }
+
+    private function extractYouTubeId(?string $url): ?string
+    {
+        if (!$url) {
+            return null;
+        }
+
+        $parts = parse_url($url);
+        $host = strtolower($parts['host'] ?? '');
+        if (str_contains($host, 'youtu.be')) {
+            return trim($parts['path'] ?? '', '/') ?: null;
+        }
+        parse_str($parts['query'] ?? '', $query);
+        if (!empty($query['v'])) {
+            return $query['v'];
+        }
+        if (preg_match('~/(?:embed|shorts)/([A-Za-z0-9_-]{6,})~', $parts['path'] ?? '', $matches)) {
+            return $matches[1];
+        }
+        return null;
     }
 }
