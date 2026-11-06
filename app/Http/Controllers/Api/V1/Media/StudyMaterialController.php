@@ -80,7 +80,7 @@ class StudyMaterialController extends BaseController
             if (!$canViewInactive) {
                 $parentQuery->where('is_active', true);
             }
-            $parent = $parentQuery->find($request->integer('parent_material_id'));
+            $parent = $parentQuery->find((int) $request->input('parent_material_id'));
             if (!$parent) {
                 return $this->notFoundResponse('Parent Short Note not found or inactive');
             }
@@ -95,7 +95,7 @@ class StudyMaterialController extends BaseController
 
         foreach (['department_id', 'course_id'] as $field) {
             if ($request->filled($field)) {
-                $query->where($field, $request->integer($field));
+                $query->where($field, (int) $request->input($field));
             }
         }
 
@@ -145,7 +145,7 @@ class StudyMaterialController extends BaseController
             }
 
             if ($request->filled('parent_material_id')) {
-                $parent = StudyMaterial::find($request->integer('parent_material_id'));
+                $parent = StudyMaterial::find((int) $request->input('parent_material_id'));
                 if (!$parent
                     || (!$parent->is_active && !$this->canManageStudyMaterials())
                     || $parent->type !== 'short_note'
