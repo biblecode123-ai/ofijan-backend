@@ -259,7 +259,18 @@ class StudyMaterialController extends BaseController
         if (array_key_exists('material_url', $data)) {
             $data['youtube_id'] = $data['youtube_id'] ?? $this->extractYouTubeId($data['material_url']);
         }
-        $studyMaterial->update($data);
+        DB::transaction(function () use ($studyMaterial, $data) {
+            $studyMaterial->update($data);
+
+            // Keep every attached resource at the same curriculum location as its parent note.
+            $curriculum = [];
+            foreach (['department_id', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id'] as $field) {
+                $curriculum[$field] = $studyMaterial->{$field};
+            }
+            if ($studyMaterial->childMaterials()->exists()) {
+                $studyMaterial->childMaterials()->update($curriculum);
+            }
+        });
 
         if ($hasNewFile && $oldFilePath && $oldFilePath !== $studyMaterial->file_path) {
             Storage::disk('public')->delete($oldFilePath);
