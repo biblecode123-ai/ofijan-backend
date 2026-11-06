@@ -76,7 +76,7 @@ class StudyMaterialController extends BaseController
         }
 
         if ($request->filled('parent_material_id')) {
-            $parentQuery = StudyMaterial::query()->where('type', 'short_note');
+            $parentQuery = StudyMaterial::query()->where('type', 'short_note')->whereNull('parent_material_id');
             if (!$canViewInactive) {
                 $parentQuery->where('is_active', true);
             }
