@@ -61,7 +61,7 @@ class StudyMaterialController extends BaseController
         ]);
 
         if ($validator->fails()) {
-            return $this->validationErrorResponse($validator->errors());
+            return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
         $query = StudyMaterial::with(['department', 'course', 'chapter', 'topic', 'subTopic', 'creator'])
@@ -121,8 +121,8 @@ class StudyMaterialController extends BaseController
                 if (!$request->filled('material_url')) {
                     $validator->errors()->add('material_url', 'A YouTube URL is required for YouTube resources.');
                 }
-            } elseif (!$request->hasFile('file')) {
-                $validator->errors()->add('file', 'Upload a file for this resource type.');
+            } elseif (!$request->hasFile('file') && !$request->filled('material_url')) {
+                $validator->errors()->add('file', 'Upload a file or provide a resource URL.');
             }
 
             if ($request->filled('parent_material_id')) {
@@ -244,7 +244,7 @@ class StudyMaterialController extends BaseController
             return $this->validationErrorResponse(['material_url' => ['A YouTube URL is required for YouTube resources.']]);
         }
         if ($nextMaterialType !== 'youtube_link' && !$hasNewFile && !$studyMaterial->file_path && !$hasUrl) {
-            return $this->validationErrorResponse(['file' => ['A file is required for this resource type.']]);
+            return $this->validationErrorResponse(['file' => ['Upload a file or provide a resource URL.']]);
         }
 
         $oldFilePath = $studyMaterial->file_path;
@@ -254,6 +254,11 @@ class StudyMaterialController extends BaseController
             $data['original_filename'] = $request->file('file')->getClientOriginalName();
             $data['file_extension'] = $request->file('file')->getClientOriginalExtension();
             $data['file_size'] = $request->file('file')->getSize();
+        } elseif ($nextMaterialType === 'youtube_link') {
+            $data['file_path'] = null;
+            $data['original_filename'] = null;
+            $data['file_extension'] = null;
+            $data['file_size'] = null;
         }
 
         if (array_key_exists('material_url', $data)) {
@@ -272,7 +277,7 @@ class StudyMaterialController extends BaseController
             }
         });
 
-        if ($hasNewFile && $oldFilePath && $oldFilePath !== $studyMaterial->file_path) {
+        if ($oldFilePath && $oldFilePath !== $studyMaterial->file_path) {
             Storage::disk('public')->delete($oldFilePath);
         }
 
