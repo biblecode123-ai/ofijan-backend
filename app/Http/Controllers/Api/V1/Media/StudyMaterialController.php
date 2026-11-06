@@ -267,7 +267,11 @@ class StudyMaterialController extends BaseController
         }
 
         $data = $validator->validated();
-        if (array_key_exists('content', $data)) {\n            $data['content'] = $this->sanitizeLessonHtml($data['content']);\n        }\n\n        if ($studyMaterial->parent_material_id) {
+        if (array_key_exists('content', $data)) {
+            $data['content'] = $this->sanitizeLessonHtml($data['content']);
+        }
+
+        if ($studyMaterial->parent_material_id) {
             $parent = $studyMaterial->parentMaterial;
             foreach (['department_id', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id'] as $field) {
                 if (array_key_exists($field, $data) && $data[$field] != $parent->{$field}) {
