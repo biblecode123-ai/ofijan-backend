@@ -116,7 +116,7 @@ class StudyMaterialController extends BaseController
             'description' => 'nullable|string',
             'content' => 'nullable|string',
             'type' => ['required', Rule::in(['blueprint', 'short_note', 'book', 'other'])],
-            'material_type' => ['required', Rule::in(self::MATERIAL_TYPES)],
+            'material_type' => ['nullable', Rule::in(self::MATERIAL_TYPES)],
             'file' => 'nullable|file|mimes:pdf,doc,docx,ppt,pptx,txt,zip,jpg,jpeg,png,gif,webp,mp4,webm,avi|max:102400',
             'material_url' => 'nullable|url|max:2048',
             'youtube_id' => 'nullable|string|max:50',
@@ -161,18 +161,19 @@ class StudyMaterialController extends BaseController
 
         $data = $validator->validated();
         $file = $request->file('file');
+        $materialType = $data['material_type'] ?? $this->inferMaterialType($file);
         $filePath = $file ? $file->store('study_materials', 'public') : null;
         $youtubeId = $data['youtube_id'] ?? $this->extractYouTubeId($data['material_url'] ?? null);
 
         try {
-            $material = DB::transaction(function () use ($data, $file, $filePath, $youtubeId) {
+            $material = DB::transaction(function () use ($data, $file, $filePath, $youtubeId, $materialType) {
                 return StudyMaterial::create([
                     'parent_material_id' => $data['parent_material_id'] ?? null,
                     'title' => $data['title'],
                     'description' => $data['description'] ?? null,
                     'content' => $data['content'] ?? null,
                     'type' => $data['type'],
-                    'material_type' => $data['material_type'],
+                    'material_type' => $materialType,
                     'youtube_id' => $youtubeId,
                     'file_path' => $filePath,
                     'material_url' => $data['material_url'] ?? null,
@@ -319,6 +320,27 @@ class StudyMaterialController extends BaseController
         $studyMaterial->delete();
 
         return $this->noContentResponse('Study material and attached resources deleted successfully');
+    }
+
+    private function inferMaterialType($file): string
+    {
+        if (!$file) {
+            return 'other';
+        }
+
+        $extension = strtolower($file->getClientOriginalExtension());
+
+        if (in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
+            return 'image';
+        }
+        if (in_array($extension, ['mp4', 'webm', 'avi'], true)) {
+            return 'video';
+        }
+        if (in_array($extension, ['pdf', 'doc', 'docx', 'txt'], true)) {
+            return $extension;
+        }
+
+        return 'other';
     }
 
     private function canManageStudyMaterials(): bool
