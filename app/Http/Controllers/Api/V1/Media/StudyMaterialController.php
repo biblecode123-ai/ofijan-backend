@@ -69,7 +69,14 @@ class StudyMaterialController extends BaseController
             ->where('is_active', true);
 
         if ($request->filled('parent_material_id')) {
-            $query->where('parent_material_id', $request->integer('parent_material_id'));
+            $parent = StudyMaterial::query()
+                ->where('type', 'short_note')
+                ->where('is_active', true)
+                ->find($request->integer('parent_material_id'));
+            if (!$parent) {
+                return $this->notFoundResponse('Parent Short Note not found or inactive');
+            }
+            $query->where('parent_material_id', $parent->id);
         } else {
             $query->whereNull('parent_material_id');
         }
@@ -131,7 +138,7 @@ class StudyMaterialController extends BaseController
 
             if ($request->filled('parent_material_id')) {
                 $parent = StudyMaterial::find($request->integer('parent_material_id'));
-                if (!$parent || $parent->type !== 'short_note' || $parent->parent_material_id !== null) {
+                if (!$parent || !$parent->is_active || $parent->type !== 'short_note' || $parent->parent_material_id !== null) {
                     $validator->errors()->add('parent_material_id', 'Choose a top-level Short Note as the resource parent.');
                 } elseif ($parent->department_id != $request->input('department_id')
                     || $parent->course_id != $request->input('course_id')
