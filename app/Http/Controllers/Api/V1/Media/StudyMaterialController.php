@@ -140,7 +140,7 @@ class StudyMaterialController extends BaseController
         });
 
         if ($validator->fails()) {
-            return $this->validationErrorResponse($validator->errors());
+            return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
         $data = $validator->validated();
@@ -232,7 +232,7 @@ class StudyMaterialController extends BaseController
         ]);
 
         if ($validator->fails()) {
-            return $this->validationErrorResponse($validator->errors());
+            return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
         $data = $validator->validated();
