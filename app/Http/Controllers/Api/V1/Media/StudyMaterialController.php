@@ -214,7 +214,14 @@ class StudyMaterialController extends BaseController
             return $this->notFoundResponse('Material not found or inactive');
         }
 
-        $studyMaterial->load(['department', 'course', 'chapter', 'topic', 'subTopic', 'creator', 'childMaterials']);
+        $relations = ['department', 'course', 'chapter', 'topic', 'subTopic', 'creator'];
+        if ($this->canManageStudyMaterials()) {
+            $relations[] = 'childMaterials';
+        } else {
+            $relations['childMaterials'] = fn ($query) => $query->where('is_active', true);
+        }
+        $studyMaterial->load($relations);
+
         return $this->resourceResponse($studyMaterial);
     }
 
