@@ -10,6 +10,7 @@ class StudyMaterial extends Model
     use HasFactory;
 
     protected $fillable = [
+        'parent_material_id',
         'title',
         'description',
         'type', // 'blueprint', 'short_note', 'book', 'other'
@@ -49,6 +50,16 @@ class StudyMaterial extends Model
             'content_indexed' => 'boolean',
             'indexed_at' => 'datetime',
         ];
+    }
+
+    public function parentMaterial()
+    {
+        return $this->belongsTo(self::class, 'parent_material_id');
+    }
+
+    public function childMaterials()
+    {
+        return $this->hasMany(self::class, 'parent_material_id')->orderBy('id');
     }
 
     public function department()
