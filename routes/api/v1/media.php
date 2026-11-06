@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 
 // ---------- STUDY MATERIALS (Public Read) ----------
 Route::get('/study-materials', [StudyMaterialController::class, 'index']);
+Route::get('/study-materials/short-notes', [StudyMaterialController::class, 'shortNotes']);
 Route::get('/study-materials/{studyMaterial}', [StudyMaterialController::class, 'show']);
 
 // ---------- STUDY MATERIALS (Auth Write) ----------
@@ -22,6 +23,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
 Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
     Route::post('/study-materials', [StudyMaterialController::class, 'store']);
+    Route::post('/study-materials/upload', [StudyMaterialController::class, 'store']);
     Route::put('/study-materials/{studyMaterial}', [StudyMaterialController::class, 'update']);
     Route::delete('/study-materials/{studyMaterial}', [StudyMaterialController::class, 'destroy']);
 });
