@@ -178,7 +178,7 @@ class StudyMaterialController extends BaseController
                     'parent_material_id' => $data['parent_material_id'] ?? null,
                     'title' => $data['title'],
                     'description' => $data['description'] ?? null,
-                    'content' => $data['content'] ?? null,
+                    'content' => $this->sanitizeLessonHtml($data['content'] ?? null),
                     'type' => $data['type'],
                     'material_type' => $materialType,
                     'youtube_id' => $youtubeId,
@@ -267,8 +267,7 @@ class StudyMaterialController extends BaseController
         }
 
         $data = $validator->validated();
-
-        if ($studyMaterial->parent_material_id) {
+        if (array_key_exists('content', $data)) {\n            $data['content'] = $this->sanitizeLessonHtml($data['content']);\n        }\n\n        if ($studyMaterial->parent_material_id) {
             $parent = $studyMaterial->parentMaterial;
             foreach (['department_id', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id'] as $field) {
                 if (array_key_exists($field, $data) && $data[$field] != $parent->{$field}) {
@@ -364,6 +363,94 @@ class StudyMaterialController extends BaseController
         }
 
         return $this->noContentResponse('Study material and attached resources deleted successfully');
+    }
+
+    private function sanitizeLessonHtml(?string $html): ?string
+    {
+        if ($html === null || $html === '') {
+            return $html;
+        }
+
+        $allowedTags = [
+            'p', 'br', 'strong', 'em', 'u', 'i', 'b',
+            'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+            'ul', 'ol', 'li', 'a', 'span', 'div',
+            'blockquote', 'code', 'pre',
+            'table', 'thead', 'tbody', 'tr', 'th', 'td',
+        ];
+        $forbiddenTags = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button'];
+
+        $previousErrors = libxml_use_internal_errors(true);
+        try {
+            $document = new \DOMDocument('1.0', 'UTF-8');
+            $document->loadHTML(
+                '<!DOCTYPE html><html><body><div id="short-note-root">' . $html . '</div></body></html>',
+                LIBXML_NONET
+            );
+            $root = (new \DOMXPath($document))->query('//*[@id="short-note-root"]')->item(0);
+            if (!$root) {
+                return strip_tags($html);
+            }
+
+            $sanitizeChildren = function ($parent) use (&$sanitizeChildren, $allowedTags, $forbiddenTags): void {
+                $children = [];
+                foreach ($parent->childNodes as $child) {
+                    $children[] = $child;
+                }
+
+                foreach ($children as $child) {
+                    if ($child->nodeType !== XML_ELEMENT_NODE) {
+                        continue;
+                    }
+
+                    $tag = strtolower($child->nodeName);
+                    $sanitizeChildren($child);
+
+                    if (!in_array($tag, $allowedTags, true)) {
+                        if (in_array($tag, $forbiddenTags, true)) {
+                            $parent->removeChild($child);
+                            continue;
+                        }
+
+                        while ($child->firstChild) {
+                            $parent->insertBefore($child->firstChild, $child);
+                        }
+                        $parent->removeChild($child);
+                        continue;
+                    }
+
+                    $attributes = [];
+                    foreach ($child->attributes as $attribute) {
+                        $attributes[] = $attribute->name;
+                    }
+                    foreach ($attributes as $attributeName) {
+                        if (!in_array(strtolower($attributeName), ['href', 'title', 'alt', 'class'], true)) {
+                            $child->removeAttribute($attributeName);
+                        }
+                    }
+
+                    if ($tag === 'a' && $child->hasAttribute('href')) {
+                        $href = trim($child->getAttribute('href'));
+                        $scheme = strtolower((string) parse_url($href, PHP_URL_SCHEME));
+                        if ($scheme !== '' && !in_array($scheme, ['http', 'https', 'mailto', 'tel'], true)) {
+                            $child->removeAttribute('href');
+                        }
+                    }
+                }
+            };
+
+            $sanitizeChildren($root);
+
+            $clean = '';
+            foreach ($root->childNodes as $child) {
+                $clean .= $document->saveHTML($child);
+            }
+
+            return $clean;
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previousErrors);
+        }
     }
 
     private function inferMaterialType($file): string
