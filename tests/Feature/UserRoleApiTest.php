@@ -65,6 +65,8 @@ class UserRoleApiTest extends TestCase
             $table->boolean('must_change_password')->default(false);
             $table->string('telegram_username')->nullable();
             $table->string('telegram_chat_id')->nullable();
+            $table->unsignedBigInteger('dept_id')->nullable();
+            $table->unsignedBigInteger('university_id')->nullable();
             $table->string('referral_code')->nullable()->unique();
             $table->rememberToken();
             $table->timestamps();
@@ -92,6 +94,45 @@ class UserRoleApiTest extends TestCase
             $table->timestamps();
 
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+        });
+
+        // AdminController eagerly loads these soft-deleting relations.
+        Schema::create('departments', function ($table) {
+            $table->id();
+            $table->string('name');
+            $table->string('abbreviation')->nullable();
+            $table->softDeletes();
+            $table->timestamps();
+        });
+
+        Schema::create('universities', function ($table) {
+            $table->id();
+            $table->string('name')->nullable();
+            $table->string('name_en')->nullable();
+            $table->string('name_am')->nullable();
+            $table->string('slug')->nullable();
+            $table->string('institution_type')->nullable();
+            $table->softDeletes();
+            $table->timestamps();
+        });
+
+        // UserResource evaluates subscription and Telegram relationships even
+        // when this focused test uses a deliberately minimal in-memory schema.
+        Schema::create('subscriptions', function ($table) {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('plan_id')->nullable();
+            $table->string('status')->default('inactive');
+            $table->timestamp('end_date')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+        });
+
+        Schema::create('telegram_accounts', function ($table) {
+            $table->id();
+            $table->unsignedBigInteger('user_id');
+            $table->string('telegram_user_id')->nullable();
+            $table->timestamps();
         });
     }
 
