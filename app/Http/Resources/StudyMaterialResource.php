@@ -34,6 +34,7 @@ class StudyMaterialResource extends JsonResource
             'topic_id' => $this->topic_id,
             'sub_topic_id' => $this->sub_topic_id,
             'content' => $this->content,
+            'lesson_blocks' => $this->lesson_blocks,
             'extracted_content' => $this->when($this->extracted_content, $this->extracted_content),
             'cleaned_content' => $this->when($this->cleaned_content, $this->cleaned_content),
             'content_indexed' => $this->content_indexed,

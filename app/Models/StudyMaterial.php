@@ -28,6 +28,7 @@ class StudyMaterial extends Model
         'topic_id',
         'sub_topic_id',
         'content',
+        'lesson_blocks',
         'extracted_content',
         'cleaned_content',
         'content_indexed',
@@ -49,6 +50,7 @@ class StudyMaterial extends Model
             'rating' => 'decimal:2',
             'content_indexed' => 'boolean',
             'indexed_at' => 'datetime',
+            'lesson_blocks' => 'array',
         ];
     }
 

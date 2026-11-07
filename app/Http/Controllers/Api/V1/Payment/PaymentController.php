@@ -48,8 +48,23 @@ class PaymentController extends BaseController
 
     public function submitPaymentProof(Request $request, TelegramService $telegramService)
     {
+        $user = $request->user();
+
+        // Check if student already has a pending payment proof under review
+        $existingPending = SubscriptionPayment::where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->first();
+
+        if ($existingPending) {
+            return $this->errorResponse(
+                'You already have a payment proof pending admin review. Please wait for the current payment to be processed before submitting another.',
+                409
+            );
+        }
+
         \Log::info('Payment proof submission attempt', [
-            'request_data' => $request->all(),
+            'user_id' => $user->id,
+            'request_data' => $request->except(['screenshot']),
             'has_file' => $request->hasFile('screenshot'),
             'file_info' => $request->hasFile('screenshot') ? [
                 'name' => $request->file('screenshot')->getClientOriginalName(),
@@ -63,24 +78,27 @@ class PaymentController extends BaseController
             'amount' => 'required|numeric|min:0',
             'transaction_id' => 'nullable|string|unique:subscription_payments,transaction_id',
             'payment_method' => 'nullable|string',
-            'screenshot' => 'required|image|mimes:jpg,jpeg,png|max:4096',
+            'screenshot' => 'required|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
             'notes' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
             \Log::error('Payment proof validation failed', [
                 'errors' => $validator->errors()->toArray(),
-                'request_data' => $request->all(),
+                'request_data' => $request->except(['screenshot']),
             ]);
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
-        $user = $request->user();
-
         $transactionId = $request->transaction_id ?? 'MANUAL-' . $user->id . '-' . now()->timestamp;
         $paymentMethod = $request->payment_method ?? 'Manual';
 
-        $path = $request->file('screenshot')->store('payments/proofs', 'public');
+        try {
+            $path = $request->file('screenshot')->store('payments/proofs', 'public');
+        } catch (\Exception $e) {
+            \Log::error('Failed to store payment proof screenshot: ' . $e->getMessage(), ['exception' => $e]);
+            return $this->errorResponse('Failed to upload receipt file. Please check file format and try again.', 500);
+        }
 
         $payment = SubscriptionPayment::create([
             'user_id' => $user->id,
@@ -131,6 +149,57 @@ class PaymentController extends BaseController
         return $this->paginatedResponse($payments);
     }
 
+    public function show($id)
+    {
+        $payment = SubscriptionPayment::with(['user.department', 'plan', 'admin'])->findOrFail($id);
+
+        $screenshotUrl = null;
+        if ($payment->screenshot) {
+            $screenshotUrl = \Storage::disk('public')->url($payment->screenshot);
+            if (!str_starts_with($screenshotUrl, 'http')) {
+                $screenshotUrl = url($screenshotUrl);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'student' => [
+                'id' => $payment->user?->id,
+                'name' => $payment->user?->name,
+                'email' => $payment->user?->email,
+                'department' => $payment->user?->department?->name ?? null,
+            ],
+            'plan' => [
+                'id' => $payment->plan?->id,
+                'name' => $payment->plan?->name,
+                'price' => (float) ($payment->plan?->price ?? 0),
+                'duration_days' => $payment->plan?->duration_days ?? 30,
+                'currency' => 'ETB',
+            ],
+            'payment' => [
+                'id' => $payment->id,
+                'status' => $payment->status,
+                'status_label' => ucfirst($payment->status),
+                'amount' => (float) $payment->amount,
+                'payment_method' => $payment->payment_method,
+                'transaction_id' => $payment->transaction_id,
+                'notes' => $payment->notes,
+                'admin_note' => $payment->notes,
+                'submitted_at' => $payment->created_at?->toIso8601String(),
+                'receipt_uploaded_at' => $payment->created_at?->toIso8601String(),
+            ],
+            'receipt' => [
+                'screenshot_url' => $screenshotUrl,
+            ],
+            'admin_action' => $payment->admin ? [
+                'admin_id' => $payment->admin->id,
+                'admin_name' => $payment->admin->name,
+                'approved_at' => $payment->approved_at?->toIso8601String() ?? $payment->updated_at?->toIso8601String(),
+            ] : null,
+            'data' => $payment,
+        ]);
+    }
+
     public function approve(Request $request, $id, TelegramService $telegramService)
     {
         $payment = SubscriptionPayment::findOrFail($id);
@@ -144,6 +213,7 @@ class PaymentController extends BaseController
         $payment->update([
             'status' => 'approved',
             'admin_id' => $admin->id,
+            'approved_at' => now(),
         ]);
 
         $plan = $payment->plan;
@@ -164,6 +234,7 @@ class PaymentController extends BaseController
 
         $user->update([
             'is_premium' => true,
+            'premium_started_at' => $startDate,
             'premium_expires_at' => $endDate,
         ]);
 

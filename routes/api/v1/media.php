@@ -24,6 +24,7 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
     Route::post('/study-materials', [StudyMaterialController::class, 'store']);
     Route::post('/study-materials/upload', [StudyMaterialController::class, 'store']);
+    Route::post('/study-materials/media', [StudyMaterialController::class, 'uploadLessonMedia']);
     Route::put('/study-materials/{studyMaterial}', [StudyMaterialController::class, 'update']);
     Route::delete('/study-materials/{studyMaterial}', [StudyMaterialController::class, 'destroy']);
 });
