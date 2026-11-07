@@ -14,7 +14,9 @@ use Illuminate\Support\Facades\Route;
 // ---------- STUDY MATERIALS (Public Read) ----------
 Route::get('/study-materials', [StudyMaterialController::class, 'index']);
 Route::get('/study-materials/short-notes', [StudyMaterialController::class, 'shortNotes']);
+Route::get('/short-notes', [StudyMaterialController::class, 'shortNotes']);
 Route::get('/study-materials/{studyMaterial}', [StudyMaterialController::class, 'show']);
+Route::get('/short-notes/{studyMaterial}', [StudyMaterialController::class, 'show']);
 
 // ---------- STUDY MATERIALS (Auth Write) ----------
 Route::middleware('auth:sanctum')->group(function () {
