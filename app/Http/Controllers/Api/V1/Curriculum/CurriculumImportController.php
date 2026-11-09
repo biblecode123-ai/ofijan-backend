@@ -24,6 +24,7 @@ class CurriculumImportController extends BaseController
             'courses.*.name' => 'required|string|max:255',
             'courses.*.description' => 'nullable|string',
             'courses.*.learning_objectives_source_text' => 'nullable|string',
+            'courses.*.source_outline_text' => 'nullable|string',
             'courses.*.credit_hours' => 'nullable|integer|min:0|max:100',
             'courses.*.ects' => 'nullable|integer|min:0|max:200',
             'courses.*.year_level' => 'nullable|integer|min:1|max:8',
