@@ -6,6 +6,7 @@ use App\Models\Chapter;
 use App\Models\College;
 use App\Models\Course;
 use App\Models\Department;
+use App\Models\ExamCategory;
 use App\Models\SubTopic;
 use App\Models\Topic;
 use Illuminate\Support\Facades\DB;
@@ -23,11 +24,25 @@ class CurriculumImportService
             $departmentData = $payload['department'];
             $department = Department::where('name', $departmentData['name'])->first();
 
+            $college = College::where('name', $departmentData['college_name'] ?? '')->first();
+
+            if ($department && $college && (int) $department->college_id !== (int) $college->id) {
+                throw ValidationException::withMessages([
+                    'department.college_name' => 'The existing department is attached to a different college. Resolve the department/college mapping before importing.',
+                ]);
+            }
+
             if (!$department) {
-                $college = College::where('name', $departmentData['college_name'] ?? '')->first();
+                $college = $college ?? College::where('name', $departmentData['college_name'] ?? '')->first();
                 if (!$college) {
                     throw ValidationException::withMessages([
                         'department.college_name' => 'The specified college does not exist. Create or select the college before importing this department.',
+                    ]);
+                }
+
+                if (!ExamCategory::where('slug', 'exit-exam')->exists()) {
+                    throw ValidationException::withMessages([
+                        'department' => 'The exit-exam category required by the department fallback is missing. Seed exam categories before importing.',
                     ]);
                 }
 
