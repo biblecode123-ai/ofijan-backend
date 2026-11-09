@@ -12,6 +12,9 @@ return new class extends Migration
             if (!Schema::hasColumn('courses', 'learning_objectives_source_text')) {
                 $table->longText('learning_objectives_source_text')->nullable();
             }
+            if (!Schema::hasColumn('courses', 'source_outline_text')) {
+                $table->longText('source_outline_text')->nullable();
+            }
         });
 
         Schema::table('course_department', function (Blueprint $table) {
@@ -79,9 +82,8 @@ return new class extends Migration
             if ($drop) $table->dropColumn($drop);
         });
         Schema::table('courses', function (Blueprint $table) {
-            if (Schema::hasColumn('courses', 'learning_objectives_source_text')) {
-                $table->dropColumn('learning_objectives_source_text');
-            }
+            $drop = array_values(array_filter(['learning_objectives_source_text', 'source_outline_text'], fn ($c) => Schema::hasColumn('courses', $c)));
+            if ($drop) $table->dropColumn($drop);
         });
     }
 };
