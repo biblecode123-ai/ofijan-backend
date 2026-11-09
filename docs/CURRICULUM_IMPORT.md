@@ -48,9 +48,9 @@ Send the JSON document produced for the curriculum directly as the request body.
     "department_name": "Computer Science",
     "counts": {
       "courses": 58,
-      "chapters": 365,
-      "topics": 1744,
-      "subtopics": 1374
+      "chapters": 0,
+      "topics": 0,
+      "subtopics": 0
     },
     "import_strategy": "upsert_only",
     "existing_records_deleted": false
@@ -59,7 +59,7 @@ Send the JSON document produced for the curriculum directly as the request body.
 }
 ```
 
-Counts above are an example based on the current source export, not a guarantee for every import.
+Counts above are placeholders illustrating the response shape; the endpoint returns the actual counts for the submitted payload.
 
 ## Important source caveats
 
