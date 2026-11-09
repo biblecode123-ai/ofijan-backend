@@ -82,4 +82,56 @@ class Topic extends Model
     {
         return is_array($this->learning_objectives) ? count($this->learning_objectives) : 0;
     }
+
+    public function getDifficultyLevelLabel(): string
+    {
+        return [
+            'beginner' => 'Beginner',
+            'intermediate' => 'Intermediate',
+            'advanced' => 'Advanced',
+        ][$this->difficulty_level] ?? 'Not Specified';
+    }
+
+    public function getEstimatedHoursFormatted(): string
+    {
+        if (!$this->estimated_hours) return 'Not specified';
+        return $this->estimated_hours == 1 ? '1 hour' : $this->estimated_hours . ' hours';
+    }
+
+    public function getDescriptionPreview(): string
+    {
+        if (!$this->description) return 'No description available';
+        return mb_strlen($this->description) > 150
+            ? mb_substr($this->description, 0, 150) . '...'
+            : $this->description;
+    }
+
+    public function getTopicCompleteness(): float
+    {
+        $fields = [
+            $this->description,
+            $this->difficulty_level,
+            $this->estimated_hours,
+            $this->prerequisites,
+            $this->learning_objectives,
+            $this->tags,
+            $this->is_active,
+            $this->metadata,
+        ];
+        $filled = count(array_filter($fields, fn ($value) => !empty($value)));
+        return round(($filled / count($fields)) * 100, 2);
+    }
+
+    public function getTopicSummary(): array
+    {
+        return [
+            'topic_name' => $this->topic_name,
+            'difficulty_level' => $this->getDifficultyLevelLabel(),
+            'estimated_hours' => $this->getEstimatedHoursFormatted(),
+            'tag_count' => $this->tag_count,
+            'completeness' => $this->getTopicCompleteness() . '%',
+            'is_active' => $this->is_active ? 'Active' : 'Inactive',
+        ];
+    }
+
 }
