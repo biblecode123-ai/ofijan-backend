@@ -59,6 +59,7 @@ class CurriculumImportService
                     'description' => $courseData['description'] ?? null,
                     'credit_hours' => $courseData['credit_hours'] ?? null,
                     'learning_objectives_source_text' => $courseData['learning_objectives_source_text'] ?? null,
+                    'source_outline_text' => $courseData['source_outline_text'] ?? null,
                     'is_active' => true,
                 ];
 
@@ -74,7 +75,12 @@ class CurriculumImportService
                 $this->upsertDepartmentOffering($course, $department, $courseData, $document);
                 $counts['courses']++;
 
-                foreach (($courseData['chapters'] ?? []) as $chapterIndex => $chapterData) {
+                $chapterDataList = $courseData['chapters'] ?? [];
+                if (!$chapterDataList && !empty($courseData['source_outline_text'])) {
+                    $chapterDataList = $this->parseFallbackChapters($courseData['source_outline_text']);
+                }
+
+                foreach ($chapterDataList as $chapterIndex => $chapterData) {
                     $chapter = $this->upsertChapter($course, $chapterData, $chapterIndex);
                     $counts['chapters']++;
 
@@ -145,6 +151,80 @@ class CurriculumImportService
         } else {
             DB::table('course_department')->insert(array_merge($key, $values, ['created_at' => now()]));
         }
+    }
+
+    /**
+     * Parse older syllabus outlines that use headings such as "Chapter One:"
+     * and numbered sections instead of the standard Chapter N structure.
+     * This is deliberately conservative: plain prose remains source text only.
+     */
+    private function parseFallbackChapters(string $sourceText): array
+    {
+        $chapterWords = [
+            'one' => '1', 'two' => '2', 'three' => '3', 'four' => '4',
+            'five' => '5', 'six' => '6', 'seven' => '7', 'eight' => '8',
+            'nine' => '9', 'ten' => '10', 'eleven' => '11', 'twelve' => '12',
+        ];
+        $chapters = [];
+        $currentTopic = null;
+
+        foreach (preg_split('/\\R/u', $sourceText) as $line) {
+            $line = trim($line);
+            if ($line === '') continue;
+
+            if (preg_match('/^Chapter\\s+([A-Za-z]+|\\d+)\\s*[:.\\-]\\s*(.+)$/i', $line, $match)) {
+                $number = ctype_digit($match[1]) ? $match[1] : ($chapterWords[strtolower($match[1])] ?? null);
+                if ($number === null) continue;
+                $chapters[] = [
+                    'source_number' => $number,
+                    'source_label' => 'Chapter',
+                    'title' => trim($match[2]),
+                    'topics' => [],
+                ];
+                $currentTopic = null;
+                continue;
+            }
+
+            if (!$chapters) continue;
+
+            if (preg_match('/^(\\d+(?:\\.\\d+){1,5})[.)]?\\s+(.+)$/u', $line, $match)) {
+                $number = $match[1];
+                $title = trim($match[2]);
+                $depth = substr_count($number, '.');
+                $lastChapter = array_key_last($chapters);
+
+                if ($depth === 1) {
+                    $chapters[$lastChapter]['topics'][] = [
+                        'source_number' => $number,
+                        'title' => $title,
+                        'subtopics' => [],
+                    ];
+                    $currentTopic = array_key_last($chapters[$lastChapter]['topics']);
+                } else {
+                    if ($currentTopic === null) {
+                        $chapters[$lastChapter]['topics'][] = [
+                            'source_number' => $number,
+                            'title' => $title,
+                            'subtopics' => [],
+                        ];
+                        $currentTopic = array_key_last($chapters[$lastChapter]['topics']);
+                    } else {
+                        $chapters[$lastChapter]['topics'][$currentTopic]['subtopics'][] = [
+                            'source_number' => $number,
+                            'title' => $title,
+                        ];
+                    }
+                }
+            }
+        }
+
+        foreach ($chapters as &$chapter) {
+            foreach ($chapter['topics'] as &$topic) {
+                if (!$topic['subtopics']) unset($topic['subtopics']);
+            }
+        }
+
+        return $chapters;
     }
 
     private function upsertChapter(Course $course, array $data, int $index): Chapter
