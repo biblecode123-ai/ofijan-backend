@@ -32,6 +32,19 @@ class Department extends Model
     public function courses(): BelongsToMany
     {
         return $this->belongsToMany(Course::class, 'course_department')
+            ->withPivot([
+                'year_level',
+                'semester',
+                'ects',
+                'course_category',
+                'contact_hours',
+                'lecture_hours',
+                'tutorial_hours',
+                'prerequisites_source_text',
+                'curriculum_edition',
+                'source_document',
+                'source_pages',
+            ])
             ->withTimestamps();
     }
 
