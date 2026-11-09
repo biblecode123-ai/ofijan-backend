@@ -19,6 +19,7 @@ class Course extends Model
         'description',
         'credit_hours',
         'learning_objectives_source_text',
+        'source_outline_text',
         'is_active',
         'region_id',
     ];
