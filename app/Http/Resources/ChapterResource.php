@@ -17,6 +17,8 @@ class ChapterResource extends JsonResource
         return [
             'id' => $this->id,
             'course_id' => $this->course_id,
+            'source_number' => $this->source_number,
+            'source_label' => $this->source_label,
             'name' => $this->name ?? $this->title,
             'description' => $this->description,
             'order_index' => $this->order_index ?? $this->sort_order,
