@@ -33,6 +33,7 @@ class DatabaseHealthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->runningUnitTests() || $this->app->environment('testing') || ($this->app->runningInConsole() && str_contains(implode(' ', $_SERVER['argv'] ?? []), 'test'))) { return; }
         // Test database connection on startup
         $this->testConnection();
     }

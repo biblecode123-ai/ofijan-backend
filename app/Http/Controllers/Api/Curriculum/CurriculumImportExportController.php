@@ -22,11 +22,30 @@ class CurriculumImportExportController extends Controller
 
     /**
      * GET /api/v1/curriculum/export
+     * Query params:
+     * - department_id (optional): export a specific department's curriculum
      */
     public function export(Request $request): JsonResponse
     {
         $departmentId = $request->query('department_id');
-        return response()->json($this->exporter->exportAll($departmentId));
+        $deptId = $departmentId !== null && $departmentId !== '' ? (int) $departmentId : null;
+        return response()->json($this->exporter->exportAll($deptId));
+    }
+
+    /**
+     * GET /api/v1/curriculum/export/department/{departmentId}
+     */
+    public function exportDepartment(int $departmentId): JsonResponse
+    {
+        return response()->json($this->exporter->exportDepartment($departmentId));
+    }
+
+    /**
+     * GET /api/v1/curriculum/export/all
+     */
+    public function exportAllDepartments(): JsonResponse
+    {
+        return response()->json($this->exporter->exportAllDepartments());
     }
 
     /**
@@ -49,6 +68,8 @@ class CurriculumImportExportController extends Controller
     /**
      * POST /api/v1/curriculum/import/validate
      * Read-only: never writes to the database.
+     * Query/Body params:
+     * - target_department_id (optional): destination department ID to map into
      */
     public function validateImport(Request $request): JsonResponse
     {
@@ -58,15 +79,21 @@ class CurriculumImportExportController extends Controller
             return $error;
         }
 
-        return response()->json($this->importer->validate($payload));
+        $targetDepartmentId = $request->input('target_department_id') ?? $request->query('target_department_id');
+        $targetDeptId = $targetDepartmentId !== null && $targetDepartmentId !== '' ? (int) $targetDepartmentId : null;
+
+        return response()->json($this->importer->validate($payload, $targetDeptId));
     }
 
     /**
      * POST /api/v1/curriculum/import?strategy=create|skip|update
+     * Query/Body params:
+     * - strategy: create|skip|update
+     * - target_department_id (optional): destination department ID to map into
      */
     public function import(Request $request): JsonResponse
     {
-        $strategy = (string) $request->query('strategy', 'create');
+        $strategy = (string) ($request->query('strategy') ?? $request->input('strategy', 'create'));
 
         if (! in_array($strategy, CurriculumImportService::STRATEGIES, true)) {
             return response()->json([
@@ -85,18 +112,22 @@ class CurriculumImportExportController extends Controller
             return $error;
         }
 
-        $report = $this->importer->validate($payload);
+        $targetDepartmentId = $request->input('target_department_id') ?? $request->query('target_department_id');
+        $targetDeptId = $targetDepartmentId !== null && $targetDepartmentId !== '' ? (int) $targetDepartmentId : null;
+
+        $report = $this->importer->validate($payload, $targetDeptId);
 
         if (! $report['valid']) {
             return response()->json(['success' => false] + $report, 422);
         }
 
         try {
-            $result = $this->importer->import($payload, $strategy);
+            $result = $this->importer->import($payload, $strategy, $targetDeptId);
         } catch (Throwable $exception) {
             Log::error('Curriculum import failed and was rolled back', [
                 'user_id' => $request->user()?->id,
                 'strategy' => $strategy,
+                'target_department_id' => $targetDeptId,
                 'exception' => $exception,
             ]);
 

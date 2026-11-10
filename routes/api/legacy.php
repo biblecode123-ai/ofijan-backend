@@ -1,4 +1,6 @@
-﻿use App\Http\Controllers\AdController;
+<?php
+
+use App\Http\Controllers\AdController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
