@@ -499,7 +499,6 @@ Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destr
                 Route::post('study-plan-notifications/{id}/read', [\App\Http\Controllers\Api\StudyPlanNotificationController::class, 'markRead']);
 
                 // Study Materials
-                Route::post('study-materials/upload', [\App\Http\Controllers\StudyMaterialController::class, 'upload']);
                 Route::get('study-materials/search', [\App\Http\Controllers\StudyMaterialController::class, 'search']);
                 Route::get('study-materials/hierarchy', [\App\Http\Controllers\StudyMaterialController::class, 'getByHierarchy']);
                 Route::get('study-materials/short-notes', [\App\Http\Controllers\StudyMaterialController::class, 'getShortNotes']);
