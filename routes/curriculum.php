@@ -4,8 +4,12 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Curriculum\CurriculumController;
 use App\Http\Controllers\Api\Curriculum\SubTopicController;
 
-// CURRICULUM HIERARCHY ROUTES
-// All routes are public - authentication is handled by the frontend proxy
+use App\Http\Controllers\Api\Curriculum\CurriculumImportExportController;
+
+// Export/Import
+Route::get('/curriculum/export', [CurriculumImportExportController::class, 'export']);
+Route::post('/curriculum/import/validate', [CurriculumImportExportController::class, 'validateImport']);
+Route::post('/curriculum/import', [CurriculumImportExportController::class, 'import']);
 
 // Course curriculum tree
 Route::get('/courses/{courseId}/curriculum', [CurriculumController::class, 'tree']);

@@ -19,6 +19,10 @@ class Chapter extends Model
         'description',
         'learning_objectives',
         'is_active',
+        'title',
+        'sort_order',
+        'source_number',
+        'source_label',
     ];
 
     protected function casts(): array

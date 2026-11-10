@@ -43,6 +43,7 @@ class Topic extends Model
         'learning_objectives',
         'is_active',
         'sort_order',
+        'source_number',
     ];
 
     protected $appends = ['name'];

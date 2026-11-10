@@ -18,6 +18,17 @@ class Course extends Model
         'description',
         'credit_hours',
         'is_active',
+        'slug',
+        'department_id',
+        'sort_order',
+        'ects',
+        'year_level',
+        'semester',
+        'category',
+        'lecture_hours',
+        'tutorial_hours',
+        'contact_hours',
+        'prerequisites',
     ];
 
     protected function casts(): array
