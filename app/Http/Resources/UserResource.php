@@ -26,9 +26,38 @@ class UserResource extends JsonResource
         $filledFields = collect($profileFields)->filter(fn($v) => !is_null($v) && $v !== '')->count();
         $totalFields = count($profileFields);
         $profileCompletionPercentage = $totalFields > 0 ? round(($filledFields / $totalFields) * 100) : 0;
-        $activeSubscription = $this->isTutorial()
-            ? $this->activeSubscription()
-            : $this->activeDepartmentSubscription();
+        // Subscription and Telegram-account data are optional profile metadata.
+        // A partially migrated production database must not prevent a user from
+        // registering or signing in. Resolve these fields independently and
+        // fall back safely when their supporting tables/columns are unavailable.
+        $isTutorial = false;
+        $isPremium = false;
+        $activeSubscription = null;
+        $premiumExpiresAt = null;
+
+        try {
+            $isTutorial = $this->isTutorial();
+            $isPremium = $this->isPremium();
+            $activeSubscription = $isTutorial
+                ? $this->activeSubscription()
+                : $this->activeDepartmentSubscription();
+            $premiumExpiresAt = DepartmentPremiumService::expiresAt($this, $this->department_id);
+        } catch (\Throwable $e) {
+            \Log::warning('Unable to resolve premium fields for user resource', [
+                'user_id' => $this->id,
+                'exception' => $e->getMessage(),
+            ]);
+        }
+
+        try {
+            $telegramLinked = $this->hasLinkedTelegram();
+        } catch (\Throwable $e) {
+            \Log::warning('Unable to resolve Telegram link status for user resource', [
+                'user_id' => $this->id,
+                'exception' => $e->getMessage(),
+            ]);
+            $telegramLinked = ! empty($this->telegram_user_id) || ! empty($this->telegram_chat_id);
+        }
 
         return [
             'id' => $this->id,
@@ -45,11 +74,11 @@ class UserResource extends JsonResource
                     : ($this->role()->first()?->slug ?? 'student'))
                 : 'student',
             'is_active' => (bool) $this->is_active,
-            'is_premium' => $this->isPremium(),
-            'is_tutorial' => $this->isTutorial(),
-            'plan_label' => $this->isTutorial() ? 'tutorial' : ($this->isPremium() ? 'premium' : 'free'),
+            'is_premium' => $isPremium,
+            'is_tutorial' => $isTutorial,
+            'plan_label' => $isTutorial ? 'tutorial' : ($isPremium ? 'premium' : 'free'),
             'subscription_plan' => $activeSubscription?->plan?->name ?? 'free',
-            'premium_expires_at' => DepartmentPremiumService::expiresAt($this, $this->department_id),
+            'premium_expires_at' => $premiumExpiresAt,
             'telegram_username' => $this->telegram_username,
             'telegram_chat_id' => $this->telegram_chat_id,
 
@@ -69,7 +98,7 @@ class UserResource extends JsonResource
 
             // Telegram auth identity (Phase 2). Falls back to the legacy
             // users.telegram_user_id column for bot-linked accounts.
-            'telegram_linked' => $this->hasLinkedTelegram(),
+            'telegram_linked' => $telegramLinked,
             'telegram' => $this->whenLoaded('telegramAccount', function () {
                 $account = $this->telegramAccount;
 
@@ -97,7 +126,11 @@ class UserResource extends JsonResource
             'phone_number' => $this->phone_number,
             'gender' => $this->gender,
             'dept_id' => $this->dept_id,
-            'department' => $this->dept?->name ?? $this->department,
+            'department' => (
+                $this->relationLoaded('dept')
+                    ? $this->getRelationValue('dept')?->name
+                    : null
+            ) ?? $this->department,
             'dept' => $this->when($this->relationLoaded('dept') && $this->dept, fn() => [
                 'id' => $this->dept->id,
                 'name' => $this->dept->name,
