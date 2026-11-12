@@ -42,8 +42,8 @@ class UserResource extends JsonResource
                 ? $this->activeSubscription()
                 : $this->activeDepartmentSubscription();
             $premiumExpiresAt = DepartmentPremiumService::expiresAt($this, $this->department_id);
-        } catch (\\Throwable $e) {
-            \\Log::warning('Unable to resolve premium fields for user resource', [
+        } catch (\Throwable $e) {
+            \Log::warning('Unable to resolve premium fields for user resource', [
                 'user_id' => $this->id,
                 'exception' => $e->getMessage(),
             ]);
@@ -51,8 +51,8 @@ class UserResource extends JsonResource
 
         try {
             $telegramLinked = $this->hasLinkedTelegram();
-        } catch (\\Throwable $e) {
-            \\Log::warning('Unable to resolve Telegram link status for user resource', [
+        } catch (\Throwable $e) {
+            \Log::warning('Unable to resolve Telegram link status for user resource', [
                 'user_id' => $this->id,
                 'exception' => $e->getMessage(),
             ]);
@@ -126,7 +126,7 @@ class UserResource extends JsonResource
             'phone_number' => $this->phone_number,
             'gender' => $this->gender,
             'dept_id' => $this->dept_id,
-            'department' => $this->dept?->name ?? $this->department,
+            'department' => ($this->relationLoaded('dept') ? $this->getRelationValue('dept')?->name : null) ?? $this->department,
             'dept' => $this->when($this->relationLoaded('dept') && $this->dept, fn() => [
                 'id' => $this->dept->id,
                 'name' => $this->dept->name,
