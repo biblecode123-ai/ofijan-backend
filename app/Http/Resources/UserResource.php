@@ -126,7 +126,11 @@ class UserResource extends JsonResource
             'phone_number' => $this->phone_number,
             'gender' => $this->gender,
             'dept_id' => $this->dept_id,
-            'department' => ($this->relationLoaded('dept') ? $this->getRelationValue('dept')?->name : null) ?? $this->department,
+            'department' => (
+                $this->relationLoaded('dept')
+                    ? $this->getRelationValue('dept')?->name
+                    : null
+            ) ?? $this->department,
             'dept' => $this->when($this->relationLoaded('dept') && $this->dept, fn() => [
                 'id' => $this->dept->id,
                 'name' => $this->dept->name,
