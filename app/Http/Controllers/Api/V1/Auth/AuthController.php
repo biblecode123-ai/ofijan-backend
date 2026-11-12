@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Api\V1\Auth;
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
-use App\Notifications\Auth\VerifyEmail as VerifyEmailNotification;
 use App\Http\Resources\UserResource;
-use App\Models\User;
 use App\Models\Role;
+use App\Models\User;
 use App\Models\UserActivityLog;
+use App\Notifications\Auth\VerifyEmail as VerifyEmailNotification;
 use App\Services\TelegramService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,10 +25,6 @@ class AuthController extends BaseController
      *
      * SECURITY: Uses RegisterRequest for input validation and sanitization.
      * Creates a Sanctum token for immediate authentication.
-     *
-     * @param  RegisterRequest  $request
-     * @param  TelegramService  $telegramService
-     * @return \Illuminate\Http\JsonResponse
      */
     public function register(RegisterRequest $request, TelegramService $telegramService): JsonResponse
     {
@@ -69,9 +65,9 @@ class AuthController extends BaseController
 
             try {
                 $roleName = is_string($user->role) ? $user->role : ($user->role->name ?? 'Student');
-                $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: " . $roleName);
+                $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: ".$roleName);
             } catch (\Exception $e) {
-                \Log::warning('Telegram notification failed: ' . $e->getMessage());
+                \Log::warning('Telegram notification failed: '.$e->getMessage());
             }
 
             try {
@@ -81,7 +77,7 @@ class AuthController extends BaseController
                     'description' => 'User registered a new account',
                 ]);
             } catch (\Exception $e) {
-                \Log::warning('Failed to create activity log: ' . $e->getMessage());
+                \Log::warning('Failed to create activity log: '.$e->getMessage());
             }
 
             return $this->createdResponse([
@@ -89,14 +85,15 @@ class AuthController extends BaseController
                 'token' => $token,
                 'token_type' => 'Bearer',
             ], 'User registered successfully');
-
         } catch (\Illuminate\Database\QueryException $e) {
-            \Log::error('Registration Database Error: ' . $e->getMessage());
+            \Log::error('Registration Database Error: '.$e->getMessage());
+
             return $this->serverErrorResponse(
-                'A database error occurred while creating your account. ' . (config('app.debug') ? $e->getMessage() : 'Please try again.')
+                'A database error occurred while creating your account. '.(config('app.debug') ? $e->getMessage() : 'Please try again.')
             );
         } catch (\Exception $e) {
-            \Log::error('Registration Error: ' . $e->getMessage());
+            \Log::error('Registration Error: '.$e->getMessage());
+
             return $this->serverErrorResponse('An unexpected error occurred. Please try again later.');
         }
     }
@@ -106,9 +103,6 @@ class AuthController extends BaseController
      *
      * SECURITY: Uses LoginRequest for input validation.
      * Rate limiting is handled by Laravel's throttle middleware.
-     *
-     * @param  LoginRequest  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function login(LoginRequest $request): JsonResponse
     {
@@ -269,9 +263,6 @@ class AuthController extends BaseController
 
     /**
      * Get authenticated user profile.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function profile(Request $request): JsonResponse
     {
@@ -291,14 +282,14 @@ class AuthController extends BaseController
                     'role',
                 ]);
             } catch (\Exception $e) {
-                \Log::warning('Failed to load user relationships: ' . $e->getMessage());
+                \Log::warning('Failed to load user relationships: '.$e->getMessage());
             }
 
             return $this->successResponse([
                 'user' => new UserResource($user),
             ]);
         } catch (\Exception $e) {
-            \Log::error('Profile fetch failed: ' . $e->getMessage(), [
+            \Log::error('Profile fetch failed: '.$e->getMessage(), [
                 'user_id' => $request->user()?->id,
                 'exception' => $e,
             ]);
@@ -309,9 +300,6 @@ class AuthController extends BaseController
 
     /**
      * Update user profile.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function updateProfile(Request $request): JsonResponse
     {
@@ -319,7 +307,7 @@ class AuthController extends BaseController
 
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|required|string|max:255',
-            'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $user->id,
+            'email' => 'sometimes|required|string|email|max:255|unique:users,email,'.$user->id,
             'telegram_username' => 'nullable|string|max:255',
             'phone_number' => 'nullable|string|max:20',
             'gender' => 'nullable|string|in:male,female,other',
@@ -424,7 +412,7 @@ class AuthController extends BaseController
      * Only runs when the key is present, so other clients of PUT /profile
      * that don't manage categories are unaffected.
      */
-    private function syncExamPreferences(Request $request, \App\Models\User $user): void
+    private function syncExamPreferences(Request $request, User $user): void
     {
         if (! $request->has('preferences')) {
             return;
@@ -479,16 +467,13 @@ class AuthController extends BaseController
      *
      * Auto-assigns the 'promoter' role (no approval needed).
      * Creates a Sanctum token for immediate authentication.
-     *
-     * @param  RegisterRequest  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function registerPromoter(RegisterRequest $request): JsonResponse
     {
         $validated = $request->validated();
         $promoterRole = Role::where('slug', 'promoter')->first();
 
-        if (!$promoterRole) {
+        if (! $promoterRole) {
             return $this->serverErrorResponse('Promoter role is not configured. Please contact the administrator.');
         }
 
@@ -531,7 +516,7 @@ class AuthController extends BaseController
                     'description' => 'User registered as an affiliate promoter',
                 ]);
             } catch (\Exception $e) {
-                \Log::warning('Failed to create activity log: ' . $e->getMessage());
+                \Log::warning('Failed to create activity log: '.$e->getMessage());
             }
 
             return $this->createdResponse([
@@ -540,23 +525,21 @@ class AuthController extends BaseController
                 'token_type' => 'Bearer',
                 'role' => 'promoter',
             ], 'Promoter account created successfully. Please change your password on first login.');
-
         } catch (\Illuminate\Database\QueryException $e) {
-            \Log::error('Promoter Registration Database Error: ' . $e->getMessage());
+            \Log::error('Promoter Registration Database Error: '.$e->getMessage());
+
             return $this->serverErrorResponse(
-                'A database error occurred while creating your account. ' . (config('app.debug') ? $e->getMessage() : 'Please try again.')
+                'A database error occurred while creating your account. '.(config('app.debug') ? $e->getMessage() : 'Please try again.')
             );
         } catch (\Exception $e) {
-            \Log::error('Promoter Registration Error: ' . $e->getMessage());
+            \Log::error('Promoter Registration Error: '.$e->getMessage());
+
             return $this->serverErrorResponse('An unexpected error occurred. Please try again later.');
         }
     }
 
     /**
      * Change user password.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function changePassword(Request $request): JsonResponse
     {
@@ -642,7 +625,7 @@ class AuthController extends BaseController
                 'description' => 'Password set for the first time (social sign-up recovery method added)',
             ]);
         } catch (\Exception $e) {
-            \Log::warning('Failed to log password_set activity: ' . $e->getMessage());
+            \Log::warning('Failed to log password_set activity: '.$e->getMessage());
         }
 
         return $this->successResponse(null, 'Password set successfully. You can now sign in with your password.');
@@ -650,9 +633,6 @@ class AuthController extends BaseController
 
     /**
      * Send password reset link to user's email.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function forgotPassword(Request $request): JsonResponse
     {
@@ -721,9 +701,6 @@ class AuthController extends BaseController
 
     /**
      * Reset user's password using a token.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function resetPassword(Request $request): JsonResponse
     {
@@ -763,9 +740,6 @@ class AuthController extends BaseController
 
     /**
      * Logout user (revoke current token).
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function logout(Request $request): JsonResponse
     {
@@ -784,9 +758,6 @@ class AuthController extends BaseController
 
     /**
      * Logout user from all devices (revoke all tokens).
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function logoutAll(Request $request): JsonResponse
     {
