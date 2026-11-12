@@ -163,13 +163,21 @@ class AuthController extends BaseController
             'ip' => $request->ip(),
         ]);
 
-        UserActivityLog::create([
-            'user_id' => $user->id,
-            'activity_type' => 'login',
-            'description' => 'User logged into the system',
-            'user_agent' => $request->userAgent(),
-            'ip_address' => $request->ip(),
-        ]);
+        // Activity logging is best-effort. A telemetry-table/schema problem
+        // must never turn valid credentials into an HTTP 500 or block token use.
+        try {
+            UserActivityLog::create([
+                'user_id' => $user->id,
+                'activity_type' => 'login',
+                'description' => 'User logged into the system',
+                'user_agent' => $request->userAgent(),
+                'ip_address' => $request->ip(),
+            ]);
+        } catch (\\Throwable $e) {
+            \\Log::warning('Failed to create login activity log: '.$e->getMessage(), [
+                'user_id' => $user->id,
+            ]);
+        }
 
         return $this->successResponse([
             'user' => new UserResource($user),
