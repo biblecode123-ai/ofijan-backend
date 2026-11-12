@@ -173,8 +173,8 @@ class AuthController extends BaseController
                 'user_agent' => $request->userAgent(),
                 'ip_address' => $request->ip(),
             ]);
-        } catch (\\Throwable $e) {
-            \\Log::warning('Failed to create login activity log: '.$e->getMessage(), [
+        } catch (\Throwable $e) {
+            \Log::warning('Failed to create login activity log: '.$e->getMessage(), [
                 'user_id' => $user->id,
             ]);
         }
