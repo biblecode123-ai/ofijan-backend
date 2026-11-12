@@ -26,9 +26,9 @@ class AuthController extends Controller
     {
         // Validation is handled by RegisterRequest
         $validated = $request->validated();
-        $studentRole = \App\Models\Role::where('slug', 'student')->first();
-        
         try {
+            $studentRole = \App\Models\Role::where('slug', 'student')->first();
+
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
@@ -93,8 +93,8 @@ class AuthController extends Controller
                 'error' => 'Database Error',
                 'message' => 'A database error occurred while creating your account. ' . (config('app.debug') ? $e->getMessage() : 'Please try again.')
             ], 500);
-        } catch (\Exception $e) {
-            \Log::error('Registration Error: ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            \Log::error('Registration Error: ' . $e->getMessage(), ['exception' => $e]);
             return response()->json([
                 'success' => false,
                 'error' => 'Server Error',
@@ -159,14 +159,21 @@ class AuthController extends Controller
             'ip' => $request->ip(),
         ]);
 
-        // Log to Activity Log
-        UserActivityLog::create([
-            'user_id' => $user->id,
-            'activity_type' => 'login',
-            'description' => 'User logged into the system',
-            'user_agent' => $request->userAgent(),
-            'ip_address' => $request->ip(),
-        ]);
+        // Activity logging is nonessential; a telemetry-table failure must not
+        // turn a successful authentication into an HTTP 500 response.
+        try {
+            UserActivityLog::create([
+                'user_id' => $user->id,
+                'activity_type' => 'login',
+                'description' => 'User logged into the system',
+                'user_agent' => $request->userAgent(),
+                'ip_address' => $request->ip(),
+            ]);
+        } catch (\Throwable $e) {
+            \Log::warning('Failed to create login activity log: '.$e->getMessage(), [
+                'user_id' => $user->id,
+            ]);
+        }
 
         return response()->json([
             'success' => true,
