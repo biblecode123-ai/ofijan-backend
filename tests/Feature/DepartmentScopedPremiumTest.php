@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Exam;
+use App\Models\ExamCategory;
 use App\Models\Plan;
 use App\Models\SystemSetting;
 use App\Models\User;
@@ -280,4 +282,50 @@ class DepartmentScopedPremiumTest extends TestCase
         $this->assertNotNull($returnedExpiry);
         $this->assertEquals($expiryDate->toDateString(), $returnedExpiry->toDateString());
     }
+    public function test_public_exam_catalogues_resolve_sanctum_bearer_identity(): void
+    {
+        \\Illuminate\\Support\\Facades\\Cache::flush();
+
+        $user = User::factory()->create(['department_id' => $this->departmentA]);
+        $plan = $this->premiumPlan();
+
+        Subscription::create([
+            'user_id' => $user->id,
+            'plan_id' => $plan->id,
+            'department_id' => $this->departmentA,
+            'start_date' => now()->subDay(),
+            'end_date' => now()->addYear(),
+            'status' => 'active',
+            'source' => 'payment',
+        ]);
+
+        $category = ExamCategory::factory()->create();
+        $exam = Exam::factory()->create([
+            'category_id' => $category->id,
+            'department_id' => $this->departmentA,
+            'created_by' => $user->id,
+            'is_active' => true,
+            'is_premium' => true,
+            'audience' => 'premium',
+        ]);
+
+        $token = $user->createToken('premium-catalogue-test')->plainTextToken;
+        $headers = ['Authorization' => 'Bearer ' . $token];
+        $endpoints = [
+            '/api/v1/exams/public?dept_id=' . $this->departmentA,
+            '/api/v1/exams/public/category/' . $category->id . '?dept_id=' . $this->departmentA,
+            '/api/v1/allexams',
+            '/api/v1/exams',
+            '/api/v1/exams/available?dept_id=' . $this->departmentA,
+            '/api/v1/exams/creator/' . $user->id . '?dept_id=' . $this->departmentA,
+        ];
+
+        foreach ($endpoints as $endpoint) {
+            $this->withHeaders($headers)
+                ->getJson($endpoint)
+                ->assertOk()
+                ->assertJsonFragment(['id' => $exam->id]);
+        }
+    }
+
 }
