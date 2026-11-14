@@ -1,16 +1,17 @@
 <?php
 
-namespace App\Services;
+namespace App\\Services;
 
-use App\Models\Subscription;
-use App\Models\User;
-use App\Models\UserReward;
+use App\\Models\\Subscription;
+use App\\Models\\User;
+use App\\Models\\UserReward;
 
 /**
  * Department-scoped Premium entitlement checks.
  *
- * The legacy users.is_premium flag is never treated as proof of department
- * access because it has no reliable department history.
+ * New purchases are strictly department-scoped. For backward compatibility,
+ * an unscoped active paid subscription created before department snapshots
+ * existed remains valid for the user's current department until it expires.
  */
 class DepartmentPremiumService
 {
@@ -23,7 +24,28 @@ class DepartmentPremiumService
         return false;
     }
 
-    public static function expiresAt(User $user, ?int $departmentId): ?\Illuminate\Support\Carbon
+    /**
+     * Query active paid subscriptions created before department scoping.
+     *
+     * These rows have no historical department snapshot. They are honored as
+     * legacy entitlements for the account's current department, but never
+     * transfer a newly scoped subscription between departments.
+     */
+    private static function legacyPaidSubscriptionQuery(User $user)
+    {
+        return Subscription::query()
+            ->where('user_id', $user->id)
+            ->whereNull('department_id')
+            ->where('status', 'active')
+            ->where('start_date', '<=', now())
+            ->where('end_date', '>', now())
+            ->whereHas('plan', function ($query) {
+                $query->where('price', '>', 0)
+                    ->where('name', 'not like', '%tutorial%');
+            });
+    }
+
+    public static function expiresAt(User $user, ?int $departmentId): ?\\Illuminate\\Support\\Carbon
     {
         if ($departmentId !== null && (! $user->department_id
             || (int) $departmentId !== (int) $user->department_id)) {
@@ -46,6 +68,9 @@ class DepartmentPremiumService
             ->where('end_date', '>', now())
             ->max('end_date');
 
+        // Keep previously paid users active after the department-scope rollout.
+        $legacySubscriptionEnd = self::legacyPaidSubscriptionQuery($user)->max('end_date');
+
         $rewardEnd = UserReward::query()
             ->where('user_id', $user->id)
             ->where('department_id', $departmentId)
@@ -54,15 +79,16 @@ class DepartmentPremiumService
             ->active()
             ->max('end_date');
 
-        $latest = collect([$subscriptionEnd, $rewardEnd])->filter()->max();
+        $latest = collect([$subscriptionEnd, $legacySubscriptionEnd, $rewardEnd])
+            ->filter()
+            ->max();
 
-        return $latest ? \Illuminate\Support\Carbon::parse($latest) : null;
+        return $latest ? \\Illuminate\\Support\\Carbon::parse($latest) : null;
     }
 
     public static function hasAccess(User $user, ?int $departmentId): bool
     {
-        // Department ownership is always enforced. A profile change never
-        // transfers a subscription to a different department.
+        // Department ownership is always enforced for new scoped entitlements.
         if ($departmentId !== null && (! $user->department_id
             || (int) $departmentId !== (int) $user->department_id)) {
             return false;
@@ -85,6 +111,13 @@ class DepartmentPremiumService
             ->exists();
 
         if ($hasPaidSubscription) {
+            return true;
+        }
+
+        // Backward compatibility: old approved purchases produced active
+        // subscriptions before department_id was introduced. Do not make
+        // students pay again while one of those paid periods is still valid.
+        if (self::legacyPaidSubscriptionQuery($user)->exists()) {
             return true;
         }
 
