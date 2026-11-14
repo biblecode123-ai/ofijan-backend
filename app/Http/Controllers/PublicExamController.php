@@ -190,7 +190,7 @@ class PublicExamController extends Controller
             ], 400);
         }
 
-        $exam = Exam::with(['category', 'createdBy'])
+        $exam = Exam::with(['category', 'createdBy', 'department', 'course'])
             ->withCount(['questions as total_questions_count', 'questions as questions_count'])
             ->findOrFail($id);
 
