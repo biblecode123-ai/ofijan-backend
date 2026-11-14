@@ -176,4 +176,108 @@ class DepartmentScopedPremiumTest extends TestCase
         $this->assertSame(10, SystemSetting::getNonPremiumQuestionLimit());
         $this->assertSame(5, SystemSetting::getNonPremiumExamLimitPerDay());
     }
+
+    public function test_tutorial_subscription_grants_access_only_in_correct_department(): void
+    {
+        $user = User::factory()->create(['department_id' => $this->departmentA]);
+        $plan = Plan::create([
+            'name' => 'Tutorial Plan ' . uniqid(),
+            'price' => 50,
+            'duration_days' => 365,
+            'is_active' => true,
+        ]);
+
+        Subscription::create([
+            'user_id' => $user->id,
+            'plan_id' => $plan->id,
+            'department_id' => $this->departmentA,
+            'start_date' => now()->subDay(),
+            'end_date' => now()->addYear(),
+            'status' => 'active',
+            'source' => 'payment',
+        ]);
+
+        $this->assertTrue($user->isTutorial());
+        $this->assertTrue(DepartmentPremiumService::hasAccess($user, $this->departmentA));
+        $this->assertTrue($user->isPremium());
+    }
+
+    public function test_tutorial_subscription_in_wrong_department_does_not_grant_access(): void
+    {
+        $user = User::factory()->create(['department_id' => $this->departmentB]);
+        $plan = Plan::create([
+            'name' => 'Tutorial Plan ' . uniqid(),
+            'price' => 50,
+            'duration_days' => 365,
+            'is_active' => true,
+        ]);
+
+        // User has tutorial subscription in Department A but is now in Department B
+        Subscription::create([
+            'user_id' => $user->id,
+            'plan_id' => $plan->id,
+            'department_id' => $this->departmentA,
+            'start_date' => now()->subDay(),
+            'end_date' => now()->addYear(),
+            'status' => 'active',
+            'source' => 'payment',
+        ]);
+
+        $this->assertFalse($user->isTutorial());
+        $this->assertFalse(DepartmentPremiumService::hasAccess($user, $this->departmentB));
+        $this->assertFalse($user->isPremium());
+    }
+
+    public function test_existing_paid_premium_student_retains_access_with_correct_department(): void
+    {
+        // This is the main regression scenario: existing student with valid
+        // paid subscription in their current department must retain access
+        $user = User::factory()->create([
+            'department_id' => $this->departmentA,
+            'is_premium' => true,
+            'premium_expires_at' => now()->addYear(),
+        ]);
+        $plan = $this->premiumPlan();
+
+        Subscription::create([
+            'user_id' => $user->id,
+            'plan_id' => $plan->id,
+            'department_id' => $this->departmentA,
+            'start_date' => now()->subDay(),
+            'end_date' => now()->addYear(),
+            'status' => 'active',
+            'source' => 'payment',
+        ]);
+
+        $this->assertTrue(DepartmentPremiumService::hasAccess($user, $this->departmentA));
+        $this->assertTrue($user->isPremium());
+        $this->assertNotNull(DepartmentPremiumService::expiresAt($user, $this->departmentA));
+    }
+
+    public function test_tutorial_expiry_returns_correct_department_subscription_date(): void
+    {
+        $user = User::factory()->create(['department_id' => $this->departmentA]);
+        $plan = Plan::create([
+            'name' => 'Tutorial Plan ' . uniqid(),
+            'price' => 50,
+            'duration_days' => 365,
+            'is_active' => true,
+        ]);
+
+        $expiryDate = now()->addMonths(6);
+        Subscription::create([
+            'user_id' => $user->id,
+            'plan_id' => $plan->id,
+            'department_id' => $this->departmentA,
+            'start_date' => now()->subDay(),
+            'end_date' => $expiryDate,
+            'status' => 'active',
+            'source' => 'payment',
+        ]);
+
+        $this->assertTrue($user->isTutorial());
+        $returnedExpiry = DepartmentPremiumService::expiresAt($user, $this->departmentA);
+        $this->assertNotNull($returnedExpiry);
+        $this->assertEquals($expiryDate->toDateString(), $returnedExpiry->toDateString());
+    }
 }
