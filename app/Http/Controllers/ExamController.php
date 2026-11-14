@@ -23,6 +23,18 @@ class ExamController extends Controller
     {
     }
 
+    /**
+     * Resolve optional API authentication consistently. Several exam
+     * catalogue routes are public (no auth:sanctum middleware), but clients
+     * may still send a Sanctum bearer token. Prefer that identity over the
+     * default web guard so audience filtering and cache partitioning use the
+     * actual student.
+     */
+    private function resolveRequestUser(Request $request): ?User
+    {
+        return $request->user('sanctum') ?? $request->user();
+    }
+
     use \App\Http\Controllers\Concerns\HasCursorPagination;
     /**
      * Get all exams for a specific topic.
@@ -33,7 +45,7 @@ class ExamController extends Controller
         try {
             $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
             $page = (int) $request->query('page', 1);
-            $user = $request->user();
+            $user = $this->resolveRequestUser($request);
             $cacheKey = "exams_all_p{$page}_pp{$perPage}".($user ? "_u{$user->id}" : '_guest');
 
             $exams = Cache::remember($cacheKey, 120, function () use ($perPage, $user) {
@@ -194,7 +206,7 @@ class ExamController extends Controller
             // This route is public, so resolve the caller from the Sanctum bearer token explicitly:
             // without it every request looked like a guest, which hid premium and inactive exams
             // from the CMS admins who manage them (and from entitled subscribers).
-            $user = $request->user() ?? auth('sanctum')->user();
+            $user = $this->resolveRequestUser($request);
             $isAdmin = $user && $user->hasAnyRole(['admin', 'encoder', 'teacher']);
 
             if (! $isAdmin && ! $request->query('include_inactive')) {
@@ -542,7 +554,7 @@ class ExamController extends Controller
         $exam = Exam::findOrFail($id);
 
         // Authorization: Only admin, encoder or the creator can update
-        $user = $request->user();
+        $user = $this->resolveRequestUser($request);
         if (!$user || (!$user->hasAnyRole(['admin', 'encoder']) && $exam->created_by !== $user->id)) {
             return response()->json(['message' => 'Unauthorized to update this exam'], 403);
         }
@@ -697,7 +709,7 @@ class ExamController extends Controller
         $exam = Exam::findOrFail($id);
         
         // Basic ownership check for non-admins
-        if ($request->user() && !in_array($request->user()->role()?->first()?->slug, ['admin', 'encoder']) && $exam->created_by !== $request->user()->id) {
+        if ($this->resolveRequestUser($request) && !in_array($this->resolveRequestUser($request)->role()?->first()?->slug, ['admin', 'encoder']) && $exam->created_by !== $this->resolveRequestUser($request)->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -736,7 +748,7 @@ class ExamController extends Controller
         $exam = Exam::findOrFail($id);
 
         // Authorization: Only admin, encoder or the creator can delete
-        $user = $request->user();
+        $user = $this->resolveRequestUser($request);
         if (!$user || (!$user->hasAnyRole(['admin', 'encoder']) && $exam->created_by !== $user->id)) {
             return response()->json(['message' => 'Unauthorized to delete this exam'], 403);
         }
@@ -780,7 +792,7 @@ class ExamController extends Controller
         }
 
         // Audience filter
-        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+        \App\Services\EntitlementService::applyAudienceFilter($query, $this->resolveRequestUser($request));
 
         $exams = $query->paginate($perPage);
 
@@ -801,7 +813,7 @@ class ExamController extends Controller
         }
 
         // Audience filter
-        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+        \App\Services\EntitlementService::applyAudienceFilter($query, $this->resolveRequestUser($request));
 
         $exams = $query->paginate($perPage);
 
@@ -823,7 +835,7 @@ class ExamController extends Controller
         }
 
         // Audience filter
-        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+        \App\Services\EntitlementService::applyAudienceFilter($query, $this->resolveRequestUser($request));
 
         $exams = $query->paginate($perPage);
 
@@ -853,7 +865,7 @@ class ExamController extends Controller
         }
 
         // Audience filter
-        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+        \App\Services\EntitlementService::applyAudienceFilter($query, $this->resolveRequestUser($request));
 
         $exams = $query->paginate($perPage);
 
@@ -865,7 +877,7 @@ class ExamController extends Controller
         $page = $request->query('page', 1);
         $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
         $deptId = $request->query('dept_id');
-        $user = $request->user();
+        $user = $this->resolveRequestUser($request);
         $cacheKey = 'public_exams_page_' . $page . '_perpage_' . $perPage . '_dept_' . ($deptId ?? 'all') . ($user ? '_u' . $user->id : '_guest');
 
         $exams = Cache::remember($cacheKey, 300, function () use ($request, $perPage, $deptId, $user) {
@@ -1297,7 +1309,7 @@ class ExamController extends Controller
     public function getResults($id, Request $request): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::findOrFail($id);
-        $user = $request->user();
+        $user = $this->resolveRequestUser($request);
 
         // Check permission (must be creator or admin)
         if (!$user->hasRole('admin') && $exam->created_by !== $user->id) {
@@ -1366,7 +1378,7 @@ class ExamController extends Controller
             }
 
             // Audience filter: hide premium/tutorial/specific exams the user cannot access
-            \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+            \App\Services\EntitlementService::applyAudienceFilter($query, $this->resolveRequestUser($request));
 
             $exams = $query->paginate($perPage);
 

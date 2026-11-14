@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Plan;
+use App\Models\Exam;
+use App\Models\ExamCategory;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\UserReward;
@@ -61,6 +63,47 @@ class DepartmentScopedPremiumTest extends TestCase
             'price' => 250,
             'duration_days' => 365,
             'is_active' => true,
+        ]);
+    }
+
+    public function test_public_exam_catalogue_uses_sanctum_bearer_identity_for_premium_audience(): void
+    {
+        $user = User::factory()->create([
+            'department_id' => $this->departmentA,
+        ]);
+        $plan = $this->premiumPlan();
+
+        Subscription::create([
+            'user_id' => $user->id,
+            'plan_id' => $plan->id,
+            'department_id' => $this->departmentA,
+            'start_date' => now()->subDay(),
+            'end_date' => now()->addYear(),
+            'status' => 'active',
+            'source' => 'payment',
+        ]);
+
+        $category = ExamCategory::factory()->create();
+        $exam = Exam::factory()->create([
+            'category_id' => $category->id,
+            'department_id' => $this->departmentA,
+            'created_by' => $user->id,
+            'is_premium' => true,
+            'audience' => 'premium',
+        ]);
+
+        // Use a real bearer token instead of Sanctum::actingAs(): this proves
+        // the public route explicitly resolves the Sanctum guard even though
+        // the route itself intentionally has no auth:sanctum middleware.
+        $token = $user->createToken('premium-catalogue-test')->plainTextToken;
+
+        $response = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->getJson('/api/v1/exams/public?dept_id=' . $this->departmentA);
+
+        $response->assertOk();
+        $response->assertJsonFragment([
+            'id' => $exam->id,
+            'audience' => 'premium',
         ]);
     }
 
