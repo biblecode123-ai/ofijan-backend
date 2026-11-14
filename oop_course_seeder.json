@@ -1,0 +1,79 @@
+[
+  {
+    "chapter": "Chapter One: Introduction to Object-Oriented Programming",
+    "sections": [
+      { "id": "1.1", "topic": "Types of Programming Paradigm" },
+      { "id": "1.2", "topic": "Overview of OO Principles" },
+      { "id": "1.3", "topic": "Editing, Compiling and Interpreting" }
+    ]
+  },
+  {
+    "chapter": "Chapter Two: Objects and Classes",
+    "sections": [
+      { "id": "2.1", "topic": "Defining a Class" },
+      { "id": "2.2", "topic": "Creating an Object" },
+      { "id": "2.3", "topic": "Instantiating and Using Objects" },
+      { "id": "2.3.1", "topic": "Printing to the Console" },
+      { "id": "2.3.2", "topic": "Methods and Messages" },
+      { "id": "2.3.3", "topic": "Parameter Passing" },
+      { "id": "2.3.4", "topic": "Comparing and Identifying Objects" },
+      { "id": "2.3.5", "topic": "Destroying Objects" },
+      { "id": "2.3.6", "topic": "Enumerated Types" },
+      { "id": "2.4", "topic": "Instance Fields" },
+      { "id": "2.5", "topic": "Constructors and Methods" },
+      { "id": "2.6", "topic": "Access Modifiers" },
+      { "id": "2.7", "topic": "Encapsulation" }
+    ]
+  },
+  {
+    "chapter": "Chapter Three: Inheritance and Polymorphism",
+    "sections": [
+      { "id": "3.1", "topic": "Inheritance" },
+      { "id": "3.2", "topic": "Casting" },
+      { "id": "3.3", "topic": "Method Overriding and Overloading" },
+      { "id": "3.4", "topic": "Polymorphism" },
+      { "id": "3.5", "topic": "Super" },
+      { "id": "3.6", "topic": "The Object Class" },
+      { "id": "3.7", "topic": "Abstract Class" },
+      { "id": "3.8", "topic": "Interfaces" },
+      { "id": "3.9", "topic": "Using Interfaces" }
+    ]
+  },
+  {
+    "chapter": "Chapter Four: Exception Handling",
+    "sections": [
+      { "id": "4.1", "topic": "Exceptions Overview" },
+      { "id": "4.2", "topic": "Catching Exceptions" },
+      { "id": "4.3", "topic": "The finally Block" },
+      { "id": "4.4", "topic": "Exception Methods" },
+      { "id": "4.5", "topic": "Declaring Exceptions" },
+      { "id": "4.6", "topic": "Defining and Throwing Exceptions" },
+      { "id": "4.7", "topic": "Errors and Runtime Exceptions" }
+    ]
+  },
+  {
+    "chapter": "Chapter Five: Packages",
+    "sections": [
+      { "id": "5.1", "topic": "Packages" },
+      { "id": "5.2", "topic": "The Import Statement" },
+      { "id": "5.3", "topic": "Static Imports" },
+      { "id": "5.4", "topic": "CLASSPATH" },
+      { "id": "5.5", "topic": "Defining Packages" },
+      { "id": "5.6", "topic": "Package Scope" }
+    ]
+  },
+  {
+    "chapter": "Chapter Six: Data Structures",
+    "sections": [
+      { "id": "6.1", "topic": "The Set" },
+      { "id": "6.2", "topic": "Set Implementation Classes" },
+      { "id": "6.3", "topic": "The List" },
+      { "id": "6.4", "topic": "List Implementation Classes" },
+      { "id": "6.5", "topic": "The Stack" },
+      { "id": "6.6", "topic": "Stack Implementation Classes" },
+      { "id": "6.7", "topic": "The Queue" },
+      { "id": "6.8", "topic": "Queue Implementation Classes" },
+      { "id": "6.9", "topic": "Map/Dictionary" }
+    ]
+  }
+]

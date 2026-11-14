@@ -17,6 +17,7 @@
         "laravel/socialite": "^5.25",
         "laravel/telescope": "^5.21",
         "laravel/tinker": "^2.7",
+        "openspout/openspout": "*",
         "phpoffice/phpword": "^1.1",
         "smalot/pdfparser": "*"
     },

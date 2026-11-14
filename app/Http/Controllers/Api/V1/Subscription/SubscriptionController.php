@@ -3,9 +3,15 @@
 namespace App\Http\Controllers\Api\V1\Subscription;
 
 use App\Http\Controllers\Api\V1\BaseController;
+use App\Models\Exam;
+use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
+use App\Services\EntitlementService;
+use App\Services\Exam\ExamAccessService;
+use App\Services\PremiumEligibilityService;
+use App\Services\DepartmentPremiumService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -15,16 +21,114 @@ class SubscriptionController extends BaseController
     public function mySubscription(Request $request)
     {
         $user = $request->user();
-        $subscription = $user->subscriptions()
-            ->with('plan')
-            ->where('status', 'active')
-            ->where('end_date', '>', now())
-            ->first();
+        $subscription = $user->isTutorial()
+            ? $user->activeSubscription()
+            : $user->activeDepartmentSubscription();
 
         return $this->successResponse([
             'subscription' => $subscription,
-            'is_premium' => $user->isPremium(),
-            'premium_expires_at' => $user->premium_expires_at,
+            'is_premium' => DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial(),
+            'premium_expires_at' => DepartmentPremiumService::expiresAt($user, $user->department_id),
+        ]);
+    }
+
+    /**
+     * GET /api/v1/premium/opportunity
+     *
+     * Returns the authenticated student's department-specific Premium
+     * opportunity using live exam, question, plan and payment data.
+     */
+    public function premiumOpportunity(Request $request)
+    {
+        $user = $request->user();
+        $user->loadMissing('department');
+
+        $departmentId = $user->department_id ? (int) $user->department_id : null;
+        $hasDepartment = $departmentId !== null;
+        $isTutorial = $user->isTutorial();
+        $isStaff = EntitlementService::isStaff($user);
+
+        $eligibility = $hasDepartment
+            ? PremiumEligibilityService::payload($departmentId)
+            : null;
+
+        $premiumAvailable = $isTutorial || $isStaff || (
+            $hasDepartment && (bool) ($eligibility['eligible'] ?? false)
+        );
+
+        $previewPerExam = ExamAccessService::premiumPreviewLimit();
+        $premiumExams = collect();
+
+        if ($hasDepartment) {
+            $premiumExams = Exam::query()
+                ->active()
+                ->where('department_id', $departmentId)
+                ->where(function ($query) {
+                    $query->where('audience', 'premium')
+                        ->orWhere('is_premium', true);
+                })
+                ->withCount('questions')
+                ->get(['id']);
+        }
+
+        $examCount = $premiumExams->count();
+        $totalQuestions = (int) $premiumExams->sum('questions_count');
+        $previewQuestions = (int) $premiumExams->sum(
+            fn (Exam $exam) => min((int) $exam->questions_count, $previewPerExam)
+        );
+
+        // Tutorial is a separate product, not a regular Premium plan.
+        // All other active paid plans are returned by /plans and can be
+        // presented by the frontend without hardcoded prices.
+        $premiumPlan = Plan::query()
+            ->where('is_active', true)
+            ->where('price', '>', 0)
+            ->whereRaw('LOWER(name) NOT LIKE ?', ['%tutorial%'])
+            ->orderBy('price')
+            ->first();
+
+        $latestPayment = SubscriptionPayment::query()
+            ->where('user_id', $user->id)
+            ->latest()
+            ->first();
+
+        $paymentStatus = $latestPayment?->status;
+        $paymentPending = in_array($paymentStatus, ['pending', 're_upload_requested'], true);
+
+        return $this->successResponse([
+            'department' => $user->department ? [
+                'id' => $user->department->id,
+                'name' => $user->department->name,
+            ] : null,
+            'has_department' => $hasDepartment,
+            'premium_active' => DepartmentPremiumService::hasAccess($user, $departmentId) || $isTutorial,
+            'is_tutorial' => $isTutorial,
+            'premium_available' => $premiumAvailable,
+            'eligibility_message' => $hasDepartment
+                ? ($eligibility['message'] ?? null)
+                : 'Please select your department to check Premium availability.',
+            'available_questions' => (int) ($eligibility['available_questions'] ?? 0),
+            'min_questions' => (int) ($eligibility['min_questions'] ?? PremiumEligibilityService::minQuestions()),
+            'exams_count' => $examCount,
+            'total_questions' => $totalQuestions,
+            'preview_per_exam' => $previewPerExam,
+            'preview_questions' => $previewQuestions,
+            'additional_questions' => max(0, $totalQuestions - $previewQuestions),
+            'price' => $premiumPlan ? [
+                'plan_id' => $premiumPlan->id,
+                'name' => $premiumPlan->name,
+                'amount' => (float) $premiumPlan->price,
+                'currency' => 'ETB',
+                'duration_days' => (int) $premiumPlan->duration_days,
+            ] : null,
+            'payment' => [
+                'status' => $paymentStatus,
+                'pending' => $paymentPending,
+                'rejected' => $paymentStatus === 'rejected',
+                // There is no "expired" payment status in the current schema.
+                'expired' => false,
+                'last_payment_at' => $latestPayment?->created_at?->toISOString(),
+            ],
         ]);
     }
 
@@ -32,6 +136,7 @@ class SubscriptionController extends BaseController
     {
         $validator = Validator::make($request->all(), [
             'duration_days' => 'required|integer|min:1',
+            'department_id' => 'required|integer|exists:departments,id',
         ]);
 
         if ($validator->fails()) {
@@ -39,14 +144,22 @@ class SubscriptionController extends BaseController
         }
 
         $user = User::findOrFail($id);
+        $departmentId = (int) $request->input('department_id');
+        if (! $user->department_id || (int) $user->department_id !== $departmentId) {
+            return $this->errorResponse('The selected department must match the student\'s current department.', 422);
+        }
         $admin = $request->user();
 
         $durationDays = (int) $request->input('duration_days', 365);
 
         // Extend from current expiry if still active, otherwise from now
-        $baseDate = ($user->premium_expires_at && $user->premium_expires_at->isFuture())
-            ? $user->premium_expires_at
-            : now();
+        $currentDepartmentEnd = Subscription::where('user_id', $user->id)
+            ->where('department_id', $departmentId)
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->orderByDesc('end_date')
+            ->value('end_date');
+        $baseDate = $currentDepartmentEnd ? \Illuminate\Support\Carbon::parse($currentDepartmentEnd) : now();
 
         $startDate = $baseDate;
         $endDate = $baseDate->copy()->addDays($durationDays);
@@ -56,6 +169,7 @@ class SubscriptionController extends BaseController
         $subscription = Subscription::create([
             'user_id' => $user->id,
             'plan_id' => $plan?->id,
+            'department_id' => $departmentId,
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -95,6 +209,7 @@ class SubscriptionController extends BaseController
     {
         $validator = Validator::make($request->all(), [
             'duration_days' => 'required|integer|min:1',
+            'department_id' => 'required|integer|exists:departments,id',
         ]);
 
         if ($validator->fails()) {
@@ -102,14 +217,22 @@ class SubscriptionController extends BaseController
         }
 
         $user = User::findOrFail($id);
+        $departmentId = (int) $request->input('department_id');
+        if (! $user->department_id || (int) $user->department_id !== $departmentId) {
+            return $this->errorResponse('The selected department must match the student\'s current department.', 422);
+        }
         $admin = $request->user();
 
         $durationDays = (int) $request->input('duration_days', 365);
 
         // Extend from current expiry if still active, otherwise from now
-        $baseDate = ($user->premium_expires_at && $user->premium_expires_at->isFuture())
-            ? $user->premium_expires_at
-            : now();
+        $currentDepartmentEnd = Subscription::where('user_id', $user->id)
+            ->where('department_id', $departmentId)
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->orderByDesc('end_date')
+            ->value('end_date');
+        $baseDate = $currentDepartmentEnd ? \Illuminate\Support\Carbon::parse($currentDepartmentEnd) : now();
 
         $startDate = $baseDate;
         $endDate = $baseDate->copy()->addDays($durationDays);
@@ -119,6 +242,7 @@ class SubscriptionController extends BaseController
         $subscription = Subscription::create([
             'user_id' => $user->id,
             'plan_id' => $plan?->id,
+            'department_id' => $departmentId,
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -264,6 +388,7 @@ class SubscriptionController extends BaseController
     {
         $validator = Validator::make($request->all(), [
             'days' => 'required|integer|min:1|max:3650',
+            'department_id' => 'required|integer|exists:departments,id',
         ]);
 
         if ($validator->fails()) {
@@ -271,10 +396,14 @@ class SubscriptionController extends BaseController
         }
 
         $user = User::findOrFail($id);
+        $departmentId = (int) $request->input('department_id');
+        if (! $user->department_id || (int) $user->department_id !== $departmentId) {
+            return $this->errorResponse('The selected department must match the student\'s current department.', 422);
+        }
         $admin = $request->user();
 
         $service = new \App\Services\Subscription\SubscriptionService();
-        $result = $service->extendSubscription($user, (int) $request->input('days'), $admin);
+        $result = $service->extendSubscription($user, (int) $request->input('days'), $admin, $departmentId);
 
         return $this->successResponse([
             'message' => 'Subscription extended successfully',

@@ -195,6 +195,7 @@ class FullDatabaseSeeder extends Seeder
             Academic\ComputerScienceExitExamSeeder::class,
             Academic\ComputerScienceModelExitExamSeeder::class,
             Academic\ComputerScienceModelExitExam2015Seeder::class,
+            Academic\OopJavaExamSeeder::class,
             Academic\AdvancedDatabaseExitExam2015Seeder::class,
             Academic\AdvancedProgrammingExitExam2015Seeder::class,
             Academic\ComputerMaintenanceExitExam2015Seeder::class,
@@ -484,6 +485,7 @@ class FullDatabaseSeeder extends Seeder
             DentalMedicineExitExamQuestionsSeeder::class,
             Academic\ConstructionTechnologyManagementQuestionsSeeder::class,
             Academic\ConstructionTechnologyManagementModelExamQuestionsSeeder::class,
+            Academic\AAiTCivilEngineeringModelExamSeeder::class,
             Academic\CoTMModelExamExplanationsSeeder::class,
             // Courses + blueprints for the departments above are seeded by the
             // Academic\*CourseSeeder/*BlueprintSeeder set (MOE programs). Only

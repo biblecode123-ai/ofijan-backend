@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * App\Models\ApprovedPayment
  *
  * The single source of truth for ALL revenue calculations.
- * Records are created ONLY when a payment request is approved.
- * Never read for pending, rejected, or re-upload-requested payments.
+ * Records are created when a payment request is approved and retained for audit.
+ * Use the approved scope for net revenue; refunded/reversed records remain visible for reconciliation.
  *
  * @property int $id
  * @property int $payment_request_id
@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property float $amount
  * @property string|null $payment_method
  * @property string|null $transaction_id
- * @property int $approved_by
+ * @property int|null $approved_by
  * @property \Illuminate\Support\Carbon $approved_at
  * @property string|null $plan_name
  * @property float $plan_price
@@ -51,13 +51,22 @@ class ApprovedPayment extends Model
         'approved_at',
         'plan_name',
         'plan_price',
+        'status',
+        'reversed_at',
+        'reversal_reason',
     ];
 
     protected $casts = [
         'amount'      => 'decimal:2',
         'plan_price'  => 'decimal:2',
         'approved_at' => 'datetime',
+        'reversed_at' => 'datetime',
     ];
+
+    public function scopeApproved($query)
+    {
+        return $query->where('status', 'approved');
+    }
 
     // ──────────────────────────────────────────────────
     // Relationships

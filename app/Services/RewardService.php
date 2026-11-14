@@ -161,9 +161,14 @@ class RewardService
     /**
      * Award custom reward (admin action).
      */
-    public function awardCustomReward(User $user, string $rewardType, array $meta = []): UserReward
+    public function awardCustomReward(User $user, string $rewardType, array $meta = [], ?int $departmentId = null): UserReward
     {
-        return UserReward::create([
+        if (str_starts_with($rewardType, 'premium_')
+            && (! $departmentId || ! $user->department_id || (int) $departmentId !== (int) $user->department_id)) {
+            throw new \InvalidArgumentException('The selected department must match the student\'s current department.');
+        }
+
+        $attributes = [
             'user_id' => $user->id,
             'reward_type' => $rewardType,
             'status' => 'active',
@@ -171,7 +176,14 @@ class RewardService
             'end_date' => $this->getRewardExpiry($rewardType),
             'source' => 'admin_award',
             'meta' => $meta,
-        ]);
+        ];
+
+        if (str_starts_with($rewardType, 'premium_')
+            && \Illuminate\Support\Facades\Schema::hasColumn('user_rewards', 'department_id')) {
+            $attributes['department_id'] = $departmentId;
+        }
+
+        return UserReward::create($attributes);
     }
 
     /**
@@ -179,6 +191,16 @@ class RewardService
      */
     public function canRedeem(User $user, string $rewardType): bool
     {
+        if (str_starts_with($rewardType, 'premium_')) {
+            if (! $user->department_id || $user->isTutorial() || DepartmentPremiumService::hasAccess($user, $user->department_id)) {
+                return false;
+            }
+
+            if (! PremiumEligibilityService::isEligible((int) $user->department_id)) {
+                return false;
+            }
+        }
+
         $userPoints = $this->pointService->getUserPoints($user);
         $costKey = "reward_cost_{$rewardType}";
         $pointsCost = (int) $this->pointService->getSetting($costKey, 0);

@@ -18,7 +18,7 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             if (! Schema::hasColumn('users', 'device_token')) {
-                $table->string('device_token')->nullable()->after('remember_token');
+                $table->string('device_token')->nullable();
                 $table->index('device_token');
             }
         });

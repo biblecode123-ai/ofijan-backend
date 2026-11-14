@@ -5,6 +5,7 @@ namespace App\Services\Subscription;
 use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
+use App\Services\DepartmentPremiumService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 
@@ -12,29 +13,40 @@ class SubscriptionService
 {
     public function mySubscription(User $user): array
     {
-        $subscription = $user->activeSubscription()->with('plan')->first();
+        $subscription = $user->isTutorial()
+            ? $user->activeSubscription()
+            : $user->activeDepartmentSubscription();
 
         return [
             'subscription' => $subscription,
-            'is_premium' => $user->isPremium(),
-            'premium_expires_at' => $user->premium_expires_at,
+            'is_premium' => DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial(),
+            'premium_expires_at' => DepartmentPremiumService::expiresAt($user, $user->department_id),
         ];
     }
 
-    public function makePremium(User $user, User $admin, int $durationDays = 365): array
+    public function makePremium(User $user, User $admin, int $durationDays = 365, ?int $departmentId = null): array
     {
-        $baseDate = ($user->premium_expires_at && $user->premium_expires_at->isFuture())
-            ? $user->premium_expires_at
-            : now();
+        if (! $departmentId || ! $user->department_id || (int) $departmentId !== (int) $user->department_id) {
+            throw new \InvalidArgumentException('The selected department must match the student\'s current department.');
+        }
+
+        $currentEnd = Subscription::where('user_id', $user->id)
+            ->where('department_id', $departmentId)
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->orderByDesc('end_date')
+            ->value('end_date');
+        $baseDate = $currentEnd ? Carbon::parse($currentEnd) : now();
 
         $startDate = $baseDate;
         $endDate = $baseDate->copy()->addDays($durationDays);
 
         $plan = \App\Models\Plan::where('name', 'Premium')->first();
 
-        $subscription = Subscription::create([
+        $subscription = $this->createScopedSubscription([
             'user_id' => $user->id,
             'plan_id' => $plan?->id,
+            'department_id' => $departmentId,
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -65,17 +77,26 @@ class SubscriptionService
         ]);
     }
 
-    public function extendSubscription(User $user, int $days, User $admin): array
+    public function extendSubscription(User $user, int $days, User $admin, int $departmentId): array
     {
-        $currentExpiration = $user->premium_expires_at && $user->premium_expires_at->isFuture()
-            ? $user->premium_expires_at
-            : now();
+        if (! $user->department_id || (int) $departmentId !== (int) $user->department_id) {
+            throw new \InvalidArgumentException('The selected department must match the student\'s current department.');
+        }
 
-        $newExpiration = $currentExpiration->addDays($days);
+        $activeEnd = Subscription::where('user_id', $user->id)
+            ->where('department_id', $departmentId)
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->orderByDesc('end_date')
+            ->value('end_date');
+        $currentExpiration = $activeEnd ? Carbon::parse($activeEnd) : now();
 
-        $subscription = Subscription::create([
+        $newExpiration = $currentExpiration->copy()->addDays($days);
+
+        $subscription = $this->createScopedSubscription([
             'user_id' => $user->id,
-            'plan_id' => Subscription::where('user_id', $user->id)->latest('start_date')->value('plan_id'),
+            'plan_id' => Subscription::where('user_id', $user->id)->where('department_id', $departmentId)->latest('start_date')->value('plan_id'),
+            'department_id' => $departmentId,
             'start_date' => $currentExpiration,
             'end_date' => $newExpiration,
             'status' => 'active',
@@ -107,20 +128,29 @@ class SubscriptionService
         ]);
     }
 
-    public function giveaway(User $user, User $admin, int $durationDays = 365): array
+    public function giveaway(User $user, User $admin, int $durationDays = 365, ?int $departmentId = null): array
     {
-        $baseDate = ($user->premium_expires_at && $user->premium_expires_at->isFuture())
-            ? $user->premium_expires_at
-            : now();
+        if (! $departmentId || ! $user->department_id || (int) $departmentId !== (int) $user->department_id) {
+            throw new \InvalidArgumentException('The selected department must match the student\'s current department.');
+        }
+
+        $currentEnd = Subscription::where('user_id', $user->id)
+            ->where('department_id', $departmentId)
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->orderByDesc('end_date')
+            ->value('end_date');
+        $baseDate = $currentEnd ? Carbon::parse($currentEnd) : now();
 
         $startDate = $baseDate;
         $endDate = $baseDate->copy()->addDays($durationDays);
 
         $plan = \App\Models\Plan::where('name', 'Premium')->first();
 
-        $subscription = Subscription::create([
+        $subscription = $this->createScopedSubscription([
             'user_id' => $user->id,
             'plan_id' => $plan?->id,
+            'department_id' => $departmentId,
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -249,4 +279,17 @@ class SubscriptionService
 
         return $premiumUsers;
     }
+    /**
+     * Keep the service compatible with minimal legacy schemas while the
+     * department-scope migration is deployed. Production always has the column.
+     */
+    private function createScopedSubscription(array $attributes): Subscription
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'department_id')) {
+            unset($attributes['department_id']);
+        }
+
+        return Subscription::create($attributes);
+    }
+
 }

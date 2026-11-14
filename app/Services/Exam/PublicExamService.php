@@ -2,6 +2,8 @@
 
 namespace App\Services\Exam;
 
+use App\Services\DepartmentPremiumService;
+
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamCategory;
@@ -21,7 +23,7 @@ class PublicExamService
         if ($user === null) {
             return SystemSetting::getGuestQuestionLimit();
         }
-        if ($user->subscriptions()->where('status', 'active')->exists()) {
+        if (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial()) {
             return -1;
         }
 
@@ -36,7 +38,7 @@ class PublicExamService
         if ($user === null) {
             return SystemSetting::getGuestExamLimitPerDay();
         }
-        if ($user->subscriptions()->where('status', 'active')->exists()) {
+        if (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial()) {
             return -1;
         }
 
@@ -94,7 +96,7 @@ class PublicExamService
      */
     public function getPublicExams(?User $user = null, ?string $categorySlug = null, ?string $search = null, int $perPage = 12): array
     {
-        $isPremium = $user && $user->subscriptions()->where('status', 'active')->exists();
+        $isPremium = $user && (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial());
 
         $query = Exam::with(['category', 'createdBy'])
             ->withCount(['questions as total_questions_count', 'questions as questions_count'])
@@ -186,8 +188,8 @@ class PublicExamService
                     ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_LOGIN'
                 );
             }
-            $isPremium = $user->subscriptions()->where('status', 'active')->exists();
-            if (!$isPremium) {
+            $hasDepartmentPremium = DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial();
+            if (! $hasDepartmentPremium) {
                 throw new \App\Exceptions\PremiumRequiredException(
                     ($isQuiz ? 'Quiz' : 'Gaming') . ' exams require a premium subscription. Please upgrade to access.',
                     ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_PREMIUM'
@@ -340,7 +342,7 @@ class PublicExamService
                     ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_LOGIN'
                 );
             }
-            $isPremium = $user->subscriptions()->where('status', 'active')->exists();
+             $isPremium = DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial();
             if (!$isPremium) {
                 throw new \App\Exceptions\PremiumRequiredException(
                     ($isQuiz ? 'Quiz' : 'Gaming') . ' exams require a premium subscription.',
@@ -366,7 +368,7 @@ class PublicExamService
         $totalQuestions = $exam->questions->count();
         $questionsToAttempt = $questionLimit > 0 ? min($questionLimit, $totalQuestions) : $totalQuestions;
 
-        $mode = $user === null ? 'study' : ($user->isPremium() ? 'gaming' : 'test');
+        $mode = $user === null ? 'study' : ((DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial()) ? 'gaming' : 'test');
 
         if ($requestedMode) {
             $modeMap = [
@@ -381,16 +383,16 @@ class PublicExamService
                 if ($user === null) {
                     $mode = 'study';
                 } elseif ($mappedMode === 'gaming') {
-                    $mode = $user->isPremium() ? 'gaming' : 'test';
+                    $mode = (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial()) ? 'gaming' : 'test';
                 } else {
                     $mode = $mappedMode;
                 }
             } elseif (in_array($requestedMode, ['study', 'gaming', 'test'])) {
                 if ($user === null) {
                     $mode = 'study';
-                } elseif ($requestedMode === 'gaming' && !$user->isPremium()) {
+                } elseif ($requestedMode === 'gaming' && ! (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
                     $mode = 'test';
-                } elseif ($requestedMode === 'gaming' && $user->isPremium()) {
+                } elseif ($requestedMode === 'gaming' && (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
                     $mode = 'gaming';
                 } else {
                     $mode = $requestedMode;

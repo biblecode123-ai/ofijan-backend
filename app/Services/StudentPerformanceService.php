@@ -361,4 +361,352 @@ class StudentPerformanceService
 
         return $result;
     }
+
+    /**
+     * Get Real Exam performance overview statistics
+     */
+    public function getRealExamOverview(int $studentId): array
+    {
+        // Query only Real Exam attempts (source = 'real_exam')
+        $query = ExamAttempt::where('user_id', $studentId)
+            ->where('source', 'real_exam');
+
+        $totalAttempts = $query->count();
+
+        if ($totalAttempts === 0) {
+            return [
+                'total_attempts' => 0,
+                'completed_attempts' => 0,
+                'passed_exams' => 0,
+                'failed_exams' => 0,
+                'average_score' => 0,
+                'total_correct' => 0,
+                'total_incorrect' => 0,
+                'total_unanswered' => 0,
+            ];
+        }
+
+        $completedAttempts = (clone $query)
+            ->whereIn('attempt_status', ['submitted', 'completed', 'graded'])
+            ->count();
+
+        $passedExams = (clone $query)
+            ->whereIn('attempt_status', ['submitted', 'completed', 'graded'])
+            ->where('passed', true)
+            ->count();
+
+        $failedExams = (clone $query)
+            ->whereIn('attempt_status', ['submitted', 'completed', 'graded'])
+            ->where('passed', false)
+            ->count();
+
+        // Calculate average score from completed attempts
+        $avgScore = (clone $query)
+            ->whereIn('attempt_status', ['submitted', 'completed', 'graded'])
+            ->whereNotNull('score')
+            ->avg('score');
+
+        // Get answer statistics
+        $answerStats = StudentAnswer::whereHas('attempt', function ($q) use ($studentId) {
+            $q->where('user_id', $studentId)->where('source', 'real_exam');
+        })
+        ->select(
+            DB::raw('SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) as total_correct'),
+            DB::raw('SUM(CASE WHEN is_correct = 0 THEN 1 ELSE 0 END) as total_incorrect'),
+            DB::raw('SUM(CASE WHEN is_correct IS NULL THEN 1 ELSE 0 END) as total_unanswered')
+        )
+        ->first();
+
+        return [
+            'total_attempts' => $totalAttempts,
+            'completed_attempts' => $completedAttempts,
+            'passed_exams' => $passedExams,
+            'failed_exams' => $failedExams,
+            'average_score' => round($avgScore ?? 0, 2),
+            'total_correct' => (int) ($answerStats->total_correct ?? 0),
+            'total_incorrect' => (int) ($answerStats->total_incorrect ?? 0),
+            'total_unanswered' => (int) ($answerStats->total_unanswered ?? 0),
+        ];
+    }
+
+    /**
+     * Get paginated Real Exam attempt history
+     */
+    public function getRealExamHistory(int $studentId, int $page = 1, int $perPage = 15, ?string $status = null, ?string $search = null): array
+    {
+        $query = ExamAttempt::where('user_id', $studentId)
+            ->where('source', 'real_exam')
+            ->with(['exam.category', 'exam.department'])
+            ->orderBy('created_at', 'desc');
+
+        // Filter by status
+        if ($status) {
+            $query->where('attempt_status', $status);
+        }
+
+        // Search by exam title
+        if ($search) {
+            $query->whereHas('exam', function ($q) use ($search) {
+                $q->where('exam_title', 'like', "%{$search}%");
+            });
+        }
+
+        $total = $query->count();
+        $attempts = $query->offset(($page - 1) * $perPage)
+            ->limit($perPage)
+            ->get();
+
+        $results = $attempts->map(function ($attempt) {
+            // Calculate duration
+            $duration = null;
+            if ($attempt->start_time && $attempt->end_time) {
+                $duration = $attempt->start_time->diffInSeconds($attempt->end_time);
+            } elseif ($attempt->start_time && $attempt->completed_at) {
+                $duration = $attempt->start_time->diffInSeconds($attempt->completed_at);
+            }
+
+            // Get answer counts for this attempt
+            $answerCounts = StudentAnswer::where('attempt_id', $attempt->id)
+                ->select(
+                    DB::raw('SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) as correct'),
+                    DB::raw('SUM(CASE WHEN is_correct = 0 THEN 1 ELSE 0 END) as incorrect'),
+                    DB::raw('SUM(CASE WHEN is_correct IS NULL THEN 1 ELSE 0 END) as unanswered'),
+                    DB::raw('COUNT(*) as answered')
+                )
+                ->first();
+
+            $totalQuestions = $attempt->total_questions ?? 0;
+            $answered = (int) ($answerCounts->answered ?? 0);
+            $correct = (int) ($answerCounts->correct ?? 0);
+            $incorrect = (int) ($answerCounts->incorrect ?? 0);
+            $unanswered = (int) ($answerCounts->unanswered ?? 0);
+
+            // Calculate percentage
+            $score = $attempt->score ? (float) $attempt->score : 0;
+            $maxMarks = $attempt->exam->total_points ?? 100;
+            $percentage = $maxMarks > 0 ? round(($score / $maxMarks) * 100, 2) : 0;
+
+            // Determine pass/fail result
+            $passMark = $attempt->getEffectivePassMark();
+            $passed = $attempt->getEffectivePassed();
+
+            // Format status for display
+            $statusDisplay = match($attempt->attempt_status) {
+                'active' => 'In Progress',
+                'submitted', 'completed', 'graded' => 'Submitted',
+                'locked' => 'Locked',
+                default => ucfirst($attempt->attempt_status),
+            };
+
+            // Add time_expired indicator
+            if ($attempt->time_expired && $attempt->attempt_status === 'submitted') {
+                $statusDisplay = 'Expired';
+            }
+
+            return [
+                'attempt_id' => $attempt->id,
+                'exam_name' => $attempt->exam->exam_title ?? 'Unknown Exam',
+                'exam_category' => $attempt->exam->category->category_name ?? 'Real Exam',
+                'department' => $attempt->exam->department->name ?? null,
+                'university' => $attempt->exam->department->college->name ?? null,
+                'attempt_date' => $attempt->start_time?->toIso8601String() ?? $attempt->created_at->toIso8601String(),
+                'duration' => $duration, // in seconds
+                'total_questions' => $totalQuestions,
+                'answered' => $answered,
+                'correct' => $correct,
+                'incorrect' => $incorrect,
+                'unanswered' => $unanswered,
+                'score' => $score,
+                'maximum_marks' => $maxMarks,
+                'percentage' => $percentage,
+                'pass_mark' => $passMark,
+                'result' => $passed ? 'Passed' : 'Failed',
+                'status' => $statusDisplay,
+                'attempt_status' => $attempt->attempt_status,
+            ];
+        })->toArray();
+
+        return [
+            'data' => $results,
+            'current_page' => $page,
+            'per_page' => $perPage,
+            'total' => $total,
+            'last_page' => (int) ceil($total / $perPage),
+        ];
+    }
+
+    /**
+     * Get detailed Real Exam result for a specific attempt
+     */
+    public function getRealExamResult(int $studentId, int $attemptId): ?array
+    {
+        $attempt = ExamAttempt::where('id', $attemptId)
+            ->where('user_id', $studentId)
+            ->where('source', 'real_exam')
+            ->with(['exam.category', 'exam.department', 'exam.department.college'])
+            ->first();
+
+        if (!$attempt) {
+            return null;
+        }
+
+        // Don't expose answers for active attempts
+        if ($attempt->attempt_status === 'active') {
+            return [
+                'attempt_id' => $attempt->id,
+                'exam_title' => $attempt->exam->exam_title,
+                'status' => 'In Progress',
+                'attempt_status' => $attempt->attempt_status,
+                'started_at' => $attempt->start_time?->toIso8601String(),
+                'expires_at' => $attempt->expires_at?->toIso8601String(),
+                'message' => 'This attempt is still in progress. Results will be available after submission.',
+            ];
+        }
+
+        // Calculate duration
+        $duration = null;
+        if ($attempt->start_time && $attempt->end_time) {
+            $duration = $attempt->start_time->diffInSeconds($attempt->end_time);
+        } elseif ($attempt->start_time && $attempt->completed_at) {
+            $duration = $attempt->start_time->diffInSeconds($attempt->completed_at);
+        }
+
+        // Get answer statistics
+        $answerCounts = StudentAnswer::where('attempt_id', $attempt->id)
+            ->select(
+                DB::raw('SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) as correct'),
+                DB::raw('SUM(CASE WHEN is_correct = 0 THEN 1 ELSE 0 END) as incorrect'),
+                DB::raw('SUM(CASE WHEN is_correct IS NULL THEN 1 ELSE 0 END) as unanswered'),
+                DB::raw('COUNT(*) as answered')
+            )
+            ->first();
+
+        $totalQuestions = $attempt->total_questions ?? 0;
+        $answered = (int) ($answerCounts->answered ?? 0);
+        $correct = (int) ($answerCounts->correct ?? 0);
+        $incorrect = (int) ($answerCounts->incorrect ?? 0);
+        $unanswered = (int) ($answerCounts->unanswered ?? 0);
+
+        // Calculate score and percentage
+        $score = $attempt->score ? (float) $attempt->score : 0;
+        $maxMarks = $attempt->exam->total_points ?? 100;
+        $percentage = $maxMarks > 0 ? round(($score / $maxMarks) * 100, 2) : 0;
+
+        // Pass/fail
+        $passMark = $attempt->getEffectivePassMark();
+        $passed = $attempt->getEffectivePassed();
+
+        // Get question-level details with answers
+        $questionOrder = $attempt->question_order ?? [];
+        $questionIds = !empty($questionOrder) ? $questionOrder : [];
+        
+        if (empty($questionIds)) {
+            // Fallback: get all questions for this exam
+            $questionIds = DB::table('exam_questions')
+                ->where('exam_id', $attempt->exam_id)
+                ->orderBy('order_number')
+                ->pluck('question_id')
+                ->toArray();
+        }
+
+        $questions = DB::table('questions')
+            ->whereIn('id', $questionIds)
+            ->get()
+            ->keyBy('id');
+
+        $questionDetails = [];
+        foreach ($questionIds as $index => $questionId) {
+            $question = $questions->get($questionId);
+            if (!$question) continue;
+
+            $studentAnswer = StudentAnswer::where('attempt_id', $attempt->id)
+                ->where('question_id', $questionId)
+                ->first();
+
+            $selectedOptionId = $studentAnswer?->selected_option_id;
+            $isCorrect = $studentAnswer?->is_correct;
+            $pointsAwarded = $studentAnswer?->points ?? 0;
+
+            // Get exam question points
+            $examQuestion = DB::table('exam_questions')
+                ->where('exam_id', $attempt->exam_id)
+                ->where('question_id', $questionId)
+                ->first();
+            $maxPoints = $examQuestion?->points ?? 1;
+
+            // Get options (don't expose is_correct for active exams, but this is already checked above)
+            $options = DB::table('question_options')
+                ->where('question_id', $questionId)
+                ->orderBy('id')
+                ->get()
+                ->map(function ($opt) use ($selectedOptionId) {
+                    return [
+                        'id' => $opt->id,
+                        'option_text' => $opt->option_text,
+                        'is_selected' => $opt->id == $selectedOptionId,
+                        'is_correct' => $opt->is_correct, // Exposed only for completed attempts
+                    ];
+                })->toArray();
+
+            // Determine answer status
+            $answerStatus = 'unanswered';
+            if ($studentAnswer) {
+                if ($isCorrect === true) {
+                    $answerStatus = 'correct';
+                } elseif ($isCorrect === false) {
+                    $answerStatus = 'incorrect';
+                }
+            }
+
+            $questionDetails[] = [
+                'question_number' => $index + 1,
+                'question_id' => $questionId,
+                'question_text' => $question->question_text,
+                'question_type' => $question->question_type,
+                'options' => $options,
+                'selected_answer' => $selectedOptionId,
+                'correct_answer' => DB::table('question_options')
+                    ->where('question_id', $questionId)
+                    ->where('is_correct', true)
+                    ->value('id'),
+                'answer_status' => $answerStatus,
+                'points_awarded' => $pointsAwarded,
+                'max_points' => $maxPoints,
+                'explanation' => $question->explanation,
+                'topic' => $question->topic_id ? DB::table('topics')->where('id', $question->topic_id)->value('topic_name') : null,
+            ];
+        }
+
+        return [
+            // Exam information
+            'exam_title' => $attempt->exam->exam_title,
+            'exam_category' => $attempt->exam->category->category_name ?? 'Real Exam',
+            'department' => $attempt->exam->department->name ?? null,
+            'university' => $attempt->exam->department->college->name ?? null,
+            'exam_date' => $attempt->start_time?->toIso8601String(),
+            'start_time' => $attempt->start_time?->toIso8601String(),
+            'end_time' => $attempt->end_time?->toIso8601String() ?? $attempt->completed_at?->toIso8601String(),
+            'duration' => $duration,
+            'allowed_duration' => $attempt->exam->total_time ?? null,
+            'status' => $attempt->attempt_status,
+            'pass_mark' => $passMark,
+            'score' => $score,
+            'maximum_marks' => $maxMarks,
+            'percentage' => $percentage,
+            'passed' => $passed,
+            'time_expired' => $attempt->time_expired,
+
+            // Performance summary
+            'total_questions' => $totalQuestions,
+            'answered' => $answered,
+            'correct' => $correct,
+            'incorrect' => $incorrect,
+            'unanswered' => $unanswered,
+            'marks_obtained' => $score,
+            'marks_lost' => $maxMarks - $score,
+
+            // Question-by-question review
+            'questions' => $questionDetails,
+        ];
+    }
 }

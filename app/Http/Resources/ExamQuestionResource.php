@@ -143,6 +143,41 @@ class ExamQuestionResource extends JsonResource
                             'question_image' => $this->question->question_image,
                             'question_type' => $this->question->question_type,
                             'difficulty_level' => $this->question->difficulty_level,
+                            'points' => $this->points ?? 1,
+                            'matching_data' => $this->when($this->question->question_type === 'matching', function () {
+                                // For students, return matching_data without correct_option_id
+                                if ($this->question->matching_data) {
+                                    $data = $this->question->matching_data;
+                                    // Remove correct_option_id from left_items for students
+                                    if (isset($data['left_items'])) {
+                                        $data['left_items'] = array_map(function ($item) {
+                                            unset($item['correct_option_id']);
+                                            return $item;
+                                        }, $data['left_items']);
+                                    }
+                                    return $data;
+                                }
+                                // Fallback to matching_pairs conversion
+                                if ($this->question->matchingPairs && $this->question->matchingPairs->isNotEmpty()) {
+                                    $leftItems = [];
+                                    $rightOptions = [];
+                                    foreach ($this->question->matchingPairs as $pair) {
+                                        $leftItems[] = [
+                                            'id' => $pair->id,
+                                            'text' => $pair->left_item,
+                                        ];
+                                        $rightOptions[] = [
+                                            'id' => $pair->id,
+                                            'text' => $pair->right_item,
+                                        ];
+                                    }
+                                    return [
+                                        'left_items' => $leftItems,
+                                        'right_options' => $rightOptions,
+                                    ];
+                                }
+                                return null;
+                            }),
                         ];
                     }),
                     'options' => $this->whenLoaded('question.questionOptions', function () {

@@ -183,6 +183,7 @@ class DatabaseSeeder extends Seeder
             Refactored\QuestionsOptionsSeeder::class,
             // Exit Exams 2018 (New Clean Modular Seeders)
             Academic\BiologyExitExamSeeder::class,
+            Academic\BiologyExitExam2018FinalSeeder::class,
             Academic\EconomicsExitExamSeeder::class,
             Academic\GISExitExamSeeder::class,
             Academic\ManagementExitExamSeeder::class,
@@ -192,6 +193,7 @@ class DatabaseSeeder extends Seeder
             Academic\ConstructionTechnologyExitExamSeeder::class,
             Academic\ConstructionTechnologyManagementQuestionsSeeder::class,
             Academic\ConstructionTechnologyManagementModelExamQuestionsSeeder::class,
+            Academic\AAiTCivilEngineeringModelExamSeeder::class,
             Academic\CoTMModelExamExplanationsSeeder::class,
             Academic\PharmacyExitExam2015Seeder::class,
             Academic\PharmacyExitExam2016Seeder::class,
@@ -261,6 +263,7 @@ class DatabaseSeeder extends Seeder
             Academic\AccountingExitExamSeeder::class,
             Academic\FinancialAccountingExitExamSeeder::class,
             Academic\AccountingFinanceExitExam2016Seeder::class,
+            Academic\AccountingFinanceExitExam2016UniqueSeeder::class,
             Academic\CostAndManagementAccountingExitExamSeeder::class,
             Academic\FinancialManagementExitExamSeeder::class,
             Academic\FinancialMarketsAndInstitutionsExitExamSeeder::class,

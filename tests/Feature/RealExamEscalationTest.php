@@ -84,9 +84,28 @@ class RealExamEscalationTest extends TestCase
         return $exam->fresh();
     }
 
+    private function department(): \App\Models\Department
+    {
+        // CheckDepartmentAccess requires every student to have a selected
+        // department before ANY department-gated content route (including
+        // /real-exams/{id}/start) can be reached. Fixtures must provide one.
+        $exitCategory = ExamCategory::firstOrCreate(
+            ['slug' => 'exit-exam'],
+            ['name' => 'Exit Exam', 'created_at' => now(), 'updated_at' => now()]
+        );
+
+        return \App\Models\Department::firstOrCreate(
+            ['name' => 'Escalation Test Department'],
+            ['exam_category_id' => $exitCategory->id]
+        );
+    }
+
     private function student(): User
     {
-        return User::factory()->student()->create(['password' => bcrypt('student-secret')]);
+        return User::factory()->student()->create([
+            'password' => bcrypt('student-secret'),
+            'department_id' => $this->department()->id,
+        ]);
     }
 
     private function startAttempt(Exam $exam, User $student): int

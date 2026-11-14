@@ -26,12 +26,16 @@ return [
         'https://ofijan-new-front.vercel.app',
         'https://ofijan.com',
         'https://www.ofijan.com',
+        // Online examination portal (student-facing exam app)
+        'https://online-examination-system-olive.vercel.app',
         env('FRONTEND_URL'), // optional — set in .env for custom domains; never default to '*'
     ], fn($origin) => !empty($origin))),
 
     'allowed_origins_patterns' => [
         // Restrict to ofijan-cms previews only — NOT any *.vercel.app
         '/^https:\/\/ofijan-cms-.*\.vercel\.app$/',
+        // Exam portal previews only — NOT any *.vercel.app
+        '/^https:\/\/online-examination-system-.*\.vercel\.app$/',
         '/^http:\/\/localhost:\d+$/',
     ],
 

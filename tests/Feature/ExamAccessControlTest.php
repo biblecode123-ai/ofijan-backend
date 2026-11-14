@@ -6,6 +6,7 @@ use App\Models\ExamAttempt;
 use App\Models\ExamMode;
 use App\Models\Plan;
 use App\Models\Subscription;
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\PremiumEligibilityService;
 use Illuminate\Database\QueryException;
@@ -69,6 +70,7 @@ class ExamAccessControlTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        SystemSetting::set('payments_enabled', true);
 
         // API routes do not encrypt cookies (no EncryptCookies in the `api`
         // group), so the guest id travels in clear text in both directions.
@@ -164,6 +166,7 @@ class ExamAccessControlTest extends TestCase
         Subscription::create([
             'user_id' => $user->id,
             'plan_id' => $plan->id,
+            'department_id' => $deptId,
             'start_date' => now()->subDays(10),
             'end_date' => now()->addMonths(11),
             'status' => 'active',

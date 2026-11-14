@@ -21,15 +21,23 @@ class PremiumService
      */
     public function checkPremiumEligibility(User $user): bool
     {
-        $userPoints = $this->pointService->getUserPoints($user);
-        
-        // Check if user already has active premium
-        if ($user->isPremium()) {
+        if (! $user->department_id || ! PremiumEligibilityService::isEligible((int) $user->department_id)) {
             return false;
         }
 
-        // Check if user already has active premium reward
-        if ($user->hasActivePremiumReward()) {
+        $userPoints = $this->pointService->getUserPoints($user);
+        
+        // Rewards are department-scoped; the legacy global flag cannot block a different department.
+        if (! $user->department_id || $user->isTutorial() || DepartmentPremiumService::hasAccess($user, $user->department_id)) {
+            return false;
+        }
+
+        $hasDepartmentReward = $user->rewards()
+            ->active()
+            ->where('department_id', $user->department_id)
+            ->where('reward_type', 'like', 'premium_%')
+            ->exists();
+        if ($hasDepartmentReward) {
             return false;
         }
 
@@ -70,6 +78,17 @@ class PremiumService
      */
     public function unlockPremium(User $user, string $rewardType, bool $autoRenew = false): UserReward
     {
+        // Points redemption must have a department to bind the reward to.
+        if (! $user->department_id) {
+            throw new \InvalidArgumentException('Select your department before redeeming Premium points.');
+        }
+        if ($user->isTutorial() || DepartmentPremiumService::hasAccess($user, $user->department_id)) {
+            throw new \InvalidArgumentException('You already have Premium access in this entitlement scope.');
+        }
+        if (! PremiumEligibilityService::isEligible((int) $user->department_id)) {
+            throw new \InvalidArgumentException(PremiumEligibilityService::unavailableMessage());
+        }
+
         // Enforce max unlocks limit (skipped for auto-renewals since they use processAutoRenewals)
         $this->enforceMaxUnlocks($user);
         $durationDays = match($rewardType) {
@@ -94,8 +113,10 @@ class PremiumService
             }
 
             // Create reward
-            $reward = UserReward::create([
+            $reward = $this->createDepartmentScopedReward([
                 'user_id' => $user->id,
+                // Points-based Premium is scoped to the student's current department.
+                'department_id' => $user->department_id,
                 'reward_type' => $rewardType,
                 'status' => 'active',
                 'start_date' => now(),
@@ -128,8 +149,12 @@ class PremiumService
     /**
      * Manually award premium (admin action).
      */
-    public function awardPremium(User $user, string $rewardType, string $source = 'admin_award'): UserReward
+    public function awardPremium(User $user, string $rewardType, string $source = 'admin_award', ?int $departmentId = null): UserReward
     {
+        if (! $departmentId || ! $user->department_id || (int) $departmentId !== (int) $user->department_id) {
+            throw new \InvalidArgumentException('The selected department must match the student\'s current department.');
+        }
+
         $durationDays = match($rewardType) {
             'premium_7_days' => 7,
             'premium_30_days' => 30,
@@ -137,8 +162,9 @@ class PremiumService
             default => 7,
         };
 
-        return UserReward::create([
+        return $this->createDepartmentScopedReward([
             'user_id' => $user->id,
+            'department_id' => $departmentId,
             'reward_type' => $rewardType,
             'status' => 'active',
             'start_date' => now(),
@@ -294,8 +320,10 @@ class PremiumService
                     // Create new reward extending from previous end date
                     $newEndDate = $reward->end_date->copy()->addDays($durationDays);
 
-                    $newReward = UserReward::create([
+                    $newReward = $this->createDepartmentScopedReward([
                         'user_id' => $user->id,
+                        // Renewal retains the original entitlement scope, even if the profile changed.
+                        'department_id' => $reward->department_id,
                         'reward_type' => $reward->reward_type,
                         'status' => 'active',
                         'start_date' => $reward->end_date,
@@ -402,4 +430,16 @@ class PremiumService
             ],
         ];
     }
+    /**
+     * Keep reward writes compatible while the department column is rolled out.
+     */
+    private function createDepartmentScopedReward(array $attributes): UserReward
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasColumn('user_rewards', 'department_id')) {
+            unset($attributes['department_id']);
+        }
+
+        return UserReward::create($attributes);
+    }
+
 }

@@ -10,6 +10,7 @@ use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\ExamSubmissionService;
 use App\Services\Exam\ExamAccessService;
+use App\Services\DepartmentPremiumService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -38,8 +39,8 @@ class PublicExamController extends BaseController
         if ($user === null) {
             return SystemSetting::getGuestExamLimitPerDay();
         }
-        if ($user->isPremium()) {
-            return -1; // Premium/Tutorial user — unlimited
+        if (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial()) {
+            return -1; // Department Premium/Tutorial user — unlimited
         }
 
         return SystemSetting::getNonPremiumExamLimitPerDay();
@@ -105,7 +106,7 @@ class PublicExamController extends BaseController
     public function index(Request $request): \Illuminate\Http\JsonResponse
     {
         $user = $request->user();
-        $isPremium = $user && $user->isPremium();
+        $isPremium = $user && (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial());
         $categorySlug = $request->query('category');
 
         $query = Exam::with(['category', 'createdBy', 'department', 'course'])
@@ -225,7 +226,7 @@ class PublicExamController extends BaseController
         try {
             $user = $request->user();
 
-            $exam = Exam::with('category')->find($id);
+            $exam = Exam::with(['category', 'sections.questions', 'instructions'])->find($id);
 
             if (! $exam) {
                 return response()->json([
@@ -261,7 +262,7 @@ class PublicExamController extends BaseController
                         'require_login' => true,
                     ], 401);
                 }
-                if (! $user->isPremium()) {
+                if (! (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
                     return response()->json([
                         'success' => false,
                         'message' => 'Premium required',
@@ -325,6 +326,46 @@ class PublicExamController extends BaseController
                 ->sortBy(fn ($question) => $position[$question->id] ?? PHP_INT_MAX)
                 ->values();
 
+            // Build sections payload using new exam_sections table
+            $sections = $exam->sections
+                ->sortBy('order')
+                ->map(fn ($section) => [
+                    'id' => $section->id,
+                    'title' => $section->title,
+                    'heading_style' => $section->heading_style,
+                    'numbering_style' => $section->numbering_style,
+                    'instructions' => $section->instructions,
+                    'shared_material_type' => $section->shared_material_type,
+                    'shared_material_content' => $section->shared_material_content,
+                    'media_references' => $section->media_references,
+                    'formatted_heading' => $section->formatted_heading,
+                    'question_ids' => $section->questions->pluck('id')->toArray(),
+                ])
+                ->values()
+                ->all();
+
+            // Questions that belong to no part or section are rendered as
+            // independent questions after the last section.
+            $sectionedQuestionIds = collect($sections)
+                ->flatMap(fn ($section) => $section['question_ids'])
+                ->map(fn ($id) => (int) $id)
+                ->unique()
+                ->values();
+
+            $independentQuestionIds = collect($allowedIds)
+                ->map(fn ($id) => (int) $id)
+                ->reject(fn ($id) => $sectionedQuestionIds->contains($id))
+                ->values()
+                ->all();
+
+            $generalInstructions = $exam->instructions
+                ->where('type', 'exam')
+                ->where('is_active', true)
+                ->sortBy('order_index')
+                ->pluck('content')
+                ->filter()
+                ->implode("\n");
+
             return response()->json([
                 'success' => true,
                 'data' => [
@@ -363,6 +404,9 @@ class PublicExamController extends BaseController
                             ],
                         ];
                     }),
+                    'sections' => $sections,
+                    'general_instructions' => $generalInstructions !== '' ? $generalInstructions : null,
+                    'independent_question_ids' => $independentQuestionIds,
                     'limit_info' => ExamAccessService::limitInfo($decision, $allowedIds, $totalQuestions),
                     'remaining_attempts' => $this->getRemainingAttempts($user),
                 ],
@@ -406,7 +450,7 @@ class PublicExamController extends BaseController
                     'require_login' => true,
                 ], 401);
             }
-            if (! $user->isPremium()) {
+            if (! (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
                 return response()->json([
                     'message' => 'Premium required',
                     'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require a premium subscription. Please upgrade to access.',
@@ -461,7 +505,7 @@ class PublicExamController extends BaseController
 
         // Create exam attempt
         // Determine mode - support both old and new values for backward compatibility
-        $mode = $user === null ? 'study' : ($user->isPremium() ? 'gaming' : 'test');
+        $mode = $user === null ? 'study' : ((DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial()) ? 'gaming' : 'test');
 
         // Support backward compatibility for old client apps
         // Only allow mode override for guest users or valid mode values that user is entitled to
@@ -483,7 +527,7 @@ class PublicExamController extends BaseController
                     $mode = 'study';
                 } elseif ($mappedMode === 'gaming') {
                     // Only premium users can get gaming mode
-                    $mode = $user->isPremium() ? 'gaming' : 'test';
+                    $mode = DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) ? 'gaming' : 'test';
                 } else {
                     $mode = $mappedMode;
                 }
@@ -491,10 +535,10 @@ class PublicExamController extends BaseController
                 // Direct mode values - validate user entitlement
                 if ($user === null) {
                     $mode = 'study'; // Guests can only use study mode
-                } elseif ($requestedMode === 'gaming' && ! $user->isPremium()) {
+                } elseif ($requestedMode === 'gaming' && ! DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id)) {
                     // Non-premium users cannot switch to gaming mode
                     $mode = 'test';
-                } elseif ($requestedMode === 'gaming' && $user->isPremium()) {
+                } elseif ($requestedMode === 'gaming' && DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id)) {
                     $mode = 'gaming';
                 } else {
                     $mode = $requestedMode;
