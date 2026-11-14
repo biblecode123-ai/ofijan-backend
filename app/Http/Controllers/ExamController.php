@@ -23,6 +23,16 @@ class ExamController extends Controller
     {
     }
 
+    /**
+     * Public catalogue endpoints may receive a Sanctum bearer token without
+     * auth:sanctum middleware. Prefer that identity for audience filtering
+     * and user-partitioned response caches.
+     */
+    private function resolveRequestUser(Request $request): ?\App\Models\User
+    {
+        return $request->user('sanctum') ?? $request->user();
+    }
+
     use \App\Http\Controllers\Concerns\HasCursorPagination;
     /**
      * Get all exams for a specific topic.
@@ -33,7 +43,7 @@ class ExamController extends Controller
         try {
             $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
             $page = (int) $request->query('page', 1);
-            $user = $request->user();
+            $user = $this->resolveRequestUser($request);
             $cacheKey = "exams_all_p{$page}_pp{$perPage}".($user ? "_u{$user->id}" : '_guest');
 
             $exams = Cache::remember($cacheKey, 120, function () use ($perPage, $user) {
@@ -194,7 +204,7 @@ class ExamController extends Controller
             // This route is public, so resolve the caller from the Sanctum bearer token explicitly:
             // without it every request looked like a guest, which hid premium and inactive exams
             // from the CMS admins who manage them (and from entitled subscribers).
-            $user = $request->user() ?? auth('sanctum')->user();
+            $user = $this->resolveRequestUser($request);
             $isAdmin = $user && $user->hasAnyRole(['admin', 'encoder', 'teacher']);
 
             if (! $isAdmin && ! $request->query('include_inactive')) {
@@ -865,7 +875,7 @@ class ExamController extends Controller
         $page = $request->query('page', 1);
         $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
         $deptId = $request->query('dept_id');
-        $user = $request->user();
+        $user = $this->resolveRequestUser($request);
         $cacheKey = 'public_exams_page_' . $page . '_perpage_' . $perPage . '_dept_' . ($deptId ?? 'all') . ($user ? '_u' . $user->id : '_guest');
 
         $exams = Cache::remember($cacheKey, 300, function () use ($request, $perPage, $deptId, $user) {
@@ -1366,7 +1376,7 @@ class ExamController extends Controller
             }
 
             // Audience filter: hide premium/tutorial/specific exams the user cannot access
-            \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+            \App\Services\EntitlementService::applyAudienceFilter($query, $this->resolveRequestUser($request));
 
             $exams = $query->paginate($perPage);
 

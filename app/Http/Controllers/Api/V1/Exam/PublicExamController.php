@@ -23,6 +23,16 @@ class PublicExamController extends BaseController
     }
 
     /**
+     * Public catalogue routes may receive a Sanctum bearer token without
+     * running auth:sanctum middleware. Resolve that identity explicitly so
+     * entitled students are not treated as guests by audience filtering.
+     */
+    private function resolveRequestUser(Request $request): ?User
+    {
+        return $request->user('sanctum') ?? $request->user();
+    }
+
+    /**
      * Determine the question limit based on user type and feature settings.
      *
      * @param  User|null  $user
@@ -105,7 +115,7 @@ class PublicExamController extends BaseController
      */
     public function index(Request $request): \Illuminate\Http\JsonResponse
     {
-        $user = $request->user();
+        $user = $this->resolveRequestUser($request);
         $isPremium = $user && (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial());
         $categorySlug = $request->query('category');
 
@@ -150,6 +160,8 @@ class PublicExamController extends BaseController
                     'exam_title' => $exam->exam_title,
                     'total_time' => $exam->total_time,
                     'audience' => $exam->audience ?? 'public',
+                    'is_premium' => (bool) $exam->is_premium,
+                    'department_id' => $exam->department_id,
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
                         'category_name' => $exam->category->name,
@@ -206,6 +218,9 @@ class PublicExamController extends BaseController
             'id' => $exam->id,
             'exam_title' => $exam->exam_title,
             'total_time' => $exam->total_time,
+            'audience' => $exam->audience ?? 'public',
+            'is_premium' => (bool) $exam->is_premium,
+            'department_id' => $exam->department_id,
             'category' => $exam->category ? [
                 'id' => $exam->category->id,
                 'category_name' => $exam->category->name,
@@ -729,7 +744,7 @@ class PublicExamController extends BaseController
         }
 
         // Audience filter: hide premium/tutorial/specific exams the user cannot access
-        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+        \App\Services\EntitlementService::applyAudienceFilter($query, $this->resolveRequestUser($request));
 
         $exams = $query->paginate($perPage);
 
