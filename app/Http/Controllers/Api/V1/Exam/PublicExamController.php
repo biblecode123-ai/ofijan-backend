@@ -30,7 +30,7 @@ class PublicExamController extends BaseController
      */
     private function resolveRequestUser(Request $request): ?User
     {
-        return $request->user('sanctum') ?? $this->resolveRequestUser($request);
+        return $request->user('sanctum') ?? $request->user();
     }
 
     /**
