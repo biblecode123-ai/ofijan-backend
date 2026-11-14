@@ -8,6 +8,7 @@ use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamCategory;
 use App\Models\Question;
+use App\Services\Exam\ExamAccessService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -137,6 +138,13 @@ class PracticeController extends BaseController
 
             $exam->loadCount('questions as total_questions_count');
 
+            // Same access rule as every exam (question-count pricing): a course
+            // practice set is an exam too, so a large one must not hand out
+            // more than the free preview to a student without Premium.
+            $accessQuestionIds = ExamAccessService::attemptQuestionIds($user, $exam);
+            $decision = ExamAccessService::decideFor($user, $exam);
+            $servedCount = $accessQuestionIds !== null ? count($accessQuestionIds) : $questionIds->count();
+
             $examModeName = $request->input('mode') === 'study' ? 'study' : 'test';
             $examMode = \App\Models\ExamMode::where('name', $examModeName)->first()
                 ?? \App\Models\ExamMode::first();
@@ -148,7 +156,8 @@ class PracticeController extends BaseController
                 'expires_at' => $exam->getExpiresAtFor(),
                 'status' => 'started',
                 'attempt_status' => 'active',
-                'total_questions' => $questionIds->count(),
+                'total_questions' => $servedCount,
+                'access_question_ids' => $accessQuestionIds,
                 'exam_mode_id' => $examModeId,
                 'session_id' => null,
                 'user_id' => $user->id,
@@ -159,6 +168,7 @@ class PracticeController extends BaseController
                 ->where('exam_questions.exam_id', $exam->id)
                 ->select('questions.*', 'exam_questions.order_number', 'exam_questions.points')
                 ->orderBy('exam_questions.order_number')
+                ->when($accessQuestionIds !== null, fn ($q) => $q->whereIn('questions.id', $accessQuestionIds))
                 ->with(['options', 'topic', 'passage'])
                 ->get();
 
@@ -224,13 +234,15 @@ class PracticeController extends BaseController
                         ],
                     ];
                 })->values(),
-                'limit_info' => [
-                    'question_limit' => -1,
-                    'total_questions' => $questionIds->count(),
-                    'showing_questions' => $questions->count(),
-                    'has_limit' => false,
-                    'message' => 'Practice mode — '.$questionIds->count().' questions from this course.',
-                ],
+                'limit_info' => $accessQuestionIds !== null
+                    ? ExamAccessService::limitInfo($decision, $accessQuestionIds, $questionIds->count())
+                    : [
+                        'question_limit' => -1,
+                        'total_questions' => $questionIds->count(),
+                        'showing_questions' => $questions->count(),
+                        'has_limit' => false,
+                        'message' => 'Practice mode — '.$questionIds->count().' questions from this course.',
+                    ],
             ], 'Practice attempt started');
 
         } catch (\Illuminate\Database\QueryException $e) {
