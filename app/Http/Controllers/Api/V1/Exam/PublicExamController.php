@@ -104,7 +104,11 @@ class PublicExamController extends BaseController
      */
     public function index(Request $request): \Illuminate\Http\JsonResponse
     {
-        $user = $request->user();
+        // Public route (no auth:sanctum) + default guard `web` => $request->user() is
+        // always null for the mobile app's Bearer token, so logged-in students were
+        // filtered as guests (audience=public only) and saw "No exams yet".
+        // Resolve the Sanctum user explicitly, as ExamController::index already does.
+        $user = $request->user() ?? auth('sanctum')->user();
         $isPremium = $user && $user->isPremium();
         $categorySlug = $request->query('category');
 
