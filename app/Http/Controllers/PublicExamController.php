@@ -104,7 +104,7 @@ class PublicExamController extends Controller
         $isPremium = $user && (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial());
         $categorySlug = $request->query('category');
 
-        $query = Exam::with(['category', 'createdBy'])
+        $query = Exam::with(['category', 'createdBy', 'department', 'course'])
             ->withCount(['questions as total_questions_count', 'questions as questions_count'])
             ->orderBy('created_at', 'desc');
 
@@ -136,10 +136,25 @@ class PublicExamController extends Controller
                     'id' => $exam->id,
                     'exam_title' => $exam->exam_title,
                     'total_time' => $exam->total_time,
+                    // Keep student listing metadata consistent with ExamResource.
+                    'academic_year' => $exam->academic_year,
+                    'category_id' => $exam->category_id,
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
-                        'category_name' => $exam->category->name,
+                        'name' => $exam->category->name,
+                        'category_name' => $exam->category->category_name ?? $exam->category->name,
                         'slug' => $exam->category->slug,
+                    ] : null,
+                    'department_id' => $exam->department_id,
+                    'department_name' => $exam->department?->name,
+                    'department' => $exam->department ? [
+                        'id' => $exam->department->id,
+                        'name' => $exam->department->name,
+                    ] : null,
+                    'course_id' => $exam->course_id,
+                    'course' => $exam->course ? [
+                        'id' => $exam->course->id,
+                        'name' => $exam->course->name,
                     ] : null,
                     'questions_count' => $exam->total_questions_count,
                     'created_at' => $exam->created_at,
@@ -183,10 +198,24 @@ class PublicExamController extends Controller
             'id' => $exam->id,
             'exam_title' => $exam->exam_title,
             'total_time' => $exam->total_time,
+            'academic_year' => $exam->academic_year,
+            'category_id' => $exam->category_id,
             'category' => $exam->category ? [
                 'id' => $exam->category->id,
-                'category_name' => $exam->category->name,
+                'name' => $exam->category->name,
+                'category_name' => $exam->category->category_name ?? $exam->category->name,
                 'slug' => $exam->category->slug,
+            ] : null,
+            'department_id' => $exam->department_id,
+            'department_name' => $exam->department?->name,
+            'department' => $exam->department ? [
+                'id' => $exam->department->id,
+                'name' => $exam->department->name,
+            ] : null,
+            'course_id' => $exam->course_id,
+            'course' => $exam->course ? [
+                'id' => $exam->course->id,
+                'name' => $exam->course->name,
             ] : null,
             'questions_count' => $exam->total_questions_count,
             'created_at' => $exam->created_at,
