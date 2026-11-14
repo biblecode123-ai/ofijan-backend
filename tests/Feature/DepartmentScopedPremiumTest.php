@@ -282,9 +282,10 @@ class DepartmentScopedPremiumTest extends TestCase
         $this->assertNotNull($returnedExpiry);
         $this->assertEquals($expiryDate->toDateString(), $returnedExpiry->toDateString());
     }
+
     public function test_public_exam_catalogues_resolve_sanctum_bearer_identity(): void
     {
-        \\Illuminate\\Support\\Facades\\Cache::flush();
+        \Illuminate\Support\Facades\Cache::flush();
 
         $user = User::factory()->create(['department_id' => $this->departmentA]);
         $plan = $this->premiumPlan();
