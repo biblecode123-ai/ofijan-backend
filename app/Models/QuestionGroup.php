@@ -14,10 +14,14 @@ class QuestionGroup extends Model
         'title',
         'description',
         'order_index',
+        'heading_style',
+        'numbering_style',
+        'passage_id',
     ];
 
     protected $casts = [
         'order_index' => 'integer',
+        'passage_id' => 'integer',
     ];
 
     /**
@@ -26,6 +30,14 @@ class QuestionGroup extends Model
     public function exam()
     {
         return $this->belongsTo(Exam::class);
+    }
+
+    /**
+     * Get the passage associated with this group.
+     */
+    public function passage()
+    {
+        return $this->belongsTo(Passage::class, 'passage_id');
     }
 
     /**

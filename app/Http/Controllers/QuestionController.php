@@ -36,7 +36,7 @@ class QuestionController extends Controller
     /**
      * Get questions by exam ID.
      */
-    public function indexByExam($id): \Illuminate\Http\JsonResponse
+    public function indexByExam(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         try {
             $exam = Exam::find($id);
@@ -45,7 +45,28 @@ class QuestionController extends Controller
                 return response()->json(['message' => 'Exam not found'], 404);
             }
 
-            $questions = $exam->questions()->with(['options', 'topic'])->get();
+            // ── ACCESS: this endpoint carries full solution data (answer,
+            // explanation, is_correct), so it obeys the same gate as every
+            // other question payload: other departments are refused and only
+            // the questions this requester may open are returned — locked
+            // ones can never leak their keys.
+            $decision = \App\Services\Exam\ExamAccessService::decide($request, $exam);
+
+            if (! $decision->allowed) {
+                return response()->json($decision->denialPayload(), 403);
+            }
+
+            $allowedIds = \App\Services\Exam\ExamAccessService::restrict(
+                $decision,
+                \App\Services\Exam\ExamAccessService::orderedQuestionIds($exam)
+            );
+            $position = array_flip($allowedIds);
+
+            $questions = $exam->questions()->with(['options', 'topic'])
+                ->whereIn('questions.id', $allowedIds)
+                ->get()
+                ->sortBy(fn ($question) => $position[$question->id] ?? PHP_INT_MAX)
+                ->values();
 
             return response()->json(
                 $questions->map(function ($question) use ($exam) {
@@ -146,6 +167,9 @@ class QuestionController extends Controller
             $query->with([
                 'subTopic.topic.chapter.course', // Full curriculum hierarchy
                 'exam',
+                // A question can be attached to multiple exams via exam_questions.
+                // Return only IDs here to keep the global questions payload small.
+                'exams:id',
                 'topic',
                 'course',
                 'chapter',
@@ -188,7 +212,7 @@ class QuestionController extends Controller
         $validator = Validator::make($request->all(), [
             'question_text' => 'required|string',
             'question_image' => 'nullable|string',
-            'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
+            'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank,image',
             'topic_id' => 'nullable|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
             'domain' => 'nullable|in:cognitive,affective,psychomotor',
@@ -334,6 +358,11 @@ class QuestionController extends Controller
                     }
                 }
 
+                // Handle image-specific logic (e.g. associating images if provided directly)
+                if ($request->question_type === 'image' && $request->hasFile('images')) {
+                    // Logic already handled in #4 (lines 349+)
+                }
+
                 // Handle standard options (MCQ, True/False)
                 if ($request->has('options')) {
                     foreach ($request->options as $option) {
@@ -354,10 +383,19 @@ class QuestionController extends Controller
                             QuestionImage::create([
                                 'question_id' => $question->id,
                                 'image_url' => $path,
-                                'sort_order' => $index,
+                                // Assuming we want the order to be consistent with input, 
+                                // using the index is fine if frontend provides them in order.
+                                'sort_order' => $index, 
                             ]);
                         }
                     }
+                } elseif ($request->question_type === 'image' && $request->has('image_url')) {
+                    // Handle case where image_url might be provided directly for 'image' type
+                    QuestionImage::create([
+                        'question_id' => $question->id,
+                        'image_url' => $request->image_url,
+                        'sort_order' => 0,
+                    ]);
                 }
 
                 // Load relationships for response
@@ -398,7 +436,7 @@ class QuestionController extends Controller
         $validator = Validator::make($request->all(), [
             'question_text' => 'sometimes|required|string',
             'question_image' => 'nullable|string',
-            'question_type' => 'sometimes|required|in:multiple_choice,true_false,matching,essay,blank',
+            'question_type' => 'sometimes|required|in:multiple_choice,true_false,matching,essay,blank,image',
             'topic_id' => 'sometimes|nullable|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
             'domain' => 'nullable|in:cognitive,affective,psychomotor',
@@ -497,6 +535,11 @@ class QuestionController extends Controller
                     }
                 }
 
+                // Handle image-specific logic (e.g. associating images)
+                if ($request->question_type === 'image' && $request->hasFile('images')) {
+                    // Logic already handled below
+                }
+
                 // Sync options
                 if ($request->has('options')) {
                     $question->options()->delete();
@@ -539,6 +582,7 @@ class QuestionController extends Controller
 
     /**
      * Get questions by topic.
+     * PROTECTED: department + Premium preview enforced by middleware and controller logic.
      *
      * @param  int  $topicId
      */
@@ -552,11 +596,22 @@ class QuestionController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $user = $request->user();
         $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
-        $questions = Question::where('topic_id', $topicId)
+        $query = Question::where('topic_id', $topicId)
             ->with(['topic', 'options', 'createdBy'])
-            ->orderBy('created_at', 'desc')
-            ->paginate($perPage);
+            ->orderBy('created_at', 'desc');
+
+        // Apply Premium preview limit for non-Premium users
+        if ($user && !$user->isPremium()) {
+            $limit = \App\Services\Exam\ExamAccessService::premiumPreviewLimit();
+            $total = $query->count();
+            if ($total > $limit) {
+                $query->limit($limit);
+            }
+        }
+
+        $questions = $query->paginate($perPage);
 
         return QuestionResource::collection($questions);
     }
@@ -1074,6 +1129,7 @@ class QuestionController extends Controller
 
     /**
      * Get questions by chapter.
+     * PROTECTED: department + Premium preview enforced by middleware and controller logic.
      *
      * GET /api/chapters/{id}/questions
      *
@@ -1094,6 +1150,7 @@ class QuestionController extends Controller
         }
 
         $chapter = \App\Models\Chapter::findOrFail($chapterId);
+        $user = $request->user();
 
         // Get questions via: chapter → topics → sub_topics → questions
         $topicIds = $chapter->topics()->pluck('id');
@@ -1112,6 +1169,15 @@ class QuestionController extends Controller
             $query->where('question_type', $request->input('question_type'));
         }
 
+        // Apply Premium preview limit for non-Premium users
+        if ($user && !$user->isPremium()) {
+            $limit = \App\Services\Exam\ExamAccessService::premiumPreviewLimit();
+            $total = $query->count();
+            if ($total > $limit) {
+                $query->limit($limit);
+            }
+        }
+
         $questions = $query->orderBy('created_at', 'desc')->paginate($perPage);
 
         return QuestionResource::collection($questions);
@@ -1119,6 +1185,7 @@ class QuestionController extends Controller
 
     /**
      * Get questions by sub_topic.
+     * PROTECTED: department + Premium preview enforced by middleware and controller logic.
      *
      * GET /api/subtopics/{id}/questions
      *
@@ -1138,6 +1205,7 @@ class QuestionController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $user = $request->user();
         $perPage = min(max((int) $request->input('per_page', 10), 1), 100);
         $query = Question::where('sub_topic_id', $subTopicId)
             ->with(['subTopic.topic', 'options', 'createdBy']);
@@ -1149,6 +1217,15 @@ class QuestionController extends Controller
 
         if ($request->has('question_type')) {
             $query->where('question_type', $request->input('question_type'));
+        }
+
+        // Apply Premium preview limit for non-Premium users
+        if ($user && !$user->isPremium()) {
+            $limit = \App\Services\Exam\ExamAccessService::premiumPreviewLimit();
+            $total = $query->count();
+            if ($total > $limit) {
+                $query->limit($limit);
+            }
         }
 
         $questions = $query->orderBy('created_at', 'desc')->paginate($perPage);
@@ -1324,7 +1401,7 @@ class QuestionController extends Controller
             'questions.*.question_text' => 'required|string',
             'questions.*.instruction' => 'nullable|string',
             'questions.*.question_image' => 'nullable|string',
-            'questions.*.question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
+            'questions.*.question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank,image',
             'questions.*.topic_id' => 'nullable|exists:topics,id',
             'questions.*.exam_id' => 'nullable|exists:exams,id',
             'questions.*.domain' => 'nullable|in:cognitive,affective,psychomotor',

@@ -2,6 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\EntitlementService;
+use App\Services\DepartmentPremiumService;
+use App\Services\PremiumEligibilityService;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -29,8 +32,19 @@ class CheckPremiumAccess
             ], 401);
         }
 
+        // Department Premium availability: a department below the question
+        // threshold has no Premium offer at all — say so with the exact
+        // message instead of a generic "upgrade" prompt (staff and Tutorial
+        // students are unaffected).
+        if (! EntitlementService::isStaff($user) && ! $user->isTutorial() && ! DepartmentPremiumService::isFreeLaunch()) {
+            $denial = PremiumEligibilityService::denial($user);
+            if ($denial !== null) {
+                return response()->json($denial, 403);
+            }
+        }
+
         // Check if user has premium status (includes both legacy and subscription-based)
-        if (! $user->isPremium()) {
+        if (! (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial())) {
             return response()->json([
                 'success' => false,
                 'message' => 'Premium subscription required',

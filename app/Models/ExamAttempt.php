@@ -96,6 +96,10 @@ class ExamAttempt extends Model
         'question_order',
         'pass_mark',
         'passed',
+        // Question subset this attempt may cover (null = the whole exam).
+        // Set when the access rules cap the attempt, e.g. a non-Premium
+        // student on a Premium exam in a Premium-eligible department.
+        'access_question_ids',
     ];
 
     protected $casts = [
@@ -114,6 +118,7 @@ class ExamAttempt extends Model
         'last_activity_at' => 'datetime',
         'auto_submitted_at' => 'datetime',
         'question_order' => 'array',
+        'access_question_ids' => 'array',
         'violation_count' => 'integer',
         'violation_score' => 'integer',
         'attempt_number' => 'integer',
@@ -167,7 +172,7 @@ class ExamAttempt extends Model
         return $this->hasMany(StudentAnswer::class, 'attempt_id');
     }
 
-    public function events(): Illuminate\Database\Eloquent\Relations\HasMany
+    public function events(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(\App\Models\ExamAttemptEvent::class, 'attempt_id');
     }

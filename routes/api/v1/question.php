@@ -43,8 +43,10 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
     Route::get('/questions/topic-analytics', [QuestionController::class, 'getQuestionsByTopicAnalytics']);
     Route::get('/questions/topic/{topicId}/all', [QuestionController::class, 'getTopicQuestions']);
 
+    Route::post('/questions/duplicate-check', [QuestionController::class, 'checkDuplicates']);
     Route::post('/questions', [QuestionController::class, 'store']);
     Route::post('/questions/multiple', [QuestionController::class, 'storeMultiple']);
+    Route::post('/questions/bulk-image-upload', [QuestionController::class, 'bulkImageUpload']);
     Route::put('/questions/{id}', [QuestionController::class, 'update']);
     Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
     Route::put('/questions/{id}/approve', [QuestionController::class, 'approve']);

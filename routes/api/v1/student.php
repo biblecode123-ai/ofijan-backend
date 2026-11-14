@@ -49,6 +49,13 @@ Route::middleware(['auth:sanctum', 'roles:admin,student,teacher'])->group(functi
     Route::get('/performance/study-analytics', [StudentPerformanceController::class, 'getStudyAnalytics']);
 });
 
+// ---------- REAL EXAM PERFORMANCE (student only) ----------
+Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
+    Route::get('/student/real-exam/overview', [StudentPerformanceController::class, 'getRealExamOverview']);
+    Route::get('/student/real-exam/history', [StudentPerformanceController::class, 'getRealExamHistory']);
+    Route::get('/student/real-exam/{attemptId}', [StudentPerformanceController::class, 'getRealExamResult']);
+});
+
 // ---------- TESTIMONIALS (Public) ----------
 Route::get('/testimonials/published', [StudentTestimonialController::class, 'index']);
 Route::get('/testimonials', [StudentTestimonialController::class, 'index']);

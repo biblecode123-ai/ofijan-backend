@@ -54,6 +54,18 @@ class UserFactory extends Factory
     }
 
     /**
+     * Indicate that the user is a teacher.
+     *
+     * @return static
+     */
+    public function teacher()
+    {
+        return $this->state(fn (array $attributes) => [
+            'role_id' => $this->roleIdFor('teacher'),
+        ]);
+    }
+
+    /**
      * Indicate that the user is a student.
      *
      * @return static

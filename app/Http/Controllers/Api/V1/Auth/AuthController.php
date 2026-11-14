@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Api\V1\Auth;
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
-use App\Notifications\Auth\VerifyEmail as VerifyEmailNotification;
 use App\Http\Resources\UserResource;
-use App\Models\User;
 use App\Models\Role;
+use App\Models\User;
 use App\Models\UserActivityLog;
+use App\Notifications\Auth\VerifyEmail as VerifyEmailNotification;
 use App\Services\TelegramService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,10 +25,6 @@ class AuthController extends BaseController
      *
      * SECURITY: Uses RegisterRequest for input validation and sanitization.
      * Creates a Sanctum token for immediate authentication.
-     *
-     * @param  RegisterRequest  $request
-     * @param  TelegramService  $telegramService
-     * @return \Illuminate\Http\JsonResponse
      */
     public function register(RegisterRequest $request, TelegramService $telegramService): JsonResponse
     {
@@ -69,9 +65,9 @@ class AuthController extends BaseController
 
             try {
                 $roleName = is_string($user->role) ? $user->role : ($user->role->name ?? 'Student');
-                $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: " . $roleName);
+                $telegramService->notifyAdmins("🆕 <b>New User Registered!</b>\n\nName: {$user->name}\nEmail: {$user->email}\nRole: ".$roleName);
             } catch (\Exception $e) {
-                \Log::warning('Telegram notification failed: ' . $e->getMessage());
+                \Log::warning('Telegram notification failed: '.$e->getMessage());
             }
 
             try {
@@ -81,7 +77,7 @@ class AuthController extends BaseController
                     'description' => 'User registered a new account',
                 ]);
             } catch (\Exception $e) {
-                \Log::warning('Failed to create activity log: ' . $e->getMessage());
+                \Log::warning('Failed to create activity log: '.$e->getMessage());
             }
 
             return $this->createdResponse([
@@ -89,14 +85,15 @@ class AuthController extends BaseController
                 'token' => $token,
                 'token_type' => 'Bearer',
             ], 'User registered successfully');
-
         } catch (\Illuminate\Database\QueryException $e) {
-            \Log::error('Registration Database Error: ' . $e->getMessage());
+            \Log::error('Registration Database Error: '.$e->getMessage());
+
             return $this->serverErrorResponse(
-                'A database error occurred while creating your account. ' . (config('app.debug') ? $e->getMessage() : 'Please try again.')
+                'A database error occurred while creating your account. '.(config('app.debug') ? $e->getMessage() : 'Please try again.')
             );
         } catch (\Exception $e) {
-            \Log::error('Registration Error: ' . $e->getMessage());
+            \Log::error('Registration Error: '.$e->getMessage());
+
             return $this->serverErrorResponse('An unexpected error occurred. Please try again later.');
         }
     }
@@ -106,9 +103,6 @@ class AuthController extends BaseController
      *
      * SECURITY: Uses LoginRequest for input validation.
      * Rate limiting is handled by Laravel's throttle middleware.
-     *
-     * @param  LoginRequest  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function login(LoginRequest $request): JsonResponse
     {
@@ -133,6 +127,21 @@ class AuthController extends BaseController
             return $this->forbiddenResponse('Your account is currently inactive. Please contact the administrator.');
         }
 
+        // This endpoint backs the online examination portal, a student-facing
+        // surface: privileged roles (admin, teacher, encoder) must authenticate
+        // through their own entry points. Mirrors the student-only rule already
+        // enforced in TelegramAuthController::login.
+        $roleSlug = $user->role?->slug;
+        if ($roleSlug && $roleSlug !== 'student') {
+            \Log::warning('Non-student account blocked from student login', [
+                'user_id' => $user->id,
+                'role' => $roleSlug,
+                'ip' => $request->ip(),
+            ]);
+
+            return $this->forbiddenResponse('The online examination portal is available to student accounts only.');
+        }
+
         $token = $user->createToken('auth_token', [
             'read:profile',
             'update:profile',
@@ -148,10 +157,98 @@ class AuthController extends BaseController
             'ip' => $request->ip(),
         ]);
 
+        // Activity logging is best-effort. A telemetry-table/schema problem
+        // must never turn valid credentials into an HTTP 500 or block token use.
+        try {
+            UserActivityLog::create([
+                'user_id' => $user->id,
+                'activity_type' => 'login',
+                'description' => 'User logged into the system',
+                'user_agent' => $request->userAgent(),
+                'ip_address' => $request->ip(),
+            ]);
+        } catch (\Throwable $e) {
+            \Log::warning('Failed to create login activity log: '.$e->getMessage(), [
+                'user_id' => $user->id,
+            ]);
+        }
+
+        return $this->successResponse([
+            'user' => new UserResource($user),
+            'token' => $token,
+            'token_type' => 'Bearer',
+            'must_change_password' => (bool) $user->must_change_password,
+        ], 'Login successful');
+    }
+
+    /**
+     * Staff login for the administrator / teacher dashboards.
+     *
+     * POST /v1/login is reserved for the student-facing examination portal
+     * and refuses privileged roles (see login() above). The staff dashboards
+     * live in the same frontend codebase but authenticate against this
+     * separate entry point, so neither surface can be used to reach the
+     * other's accounts. Same credential check, same throttle, same envelope
+     * shape as login(); only the accepted role set differs.
+     *
+     * SECURITY: refuses student accounts so a student credential can never
+     * mint a staff token, and never issues a token to an inactive account.
+     */
+    public function staffLogin(LoginRequest $request): JsonResponse
+    {
+        $staffRoles = ['admin', 'teacher', 'encoder'];
+
+        if (! Auth::attempt($request->only('email', 'password'))) {
+            \Log::warning('Failed staff login attempt', [
+                'email' => $request->email,
+                'ip' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+
+            return $this->errorResponse('Invalid login credentials', 401);
+        }
+
+        $user = User::where('email', $request->email)->with(['role', 'department'])->first();
+
+        if (! $user->is_active) {
+            \Log::warning('Inactive user attempted staff login', [
+                'user_id' => $user->id,
+                'ip' => $request->ip(),
+            ]);
+
+            return $this->forbiddenResponse('Your account is currently inactive. Please contact the administrator.');
+        }
+
+        $roleSlug = $user->role?->slug;
+        if (! in_array($roleSlug, $staffRoles, true)) {
+            \Log::warning('Non-staff account blocked from staff login', [
+                'user_id' => $user->id,
+                'role' => $roleSlug,
+                'ip' => $request->ip(),
+            ]);
+
+            return $this->forbiddenResponse('Staff sign-in is available to administrator and teacher accounts only. Students must use the student portal sign-in.');
+        }
+
+        $token = $user->createToken('staff_auth_token', [
+            'read:profile',
+            'update:profile',
+            'read:exams',
+            'manage:exams',
+            'read:results',
+            'grade:attempts',
+        ])->plainTextToken;
+
+        \Log::info('Staff user logged in successfully', [
+            'user_id' => $user->id,
+            'role' => $roleSlug,
+            'ip' => $request->ip(),
+        ]);
+
         UserActivityLog::create([
             'user_id' => $user->id,
             'activity_type' => 'login',
-            'description' => 'User logged into the system',
+            'description' => 'Staff user logged into the dashboard',
             'user_agent' => $request->userAgent(),
             'ip_address' => $request->ip(),
         ]);
@@ -166,9 +263,6 @@ class AuthController extends BaseController
 
     /**
      * Get authenticated user profile.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function profile(Request $request): JsonResponse
     {
@@ -188,14 +282,14 @@ class AuthController extends BaseController
                     'role',
                 ]);
             } catch (\Exception $e) {
-                \Log::warning('Failed to load user relationships: ' . $e->getMessage());
+                \Log::warning('Failed to load user relationships: '.$e->getMessage());
             }
 
             return $this->successResponse([
                 'user' => new UserResource($user),
             ]);
         } catch (\Exception $e) {
-            \Log::error('Profile fetch failed: ' . $e->getMessage(), [
+            \Log::error('Profile fetch failed: '.$e->getMessage(), [
                 'user_id' => $request->user()?->id,
                 'exception' => $e,
             ]);
@@ -206,9 +300,6 @@ class AuthController extends BaseController
 
     /**
      * Update user profile.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function updateProfile(Request $request): JsonResponse
     {
@@ -216,24 +307,44 @@ class AuthController extends BaseController
 
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|required|string|max:255',
-            'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $user->id,
+            'email' => 'sometimes|required|string|email|max:255|unique:users,email,'.$user->id,
             'telegram_username' => 'nullable|string|max:255',
             'phone_number' => 'nullable|string|max:20',
             'gender' => 'nullable|string|in:male,female,other',
-            'department_id' => 'nullable|integer|exists:departments,id',
-            'university_id' => 'nullable|integer|exists:universities,id',
+            // Ids are resolved (not hard-validated) below: a stale id from an
+            // older list must not fail the whole save — see resolve*Id().
+            'department_id' => 'nullable|integer',
+            'university_id' => 'nullable|integer',
+            'department_name' => 'nullable|string|max:255',
+            'university_name' => 'nullable|string|max:255',
+            // Exam-category selections from the profile form: a list of
+            // category NAMES (strings) or ids. Previously this key was sent
+            // but never validated nor persisted — the save reported success
+            // while the categories were silently dropped, which then locked
+            // the department select ("Select an exam category first") on
+            // every reload.
+            'preferences' => 'sometimes|array',
+            'exam_category_id' => 'nullable|integer',
         ]);
 
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
-        $user->update($request->only([
-            'name', 'email', 'telegram_username',
-            'phone_number', 'gender', 'department_id', 'university_id',
-        ]));
+        $user->update(array_merge(
+            $request->only([
+                'name', 'email', 'telegram_username',
+                'phone_number', 'gender',
+            ]),
+            [
+                'department_id' => $this->resolveDepartmentId($request),
+                'university_id' => $this->resolveUniversityId($request),
+            ]
+        ));
 
-        $user->load('university', 'department', 'role');
+        $this->syncExamPreferences($request, $user);
+
+        $user->load('university', 'department', 'role', 'studentExamPreferences.category');
 
         return $this->successResponse([
             'user' => new UserResource($user),
@@ -241,20 +352,128 @@ class AuthController extends BaseController
     }
 
     /**
+     * Resolve the department id to persist.
+     *
+     * The profile form sends BOTH the id and the name. An id that no longer
+     * exists (deleted/renamed row, or a bundled fallback list whose ids never
+     * matched the database) used to 422 the entire save — including fields
+     * unrelated to the department, so a student updating their Telegram
+     * username got a bare "Validation failed". Fall back to a name match, and
+     * clear the id when neither resolves.
+     */
+    private function resolveDepartmentId(Request $request)
+    {
+        $id = $request->input('department_id');
+
+        if ($id !== null && \App\Models\Department::whereKey($id)->exists()) {
+            return (int) $id;
+        }
+
+        $name = trim((string) ($request->input('department_name') ?? $request->input('department') ?? ''));
+        if ($name !== '') {
+            $byName = \App\Models\Department::where('name', $name)->value('id');
+            if ($byName) {
+                return (int) $byName;
+            }
+        }
+
+        return null;
+    }
+
+    /** Same contract as resolveDepartmentId() for the university column. */
+    private function resolveUniversityId(Request $request)
+    {
+        $id = $request->input('university_id');
+
+        if ($id !== null && \App\Models\University::whereKey($id)->exists()) {
+            return (int) $id;
+        }
+
+        $name = trim((string) ($request->input('university_name') ?? $request->input('university') ?? ''));
+        if ($name !== '') {
+            $byName = \App\Models\University::where('name', $name)->value('id');
+            if ($byName) {
+                return (int) $byName;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Persist the profile form's exam-category selections.
+     *
+     * The form sends `preferences` (selected category names, in order) plus
+     * `exam_category_id` (the first selection). The table holds one row per
+     * category (student_id, category_id), so the whole set is REPLACED on
+     * every save: deselected categories are removed, new ones inserted —
+     * clearing the list persists as an empty selection too.
+     *
+     * Only runs when the key is present, so other clients of PUT /profile
+     * that don't manage categories are unaffected.
+     */
+    private function syncExamPreferences(Request $request, User $user): void
+    {
+        if (! $request->has('preferences')) {
+            return;
+        }
+
+        $entries = $request->input('preferences');
+        $entries = is_array($entries) ? $entries : [];
+
+        $categoryIds = [];
+        foreach ($entries as $entry) {
+            $id = is_numeric($entry)
+                ? (int) $entry
+                : (int) (\App\Models\ExamCategory::where('name', trim((string) $entry))->value('id'));
+
+            if ($id > 0) {
+                $categoryIds[$id] = $id; // keyed → de-duplicated, order kept
+            }
+        }
+
+        // Legacy single-selection field: keep it as the first category when
+        // the caller sent it but no preferences list (or an empty one).
+        $first = $request->input('exam_category_id');
+        if ($first !== null && is_numeric($first) && $categoryIds === []) {
+            $id = (int) $first;
+            if (\App\Models\ExamCategory::whereKey($id)->exists()) {
+                $categoryIds[$id] = $id;
+            }
+        }
+
+        $keep = array_values($categoryIds);
+        $existing = \App\Models\StudentExamPreference::where('student_id', $user->id)->get();
+
+        foreach ($existing as $row) {
+            if (! in_array((int) $row->category_id, $keep, true)) {
+                $row->delete();
+            }
+        }
+
+        $held = $existing->pluck('category_id')->map(fn ($id) => (int) $id)->all();
+        foreach ($keep as $categoryId) {
+            if (! in_array($categoryId, $held, true)) {
+                \App\Models\StudentExamPreference::create([
+                    'student_id' => $user->id,
+                    'category_id' => $categoryId,
+                ]);
+            }
+        }
+    }
+
+    /**
      * Register a new promoter account.
      *
      * Auto-assigns the 'promoter' role (no approval needed).
      * Creates a Sanctum token for immediate authentication.
-     *
-     * @param  RegisterRequest  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function registerPromoter(RegisterRequest $request): JsonResponse
     {
         $validated = $request->validated();
         $promoterRole = Role::where('slug', 'promoter')->first();
 
-        if (!$promoterRole) {
+        if (! $promoterRole) {
             return $this->serverErrorResponse('Promoter role is not configured. Please contact the administrator.');
         }
 
@@ -297,7 +516,7 @@ class AuthController extends BaseController
                     'description' => 'User registered as an affiliate promoter',
                 ]);
             } catch (\Exception $e) {
-                \Log::warning('Failed to create activity log: ' . $e->getMessage());
+                \Log::warning('Failed to create activity log: '.$e->getMessage());
             }
 
             return $this->createdResponse([
@@ -306,23 +525,21 @@ class AuthController extends BaseController
                 'token_type' => 'Bearer',
                 'role' => 'promoter',
             ], 'Promoter account created successfully. Please change your password on first login.');
-
         } catch (\Illuminate\Database\QueryException $e) {
-            \Log::error('Promoter Registration Database Error: ' . $e->getMessage());
+            \Log::error('Promoter Registration Database Error: '.$e->getMessage());
+
             return $this->serverErrorResponse(
-                'A database error occurred while creating your account. ' . (config('app.debug') ? $e->getMessage() : 'Please try again.')
+                'A database error occurred while creating your account. '.(config('app.debug') ? $e->getMessage() : 'Please try again.')
             );
         } catch (\Exception $e) {
-            \Log::error('Promoter Registration Error: ' . $e->getMessage());
+            \Log::error('Promoter Registration Error: '.$e->getMessage());
+
             return $this->serverErrorResponse('An unexpected error occurred. Please try again later.');
         }
     }
 
     /**
      * Change user password.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function changePassword(Request $request): JsonResponse
     {
@@ -350,6 +567,7 @@ class AuthController extends BaseController
         $user->update([
             'password' => Hash::make($request->password),
             'password_set_at' => now(),
+            'must_change_password' => false,
         ]);
 
         return $this->successResponse(null, 'Password changed successfully');
@@ -407,7 +625,7 @@ class AuthController extends BaseController
                 'description' => 'Password set for the first time (social sign-up recovery method added)',
             ]);
         } catch (\Exception $e) {
-            \Log::warning('Failed to log password_set activity: ' . $e->getMessage());
+            \Log::warning('Failed to log password_set activity: '.$e->getMessage());
         }
 
         return $this->successResponse(null, 'Password set successfully. You can now sign in with your password.');
@@ -415,9 +633,6 @@ class AuthController extends BaseController
 
     /**
      * Send password reset link to user's email.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function forgotPassword(Request $request): JsonResponse
     {
@@ -486,9 +701,6 @@ class AuthController extends BaseController
 
     /**
      * Reset user's password using a token.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function resetPassword(Request $request): JsonResponse
     {
@@ -528,9 +740,6 @@ class AuthController extends BaseController
 
     /**
      * Logout user (revoke current token).
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function logout(Request $request): JsonResponse
     {
@@ -549,9 +758,6 @@ class AuthController extends BaseController
 
     /**
      * Logout user from all devices (revoke all tokens).
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function logoutAll(Request $request): JsonResponse
     {

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\PointService;
 use App\Services\PremiumService;
 use App\Services\RewardService;
+use App\Services\DepartmentPremiumService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -151,7 +152,7 @@ class RewardController extends Controller
             'data' => [
                 'is_eligible' => $eligible,
                 'current_points' => $this->pointService->getUserPoints($user),
-                'is_premium' => $user->isPremium(),
+                'is_premium' => DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial(),
             ],
         ]);
     }

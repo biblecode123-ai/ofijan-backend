@@ -198,7 +198,21 @@ class ExamController extends Controller
             $isAdmin = $user && $user->hasAnyRole(['admin', 'encoder', 'teacher']);
 
             if (! $isAdmin && ! $request->query('include_inactive')) {
-                $query->active();
+                $query->where(function ($q) use ($user) {
+                    $q->where('is_active', true);
+
+                    // Teacher-governed REAL exams stay visible to their
+                    // ASSIGNED students in Ready/Started state even though
+                    // Ready exams are is_active=0 (Ready = visible but
+                    // not startable; the start gate lives in RealExamService).
+                    if ($user) {
+                        $q->orWhere(function ($visible) use ($user) {
+                            $visible->whereNotNull('lifecycle_status')
+                                ->whereIn('lifecycle_status', ['ready', 'started'])
+                                ->whereHas('audienceAssignments', fn ($a) => $a->where('user_id', $user->id));
+                        });
+                    }
+                });
             }
 
             if ($request->filled('dept_id')) {
@@ -879,7 +893,7 @@ class ExamController extends Controller
      * @param  int  $id
      * @return ExamResource
      */
-    public function getWithQuestions($id): \Illuminate\Http\JsonResponse
+    public function getWithQuestions(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         try {
             $exam = Exam::with([
@@ -895,6 +909,14 @@ class ExamController extends Controller
                 // instructions travel with the payload (answer keys do not).
                 'questions.instructions',
                 'questions.passage.instructions',
+                // Exam-level (general) instructions.
+                'instructions',
+                // Legacy part/section architecture — still rendered for exams
+                // that were built before exam_sections existed.
+                'questionGroups.instructions',
+                'questionGroups.passage',
+                // Parts/sections (headings, instructions, shared material).
+                'sections.questions',
             ])->find($id);
 
             if (! $exam) {
@@ -902,6 +924,26 @@ class ExamController extends Controller
             }
 
             $questions = $exam->questions ?? collect([]);
+
+            // ── ACCESS: guest budget / department / premium preview ──────
+            // The `exam.access` middleware already refused anyone who may not
+            // open this exam; the same decision now caps the payload, so
+            // locked questions are never serialized (no answer, is_correct or
+            // explanation can leak through a direct API call).
+            $decision = \App\Services\Exam\ExamAccessService::decide($request, $exam);
+
+            if (! $decision->allowed) {
+                return response()->json($decision->denialPayload(), 403);
+            }
+
+            $orderedIds = \App\Services\Exam\ExamAccessService::orderedQuestionIds($exam);
+            $allowedIds = \App\Services\Exam\ExamAccessService::restrict($decision, $orderedIds);
+            $totalQuestions = count($orderedIds);
+            $position = array_flip($allowedIds);
+            $questions = $questions
+                ->filter(fn ($question) => isset($position[$question->id]))
+                ->sortBy(fn ($question) => $position[$question->id])
+                ->values();
 
             // SECURITY: Determine if this request is from admin/teacher context
             // (via header or role check). Student-facing responses must NEVER
@@ -985,6 +1027,62 @@ class ExamController extends Controller
                     return $questionData;
                 });
 
+            // Legacy part/section architecture (question_groups). Kept for
+            // exams that were built before exam_sections existed.
+            $questionGroups = $exam->questionGroups
+                ->sortBy('order_index')
+                ->map(fn ($group) => [
+                    'id' => $group->id,
+                    'title' => $group->title,
+                    'heading_style' => $group->heading_style ?? 'section',
+                    'numbering_style' => $group->numbering_style ?? 'arabic',
+                    'instructions' => $group->instructions->first()?->content,
+                    'passage_content' => $group->passage?->content,
+                    'question_ids' => $group->questions->pluck('id')->toArray(),
+                ])
+                ->values()
+                ->all();
+
+            // Parts/sections built with the exam_sections architecture.
+            $sections = $exam->sections
+                ->sortBy('order')
+                ->map(fn ($section) => [
+                    'id' => $section->id,
+                    'title' => $section->title,
+                    'heading_style' => $section->heading_style,
+                    'numbering_style' => $section->numbering_style,
+                    'instructions' => $section->instructions,
+                    'shared_material_type' => $section->shared_material_type,
+                    'shared_material_content' => $section->shared_material_content,
+                    'media_references' => $section->media_references,
+                    'formatted_heading' => $section->formatted_heading,
+                    'question_ids' => $section->questions->pluck('id')->toArray(),
+                ])
+                ->values()
+                ->all();
+
+            // Questions that belong to no part or section are rendered as
+            // independent questions after the last section.
+            $sectionedQuestionIds = collect($sections)
+                ->flatMap(fn ($section) => $section['question_ids'])
+                ->map(fn ($id) => (int) $id)
+                ->unique()
+                ->values();
+
+            $independentQuestionIds = collect($allowedIds)
+                ->map(fn ($id) => (int) $id)
+                ->reject(fn ($id) => $sectionedQuestionIds->contains($id))
+                ->values()
+                ->all();
+
+            $generalInstructions = $exam->instructions
+                ->where('type', 'exam')
+                ->where('is_active', true)
+                ->sortBy('order_index')
+                ->pluck('content')
+                ->filter()
+                ->implode("\n");
+
             return response()->json([
                 'id' => $exam->id,
                 'exam_title' => $exam->exam_title,
@@ -998,7 +1096,12 @@ class ExamController extends Controller
                 'is_premium' => $exam->is_premium ?? false,
                 'audience' => $exam->audience ?? 'public',
                 'total_time' => $exam->total_time,
+                'general_instructions' => $generalInstructions !== '' ? $generalInstructions : null,
                 'questions' => $mapped,
+                'sections' => $sections,
+                'question_groups' => $questionGroups,
+                'independent_question_ids' => $independentQuestionIds,
+                'limit_info' => \App\Services\Exam\ExamAccessService::limitInfo($decision, $allowedIds, $totalQuestions),
             ]);
         } catch (\Throwable $e) {
             Log::error('Error fetching exam questions: '.$e->getMessage(), [
@@ -1056,7 +1159,7 @@ class ExamController extends Controller
      *
      * @param  int  $id
      */
-    public function full($id): \Illuminate\Http\JsonResponse
+    public function full(Request $request, $id): \Illuminate\Http\JsonResponse
     {
         try {
             $exam = Exam::with(['category', 'creator', 'department', 'course', 'instructions'])->find($id);
@@ -1068,9 +1171,24 @@ class ExamController extends Controller
                 ], 404);
             }
 
+            // ── ACCESS: same gate as every other question payload (guest
+            // budget / department / premium preview) — see getWithQuestions.
+            $decision = \App\Services\Exam\ExamAccessService::decide($request, $exam);
+
+            if (! $decision->allowed) {
+                return response()->json($decision->denialPayload(), 403);
+            }
+
+            $orderedIds = \App\Services\Exam\ExamAccessService::orderedQuestionIds($exam);
+            $allowedIds = \App\Services\Exam\ExamAccessService::restrict($decision, $orderedIds);
+            $position = array_flip($allowedIds);
+
             $questions = $exam->questions()
                 ->with(['options', 'topic'])
-                ->get();
+                ->whereIn('questions.id', $allowedIds)
+                ->get()
+                ->sortBy(fn ($question) => $position[$question->id] ?? PHP_INT_MAX)
+                ->values();
 
             // SECURITY: Determine if this request is from admin/teacher context
             // (via header or role check). Student-facing responses must NEVER

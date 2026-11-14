@@ -108,13 +108,31 @@ Route::get('/platform-stats', [PlatformStatsController::class, 'index']);
 // ---------- ACADEMIC DATA (Public) ----------
 Route::get('/dept-list', function () {
     $departments = \Illuminate\Support\Facades\Cache::remember(
-        'ofijan_' . config('app.env', 'production') . '_dept_list_v2',
+        'ofijan_' . config('app.env', 'production') . '_dept_list_v3',
         3600,
-        fn () => \App\Models\Department::orderBy('name')
-            ->with(['college', 'exams.category'])
-            ->withCount('exams as exams_count')
-            ->withCount('studyMaterials as materials_count')
-            ->get()
+        function () {
+            $departments = \App\Models\Department::orderBy('name')
+                ->with(['college', 'exams.category'])
+                ->withCount('exams as exams_count')
+                ->withCount('studyMaterials as materials_count')
+                ->withCount('blueprints as blueprints_count')
+                ->get();
+
+            // Premium-ready decoration: one grouped query for ALL departments
+            // (no per-department count round-trips). Each row carries the
+            // available-question count so selectors can badge the departments
+            // whose pool reached the Premium threshold.
+            $min = \App\Services\PremiumEligibilityService::minQuestions();
+            $counts = \App\Services\PremiumEligibilityService::availableCountsByDepartment();
+            foreach ($departments as $dept) {
+                $available = $counts[$dept->id] ?? 0;
+                $dept->premium_available_questions = $available;
+                $dept->premium_min_questions = $min;
+                $dept->premium_eligible = $available >= $min;
+            }
+
+            return $departments;
+        }
     );
 
     return response()->json($departments)
@@ -158,14 +176,17 @@ Route::get('/topics/grouped', [TopicController::class, 'getGrouped']);
 // ---------- CURRICULUM HIERARCHY (Public) ----------
 // All curriculum routes moved to routes/curriculum.php
 
-// Chapter questions
-Route::get('/chapters/{id}/questions', [QuestionController::class, 'getByChapter']);
+// Chapter questions - PROTECTED (department + Premium preview)
+Route::get('/chapters/{id}/questions', [QuestionController::class, 'getByChapter'])
+    ->middleware(['department', 'exam.access']);
 
-// Topic questions (already exists as /questions/topic/{topicId})
-Route::get('/topics/{id}/questions', [QuestionController::class, 'getByTopic']);
+// Topic questions (already exists as /questions/topic/{topicId}) - PROTECTED
+Route::get('/topics/{id}/questions', [QuestionController::class, 'getByTopic'])
+    ->middleware(['department', 'exam.access']);
 
-// SubTopic questions
-Route::get('/subtopics/{id}/questions', [QuestionController::class, 'getBySubTopic']);
+// SubTopic questions - PROTECTED (department + Premium preview)
+Route::get('/subtopics/{id}/questions', [QuestionController::class, 'getBySubTopic'])
+    ->middleware(['department', 'exam.access']);
 
 // ---------- UNIVERSITY SYSTEM ----------
 // Moved to routes/api/v1/university.php — removed from legacy to prevent duplicate routes.
@@ -173,7 +194,8 @@ Route::get('/subtopics/{id}/questions', [QuestionController::class, 'getBySubTop
 Route::get('/passages', [\App\Http\Controllers\PassageController::class, 'index']);
 Route::get('/passages/list-all', [\App\Http\Controllers\PassageController::class, 'listAll']);
 Route::get('/passages/{id}', [\App\Http\Controllers\PassageController::class, 'show']);
-Route::get('/passages/{id}/questions', [\App\Http\Controllers\PassageController::class, 'getQuestions']);
+Route::get('/passages/{id}/questions', [\App\Http\Controllers\PassageController::class, 'getQuestions'])
+    ->middleware(['department', 'exam.access']);
 
 // ---------- TELEGRAM WEBHOOK (Public) ----------
 // Accessible by Telegram without auth tokens.
@@ -239,15 +261,24 @@ Route::post('/referral/register', [GamificationController::class, 'registerWithR
 Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
-Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
+Route::get('/exams/public/{id}', [PublicExamController::class, 'show'])
+    ->middleware('department');
+// Question delivery — GATED (guest budget + department + premium preview).
+// These unversioned mirrors are exactly what the SPA falls back to, so they
+// must enforce the same rules as /api/v1 or the 10-question guest budget and
+// the department wall could be bypassed by calling them directly.
 Route::get('/exams/public/{id}/questions', [PublicExamController::class, 'getQuestions'])
-    ->middleware('throttle:exam-content');
-Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions']);
-Route::get('/exams/{id}/full', [ExamController::class, 'full']);
-Route::get('/exams/question/by-exam/{id}', [QuestionController::class, 'indexByExam']);
+    ->middleware(['department', 'exam.access', 'throttle:exam-content']);
+Route::get('/exams/{id}/questions', [ExamController::class, 'getWithQuestions'])
+    ->middleware(['department', 'exam.access']);
+Route::get('/exams/{id}/full', [ExamController::class, 'full'])
+    ->middleware(['department', 'exam.access']);
+Route::get('/exams/question/by-exam/{id}', [QuestionController::class, 'indexByExam'])
+    ->middleware(['department', 'exam.access']);
 Route::get('/exams', [ExamController::class, 'index']);
 Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
-Route::get('/exams/{id}', [ExamController::class, 'show']);
+Route::get('/exams/{id}', [ExamController::class, 'show'])
+    ->middleware('department');
 Route::get('/exam-categories', [ExamCategoryController::class, 'index']);
 // SECURITY: question-bank reads previously returned raw models with answer
 // keys to anonymous callers, and question DELETEs were public. CMS calls
@@ -273,7 +304,8 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
         Route::middleware(['auth:sanctum', 'roles:admin,student,teacher'])->group(
             function () {
                 // Teacher-specific endpoints
-                Route::get('/teacher/topics/{topicId}/questions', [TeacherExamController::class, 'getTopicQuestions']);
+                Route::get('/teacher/topics/{topicId}/questions', [TeacherExamController::class, 'getTopicQuestions'])
+                    ->middleware('roles:admin,teacher'); // answer keys — never for students
 
                 // Reports and analytics
                 Route::get('/reports/performance', [AdminController::class, 'getDashboardStats']);
@@ -338,7 +370,11 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 // ==============================================================
                 // TEACHER ROUTES
                 // ==============================================================
-                Route::prefix('teacher')->group(function () {
+                // SECURITY: this subgroup previously inherited the parent
+                // group's `roles:admin,student,teacher`, letting STUDENTS
+                // create exams and import student accounts. The nested
+                // middleware re-gates it to staff only.
+                Route::prefix('teacher')->middleware('roles:admin,teacher')->group(function () {
                     // Dashboard
                     Route::get('/dashboard', [\App\Http\Controllers\TeacherResultsController::class, 'dashboard']);
 
@@ -349,6 +385,10 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                     Route::put('/exams/{id}', [\App\Http\Controllers\TeacherExamController::class, 'update']);
                     Route::delete('/exams/{id}', [\App\Http\Controllers\TeacherExamController::class, 'destroy']);
                     Route::put('/exams/{examId}/time', [\App\Http\Controllers\TeacherExamController::class, 'updateTime']);
+                    // Lifecycle transitions (draft/ready/started/completed/cancelled/archived)
+                    Route::put('/exams/{examId}/status', [\App\Http\Controllers\TeacherExamController::class, 'updateStatus']);
+                    // Teacher-scoped time extension for Real Exam attempts
+                    Route::post('/exams/{examId}/extend-time', [\App\Http\Controllers\Api\V1\Exam\ExamAttemptController::class, 'teacherExtendTime']);
 
                     // Exam questions
                     Route::post('/exams/{examId}/questions', [\App\Http\Controllers\TeacherExamController::class, 'addQuestions']);

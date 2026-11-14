@@ -156,13 +156,25 @@ class StudentShortNoteController extends BaseController
             return $this->errorResponse('File access is disabled for this content.', 403);
         }
 
-        if (! $material->file_path || ! Storage::disk('public')->exists($material->file_path)) {
+        // Serve from PRIVATE storage when possible — protected documents must
+        // never be reachable through a publicly accessible /storage URL. Only
+        // this authorized endpoint hands out the bytes. Legacy files still sit
+        // on the public disk until `php artisan study-materials:privatize`
+        // has moved them; the fallback keeps those working meanwhile.
+        $disk = null;
+        if ($material->file_path && Storage::disk('local')->exists($material->file_path)) {
+            $disk = Storage::disk('local');
+        } elseif ($material->file_path && Storage::disk('public')->exists($material->file_path)) {
+            $disk = Storage::disk('public');
+        }
+
+        if (! $disk) {
             return $this->notFoundResponse('File not found on server');
         }
 
         ShortNoteProtectionService::logAccess($user, $material, 'stream', $request->ip(), (string) $request->userAgent());
 
-        return Storage::disk('public')->download(
+        return $disk->download(
             $material->file_path,
             $material->original_filename ?? 'note.' . ($material->file_extension ?? 'pdf'),
             ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline']

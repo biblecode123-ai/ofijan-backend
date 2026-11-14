@@ -56,6 +56,10 @@ class RealExamModeTest extends TestCase
     {
         parent::setUp();
         $this->artisan('db:seed', ['--class' => 'RolesAndPermissionsSeeder']);
+
+        // A student fixture needs a department so the exam-access gate decides
+        // on the correct department rule (not a null-dept DEPARTMENT_MISMATCH).
+        $this->ownDepartment = \App\Models\Department::factory()->create(['name' => 'Real Exam Dep']);
     }
 
     /* ── fixtures ────────────────────────────────────────────── */
@@ -68,7 +72,7 @@ class RealExamModeTest extends TestCase
             ['name' => 'Real Exam', 'created_at' => now(), 'updated_at' => now()]
         );
 
-        $creator = User::factory()->student()->create();
+        $creator = User::factory()->student()->create(['department_id' => $this->ownDepartment->id]);
 
         $exam = Exam::create(array_merge([
             'exam_title' => 'Real Exam ' . uniqid(),
@@ -104,9 +108,14 @@ class RealExamModeTest extends TestCase
         return $map;
     }
 
+    private ?\App\Models\Department $ownDepartment = null;
+
+    /**
+     * A department-bearing student (the standard fixture for every rule test).
+     */
     private function student(): User
     {
-        return User::factory()->student()->create();
+        return User::factory()->student()->create(['department_id' => $this->ownDepartment->id]);
     }
 
     private function startAttempt(Exam $exam, User $student): array
@@ -128,9 +137,7 @@ class RealExamModeTest extends TestCase
         // Simulate a pre-feature exam: plaintext column, no hash.
         $exam->forceFill(['exam_password_hash' => null, 'password' => 'legacy-secret'])->save();
 
-        $this->actingAs($this->student(), 'sanctum')
-            ->postJson("/api/v1/real-exams/{$exam->id}/verify-password", ['password' => 'legacy-secret'])
-            ->assertStatus(200);
+        $this->actingAs($this->student(), 'sanctum')->postJson("/api/v1/real-exams/{$exam->id}/verify-password", ['password' => 'legacy-secret'])->assertStatus(200);
 
         $exam->refresh();
         $this->assertNotNull($exam->exam_password_hash, 'legacy password must be re-hashed transparently');
@@ -138,9 +145,7 @@ class RealExamModeTest extends TestCase
         $this->assertNull($exam->password, 'plaintext column must be cleared after upgrade');
 
         // Second verification goes through the hash path.
-        $this->actingAs($this->student(), 'sanctum')
-            ->postJson("/api/v1/real-exams/{$exam->id}/verify-password", ['password' => 'legacy-secret'])
-            ->assertStatus(200);
+        $this->actingAs($this->student(), 'sanctum')->postJson("/api/v1/real-exams/{$exam->id}/verify-password", ['password' => 'legacy-secret'])->assertStatus(200);
     }
 
     /** @test */

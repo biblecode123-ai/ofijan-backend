@@ -238,19 +238,24 @@ class ExamAttemptController extends Controller
 
         $validator = Validator::make($request->all(), [
             'exam_id' => 'required|exists:exams,id',
-            'mode' => 'required|string|in:study,test,gaming,real_exam',
+            // Aliases ('real-exam', 'real-mode', 'real_exam', …) are accepted
+            // here and canonicalized below — the pages send all of them.
+            'mode' => 'required|string',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        // Canonical catalog name (study, test, gaming, real_state).
+        $mode = Exam::normalizeModeName($request->mode);
+
         $exam = Exam::with('category')->findOrFail($request->exam_id);
         $category = $exam->category;
 
         // SaaS Rule: Validate mode
         $allowedModes = $category->getAllowedModes();
-        if (!in_array($request->mode, $allowedModes)) {
+        if (!in_array($mode, $allowedModes, true)) {
             return response()->json([
                 'success' => false,
                 'message' => "Mode '{$request->mode}' is not allowed for category '{$category->name}'. Allowed modes: " . implode(', ', $allowedModes),
@@ -258,9 +263,9 @@ class ExamAttemptController extends Controller
         }
 
         // SaaS Rule: Game Mode requires Premium
-        if ($request->mode === 'gaming') {
+        if ($mode === 'gaming') {
             $user = User::findOrFail($userId);
-            if (!$user->isPremium()) {
+            if (!(DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Game Mode requires a premium subscription.',
@@ -315,10 +320,14 @@ class ExamAttemptController extends Controller
         // Get effective time limit for this exam
         $effectiveTimeLimit = $exam->getEffectiveTimeLimit();
 
+        // exam_attempts.mode is enum('study','test','gaming','real_exam') —
+        // store the enum-compatible spelling of the canonical name.
+        $attemptMode = $mode === 'real_state' ? 'real_exam' : $mode;
+
         $attempt = ExamAttempt::create([
             'user_id' => $userId,
             'exam_id' => $request->exam_id,
-            'mode' => $request->mode,
+            'mode' => $attemptMode,
             'source' => $request->header('X-Source') ?? $request->get('source_context'),
             'start_time' => now(),
             'status' => 'started',

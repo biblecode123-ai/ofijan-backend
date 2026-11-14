@@ -56,6 +56,8 @@ class DatabaseSeeder extends Seeder
                 Academic\DeptExamCategorySeeder::class, // update-only
                 Academic\ExamShuffleSettingsSeeder::class,   // insertOrIgnore
                 Academic\QuestionShuffleRuleSeeder::class,   // insertOrIgnore
+                Academic\AccountingFinanceExitExam2016Seeder::class, // Accounting Finance Exit Exam 2016
+                Academic\ManagementExitExam2018Seeder::class, // Management Exit Exam 2018 Session 2
             ]);
 
             // ── Finance configuration (plans & payment settings) ─────
@@ -181,6 +183,7 @@ class DatabaseSeeder extends Seeder
             Refactored\QuestionsOptionsSeeder::class,
             // Exit Exams 2018 (New Clean Modular Seeders)
             Academic\BiologyExitExamSeeder::class,
+            Academic\BiologyExitExam2018FinalSeeder::class,
             Academic\EconomicsExitExamSeeder::class,
             Academic\GISExitExamSeeder::class,
             Academic\ManagementExitExamSeeder::class,
@@ -190,10 +193,13 @@ class DatabaseSeeder extends Seeder
             Academic\ConstructionTechnologyExitExamSeeder::class,
             Academic\ConstructionTechnologyManagementQuestionsSeeder::class,
             Academic\ConstructionTechnologyManagementModelExamQuestionsSeeder::class,
+            Academic\AAiTCivilEngineeringModelExamSeeder::class,
             Academic\CoTMModelExamExplanationsSeeder::class,
             Academic\PharmacyExitExam2015Seeder::class,
             Academic\PharmacyExitExam2016Seeder::class,
             Academic\PharmacyExitExam2017Seeder::class,
+            PharmacyExitExam2016JuneSeeder::class,
+            PharmacyExitExam2016JanuarySeeder::class,
             Academic\NursingExitExam2015Seeder::class,
             Academic\NursingExitExam2016Seeder::class,
             Academic\NursingExitExam2017Seeder::class,
@@ -257,6 +263,7 @@ class DatabaseSeeder extends Seeder
             Academic\AccountingExitExamSeeder::class,
             Academic\FinancialAccountingExitExamSeeder::class,
             Academic\AccountingFinanceExitExam2016Seeder::class,
+            Academic\AccountingFinanceExitExam2016UniqueSeeder::class,
             Academic\CostAndManagementAccountingExitExamSeeder::class,
             Academic\FinancialManagementExitExamSeeder::class,
             Academic\FinancialMarketsAndInstitutionsExitExamSeeder::class,

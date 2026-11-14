@@ -9,6 +9,8 @@ use App\Models\ExamAttempt;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\ExamSubmissionService;
+use App\Services\Exam\ExamAccessService;
+use App\Services\DepartmentPremiumService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -26,18 +28,6 @@ class PublicExamController extends BaseController
      * @param  User|null  $user
      * @return int
      */
-    private function getQuestionLimit($user)
-    {
-        if ($user === null) {
-            return SystemSetting::getGuestQuestionLimit();
-        }
-        if ($user->isPremium()) {
-            return -1; // Premium/Tutorial user — unlimited
-        }
-
-        return SystemSetting::getNonPremiumQuestionLimit();
-    }
-
     /**
      * Determine the exam attempt limit per day based on user type and feature settings.
      *
@@ -49,8 +39,8 @@ class PublicExamController extends BaseController
         if ($user === null) {
             return SystemSetting::getGuestExamLimitPerDay();
         }
-        if ($user->isPremium()) {
-            return -1; // Premium/Tutorial user — unlimited
+        if (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial()) {
+            return -1; // Department Premium/Tutorial user — unlimited
         }
 
         return SystemSetting::getNonPremiumExamLimitPerDay();
@@ -116,7 +106,7 @@ class PublicExamController extends BaseController
     public function index(Request $request): \Illuminate\Http\JsonResponse
     {
         $user = $request->user();
-        $isPremium = $user && $user->isPremium();
+        $isPremium = $user && (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial());
         $categorySlug = $request->query('category');
 
         $query = Exam::with(['category', 'createdBy', 'department', 'course'])
@@ -236,7 +226,7 @@ class PublicExamController extends BaseController
         try {
             $user = $request->user();
 
-            $exam = Exam::with('category')->find($id);
+            $exam = Exam::with(['category', 'sections.questions', 'instructions'])->find($id);
 
             if (! $exam) {
                 return response()->json([
@@ -247,11 +237,20 @@ class PublicExamController extends BaseController
             }
 
             $isQuiz = $exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz']);
-            // SECURITY: Answer keys are NEVER exposed through this endpoint.
-            // Study mode answers should only be available after submission via
-            // the results endpoint, not before. This prevents students from
-            // seeing correct answers by adding ?mode=study to the URL.
+            // SECURITY: Answer keys are only exposed while the authenticated
+            // user has an ACTIVE study-mode attempt for this exam (created via
+            // start?mode=study). Simply adding ?mode=study to the URL without
+            // a live study attempt still returns questions without the key.
             $revealAnswerKey = false;
+            if ($request->get('mode') === 'study' && $user !== null) {
+                $studyModeId = \App\Models\ExamMode::where('name', 'study')->value('id');
+                $revealAnswerKey = \App\Models\ExamAttempt::where('exam_id', $exam->id)
+                    ->where('user_id', $user->id)
+                    ->whereIn('status', ['started', 'in_progress'])
+                    ->when($studyModeId, fn ($q) => $q->where('exam_mode_id', $studyModeId))
+                    ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+                    ->exists();
+            }
 
             if ($exam->isGaming() || $isQuiz) {
                 if (! $user) {
@@ -263,7 +262,7 @@ class PublicExamController extends BaseController
                         'require_login' => true,
                     ], 401);
                 }
-                if (! $user->isPremium()) {
+                if (! (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
                     return response()->json([
                         'success' => false,
                         'message' => 'Premium required',
@@ -285,11 +284,24 @@ class PublicExamController extends BaseController
                 ], 403);
             }
 
-            $questionLimit = $this->getQuestionLimit($user);
+            // ── ACCESS: guest budget / department / premium preview ──────
+            // The `exam.access` middleware already denied every requester who
+            // may not open this exam; the SAME decision now CAPS the list, so
+            // questions past the window (guest budget exhausted, or question
+            // 11+ of a Premium exam for a non-Premium student) are never
+            // read from the database, let alone returned with solution data.
+            $decision = ExamAccessService::decide($request, $exam);
+
+            if (! $decision->allowed) {
+                return response()->json($decision->denialPayload(), 403);
+            }
+
+            $orderedIds = ExamAccessService::orderedQuestionIds($exam);
+            $allowedIds = ExamAccessService::restrict($decision, $orderedIds);
+            $totalQuestions = count($orderedIds);
 
             // Use pivot table for question links and ordering
             $pivotCount = \DB::table('exam_questions')->where('exam_id', $id)->count();
-            $totalQuestions = $pivotCount;
 
             $query = \App\Models\Question::with(['options', 'topic', 'passage']);
 
@@ -302,69 +314,57 @@ class PublicExamController extends BaseController
             } else {
                 $query->select('questions.*')
                     ->addSelect(\DB::raw('ROW_NUMBER() OVER(ORDER BY id ASC) as order_number'))
-                    ->addSelect(\DB::raw('1 as points'));
+                    ->addSelect(\DB::raw('1 as points'))
+                    ->orderBy('questions.id');
             }
 
-            if ($questionLimit > 0 && $totalQuestions > $questionLimit) {
-                $limitedQuestions = $query->limit($questionLimit)->get();
-
-                return response()->json([
-                    'success' => true,
-                    'data' => [
-                        'exam' => [
-                            'id' => $exam->id,
-                            'exam_title' => $exam->exam_title,
-                            'total_time' => $exam->total_time,
-                        ],
-                        'questions' => $limitedQuestions->map(function ($question) use ($request, $revealAnswerKey) {
-                            return [
-                                'id' => $question->id,
-                                'order_number' => $question->order_number,
-                                'points' => $question->points,
-                                'question' => [
-                                    'id' => $question->id,
-                                    'question_text' => $question->question_text,
-                                    'question_type' => $question->question_type,
-                                    'explanation' => $revealAnswerKey ? $question->explanation : null,
-                                    'answer' => $revealAnswerKey ? $question->answer : null,
-                                    'topic' => $question->topic ? [
-                                        'id' => $question->topic->id,
-                                        'topic_name' => $question->topic->topic_name,
-                                    ] : null,
-                                    'passage' => $question->passage ? [
-                                        'id' => $question->passage->id,
-                                        'title' => $question->passage->title,
-                                        'content' => $question->passage->content,
-                                    ] : null,
-                                    'options' => $question->options->map(function ($option) use ($request, $revealAnswerKey) {
-                                        $data = [
-                                            'id' => $option->id,
-                                            'option_text' => $option->option_text,
-                                        ];
-                                        // Answer-key protection: is_correct is only
-                                        // revealed to non-quiz study-mode requests.
-                                        if ($revealAnswerKey && $request->get('mode') === 'study') {
-                                            $data['is_correct'] = (bool)$option->is_correct;
-                                        }
-                                        return $data;
-                                    }),
-                                ],
-                            ];
-                        }),
-                        'limit_info' => [
-                            'question_limit' => $questionLimit,
-                            'total_questions' => $totalQuestions,
-                            'showing_questions' => $questionLimit,
-                            'has_limit' => true,
-                            'message' => "Showing {$questionLimit} of {$totalQuestions} questions. ".
-                                ($user === null ? 'Register' : 'Upgrade to premium').' to access all questions.',
-                        ],
-                        'remaining_attempts' => $this->getRemainingAttempts($user),
-                    ],
-                ], 200);
-            }
+            $query->whereIn('questions.id', $allowedIds);
 
             $allQuestions = $query->get();
+            $position = array_flip($allowedIds);
+            $allQuestions = $allQuestions
+                ->sortBy(fn ($question) => $position[$question->id] ?? PHP_INT_MAX)
+                ->values();
+
+            // Build sections payload using new exam_sections table
+            $sections = $exam->sections
+                ->sortBy('order')
+                ->map(fn ($section) => [
+                    'id' => $section->id,
+                    'title' => $section->title,
+                    'heading_style' => $section->heading_style,
+                    'numbering_style' => $section->numbering_style,
+                    'instructions' => $section->instructions,
+                    'shared_material_type' => $section->shared_material_type,
+                    'shared_material_content' => $section->shared_material_content,
+                    'media_references' => $section->media_references,
+                    'formatted_heading' => $section->formatted_heading,
+                    'question_ids' => $section->questions->pluck('id')->toArray(),
+                ])
+                ->values()
+                ->all();
+
+            // Questions that belong to no part or section are rendered as
+            // independent questions after the last section.
+            $sectionedQuestionIds = collect($sections)
+                ->flatMap(fn ($section) => $section['question_ids'])
+                ->map(fn ($id) => (int) $id)
+                ->unique()
+                ->values();
+
+            $independentQuestionIds = collect($allowedIds)
+                ->map(fn ($id) => (int) $id)
+                ->reject(fn ($id) => $sectionedQuestionIds->contains($id))
+                ->values()
+                ->all();
+
+            $generalInstructions = $exam->instructions
+                ->where('type', 'exam')
+                ->where('is_active', true)
+                ->sortBy('order_index')
+                ->pluck('content')
+                ->filter()
+                ->implode("\n");
 
             return response()->json([
                 'success' => true,
@@ -404,13 +404,10 @@ class PublicExamController extends BaseController
                             ],
                         ];
                     }),
-                    'limit_info' => [
-                        'question_limit' => $questionLimit,
-                        'total_questions' => $totalQuestions,
-                        'showing_questions' => $totalQuestions,
-                        'has_limit' => false,
-                        'message' => 'You have full access to all questions.',
-                    ],
+                    'sections' => $sections,
+                    'general_instructions' => $generalInstructions !== '' ? $generalInstructions : null,
+                    'independent_question_ids' => $independentQuestionIds,
+                    'limit_info' => ExamAccessService::limitInfo($decision, $allowedIds, $totalQuestions),
                     'remaining_attempts' => $this->getRemainingAttempts($user),
                 ],
             ], 200);
@@ -453,7 +450,7 @@ class PublicExamController extends BaseController
                     'require_login' => true,
                 ], 401);
             }
-            if (! $user->isPremium()) {
+            if (! (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
                 return response()->json([
                     'message' => 'Premium required',
                     'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require a premium subscription. Please upgrade to access.',
@@ -488,17 +485,27 @@ class PublicExamController extends BaseController
         }
 
         $exam = Exam::findOrFail($id);
-        $questionLimit = $this->getQuestionLimit($user);
+
+        // ── ACCESS: department + premium preview, decided by the same service
+        // the question endpoints use (`department` middleware already refused
+        // other departments before we got here).
+        $access = ExamAccessService::decideFor($user, $exam);
+
+        if (! $access->allowed) {
+            return response()->json($access->denialPayload(), 403);
+        }
+
         $totalQuestions = $exam->questions->count();
 
-        // Determine how many questions to show
-        $questionsToAttempt = $questionLimit > 0
-            ? min($questionLimit, $totalQuestions)
-            : $totalQuestions;
+        // A capped student may only ever attempt the questions they can see,
+        // so the attempt stores exactly that set (grading counts only those).
+        $accessQuestionIds = $user ? ExamAccessService::attemptQuestionIds($user, $exam) : null;
+        $questionsToAttempt = $accessQuestionIds ? count($accessQuestionIds) : $totalQuestions;
+        $questionLimit = $questionsToAttempt < $totalQuestions ? $questionsToAttempt : -1;
 
         // Create exam attempt
         // Determine mode - support both old and new values for backward compatibility
-        $mode = $user === null ? 'study' : ($user->isPremium() ? 'gaming' : 'test');
+        $mode = $user === null ? 'study' : ((DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial()) ? 'gaming' : 'test');
 
         // Support backward compatibility for old client apps
         // Only allow mode override for guest users or valid mode values that user is entitled to
@@ -520,7 +527,7 @@ class PublicExamController extends BaseController
                     $mode = 'study';
                 } elseif ($mappedMode === 'gaming') {
                     // Only premium users can get gaming mode
-                    $mode = $user->isPremium() ? 'gaming' : 'test';
+                    $mode = DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) ? 'gaming' : 'test';
                 } else {
                     $mode = $mappedMode;
                 }
@@ -528,10 +535,10 @@ class PublicExamController extends BaseController
                 // Direct mode values - validate user entitlement
                 if ($user === null) {
                     $mode = 'study'; // Guests can only use study mode
-                } elseif ($requestedMode === 'gaming' && ! $user->isPremium()) {
+                } elseif ($requestedMode === 'gaming' && ! DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id)) {
                     // Non-premium users cannot switch to gaming mode
                     $mode = 'test';
-                } elseif ($requestedMode === 'gaming' && $user->isPremium()) {
+                } elseif ($requestedMode === 'gaming' && DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id)) {
                     $mode = 'gaming';
                 } else {
                     $mode = $requestedMode;
@@ -552,6 +559,7 @@ class PublicExamController extends BaseController
             'status' => 'started',
             'attempt_status' => 'active',
             'total_questions' => $questionsToAttempt,
+            'access_question_ids' => $accessQuestionIds,
             'exam_mode_id' => $examModeId,
             'session_id' => $user === null ? $request->ip() : null,
             'user_id' => $user ? $user->id : null,
@@ -593,6 +601,10 @@ class PublicExamController extends BaseController
             'answers.*.question_id' => 'required|integer|exists:questions,id',
             'answers.*.selected_option_id' => 'nullable|integer|exists:question_options,id',
             'answers.*.answer_text' => 'nullable|string',
+            // Per-question time + confidence (student_answers columns already
+            // support both; clients that omit them keep the old behaviour).
+            'answers.*.time_taken_seconds' => 'nullable|integer|min:0',
+            'answers.*.confidence_level' => 'nullable|integer|min:1|max:5',
             'time_taken' => 'nullable|integer|min:0',
         ]);
 

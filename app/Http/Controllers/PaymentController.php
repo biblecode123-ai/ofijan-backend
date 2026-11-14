@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Plan;
+use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
+use App\Services\PremiumEligibilityService;
 use App\Services\SubscriptionPaymentService;
 use App\Services\TelegramService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Legacy payment API (backward-compatible /api/* routes).
@@ -57,8 +60,27 @@ class PaymentController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $plan = Plan::findOrFail($request->plan_id);
+        $plan = Plan::where('is_active', true)->findOrFail($request->plan_id);
         $user = $request->user();
+
+        if (SubscriptionPayment::where('user_id', $user->id)
+            ->where('plan_id', $plan->id)
+            ->where('payment_method', 'Chapa')
+            ->whereIn('status', ['pending', 're_upload_requested'])
+            ->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'A Chapa checkout is already pending for this plan. Continue or verify that transaction instead.',
+            ], 409);
+        }
+
+        // Department Premium eligibility (same rule as the V1 endpoint):
+        // Premium cannot be bought where the department has not reached the
+        // available-question threshold yet.
+        $denial = PremiumEligibilityService::denial($user);
+        if ($denial !== null) {
+            return response()->json($denial, 422);
+        }
 
         $payment = $this->paymentService->initiatePayment($user, $plan->id, $request->payment_account_id);
 
@@ -110,6 +132,38 @@ class PaymentController extends Controller
 
             $user = $request->user();
 
+            $plan = Plan::where('is_active', true)->find($request->plan_id);
+            if (!$plan || (float) $plan->price <= 0) {
+                return response()->json(['errors' => ['plan_id' => ['The selected paid plan is not available.']]], 422);
+            }
+
+            if (number_format((float) $request->amount, 2, '.', '') !== number_format((float) $plan->price, 2, '.', '')) {
+                return response()->json(['errors' => ['amount' => ['The submitted amount does not match the selected plan price.']]], 422);
+            }
+
+            if (strcasecmp(trim((string) $request->input('payment_method', '')), 'Chapa') === 0) {
+                return response()->json(['errors' => ['payment_method' => ['Use the secure Chapa checkout endpoint for online payments.']]], 422);
+            }
+
+            if (SubscriptionPayment::where('user_id', $user->id)
+                ->where('plan_id', $plan->id)
+                ->where('payment_method', 'Chapa')
+                ->whereIn('status', ['pending', 're_upload_requested'])
+                ->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'A Chapa checkout is already pending for this plan.',
+                ], 409);
+            }
+
+            // Same Department Premium eligibility rule as initiate() — checked
+            // BEFORE the screenshot touches disk so an ineligible department
+            // never leaves an orphaned upload.
+            $denial = PremiumEligibilityService::denial($user);
+            if ($denial !== null) {
+                return response()->json($denial, 422);
+            }
+
             $path = $request->file('screenshot')->store('payments/proofs', 'public');
 
             // Delegate the entire submission flow (reuse an open request OR create
@@ -125,17 +179,22 @@ class PaymentController extends Controller
                     'payment_date'       => $request->payment_date,
                     'notes'              => $request->notes,
                 ], $path);
+            } catch (\Illuminate\Validation\ValidationException $e) {
+                Storage::disk('public')->delete($path);
+                return response()->json(['errors' => $e->errors()], 422);
             } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
                 \Log::warning('Legacy submit-proof: plan not found or inactive', [
                     'plan_id' => $request->plan_id,
                     'user_id' => $user->id,
                 ]);
 
+                Storage::disk('public')->delete($path);
                 // 422 = the client can correct this (pick a different plan).
                 return response()->json([
                     'errors' => ['plan_id' => ['The selected plan is not available for payment.']],
                 ], 422);
             } catch (\Exception $e) {
+                Storage::disk('public')->delete($path);
                 \Log::error('Legacy submit-proof failed: ' . $e->getMessage(), [
                     'plan_id' => $request->plan_id,
                     'user_id' => $user->id,
@@ -197,6 +256,7 @@ class PaymentController extends Controller
     public function pending()
     {
         $payments = SubscriptionPayment::with(['user', 'plan'])
+            ->awaitingReview()
             ->where('status', 'pending')
             ->orderBy('created_at', 'asc')
             ->paginate(10);
@@ -221,9 +281,11 @@ class PaymentController extends Controller
             return response()->json(['error' => $e->getMessage()], 400);
         }
 
-        $durationDays = $payment->plan?->duration_days ?? 30;
+        $durationDays = $payment->plan_duration_days ?? $payment->plan?->duration_days ?? 30;
         $approvedAt   = $payment->approved_at ?? now();
-        $endDate      = $approvedAt->copy()->addDays($durationDays);
+        $subscription = Subscription::where('subscription_payment_id', $payment->id)->first();
+        $startDate    = $subscription?->start_date ?? $approvedAt;
+        $endDate      = $subscription?->end_date ?? $approvedAt->copy()->addDays($durationDays);
 
         // Notify admins of the success
         try {
@@ -237,7 +299,7 @@ class PaymentController extends Controller
             'message' => 'Payment approved successfully',
             'payment' => $payment,
             'subscription' => [
-                'start_date' => $approvedAt,
+                'start_date' => $startDate,
                 'end_date'   => $endDate,
             ],
         ]);

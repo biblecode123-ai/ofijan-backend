@@ -21,14 +21,21 @@ class QuestionStatisticsService
             $userId = $attempt->user_id;
             $attemptId = $attempt->id;
 
+            $answeredQuestionIds = [];
+
             foreach ($answers as $answerData) {
                 $questionId = $answerData['question_id'] ?? null;
                 if (!$questionId) continue;
 
+                $answeredQuestionIds[] = $questionId;
+
                 $selectedOption = $answerData['selected_option'] ?? null;
                 $selectedOptionId = $answerData['selected_option_id'] ?? null;
                 $answerText = $answerData['answer_text'] ?? null;
-                $timeTaken = $answerData['time_taken'] ?? 0;
+                $timeTaken = $answerData['time_taken_seconds']
+                    ?? $answerData['time_spent']
+                    ?? $answerData['time_taken']
+                    ?? 0;
                 $isSkipped = !$selectedOptionId && !$answerText;
 
                 $studentAnswer = StudentAnswer::where('attempt_id', $attemptId)
@@ -39,6 +46,21 @@ class QuestionStatisticsService
 
                 $this->updateQuestionStat($examId, $questionId, $isCorrect, $isSkipped, $userId, (int) $timeTaken);
                 $this->recordStudentAnalytics($userId, $questionId, $attemptId, $selectedOption, $isCorrect, (int) $timeTaken);
+            }
+
+            // Questions on the exam that were never submitted count as
+            // skipped: record their stats too. This used to be done inline
+            // in ExamSubmissionService, which caused every answered question
+            // to be counted twice (once there, once here). The unanswered set
+            // is now the listener's responsibility alone.
+            $examQuestionIds = DB::table('exam_questions')
+                ->where('exam_id', $examId)
+                ->pluck('question_id')
+                ->all();
+
+            $unanswered = array_diff($examQuestionIds, $answeredQuestionIds);
+            foreach ($unanswered as $questionId) {
+                $this->updateQuestionStat($examId, $questionId, false, true, $userId, 0);
             }
         });
     }
@@ -79,13 +101,18 @@ class QuestionStatisticsService
      * Record per-student analytics for a single question.
      */
     public function recordStudentAnalytics(
-        int $studentId,
+        ?int $studentId,
         int $questionId,
         ?int $attemptId,
         ?string $selectedOption,
         bool $isCorrect,
         int $timeTaken = 0
     ): void {
+        // Guest attempts have no user to attribute analytics to.
+        if (!$studentId) {
+            return;
+        }
+
         StudentQuestionAnalytics::updateOrCreate(
             [
                 'student_id' => $studentId,

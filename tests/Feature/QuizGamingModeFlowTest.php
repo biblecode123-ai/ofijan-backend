@@ -64,6 +64,10 @@ class QuizGamingModeFlowTest extends TestCase
         // as ExamSubmissionAnswerResolutionTest.
         $this->artisan('db:seed', ['--class' => 'RolesAndPermissionsSeeder']);
 
+        // A student fixture needs a department so the exam-access gate decides
+        // on the correct department rule (not a null-dept DEPARTMENT_MISMATCH).
+        $this->ownDepartment = \App\Models\Department::factory()->create(['name' => 'Quiz Gaming Dep']);
+
         // The student start route resolves `mode` against the exam_modes
         // catalog BEFORE any entitlement/quiz logic — without a `gaming` row
         // the request 422s on "Unknown exam mode" and never reaches the quiz
@@ -75,6 +79,7 @@ class QuizGamingModeFlowTest extends TestCase
     /* ── fixtures ────────────────────────────────────────────── */
 
     /** A published quiz-category exam with one MCQ (option A correct). */
+    private ?\App\Models\Department $ownDepartment = null;
     private function quizExam(): int
     {
         $creator = User::factory()->create(['role_id' => $this->roleId('admin')]);
@@ -125,9 +130,12 @@ class QuizGamingModeFlowTest extends TestCase
         return (int) DB::table('roles')->where('slug', $slug)->value('id');
     }
 
+    /**
+     * A department-bearing student (the standard fixture for every rule test).
+     */
     private function student(): User
     {
-        return User::factory()->create(['role_id' => $this->roleId('student')]);
+        return User::factory()->create(['role_id' => $this->roleId('student'), 'department_id' => $this->ownDepartment->id]);
     }
 
     private function startUrl(int $examId): string

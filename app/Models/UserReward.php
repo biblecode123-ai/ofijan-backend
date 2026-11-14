@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class UserReward extends Model
 {
@@ -11,6 +12,7 @@ class UserReward extends Model
 
     protected $fillable = [
         'user_id',
+        'department_id',
         'reward_type',
         'status',
         'start_date',
@@ -28,9 +30,14 @@ class UserReward extends Model
     /**
      * Get the user that owns the reward.
      */
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
     }
 
     /**

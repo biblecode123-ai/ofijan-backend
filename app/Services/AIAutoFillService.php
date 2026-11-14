@@ -34,7 +34,7 @@ class AIAutoFillService
             && auth()->user() && method_exists($question, 'exams')) {
             $blocked = \App\Models\ExamAttempt::query()
                 ->where('user_id', auth()->id())
-                ->whereIn('mode', ['test', 'real_exam'])
+                ->whereIn('mode', ['test', 'real_exam', 'real_state'])
                 ->whereIn('status', ['started', 'in_progress'])
                 ->where(function ($q) {
                     $q->whereNull('end_time')->orWhere('end_time', '>', now());

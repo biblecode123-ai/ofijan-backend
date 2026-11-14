@@ -144,4 +144,76 @@ class StudentPerformanceController extends BaseController
             return $this->serverErrorResponse('Failed to fetch study analytics: ' . $e->getMessage(), $e);
         }
     }
+
+    /**
+     * GET /api/v1/student/real-exam/overview
+     * Get Real Exam performance overview statistics
+     */
+    public function getRealExamOverview(): JsonResponse
+    {
+        $user = Auth::user();
+
+        if (!$user) {
+            return $this->unauthorizedResponse();
+        }
+
+        try {
+            $data = $this->performanceService->getRealExamOverview($user->id);
+
+            return $this->successResponse($data);
+        } catch (\Exception $e) {
+            return $this->serverErrorResponse('Failed to fetch Real Exam overview: ' . $e->getMessage(), $e);
+        }
+    }
+
+    /**
+     * GET /api/v1/student/real-exam/history
+     * Get paginated Real Exam attempt history
+     */
+    public function getRealExamHistory(): JsonResponse
+    {
+        $user = Auth::user();
+
+        if (!$user) {
+            return $this->unauthorizedResponse();
+        }
+
+        try {
+            $page = request('page', 1);
+            $perPage = request('per_page', 15);
+            $status = request('status'); // Filter by status: completed, submitted, expired, active
+            $search = request('search'); // Search by exam title
+
+            $data = $this->performanceService->getRealExamHistory($user->id, $page, $perPage, $status, $search);
+
+            return $this->successResponse($data);
+        } catch (\Exception $e) {
+            return $this->serverErrorResponse('Failed to fetch Real Exam history: ' . $e->getMessage(), $e);
+        }
+    }
+
+    /**
+     * GET /api/v1/student/real-exam/{attemptId}
+     * Get detailed Real Exam result for a specific attempt
+     */
+    public function getRealExamResult(int $attemptId): JsonResponse
+    {
+        $user = Auth::user();
+
+        if (!$user) {
+            return $this->unauthorizedResponse();
+        }
+
+        try {
+            $data = $this->performanceService->getRealExamResult($user->id, $attemptId);
+
+            if (!$data) {
+                return $this->errorResponse('Attempt not found or not authorized', 404);
+            }
+
+            return $this->successResponse($data);
+        } catch (\Exception $e) {
+            return $this->serverErrorResponse('Failed to fetch Real Exam result: ' . $e->getMessage(), $e);
+        }
+    }
 }

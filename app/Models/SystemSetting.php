@@ -29,7 +29,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class SystemSetting extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory;
 
     protected $fillable = [
         'setting_key',
@@ -46,6 +46,15 @@ class SystemSetting extends Model
      */
     public static function get($key, $default = null)
     {
+        // The console kernel resolves services that read settings while
+        // handling ANY artisan command — including the very first
+        // `artisan migrate` on a fresh database, before this table exists.
+        // Fall back to the caller's default there (connection failures still
+        // throw as usual — only a missing table is tolerated).
+        if (! \Illuminate\Support\Facades\Schema::hasTable('system_settings')) {
+            return $default;
+        }
+
         $setting = self::where('setting_key', $key)->first();
 
         return $setting ? $setting->setting_value : $default;
@@ -64,6 +73,17 @@ class SystemSetting extends Model
             ['setting_key' => $key],
             ['setting_value' => $value]
         );
+    }
+
+    /**
+     * Whether the payment provider/checkout flow is enabled.
+     *
+     * This setting controls payment availability only. It must never grant
+     * Premium entitlements or remove Free-user access limits.
+     */
+    public static function paymentsEnabled(): bool
+    {
+        return filter_var(self::get('payments_enabled', true), FILTER_VALIDATE_BOOLEAN);
     }
 
     /**

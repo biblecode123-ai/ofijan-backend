@@ -167,24 +167,16 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user has premium status.
-     * Premium is determined by either:
-     * 1. is_premium flag with valid premium_expires_at date
-     * 2. Active subscription in subscriptions table
+     * Check Premium entitlement for the user's current department.
+     * Legacy global flags are retained for compatibility but are not
+     * authoritative once department-scoped payments are enabled.
      */
     public function isPremium(): bool
     {
-        // Check legacy premium fields first
-        if ($this->is_premium && $this->premium_expires_at && $this->premium_expires_at->isFuture()) {
-            return true;
-        }
-
-        // Check subscription-based premium
-        $sub = $this->activeSubscription();
-        if (!$sub || !$sub->plan) return false;
-        
-        $name = strtolower($sub->plan->name);
-        return str_contains($name, 'premium') || str_contains($name, 'tutorial');
+        // The legacy global flag has no reliable department history. The
+        // central service enforces the current department and free-launch rule.
+        return \App\Services\DepartmentPremiumService::hasAccess($this, $this->department_id)
+            || $this->isTutorial();
     }
 
     /**
@@ -216,6 +208,25 @@ class User extends Authenticatable
         return $this->subscriptions()
             ->where('status', 'active')
             ->where('end_date', '>', now())
+            ->first();
+    }
+
+    /**
+     * Get the active subscription for the user's current department.
+     */
+    public function activeDepartmentSubscription(): ?Subscription
+    {
+        if (! $this->department_id) {
+            return null;
+        }
+
+        return $this->subscriptions()
+            ->where('department_id', $this->department_id)
+            ->where('status', 'active')
+            ->where('start_date', '<=', now())
+            ->where('end_date', '>', now())
+            ->with('plan')
+            ->latest('end_date')
             ->first();
     }
 
@@ -382,11 +393,8 @@ class User extends Authenticatable
      */
     public function isPremiumActive(): bool
     {
-        if (!$this->is_premium || !$this->premium_expires_at) {
-            return false;
-        }
-
-        return $this->premium_expires_at->isFuture();
+        return \App\Services\DepartmentPremiumService::hasAccess($this, $this->department_id)
+            || $this->isTutorial();
     }
 
     /**

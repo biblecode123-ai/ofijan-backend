@@ -1,0 +1,861 @@
+{
+  "papers": [
+    {
+      "exam_title": "Exit Exam 2015 Model – COTM",
+      "description": "Construction Technology and Management 2015 Model Exit Exam",
+      "key": "cotm-2015-model",
+      "questions": [
+        {
+          "text": "An upward slope on the mass haul diagram curve indicates:",
+          "answer": "d",
+          "options": [
+            {"text": "Borrow"},
+            {"text": "Embankment"},
+            {"text": "Fill"},
+            {"text": "Excavation"}
+          ]
+        },
+        {
+          "text": "Which one of the following is not commonly incorporated in inventory cost analysis?",
+          "answer": "a",
+          "options": [
+            {"text": "Inflation"},
+            {"text": "Holding cost"},
+            {"text": "Ordering cost"},
+            {"text": "Shortage cost"}
+          ]
+        },
+        {
+          "text": "Consider activity-A, if everything goes extremely well, it can be completed in 6 days but if everything occurs at its worst, it can be completed in 10 days. Its most likely completion time is assumed to be 8. What is the expected duration of an activity-A using PERT?",
+          "answer": "c",
+          "options": [
+            {"text": "12"},
+            {"text": "7"},
+            {"text": "8"},
+            {"text": "9"}
+          ]
+        },
+        {
+          "text": "What is the main difference in unit price development for cement wall plastering and ceiling plastering work?",
+          "answer": "d",
+          "options": [
+            {"text": "Crew composition"},
+            {"text": "Material cost"},
+            {"text": "Overhead cost"},
+            {"text": "Productivity"}
+          ]
+        },
+        {
+          "text": "Under which type of alignment the changes in gradient and vertical curve are covered?",
+          "answer": "a",
+          "options": [
+            {"text": "Vertical alignment"},
+            {"text": "Horizontal alignment"},
+            {"text": "Highway specifications"},
+            {"text": "Geometric design"}
+          ]
+        },
+        {
+          "text": "A flat slab is supported on:",
+          "answer": "c",
+          "options": [
+            {"text": "Beams"},
+            {"text": "Beams monolithically built with slab"},
+            {"text": "Columns monolithically built with slab"},
+            {"text": "Beams and columns"}
+          ]
+        },
+        {
+          "text": "Your company has been hired to install floor tile in 1,000 hotel rooms. All rooms will be identical in nature and will require the same amount of materials. You have calculated the time to install the floor tile in each hotel room as six hours. The cost for labor for each room is calculated at Birr 700. Your project client disagrees with your labor estimate. Why?",
+          "answer": "d",
+          "options": [
+            {"text": "You have not completed one hotel room yet so you do not know how long the work will actually take"},
+            {"text": "You have not considered the law of diminishing returns"},
+            {"text": "You have not factored in all of the effort applied to the work"},
+            {"text": "You have not considered the learning curve"}
+          ]
+        },
+        {
+          "text": "Which of the following is incorrect about project scheduling software?",
+          "answer": "a",
+          "options": [
+            {"text": "Primavera does not provide facility for PDM network but MS Project does."},
+            {"text": "MS Project is more user-friendly compared to Primavera"},
+            {"text": "Primavera has more features compared to MS Project."},
+            {"text": "MS Project uses 'baseline plan' terminology."}
+          ]
+        },
+        {
+          "text": "In transport engineering the abbreviation AADT stands for:",
+          "answer": "d",
+          "options": [
+            {"text": "Average access daily traffic"},
+            {"text": "Access annual daily traffic"},
+            {"text": "Annual access daily traffic"},
+            {"text": "Annual average daily traffic"}
+          ]
+        },
+        {
+          "text": "Which one of the following is not included in tender notice?",
+          "answer": "b",
+          "options": [
+            {"text": "General description of works"},
+            {"text": "Name of the consultant"},
+            {"text": "Name of procuring entity"},
+            {"text": "Bid security amount"}
+          ]
+        },
+        {
+          "text": "Which one of the following is long term source of finance?",
+          "answer": "d",
+          "options": [
+            {"text": "Over draft"},
+            {"text": "Cash credit"},
+            {"text": "Trade credit"},
+            {"text": "Retained earning"}
+          ]
+        },
+        {
+          "text": "Which one of the following factor increases the project cash flow is affected negatively:",
+          "answer": "d",
+          "options": [
+            {"text": "Credit arrangement period of the suppliers"},
+            {"text": "Over-measurement"},
+            {"text": "Advance payment amount"},
+            {"text": "Retention amount"}
+          ]
+        },
+        {
+          "text": "You have just been put in charge of a project that is already executing. While reviewing the project documentation, you discover that there is no WBS. You check the Scope Management plan and discover that there should be one for this project. What is the BEST thing for you to do?",
+          "answer": "c",
+          "options": [
+            {"text": "Mark it down in the lessons learned so it doesn't happen on future projects."},
+            {"text": "Stop project work and create the WBS, and don't let work continue until it's created."},
+            {"text": "Immediately alert the client and make sure the project work doesn't stop."},
+            {"text": "Make sure you closely manage communications to ensure the team doesn't miss any undocumented work."}
+          ]
+        },
+        {
+          "text": "Which one of the following is not correct about cost estimation?",
+          "answer": "d",
+          "options": [
+            {"text": "Cost estimation is effected by experience of the estimator"},
+            {"text": "Client cost estimate and contractor cost estimate have different purpose"},
+            {"text": "Cost estimation accuracy is affected by the level of information"},
+            {"text": "Cost estimation is one time activity in project management"}
+          ]
+        },
+        {
+          "text": "Which one of the following is not a destructive test of materials?",
+          "answer": "d",
+          "options": [
+            {"text": "Compression test in concrete"},
+            {"text": "Tension test in steel"},
+            {"text": "Flexural test in concrete"},
+            {"text": "Hammer test in concrete"}
+          ]
+        },
+        {
+          "text": "Which one is the correct order claim administration process?",
+          "answer": "c",
+          "options": [
+            {"text": "Claim processing, claim submittal, claim enforcement"},
+            {"text": "Claim processing, claim enforcement, claim submittal"},
+            {"text": "Claim submittal, claim processing, claim enforcement"},
+            {"text": "Claim submittal, claim enforcement, claim processing"}
+          ]
+        },
+        {
+          "text": "You are the project manager of DAS Project. You are considering bid proposals submitted by subcontractors for a portion of the project work. Of the following, which contract is least dangerous to your project?",
+          "answer": "a",
+          "options": [
+            {"text": "Fixed-price"},
+            {"text": "Cost plus percentage of cost"},
+            {"text": "Cost plus fixed fee"},
+            {"text": "Cost plus incentive fee"}
+          ]
+        },
+        {
+          "text": "Which of the following statement is incorrect about pile foundation?",
+          "answer": "a",
+          "options": [
+            {"text": "The load carrying capacity of tension piles depends upon the diameter of the bell"},
+            {"text": "The load carrying capacity of a bored pile is smaller than that of an equivalent driven pile"},
+            {"text": "The most reliable method for determining the load carrying capacity of a pile is the load test"},
+            {"text": "The group efficiency of the piles cannot be more than 100%"}
+          ]
+        },
+        {
+          "text": "Which of the following is not the main application of bulldozer?",
+          "answer": "a",
+          "options": [
+            {"text": "Finishing and leveling to the fine limits"},
+            {"text": "Opening up pilot roads through mountains and rocky terrain"},
+            {"text": "Helping load tractor-pulled scrapers"},
+            {"text": "Cleaning land of timber and stump"}
+          ]
+        },
+        {
+          "text": "You are managing a project that might have to subcontract out part of the work, and you are comparing the relative advantages and disadvantages of finding a subcontractor versus having your company do the work itself. Which process are you in?",
+          "answer": "a",
+          "options": [
+            {"text": "Procurement management"},
+            {"text": "Contract planning"},
+            {"text": "Monitor Procurements"},
+            {"text": "Conducting procurement"}
+          ]
+        },
+        {
+          "text": "The Part of a formwork which is in contact with concrete is termed as:",
+          "answer": "c",
+          "options": [
+            {"text": "Scaffolding"},
+            {"text": "Posts"},
+            {"text": "Sheathing"},
+            {"text": "False work"}
+          ]
+        },
+        {
+          "text": "Which one of the following is different from the other?",
+          "answer": "d",
+          "options": [
+            {"text": "Key personnel requirement"},
+            {"text": "Equipment requirement"},
+            {"text": "Work Schedule"},
+            {"text": "Project price"}
+          ]
+        },
+        {
+          "text": "Which of the following foundation is used under load bearing wall?",
+          "answer": "d",
+          "options": [
+            {"text": "Strap footing"},
+            {"text": "Isolated footing"},
+            {"text": "Combined footing"},
+            {"text": "Strip footing"}
+          ]
+        },
+        {
+          "text": "The choice of design controls and criteria of highway is not influenced by the following factor:",
+          "answer": "b",
+          "options": [
+            {"text": "The nature of the terrain"},
+            {"text": "The model of the vehicles"},
+            {"text": "Functional classification of the road"},
+            {"text": "The traffic volumes expected on the road"}
+          ]
+        },
+        {
+          "text": "The mass of moist soil is 20kg and its volume is 0.011m³. After drying in an oven, the mass reduces to 16.5kg. What is the water content of the soil?",
+          "answer": "b",
+          "options": [
+            {"text": "82.5%"},
+            {"text": "21.21%"},
+            {"text": "5.71%"},
+            {"text": "61.29%"}
+          ]
+        },
+        {
+          "text": "Which of the following fill material can be used in embankment?",
+          "answer": "b",
+          "options": [
+            {"text": "Silt"},
+            {"text": "Granular soils"},
+            {"text": "Clay"},
+            {"text": "Peat"}
+          ]
+        },
+        {
+          "text": "Among the following factor which one is least affect the output of a motor grader?",
+          "answer": "a",
+          "options": [
+            {"text": "Operator helper"},
+            {"text": "Speed of travel"},
+            {"text": "Size of the blade"},
+            {"text": "Size and mechanical condition of the motor grader"}
+          ]
+        },
+        {
+          "text": "Which one of the following is coarse-grained soil with a particle size ranging from 4.75mm to 80mm?",
+          "answer": "d",
+          "options": [
+            {"text": "Silt"},
+            {"text": "Sand"},
+            {"text": "Clay"},
+            {"text": "Gravel"}
+          ]
+        },
+        {
+          "text": "You are the project manager for the KLM Project. This project requires quality that maps to new industry standards. To ensure that you can meet these standards, you have elected to send the project team to the training specific to the new industry standard. The costs of these training can be assigned to which of the following?",
+          "answer": "c",
+          "options": [
+            {"text": "Cost of doing business"},
+            {"text": "Cost of adherence"},
+            {"text": "Cost of quality"},
+            {"text": "Cost of nonconformance"}
+          ]
+        },
+        {
+          "text": "Creating a cost baseline for your new construction project found in which of the following process?",
+          "answer": "c",
+          "options": [
+            {"text": "Controlling Costs"},
+            {"text": "Estimating Costs"},
+            {"text": "Determining Budget"},
+            {"text": "Cost Base lining"}
+          ]
+        },
+        {
+          "text": "From the following shovel family equipment, which one has the longest reach distance from the machine to the digging point?",
+          "answer": "a",
+          "options": [
+            {"text": "Dragline"},
+            {"text": "Back hoe"},
+            {"text": "Face shovel"},
+            {"text": "Clamshell"}
+          ]
+        },
+        {
+          "text": "For 28 cm thick and 100 sq. m concrete floor slab, if the mix proportion is 1:2:4, how many m³ of aggregate will be required?",
+          "answer": "c",
+          "options": [
+            {"text": "32"},
+            {"text": "8"},
+            {"text": "16"},
+            {"text": "4"}
+          ]
+        },
+        {
+          "text": "The minimum number of main reinforcement bars provided in a circular column is:",
+          "answer": "b",
+          "options": [
+            {"text": "4"},
+            {"text": "6"},
+            {"text": "5"},
+            {"text": "8"}
+          ]
+        },
+        {
+          "text": "A long trailer carrying reinforcement bars was standing near the stores waiting for instruction from the stores officer regarding the place of unloading. The stores officer directed the trailer driver to unload the reinforcement in the reinforcement yard. While reversing the trailer, it hit a stores worker who was standing behind the trailer and in the process received major head injury. The injured was not wearing safety helmet thinking nothing would fall in the stores area. What is the principal cause of this accident?",
+          "answer": "a",
+          "options": [
+            {"text": "A combination of unsafe act and unsafe condition"},
+            {"text": "The cause is beyond the control of the site"},
+            {"text": "Unsafe act"},
+            {"text": "Unsafe condition"}
+          ]
+        },
+        {
+          "text": "The gradual increase in strain which occurs over time when a concrete is subjected to sustained load is called:",
+          "answer": "c",
+          "options": [
+            {"text": "Shrinkage"},
+            {"text": "Permeability"},
+            {"text": "Creep"},
+            {"text": "Durability"}
+          ]
+        },
+        {
+          "text": "What's the correct order of the Project Schedule Management planning processes?",
+          "answer": "b",
+          "options": [
+            {"text": "Plan Schedule Management, Sequence Activities, Define Activities, Estimate Activity Resources, Estimate Activity Durations"},
+            {"text": "Plan Schedule Management, Define Activities, Sequence Activities, Estimate Activity Resources, Estimate Activity Durations, Develop Schedule"},
+            {"text": "Plan Schedule Management, Define Activities, Sequence Activities, Develop Schedule, Estimate Activity Resources, Estimate Activity Durations"},
+            {"text": "Plan Schedule Management, Develop Schedule, Define Activities, Sequence Activities, Estimate Activity Resources, Estimate Activity Durations"}
+          ]
+        },
+        {
+          "text": "Which one of the following is not the advantage of hollow concrete blocks for walling?",
+          "answer": "a",
+          "options": [
+            {"text": "As its thickness is small it saves space"},
+            {"text": "Good thermal insulation"},
+            {"text": "Easier and quicker for construction"},
+            {"text": "Suitability for plumbing and electrical installations"}
+          ]
+        },
+        {
+          "text": "Which one of the following doesn't indicate the importance of infrastructure condition assessment?",
+          "answer": "b",
+          "options": [
+            {"text": "Establishing performance targets"},
+            {"text": "Determining the original project cost"},
+            {"text": "Help to determine the funding needed for maintenance"},
+            {"text": "Setting maintenance priorities"}
+          ]
+        },
+        {
+          "text": "What are the two main causes of failure of hydraulic structure on the pervious foundation?",
+          "answer": "a",
+          "options": [
+            {"text": "Undermining and Uplift"},
+            {"text": "Over-turning and Piping"},
+            {"text": "Overturning and Uplift"},
+            {"text": "Seepage and Over-turning"}
+          ]
+        },
+        {
+          "text": "Which one of the following is not the chemical property of materials?",
+          "answer": "a",
+          "options": [
+            {"text": "Porosity"},
+            {"text": "Decay resistance"},
+            {"text": "Combustibility"},
+            {"text": "Corrosion resistance"}
+          ]
+        },
+        {
+          "text": "Which of the following pile foundation does not need to reach the hard stratum in transfer of loads?",
+          "answer": "d",
+          "options": [
+            {"text": "Concrete piles"},
+            {"text": "Steel piles"},
+            {"text": "End-bearing piles"},
+            {"text": "Friction piles"}
+          ]
+        },
+        {
+          "text": "The removal of earth for highway formation is called:",
+          "answer": "a",
+          "options": [
+            {"text": "Excavation"},
+            {"text": "Embankment"},
+            {"text": "Filling"},
+            {"text": "Sub grade"}
+          ]
+        },
+        {
+          "text": "Which one of the following door type is ideal for toilet?",
+          "answer": "d",
+          "options": [
+            {"text": "Metal doors"},
+            {"text": "Wooden doors"},
+            {"text": "Glazed doors"},
+            {"text": "Plastic doors"}
+          ]
+        },
+        {
+          "text": "Which one of the following is different in terms of specification and method of measurement?",
+          "answer": "d",
+          "options": [
+            {"text": "Bulk excavation"},
+            {"text": "Pit Excavation"},
+            {"text": "Cart away of excavated soils"},
+            {"text": "Site clearance"}
+          ]
+        },
+        {
+          "text": "You are managing an industrial Architectural project. You have spent Birr 26,410 so far to survey the site, draw up preliminary plans, and run engineering simulations. You are preparing to meet with your project client when you discover that there is a new building law that will cause you to have to spend an additional estimated Birr 15,000 to revise your plans. You have to contact the project client and initiate a change request to update the cost baseline. What variable would you use to represent Birr 26,410 in an earned value calculation?",
+          "answer": "c",
+          "options": [
+            {"text": "Budget At Completion (BAC)"},
+            {"text": "Planned value (PV)"},
+            {"text": "Actual Cost (AC)"},
+            {"text": "Earned Value (EV)"}
+          ]
+        },
+        {
+          "text": "Which one of the following is incorrect about project performance?",
+          "answer": "b",
+          "options": [
+            {"text": "Safety and stakeholders' satisfaction are among the vital criteria for project performance evaluation"},
+            {"text": "In the context of project evaluation, subjective evaluation criteria are those that are tangible and measurable, such as schedule and cost"},
+            {"text": "Maximizing the success attributes is as important as minimizing the failure attributes"},
+            {"text": "Iron triangle provides a platform for the evaluation of project performance"}
+          ]
+        },
+        {
+          "text": "What is the first step on construction site after mobilization?",
+          "answer": "a",
+          "options": [
+            {"text": "Surveying"},
+            {"text": "Bill of quantities"},
+            {"text": "Estimation"},
+            {"text": "Evaluation"}
+          ]
+        },
+        {
+          "text": "Which one of the following is incorrect about aggregate?",
+          "answer": "b",
+          "options": [
+            {"text": "The use of well graded aggregates results in improved workability of the concrete"},
+            {"text": "One of the expected property of aggregate is it has to be reactive"},
+            {"text": "A well-graded aggregate helps to produces a stronger concrete"},
+            {"text": "The use of well graded aggregates helps to save cement"}
+          ]
+        },
+        {
+          "text": "You are working on a project with a Planned Value (PV) of Birr 56,733 and a Schedule Performance Index (SPI) of 1.2. What is the earned value of your project?",
+          "answer": "c",
+          "options": [
+            {"text": "0.72"},
+            {"text": "Birr 68,733"},
+            {"text": "Birr 68,079.60"},
+            {"text": "Birr 47,277.50"}
+          ]
+        },
+        {
+          "text": "Gypsum plastering is not recommended in one of the following area:",
+          "answer": "a",
+          "options": [
+            {"text": "Toilet"},
+            {"text": "Living and dining"},
+            {"text": "Bed room"},
+            {"text": "Internal corridor"}
+          ]
+        },
+        {
+          "text": "What is the purpose of compacting concrete?",
+          "answer": "a",
+          "options": [
+            {"text": "Removing entrapped air"},
+            {"text": "Improving workability"},
+            {"text": "Removing entrained air"},
+            {"text": "Improving curing"}
+          ]
+        },
+        {
+          "text": "Which one of the following is not necessarily true about good site layout?",
+          "answer": "a",
+          "options": [
+            {"text": "Improves quality"},
+            {"text": "Improves safety"},
+            {"text": "Permits easy movement of materials, equipment, and people around the site"},
+            {"text": "Minimizes congestion caused by stored materials and equipment"}
+          ]
+        },
+        {
+          "text": "Which one of the following is not the purpose of procurement?",
+          "answer": "a",
+          "options": [
+            {"text": "It helps to ensure favoritism"},
+            {"text": "It helps the regulatory bodies to ensure transparency"},
+            {"text": "It helps the project owners to acquire the right cost and quality"},
+            {"text": "It help for effective utilization of finance"}
+          ]
+        },
+        {
+          "text": "Which one of the following is not the typical application of work breakdown structure (WBS)?",
+          "answer": "c",
+          "options": [
+            {"text": "Managing project costs"},
+            {"text": "Managing project scope"},
+            {"text": "Managing project quality"},
+            {"text": "Managing project time schedule"}
+          ]
+        },
+        {
+          "text": "Consider a new excavator is purchased with 17,500,000 birr and assume it has an estimated useful life of 5 years with estimated salvage value of 1,500,000 at the end of its useful life. Calculate its annual depreciation amount if the straight-line method of depreciation is employed.",
+          "answer": "c",
+          "options": [
+            {"text": "2,000,000 birr"},
+            {"text": "3,500,000 birr"},
+            {"text": "3,200,000 birr"},
+            {"text": "3,800,000 birr"}
+          ]
+        },
+        {
+          "text": "For small projects, which type of method is recommended for project planning?",
+          "answer": "b",
+          "options": [
+            {"text": "CPM"},
+            {"text": "Bar chart"},
+            {"text": "PERT"},
+            {"text": "Line of balance"}
+          ]
+        },
+        {
+          "text": "Among the following, which one is the most reliable source of information for estimating project costs?",
+          "answer": "b",
+          "options": [
+            {"text": "Estimator's opinion"},
+            {"text": "Historical information from a recently completed project"},
+            {"text": "Recollections of team members that have worked on similar projects"},
+            {"text": "Vendor's quotation"}
+          ]
+        },
+        {
+          "text": "The time taken by the project critical path",
+          "answer": "b",
+          "options": [
+            {"text": "Crash time of the project"},
+            {"text": "Maximum time of the project"},
+            {"text": "Standard time of the project"},
+            {"text": "Minimum time of the project"}
+          ]
+        },
+        {
+          "text": "What is the most important aspect of construction site supervision?",
+          "answer": "b",
+          "options": [
+            {"text": "To control the cost"},
+            {"text": "To control the quality of project"},
+            {"text": "To control productivity"},
+            {"text": "To control the rise in price"}
+          ]
+        },
+        {
+          "text": "Which one is the most common method used for the removal of voids in soil?",
+          "answer": "c",
+          "options": [
+            {"text": "Consolidation"},
+            {"text": "Shear strength"},
+            {"text": "Compaction"},
+            {"text": "Permeability"}
+          ]
+        },
+        {
+          "text": "Construction work on a tower was going on at 70 m height. Reinforcement tying was in progress at this height during the night. A security guard while doing routine safety rounds at ground level on the site passed through the construction area. A piece of reinforcement bar fell from top causing serious head injury to the security guard. What is the principal cause of this accident?",
+          "answer": "a",
+          "options": [
+            {"text": "A combination of unsafe act and unsafe condition"},
+            {"text": "The cause is beyond the control of the site"},
+            {"text": "Unsafe act"},
+            {"text": "Unsafe condition"}
+          ]
+        },
+        {
+          "text": "Which of the following equipment is used to level the ground and spreads the loose material?",
+          "answer": "d",
+          "options": [
+            {"text": "Scraper"},
+            {"text": "Tractor"},
+            {"text": "Excavator"},
+            {"text": "Grader"}
+          ]
+        },
+        {
+          "text": "In design of one way slab, the load transfer is assumed to be:",
+          "answer": "d",
+          "options": [
+            {"text": "In a longer direction"},
+            {"text": "In both direction"},
+            {"text": "No transfer of load at all"},
+            {"text": "In a shorter direction"}
+          ]
+        },
+        {
+          "text": "Which one of the following is not an advantage in precast concrete floor construction?",
+          "answer": "a",
+          "options": [
+            {"text": "High degree of site accuracy is required"},
+            {"text": "Erection is possible at every weather condition"},
+            {"text": "Elimination of the need for formwork"},
+            {"text": "Curing time of concrete is eliminated"}
+          ]
+        },
+        {
+          "text": "At what moisture content the soil passes from plastic to the liquid state?",
+          "answer": "d",
+          "options": [
+            {"text": "Liquidity index"},
+            {"text": "Plasticity index"},
+            {"text": "Plastic limit"},
+            {"text": "Liquid limit"}
+          ]
+        },
+        {
+          "text": "Given the portion of the network diagram in the right, what's the ES of activity F?",
+          "answer": "a",
+          "options": [
+            {"text": "40"},
+            {"text": "45"},
+            {"text": "32"},
+            {"text": "53"}
+          ]
+        },
+        {
+          "text": "Which of the following statement is correct about shallow foundation?",
+          "answer": "b",
+          "options": [
+            {"text": "The presumptive bearing capacity is the same as the allowable bearing capacity"},
+            {"text": "Terzaghi's theory is applicable when the base of the footing is rough"},
+            {"text": "For footings on cohesion less soils, the bearing capacity and not the settlement that generally governs the design"},
+            {"text": "A foundation is considered shallow if its depth is less than 1 m."}
+          ]
+        },
+        {
+          "text": "Which one of the following is a structural member designed to support the loads of the portion of the wall situated above the openings?",
+          "answer": "b",
+          "options": [
+            {"text": "Frame"},
+            {"text": "Lintel"},
+            {"text": "Panel"},
+            {"text": "Window sill"}
+          ]
+        },
+        {
+          "text": "The specific gravity of cement is:",
+          "answer": "b",
+          "options": [
+            {"text": "1.44"},
+            {"text": "3.15"},
+            {"text": "3.0"},
+            {"text": "2.5"}
+          ]
+        },
+        {
+          "text": "Which one of the following is a typical common procedure in water supply installation in building construction?",
+          "answer": "a",
+          "options": [
+            {"text": "HCB work, Pipe installation, Pressure test, Plastering"},
+            {"text": "HCB work, Pressure test, Pipe installation, Plastering"},
+            {"text": "HCB work, Pipe installation, Plastering, Pressure test"},
+            {"text": "Pipe installation, HCB work, Pressure test, Plastering"}
+          ]
+        },
+        {
+          "text": "The property of diminishing in volume of concrete during the process of hardening and drying under constant temperature is called:",
+          "answer": "c",
+          "options": [
+            {"text": "Creep of concrete"},
+            {"text": "Thermal contraction of concrete"},
+            {"text": "Shrinkage of concrete"},
+            {"text": "Thermal expansion of concrete"}
+          ]
+        },
+        {
+          "text": "The lower limit up to which an activity time can be reduced is called:",
+          "answer": "a",
+          "options": [
+            {"text": "Crash time"},
+            {"text": "Crash cost"},
+            {"text": "Normal time"},
+            {"text": "Normal cost"}
+          ]
+        },
+        {
+          "text": "Project A has a net present value (NPV) of Birr 75,000, with an internal rate of return of 1.5% and an initial investment of Birr 15,000. Project B has a NPV of Birr 60,000 with a benefit cost ratio (BCR) of 2:1. Project C has a NPV of Birr 80,000, which includes an opportunity cost of Birr 35,000. Based on these projects, which is the best one to select:",
+          "answer": "a",
+          "options": [
+            {"text": "Project C"},
+            {"text": "There is no enough information to select a project"},
+            {"text": "Project B"},
+            {"text": "Project A"}
+          ]
+        },
+        {
+          "text": "Seepage force is the energy transfer between:",
+          "answer": "b",
+          "options": [
+            {"text": "Air and water"},
+            {"text": "Water and soil"},
+            {"text": "Earth and air"},
+            {"text": "Air and soil"}
+          ]
+        },
+        {
+          "text": "What is the amount of domestic preference considered for domestic bidders in international competitive bidding of works?",
+          "answer": "d",
+          "options": [
+            {"text": "5.0%"},
+            {"text": "15.0%"},
+            {"text": "2.5%"},
+            {"text": "7.5%"}
+          ]
+        },
+        {
+          "text": "Validated defect repair is an output of which process?",
+          "answer": "a",
+          "options": [
+            {"text": "Control Quality"},
+            {"text": "Integrated change control"},
+            {"text": "Plan Quality Management"},
+            {"text": "Manage Quality"}
+          ]
+        },
+        {
+          "text": "Which one of the following is not necessarily essential requirement of a foundation?",
+          "answer": "a",
+          "options": [
+            {"text": "The requirement should not consider lateral stability"},
+            {"text": "It should be taken sufficiently deep to guard the building against damage"},
+            {"text": "It shall be constructed to sustain all loads and transmit them to the subsoil without causing settlement exceeding the permissible limit"},
+            {"text": "Its base should be rigid so that differential settlements are minimized"}
+          ]
+        },
+        {
+          "text": "The amount of reinforcement for main bars in a slab, is based upon:",
+          "answer": "b",
+          "options": [
+            {"text": "Minimum shear force"},
+            {"text": "Maximum bending moment"},
+            {"text": "Minimum bending moment"},
+            {"text": "Maximum shear force"}
+          ]
+        },
+        {
+          "text": "If the quantity is found mistakenly small, it will not necessarily result in one of the following:",
+          "answer": "c",
+          "options": [
+            {"text": "Project budgeting will be affected"},
+            {"text": "Construction planning will be affected"},
+            {"text": "Leads to unit price adjustment"},
+            {"text": "Tenderers can manipulate their offer due to it"}
+          ]
+        },
+        {
+          "text": "For which of the following layers of pavement the highest CBR number is required?",
+          "answer": "c",
+          "options": [
+            {"text": "Pavement"},
+            {"text": "Sub grade"},
+            {"text": "Base"},
+            {"text": "Sub base"}
+          ]
+        },
+        {
+          "text": "Which method of specification encourages bidders to introduce technology and innovation?",
+          "answer": "d",
+          "options": [
+            {"text": "Description specification"},
+            {"text": "Reference standard specification"},
+            {"text": "Proprietary specification"},
+            {"text": "Performance Specification"}
+          ]
+        },
+        {
+          "text": "In designing of slabs, the ratio of the secondary reinforcement to the main reinforcement shall be at least equal to:",
+          "answer": "b",
+          "options": [
+            {"text": "0.3"},
+            {"text": "0.15"},
+            {"text": "0.25"},
+            {"text": "0.2"}
+          ]
+        },
+        {
+          "text": "Which one of the following is not the advantage of concrete as a construction material?",
+          "answer": "c",
+          "options": [
+            {"text": "High compressive strength"},
+            {"text": "Capacity of being molded into different shapes"},
+            {"text": "Low tensile strength"},
+            {"text": "Weak in fire resistance"}
+          ]
+        },
+        {
+          "text": "Which one of the following is incorrect about health and safety?",
+          "answer": "c",
+          "options": [
+            {"text": "Costs of accidents involve- direct costs for worker and employer and indirect costs for employer and worker"},
+            {"text": "An unsafe condition is one in which the physical layout of the workplace is in violation of contemporary safety standards"},
+            {"text": "Accidents are defined as an event that is planned, desired, expected and controlled, and without any loss in property, time, money and other assets"},
+            {"text": "An unsafe act is an act of doing something that is unsafe or an act of failing to do something that should be done"}
+          ]
+        },
+        {
+          "text": "What is the essentially thing, before beginning cost budgeting process?",
+          "answer": "c",
+          "options": [
+            {"text": "Estimate At Completion (EAC) and Budget At Completion (BAC)"},
+            {"text": "Parametric model used to arrive at the costs submitted"},
+            {"text": "Cost estimates and supporting detail"},
+            {"text": "Costs estimates and project schedule"}
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -9,6 +9,7 @@ use App\Models\OptionStatistic;
 use App\Models\QuestionStat;
 use App\Models\UserActivityLog;
 use App\Services\ExamSubmissionService;
+use App\Services\DepartmentPremiumService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -59,6 +60,10 @@ class ExamAttemptService
 
     public function startExam(int $userId, int $examId, string $mode, ?string $source = null): array
     {
+        // Canonicalize aliases ('real-exam', 'real-mode', …) so they match the
+        // catalog names the category defaults return.
+        $mode = Exam::normalizeModeName($mode) ?? $mode;
+
         $exam = Exam::with('category')->findOrFail($examId);
         $category = $exam->category;
 
@@ -73,7 +78,7 @@ class ExamAttemptService
 
         if ($mode === 'gaming') {
             $user = \App\Models\User::findOrFail($userId);
-            if (!$user->isPremium()) {
+            if (!(DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
                 return [
                     'success' => false,
                     'message' => 'Game Mode requires a premium subscription.',
@@ -134,7 +139,9 @@ class ExamAttemptService
         $attempt = ExamAttempt::create([
             'user_id' => $userId,
             'exam_id' => $examId,
-            'mode' => $mode,
+            // exam_attempts.mode is enum(...,'real_exam') — map the canonical
+            // catalog name back to the enum spelling.
+            'mode' => $mode === 'real_state' ? 'real_exam' : $mode,
             'source' => $source,
             'start_time' => now(),
             'expires_at' => $exam->getExpiresAtFor(),

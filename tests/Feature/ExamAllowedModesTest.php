@@ -7,6 +7,7 @@ use App\Models\ExamCategory;
 use App\Models\ExamMode;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -39,10 +40,22 @@ class ExamAllowedModesTest extends TestCase
             'slug' => 'test-academic',
         ], $categoryAttrs));
 
+        // `exams.created_by` is a NOT NULL foreign key. Insert the author
+        // directly instead of via UserFactory: the factory also writes a
+        // `role` column the current schema doesn't have.
+        $authorId = DB::table('users')->insertGetId([
+            'name' => 'Modes Test Author',
+            'email' => 'modes-test-' . uniqid() . '@example.test',
+            'password' => bcrypt('secret'),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
         return Exam::create([
             'exam_title' => 'Modes Test Exam',
             'total_time' => 60,
             'category_id' => $category->id,
+            'created_by' => $authorId,
             'is_active' => true,
         ]);
     }
@@ -51,6 +64,9 @@ class ExamAllowedModesTest extends TestCase
     {
         $this->assertSame('real_state', Exam::normalizeModeName('real-exam'));
         $this->assertSame('real_state', Exam::normalizeModeName('real_exam'));
+        // The real-mode page sends 'real-mode', which normalizes to 'real_mode'
+        // — it has to resolve too, or that page can never start an attempt.
+        $this->assertSame('real_state', Exam::normalizeModeName('real-mode'));
         $this->assertSame('real_state', Exam::normalizeModeName('REAL  STATE'));
         $this->assertSame('gaming', Exam::normalizeModeName('Gaming'));
         $this->assertNull(Exam::normalizeModeName(null));

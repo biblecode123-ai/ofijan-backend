@@ -16,6 +16,7 @@ Route::prefix('admin/telegram')->middleware(['auth:sanctum', 'role:admin'])->gro
     Route::get('/departments', [DepartmentTelegramController::class, 'index']);
     Route::post('/departments/{department}/settings', [DepartmentTelegramController::class, 'updateSettings']);
     Route::post('/departments/{department}/test', [DepartmentTelegramController::class, 'testConnection']);
+    Route::post('/departments/{department}/send-now', [DepartmentTelegramController::class, 'sendNow']);
 
     // Daily Posts (Workflow A monitoring). Static segments must be
     // registered BEFORE the {post} wildcard routes or they are shadowed.

@@ -1,0 +1,28 @@
+[
+  {
+    "topic": "Pharmacy",
+    "question_text": "Which of the following is the most common pathogen in acute otitis media?",
+    "options": [
+      {"label": "a", "text": "Viruses", "is_correct": 0},
+      {"label": "b", "text": "S. pneumoniae", "is_correct": 1},
+      {"label": "c", "text": "H. influenza", "is_correct": 0},
+      {"label": "d", "text": "Moraxella catarrhalis", "is_correct": 0}
+    ],
+    "answer": "b",
+    "explanation": "Streptococcus pneumoniae is the most common bacterial cause of acute otitis media, accounting for approximately 30–40% of cases.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "topic": "Pharmacy",
+    "question_text": "A 16-day-old full-term neonate presents to the emergency department with seizures. Sepsis and meningitis are suspected, and cultures are obtained. Which antibiotic regimen is most appropriate for this neonate?",
+    "options": [
+      {"label": "a", "text": "Ceftriaxone and ampicillin", "is_correct": 0},
+      {"label": "b", "text": "Ceftoxime and ampicillin", "is_correct": 1},
+      {"label": "c", "text": "Clindamycin and gentamycin", "is_correct": 0},
+      {"label": "d", "text": "Ceftriaxone and gentamycin", "is_correct": 0}
+    ],
+    "answer": "b",
+    "explanation": "For neonatal sepsis/meningitis, the standard empiric regimen is ampicillin plus a third-generation cephalosporin (cefotaxime preferred over ceftriaxone).",
+    "blooms_level": "Applying"
+  }
+]
