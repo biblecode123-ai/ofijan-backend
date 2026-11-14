@@ -221,11 +221,31 @@ class User extends Authenticatable
             return null;
         }
 
-        return $this->subscriptions()
+        $departmentSubscription = $this->subscriptions()
             ->where('department_id', $this->department_id)
             ->where('status', 'active')
             ->where('start_date', '<=', now())
             ->where('end_date', '>', now())
+            ->with('plan')
+            ->latest('end_date')
+            ->first();
+
+        if ($departmentSubscription) {
+            return $departmentSubscription;
+        }
+
+        // Backward compatibility for paid subscriptions created before
+        // department_id snapshots were added. New subscriptions are always
+        // scoped; legacy unscoped paid subscriptions remain valid until expiry.
+        return $this->subscriptions()
+            ->whereNull('department_id')
+            ->where('status', 'active')
+            ->where('start_date', '<=', now())
+            ->where('end_date', '>', now())
+            ->whereHas('plan', function ($query) {
+                $query->where('price', '>', 0)
+                    ->where('name', 'not like', '%tutorial%');
+            })
             ->with('plan')
             ->latest('end_date')
             ->first();
