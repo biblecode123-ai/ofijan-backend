@@ -100,7 +100,10 @@ class DepartmentPremiumService
 
         $hasPaidSubscription = Subscription::query()
             ->where('user_id', $user->id)
-            ->where('department_id', $departmentId)
+            ->where(function ($query) use ($departmentId) {
+                $query->where('department_id', $departmentId)
+                      ->orWhereNull('department_id');
+            })
             ->where('status', 'active')
             ->where('start_date', '<=', now())
             ->where('end_date', '>', now())
@@ -123,7 +126,10 @@ class DepartmentPremiumService
 
         return UserReward::query()
             ->where('user_id', $user->id)
-            ->where('department_id', $departmentId)
+            ->where(function ($query) use ($departmentId) {
+                $query->where('department_id', $departmentId)
+                      ->orWhereNull('department_id');
+            })
             ->where('reward_type', 'like', 'premium_%')
             ->active()
             ->exists();
