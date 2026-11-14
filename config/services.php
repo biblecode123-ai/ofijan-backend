@@ -104,6 +104,15 @@ return [
         // free, N+1 onward locked behind the upgrade).
         'premium_preview_limit' => env('PREMIUM_PREVIEW_LIMIT', 10),
 
+        // Question-count pricing rule (mobile app launch, Nov 2026):
+        //   - an exam with FEWER than this many questions is free for every
+        //     signed-in student and never paywalled;
+        //   - an exam with at least this many questions serves the first
+        //     `premium_preview_limit` questions to students without Premium.
+        // This replaces the audience=premium tag + department-threshold rule
+        // for exams. Set to 0 to restore the legacy (tag-based) behaviour.
+        'free_exam_max_questions' => (int) env('EXAM_FREE_MAX_QUESTIONS', 50),
+
         // Anti-rotation: a cookieless (or fabricated-cookie) request is
         // chained to the most recent guest budget from the SAME DEVICE
         // (IP + User-Agent fingerprint) when that budget was active within

@@ -63,6 +63,9 @@ class PremiumDepartmentEligibilityTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Legacy tag/threshold Premium rules: keep question-count pricing off here
+        // (covered by QuestionCountPricingTest).
+        config(['services.exam_access.free_exam_max_questions' => 0]);
 
         $this->catId = (int) DB::table('exam_categories')->insertGetId([
             'name' => 'Eligibility Cat', 'slug' => 'eligibility-cat-' . uniqid(),

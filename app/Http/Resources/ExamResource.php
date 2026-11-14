@@ -45,6 +45,9 @@ class ExamResource extends JsonResource
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'questions_count' => $this->whenCounted('questions') ?? ($this->questions_count ?? 0),
+            // Question-count pricing: true = free for everyone, never paywalled
+            // (fewer than EXAM_FREE_MAX_QUESTIONS questions). Clients show a "Free" badge.
+            'free_by_size' => \App\Services\Exam\ExamAccessService::isFreeBySize($this->resource),
 
             // Effective allowed attempt modes. Explicit per-exam configuration
             // wins; otherwise the category-derived defaults are returned so the

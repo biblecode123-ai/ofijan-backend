@@ -277,7 +277,8 @@ class PublicExamController extends BaseController
                         'require_login' => true,
                     ], 401);
                 }
-                if (! (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
+                if (! ExamAccessService::isFreeBySize($exam)
+                && ! (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
                     return response()->json([
                         'success' => false,
                         'message' => 'Premium required',
@@ -465,7 +466,8 @@ class PublicExamController extends BaseController
                     'require_login' => true,
                 ], 401);
             }
-            if (! (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
+            if (! ExamAccessService::isFreeBySize($exam)
+                && ! (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
                 return response()->json([
                     'message' => 'Premium required',
                     'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require a premium subscription. Please upgrade to access.',

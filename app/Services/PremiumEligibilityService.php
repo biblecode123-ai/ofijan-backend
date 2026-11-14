@@ -48,7 +48,15 @@ class PremiumEligibilityService
     /** Configured threshold (never hardcoded anywhere else). */
     public static function minQuestions(): int
     {
-        return max(0, (int) config('services.premium.min_questions', self::DEFAULT_MIN_QUESTIONS));
+        $configured = max(0, (int) config('services.premium.min_questions', self::DEFAULT_MIN_QUESTIONS));
+
+        // Question-count pricing paywalls any exam with >= N questions, so any
+        // department that HAS such an exam (its pool is then >= N) must be
+        // able to buy Premium — otherwise a student hits the paywall and is
+        // refused at checkout.
+        $freeMax = \App\Services\Exam\ExamAccessService::freeExamMaxQuestions();
+
+        return $freeMax > 0 ? min($configured, $freeMax) : $configured;
     }
 
     /**

@@ -70,6 +70,9 @@ class ExamAccessControlTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Legacy tag/threshold Premium rules: keep question-count pricing off here
+        // (covered by QuestionCountPricingTest).
+        config(['services.exam_access.free_exam_max_questions' => 0]);
         SystemSetting::set('payments_enabled', true);
 
         // API routes do not encrypt cookies (no EncryptCookies in the `api`

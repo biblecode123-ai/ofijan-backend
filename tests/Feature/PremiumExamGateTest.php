@@ -85,6 +85,9 @@ class PremiumExamGateTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Legacy tag/threshold Premium rules: keep question-count pricing off here
+        // (covered by QuestionCountPricingTest).
+        config(['services.exam_access.free_exam_max_questions' => 0]);
         SystemSetting::set('payments_enabled', true);
 
         // The student start route resolves `mode` against the exam_modes
