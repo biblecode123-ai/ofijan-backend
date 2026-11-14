@@ -31,7 +31,7 @@ class DepartmentPremiumService
         }
 
         if ($user->isTutorial()) {
-            return $user->activeSubscription()?->end_date;
+            return $user->activeDepartmentSubscription()?->end_date;
         }
 
         if (! $departmentId) {

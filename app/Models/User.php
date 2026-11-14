@@ -181,11 +181,12 @@ class User extends Authenticatable
 
     /**
      * Check if user has tutorial status.
-     * Tutorial is determined by an active subscription to a Tutorial plan.
+     * Tutorial is determined by an active subscription to a Tutorial plan
+     * for the user's current department.
      */
     public function isTutorial(): bool
     {
-        $sub = $this->activeSubscription();
+        $sub = $this->activeDepartmentSubscription();
         return $sub && $sub->plan && stripos($sub->plan->name, 'tutorial') !== false;
     }
 
