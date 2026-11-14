@@ -229,8 +229,13 @@ class ExamController extends Controller
                 $query->where('department_id', $request->dept_id);
             }
 
-            // Audience filter: hide premium/tutorial/specific exams the user cannot access
-            \App\Services\EntitlementService::applyAudienceFilter($query, $user);
+            // Audience filter: hide premium/tutorial/specific exams the user cannot access.
+            // Guests browsing a department (mobile pre-signup) see that department's list.
+            \App\Services\EntitlementService::applyAudienceFilter(
+                $query,
+                $user,
+                ! $user && $request->filled('dept_id') ? (int) $request->dept_id : null
+            );
 
             $exams = $this->paginateWithCursor($query, $request, $perPage);
 

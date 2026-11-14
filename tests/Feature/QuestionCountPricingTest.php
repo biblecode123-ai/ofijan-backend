@@ -264,6 +264,42 @@ class QuestionCountPricingTest extends TestCase
         $this->assertFalse($byId[$large]['free_by_size']);
     }
 
+    /* ── guests (mobile: browse before signing up) ───────────── */
+
+    public function test_guest_can_list_a_departments_exams(): void
+    {
+        $exam = $this->exam(60, 'premium');
+
+        $response = $this->getJson("/api/v1/exams?dept_id={$this->deptId}&per_page=50");
+
+        $response->assertOk();
+        $ids = collect($response->json('data'))->pluck('id')->all();
+        $this->assertContains($exam, $ids, 'guests browsing a department see its exams, premium-tagged included');
+    }
+
+    public function test_free_student_still_sees_premium_tagged_large_exam_in_list(): void
+    {
+        $exam = $this->exam(60, 'premium');
+        $student = $this->student();
+
+        $response = $this->actingAs($student, 'sanctum')
+            ->getJson("/api/v1/exams?dept_id={$this->deptId}&per_page=50");
+
+        $response->assertOk();
+        $this->assertContains($exam, collect($response->json('data'))->pluck('id')->all());
+    }
+
+    public function test_guest_previews_at_most_ten_questions(): void
+    {
+        $exam = $this->exam(60, 'premium');
+
+        $this->getJson("/api/exams/public/{$exam}")->assertOk();
+        $response = $this->getJson("/api/exams/public/{$exam}/questions");
+
+        $response->assertOk();
+        $this->assertLessThanOrEqual(10, $this->questionCountServed($response));
+    }
+
     /* ── kill switch ────────────────────────────────────────── */
 
     public function test_rule_disabled_restores_tag_based_access(): void

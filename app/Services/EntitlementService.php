@@ -87,6 +87,12 @@ class EntitlementService
             return true;
         }
 
+        // Premium-tagged EXAMS are previewable by guests too (capped by the
+        // guest budget in ExamAccessService) — same rule as the public+flag case.
+        if (! $user && $audience === 'premium' && $model instanceof \App\Models\Exam) {
+            return static::canOpenPremiumExam(null, $model);
+        }
+
         if (! $user) {
             return false;
         }
@@ -156,7 +162,12 @@ class EntitlementService
      * Excludes content the user cannot see; includes audience=specific rows
      * the user is explicitly assigned to.
      */
-    public static function applyAudienceFilter($query, ?User $user)
+    /**
+     * @param  int|null  $guestDepartmentId  department a GUEST is browsing
+     *         (mobile "look around before signing up"); ignored for signed-in
+     *         users, whose own department always applies.
+     */
+    public static function applyAudienceFilter($query, ?User $user, ?int $guestDepartmentId = null)
     {
         // Staff see everything.
         if ($user && static::isStaff($user)) {
@@ -167,12 +178,13 @@ class EntitlementService
         // departments out of the student's discovery list as well as its detail API.
         $model = $query->getModel();
         $departmentColumn = $model->qualifyColumn('department_id');
+        $scopeDepartmentId = $user ? $user->department_id : $guestDepartmentId;
 
         if (\Illuminate\Support\Facades\Schema::hasColumn($model->getTable(), 'department_id')) {
-            $query->where(function ($departmentQuery) use ($user, $departmentColumn) {
+            $query->where(function ($departmentQuery) use ($scopeDepartmentId, $departmentColumn) {
                 $departmentQuery->whereNull($departmentColumn);
-                if ($user?->department_id) {
-                    $departmentQuery->orWhere($departmentColumn, $user->department_id);
+                if ($scopeDepartmentId) {
+                    $departmentQuery->orWhere($departmentColumn, $scopeDepartmentId);
                 }
             });
         }
@@ -192,6 +204,14 @@ class EntitlementService
         }
 
         $visible = static::visibleAudiences($user);
+        // Question-count pricing: exam access is decided by size (first N free),
+        // not by the premium tag, so premium-tagged exams must stay listed —
+        // otherwise free students and guests could never preview or buy them.
+        if ($model instanceof \App\Models\Exam
+            && \App\Services\Exam\ExamAccessService::questionCountPricing()
+            && ! in_array('premium', $visible, true)) {
+            $visible[] = 'premium';
+        }
 
         return $query->where(function ($q) use ($visible, $user) {
             $q->whereIn('audience', $visible);
