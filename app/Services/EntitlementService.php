@@ -171,7 +171,7 @@ class EntitlementService
         if (\Illuminate\Support\Facades\Schema::hasColumn($model->getTable(), 'department_id')) {
             $query->where(function ($departmentQuery) use ($user, $departmentColumn) {
                 $departmentQuery->whereNull($departmentColumn);
-                if ($user?->department_id) {
+                if ($user?->effectiveDepartmentId()) {
                     $departmentQuery->orWhere($departmentColumn, $user->effectiveDepartmentId());
                 }
             });
