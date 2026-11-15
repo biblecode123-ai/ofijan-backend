@@ -263,14 +263,14 @@ class ExamAccessService
 
         // ── 1./2. Department: own department only (and a student must have one).
         if ($exam->department_id) {
-            if (! $user->department_id) {
+            if (! $user->effectiveDepartmentId()) {
                 return ExamAccessDecision::deny(
                     'DEPARTMENT_REQUIRED',
                     'Select your department before accessing department-specific content.'
                 );
             }
 
-            if ((int) $user->department_id !== (int) $exam->department_id) {
+            if ((int) $user->effectiveDepartmentId() !== (int) $exam->department_id) {
                 return ExamAccessDecision::deny(
                     'DEPARTMENT_MISMATCH',
                     'This content is for another department.'
@@ -290,7 +290,7 @@ class ExamAccessService
         }
 
         // ── 4./5. Quiz + gaming exams stay Premium-only (existing product rule).
-        $premiumDepartmentId = $exam->department_id ?: $user->department_id;
+        $premiumDepartmentId = $exam->department_id ?: $user->effectiveDepartmentId();
         $hasDepartmentPremium = DepartmentPremiumService::hasAccess($user, $premiumDepartmentId);
 
         if (self::requiresHardPremium($exam) && ! $hasDepartmentPremium && ! $user->isTutorial()) {
@@ -314,7 +314,7 @@ class ExamAccessService
         // A student without a department cannot be evaluated against the
         // threshold — DEPARTMENT_REQUIRED owns department-specific content,
         // general premium content keeps the entitlement answer.
-        if (! $user->department_id) {
+        if (! $user->effectiveDepartmentId()) {
             return ExamAccessDecision::deny(
                 'INSUFFICIENT_ENTITLEMENT',
                 'This feature requires an active premium subscription'
@@ -323,7 +323,7 @@ class ExamAccessService
 
         // ── 7. Department below the threshold: Premium does not exist there,
         // so nothing is paywalled and no upgrade is ever demanded.
-        if (! PremiumEligibilityService::isEligible((int) $user->department_id)) {
+        if (! PremiumEligibilityService::isEligible((int) $user->effectiveDepartmentId())) {
             return ExamAccessDecision::allow();
         }
 
