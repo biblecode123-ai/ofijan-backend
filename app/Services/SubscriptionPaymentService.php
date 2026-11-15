@@ -25,7 +25,8 @@ class SubscriptionPaymentService
 
     public function createPayment(User $user, array $data): SubscriptionPayment
     {
-        if (! $user->department_id) {
+        $departmentId = $user->effectiveDepartmentId();
+        if (! $departmentId) {
             throw \Illuminate\Validation\ValidationException::withMessages([
                 'department_id' => 'Select your department before purchasing Premium.',
             ]);
@@ -68,7 +69,7 @@ class SubscriptionPaymentService
         $optionalFields = [
             'plan_name'           => $plan->name,
             // Immutable department snapshot; client-supplied department ids are ignored.
-            'department_id'       => $user->department_id,
+            'department_id'       => $departmentId,
             'plan_price'          => $plan->price,
             'plan_duration_days'  => $plan->duration_days,
             'payment_account_id'  => $data['payment_account_id'] ?? null,
