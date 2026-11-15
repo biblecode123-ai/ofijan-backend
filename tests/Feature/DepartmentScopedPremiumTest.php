@@ -116,6 +116,7 @@ class DepartmentScopedPremiumTest extends TestCase
         $this->assertSame($this->departmentA, $user->effectiveDepartmentId());
         $this->assertTrue(DepartmentPremiumService::hasAccess($user, $this->departmentA));
         $this->assertTrue($user->isPremium());
+        $this->assertTrue($user->isPremiumActive());
         $this->assertNotNull($user->activeDepartmentSubscription());
     }
 
@@ -356,4 +357,56 @@ class DepartmentScopedPremiumTest extends TestCase
         }
     }
 
+    public function test_legacy_department_id_is_used_when_creating_a_premium_payment(): void
+    {
+        $user = User::factory()->create([
+            'department_id' => null,
+            'dept_id' => $this->departmentA,
+        ]);
+        $plan = $this->premiumPlan();
+        config(['services.premium.min_questions' => 0]);
+
+        $payment = app(SubscriptionPaymentService::class)->createPayment($user, [
+            'plan_id' => $plan->id,
+        ]);
+
+        $this->assertSame($this->departmentA, (int) $payment->department_id);
+        $this->assertSame('pending', $payment->status);
+    }
+
+    public function test_legacy_department_id_keeps_paid_student_visible_in_premium_exam_catalogue(): void
+    {
+        $user = User::factory()->create([
+            'department_id' => null,
+            'dept_id' => $this->departmentA,
+        ]);
+        $plan = $this->premiumPlan();
+
+        Subscription::create([
+            'user_id' => $user->id,
+            'plan_id' => $plan->id,
+            'department_id' => $this->departmentA,
+            'start_date' => now()->subDay(),
+            'end_date' => now()->addYear(),
+            'status' => 'active',
+            'source' => 'payment',
+        ]);
+
+        $category = ExamCategory::factory()->create();
+        $exam = Exam::factory()->create([
+            'category_id' => $category->id,
+            'department_id' => $this->departmentA,
+            'created_by' => $user->id,
+            'is_active' => true,
+            'is_premium' => true,
+            'audience' => 'premium',
+        ]);
+
+        $token = $user->createToken('legacy-premium-catalogue-test')->plainTextToken;
+
+        $this->withHeaders(['Authorization' => 'Bearer ' . $token])
+            ->getJson('/api/v1/exams/public?dept_id=' . $this->departmentA)
+            ->assertOk()
+            ->assertJsonFragment(['id' => $exam->id]);
+    }
 }

@@ -177,7 +177,9 @@ class PremiumEligibilityService
      */
     public static function denial(?User $user): ?array
     {
-        if (! $user || ! $user->department_id) {
+        $departmentId = $user?->effectiveDepartmentId();
+
+        if (! $user || ! $departmentId) {
             return null;
         }
 
@@ -188,7 +190,7 @@ class PremiumEligibilityService
             return null;
         }
 
-        $payload = self::payload((int) $user->department_id);
+        $payload = self::payload($departmentId);
 
         if ($payload['eligible']) {
             return null;
@@ -222,10 +224,11 @@ class PremiumEligibilityService
             return true;
         }
 
-        if (! $user->department_id) {
+        $departmentId = $user->effectiveDepartmentId();
+        if (! $departmentId) {
             return true;
         }
 
-        return self::isEligible((int) $user->department_id);
+        return self::isEligible($departmentId);
     }
 }

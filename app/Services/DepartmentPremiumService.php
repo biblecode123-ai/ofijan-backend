@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\Subscription;
-use App\\Models\\User;
-use App\\Models\\UserReward;
+use App\Models\Subscription;
+use App\Models\User;
+use App\Models\UserReward;
 
 /**
  * Department-scoped Premium entitlement checks.
@@ -45,7 +45,7 @@ class DepartmentPremiumService
             });
     }
 
-    public static function expiresAt(User $user, ?int $departmentId): ?\\Illuminate\\Support\\Carbon
+    public static function expiresAt(User $user, ?int $departmentId): ?\Illuminate\Support\Carbon
     {
         $userDepartmentId = $user->effectiveDepartmentId();
 
@@ -85,7 +85,7 @@ class DepartmentPremiumService
             ->filter()
             ->max();
 
-        return $latest ? \\Illuminate\\Support\\Carbon::parse($latest) : null;
+        return $latest ? \Illuminate\Support\Carbon::parse($latest) : null;
     }
 
     public static function hasAccess(User $user, ?int $departmentId): bool
