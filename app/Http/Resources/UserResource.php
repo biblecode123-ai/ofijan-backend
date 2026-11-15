@@ -41,7 +41,7 @@ class UserResource extends JsonResource
             $activeSubscription = $isTutorial
                 ? $this->activeSubscription()
                 : $this->activeDepartmentSubscription();
-            $premiumExpiresAt = DepartmentPremiumService::expiresAt($this->resource, $this->department_id);
+            $premiumExpiresAt = DepartmentPremiumService::expiresAt($this->resource, $this->effectiveDepartmentId());
         } catch (\Throwable $e) {
             \Log::warning('Unable to resolve premium fields for user resource', [
                 'user_id' => $this->id,
