@@ -47,8 +47,10 @@ class DepartmentPremiumService
 
     public static function expiresAt(User $user, ?int $departmentId): ?\\Illuminate\\Support\\Carbon
     {
-        if ($departmentId !== null && (! $user->department_id
-            || (int) $departmentId !== (int) $user->department_id)) {
+        $userDepartmentId = $user->effectiveDepartmentId();
+
+        if ($departmentId !== null && (! $userDepartmentId
+            || (int) $departmentId !== (int) $userDepartmentId)) {
             return null;
         }
 
