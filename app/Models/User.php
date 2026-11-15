@@ -192,7 +192,7 @@ class User extends Authenticatable
     {
         // The legacy global flag has no reliable department history. The
         // central service enforces the current department and free-launch rule.
-        return \App\Services\DepartmentPremiumService::hasAccess($this, $this->department_id)
+        return \App\Services\DepartmentPremiumService::hasAccess($this, $this->effectiveDepartmentId())
             || $this->isTutorial();
     }
 
