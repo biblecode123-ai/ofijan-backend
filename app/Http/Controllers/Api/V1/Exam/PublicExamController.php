@@ -49,7 +49,7 @@ class PublicExamController extends BaseController
         if ($user === null) {
             return SystemSetting::getGuestExamLimitPerDay();
         }
-        if (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial()) {
+        if (DepartmentPremiumService::hasAccess($user, $user->effectiveDepartmentId()) || $user->isTutorial()) {
             return -1; // Department Premium/Tutorial user — unlimited
         }
 
@@ -116,7 +116,7 @@ class PublicExamController extends BaseController
     public function index(Request $request): \Illuminate\Http\JsonResponse
     {
         $user = $this->resolveRequestUser($request);
-        $isPremium = $user && (DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial());
+        $isPremium = $user && (DepartmentPremiumService::hasAccess($user, $user->effectiveDepartmentId()) || $user->isTutorial());
         $categorySlug = $request->query('category');
 
         $query = Exam::with(['category', 'createdBy', 'department', 'course'])
@@ -277,7 +277,7 @@ class PublicExamController extends BaseController
                         'require_login' => true,
                     ], 401);
                 }
-                if (! (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
+                if (! (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->effectiveDepartmentId()) || $user->isTutorial())) {
                     return response()->json([
                         'success' => false,
                         'message' => 'Premium required',
@@ -465,7 +465,7 @@ class PublicExamController extends BaseController
                     'require_login' => true,
                 ], 401);
             }
-            if (! (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
+            if (! (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->effectiveDepartmentId()) || $user->isTutorial())) {
                 return response()->json([
                     'message' => 'Premium required',
                     'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require a premium subscription. Please upgrade to access.',
@@ -520,7 +520,7 @@ class PublicExamController extends BaseController
 
         // Create exam attempt
         // Determine mode - support both old and new values for backward compatibility
-        $mode = $user === null ? 'study' : ((DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial()) ? 'gaming' : 'test');
+        $mode = $user === null ? 'study' : ((DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->effectiveDepartmentId()) || $user->isTutorial()) ? 'gaming' : 'test');
 
         // Support backward compatibility for old client apps
         // Only allow mode override for guest users or valid mode values that user is entitled to
@@ -542,7 +542,7 @@ class PublicExamController extends BaseController
                     $mode = 'study';
                 } elseif ($mappedMode === 'gaming') {
                     // Only premium users can get gaming mode
-                    $mode = DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) ? 'gaming' : 'test';
+                    $mode = DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->effectiveDepartmentId()) ? 'gaming' : 'test';
                 } else {
                     $mode = $mappedMode;
                 }
@@ -550,10 +550,10 @@ class PublicExamController extends BaseController
                 // Direct mode values - validate user entitlement
                 if ($user === null) {
                     $mode = 'study'; // Guests can only use study mode
-                } elseif ($requestedMode === 'gaming' && ! DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id)) {
+                } elseif ($requestedMode === 'gaming' && ! DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->effectiveDepartmentId())) {
                     // Non-premium users cannot switch to gaming mode
                     $mode = 'test';
-                } elseif ($requestedMode === 'gaming' && DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id)) {
+                } elseif ($requestedMode === 'gaming' && DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->effectiveDepartmentId())) {
                     $mode = 'gaming';
                 } else {
                     $mode = $requestedMode;
