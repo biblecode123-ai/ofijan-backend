@@ -143,7 +143,7 @@ class EntitlementService
             if ($user->isTutorial()) {
                 $audiences[] = 'premium';
                 $audiences[] = 'tutorial';
-            } elseif (DepartmentPremiumService::hasAccess($user, $user->department_id)) {
+            } elseif (DepartmentPremiumService::hasAccess($user, $user->effectiveDepartmentId())) {
                 $audiences[] = 'premium';
             }
         }
@@ -172,7 +172,7 @@ class EntitlementService
             $query->where(function ($departmentQuery) use ($user, $departmentColumn) {
                 $departmentQuery->whereNull($departmentColumn);
                 if ($user?->department_id) {
-                    $departmentQuery->orWhere($departmentColumn, $user->department_id);
+                    $departmentQuery->orWhere($departmentColumn, $user->effectiveDepartmentId());
                 }
             });
         }
@@ -185,8 +185,8 @@ class EntitlementService
                 });
 
                 if ($user?->department_id) {
-                    $scope->orWhere($departmentColumn, $user->department_id)
-                        ->orWhereHas('course.departments', fn ($department) => $department->where('departments.id', $user->department_id));
+                    $scope->orWhere($departmentColumn, $user->effectiveDepartmentId())
+                        ->orWhereHas('course.departments', fn ($department) => $department->where('departments.id', $user->effectiveDepartmentId()));
                 }
             });
         }
@@ -238,7 +238,7 @@ class EntitlementService
         // Department ownership is always enforced for students; staff are
         // the only cross-department bypass.
         if ($model instanceof \App\Models\Exam && $model->department_id
-            && (! $user->department_id || (int) $model->department_id !== (int) $user->department_id)) {
+            && (! $user->effectiveDepartmentId() || (int) $model->department_id !== (int) $user->effectiveDepartmentId())) {
             return false;
         }
 
@@ -247,7 +247,7 @@ class EntitlementService
             return true;
         }
 
-        if (! $user->department_id && $model instanceof \App\Models\Exam && $model->department_id) {
+        if (! $user->effectiveDepartmentId() && $model instanceof \App\Models\Exam && $model->department_id) {
             return false;
         }
 
@@ -266,15 +266,15 @@ class EntitlementService
         $contentDepartmentId = $model->department_id ?? null;
 
         if ($contentDepartmentId !== null) {
-            return $user->department_id
-                && (int) $contentDepartmentId === (int) $user->department_id;
+            return $user->effectiveDepartmentId()
+                && (int) $contentDepartmentId === (int) $user->effectiveDepartmentId();
         }
 
         if ($model instanceof \App\Models\StudyMaterial && $model->course_id) {
             $courseDepartmentIds = $model->course?->departments?->pluck('id')->map(fn ($id) => (int) $id);
             if ($courseDepartmentIds && $courseDepartmentIds->isNotEmpty()) {
-                return $user->department_id
-                    && $courseDepartmentIds->contains((int) $user->department_id);
+                return $user->effectiveDepartmentId()
+                    && $courseDepartmentIds->contains((int) $user->effectiveDepartmentId());
             }
         }
 
@@ -293,21 +293,21 @@ class EntitlementService
         if ($contentDepartmentId === null && $model instanceof \App\Models\StudyMaterial && $model->course_id) {
             $courseDepartmentIds = $model->course?->departments?->pluck('id')->map(fn ($id) => (int) $id);
             if ($courseDepartmentIds && $courseDepartmentIds->isNotEmpty()) {
-                return $user->department_id && $courseDepartmentIds->contains((int) $user->department_id)
-                    ? (int) $user->department_id
+                return $user->effectiveDepartmentId() && $courseDepartmentIds->contains((int) $user->effectiveDepartmentId())
+                    ? (int) $user->effectiveDepartmentId()
                     : null;
             }
         }
 
         if ($contentDepartmentId !== null) {
-            if (! $user->department_id || (int) $contentDepartmentId !== (int) $user->department_id) {
+            if (! $user->effectiveDepartmentId() || (int) $contentDepartmentId !== (int) $user->effectiveDepartmentId()) {
                 return null;
             }
 
             return (int) $contentDepartmentId;
         }
 
-        return $user->department_id ? (int) $user->department_id : null;
+        return $user->effectiveDepartmentId() ? (int) $user->effectiveDepartmentId() : null;
     }
 
     /**
