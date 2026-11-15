@@ -234,7 +234,8 @@ class User extends Authenticatable
      */
     public function activeDepartmentSubscription(): ?Subscription
     {
-        if (! $this->department_id) {
+        $departmentId = $this->effectiveDepartmentId();
+        if (! $departmentId) {
             return null;
         }
 
