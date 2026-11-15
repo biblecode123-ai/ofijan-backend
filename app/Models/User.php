@@ -432,7 +432,7 @@ class User extends Authenticatable
      */
     public function isPremiumActive(): bool
     {
-        return \App\Services\DepartmentPremiumService::hasAccess($this, $this->department_id)
+        return \App\Services\DepartmentPremiumService::hasAccess($this, $this->effectiveDepartmentId())
             || $this->isTutorial();
     }
 
