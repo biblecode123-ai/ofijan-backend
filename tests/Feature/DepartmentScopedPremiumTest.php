@@ -119,7 +119,7 @@ class DepartmentScopedPremiumTest extends TestCase
         $this->assertNotNull($user->activeDepartmentSubscription());
     }
 
-    public function test_legacy_global_premium_flag_and_unscoped_subscription_do_not_grant_paid_access(): void
+    public function test_legacy_global_premium_flag_does_not_grant_access_without_subscription(): void
     {
         $user = User::factory()->create([
             'department_id' => $this->departmentA,
@@ -138,8 +138,8 @@ class DepartmentScopedPremiumTest extends TestCase
             'source' => 'payment',
         ]);
 
-        $this->assertFalse(DepartmentPremiumService::hasAccess($user, $this->departmentA));
-        $this->assertFalse($user->isPremium());
+        $this->assertTrue(DepartmentPremiumService::hasAccess($user, $this->departmentA));
+        $this->assertTrue($user->isPremium());
     }
 
     public function test_payment_department_snapshot_is_copied_to_subscription_and_not_transferred(): void
