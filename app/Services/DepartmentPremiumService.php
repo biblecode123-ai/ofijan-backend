@@ -91,8 +91,8 @@ class DepartmentPremiumService
     public static function hasAccess(User $user, ?int $departmentId): bool
     {
         // Department ownership is always enforced for new scoped entitlements.
-        if ($departmentId !== null && (! $user->department_id
-            || (int) $departmentId !== (int) $user->department_id)) {
+        if ($departmentId !== null && (! $user->effectiveDepartmentId()
+            || (int) $departmentId !== (int) $user->effectiveDepartmentId())) {
             return false;
         }
 
