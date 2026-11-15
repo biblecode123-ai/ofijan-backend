@@ -167,6 +167,23 @@ class User extends Authenticatable
     }
 
     /**
+     * Resolve the canonical department id used by entitlement checks.
+     *
+     * Older Ofijan users may still have only the legacy dept_id populated.
+     * Premium authorization must not disappear for those users merely because
+     * the department_id column was introduced later. Prefer the canonical
+     * department_id when present and fall back to dept_id for legacy rows.
+     */
+    public function effectiveDepartmentId(): ?int
+    {
+        $departmentId = $this->department_id ?? $this->dept_id;
+
+        return $departmentId !== null && $departmentId !== ''
+            ? (int) $departmentId
+            : null;
+    }
+
+    /**
      * Check Premium entitlement for the user's current department.
      * Legacy global flags are retained for compatibility but are not
      * authoritative once department-scoped payments are enabled.
@@ -222,7 +239,7 @@ class User extends Authenticatable
         }
 
         $departmentSubscription = $this->subscriptions()
-            ->where('department_id', $this->department_id)
+            ->where('department_id', $departmentId)
             ->where('status', 'active')
             ->where('start_date', '<=', now())
             ->where('end_date', '>', now())
