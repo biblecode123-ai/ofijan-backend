@@ -90,6 +90,35 @@ class DepartmentScopedPremiumTest extends TestCase
         $this->assertFalse(DepartmentPremiumService::hasAccess($user, $this->departmentB));
     }
 
+    public function test_legacy_dept_id_preserves_premium_entitlement(): void
+    {
+        // Older student rows may still have only dept_id populated. The
+        // department migration must not make an already-paid student lose
+        // Premium merely because department_id is null.
+        $user = User::factory()->create([
+            'department_id' => null,
+            'dept_id' => $this->departmentA,
+            'is_premium' => true,
+            'premium_expires_at' => now()->addYear(),
+        ]);
+        $plan = $this->premiumPlan();
+
+        Subscription::create([
+            'user_id' => $user->id,
+            'plan_id' => $plan->id,
+            'department_id' => $this->departmentA,
+            'start_date' => now()->subDay(),
+            'end_date' => now()->addYear(),
+            'status' => 'active',
+            'source' => 'payment',
+        ]);
+
+        $this->assertSame($this->departmentA, $user->effectiveDepartmentId());
+        $this->assertTrue(DepartmentPremiumService::hasAccess($user, $this->departmentA));
+        $this->assertTrue($user->isPremium());
+        $this->assertNotNull($user->activeDepartmentSubscription());
+    }
+
     public function test_legacy_global_premium_flag_and_unscoped_subscription_do_not_grant_paid_access(): void
     {
         $user = User::factory()->create([
