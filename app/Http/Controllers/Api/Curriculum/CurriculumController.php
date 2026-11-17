@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Curriculum;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\Department;
 use App\Models\Chapter;
 use App\Models\Topic;
 use App\Models\SubTopic;
@@ -67,6 +68,74 @@ class CurriculumController extends Controller
         $courses = $query->get();
 
         return response()->json(['data' => $courses]);
+    }
+
+    /**
+     * Export the complete curriculum hierarchy for one department.
+     *
+     * Courses are selected through the department pivot relationship so a
+     * department export cannot accidentally include courses from another
+     * department. Existing database IDs and hierarchy foreign keys are
+     * preserved in the serialized models.
+     */
+    public function exportDepartment(int $departmentId): JsonResponse
+    {
+        $department = Department::with([
+            'college',
+            'courses' => fn ($query) => $query
+                ->orderBy('name')
+                ->with([
+                    'chapters' => fn ($chapterQuery) => $chapterQuery
+                        ->orderBy('order_index')
+                        ->with([
+                            'topics' => fn ($topicQuery) => $topicQuery
+                                ->orderBy('order_index')
+                                ->orderBy('topic_name')
+                                ->with([
+                                    'subTopics' => fn ($subTopicQuery) => $subTopicQuery
+                                        ->orderBy('order_index')
+                                        ->orderBy('sort_order')
+                                        ->orderBy('name'),
+                                ]),
+                        ]),
+                ]),
+        ])->findOrFail($departmentId);
+
+        $courses = $department->courses->map(function (Course $course) use ($department) {
+            $courseData = $course->toArray();
+            // These are export metadata, not new database columns.
+            $courseData['department_id'] = $department->id;
+            $courseData['department_name'] = $department->name;
+
+            return $courseData;
+        })->values();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'format_version' => 1,
+                'department' => $department->only([
+                    'id',
+                    'name',
+                    'abbreviation',
+                    'college_id',
+                    'exam_category_id',
+                    'description',
+                ]) + [
+                    'college' => $department->college?->only(['id', 'name']),
+                ],
+                'courses' => $courses,
+                'counts' => [
+                    'courses' => $courses->count(),
+                    'chapters' => $courses->sum(fn ($course) => count($course['chapters'] ?? [])),
+                    'topics' => $courses->sum(fn ($course) => collect($course['chapters'] ?? [])
+                        ->sum(fn ($chapter) => count($chapter['topics'] ?? []))),
+                    'subtopics' => $courses->sum(fn ($course) => collect($course['chapters'] ?? [])
+                        ->sum(fn ($chapter) => collect($chapter['topics'] ?? [])
+                            ->sum(fn ($topic) => count($topic['sub_topics'] ?? [])))),
+                ],
+            ],
+        ]);
     }
 
     public function showCourse(int $id): JsonResponse
