@@ -82,7 +82,7 @@ class CurriculumController extends Controller
     public function exportDepartment(int $departmentId): JsonResponse
     {
         // order_index is not present in every supported migration path; sort_order is canonical.
-        $subTopicOrderColumn = Schema::hasColumn('sub_topics', 'order_index') ? 'order_index' : 'sort_order';
+        $hasSubTopicOrderIndex = Schema::hasColumn('sub_topics', 'order_index');
 
         $department = Department::with([
             'college',
@@ -96,10 +96,13 @@ class CurriculumController extends Controller
                                 ->orderBy('order_index')
                                 ->orderBy('topic_name')
                                 ->with([
-                                    'subTopics' => fn ($subTopicQuery) => $subTopicQuery
-                                        ->orderBy($subTopicOrderColumn)
-                                        ->orderBy('sort_order')
-                                        ->orderBy('name'),
+                                    'subTopics' => function ($subTopicQuery) use ($hasSubTopicOrderIndex) {
+                                        if ($hasSubTopicOrderIndex) {
+                                            $subTopicQuery->orderBy('order_index');
+                                        }
+
+                                        $subTopicQuery->orderBy('sort_order')->orderBy('name');
+                                    },
                                 ]),
                         ]),
                 ]),
