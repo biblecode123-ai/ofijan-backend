@@ -11,6 +11,7 @@ use App\Models\SubTopic;
 use App\Models\Region;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class CurriculumController extends Controller
 {
@@ -80,6 +81,9 @@ class CurriculumController extends Controller
      */
     public function exportDepartment(int $departmentId): JsonResponse
     {
+        // order_index is not present in every supported migration path; sort_order is canonical.
+        $hasSubTopicOrderIndex = Schema::hasColumn('sub_topics', 'order_index');
+
         $department = Department::with([
             'college',
             'courses' => fn ($query) => $query
@@ -92,10 +96,13 @@ class CurriculumController extends Controller
                                 ->orderBy('order_index')
                                 ->orderBy('topic_name')
                                 ->with([
-                                    'subTopics' => fn ($subTopicQuery) => $subTopicQuery
-                                        ->orderBy('order_index')
-                                        ->orderBy('sort_order')
-                                        ->orderBy('name'),
+                                    'subTopics' => function ($subTopicQuery) use ($hasSubTopicOrderIndex) {
+                                        if ($hasSubTopicOrderIndex) {
+                                            $subTopicQuery->orderBy('order_index');
+                                        }
+
+                                        $subTopicQuery->orderBy('sort_order')->orderBy('name');
+                                    },
                                 ]),
                         ]),
                 ]),
