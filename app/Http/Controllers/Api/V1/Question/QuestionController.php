@@ -53,7 +53,7 @@ class QuestionController extends BaseController
                 'topic.chapter.course',
                 'subTopic.topic.chapter.course',
                 'options', 'createdBy', 'instructions', 'passage.instructions',
-                'group.instructions', 'exam', 'matchingPairs',
+                'group.instructions', 'exam', 'exams:id', 'matchingPairs',
             ]);
 
             // Hierarchy filters use the canonical SubTopic -> Topic -> Chapter -> Course chain.
