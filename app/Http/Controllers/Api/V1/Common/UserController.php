@@ -542,19 +542,28 @@ class UserController extends BaseController
      */
     public function resetPassword(Request $request, $id): \Illuminate\Http\JsonResponse
     {
-        $user = User::findOrFail($id);
-
         $validator = Validator::make($request->all(), [
             'password' => 'required|string|min:8',
+            'password_confirmation' => 'required|string|same:password',
         ]);
 
         if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
+            return response()->json([
+                'message' => 'Validation failed',
+                'errors' => $validator->errors(),
+            ], 422);
         }
 
-        $user->update(['password' => Hash::make($request->password)]);
+        $user = User::findOrFail($id);
 
-        return response()->json(['message' => 'Password reset successfully']);
+        $user->update([
+            'password' => Hash::make($request->password),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Password reset successfully',
+        ]);
     }
 
     /**
