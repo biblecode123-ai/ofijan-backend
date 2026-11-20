@@ -129,7 +129,10 @@ class CurriculumTransferController extends Controller
             return $payload;
         }
 
-        return response()->json($this->service->buildValidationReport($payload));
+        $targetDeptId = $request->query('department_id') ?? $request->input('department_id');
+        $targetDeptId = is_numeric($targetDeptId) && (int) $targetDeptId > 0 ? (int) $targetDeptId : null;
+
+        return response()->json($this->service->buildValidationReport($payload, $targetDeptId));
     }
 
     /**
@@ -146,9 +149,11 @@ class CurriculumTransferController extends Controller
         }
 
         $strategy = (string) ($request->query('strategy') ?? $request->input('strategy', 'create'));
+        $targetDeptId = $request->query('department_id') ?? $request->input('department_id');
+        $targetDeptId = is_numeric($targetDeptId) && (int) $targetDeptId > 0 ? (int) $targetDeptId : null;
 
         try {
-            return response()->json($this->service->import($payload, $strategy));
+            return response()->json($this->service->import($payload, $strategy, $targetDeptId));
         } catch (CurriculumImportException $exception) {
             return $this->handleImportException($exception);
         } catch (Throwable $exception) {
