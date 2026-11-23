@@ -253,10 +253,10 @@ class CurriculumTransferController extends Controller
             return response()->json([
                 'success' => false,
                 'valid' => false,
-                'message' => 'The uploaded file is larger than the 5 MB import limit.',
+                'message' => 'The uploaded file is larger than the 10 MB import limit.',
                 'schema_version' => null,
                 'totals' => ['courses' => 0, 'chapters' => 0, 'topics' => 0, 'subtopics' => 0],
-                'errors' => [['path' => '$', 'message' => 'The uploaded file is larger than the 5 MB import limit.']],
+                'errors' => [['path' => '$', 'message' => 'The uploaded file is larger than the 10 MB import limit.']],
                 'warnings' => [],
                 'duplicates' => [],
             ], 413);
