@@ -51,7 +51,9 @@ class CurriculumTransferService
     public const MAX_PAYLOAD_BYTES = 10 * 1024 * 1024;
 
     /** Maximum number of messages returned per bucket, so a broken file cannot flood the client. */
-    private const MAX_MESSAGES = 500;
+    // Large departmental blueprints can legitimately produce hundreds of validation findings.
+    // Keep the report bounded, but do not truncate common multi-course reports at 500 entries.
+    private const MAX_MESSAGES = 5000;
 
     /** Subtopics are inserted in chunks to keep the query count low on large files. */
     private const INSERT_CHUNK = 500;
@@ -710,7 +712,11 @@ class CurriculumTransferService
         }
 
         // Strict envelope check for Ofijan export documents
-        $isBlueprint = isset($payload['department']['core_courses']) || isset($payload['department']['exit_exam_core_courses']) || isset($payload['courses']);
+        $isBlueprint = isset($payload['department']['core_courses'])
+            || isset($payload['department']['supporting_courses'])
+            || isset($payload['department']['exit_exam_core_courses'])
+            || isset($payload['department']['additional_supporting_courses'])
+            || isset($payload['courses']);
         $type = $payload['type'] ?? null;
 
         if (!$isBlueprint) {
