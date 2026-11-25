@@ -287,7 +287,12 @@ class SubscriptionPaymentService
             // A delayed provider success can arrive after an earlier failed
             // notification closed the request. A fresh server verification
             // may reconcile that same Chapa transaction; manual methods cannot.
-            if (!$payment->isActionable() && !$isLateVerifiedChapaSuccess) {
+            // isActionable() covers manual receipts only (Chapa is gateway-managed),
+            // so a verified Chapa payment is checked against its own open statuses.
+            $canApprove = $isVerifiedChapaPayment
+                ? (in_array($payment->status, ['pending', 're_upload_requested'], true) || $isLateVerifiedChapaSuccess)
+                : $payment->isActionable();
+            if (!$canApprove) {
                 throw new \Exception('Payment can only be approved when status is pending or re-upload-requested.');
             }
 
