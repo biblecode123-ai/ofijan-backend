@@ -1,0 +1,130 @@
+[
+  {
+    "topic": "General Pharmacy",
+    "question_text": "Belonging to a profession brings a range of benefits but it also attracts a range of obligations. Which of the following is not an obligation associated with being a professional?",
+    "options": [
+      {"label": "A", "text": "To act in the best interests of patients.", "is_correct": 0},
+      {"label": "B", "text": "To apply a high degree of skill and knowledge to their work.", "is_correct": 0},
+      {"label": "C", "text": "To be objective and non-judgemental.", "is_correct": 0},
+      {"label": "D", "text": "To use specialized information and operate under a monopoly.", "is_correct": 1}
+    ],
+    "answer": "D",
+    "explanation": "Operating under a monopoly is a privilege/benefit granted by society, not an obligation. Obligations include acting in patients' best interests, applying high skill, and being objective. Monopoly is a characteristic/benefit of a profession, not a duty.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "topic": "General Pharmacy",
+    "question_text": "Which of the following auxiliary labels requires before dispensing an Oral Suspension of Posaconazole?",
+    "options": [
+      {"label": "A", "text": "Take on an empty stomach.", "is_correct": 0},
+      {"label": "B", "text": "May cause drowsiness.", "is_correct": 0},
+      {"label": "C", "text": "For ear use only.", "is_correct": 0},
+      {"label": "D", "text": "Shake well before use.", "is_correct": 1}
+    ],
+    "answer": "D",
+    "explanation": "Posaconazole oral suspension is a suspension—drug particles settle over time. Shaking redisperses particles evenly so the patient receives the correct dose. This is the required auxiliary label for any suspension.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "topic": "General Pharmacy",
+    "question_text": "A pharmacist receives a new prescription for amoxicillin/clavulanate potassium 500 mg. The prescription reads 1 tab po bid for 10 days. A technician fills the prescription using 250 mg instead since the pharmacy is out of stock of 500 mg tablets. The pharmacist doing the final check should:",
+    "options": [
+      {"label": "A", "text": "Fill the prescription as it is.", "is_correct": 0},
+      {"label": "B", "text": "Call the physician and get approval regarding this switch.", "is_correct": 1},
+      {"label": "C", "text": "Not fill the prescription.", "is_correct": 0},
+      {"label": "D", "text": "Fill the prescription but counsel and inform the patient about this switch.", "is_correct": 0}
+    ],
+    "answer": "B",
+    "explanation": "Substituting a different strength without prescriber approval is inappropriate. While 250 mg could be given as 2 tablets to equal 500 mg, this changes directions and may confuse the patient. The pharmacist must contact the prescriber for approval of any change in strength, formulation, or directions.",
+    "blooms_level": "Applying"
+  },
+  {
+    "topic": "Behavioral Science",
+    "question_text": "Which of these is not a reason why a knowledge of behavioral and social sciences is important to pharmacists?",
+    "options": [
+      {"label": "A", "text": "It can help us to understand patients better", "is_correct": 0},
+      {"label": "B", "text": "It can improve adherence to medication", "is_correct": 0},
+      {"label": "C", "text": "It can help to build a concordant relationship with patients", "is_correct": 0},
+      {"label": "D", "text": "Knowing what people are thinking is more important than knowledge of medicines", "is_correct": 1}
+    ],
+    "answer": "D",
+    "explanation": "Behavioral and social sciences help pharmacists understand patients, improve adherence, and build relationships. However, claiming that 'knowing what people are thinking is more important than knowledge of medicines' is false—pharmacists must have comprehensive knowledge of medicines as their core expertise. Behavioral sciences complement, not replace, pharmacological knowledge.",
+    "blooms_level": "Evaluating"
+  },
+  {
+    "topic": "Pharmaceutics",
+    "question_text": "What will be the primarily concern regarding a patient when you dispense a lactose based formulation?",
+    "options": [
+      {"label": "A", "text": "Patient's hypersensitivity for lactose", "is_correct": 1},
+      {"label": "B", "text": "Lactose stability in the formulation", "is_correct": 0},
+      {"label": "C", "text": "Possible occurrence of lactic acidosis", "is_correct": 0},
+      {"label": "D", "text": "Patient acceptance of the formulation", "is_correct": 0}
+    ],
+    "answer": "A",
+    "explanation": "Lactose is a common excipient in tablets/capsules. Patients with lactose intolerance or hypersensitivity (rare but possible) may experience GI symptoms. The primary concern is whether the patient has a known sensitivity or intolerance to lactose. Lactic acidosis is not a concern with oral lactose.",
+    "blooms_level": "Applying"
+  },
+  {
+    "topic": "Pharmaceutics",
+    "question_text": "A hood is often used during the drug compounding process. Which of the following describes the main function of a compounding hood?",
+    "options": [
+      {"label": "A", "text": "Maintains a specific air temperature", "is_correct": 0},
+      {"label": "B", "text": "Prevent a pharmacist from adding too little or too much of a material", "is_correct": 0},
+      {"label": "C", "text": "Prevents particles from entering or leaving the area", "is_correct": 1},
+      {"label": "D", "text": "Sterilizes all materials in the area", "is_correct": 0}
+    ],
+    "answer": "C",
+    "explanation": "A compounding hood (laminar flow hood or biological safety cabinet) provides a controlled environment that prevents contamination. It maintains air quality by filtering particles and creating a barrier that prevents particles from entering (protecting the product) or leaving (protecting the operator). It does not maintain temperature, measure quantities, or sterilize materials.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "topic": "General Pharmacy",
+    "question_text": "The three most major activities of full-service pharmaceutical companies include:",
+    "options": [
+      {"label": "A", "text": "Research and Development, Manufacturing and Operations, and Marketing and Sales.", "is_correct": 1},
+      {"label": "B", "text": "Research and Development, Business Development, and Marketing and Sales", "is_correct": 0},
+      {"label": "C", "text": "Regulatory, Manufacturing and Operations, and Business Development", "is_correct": 0},
+      {"label": "D", "text": "Marketing and Sales, Corporate and Administrative, and Research and Development", "is_correct": 0}
+    ],
+    "answer": "A",
+    "explanation": "Full-service pharmaceutical companies engage in: Research & Development (R&D) – discovering and developing new drugs, Manufacturing & Operations – producing and packaging drugs, Marketing & Sales – promoting and selling products. Business development, regulatory affairs, and corporate functions are supporting activities.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "topic": "General Pharmacy",
+    "question_text": "True or false: API manufacturing and drug product manufacturing are housed at the same manufacturing facility.",
+    "options": [
+      {"label": "A", "text": "True", "is_correct": 0},
+      {"label": "B", "text": "False", "is_correct": 1}
+    ],
+    "answer": "B",
+    "explanation": "API manufacturing and drug product (finished dosage form) manufacturing are typically separate facilities. APIs are often manufactured by specialized chemical companies, while drug products are manufactured by pharmaceutical companies. Even when a company does both, they are usually in separate facilities.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "topic": "Pharmaceutics",
+    "question_text": "Manufacturing operations ends with product packaging. Which of the following is NOT included in the purposes that packaging serves?",
+    "options": [
+      {"label": "A", "text": "Protecting the product", "is_correct": 0},
+      {"label": "B", "text": "Identifying the product in the eyes of customers", "is_correct": 0},
+      {"label": "C", "text": "Assuring the product maintains efficacy during its shelf life.", "is_correct": 0},
+      {"label": "D", "text": "Tracking the product", "is_correct": 1}
+    ],
+    "answer": "D",
+    "explanation": "Packaging serves to protect the product, identify it, and assure efficacy during shelf life. Tracking the product is a function of serialization, barcoding, and supply chain management systems—not a primary purpose of packaging itself.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "topic": "Pharmaceutics",
+    "question_text": "Sunscreens should generally not be used in children < 6 months of age because",
+    "options": [
+      {"label": "A", "text": "Infants produce too much sweat, which can dilute the sunscreen.", "is_correct": 0},
+      {"label": "B", "text": "The metabolic and excretory systems of infants are not fully developed.", "is_correct": 1},
+      {"label": "C", "text": "Overexposure to the sun can interfere with vitamin D production.", "is_correct": 0},
+      {"label": "D", "text": "Infants have a lot of dermal melanin, which causes them to burn more easily.", "is_correct": 0}
+    ],
+    "answer": "B",
+    "explanation": "Infants under 6 months have immature metabolic and excretory systems, making them more vulnerable to systemic absorption of sunscreen chemicals. They also have a higher surface area to body weight ratio, increasing absorption risk.",
+    "blooms_level": "Understanding"
+  }
+]

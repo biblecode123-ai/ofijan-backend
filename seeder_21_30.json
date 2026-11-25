@@ -1,0 +1,82 @@
+[
+  {
+    "id": 21,
+    "question": "A pharmacist, who is working at a zonal health department, was asked to perform economic analysis to help make the choice between introducing a new medication for the treatment of cancer and buying ambulances for maternal and child health services. The pharmacist identified both costs and benefits in monetary terms. Which economic evaluation technique is most appropriate in this case?",
+    "options": ["Cost minimization analysis", "Cost utility analysis", "Cost effectiveness analysis", "Cost benefit analysis"],
+    "correctAnswer": "d",
+    "explanation": "Cost-benefit analysis (CBA) compares costs and benefits of different interventions, all expressed in monetary terms. Since the pharmacist identified both costs and benefits in monetary terms, CBA is the appropriate technique.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 22,
+    "question": "A 46-year-old patient who was being treated for uncontrolled hypertension, finally died with a hemorrhagic stroke after admission in hospital for a long period of time. The physician claimed the death is natural death. In contrast, the pharmacist reported that the death is because of medication error. What is the first measure that can be taken to reveal the truths behind this case?",
+    "options": ["Reviewing the patient's medical records", "Collecting information from the attendants", "Reviewing relevant clinical trial findings", "Consulting a senior clinical pharmacist"],
+    "correctAnswer": "a",
+    "explanation": "The first step in investigating a suspected medication error is to review the patient's medical records, including medication orders, administration records, progress notes, and laboratory results.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 23,
+    "question": "A pharmacist was asked to advise on the most appropriate transport timing for a safe delivery of products to lower level health facilities. What is the most appropriate timing for safe transportation?",
+    "options": ["Start driving early in the day", "Start driving in the afternoon", "Start driving at midnight", "Start driving in the evening"],
+    "correctAnswer": "a",
+    "explanation": "Starting transportation early in the day allows for ample daylight, avoids extreme midday heat, and provides sufficient time to reach the destination before nightfall.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 24,
+    "question": "A 26-year-old pregnant woman came to a community pharmacy requesting for an advice on the ways of inducing abortion. She narrated that she gets pregnant after having a sexual intercourse with a family member two months back. What is the most likely legal claim for the woman's case?",
+    "options": ["Rape", "Incest", "Adultery", "Fornication"],
+    "correctAnswer": "b",
+    "explanation": "Sexual intercourse between family members is legally defined as incest.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 25,
+    "question": "A referral hospital has a policy of unpacking and checking stock items when receiving them from suppliers. The hospital management asked the medical store manager to recommend the ideal number of people who should perform unpacking and checking of stock. What is the most appropriate number of people to conduct the unpacking and checking?",
+    "options": ["One", "Four", "Two", "Three"],
+    "correctAnswer": "c",
+    "explanation": "The ideal number of people to perform unpacking and checking of stock is two. This allows for verification and cross-checking, reducing errors and ensuring accountability.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 26,
+    "question": "A pharmacist, working in the warehouse of a pharmaceutical industry, was checking the labeling information on the products. This information is important to determine the identity of the product. What information is most likely assessed by the pharmacist?",
+    "options": ["Product batch number", "Re-test period of Active agent", "Manufacturing date of inputs", "Name of product consumer"],
+    "correctAnswer": "a",
+    "explanation": "The batch number is the primary identifier for a specific batch of product, allowing traceability in case of recalls or quality issues.",
+    "bloomsLevel": "Remembering"
+  },
+  {
+    "id": 27,
+    "question": "A physician requested a pharmacist assigned to a medical ward about the evidence supporting addition of Spironolactone to the regimen containing standard dose of Metoprolol, aspirin and enalapril for heart failure patient. Verification of patient background information showed the raised serum creatinine level to 1.9mg/dl. What is the most appropriate category of ultimate question for this query?",
+    "options": ["Compatibility", "Safety", "Administration", "Availability"],
+    "correctAnswer": "b",
+    "explanation": "The query involves adding Spironolactone to a heart failure regimen in a patient with raised serum creatinine. Spironolactone can cause hyperkalemia, especially in renal impairment. The ultimate question category is Safety.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 28,
+    "question": "Ethiopian Food and Drug Administration Authority sent a team of experts to evaluate the operational status of a particular drug importer and distributor for the purpose of relicensing. The team wants to evaluate the cold chain supply system of the pharmaceuticals. What is the most likely critical aspect that the team will examine?",
+    "options": ["The temperature monitoring system of the cold chain", "The cleaning procedure implemented for the room", "The location of the warehouse designated for the drug", "The human expertise assigned to handle the drug dispatch"],
+    "correctAnswer": "a",
+    "explanation": "The critical aspect of a cold chain supply system is the temperature monitoring system, which ensures that temperature-sensitive pharmaceuticals are maintained within the required temperature range throughout storage and distribution.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 29,
+    "question": "A pharmacist compounded a formulation which is in constant intimate contact with the primary pack. The formulation requires sterility and greater quality from a pack to 'take nothing out of the product or add nothing in'. What is the most likely dosage form formulated in the above case?",
+    "options": ["Nasal liquid", "Rectal liquid", "Injectable liquid", "Oral liquid"],
+    "correctAnswer": "c",
+    "explanation": "Injectable liquids (parenterals) require sterility and are in direct contact with their primary container, which must be inert.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 30,
+    "question": "The methods of determining the actual value at which data tend to concentrate are called measures of central tendency. Having the average position and being affected by the number of items than the extreme value expresses one of the measures of central tendency of a dataset. What is the most likely measure of central tendency the above description refers to?",
+    "options": ["Mean", "Mode", "Range", "Median"],
+    "correctAnswer": "a",
+    "explanation": "The mean (average) is the measure of central tendency that takes into account all values in the dataset and is affected by the number of items.",
+    "bloomsLevel": "Remembering"
+  }
+]

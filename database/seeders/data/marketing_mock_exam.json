@@ -1,0 +1,739 @@
+[
+  {
+    "topic": "Marketing",
+    "question_text": "A company must be able to effectively reach and serve a chosen market segment. This relates to which condition of effective segmentation?",
+    "explanation": "Accessibility means the segment must be reachable and serveable through available distribution channels and marketing efforts.",
+    "options": [
+      {"label": "a", "text": "Substantiality", "is_correct": 0},
+      {"label": "b", "text": "Accessibility", "is_correct": 1},
+      {"label": "c", "text": "Differentiability", "is_correct": 0},
+      {"label": "d", "text": "Actionability", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "Customers' expectation could be aroused from all except",
+    "explanation": "Customer expectations are formed through conscious experiences and external influences.",
+    "options": [
+      {"label": "a", "text": "From his/her unconscious part of the brain", "is_correct": 1},
+      {"label": "b", "text": "From what the customers know in previous purchase of services", "is_correct": 0},
+      {"label": "c", "text": "From what he/she have heard from friends", "is_correct": 0},
+      {"label": "d", "text": "From the customers personal need", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "Dissonance-reducing buying behavior occurs when:",
+    "explanation": "It occurs when consumers are highly involved in the purchase but perceive little difference among brands.",
+    "options": [
+      {"label": "a", "text": "There are many options but little difference", "is_correct": 1},
+      {"label": "b", "text": "The buyer is not involved in the decision", "is_correct": 0},
+      {"label": "c", "text": "There's a clear brand preference", "is_correct": 0},
+      {"label": "d", "text": "The consumer buys habitually", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Electronic Commerce",
+    "question_text": "Electronic cash is based on cryptographic system is",
+    "explanation": "Digital signatures verify the authenticity and integrity of electronic messages and transactions.",
+    "options": [
+      {"label": "a", "text": "Digital signatures", "is_correct": 1},
+      {"label": "b", "text": "Digital currency", "is_correct": 0},
+      {"label": "c", "text": "Public keys", "is_correct": 0},
+      {"label": "d", "text": "Encrypted key", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "International Marketing",
+    "question_text": "How do the vast majority of services enter a foreign market?",
+    "explanation": "Services use licensing, franchising, or direct investment.",
+    "options": [
+      {"label": "a", "text": "Licensing, franchising, or direct investment", "is_correct": 1},
+      {"label": "b", "text": "Importing", "is_correct": 0},
+      {"label": "c", "text": "Brokers", "is_correct": 0},
+      {"label": "d", "text": "Exporting", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Research Methodology",
+    "question_text": "Identify the wrong statement about qualitative research.",
+    "explanation": "Qualitative research involves non-quantitative data and subjective interpretation. Statement (d) describes quantitative research.",
+    "options": [
+      {"label": "a", "text": "It is a function of researcher's insight and impressions", "is_correct": 0},
+      {"label": "b", "text": "It involves study of non-quantitative data", "is_correct": 0},
+      {"label": "c", "text": "It involves use of techniques such as unstructured interview and group interview", "is_correct": 0},
+      {"label": "d", "text": "It involves study of data which can be quantitatively expressed in a formal and rigid fashion and its analysis and interpretation", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "Research Methodology",
+    "question_text": "Identify the wrong statement about ratio scale.",
+    "explanation": "Ratio scales have a true zero point, unlike interval scales which have an arbitrary zero point.",
+    "options": [
+      {"label": "a", "text": "Multiplication and division can only be used with the ratio scale", "is_correct": 0},
+      {"label": "b", "text": "Have an arbitrary zero point with numbers placed at equally appearing intervals", "is_correct": 1},
+      {"label": "c", "text": "It represents the actual amounts variables", "is_correct": 0},
+      {"label": "d", "text": "It measures of physical dimensions", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Innovation Management",
+    "question_text": "Innovations tend to take place in",
+    "explanation": "Advanced economies have the resources, infrastructure, and demand to support significant innovation.",
+    "options": [
+      {"label": "a", "text": "LDCs (Less Developed Countries)", "is_correct": 0},
+      {"label": "b", "text": "Hot/developed countries", "is_correct": 0},
+      {"label": "c", "text": "Cold countries", "is_correct": 0},
+      {"label": "d", "text": "Advanced/moderate countries", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "Experiential Marketing",
+    "question_text": "Is creating experience that is being a part of sub-culture or being part of brand community.",
+    "explanation": "Relate marketing is about connecting individuals to a broader brand community or social group.",
+    "options": [
+      {"label": "a", "text": "Act marketing", "is_correct": 0},
+      {"label": "b", "text": "Relate marketing", "is_correct": 1},
+      {"label": "c", "text": "Sense marketing", "is_correct": 0},
+      {"label": "d", "text": "Feel marketing", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Integrated Marketing Communication",
+    "question_text": "Is the extent to which the various communication options share the same meaning.",
+    "explanation": "Commonality ensures consistency across all communication channels.",
+    "options": [
+      {"label": "a", "text": "Complementarity", "is_correct": 0},
+      {"label": "b", "text": "Conformability", "is_correct": 0},
+      {"label": "c", "text": "Commonality", "is_correct": 1},
+      {"label": "d", "text": "Contribution", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Consumer Behavior",
+    "question_text": "Learning in consumer behavior is primarily:",
+    "explanation": "Learning is primarily a result of behavioral conditioning or cognitive processes.",
+    "options": [
+      {"label": "a", "text": "Spontaneous", "is_correct": 0},
+      {"label": "b", "text": "Government-influenced", "is_correct": 0},
+      {"label": "c", "text": "Genetic", "is_correct": 0},
+      {"label": "d", "text": "Behavioral or cognitive", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "Marketing Strategy",
+    "question_text": "McDonald's, a global leader in the fast-food industry, exemplifies successful franchising.",
+    "explanation": "Franchising allows a business to expand by granting others the right to use its business model and brand.",
+    "options": [
+      {"label": "a", "text": "Strategic alliance", "is_correct": 0},
+      {"label": "b", "text": "Franchising", "is_correct": 1},
+      {"label": "c", "text": "Licensing", "is_correct": 0},
+      {"label": "d", "text": "Wholly owned subsidiary", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Consumer Behavior",
+    "question_text": "Motivation can be described as:",
+    "explanation": "Motivation is the internal drive that compels individuals to act toward a goal.",
+    "options": [
+      {"label": "a", "text": "Price sensitivity", "is_correct": 0},
+      {"label": "b", "text": "Peer influence", "is_correct": 0},
+      {"label": "c", "text": "Brand positioning", "is_correct": 0},
+      {"label": "d", "text": "A driving force behind behavior", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "Marketing Strategy",
+    "question_text": "Mr. Gemechu has his own company and he segmented his customers based on their interest and positioning them about all over company products. But still, consumers have blurred ideas about his company's product, and they need more information from him. So what types of positioning errors did he face?",
+    "explanation": "Under positioning occurs when consumers have an unclear or blurred idea about the brand's unique value.",
+    "options": [
+      {"label": "a", "text": "Over positioning", "is_correct": 0},
+      {"label": "b", "text": "Confused positioning", "is_correct": 0},
+      {"label": "c", "text": "Double positioning", "is_correct": 0},
+      {"label": "d", "text": "Under positioning", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "Consumer Behavior",
+    "question_text": "Perception is defined as:",
+    "explanation": "Perception is the process of selecting, organizing, and interpreting information to form a meaningful picture.",
+    "options": [
+      {"label": "a", "text": "Emotional attachment", "is_correct": 0},
+      {"label": "b", "text": "Learning through repetition", "is_correct": 0},
+      {"label": "c", "text": "Buying behavior", "is_correct": 0},
+      {"label": "d", "text": "Mental interpretation of information", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "Segmentation",
+    "question_text": "Segmenting consumers based on their lifestyle, values, and personality is known as:",
+    "explanation": "Psychographic segmentation focuses on psychological factors like lifestyle, personality, and values.",
+    "options": [
+      {"label": "a", "text": "Demographic segmentation", "is_correct": 0},
+      {"label": "b", "text": "Psychographic segmentation", "is_correct": 1},
+      {"label": "c", "text": "Behavioral segmentation", "is_correct": 0},
+      {"label": "d", "text": "Geographic segmentation", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Service Marketing",
+    "question_text": "Services are produced and consumed simultaneously; they cannot be stored either prior to or after the service encounter. This is referred to as;",
+    "explanation": "Perishability means services cannot be stored or inventoried.",
+    "options": [
+      {"label": "a", "text": "Inseparability", "is_correct": 0},
+      {"label": "b", "text": "Perishability", "is_correct": 1},
+      {"label": "c", "text": "Lack of ownership", "is_correct": 0},
+      {"label": "d", "text": "Intangibility", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Distribution Strategy",
+    "question_text": "Some firms use only one wholesaler, retailer, or distributor because of the technical complexity nature of the product. Which type of distribution system is it?",
+    "explanation": "Exclusive distribution is a strategy where only one or a very limited number of intermediaries are granted the right to distribute a product.",
+    "options": [
+      {"label": "a", "text": "Mixed approach", "is_correct": 0},
+      {"label": "b", "text": "Selective distribution", "is_correct": 0},
+      {"label": "c", "text": "Exclusive distribution", "is_correct": 1},
+      {"label": "d", "text": "Intensive distribution", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Service Marketing",
+    "question_text": "Tax advice and counseling are examples of:",
+    "explanation": "Tax advice and counseling are pure services—they are intangible.",
+    "options": [
+      {"label": "a", "text": "Tangible Product with some services", "is_correct": 0},
+      {"label": "b", "text": "Combination", "is_correct": 0},
+      {"label": "c", "text": "Pure services", "is_correct": 1},
+      {"label": "d", "text": "Pure tangible product", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Business Strategy",
+    "question_text": "The easiest method of payment is the exchange of unencrypted credit card over a public network. This form of credit card is:",
+    "explanation": "Payment using plain credit card details involves transmitting unencrypted information, making it insecure but easy.",
+    "options": [
+      {"label": "a", "text": "Payment using third party verification", "is_correct": 0},
+      {"label": "b", "text": "Payment using plain credit card details", "is_correct": 1},
+      {"label": "c", "text": "Payment using electronic cash", "is_correct": 0},
+      {"label": "d", "text": "Payment using locked credit card details", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Consumer Buying Decision",
+    "question_text": "The first stage in the consumer buying decision process is:",
+    "explanation": "Need recognition is the first stage where the consumer recognizes a problem or need.",
+    "options": [
+      {"label": "a", "text": "Information search", "is_correct": 0},
+      {"label": "b", "text": "Purchase decision", "is_correct": 0},
+      {"label": "c", "text": "Need recognition", "is_correct": 1},
+      {"label": "d", "text": "Evaluation of alternatives", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Innovation Management",
+    "question_text": "Which entrepreneurship process involves the transition of a creative idea into a useful application?",
+    "explanation": "Innovation is the process of translating a creative idea into a practical, useful application.",
+    "options": [
+      {"label": "a", "text": "Incubation", "is_correct": 0},
+      {"label": "b", "text": "Creativity", "is_correct": 0},
+      {"label": "c", "text": "Immersion", "is_correct": 0},
+      {"label": "d", "text": "Innovation", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "International Marketing",
+    "question_text": "A local Ethiopian beverage company recognizes that while the product can remain the same, the advertising message should change to resonate with cultural preferences in different regions. This approach exemplifies:",
+    "explanation": "Communications adaptation means keeping the product unchanged but adapting the promotional message.",
+    "options": [
+      {"label": "a", "text": "Advertising standardization", "is_correct": 0},
+      {"label": "b", "text": "Communications adaptation", "is_correct": 1},
+      {"label": "c", "text": "Product adaptation", "is_correct": 0},
+      {"label": "d", "text": "Dual adaptation", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "International Business",
+    "question_text": "An Ethiopian textile manufacturer is considering using a payment method that ensures they receive payment before the goods are shipped, which minimizes their risk. This payment method is known as:",
+    "explanation": "Cash-in-advance requires the buyer to pay before goods are shipped.",
+    "options": [
+      {"label": "a", "text": "Documentary collections", "is_correct": 0},
+      {"label": "b", "text": "Letter of credit", "is_correct": 0},
+      {"label": "c", "text": "Cash-in-advance", "is_correct": 1},
+      {"label": "d", "text": "Open account", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Management",
+    "question_text": "If a manager believes that all employees are inherently motivated and trustworthy, which perceptual distortion might they be exhibiting?",
+    "explanation": "Projection is attributing one's own characteristics, attitudes, or feelings to others.",
+    "options": [
+      {"label": "a", "text": "Halo effect", "is_correct": 0},
+      {"label": "b", "text": "Projection", "is_correct": 1},
+      {"label": "c", "text": "Stereotyping", "is_correct": 0},
+      {"label": "d", "text": "Selective perception", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Management",
+    "question_text": "If you were leading a team in a matrix structure, what essential skill would you need to develop among team members?",
+    "explanation": "In a matrix structure, employees report to both functional and project managers.",
+    "options": [
+      {"label": "a", "text": "Avoidance of conflict with other departments", "is_correct": 0},
+      {"label": "b", "text": "Strict adherence to a single chain of command", "is_correct": 0},
+      {"label": "c", "text": "Focus on individual tasks rather than team goals", "is_correct": 0},
+      {"label": "d", "text": "Ability to manage multiple reporting relationships", "is_correct": 1}
+    ]
+  },
+  {
+    "topic": "Leadership",
+    "question_text": "In a training session on Behavioral Leadership Theories, what activity would best demonstrate the concept of 'initiating structure'?",
+    "explanation": "Initiating structure is a leadership behavior focused on defining roles, tasks, and work processes.",
+    "options": [
+      {"label": "a", "text": "Creating a detailed task assignment chart for team members.", "is_correct": 1},
+      {"label": "b", "text": "Encouraging team brainstorming sessions.", "is_correct": 0},
+      {"label": "c", "text": "Facilitating a group discussion about team dynamics.", "is_correct": 0},
+      {"label": "d", "text": "Allowing employees to set their own goals.", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing Strategy",
+    "question_text": "What is the primary objective of a competitive analysis?",
+    "explanation": "To understand the strengths and weaknesses of current and potential competitors.",
+    "options": [
+      {"label": "a", "text": "To reduce marketing costs", "is_correct": 0},
+      {"label": "b", "text": "To understand competitors' strengths and weaknesses", "is_correct": 1},
+      {"label": "c", "text": "To increase production speed", "is_correct": 0},
+      {"label": "d", "text": "To eliminate the need for advertising", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Business Strategy",
+    "question_text": "What does a cost leadership strategy aim to achieve?",
+    "explanation": "To achieve a competitive advantage by having the lowest costs in the industry.",
+    "options": [
+      {"label": "a", "text": "Higher product quality", "is_correct": 0},
+      {"label": "b", "text": "Lowest costs in the industry", "is_correct": 1},
+      {"label": "c", "text": "Stronger brand awareness", "is_correct": 0},
+      {"label": "d", "text": "Better customer service", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is a 'marketing plan'?",
+    "explanation": "A document that outlines the company's marketing strategy and tactics to achieve its objectives.",
+    "options": [
+      {"label": "a", "text": "A list of employees", "is_correct": 0},
+      {"label": "b", "text": "A document outlining marketing strategy and tactics", "is_correct": 1},
+      {"label": "c", "text": "A report on company profits", "is_correct": 0},
+      {"label": "d", "text": "A product manual", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Consumer Behavior",
+    "question_text": "What is 'post-purchase dissonance'?",
+    "explanation": "The feeling of regret or discomfort after making a purchase, often when comparing alternatives.",
+    "options": [
+      {"label": "a", "text": "The joy of purchasing", "is_correct": 0},
+      {"label": "b", "text": "The feeling of regret after a purchase", "is_correct": 1},
+      {"label": "c", "text": "The process of searching for products", "is_correct": 0},
+      {"label": "d", "text": "The decision to buy a product", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'market skimming'?",
+    "explanation": "Setting high initial prices for a new product to maximize revenue.",
+    "options": [
+      {"label": "a", "text": "Setting low initial prices", "is_correct": 0},
+      {"label": "b", "text": "Setting high initial prices", "is_correct": 1},
+      {"label": "c", "text": "Charging the same price as competitors", "is_correct": 0},
+      {"label": "d", "text": "Giving products away for free", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'penetration pricing'?",
+    "explanation": "Setting low initial prices to gain market share quickly.",
+    "options": [
+      {"label": "a", "text": "Setting high initial prices", "is_correct": 0},
+      {"label": "b", "text": "Setting low initial prices", "is_correct": 1},
+      {"label": "c", "text": "Charging the same price as competitors", "is_correct": 0},
+      {"label": "d", "text": "Giving products away for free", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Business Strategy",
+    "question_text": "What is 'product differentiation'?",
+    "explanation": "The process of making a product stand out from competitors.",
+    "options": [
+      {"label": "a", "text": "Making a product identical to others", "is_correct": 0},
+      {"label": "b", "text": "Making a product stand out from competitors", "is_correct": 1},
+      {"label": "c", "text": "Decreasing the price of a product", "is_correct": 0},
+      {"label": "d", "text": "Focusing only on advertising", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'conversion rate'?",
+    "explanation": "The percentage of visitors who take a desired action.",
+    "options": [
+      {"label": "a", "text": "The number of visitors", "is_correct": 0},
+      {"label": "b", "text": "The percentage of visitors who take a desired action", "is_correct": 1},
+      {"label": "c", "text": "The amount of profit made", "is_correct": 0},
+      {"label": "d", "text": "The amount of money spent on marketing", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Business Strategy",
+    "question_text": "What is a 'joint venture'?",
+    "explanation": "A business partnership where companies work together on a project.",
+    "options": [
+      {"label": "a", "text": "A total acquisition", "is_correct": 0},
+      {"label": "b", "text": "A business partnership", "is_correct": 1},
+      {"label": "c", "text": "A sole proprietorship", "is_correct": 0},
+      {"label": "d", "text": "A bankruptcy filing", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'omni-channel marketing'?",
+    "explanation": "Providing a seamless experience across all platforms and channels.",
+    "options": [
+      {"label": "a", "text": "Only using social media", "is_correct": 0},
+      {"label": "b", "text": "Providing a seamless experience across all channels", "is_correct": 1},
+      {"label": "c", "text": "Only using television", "is_correct": 0},
+      {"label": "d", "text": "Ignoring online channels", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'influencer marketing'?",
+    "explanation": "Using individuals with a large following to promote products.",
+    "options": [
+      {"label": "a", "text": "Direct sales calls", "is_correct": 0},
+      {"label": "b", "text": "Using individuals with a large following to promote products", "is_correct": 1},
+      {"label": "c", "text": "Print advertising", "is_correct": 0},
+      {"label": "d", "text": "Billboards", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Business Strategy",
+    "question_text": "What is 'first-mover advantage'?",
+    "explanation": "The benefit gained by being the first company to enter a market.",
+    "options": [
+      {"label": "a", "text": "The advantage of low prices", "is_correct": 0},
+      {"label": "b", "text": "The benefit of being the first to enter a market", "is_correct": 1},
+      {"label": "c", "text": "The benefit of having a large marketing budget", "is_correct": 0},
+      {"label": "d", "text": "The advantage of owning many subsidiaries", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'content marketing'?",
+    "explanation": "Creating valuable content to attract and engage a target audience.",
+    "options": [
+      {"label": "a", "text": "Creating aggressive sales ads", "is_correct": 0},
+      {"label": "b", "text": "Creating valuable content to attract and engage", "is_correct": 1},
+      {"label": "c", "text": "Directly mailing advertisements", "is_correct": 0},
+      {"label": "d", "text": "Telemarketing", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'search engine optimization' (SEO)?",
+    "explanation": "Optimizing a website to rank higher in search engine results.",
+    "options": [
+      {"label": "a", "text": "Paying for search ads", "is_correct": 0},
+      {"label": "b", "text": "Optimizing a website to rank higher in search results", "is_correct": 1},
+      {"label": "c", "text": "Designing email campaigns", "is_correct": 0},
+      {"label": "d", "text": "Social media networking", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is a 'marketing objective'?",
+    "explanation": "A measurable goal aimed at achieving specific marketing results.",
+    "options": [
+      {"label": "a", "text": "A broad company vision", "is_correct": 0},
+      {"label": "b", "text": "A measurable goal aimed at achieving results", "is_correct": 1},
+      {"label": "c", "text": "A list of tasks", "is_correct": 0},
+      {"label": "d", "text": "A description of the company history", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'market share'?",
+    "explanation": "The portion of a market controlled by a particular company.",
+    "options": [
+      {"label": "a", "text": "The total profit of a company", "is_correct": 0},
+      {"label": "b", "text": "The portion of a market controlled by a company", "is_correct": 1},
+      {"label": "c", "text": "The total sales revenue", "is_correct": 0},
+      {"label": "d", "text": "The number of employees", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'price elasticity of demand'?",
+    "explanation": "A measure of how sensitive demand is to price changes.",
+    "options": [
+      {"label": "a", "text": "A measure of profit sensitivity", "is_correct": 0},
+      {"label": "b", "text": "A measure of how sensitive demand is to price changes", "is_correct": 1},
+      {"label": "c", "text": "A measure of brand sensitivity", "is_correct": 0},
+      {"label": "d", "text": "A measure of production cost sensitivity", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is a 'marketing funnel'?",
+    "explanation": "A visual representation of the customer journey to purchase.",
+    "options": [
+      {"label": "a", "text": "A list of marketing expenses", "is_correct": 0},
+      {"label": "b", "text": "A visual representation of the customer journey", "is_correct": 1},
+      {"label": "c", "text": "A list of marketing channels", "is_correct": 0},
+      {"label": "d", "text": "A description of company products", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'customer lifetime value' (CLV)?",
+    "explanation": "The total value a customer brings over the entire relationship.",
+    "options": [
+      {"label": "a", "text": "The cost to acquire a customer", "is_correct": 0},
+      {"label": "b", "text": "The total value a customer brings over the relationship", "is_correct": 1},
+      {"label": "c", "text": "The average purchase value", "is_correct": 0},
+      {"label": "d", "text": "The number of purchases per year", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'brand awareness'?",
+    "explanation": "How recognizable a brand is to consumers.",
+    "options": [
+      {"label": "a", "text": "The total brand sales", "is_correct": 0},
+      {"label": "b", "text": "How recognizable a brand is to consumers", "is_correct": 1},
+      {"label": "c", "text": "The company's market value", "is_correct": 0},
+      {"label": "d", "text": "The brand's price point", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Business Strategy",
+    "question_text": "What is a 'strategic alliance'?",
+    "explanation": "A partnership between companies to achieve a mutually beneficial goal.",
+    "options": [
+      {"label": "a", "text": "An acquisition of assets", "is_correct": 0},
+      {"label": "b", "text": "A partnership between companies", "is_correct": 1},
+      {"label": "c", "text": "A sole proprietorship", "is_correct": 0},
+      {"label": "d", "text": "A corporate merger", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'marketing audit'?",
+    "explanation": "A systematic review of marketing operations.",
+    "options": [
+      {"label": "a", "text": "A review of company finances", "is_correct": 0},
+      {"label": "b", "text": "A systematic review of marketing operations", "is_correct": 1},
+      {"label": "c", "text": "A review of employee performance", "is_correct": 0},
+      {"label": "d", "text": "A review of product manufacturing", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is a 'marketing channel'?",
+    "explanation": "The route a product takes from producer to consumer.",
+    "options": [
+      {"label": "a", "text": "An advertising agency", "is_correct": 0},
+      {"label": "b", "text": "The route a product takes from producer to consumer", "is_correct": 1},
+      {"label": "c", "text": "A marketing team department", "is_correct": 0},
+      {"label": "d", "text": "A customer feedback survey", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'market development'?",
+    "explanation": "Selling existing products in new markets.",
+    "options": [
+      {"label": "a", "text": "Creating new products", "is_correct": 0},
+      {"label": "b", "text": "Selling existing products in new markets", "is_correct": 1},
+      {"label": "c", "text": "Selling in current markets", "is_correct": 0},
+      {"label": "d", "text": "Developing new marketing channels", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Business Strategy",
+    "question_text": "What is 'product development'?",
+    "explanation": "Developing new products for existing markets.",
+    "options": [
+      {"label": "a", "text": "Developing new markets", "is_correct": 0},
+      {"label": "b", "text": "Developing new products for existing markets", "is_correct": 1},
+      {"label": "c", "text": "Selling existing products", "is_correct": 0},
+      {"label": "d", "text": "Lowering production costs", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Business Strategy",
+    "question_text": "What is 'diversification'?",
+    "explanation": "Entering new markets with new products.",
+    "options": [
+      {"label": "a", "text": "Selling existing products in existing markets", "is_correct": 0},
+      {"label": "b", "text": "Entering new markets with new products", "is_correct": 1},
+      {"label": "c", "text": "Focusing on current markets", "is_correct": 0},
+      {"label": "d", "text": "Developing current products", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'brand loyalty'?",
+    "explanation": "Consistent preference for a specific brand.",
+    "options": [
+      {"label": "a", "text": "Buying whatever is cheapest", "is_correct": 0},
+      {"label": "b", "text": "Consistent preference for a specific brand", "is_correct": 1},
+      {"label": "c", "text": "Purchasing based on location", "is_correct": 0},
+      {"label": "d", "text": "Buying only during sales", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is a 'marketing research problem'?",
+    "explanation": "A core issue that needs research to be solved.",
+    "options": [
+      {"label": "a", "text": "A list of product features", "is_correct": 0},
+      {"label": "b", "text": "A core issue that needs research to be solved", "is_correct": 1},
+      {"label": "c", "text": "A list of marketing slogans", "is_correct": 0},
+      {"label": "d", "text": "A description of target demographics", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'customer satisfaction'?",
+    "explanation": "The degree to which a product meets customer needs.",
+    "options": [
+      {"label": "a", "text": "The number of customers", "is_correct": 0},
+      {"label": "b", "text": "The degree to which a product meets customer needs", "is_correct": 1},
+      {"label": "c", "text": "The cost of production", "is_correct": 0},
+      {"label": "d", "text": "The marketing budget", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is a 'marketing strategy'?",
+    "explanation": "A plan to reach customers and achieve marketing objectives.",
+    "options": [
+      {"label": "a", "text": "A report on sales data", "is_correct": 0},
+      {"label": "b", "text": "A plan to reach customers and achieve objectives", "is_correct": 1},
+      {"label": "c", "text": "A document describing product features", "is_correct": 0},
+      {"label": "d", "text": "A list of company employees", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'marketing communication'?",
+    "explanation": "The means by which a company communicates with its target audience.",
+    "options": [
+      {"label": "a", "text": "Only TV advertising", "is_correct": 0},
+      {"label": "b", "text": "The means by which a company communicates", "is_correct": 1},
+      {"label": "c", "text": "The manufacturing process", "is_correct": 0},
+      {"label": "d", "text": "The financial reporting system", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'market segmentation'?",
+    "explanation": "Dividing a large market into smaller, manageable segments.",
+    "options": [
+      {"label": "a", "text": "Targeting everyone in the market", "is_correct": 0},
+      {"label": "b", "text": "Dividing a large market into smaller segments", "is_correct": 1},
+      {"label": "c", "text": "Reducing marketing costs", "is_correct": 0},
+      {"label": "d", "text": "Developing new products", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Business Strategy",
+    "question_text": "What is 'cost leadership'?",
+    "explanation": "Maintaining the lowest production costs in the industry.",
+    "options": [
+      {"label": "a", "text": "Having the highest prices", "is_correct": 0},
+      {"label": "b", "text": "Maintaining the lowest production costs in the industry", "is_correct": 1},
+      {"label": "c", "text": "Having the most employees", "is_correct": 0},
+      {"label": "d", "text": "Selling products in the most markets", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'social marketing'?",
+    "explanation": "Marketing to promote social good or change behavior.",
+    "options": [
+      {"label": "a", "text": "Marketing on social media", "is_correct": 0},
+      {"label": "b", "text": "Marketing to promote social good", "is_correct": 1},
+      {"label": "c", "text": "Selling products on social networks", "is_correct": 0},
+      {"label": "d", "text": "A strategy for profit maximization", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'green marketing'?",
+    "explanation": "Promoting products as environmentally friendly.",
+    "options": [
+      {"label": "a", "text": "Marketing using green colors", "is_correct": 0},
+      {"label": "b", "text": "Promoting products as environmentally friendly", "is_correct": 1},
+      {"label": "c", "text": "Marketing to young customers", "is_correct": 0},
+      {"label": "d", "text": "Focusing on rapid sales growth", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'niche marketing'?",
+    "explanation": "Focusing on a very small, specialized market segment.",
+    "options": [
+      {"label": "a", "text": "Marketing to the whole market", "is_correct": 0},
+      {"label": "b", "text": "Focusing on a very small, specialized market segment", "is_correct": 1},
+      {"label": "c", "text": "Focusing on high-volume products", "is_correct": 0},
+      {"label": "d", "text": "Ignoring specialized customer needs", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'mass marketing'?",
+    "explanation": "Marketing to the entire market without segmentation.",
+    "options": [
+      {"label": "a", "text": "Focusing on niche markets", "is_correct": 0},
+      {"label": "b", "text": "Marketing to the entire market without segmentation", "is_correct": 1},
+      {"label": "c", "text": "Targeting specific demographics", "is_correct": 0},
+      {"label": "d", "text": "Focusing on individualized products", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'direct-to-consumer' (DTC)?",
+    "explanation": "Selling directly to the customer, bypassing intermediaries.",
+    "options": [
+      {"label": "a", "text": "Using wholesalers", "is_correct": 0},
+      {"label": "b", "text": "Selling directly to the customer, bypassing intermediaries", "is_correct": 1},
+      {"label": "c", "text": "Using retail stores exclusively", "is_correct": 0},
+      {"label": "d", "text": "Marketing only to businesses", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'co-creation'?",
+    "explanation": "Developing products with customer input.",
+    "options": [
+      {"label": "a", "text": "Developing products without customer input", "is_correct": 0},
+      {"label": "b", "text": "Developing products with customer input", "is_correct": 1},
+      {"label": "c", "text": "Designing products solely by the company", "is_correct": 0},
+      {"label": "d", "text": "Focusing on advertising campaigns", "is_correct": 0}
+    ]
+  },
+  {
+    "topic": "Marketing",
+    "question_text": "What is 'customer retention'?",
+    "explanation": "Keeping existing customers.",
+    "options": [
+      {"label": "a", "text": "Focusing only on new customers", "is_correct": 0},
+      {"label": "b", "text": "Keeping existing customers", "is_correct": 1},
+      {"label": "c", "text": "Reducing marketing budget", "is_correct": 0},
+      {"label": "d", "text": "Ignoring customer feedback", "is_correct": 0}
+    ]
+  }
+]

@@ -1,0 +1,116 @@
+﻿
+   INFO  Server running on [http://127.0.0.1:8000].  
+
+  Press Ctrl+C to stop the server
+
+   WARN  [2026-08-16 09:06:24.  
+
+   WARN  [stacktrace].  
+
+   WARN  #0 C:\\Users\\k\\Documents\\ofijan-backend\\app\\Http\\Controllers\\Api\\UniversityController.php(98): App\\Http\\Controllers\\Api\\V1\\BaseController->paginatedResponse(Object(Illuminate\\Http\\Resources\\Json\\AnonymousResourceCollection)).  
+
+   WARN  #1 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Controller.php(54): App\\Http\\Controllers\\Api\\UniversityController->index(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #2 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\ControllerDispatcher.php(43): Illuminate\\Routing\\Controller->callAction('index', Array).  
+
+   WARN  #3 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Route.php(260): Illuminate\\Routing\\ControllerDispatcher->dispatch(Object(Illuminate\\Routing\\Route), Object(App\\Http\\Controllers\\Api\\UniversityController), 'index').  
+
+   WARN  #4 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Route.php(205): Illuminate\\Routing\\Route->runController().  
+
+   WARN  #5 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Router.php(798): Illuminate\\Routing\\Route->run().  
+
+   WARN  #6 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(141): Illuminate\\Routing\\Router->Illuminate\\Routing\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #7 C:\\Users\\k\\Documents\\ofijan-backend\\app\\Http\\Middleware\\AddRequestId.php(44): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #8 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(180): App\\Http\\Middleware\\AddRequestId->handle(Object(Illuminate\\Http\\Request), Object(Closure)).  
+
+   WARN  #9 C:\\Users\\k\\Documents\\ofijan-backend\\app\\Http\\Middleware\\ApiRequestLogging.php(30): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #10 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(180): App\\Http\\Middleware\\ApiRequestLogging->handle(Object(Illuminate\\Http\\Request), Object(Closure)).  
+
+   WARN  #11 C:\\Users\\k\\Documents\\ofijan-backend\\app\\Http\\Middleware\\PerformanceMonitor.php(19): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #12 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(180): App\\Http\\Middleware\\PerformanceMonitor->handle(Object(Illuminate\\Http\\Request), Object(Closure)).  
+
+   WARN  #13 C:\\Users\\k\\Documents\\ofijan-backend\\app\\Http\\Middleware\\CacheResponseHeaders.php(32): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #14 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(180): App\\Http\\Middleware\\CacheResponseHeaders->handle(Object(Illuminate\\Http\\Request), Object(Closure)).  
+
+   WARN  #15 C:\\Users\\k\\Documents\\ofijan-backend\\app\\Http\\Middleware\\SecurityHeaders.php(29): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #16 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(180): App\\Http\\Middleware\\SecurityHeaders->handle(Object(Illuminate\\Http\\Request), Object(Closure)).  
+
+   WARN  #17 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Middleware\\SubstituteBindings.php(50): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #18 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(180): Illuminate\\Routing\\Middleware\\SubstituteBindings->handle(Object(Illuminate\\Http\\Request), Object(Closure)).  
+
+   WARN  #19 C:\\Users\\k\\Documents\\ofijan-backend\\app\\Http\\Middleware\\CaptureXSource.php(41): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #20 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(180): App\\Http\\Middleware\\CaptureXSource->handle(Object(Illuminate\\Http\\Request), Object(Closure)).  
+
+   WARN  #21 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Middleware\\ThrottleRequests.php(126): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #22 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Middleware\\ThrottleRequests.php(102): Illuminate\\Routing\\Middleware\\ThrottleRequests->handleRequest(Object(Illuminate\\Http\\Request), Object(Closure), Array).  
+
+   WARN  #23 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Middleware\\ThrottleRequests.php(54): Illuminate\\Routing\\Middleware\\ThrottleRequests->handleRequestUsingNamedLimiter(Object(Illuminate\\Http\\Request), Object(Closure), 'api', Object(Closure)).  
+
+   WARN  #24 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(180): Illuminate\\Routing\\Middleware\\ThrottleRequests->handle(Object(Illuminate\\Http\\Request), Object(Closure), 'api').  
+
+   WARN  #25 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(116): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #26 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Router.php(799): Illuminate\\Pipeline\\Pipeline->then(Object(Closure)).  
+
+   WARN  #27 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Router.php(776): Illuminate\\Routing\\Router->runRouteWithinStack(Object(Illuminate\\Routing\\Route), Object(Illuminate\\Http\\Request)).  
+
+   WARN  #28 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Router.php(740): Illuminate\\Routing\\Router->runRoute(Object(Illuminate\\Http\\Request), Object(Illuminate\\Routing\\Route)).  
+
+   WARN  #29 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Routing\\Router.php(729): Illuminate\\Routing\\Router->dispatchToRoute(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #30 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Http\\Kernel.php(190): Illuminate\\Routing\\Router->dispatch(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #31 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(141): Illuminate\\Foundation\\Http\\Kernel->Illuminate\\Foundation\\Http\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #32 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest.php(21): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #33 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Http\\Middleware\\ConvertEmptyStringsToNull.php(31): Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest->handle(Object(Illuminate\\Http\\Request), Object(Closure)).  
+
+   WARN  #34 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(180): Illuminate\\Foundation\\Http\\Middleware\\ConvertEmptyStringsToNull->handle(Object(Illuminate\\Http\\Request), Object(Closure)).  
+
+   WARN  #35 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest.php(21): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #36 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Http\\Middleware\\TrimStrings.php(40): Illuminate\\Foundation\\Http\\Middleware\\TransformsRequest->handle(Object(Illuminate\\Http\\Request), Object(Closure)).  
+
+   WARN  #37 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(180): Illuminate\\Foundation\\Http\\Middleware\\TrimStrings->handle(Object(Illuminate\\Http\\Request), Object(Closure)).  
+
+   WARN  #38 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Http\\Middleware\\ValidatePostSize.php(27): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #39 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(180): Illuminate\\Foundation\\Http\\Middleware\\ValidatePostSize->handle(Object(Illuminate\\Http\\Request), Object(Closure)).  
+
+   WARN  #40 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Http\\Middleware\\HandleCors.php(62): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #41 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(180): Illuminate\\Http\\Middleware\\HandleCors->handle(Object(Illuminate\\Http\\Request), Object(Closure)).  
+
+   WARN  #42 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Http\\Middleware\\TrustProxies.php(39): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #43 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(180): Illuminate\\Http\\Middleware\\TrustProxies->handle(Object(Illuminate\\Http\\Request), Object(Closure)).  
+
+   WARN  #44 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Pipeline\\Pipeline.php(116): Illuminate\\Pipeline\\Pipeline->Illuminate\\Pipeline\\{closure}(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #45 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Http\\Kernel.php(165): Illuminate\\Pipeline\\Pipeline->then(Object(Closure)).  
+
+   WARN  #46 C:\\Users\\k\\Documents\\ofijan-backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Http\\Kernel.php(134): Illuminate\\Foundation\\Http\\Kernel->sendRequestThroughRouter(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #47 C:\\Users\\k\\Documents\\ofijan-backend\\public\\index.php(52): Illuminate\\Foundation\\Http\\Kernel->handle(Object(Illuminate\\Http\\Request)).  
+
+   WARN  #48 C:\\Users\\k\\Documents\\ofijan-backend\\server.php(21): require_once('C:\\\\Users\\\\k\\\\Docu...').  
+
+   WARN  #49 {main}.  
+
+   WARN  "} .  
+
+   WARN  [2026-08-16 09:06:24.  
+
+   WARN  [2026-08-16 09:06:24.  
+
+  2026-08-16 02:06:24 ........................................................................................... ~ 1s

@@ -1,0 +1,17 @@
+* text=auto
+*.blade.php diff=html
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+*.php diff=php
+/.github export-ignore
+CHANGELOG.md export-ignore
+.styleci.yml export-ignore
+database/seeders/Activity/StudentAnswerSeeder.php filter=lfs diff=lfs merge=lfs -text
+database/sql_splits/**/*.sql filter=lfs diff=lfs merge=lfs -text
+extracted_questions.sql filter=lfs diff=lfs merge=lfs -text
+ofijan[[:space:]](2)*.sql filter=lfs diff=lfs merge=lfs -text
+<<<<<<< HEAD
+=======
+*.sql filter=lfs diff=lfs merge=lfs -text
+>>>>>>> 46cf8ccff3f81434b860da1e8fbf6b2f11669e01

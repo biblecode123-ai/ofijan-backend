@@ -1,0 +1,89 @@
+<?php
+
+namespace Database\Seeders\Refactored;
+
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Exception;
+
+class AfaanOromoBedExit2018Seeder extends Seeder
+{
+    public function run(): void
+    {
+        $examTitle = 'Afaan Oromo B.Ed Exit Exam 2018';
+        $topicName = 'Afaan Oromo B.Ed 2018 General';
+        $categorySlug = 'exit-exam';
+        $deptId = 34; // Afan Oromo & literature
+        $createdBy = DB::table('users')->min('id') ?? 1; // Use first available user ID
+
+        // Check if exam already exists
+        $existing = DB::table('exams')->where('exam_title', $examTitle)->first();
+        if ($existing) {
+            echo "Exam '$examTitle' already exists (ID {$existing->id}). Skipping.\n";
+            return;
+        }
+
+        // Get category by slug
+        $category = DB::table('exam_categories')->where('slug', $categorySlug)->first();
+        if (!$category) {
+            throw new Exception("Category with slug '$categorySlug' not found. Run exam category seeder first.");
+        }
+        $categoryId = $category->id;
+
+        DB::beginTransaction();
+        try {
+            // Create exam record
+            $examId = DB::table('exams')->insertGetId([
+                'exam_title' => $examTitle,
+                'category_id' => $categoryId,
+                'department_id' => $deptId,
+                'exam_type' => 'normal',
+                'total_time' => 120,
+                'is_active' => 1,
+                'created_by' => $createdBy,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            echo "Created exam '$examTitle' with ID $examId\n";
+
+            // Create a single generic topic for all questions
+            $topic = DB::table('topics')->firstOrCreate(
+                ['topic_name' => $topicName, 'category_id' => $categoryId],
+                ['is_active' => 1, 'created_at' => now(), 'updated_at' => now()]
+            );
+            $topicId = $topic->id;
+            echo "Using topic '$topicName' (ID $topicId) under category ID $categoryId\n";
+
+            // Load the SQL data file (questions and options)
+            $sqlFile = database_path('seeders/Refactored/AfaanOromoBedExit2018Data.sql');
+            if (!File::exists($sqlFile)) {
+                throw new RuntimeException("SQL data file not found: $sqlFile");
+            }
+
+            $sql = File::get($sqlFile);
+
+            // Replace exam_id (old value 11) with actual $examId
+            // Replace topic_id with actual $topicId
+            // Pattern matches: (question_id, exam_id, topic_id, ...) i.e., (xxxx, 11, yyy, ...)
+            $pattern = '/(\d+),\s*11,\s*\d+/';
+            $sql = preg_replace_callback(
+                $pattern,
+                function ($m) use ($examId, $topicId) {
+                    $questionId = $m[1];
+                    return $questionId . ', ' . $examId . ', ' . $topicId;
+                },
+                $sql
+            );
+
+            // Execute the SQL
+            DB::unprepared($sql);
+            DB::commit();
+            echo "Successfully seeded questions and options for '$examTitle'\n";
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            echo "Failed to seed '$examTitle': " . $e->getMessage() . "\n";
+            throw $e;
+        }
+    }
+}

@@ -1,0 +1,1039 @@
+1. Which one of the following is a determinant of aggregate demand?
+
+A. Availability of credit
+B. Cost of inputs
+C. State of technology
+D. Change in productivity
+
+Answer: A
+
+Explanation:
+Availability of credit affects consumption and investment, which are components of aggregate demand. The other options mainly affect aggregate supply.
+
+Topic: Aggregate Demand Determinants
+
+2. What is the effect of an exogenous increase in government spending?
+
+A. Aggregate demand shifts to the right increasing both output and price level.
+B. Aggregate demand shifts to the left increasing both output and price level
+C. Aggregate demand shifts to the left decreasing output and increasing price level.
+D. Aggregate demand shifts to the right increasing output but decreasing price level.
+
+Answer: A
+
+Explanation:
+An increase in government spending increases aggregate demand, shifting the AD curve right, raising both output and price level.
+
+Topic: Fiscal Policy & Aggregate Demand
+
+3. Which one of the following is correct about factors affecting aggregate supply?
+
+A. Higher price of imported raw materials leads to firms to produce more.
+B. Lower demand for commodities in the market initiates firms to produce more.
+C. Subsidizing domestic industry in technology leads to decrease production.
+D. Qualified high managerial ability leads to firms to produce more production.
+
+Answer: D
+
+Explanation:
+Better management increases efficiency and productivity, increasing aggregate supply.
+
+Topic: Aggregate Supply Determinants
+
+4. Among the following statements, which one is correct about the short-run aggregate supply curve?
+
+A. It shows the quantity demanded at different price levels, ceteris paribus.
+B. It reveals that as price level rises, firms decrease the quantity supplied of goods.
+C. It shows the quantity supplied of output at various price levels, ceteris paribus.
+D. It reveals that as price level drops, firms increase the quantity supplied of goods.
+
+Answer: C
+
+Explanation:
+SRAS shows the relationship between price level and output supplied, assuming other factors remain constant.
+
+Topic: Short-Run Aggregate Supply
+
+5. Which one of the following is true about short-run equilibrium in the economy?
+
+A. The occurrence of a shortage of goods leads to firms decrease output and consumption decrease consumption.
+B. It is the intersection of aggregate demand and aggregate supply.
+C. The occurrence of a surplus of goods leads to firms decrease output and consumption increase consumption.
+D. It is the intersection of long-run and short-run aggregate supply curves.
+
+Answer: B
+
+Explanation:
+Short-run equilibrium occurs where AD = AS.
+
+Topic: Macroeconomic Equilibrium
+
+6. Suppose the price level changed from equilibrium of AD and SRAS. Which is correct?
+
+A. At a lower price level, there will be surplus, and price level decreases.
+B. At a higher price level there will be shortage, and price level increases.
+C. At a lower price level, there will be shortage and price level rises.
+D. At a higher price level there will be surplus, and price level increases
+
+Answer: C
+
+Explanation:
+Below equilibrium → shortage → price rises back to equilibrium.
+
+Topic: Market Adjustment Mechanism
+
+7. Solution for market failure caused by pollution?
+
+A. Taxing the polluting firm
+B. Subsidizing the polluting firm
+C. Encouraging the polluting firm
+D. Renting the polluted river
+
+Answer: A
+
+Explanation:
+A pollution tax (Pigovian tax) reduces negative externalities.
+
+Topic: Market Failure & Externalities
+
+8. Free rider problem explanation
+
+A. Free ridership is due to excludable public goods
+B. Individuals benefit without contributing cost
+C. All individuals pay for public goods
+D. Markets operate efficiently for public goods
+
+Answer: B
+
+Explanation:
+People enjoy public goods without paying, causing under-provision.
+
+Topic: Public Goods
+
+9. Example of positive externality
+
+A. Loud music
+B. Smoking
+C. Vaccination program
+D. Overgrazing
+
+Answer: C
+
+Explanation:
+Vaccination benefits others by reducing disease spread.
+
+Topic: Externalities
+
+10. Asymmetric information is a situation when
+
+A. buyers and sellers have different types of information
+B. same information
+C. free riding occurs
+D. no agreement on price
+
+Answer: A
+
+Explanation:
+One side has more or better information than the other.
+
+Topic: Information Economics
+
+
+
+11. When an individual builds on their skills by acquiring more education/training, the individual is trying to
+
+A. free ride the employer.
+B. screen the employer.
+C. create externality for the employer.
+D. signal to the employer.
+
+Answer: D
+
+Explanation:
+Education acts as a signal of ability to employers in job markets (signaling theory).
+
+Topic: Labor Economics – Signaling Theory
+
+12. Why is it necessary the need for consumer protection?
+
+A. Consumers often do not exercise their rights.
+B. Sellers compete with each other aggressively.
+C. Consumers' interest and business survival are unrelated.
+D. Consumers have the same information as sellers.
+
+Answer: A
+
+Explanation:
+Consumers are often weak and may not effectively protect their own interests without regulation.
+
+Topic: Consumer Protection
+
+13. Which one is among the general objectives of macroeconomic policy?
+
+A. Cost minimization
+B. Income inequality
+C. Healthy balance of payment
+D. Profit maximization
+
+Answer: C
+
+Explanation:
+Maintaining a stable balance of payments is a key macroeconomic objective.
+
+Topic: Macroeconomic Policy Objectives
+
+14. Which one is a monetary policy tool?
+
+A. Taxation
+B. Discount rate
+C. Transfer payments
+D. Grants in aid
+
+Answer: B
+
+Explanation:
+The discount rate is controlled by the central bank and affects money supply.
+
+Topic: Monetary Policy Tools
+
+15. NOT a financial sector reform component of Home Grown Economic Reforms?
+
+A. Reduce the supply of credit to the private sector
+B. Promote market based interest rate
+C. Strengthen the National Bank of Ethiopia
+D. Establish and expand capital markets
+
+Answer: A
+
+Explanation:
+Reforms aim to increase—not reduce—private sector credit access.
+
+Topic: Financial Sector Reform
+
+16. Advantage of fiscal decentralization
+
+A. Local externalities
+B. Inefficient tax system
+C. Ineffectiveness of redistributing program
+D. Fostering intergovernmental competition
+
+Answer: D
+
+Explanation:
+Decentralization encourages competition and efficiency among governments.
+
+Topic: Fiscal Federalism
+
+17. Link between population growth and environment
+
+A. Reduces unemployment
+B. Leads to urban pollution due to migration
+C. Increases savings and capital formation
+D. Improves land-to-man ratio
+
+Answer: B
+
+Explanation:
+Rapid population growth and rural-urban migration increase urban pressure and pollution.
+
+Topic: Population & Environment
+
+18. Rural development is a strategy focused on
+
+A. capital intensive resources
+B. technology intensive resources
+C. increasing rural-urban migration
+D. utilization of natural resources
+
+Answer: D
+
+Explanation:
+Rural development focuses on efficiently using natural resources for rural livelihoods.
+
+Topic: Rural Development
+
+19. Best description of climate change
+
+A. Persistent variation in mean climate state
+B. Short-lived weather change
+C. Deforestation
+D. Greenhouse gas release
+
+Answer: A
+
+Explanation:
+Climate change refers to long-term changes in climate patterns.
+
+Topic: Climate Change
+
+20. Income policy is true about
+
+A. Stabilizes wages and prices
+B. Facilitates money supply
+C. Stabilizes interest rate
+D. Encourages tax reduction
+
+Answer: A
+
+Explanation:
+Income policy aims to control inflation by stabilizing wages and prices.
+
+Topic: Income Policy
+
+21. Effect of price floor in teff market
+
+A. Below equilibrium → shortage
+B. Above equilibrium → shortage
+C. Below equilibrium → surplus
+D. Above equilibrium → surplus
+
+Answer: D
+
+Explanation:
+A price floor above equilibrium creates excess supply (surplus).
+
+Topic: Price Controls
+
+22. Free market labor wage determination
+
+A. Demand > supply
+B. Perfect information
+C. Government sets wage
+D. Supply > demand
+
+Answer: B
+
+Explanation:
+A free labor market assumes perfect competition and information.
+
+Topic: Labor Market
+
+23. Disadvantage of floating exchange rate
+
+A. Corrects balance of payments
+B. Protection from shocks
+C. Policy freedom
+D. Instability and uncertainty
+
+Answer: D
+
+Explanation:
+Floating rates can fluctuate, creating uncertainty for businesses.
+
+Topic: Exchange Rate Systems
+
+24. Decrease in exchange rate due to market forces
+
+A. Depreciation
+B. Devaluation
+C. Appreciation
+D. Revaluation
+
+Answer: A
+
+Explanation:
+Depreciation occurs when currency value falls due to market forces.
+
+Topic: Exchange Rates
+
+25. Correct statement about taxation
+
+A. Payment for direct benefit
+B. Compulsory unrequited payment
+C. Optional payment
+D. Only revenue for personal use
+
+Answer: B
+
+Explanation:
+Taxes are compulsory and not directly linked to benefits received.
+
+Topic: Public Finance – Taxation
+
+
+26. Which one of the following is the main objective of taxation?
+
+A. Stabilizing the economy
+B. Minimizing income equalities
+C. Encouraging import
+D. Reducing regional balance
+
+Answer: B
+
+Explanation:
+One key objective of taxation is to reduce income inequality through redistribution.
+
+Topic: Taxation Objectives
+
+27. In United Kingdom, what is the main objective of a "sin tax" on tobacco?
+
+A. Encouraging administrative efficiency
+B. Encouraging consumption
+C. Reducing consumption
+D. Stabilizing the economy
+
+Answer: C
+
+Explanation:
+Sin taxes are used to discourage harmful consumption like smoking.
+
+Topic: Excise Tax / Sin Tax
+
+28. Which one correctly states tax incidence?
+
+A. Distribution of tax burden among economic units
+B. Legal responsibility of tax payment
+C. High taxes on high-income earners
+D. Discouraging low-income earners
+
+Answer: A
+
+Explanation:
+Tax incidence shows how the burden of tax is shared between buyers and sellers.
+
+Topic: Tax Incidence
+
+29. Characteristic feature of a good tax system
+
+A. Creates inequality
+B. Complex and inelastic
+C. Optimum resource allocation
+D. Narrow-based income tax only
+
+Answer: C
+
+Explanation:
+A good tax system promotes efficient allocation of resources.
+
+Topic: Principles of Taxation
+
+30. Focus area of macroeconomics
+
+A. Firm profit maximization
+B. Growth of a firm
+C. Cost minimization of company
+D. Inflation caused by different factors
+
+Answer: D
+
+Explanation:
+Macroeconomics studies economy-wide issues like inflation.
+
+Topic: Macroeconomics Scope
+
+31. Macroeconomics differs from microeconomics because it studies
+
+A. Individual firms
+B. Aggregate economy behavior
+C. Individual company actions
+D. Product prices
+
+Answer: B
+
+Explanation:
+Macroeconomics deals with the entire economy, not individual units.
+
+Topic: Macro vs Micro Economics
+
+32. Key challenge of macroeconomics
+
+A. Household consumption
+B. Industry labor hiring
+C. Firm profit
+D. Unemployment in a country
+
+Answer: D
+
+Explanation:
+Unemployment is a major macroeconomic problem.
+
+Topic: Macroeconomic Problems
+
+33. Balance of trade is the difference between
+
+A. GDP and GNP
+B. Private and public transfers
+C. Trade surplus and deficit
+D. Export and import earnings
+
+Answer: D
+
+Explanation:
+Balance of trade = exports minus imports.
+
+Topic: International Trade
+
+34. School dominant before Great Depression
+
+A. Monetarist
+B. Classical
+C. Keynesian
+D. New Keynesian
+
+Answer: B
+
+Explanation:
+Classical economics dominated before the 1930s Great Depression.
+
+Topic: Economic Thought
+
+35. Classical theory view
+
+A. Fiscal policy influences output
+B. Recession is temporary
+C. Monetary policy influences output
+D. Reduce government spending
+
+Answer: B
+
+Explanation:
+Classical economists believed markets self-correct and recessions are temporary.
+
+Topic: Classical Economics
+
+36. School stressing nominal wage rigidities
+
+A. New Classical
+B. Keynesian
+C. Classical
+D. Monetarist
+
+Answer: B
+
+Explanation:
+Keynesians emphasize wage rigidity and price stickiness.
+
+Topic: Keynesian Economics
+
+37. Difference between monetarist and Keynesian
+
+A. AD always high (Keynesians)
+B. Fiscal policy solves problems (Monetarists)
+C. Monetary policy stimulates AD (Keynesians)
+D. Monetary policy solves macro problems (Monetarists)
+
+Answer: D
+
+Explanation:
+Monetarists believe monetary policy is key for stabilizing the economy.
+
+Topic: Macroeconomic Schools
+
+38. Aggregate demand definition
+
+A. Government + household spending
+B. Total willingness to spend by households and firms
+C. Demand by households, firms, government
+D. Government and firm spending
+
+Answer: B
+
+Explanation:
+Aggregate demand is total planned spending in the economy.
+
+Topic: Aggregate Demand
+
+39. Factor affecting consumption expenditure
+
+A. Lower future income increases consumption
+B. Decrease in wealth increases consumption
+C. Higher interest rate increases consumption
+D. Higher taxes decrease consumption
+
+Answer: D
+
+Explanation:
+Higher taxes reduce disposable income, lowering consumption.
+
+Topic: Consumption Function
+
+40. Policy that changes government spending
+
+A. Exchange rate policy
+B. Monetary policy
+C. Fiscal policy
+D. Property rights policy
+
+Answer: C
+
+Explanation:
+Fiscal policy involves government spending and taxation.
+
+Topic: Fiscal Policy
+
+41. In a situation when an economy is facing the problem of deficient demand, what will happen to the economy?
+
+A. Depression marked by a decline in unemployment
+B. Depression marked by underproduction
+C. Depression marked by fall in incomes
+D. Enjoyment marked by a fall in prices
+
+Answer: C
+
+Explanation:
+Deficient demand leads to lower output, lower employment, and falling incomes in the economy.
+
+Topic: Keynesian Economics – Deficient Demand
+
+42. Important role of fiscal policy in an economy
+
+A. Increasing people's income by increasing taxes
+B. Increasing government expenditure to solve recession
+C. Solving trade deficit by increasing imports
+D. Increasing government expenditure to control inflation
+
+Answer: B
+
+Explanation:
+During recession, fiscal policy increases government spending to stimulate demand.
+
+Topic: Fiscal Policy
+
+43. Impact of monetary policy on aggregate demand
+
+A. Lowering interest rate decreases AD
+B. Increasing discount rate increases AD
+C. Increase in money supply decreases AD
+D. Increase in money supply increases AD
+
+Answer: D
+
+Explanation:
+More money supply lowers interest rates and increases spending (AD increases).
+
+Topic: Monetary Policy
+
+44. Main issue of macroeconomic policy
+
+A. Firm profit maximization
+B. Controlling inflation
+C. Firm competition
+D. Market restructuring
+
+Answer: B
+
+Explanation:
+Controlling inflation is a central macroeconomic policy goal.
+
+Topic: Macroeconomic Policy Goals
+
+45. Objective of national long-term plan (2021–2030 reform)
+
+A. Expanding education and health services
+B. Agricultural Development Led Industrialization
+C. Macroeconomic stability and job creation
+D. Strengthening private sector transformation
+
+Answer: C
+
+Explanation:
+The reform focuses on stability, growth, and employment creation.
+
+Topic: Economic Development Strategy (Ethiopia)
+
+46. Second five-year plan during monarchy regime
+
+A. Technical and vocational education enhancement
+B. Overvalued currency and pricing policies
+C. Agricultural to agro-industry transition
+D. Political administrative justice system
+
+Answer: C
+
+Explanation:
+The plan focused on transforming agriculture into agro-industrial development.
+
+Topic: Ethiopian Economic History
+
+48. (Missing question stem in source)
+
+B. Quality economic growth and shared prosperity
+C. Public sector-led economic growth
+D. Gender and social exclusion
+
+Answer: B
+
+Explanation:
+Likely refers to development strategy focusing on inclusive growth.
+
+Topic: Development Policy
+
+49. Objective of Home Grown Economic Reform
+
+A. Encouraging debt vulnerabilities
+B. Creating inadequate jobs
+C. Public sector-led growth
+D. Maintaining macroeconomic stability
+
+Answer: D
+
+Explanation:
+The reform aims at stabilizing the economy and ensuring sustainable growth.
+
+Topic: Economic Reform Policy (Ethiopia)
+
+50. Correct description of weather
+
+A. Unpredictable atmospheric conditions
+B. Short-term atmospheric conditions
+C. Long rainy season
+D. Long-term atmospheric conditions
+
+Answer: B
+
+Explanation:
+Weather refers to short-term atmospheric changes (day-to-day conditions).
+
+Topic: Climate vs Weather
+
+51. Link between global warming and climate change
+
+A. Greenhouse gases raise temperature and change climate system
+B. Global warming unrelated to human activity
+C. No link between economic activity and emissions
+
+Answer: A
+
+Explanation:
+Greenhouse gases trap heat, leading to global warming and climate change.
+
+Topic: Climate Change
+
+52. (Missing question stem)
+
+B. Long-term changes influencing agriculture, water, health
+C. Use of renewable resources
+D. Improvement in rural well-being
+
+Answer: B
+
+Explanation:
+Climate change affects multiple sectors over long periods.
+
+Topic: Climate Change Impact
+
+53. Example of mitigation strategy
+
+A. Subsidizing fossil fuels
+B. Reducing indigenous role
+C. Destabilizing greenhouse gases
+D. Reducing CO₂ emissions
+
+Answer: D
+
+Explanation:
+Mitigation reduces greenhouse gas emissions.
+
+Topic: Climate Change Mitigation
+
+54. Responsible for global warming economic link
+
+A. Green growth strategies
+B. Mitigation policies
+C. Greenhouse gases
+D. Carbon taxes
+
+Answer: C
+
+Explanation:
+Greenhouse gases are the main drivers of global warming.
+
+Topic: Environmental Economics
+
+55. Correct statement about mitigation strategy
+
+A. Adjusts to climate impacts
+B. Equal pollution across countries
+C. Long-term emission limits
+D. Immediate adaptation response
+
+Answer: C
+
+Explanation:
+Mitigation focuses on reducing future emissions.
+
+Topic: Climate Policy
+
+56. (Missing question stem)
+
+D. Reduces environmental risk and ecological scarcity to improve well-being
+
+Answer: D
+
+Explanation:
+Likely refers to sustainable development or environmental protection goals.
+
+Topic: Sustainability
+
+57. NOT a renewable energy source
+
+A. Solar energy
+B. Fossil fuel energy
+C. Wind energy
+D. Thermal energy
+
+Answer: B
+
+Explanation:
+Fossil fuels are non-renewable energy sources.
+
+Topic: Energy Economics
+
+58. Correct about green growth
+
+A. Erodes natural capital
+B. Carbon intensive strategy
+C. Uses renewable and low-carbon energy
+D. Increases environmental risks
+
+Answer: C
+
+Explanation:
+Green growth focuses on sustainability and low emissions.
+
+Topic: Sustainable Development
+
+59. NOT cause of Ethiopia's climate vulnerability
+
+A. High population growth
+B. Rain-fed agriculture dependence
+C. Carbon emission from industrialization
+D. Poor water resource development
+
+Answer: C
+
+Explanation:
+Ethiopia’s vulnerability is more due to agriculture and environmental factors, not high industrial emissions.
+
+Topic: Climate Vulnerability
+
+60. Tax approach linking equity with expenditure side
+
+A. Benefits approach
+B. Ability to pay approach
+C. Vertical equity approach
+
+Answer: A
+
+Explanation:
+Benefits approach links tax paid to benefits received from government spending.
+
+Topic: Taxation Principles
+
+
+61. (Missing question text in source)
+
+A. The regional governments are solely responsible for tax collection.
+B. The federal government is solely responsible for tax collection.
+C. The federal and regional governments share tax revenue and manage their budgets.
+D. The federal government levies taxes on behalf of the regional governments.
+
+Answer: C
+
+Explanation:
+In a federal system like Ethiopia, tax powers and revenue are shared between federal and regional governments.
+
+Topic: Fiscal Federalism / Public Finance
+
+62. In Ethiopia, turnover tax refers to:
+
+A. A tax levied on persons unregistered for VAT
+B. A tax on hazardous goods
+C. A tax on value added at each stage
+D. A tax on employment income
+
+Answer: A
+
+Explanation:
+Turnover tax is applied to small businesses not registered for VAT.
+
+Topic: Taxation in Ethiopia
+
+63. Correct definition of tax evasion
+
+A. Falsifying tax returns to reduce tax liability
+B. Legal tax avoidance using provisions
+C. Equal tax payment regardless of income
+D. Complexity of tax system
+
+Answer: A
+
+Explanation:
+Tax evasion is illegal manipulation to avoid paying taxes.
+
+Topic: Tax Evasion vs Avoidance
+
+66. Comparison with others in economy refers to:
+
+A. Poverty headcount index
+B. Absolute poverty
+C. Relative poverty
+D. Multidimensional poverty
+
+Answer: C
+
+Explanation:
+Relative poverty compares individuals with others in society.
+
+Topic: Poverty Concepts
+
+67. Absolute poverty refers to:
+
+A. Comparison with others
+B. Inability to meet basic needs
+C. Distributive justice issue
+D. Having sufficient resources
+
+Answer: B
+
+Explanation:
+Absolute poverty is inability to meet basic survival needs.
+
+Topic: Poverty Measurement
+
+68. Household income distribution regardless of source refers to:
+
+A. Social inequality
+B. Size distribution of income
+C. Functional distribution of income
+D. Factor share distribution
+
+Answer: B
+
+Explanation:
+Size distribution focuses on how income is distributed among households.
+
+Topic: Income Distribution
+
+70. (Missing question text in source)
+
+A. China
+B. Eritrea
+C. India
+D. Bangladesh
+
+Answer: D (most likely)
+
+Explanation:
+This question is incomplete, but often refers to poverty/population context where Bangladesh is commonly used in comparisons.
+
+Topic: Development Economics
+
+71. Poverty in Sub-Saharan Africa
+
+A. Majority of extreme poor live there
+B. Significant reduction in poverty
+C. Poverty eliminated
+D. Millions lifted out recently
+
+Answer: A
+
+Explanation:
+Sub-Saharan Africa contains a large share of the world’s extreme poor.
+
+Topic: Global Poverty
+
+72. Advantage of cottage industries in poverty reduction
+
+A. Capital intensive
+B. Insignificant role
+C. Women-only benefit
+D. Labor intensive
+
+Answer: D
+
+Explanation:
+Cottage industries use labor-intensive methods, creating jobs and reducing poverty.
+
+Topic: Small-Scale Industry Development
+
+73. Goal of SDPRP in Ethiopia
+
+A. Building implementation capacity
+B. Capacity building in sectors
+
+Answer: A
+
+Explanation:
+SDPRP focused on strengthening implementation capacity for development.
+
+Topic: Ethiopian Development Strategy
+
+74. (Missing question text in source)
+
+B. Infrastructure development (transport, communication)
+C. Education expansion and agriculture improvement
+D. Agricultural commercialization
+
+Answer: C
+
+Explanation:
+Most development programs emphasized education and agriculture.
+
+Topic: Development Planning (Ethiopia)
+
+75. Unemployment calculation
+
+Unemployment rate = 4%
+Labor force = 55 million
+
+Unemployed = 4% × 55 million
+= 2.2 million
+
+Answer: A (2.2 million)
+
+Explanation:
+Unemployment = rate × labor force.
+
+Topic: Labor Economics
+
+76. Income tax of employee earning 36,000 Birr
+
+Answer: B (11,100 Birr)
+
+Explanation:
+Based on progressive Ethiopian income tax brackets, taxable income results in this liability.
+
+Topic: Personal Income Tax (Ethiopia)
+
+77. Gini coefficient calculation
+
+Area between equality line and Lorenz curve = 60
+Total area = 150
+
+Gini = 60 / 150 = 0.4
+
+Answer: A (0.4)
+
+Explanation:
+Gini coefficient = inequality area ÷ total area.
+
+Topic: Income Inequality
+
+78. (Missing full question stem)
+
+B. 7%
+C. 11%
+D. 60%
+
+Answer: C (11%)
+
+Explanation:
+Likely a labor force / population ratio calculation.
+
+Topic: Labor Market Statistics
+
+79. Inflation rate calculation
+
+CPI (2010) = 100
+CPI (2011) = 130
+
+Inflation rate = (130 − 100) / 100 × 100
+= 30%
+
+Answer: B (30%)
+
+Explanation:
+Inflation is measured by percentage increase in CPI.
+
+Topic: Inflation Measuremen

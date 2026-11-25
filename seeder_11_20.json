@@ -1,0 +1,82 @@
+[
+  {
+    "id": 11,
+    "question": "A Pharmacist, working in a hospital emergency pharmacy, got a telephone order for Mebendazole but dispense Albendazole by misunderstanding the order. What type of pharmacovigilance problem did the pharmacist commit?",
+    "options": ["Adverse drug reaction", "Poor quality product", "Medication error", "Adverse drug event"],
+    "correctAnswer": "c",
+    "explanation": "A medication error is any preventable event that may cause or lead to inappropriate medication use or patient harm. Dispensing the wrong drug (Albendazole instead of Mebendazole) due to misunderstanding is a dispensing error, which is a type of medication error. Adverse drug reactions are harmful responses to correctly administered drugs.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 12,
+    "question": "A 79-year-old man came to a health center pharmacy with a prescription of hydrochlorothiazide 25mg tablets. The pharmacist was receiving the prescription through a window with security bars and protective glass. The patient was not happy with the communication he had with the pharmacist. What is the most likely factor affecting their communication in this case?",
+    "options": ["Lack of patient privacy", "Presence of physical barrier", "Non-verbal communication", "Level of respect for the patient"],
+    "correctAnswer": "b",
+    "explanation": "The security bars and protective glass create a physical barrier between the pharmacist and patient, which impedes effective communication by making it difficult to hear, see facial expressions, and establish rapport. While privacy and respect are important, the physical barrier is the most direct factor.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 13,
+    "question": "A pharmacist who is working in a pharmaceutical industry manufactured diazepam 5 mg per 1 ml emulsion for injection. After testing the formulation, bacterial growth within the formulation was identified, causing degradation of emulsifying agent. What type of instability was most likely happened?",
+    "options": ["Microbial", "Physical", "Chemical", "Thermal"],
+    "correctAnswer": "a",
+    "explanation": "Bacterial growth within the formulation indicates microbial instability. The bacteria degraded the emulsifying agent, which is a consequence of microbial contamination. Physical instability would involve creaming, cracking, or phase separation without microbial involvement. Chemical instability involves drug degradation, and thermal instability relates to temperature effects.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 14,
+    "question": "A Physician wanted to prescribe Diazepam 5mg PO BID for a five-year-old child. The child cannot swallow oral medication. The attending physician requested the pharmacist about possible other routes administration for this drug. What is the most relevant tertiary source of information to answer the above query?",
+    "options": ["Pediatric and Neonatal Dosage Handbook", "Poisoning and Toxicology Handbook", "Textbook of Therapeutics", "Handbook of Nonprescription Drugs"],
+    "correctAnswer": "a",
+    "explanation": "A Pediatric and Neonatal Dosage Handbook is a tertiary reference source specifically focused on pediatric dosing and routes of administration. It would provide information on alternative routes for diazepam in children. Poisoning handbooks are for toxicology, therapeutics textbooks are general, and nonprescription handbooks are for OTC products.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 15,
+    "question": "A pharmacist is asked to assess the stock status of Aspirin 81 mg in a clinic. There are 100 units of Aspirin tablets in the store and 25 units of the medication are dispensed every month. For how long is most likely the available Aspirin will last?",
+    "options": ["Two months", "One month", "Four months", "Three months"],
+    "correctAnswer": "c",
+    "explanation": "Months of stock = Current stock ÷ Average monthly consumption = 100 units ÷ 25 units/month = 4 months. The available Aspirin will last for 4 months.",
+    "bloomsLevel": "Applying (Calculation)"
+  },
+  {
+    "id": 16,
+    "question": "A team of regulatory officers were sent to conduct inspection on the working condition of a drug wholesalers operating in the city. During inspection, the officers noticed that one of the wholesalers is distributing drugs without an invoice. What appropriate measure will be taken by the officers?",
+    "options": ["They will award a certificate to its effort in helping the community", "They will accept its application for renewal of license", "They will close the company till further action is taken", "They will encourage its stride to avail essential drug to the community"],
+    "correctAnswer": "c",
+    "explanation": "Distributing drugs without an invoice is a serious regulatory violation that compromises traceability and tax compliance. The appropriate regulatory action is to close the company until further investigation and corrective action. Awarding certificates, accepting renewal applications, or encouraging such practices would be inappropriate.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 17,
+    "question": "A sterile pharmaceutical manufacturing firm requires primary packages for low volume parenteral formulations, which provide protection to the sterile materials throughout the shelf life. What would be the most appropriate container for the formulations?",
+    "options": ["Prefilled syringes", "Low density polyethylene container", "Plastic bags", "Glass vials"],
+    "correctAnswer": "d",
+    "explanation": "Glass vials are the most appropriate primary container for low volume parenterals (injectables) because they are inert, impermeable, transparent (allowing visual inspection), and can withstand sterilization. Prefilled syringes are for specific applications, LDPE containers are not suitable for parenterals, and plastic bags are for large volume parenterals (IV fluids).",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 18,
+    "question": "A pharmaceutical company wants to register Digoxin 0.25mg tablet in Ethiopian market and submitted abbreviated new drug application (ANDA) dossier for market authorization. What is the most critical quality attribute the evaluator should check for this drug?",
+    "options": ["Hardness", "Sterility", "Content uniformity", "Appearance"],
+    "correctAnswer": "c",
+    "explanation": "Digoxin has a narrow therapeutic index (NTI), meaning small differences in dose can cause therapeutic failure or toxicity. Content uniformity is the most critical quality attribute for NTI drugs to ensure each tablet contains the correct amount of drug. Hardness, sterility (tablets are not sterile), and appearance are less critical.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 19,
+    "question": "A pharmacist who is working in a pharmaceutical industry was assigned to supervise the production activity of the industry. The pharmacist observed one more number of filling operators in the production room and ordered the worker to leave the production room. What is the most important implication of reducing the number of worker from the room?",
+    "options": ["To lessen the effort", "To balance with the number workers with those in other area", "To reduce risk of product contamination", "To allow break to one of the workers"],
+    "correctAnswer": "c",
+    "explanation": "In pharmaceutical manufacturing, especially in clean rooms, the number of personnel is strictly controlled because humans are the primary source of contamination (skin particles, hair, microorganisms). Reducing the number of operators reduces the risk of product contamination. This is a GMP requirement.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 20,
+    "question": "A pharmacist in pharmaceutical industry supervises overall manufacturing activities such as preparation, packaging and labeling. What department is most responsible for labeling activities?",
+    "options": ["Microbiology", "Administration", "Production", "Maintenance"],
+    "correctAnswer": "c",
+    "explanation": "Labeling is part of the production process and is the responsibility of the Production Department. Labeling activities include applying batch numbers, expiry dates, and other required information to products. Microbiology handles testing, Administration handles management, and Maintenance handles equipment.",
+    "bloomsLevel": "Remembering"
+  }
+]

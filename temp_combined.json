@@ -1,0 +1,328 @@
+[
+  {
+    "id": 1,
+    "question": "A newly hired pharmacist was given an orientation on the hospital's medical store system. The hospital uses the 'first expired/first out' (FEFO) principle except in cases of products with long or no expiry dates in which case the first in/first out (FIFO) system can be used. The new pharmacist was asked to identify which products are to be in the category with long or no expiry dates. What are the most likely products to be in this category?",
+    "options": ["Narcotic drugs", "Surgical instruments", "Vitamin supplements", "Antibiotics"],
+    "correctAnswer": "b",
+    "explanation": "Products with long or no expiry dates include durable medical supplies, surgical instruments, and certain equipment that do not degrade over time. Pharmaceuticals like antibiotics, vitamins, and narcotics all have expiry dates and require FEFO. Surgical instruments (if properly sterilized and maintained) can be stored indefinitely, making FIFO appropriate.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 2,
+    "question": "The head of a hospital pharmacy planned to achieve more than 90 percent in implementing Ethiopian Hospital Reform Implementation Guideline (EHRIG) in the first quarter of 2014 fiscal year. The head closely checks the progress of pharmacy services by using check lists every week. What role most appropriately describes the pharmacist's activity?",
+    "options": ["Intervening", "Feed backing", "Monitoring", "Evaluating"],
+    "correctAnswer": "c",
+    "explanation": "Monitoring involves the continuous and systematic collection of data on specified indicators to assess progress toward objectives. Checking progress weekly using checklists is a monitoring activity. Evaluation is a periodic assessment, feedback is providing information back, and intervening is taking corrective action.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 3,
+    "question": "A researcher wanted to undertake a systematic review of articles published on the prevalence of diabetes mellitus. The researcher found about 100 articles published relating to the disease. Because of the inadequacy of time to read all of the contents of the articles, the researcher decided to read the key results quickly and accurately. What is the most appropriate component of the article for the researcher to read?",
+    "options": ["Conclusion", "Results", "Abstract", "Statement of the problem"],
+    "correctAnswer": "c",
+    "explanation": "The abstract is a concise summary of the entire article, including the objective, methods, key results, and conclusions. It allows researchers to quickly determine the relevance and key findings of an article without reading the full text. Conclusions, results, and problem statements are sections within the full article.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 4,
+    "question": "A pharmaceutical analyst working in quality control laboratory developed a new High performance liquid chromatography (HPLC) method for testing of one of their product. Before using the newly developed test method, the analyst wants to measure the agreement between a test value and accepted true value. Which validation parameter is most appropriate in the above case?",
+    "options": ["Precision", "Accuracy", "Linearity", "Specificity"],
+    "correctAnswer": "b",
+    "explanation": "Accuracy is the measure of agreement between a test result and the accepted true (reference) value. Precision measures repeatability, linearity measures the ability to obtain results proportional to concentration, and specificity measures the ability to assess the analyte in the presence of other components.",
+    "bloomsLevel": "Remembering"
+  },
+  {
+    "id": 5,
+    "question": "A pharmacist collects data on the utilization of medication as ordinal data in a community. He/she is interested to present the data obtained in order from low to high. What graphical presentation is appropriate for this data?",
+    "options": ["Ogive curve", "Bar graph", "Box and Whisker plot", "Stem and leaf display"],
+    "correctAnswer": "d",
+    "explanation": "A stem-and-leaf display is ideal for presenting ordinal data in order from low to high while preserving the original data values. It shows the distribution and order simultaneously. Ogive curves are for cumulative frequency, bar graphs are for categorical data, and box plots show summary statistics.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 6,
+    "question": "The nature of a drug determines the storage condition of that specific product until it is consumed by the right patient. A pharmacist identified a list of pharmaceuticals that need to be placed in a lockable cabinet. Which group of drugs is most likely identified by the pharmacist?",
+    "options": ["Narcotic Drugs", "Protozoal Drugs", "Cardiovascular drugs", "Gastro-intestinal drugs"],
+    "correctAnswer": "a",
+    "explanation": "Narcotic drugs (controlled substances) must be stored in a locked cabinet with restricted access to prevent theft, diversion, and abuse. They are subject to strict regulatory control. Protozoal, cardiovascular, and gastrointestinal drugs do not require lockable cabinet storage.",
+    "bloomsLevel": "Remembering"
+  },
+  {
+    "id": 7,
+    "question": "It is the basis for the obligation to treat all clients in an equal and fair way. Appropriate decision is based on client's need and fair distribution of resources. It would be inappropriate to make such decision based on how much health professionals like each client. This is one of the ethical principles that a pharmacy professionals should abide by. What is the most likely ethical principle that the above description refers to?",
+    "options": ["Veracity", "Fidelity", "Non-maleficence", "Justice"],
+    "correctAnswer": "d",
+    "explanation": "Justice in healthcare ethics refers to fair and equitable treatment of all patients, with decisions based on clinical need and fair distribution of resources, not on personal feelings or biases. Veracity is truthfulness, fidelity is loyalty, and non-maleficence is doing no harm.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 8,
+    "question": "A pharmaceutical compounder is asked to compound ichthammol paste for a patient to reduce eczema caused pruritus. The media in which the drug should distribute is required to be selected. What is the appropriate media in this case?",
+    "options": ["Oil-water mixture", "Ointment base", "Water alone", "Oily liquid"],
+    "correctAnswer": "b",
+    "explanation": "Ichthammol is commonly compounded as a paste using an ointment base (such as petrolatum or wool fat) to provide a protective, soothing, and emollient effect for eczema and pruritus. Ichthammol paste is a semi-solid preparation. Oil-water mixtures, water alone, and oily liquids are not suitable for paste formulations.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 9,
+    "question": "A pharmacist who is working in a pharmacy compounded Miconazole nitrate cream (2 percent) for fungal skin infection treatment. The prescription ordered the patient to apply twice a day for ten days. What is the most appropriate container that the pharmacist should use in this case?",
+    "options": ["Glass tube", "Prefilled syringe", "Hermetic canister", "Wide-mouthed jar"],
+    "correctAnswer": "a",
+    "explanation": "Creams are semi-solid preparations that should be dispensed in collapsible tubes (glass or plastic) to protect them from contamination and light, and to allow controlled dispensing. Wide-mouthed jars allow contamination, prefilled syringes are for injectables, and hermetic canisters are for sterile products.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 10,
+    "question": "In the process of compounding pharmaceuticals, pharmacists are expected to wear goggles, head covers and fully covered shoes. What is the most likely reason for suggesting head cover?",
+    "options": ["Prevent product contamination", "Protect from danger of spillage", "To appear more professional", "Protect from hair damage"],
+    "correctAnswer": "a",
+    "explanation": "Head covers (caps) are worn in compounding areas primarily to prevent hair and scalp particles from contaminating the pharmaceutical product. While professional appearance is a secondary benefit, the primary reason is product safety and quality.",
+    "bloomsLevel": "Understanding"
+  }
+]
+[
+  {
+    "id": 11,
+    "question": "A Pharmacist, working in a hospital emergency pharmacy, got a telephone order for Mebendazole but dispense Albendazole by misunderstanding the order. What type of pharmacovigilance problem did the pharmacist commit?",
+    "options": ["Adverse drug reaction", "Poor quality product", "Medication error", "Adverse drug event"],
+    "correctAnswer": "c",
+    "explanation": "A medication error is any preventable event that may cause or lead to inappropriate medication use or patient harm. Dispensing the wrong drug (Albendazole instead of Mebendazole) due to misunderstanding is a dispensing error, which is a type of medication error. Adverse drug reactions are harmful responses to correctly administered drugs.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 12,
+    "question": "A 79-year-old man came to a health center pharmacy with a prescription of hydrochlorothiazide 25mg tablets. The pharmacist was receiving the prescription through a window with security bars and protective glass. The patient was not happy with the communication he had with the pharmacist. What is the most likely factor affecting their communication in this case?",
+    "options": ["Lack of patient privacy", "Presence of physical barrier", "Non-verbal communication", "Level of respect for the patient"],
+    "correctAnswer": "b",
+    "explanation": "The security bars and protective glass create a physical barrier between the pharmacist and patient, which impedes effective communication by making it difficult to hear, see facial expressions, and establish rapport. While privacy and respect are important, the physical barrier is the most direct factor.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 13,
+    "question": "A pharmacist who is working in a pharmaceutical industry manufactured diazepam 5 mg per 1 ml emulsion for injection. After testing the formulation, bacterial growth within the formulation was identified, causing degradation of emulsifying agent. What type of instability was most likely happened?",
+    "options": ["Microbial", "Physical", "Chemical", "Thermal"],
+    "correctAnswer": "a",
+    "explanation": "Bacterial growth within the formulation indicates microbial instability. The bacteria degraded the emulsifying agent, which is a consequence of microbial contamination. Physical instability would involve creaming, cracking, or phase separation without microbial involvement. Chemical instability involves drug degradation, and thermal instability relates to temperature effects.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 14,
+    "question": "A Physician wanted to prescribe Diazepam 5mg PO BID for a five-year-old child. The child cannot swallow oral medication. The attending physician requested the pharmacist about possible other routes administration for this drug. What is the most relevant tertiary source of information to answer the above query?",
+    "options": ["Pediatric and Neonatal Dosage Handbook", "Poisoning and Toxicology Handbook", "Textbook of Therapeutics", "Handbook of Nonprescription Drugs"],
+    "correctAnswer": "a",
+    "explanation": "A Pediatric and Neonatal Dosage Handbook is a tertiary reference source specifically focused on pediatric dosing and routes of administration. It would provide information on alternative routes for diazepam in children. Poisoning handbooks are for toxicology, therapeutics textbooks are general, and nonprescription handbooks are for OTC products.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 15,
+    "question": "A pharmacist is asked to assess the stock status of Aspirin 81 mg in a clinic. There are 100 units of Aspirin tablets in the store and 25 units of the medication are dispensed every month. For how long is most likely the available Aspirin will last?",
+    "options": ["Two months", "One month", "Four months", "Three months"],
+    "correctAnswer": "c",
+    "explanation": "Months of stock = Current stock ÷ Average monthly consumption = 100 units ÷ 25 units/month = 4 months. The available Aspirin will last for 4 months.",
+    "bloomsLevel": "Applying (Calculation)"
+  },
+  {
+    "id": 16,
+    "question": "A team of regulatory officers were sent to conduct inspection on the working condition of a drug wholesalers operating in the city. During inspection, the officers noticed that one of the wholesalers is distributing drugs without an invoice. What appropriate measure will be taken by the officers?",
+    "options": ["They will award a certificate to its effort in helping the community", "They will accept its application for renewal of license", "They will close the company till further action is taken", "They will encourage its stride to avail essential drug to the community"],
+    "correctAnswer": "c",
+    "explanation": "Distributing drugs without an invoice is a serious regulatory violation that compromises traceability and tax compliance. The appropriate regulatory action is to close the company until further investigation and corrective action. Awarding certificates, accepting renewal applications, or encouraging such practices would be inappropriate.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 17,
+    "question": "A sterile pharmaceutical manufacturing firm requires primary packages for low volume parenteral formulations, which provide protection to the sterile materials throughout the shelf life. What would be the most appropriate container for the formulations?",
+    "options": ["Prefilled syringes", "Low density polyethylene container", "Plastic bags", "Glass vials"],
+    "correctAnswer": "d",
+    "explanation": "Glass vials are the most appropriate primary container for low volume parenterals (injectables) because they are inert, impermeable, transparent (allowing visual inspection), and can withstand sterilization. Prefilled syringes are for specific applications, LDPE containers are not suitable for parenterals, and plastic bags are for large volume parenterals (IV fluids).",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 18,
+    "question": "A pharmaceutical company wants to register Digoxin 0.25mg tablet in Ethiopian market and submitted abbreviated new drug application (ANDA) dossier for market authorization. What is the most critical quality attribute the evaluator should check for this drug?",
+    "options": ["Hardness", "Sterility", "Content uniformity", "Appearance"],
+    "correctAnswer": "c",
+    "explanation": "Digoxin has a narrow therapeutic index (NTI), meaning small differences in dose can cause therapeutic failure or toxicity. Content uniformity is the most critical quality attribute for NTI drugs to ensure each tablet contains the correct amount of drug. Hardness, sterility (tablets are not sterile), and appearance are less critical.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 19,
+    "question": "A pharmacist who is working in a pharmaceutical industry was assigned to supervise the production activity of the industry. The pharmacist observed one more number of filling operators in the production room and ordered the worker to leave the production room. What is the most important implication of reducing the number of worker from the room?",
+    "options": ["To lessen the effort", "To balance with the number workers with those in other area", "To reduce risk of product contamination", "To allow break to one of the workers"],
+    "correctAnswer": "c",
+    "explanation": "In pharmaceutical manufacturing, especially in clean rooms, the number of personnel is strictly controlled because humans are the primary source of contamination (skin particles, hair, microorganisms). Reducing the number of operators reduces the risk of product contamination. This is a GMP requirement.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 20,
+    "question": "A pharmacist in pharmaceutical industry supervises overall manufacturing activities such as preparation, packaging and labeling. What department is most responsible for labeling activities?",
+    "options": ["Microbiology", "Administration", "Production", "Maintenance"],
+    "correctAnswer": "c",
+    "explanation": "Labeling is part of the production process and is the responsibility of the Production Department. Labeling activities include applying batch numbers, expiry dates, and other required information to products. Microbiology handles testing, Administration handles management, and Maintenance handles equipment.",
+    "bloomsLevel": "Remembering"
+  }
+]
+[
+  {
+    "id": 21,
+    "question": "A pharmacist, who is working at a zonal health department, was asked to perform economic analysis to help make the choice between introducing a new medication for the treatment of cancer and buying ambulances for maternal and child health services. The pharmacist identified both costs and benefits in monetary terms. Which economic evaluation technique is most appropriate in this case?",
+    "options": ["Cost minimization analysis", "Cost utility analysis", "Cost effectiveness analysis", "Cost benefit analysis"],
+    "correctAnswer": "d",
+    "explanation": "Cost-benefit analysis (CBA) compares costs and benefits of different interventions, all expressed in monetary terms. Since the pharmacist identified both costs and benefits in monetary terms, CBA is the appropriate technique.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 22,
+    "question": "A 46-year-old patient who was being treated for uncontrolled hypertension, finally died with a hemorrhagic stroke after admission in hospital for a long period of time. The physician claimed the death is natural death. In contrast, the pharmacist reported that the death is because of medication error. What is the first measure that can be taken to reveal the truths behind this case?",
+    "options": ["Reviewing the patient's medical records", "Collecting information from the attendants", "Reviewing relevant clinical trial findings", "Consulting a senior clinical pharmacist"],
+    "correctAnswer": "a",
+    "explanation": "The first step in investigating a suspected medication error is to review the patient's medical records, including medication orders, administration records, progress notes, and laboratory results.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 23,
+    "question": "A pharmacist was asked to advise on the most appropriate transport timing for a safe delivery of products to lower level health facilities. What is the most appropriate timing for safe transportation?",
+    "options": ["Start driving early in the day", "Start driving in the afternoon", "Start driving at midnight", "Start driving in the evening"],
+    "correctAnswer": "a",
+    "explanation": "Starting transportation early in the day allows for ample daylight, avoids extreme midday heat, and provides sufficient time to reach the destination before nightfall.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 24,
+    "question": "A 26-year-old pregnant woman came to a community pharmacy requesting for an advice on the ways of inducing abortion. She narrated that she gets pregnant after having a sexual intercourse with a family member two months back. What is the most likely legal claim for the woman's case?",
+    "options": ["Rape", "Incest", "Adultery", "Fornication"],
+    "correctAnswer": "b",
+    "explanation": "Sexual intercourse between family members is legally defined as incest.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 25,
+    "question": "A referral hospital has a policy of unpacking and checking stock items when receiving them from suppliers. The hospital management asked the medical store manager to recommend the ideal number of people who should perform unpacking and checking of stock. What is the most appropriate number of people to conduct the unpacking and checking?",
+    "options": ["One", "Four", "Two", "Three"],
+    "correctAnswer": "c",
+    "explanation": "The ideal number of people to perform unpacking and checking of stock is two. This allows for verification and cross-checking, reducing errors and ensuring accountability.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 26,
+    "question": "A pharmacist, working in the warehouse of a pharmaceutical industry, was checking the labeling information on the products. This information is important to determine the identity of the product. What information is most likely assessed by the pharmacist?",
+    "options": ["Product batch number", "Re-test period of Active agent", "Manufacturing date of inputs", "Name of product consumer"],
+    "correctAnswer": "a",
+    "explanation": "The batch number is the primary identifier for a specific batch of product, allowing traceability in case of recalls or quality issues.",
+    "bloomsLevel": "Remembering"
+  },
+  {
+    "id": 27,
+    "question": "A physician requested a pharmacist assigned to a medical ward about the evidence supporting addition of Spironolactone to the regimen containing standard dose of Metoprolol, aspirin and enalapril for heart failure patient. Verification of patient background information showed the raised serum creatinine level to 1.9mg/dl. What is the most appropriate category of ultimate question for this query?",
+    "options": ["Compatibility", "Safety", "Administration", "Availability"],
+    "correctAnswer": "b",
+    "explanation": "The query involves adding Spironolactone to a heart failure regimen in a patient with raised serum creatinine. Spironolactone can cause hyperkalemia, especially in renal impairment. The ultimate question category is Safety.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 28,
+    "question": "Ethiopian Food and Drug Administration Authority sent a team of experts to evaluate the operational status of a particular drug importer and distributor for the purpose of relicensing. The team wants to evaluate the cold chain supply system of the pharmaceuticals. What is the most likely critical aspect that the team will examine?",
+    "options": ["The temperature monitoring system of the cold chain", "The cleaning procedure implemented for the room", "The location of the warehouse designated for the drug", "The human expertise assigned to handle the drug dispatch"],
+    "correctAnswer": "a",
+    "explanation": "The critical aspect of a cold chain supply system is the temperature monitoring system, which ensures that temperature-sensitive pharmaceuticals are maintained within the required temperature range throughout storage and distribution.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 29,
+    "question": "A pharmacist compounded a formulation which is in constant intimate contact with the primary pack. The formulation requires sterility and greater quality from a pack to 'take nothing out of the product or add nothing in'. What is the most likely dosage form formulated in the above case?",
+    "options": ["Nasal liquid", "Rectal liquid", "Injectable liquid", "Oral liquid"],
+    "correctAnswer": "c",
+    "explanation": "Injectable liquids (parenterals) require sterility and are in direct contact with their primary container, which must be inert.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 30,
+    "question": "The methods of determining the actual value at which data tend to concentrate are called measures of central tendency. Having the average position and being affected by the number of items than the extreme value expresses one of the measures of central tendency of a dataset. What is the most likely measure of central tendency the above description refers to?",
+    "options": ["Mean", "Mode", "Range", "Median"],
+    "correctAnswer": "a",
+    "explanation": "The mean (average) is the measure of central tendency that takes into account all values in the dataset and is affected by the number of items.",
+    "bloomsLevel": "Remembering"
+  }
+]
+[
+  {
+    "id": 31,
+    "question": "A pharmacist working in a branch office of the food and drug administration was recently promoted to a new position with the responsibility of planning, organizing, staffing and controlling in the organization. What capacity best describes the role of the pharmacist in the current position?",
+    "options": ["Coordinator", "Supervisor", "Leader", "Manager"],
+    "correctAnswer": "d",
+    "explanation": "The functions of planning, organizing, staffing, directing, and controlling are the classic management functions. A person responsible for these functions holds a managerial position.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 32,
+    "question": "A patient who has been taking a drug comes to a clinic and complains about the unwanted effects of a drug. A clinician suspects a medicine related problem and carries out a thorough physical examination with appropriate laboratory tests. The results of clinical examination showed that the patient has developed drug hypersensitivity reaction or allergy. What is the most appropriate next step to be taken?",
+    "options": ["Increase the dose", "Decrease the dose", "Continue the medicine", "Withdraw the medicine"],
+    "correctAnswer": "d",
+    "explanation": "When a drug hypersensitivity reaction or allergy is confirmed, the offending drug must be withdrawn immediately.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 33,
+    "question": "A hospital medical store handles pharmaceuticals according to their proper storage requirements. The store keeper wants to know the proper height and distance in case of using pallets to make sure that water and other liquids do not damage the stored items. What are the most appropriate height and distance to maintain while using pallets?",
+    "options": ["30 cm high and 10 cm away from the walls", "10 cm high and 10 cm from the next pallet", "10 cm high and 30 cm away from the walls", "30 cm high and 30 cm from the next pallet"],
+    "correctAnswer": "a",
+    "explanation": "Pallets should be raised at least 30 cm from the floor to protect from water damage and allow cleaning, and placed at least 10 cm away from walls to prevent moisture transfer.",
+    "bloomsLevel": "Remembering"
+  },
+  {
+    "id": 34,
+    "question": "The affordability of essential medicines is one of the major concerns in Ethiopia. Currently, the government has instituted or is in the process of instituting insurance systems for different segments of the society to help them by paying for different aspects of health care including medicines. Which insurance scheme is designed for people in the informal sector of the economy?",
+    "options": ["Social health insurance", "Private health insurance", "Community-based health insurance", "Tax-based health insurance"],
+    "correctAnswer": "c",
+    "explanation": "Community-based health insurance (CBHI) is designed for people in the informal sector who are not covered by formal employment-based insurance.",
+    "bloomsLevel": "Understanding"
+  },
+  {
+    "id": 35,
+    "question": "A pharmacist who is working in a pharmaceutical industry received a drug product container. Before using the material for packaging, he made an inspection and refused to use it. What could be the most likely reason for his rejection?",
+    "options": ["The container release substance into the product", "It may not be reactive, additive or absorptive", "Methods of cleaning were presented as SOP", "It was sterilized and processed"],
+    "correctAnswer": "a",
+    "explanation": "A container must be inert and should not release substances into the product (leaching). If it releases substances, it is unsuitable for packaging.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 36,
+    "question": "A pharmacist wants to find out in depth reaction of patients' perception on traditional medicines in a face-to-face position. Which data collection tool is most appropriate for this case?",
+    "options": ["Interview guide", "Observation guide", "Document analysis", "Questionnaire"],
+    "correctAnswer": "a",
+    "explanation": "An interview guide is most appropriate for in-depth, face-to-face exploration of patients' perceptions, allowing the researcher to probe and clarify responses.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 37,
+    "question": "A hospital pharmacist identified an adverse drug reaction and wanted to report it to a regulatory authority. What would be the best way to report the problem?",
+    "options": ["Using a designated reporting form", "Writing a letter to the regulatory authority", "Telling to all professionals in the hospital", "Emailing to an officer at the regulatory authority"],
+    "correctAnswer": "a",
+    "explanation": "The standardized ADR reporting form is the best method because it ensures all necessary information is captured in a structured format.",
+    "bloomsLevel": "Remembering"
+  },
+  {
+    "id": 38,
+    "question": "A hospital pharmacy store keeper frequently received ordered stock. The supply system in the region is relatively stable and they have a short lead time. The hospital pharmacy uses a system of separating older stock (based on the date of manufacturing) from new products by applying the first to expire first out (FEFO) system. The store keeper wants advice on how to arrange products in the store in line with the FEFO system. What is the most appropriate way to arrange the products?",
+    "options": ["Stock which are near their expiry date should be kept on the top of the shelf", "Stock with shorter expiry date should be moved to the front of the shelf", "Newly arriving products should be at the front of the shelf", "Stock which were received first should be kept at the front of the shelf"],
+    "correctAnswer": "b",
+    "explanation": "FEFO (First Expired First Out) requires that products with the earliest expiry dates are placed at the front of the shelf so they are picked first.",
+    "bloomsLevel": "Applying"
+  },
+  {
+    "id": 39,
+    "question": "A store manager who is working at a health center reported that there were 300 bottles of Paracetamol syrup on the last day of the month. And this is one of the essential logistics data needed to determine the quantity of Paracetamol syrup that needs to be ordered. What is the most likely logistics data that the store manager has reported?",
+    "options": ["Stock on hand data", "Consumption data", "Dispensed to user data", "Stock rotation data"],
+    "correctAnswer": "a",
+    "explanation": "Stock on hand refers to the quantity of a product physically present in the store at a given point in time.",
+    "bloomsLevel": "Remembering"
+  },
+  {
+    "id": 40,
+    "question": "A pharmacist assigned to work in beclomethasone-dipropionate oral inhalation manufacturing plant is asked to select the storage condition for the concentrate and container ready for pressure filling. What is the most appropriate storage condition the pharmacist should select?",
+    "options": ["Cool temperature", "Hot temperature", "Cold temperature", "Room temperature"],
+    "correctAnswer": "a",
+    "explanation": "The concentrate and containers ready for pressure filling should be stored at cool temperatures (8–15°C) to maintain stability and prevent degradation.",
+    "bloomsLevel": "Applying"
+  }
+]

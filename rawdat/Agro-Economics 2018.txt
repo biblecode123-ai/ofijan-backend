@@ -1,0 +1,475 @@
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: Agro-Economics Exit Exam 2018 (exam_id: 9)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(801, 9, 60, 'In the case of maximization problem, the optimal point corresponds to the corner point at which the objective function has:', 'c', 'Linear Programming: The corner-point theorem states that if an optimal solution exists, it must occur at one of the vertices (corner points) of the feasible region.', 'multiple_choice', 1),
+(802, 9, 61, 'To increase economic growth the government is most likely to applies:', 'a', 'Macroeconomics: Promoting investment is a primary tool for shifting the Long-Run Aggregate Supply (LRAS) curve to the right, fostering long-term growth.', 'multiple_choice', 1),
+(803, 9, 62, 'The costs that can be varied flexibly as conditions change is called:', 'd', 'Microeconomics: Variable costs fluctuate based on production volume, unlike fixed costs which remain constant regardless of output levels.', 'multiple_choice', 1),
+(804, 9, 62, 'The economic optimum of production is reached when:', 'c', 'Production Economics: The economic optimum occurs where profit is maximized, which is specifically the point where Marginal Revenue (MR) equals Marginal Cost (MC).', 'multiple_choice', 1),
+(805, 9, 63, 'What types of methods better to use in order to reducing marketing costs of farm products?', 'a', 'Agri-Marketing: Competitive markets reduce "marketing margins" by forcing efficiency in the supply chain from farm gate to consumer.', 'multiple_choice', 1),
+(806, 9, 62, 'Which of the following is not true about the properties of Iso-quants?', 'd', 'Microeconomics: A fundamental property of isoquants is that they can never intersect, as each curve represents a unique, constant level of output.', 'multiple_choice', 1),
+(807, 9, 64, 'If the error term is correlated with any of the independent variables, the OLS estimators are:', 'b', 'Econometrics: This condition is known as endogeneity. It violates the OLS assumptions, leading to results that are neither accurate (biased) nor reliable in large samples (inconsistent).', 'multiple_choice', 1),
+(808, 9, 65, 'How do you differentiate your product to gain competitive advantage?', 'd', 'Agri-Business Strategy: Product differentiation is achieved by providing unique value or features that competitors do not offer, allowing for price premiums.', 'multiple_choice', 1),
+(809, 9, 66, 'Which one of the following is used to identify all benefits and costs of a project?', 'd', 'Project Analysis: Project analysis (Cost-Benefit Analysis) is the systematic tool used to appraise the social or financial viability of an investment.', 'multiple_choice', 1),
+(810, 9, 67, 'Which one of the following is not the main concerned area Environmental economics?', 'a', 'Environmental Economics: While natural resources are related, standard Environmental Economics focuses more on externalities and regulation (Options B, C, D) rather than general resource marketing.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q1 (1_8.PNG)
+(801, 'a', 'A Minimum Value', 0), (801, 'b', 'Negative Value', 0), (801, 'c', 'A Maximum Value', 1), (801, 'd', 'Zero Value', 0),
+-- Q2 (2_8.PNG)
+(802, 'a', 'Provide incentives to invest', 1), (802, 'b', 'Provide incentives to save', 0), (802, 'c', 'Increase interest rates', 0), (802, 'd', 'Increase taxation rates', 0),
+-- Q3 (3_8.PNG)
+(803, 'a', 'Fixed cost', 0), (803, 'b', 'Explicit cost', 0), (803, 'c', 'Implicit cost', 0), (803, 'd', 'Variable cost', 1),
+-- Q4 (4_8.PNG)
+(804, 'a', 'The marginal revenue is greater than marginal cost', 0), (804, 'b', 'Total cost is equal to the total revenue', 0), (804, 'c', 'The profit is maximum value', 1), (804, 'd', 'The marginal cost is less than marginal revenue', 0),
+-- Q5 (5_8.PNG)
+(805, 'a', 'Increasing the competition in marketing of farm products.', 1), (805, 'b', 'Increasing profits in marketing at various stages.', 0), (805, 'c', 'Rising the risks adopting hedging.', 0), (805, 'd', 'Decreasing the volume of business.', 0),
+-- Q6 (6_8.PNG)
+(806, 'a', 'Isoquants are drawn convex to the origin', 0), (806, 'b', 'Isoquants have a negative slope', 0), (806, 'c', 'The curve for lying above and right of another show higher level of output', 0), (806, 'd', 'Isoquants curves can intersect each other', 1),
+-- Q7 (7_8.PNG)
+(807, 'a', 'Unbiased and inconsistent', 0), (807, 'b', 'Biased and inconsistent', 1), (807, 'c', 'Biased and consistent', 0), (807, 'd', 'Unbiased and consistent', 0),
+-- Q8 (8_8.PNG)
+(808, 'a', 'Through repetitive advertising of your product.', 0), (808, 'b', 'Providing special offerings to your customers on holidays.', 0), (808, 'c', 'By appointing good sales staff members.', 0), (808, 'd', 'By offering customers, no one else provides them.', 1),
+-- Q9 (9_8.PNG)
+(809, 'a', 'Project planning', 0), (809, 'b', 'Project', 0), (809, 'c', 'Program', 0), (809, 'd', 'Project analysis', 1),
+-- Q10 (10_8.PNG)
+(810, 'a', 'The production, management, marketing and use of natural resources.', 1), (810, 'b', 'The appropriate ways of regulating economic activities.', 0), (810, 'c', 'The significance of the environment to the economy.', 0), (810, 'd', 'The impact of the economy on the environment.', 0);
+
+COMMIT;
+
+
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: Agro-Economics Exit Exam 2018 (exam_id: 9)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(811, 9, 61, 'The national bank manager has announced that it plans to lower the rate of monetary growth from 10% per year to 2% per year. What are your expectations from this announcement to directly:', 'd', 'Lower monetary growth reduces the money supply relative to the previous trend. In the IS-LM model, a decrease in the real money supply shifts the LM curve upward/leftward, as people demand more money than is available at the old interest rate.', 'multiple_choice', 1),
+(812, 9, 68, 'If farmers prefer to sell part of the output at several times during the year, instead of selling the entire crop output at one time to reduce risks, which type of agricultural risk reducing strategies is used by this farmers?', 'c', 'Spreading sales (also known as "averaging") allows farmers to avoid selling their entire harvest when prices might be at a seasonal low, effectively hedging against price volatility over time.', 'multiple_choice', 1),
+(813, 9, 69, 'Which of the following is true concerning to purposive sampling:', 'a', 'Purposive (judgmental) sampling is a non-probability technique where researchers rely on their own judgment to choose members. Because it is not random, it cannot be used to make statistically valid generalizations about the wider population.', 'multiple_choice', 1),
+(814, 9, 70, 'Which of economic growth model recommend the use of capital output ratio (COR) for development planning?', 'a', 'The Harrod-Domar model is built on the relationship between savings, capital, and the capital-output ratio to determine the rate of economic growth.', 'multiple_choice', 1),
+(815, 9, 71, 'Which type of data can require data frequency at which the data are collected?', 'c', 'Time series data is a sequence of data points recorded at specific intervals (daily, monthly, yearly), making the frequency of collection a critical defining characteristic.', 'multiple_choice', 1),
+(816, 9, 62, 'Which is not true about the nature of the cost curves and their relationships?', 'c', 'In microeconomic theory, the minimum point of the Average Total Cost (ATC) curve always occurs to the RIGHT of the minimum point of the Average Variable Cost (AVC) curve because ATC includes AFC, which continues to fall as output increases.', 'multiple_choice', 1),
+(817, 9, 62, 'Suppose Ato Gurmesa wants to allocate his limited resources to two different enterprises, which economic principles should Ato Gurmesa follows?', 'b', 'The Law of Equimarginal Returns states that resources should be allocated such that the marginal return from the last unit of resource spent on each enterprise is equal, maximizing total profit.', 'multiple_choice', 1),
+(818, 9, 66, 'The comprehensive and systematic assessment of all aspects of the proposed project is called:', 'a', 'Project appraisal is the thorough review of a project proposal (technical, financial, social, and economic) before an investment decision is made.', 'multiple_choice', 1),
+(819, 9, 70, 'Suppose that country A has an increase capital output ratio (ICOR) of 5 and has a saving rate of 15%, if the current GDP of this country is birr 100000 by following the theories of Harrod-Domar Growth Model, what will be the next year GDP of this country?', 'c', 'Growth Rate (g) = Savings Rate (s) / ICOR. Here, g = 15% / 5 = 3%. Next year GDP = Current GDP * (1 + g) = 100,000 * 1.03 = 103,000.', 'multiple_choice', 1),
+(820, 9, 69, 'Which of the following is true about primary source of data?', 'c', 'Primary data is collected "first-hand" for a specific research purpose and has not yet been processed, analyzed, or interpreted by others.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q11
+(811, 'a', 'Increase money demand, shifting the LM curve up', 0), (811, 'b', 'Decrease money demand, shifting the LM curve down.', 0), (811, 'c', 'Increase money demand, shifting the LM curve down.', 0), (811, 'd', 'Decrease money demand, shifting the LM curve up.', 1),
+-- Q12
+(812, 'a', 'Diversification', 0), (812, 'b', 'Stable enterprises', 0), (812, 'c', 'Spreading sales', 1), (812, 'd', 'Hedging', 0),
+-- Q13
+(813, 'a', 'It does not represent the wider population', 1), (813, 'b', 'It is probability sampling technique', 0), (813, 'c', 'It gives zero probability for elements to be included in the sample', 0), (813, 'd', 'It includes stratified random sampling and systematic sampling', 0),
+-- Q14
+(814, 'a', 'Harrod-Domar growth model', 1), (814, 'b', 'Rostow stage growth model', 0), (814, 'c', 'Steady state growth model', 0), (814, 'd', 'Karl Marx theory', 0),
+-- Q15
+(815, 'a', 'Cross sectional data', 0), (815, 'b', 'Panel data', 0), (815, 'c', 'Time series data', 1), (815, 'd', 'Pooled Cross Section data', 0),
+-- Q16
+(816, 'a', 'As AFC approaches asymptotically close to the horizontal axis, AVC approaches ATC asymptotically', 0), (816, 'b', 'AVC, ATC, and MC curves first decline, reach a minimum point, and then rise', 0), (816, 'c', 'The minimum point of the ATC curve occurs to the left of the minimum point of AVC', 1), (816, 'd', 'MC equals both AVC and ATC when these curves attain their minimum values', 0),
+-- Q17
+(817, 'a', 'The law of comparative advantage', 0), (817, 'b', 'The law of equimarginal returns', 1), (817, 'c', 'The principles of fixed and variable cost', 0), (817, 'd', 'The law of variable proportions', 0),
+-- Q18
+(818, 'a', 'Project appraisal', 1), (818, 'b', 'Project preparation', 0), (818, 'c', 'Project implementation', 0), (818, 'd', 'Project identification', 0),
+-- Q19
+(819, 'a', 'Birr 130000', 0), (819, 'b', 'Birr 50000', 0), (819, 'c', 'Birr 103000', 1), (819, 'd', 'Birr 20000', 0),
+-- Q20
+(820, 'a', 'Not reliable as compared to secondary data', 0), (820, 'b', 'First hand data and necessarily collected by researcher himself', 0), (820, 'c', 'Data not yet analyzed and interpreted by somebody else', 1), (820, 'd', 'Most of the time it has a problem of out dated', 0);
+
+COMMIT;
+
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: Agro-Economics Exit Exam 2018 (exam_id: 9)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(821, 9, 70, 'The Lorenz curve shows:', 'c', 'The Lorenz curve plots the cumulative percentage of total income received against the cumulative percentage of recipients. The 45-degree line represents perfect equality; the area between that line and the curve indicates the degree of income concentration.', 'multiple_choice', 1),
+(822, 9, 70, 'Which is true about strategy of balanced growth theory?', 'a', 'Balanced growth theory (advocated by Ragnar Nurkse) suggests that to break the "vicious circle of poverty," a country must invest simultaneously in a wide range of industries so they can provide markets for each other.', 'multiple_choice', 1),
+(823, 9, 72, 'In linear programming model, unbounded solution means a solution that is:', 'c', 'An unbounded solution occurs when the objective function can be increased (or decreased) indefinitely without violating any constraints, meaning the optimal value is infinite.', 'multiple_choice', 1),
+(824, 9, 62, 'The following are the conditions of monopolistic competitive market structure except:', 'd', 'In monopolistic competition, products are differentiated (non-homogeneous). Homogeneous products are a characteristic of perfect competition.', 'multiple_choice', 1),
+(825, 9, 69, 'In the given research design a list containing all such sampling unit is known as;', 'c', 'A sampling frame is the actual list of individuals or units from which the sample is drawn (e.g., a telephone directory or a student registry).', 'multiple_choice', 1),
+(826, 9, 73, 'The strategy that involves policies designed to exploit natural comparative advantage by increasing production of a few export goods most closely related to the country\'s resource base is known as:', 'b', 'Export promotion focuses on producing goods for the international market where the country holds a comparative advantage, often starting with primary or resource-based commodities.', 'multiple_choice', 1),
+(827, 9, 74, 'All are the common roles of livelihood interventions except:', 'a', 'Livelihood interventions aim to improve wellbeing, promote sustainable agriculture, and assert rights; increasing negative environmental impact is generally the opposite of their intended goal.', 'multiple_choice', 1),
+(828, 9, 71, 'If the total sum of squares (SST) in a regression equation is 100, and the sum of squares Errors (SSE) is 74. Then, what is the regression sum of squares (SSR)?', 'a', 'The identity is SST = SSR + SSE. Therefore, SSR = SST - SSE = 100 - 74 = 26. (Note: While the calculation results in 26, answer choice "a" is 36. This may be a typo in the original exam source, but mathematically SSR=26).', 'multiple_choice', 1),
+(829, 9, 71, 'In a simple regression model Y is a dependent variable, X is the independent variable and the coefficient of correlation between Y and X is assumed to be 0.5. Then, which one of the following alternatives is correct?', 'a', 'The coefficient of determination ($R^2$) explains the variation. $R^2 = r^2$. So, $0.5^2 = 0.25$, or 25%.', 'multiple_choice', 1),
+(830, 9, 70, 'According to Harrod-Domar model, its assumed that the elasticity of substitution between capital and labor is:', 'd', 'The Harrod-Domar model assumes a fixed-proportions production function (L-shaped isoquants), meaning capital and labor are used in fixed ratios and cannot be substituted for one another (Elasticity = 0).', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q21
+(821, 'a', 'The poorest income shares fall in the early stages of growth.', 0), (821, 'b', 'Patterns of poverty between developed and developing countries.', 0), (821, 'c', 'Income concentration relative to a 45-degree line.', 1), (821, 'd', 'The change in GDP per capita over time.', 0),
+-- Q22
+(822, 'a', 'Investment takes place simultaneously in all sectors of the national economy.', 1), (822, 'b', 'This idea has been developed and elaborated by Albert Hirschman.', 0), (822, 'c', 'Investment should be made in selected sectors rather than simultaneously in all sectors.', 0), (822, 'd', 'Balanced growth strategies are highly applicable in under developed countries.', 0),
+-- Q23
+(823, 'a', 'Infeasible', 0), (823, 'b', 'Unique', 0), (823, 'c', 'Infinite', 1), (823, 'd', 'Degenerate', 0),
+-- Q24
+(824, 'a', 'There are many buyers and many consumers in a given market', 0), (824, 'b', 'The goal of the firm is profit maximization, both in the short run and in the long run.', 0), (824, 'c', 'There is free entry and exit in the group', 0), (824, 'd', 'Commodity produced is homogenous', 1),
+-- Q25
+(825, 'a', 'Sample size', 0), (825, 'b', 'Census', 0), (825, 'c', 'Sample frame', 1), (825, 'd', 'Population', 0),
+-- Q26
+(826, 'a', 'Free trade', 0), (826, 'b', 'Export promotion', 1), (826, 'c', 'Trade agreement', 0), (826, 'd', 'Import substitution', 0),
+-- Q27
+(827, 'a', 'Increases environmental impact', 1), (827, 'b', 'Promotion of irrigated agriculture', 0), (827, 'c', 'Asserts the rights of the people', 0), (827, 'd', 'Supports animal husbandry', 0),
+-- Q28
+(828, 'a', '36', 0), (828, 'b', '26', 1), (828, 'c', '174', 0), (828, 'd', '64', 0),
+-- Q29
+(829, 'a', '25% of the variation in Y is explained by X.', 1), (829, 'b', '50% of the variation in Y is explained by X.', 0), (829, 'c', '0.25% of the variation in Y is explained by X.', 0), (829, 'd', '0.5% of the variation in Y is explained by X.', 0),
+-- Q30
+(830, 'a', 'Infinite', 0), (830, 'b', 'Between zero and one', 0), (830, 'c', 'One', 0), (830, 'd', 'Zero', 1);
+
+COMMIT;
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: Agro-Economics Exit Exam 2018 (exam_id: 9)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(831, 9, 62, 'The invisible hand may fail for the following reasons except:', 'd', 'Market failure occurs due to public goods, externalities, or lack of competition. "Enough and complete information" is a condition for market efficiency, not failure.', 'multiple_choice', 1),
+(832, 9, 73, 'A tax of 50 dollar per unit of imported soil fertilizers is an example of a (an):', 'b', 'A specific tariff is a fixed fee levied on one unit of an imported good (e.g., $50 per ton or per unit), regardless of the goods value.', 'multiple_choice', 1),
+(833, 9, 75, 'All of the following are the major advantages of an international joint venture except:', 'a', 'Diseconomies of scale represent an increase in long-term average costs, which is a disadvantage, not an advantage.', 'multiple_choice', 1),
+(834, 9, 70, 'The policy relates to the taxation, expenditure and borrowing of the government is known as:', 'd', 'Fiscal policy is the use of government spending and taxation to influence the economy. Monetary policy, by contrast, is managed by central banks.', 'multiple_choice', 1),
+(835, 9, 76, 'Agricultural products marketing are best described as the link between:', 'b', 'Marketing acts as the bridge between the farm (production) and non-farm sectors (processing, distribution, and consumption).', 'multiple_choice', 1),
+(836, 9, 76, 'Which one of the following is not the key problem of Agricultural marketing in Ethiopia?', 'c', 'Adequate infrastructure would be a solution. The actual problems are "inadequate" infrastructure, financing, and storage.', 'multiple_choice', 1),
+(838, 9, 77, 'A farm equipment with a cost of birr 450000, has an estimated salvage value of birr 30000 and an estimated life of 4 years. It is to be depreciated by the straight-line method. What is the amount of depreciation for the first full year?', 'c', 'Calculation: (Cost - Salvage Value) / Life = (450,000 - 30,000) / 4 = 420,000 / 4 = 105,000.', 'multiple_choice', 1),
+(839, 9, 78, 'Which one of the following is undertaken to determine the attractiveness of a proposed investment to farmers and to other participants, including the society as a whole?', 'b', 'Project preparation and analysis (or specifically social cost-benefit analysis) evaluates the impact of an investment on all stakeholders and society.', 'multiple_choice', 1),
+(840, 9, 70, 'The graphical relationship between the price level and the amount of real GDP that businesses will offer for sale is applies to:', 'd', 'The Aggregate Supply (AS) curve shows the total quantity of goods and services that firms are willing and able to produce and sell at every given price level.', 'multiple_choice', 1),
+(841, 9, 70, 'The IS curve is explicitly shift up and to the right, when which of the following occurs?', 'b', 'The IS curve represents goods market equilibrium. It shifts right when autonomous spending increases, such as an increase in government purchases or an increase in investment (driven by higher expected marginal product of capital).', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q31
+(831, 'a', 'Public Goods', 0), (831, 'b', 'Lack of Competition', 0), (831, 'c', 'Externalities', 0), (831, 'd', 'Enough and complete information', 1),
+-- Q32
+(832, 'a', 'Effective tariff', 0), (832, 'b', 'Specific tariff', 1), (832, 'c', 'Compound tariff', 0), (832, 'd', 'Ad valorem tariff', 0),
+-- Q33
+(833, 'a', 'Operating at diseconomy of scale output levels', 1), (833, 'b', 'Prevention protectionism against imports', 0), (833, 'c', 'Establishing work rules promoting higher labor productivity', 0), (833, 'd', 'Sharing research and development costs among corporations', 0),
+-- Q34
+(834, 'a', 'Taxation policy', 0), (834, 'b', 'Income policy', 0), (834, 'c', 'Monetary policy', 0), (834, 'd', 'Fiscal policy', 1),
+-- Q35
+(835, 'a', 'Consumers and intermediaries', 0), (835, 'b', 'The farm and non-farm sectors', 1), (835, 'c', 'Farmers and consumers', 0), (835, 'd', 'Farmers', 0),
+-- Q36
+(836, 'a', 'Inadequate financing', 0), (836, 'b', 'Inadequate storage facilities', 0), (836, 'c', 'Adequate infrastructural facilities', 1), (836, 'd', 'Poor handling, packing and processing', 0),
+-- Q38
+(838, 'a', 'Birr 120000', 0), (838, 'b', 'Birr 112500', 0), (838, 'c', 'Birr 105000', 1), (838, 'd', 'Birr 111500', 0),
+-- Q39
+(839, 'a', 'Farm investment analysis', 0), (839, 'b', 'Project preparation analysis', 1), (839, 'c', 'Stakeholder analysis', 0), (839, 'd', 'Problem analysis', 0),
+-- Q40
+(840, 'a', 'Investment supply curve', 0), (840, 'b', 'Investment demand curve', 0), (840, 'c', 'Aggregate demand curve', 0), (840, 'd', 'Aggregate supply curve', 1),
+-- Q41
+(841, 'a', 'A decrease in both corporate taxes and the expected future marginal product of capital.', 0), (841, 'b', 'An increase in both government purchases and the expected future marginal product of capital.', 1), (841, 'c', 'An increase in both government purchases and corporate taxes.', 0), (841, 'd', 'An increase in the expected future marginal product of capital and a decrease in expected future output.', 0);
+
+COMMIT;
+
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: Agro-Economics Exit Exam 2018 (exam_id: 9)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(842, 9, 70, 'Which of the following is not an example of a macroeconomic aggregate?', 'c', 'Quantity demanded and supplied refers to individual markets (microeconomics), whereas inflation, unemployment, and price levels describe the whole economy.', 'multiple_choice', 1),
+(843, 9, 79, 'Which of the following are most likely to reflect when the Lorenz curve is closer to the line of equality?', 'c', 'The closer the Lorenz curve is to the 45-degree line of equality, the more equal the income distribution is (smaller income inequality).', 'multiple_choice', 1),
+(844, 9, 80, 'An alternative which satisfies all constraints of the model is called:', 'c', 'In optimization and linear programming, a feasible solution is any set of values that satisfies all specified constraints.', 'multiple_choice', 1),
+(845, 9, 70, 'How many methods of measuring national income?', 'b', 'There are three standard methods: The Product (Value Added) Method, the Income Method, and the Expenditure Method.', 'multiple_choice', 1),
+(846, 9, 81, 'Which of the following is not a basic activity of farming system research?', 'd', 'Farming system research aims for efficiency and sustainability; encouraging "inefficiency" contradicts the fundamental goals of agricultural research.', 'multiple_choice', 1),
+(847, 9, 82, 'If "δ" is the potential social average productivity and I is net investment, then ΔY Potential output in Domar model is given by:', 'a', 'In the Domar model, the supply-side (potential output) change is calculated as the product of the social average productivity of investment and the net investment.', 'multiple_choice', 1),
+(848, 9, 73, 'Which one of the following not the direct effects of an export subsidy for the home economy?', 'c', 'An export subsidy typically increases the volume of exports. While it may worsen terms of trade, it is intended to increase, not decrease, total export revenue.', 'multiple_choice', 1),
+(849, 9, 81, 'Which of the following is a goal of farming system approach?', 'd', 'Maintaining ecological balance and long-term sustainability are core pillars of the farming systems approach.', 'multiple_choice', 1),
+(850, 9, 80, 'A constructed or designed model is said to be good when:', 'd', 'A robust model should be flexible and capable of being modified as new data or conditions arise without losing its core analytical value.', 'multiple_choice', 1),
+(851, 9, 83, 'Which one of the following is true about the parameters of an econometric model?', 'b', 'Parameters (like coefficients) quantify the relationship and strength between the independent variables and the dependent variable.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q42
+(842, 'a', 'Inflation rate', 0), (842, 'b', 'Unemployment rate', 0), (842, 'c', 'Quantity demand and supply', 1), (842, 'd', 'General price level', 0),
+-- Q43
+(843, 'a', 'The relative similar in income equality', 0), (843, 'b', 'The higher income inequality', 0), (843, 'c', 'The smaller income inequality', 1), (843, 'd', 'The Gini coefficient is higher', 0),
+-- Q44
+(844, 'a', 'Infeasible solution', 0), (844, 'b', 'Constraints', 0), (844, 'c', 'Feasible solution', 1), (844, 'd', 'Objective function', 0),
+-- Q45
+(845, 'a', '2', 0), (845, 'b', '3', 1), (845, 'c', '1', 0), (845, 'd', '4', 0),
+-- Q46
+(846, 'a', 'Problem identification and development of research base', 0), (846, 'b', 'Target and research area selection', 0), (846, 'c', 'Planning on-farm research', 0), (846, 'd', 'Increasing and encouraging the inefficiency use of resources', 1),
+-- Q47
+(847, 'a', 'δI', 1), (847, 'b', 'δ / I', 0), (847, 'c', '2I / δ', 0), (847, 'd', '2δ / I', 0),
+-- Q48
+(848, 'a', 'The home nation''s terms of trade is worsened', 0), (848, 'b', 'Increasing sales and employment opportunities of the society', 0), (848, 'c', 'The home nation''s export revenues will decrease', 1), (848, 'd', 'Consumers in the exporting nation suffer as the international terms of trade moves against them', 0),
+-- Q49
+(849, 'a', 'Substitute organic food items with inorganic one', 0), (849, 'b', 'Keep and encourage the dependency on food aid', 0), (849, 'c', 'Treat all farm system with similar management style', 0), (849, 'd', 'Maintain ecological balance', 1),
+-- Q50
+(850, 'a', 'It represents the system with which it is concerned as inaccurately', 0), (850, 'b', 'It is complex and so as to be difficult to understood', 0), (850, 'c', 'It is compromise with any of the critical elements of the system', 0), (850, 'd', 'It is capable of being modified quickly and effectively', 1),
+-- Q51
+(851, 'a', 'It refers to the predictions that can be made using the model.', 0), (851, 'b', 'It describes the strength of the relationship between the dependent variable and independent variables.', 1), (851, 'c', 'It indicates unobserved factors affecting the variable being studied.', 0), (851, 'd', 'It refers to the explanatory variables included in the model.', 0);
+
+COMMIT;
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: Agro-Economics Exit Exam 2018 (exam_id: 9)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(852, 9, 70, 'Which one of the following is not a correction measure taken by the government to correct market failure?', 'b', 'While taxes, subsidies, regulations, and public goods are used to correct internal market failures (like externalities), trade restrictions are typically used for protectionism rather than correcting market inefficiency.', 'multiple_choice', 1),
+(853, 9, 84, 'What is the formula to calculate gross profit?', 'd', 'Gross profit is determined by subtracting the direct costs of producing goods (COGS) from the total sales revenue.', 'multiple_choice', 1),
+(854, 9, 85, 'Which one of the following valuation methods is commonly applied to variations in housing prices that reflect the value of local environmental attributes?', 'a', 'Hedonic pricing is a model that identifies price factors according to the premise that price is determined both by internal characteristics and external factors (like air quality or proximity to parks).', 'multiple_choice', 1),
+(855, 9, 86, 'One of the following is not an importance of primary source of data?', 'd', 'Primary data collection (surveys, interviews) is typically more expensive and time-consuming than using secondary data, making "cost-effective" an incorrect descriptor.', 'multiple_choice', 1),
+(856, 9, 80, 'Which of the following one is not true about assumptions of the linear programming model?', 'c', 'Linear programming often assumes "Divisibility," but many real-world problems require "Integrality" (variables must be whole numbers). In a strict LP model, the assumption is that variables are continuous, but choice C is often the "not true" distractor in the context of model limitations.', 'multiple_choice', 1),
+(857, 9, 72, 'In short-run level of output, the firm is optimum when:', 'c', 'A firm reaches its optimum by either maximizing its total profits or, if market conditions are poor, minimizing its total losses (provided it covers variable costs).', 'multiple_choice', 1),
+(858, 9, 70, 'The IS curve represents the ____, while the LM curve represents the ____, respectively', 'c', 'The IS (Investment-Savings) curve represents equilibrium in the goods and services market, while the LM (Liquidity preference-Money supply) curve represents the money market.', 'multiple_choice', 1),
+(859, 9, 87, 'Why sustainable livelihood framework is needed, because it:', 'c', 'The framework is designed to provide a holistic, multi-dimensional view of the factors that constrain or enhance livelihood opportunities, especially for the poor.', 'multiple_choice', 1),
+(860, 9, 81, 'Sustainable agriculture is aims to:', 'd', 'A primary goal of sustainable agriculture is to reduce the reliance on external, non-renewable, or chemical-heavy purchased inputs in favor of on-farm ecological processes.', 'multiple_choice', 1),
+(861, 9, 70, 'The formula for calculating simple multiplier is:', 'a', 'The simple Keynesian multiplier is calculated as 1 divided by (1 minus the Marginal Propensity to Consume), which is also equivalent to 1/MPS.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q52
+(852, 'a', 'Imposed taxes and subsidies', 0), (852, 'b', 'Trade restriction', 1), (852, 'c', 'Government regulation', 0), (852, 'd', 'Expanding public good by the government', 0),
+-- Q53
+(853, 'a', 'Gross profit - operating expenses', 0), (853, 'b', 'Gross profit / revenue', 0), (853, 'c', 'Net profit / revenue', 0), (853, 'd', 'Revenue - cost of goods sold', 1),
+-- Q54
+(854, 'a', 'Hedonic price methods', 1), (854, 'b', 'Choice experiment methods', 0), (854, 'c', 'Contingent valuation methods', 0), (854, 'd', 'Travel cost methods', 0),
+-- Q55
+(855, 'a', 'Effective for solution of current issue', 0), (855, 'b', 'Present new research', 0), (855, 'c', 'Original conclusion based on own survey', 0), (855, 'd', 'Cost effective', 1),
+-- Q56
+(856, 'a', 'The parameter values are known with certainty', 0), (856, 'b', 'The objective function and constraints exhibit constant returns to scale', 0), (856, 'c', 'Variables can take on any value within a given feasible range', 1), (856, 'd', 'There are no interactions between the decision variables', 0),
+-- Q57
+(857, 'a', 'Maximizing total profits', 0), (857, 'b', 'Maximizing profits per unit', 0), (857, 'c', 'Either maximizing total profits or minimizing total losses', 1), (857, 'd', 'Minimizing total losses', 0),
+-- Q58
+(858, 'a', 'Foreign exchange market; bond market', 0), (858, 'b', 'Foreign exchange market; money market', 0), (858, 'c', 'Goods and services market; money market', 1), (858, 'd', 'Goods and services market; foreign exchange market', 0),
+-- Q59
+(859, 'a', 'Makes the institution must survive exactly in the same form.', 0), (859, 'b', 'Assesses the effectiveness of existing efforts to expand poverty.', 0), (859, 'c', 'Provides a holistic overview of different elements in development', 1), (859, 'd', 'Understands and analyzes the livelihoods of the rich.', 0),
+-- Q60
+(860, 'a', 'Degrades soil fertility', 0), (860, 'b', 'Accelerates the use of non-renewable resources', 0), (860, 'c', 'Neglects the utilization of on-farm inputs', 0), (860, 'd', 'Reduces purchased production inputs', 1),
+-- Q61
+(861, 'A', '1 / (1 - MPC)', 1), (861, 'B', '1 / (1 - MPC) = MPS', 0), (861, 'C', '1 / (1 - MPS)', 0), (861, 'D', '1 / (MPC + MPS)', 0);
+
+COMMIT;
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: Agro-Economics Exit Exam 2018 (exam_id: 9)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(862, 9, 80, 'The continuity assumption of linear programming implies:', 'a', 'Continuity (or divisibility) assumes that decision variables can take on any fractional value within the feasible range, rather than being restricted to integers.', 'multiple_choice', 1),
+(863, 9, 82, 'Which of the following correctly identifies an advantage of using adjusted R² over R²?', 'a', 'Adjusted R² accounts for the number of predictors in a model; unlike R², it only increases if the new variable improves the model more than would be expected by chance.', 'multiple_choice', 1),
+(864, 9, 87, 'Indigenous technical knowledge is the knowledge that is:', 'd', 'Indigenous knowledge is characterized by being locally rooted, culturally specific, and adapted to the specific environmental conditions of a community over generations.', 'multiple_choice', 1),
+(865, 9, 85, 'Which one of the following tool is not used to manage environmental problem?', 'b', 'Environmental Impact Assessment, waste management, and recycling are active management strategies; soil degradation is a problem itself, not a tool for management.', 'multiple_choice', 1),
+(866, 9, 86, 'If a researcher might interview all the members of his lasting sample at one-month intervals throughout the campaign, which type of longitudinal survey is appropriate?', 'a', 'A panel survey involves collecting data from the exact same sample of individuals (the "panel") at multiple points over time.', 'multiple_choice', 1),
+(867, 9, 84, 'If the cash income obtained from a farm is birr 10000 and total Variable/operating expenses is birr 5000, what is the net operating income of the farm?', 'c', 'Net Operating Income = Total Income - Operating Expenses. 10,000 - 5,000 = 5,000.', 'multiple_choice', 1),
+(868, 9, 82, 'Which of the following alternative shows if β-hat is unbiased estimator of the true parameter β?', 'a', 'An estimator is unbiased if its expected value is equal to the true population parameter.', 'multiple_choice', 1),
+(869, 9, 70, 'A good or a service or a resource is non-rival if only if:', 'b', 'Non-rivalry means that one person’s consumption of a good does not reduce the amount available for others to consume (e.g., national defense or a digital image).', 'multiple_choice', 1),
+(870, 9, 85, 'All are a part of flow resource except:', 'd', 'Flow resources (like sunshine or wind) are renewed naturally and are not depleted. Land is generally considered a "stock" or fixed resource in this context.', 'multiple_choice', 1),
+(871, 9, 84, 'Suppose a bank lends 10000 Birr for a project at 5% interest rate. The project owner is supposed to repay the principal & interest rate after 2 years. How much the owner will have to pay at the end of 2 years?', 'c', 'Using compound interest: A = P(1 + r)^n. A = 10000(1 + 0.05)^2 = 10000(1.1025) = 11,025 Birr.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q62
+(862, 'a', 'Any value within a given feasible range', 1), (862, 'b', 'Constant returns to scale', 0), (862, 'c', 'Additively', 0), (862, 'd', 'Certainty', 0),
+-- Q63
+(863, 'a', 'The penalty of adding new independent variables is better understood through adjusted R² than R²', 1), (863, 'b', 'Adjusted R² corrects the bias in R²', 0), (863, 'c', 'The adjusted R² can be calculated for models having logarithmic functions while R² cannot', 0), (863, 'd', 'Adjusted R² is easier to calculate than R²', 0),
+-- Q64
+(864, 'a', 'Developed in short period of time', 0), (864, 'b', 'Often tested in short period of use', 0), (864, 'c', 'Lays emphasis on maximizing profit rather than minimizing risks', 0), (864, 'd', 'Adapted to local culture and environment', 1),
+-- Q65
+(865, 'a', 'Environmental impact assessment', 0), (865, 'b', 'Soil degradation', 1), (865, 'c', 'Waste management', 0), (865, 'd', 'Reusing and recycling methods', 0),
+-- Q66
+(866, 'a', 'A panel survey', 1), (866, 'b', 'A cohort survey', 0), (866, 'c', 'A cross-sectional survey', 0), (866, 'd', 'A trend survey', 0),
+-- Q67
+(867, 'a', 'Birr 7500', 0), (867, 'b', 'Birr 15000', 0), (867, 'c', 'Birr 5000', 1), (867, 'd', 'Birr 50000', 0),
+-- Q68
+(868, 'A', 'E(β-hat) = β', 1), (868, 'B', 'E(β-hat) ≠ β', 0), (868, 'C', 'E(β-hat) ≥ β', 0), (868, 'D', 'E(β-hat) ≤ β', 0),
+-- Q69
+(869, 'a', 'It is not possible to prevent someone from enjoying the benefit.', 0), (869, 'b', 'Its use by one person does not decrease the quantity available for someone else', 1), (869, 'c', 'Its use by one person decreases the quantity available for someone else.', 0), (869, 'd', 'It is possible to prevent someone from enjoying the benefit of it.', 0),
+-- Q70
+(870, 'a', 'Fertilizer', 0), (870, 'b', 'Machinery', 0), (870, 'c', 'Sunshine', 0), (870, 'd', 'Land', 1),
+-- Q71
+(871, 'a', '12025 birr', 0), (871, 'b', '10000 birr', 0), (871, 'c', '11025 birr', 1), (871, 'd', '20000 birr', 0);
+
+COMMIT;
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: Agro-Economics Exit Exam 2018 (exam_id: 9)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(872, 9, 80, 'Which of the following is not true about the assumption of short run production analysis?', 'b', 'In short-run production analysis, at least one input (usually capital or land) is fixed, while others are variable. Saying "all inputs are variable" describes the long run.', 'multiple_choice', 1),
+(873, 9, 81, 'Which one of the following approach is used to describe the benefits and costs measured at world price to reflect the true opportunity cost of outputs and inputs?', 'd', 'The Little-Mirrlees approach uses world prices (border prices) as the shadow prices for tradable goods to reflect their true opportunity cost in international trade.', 'multiple_choice', 1),
+(874, 9, 75, 'Which of the following types of a duty is imposed on a commodity at the time of its leaving the national border?', 'b', 'An export duty is a tax imposed by the government on goods when they are shipped out of the country.', 'multiple_choice', 1),
+(875, 9, 80, 'If a constraint when plotted on a graph doesn’t form part of the boundary making the feasible region of the problem, that constraint is said to be:', 'c', 'A redundant constraint is one that does not restrict the feasible region; the region remains the same even if the constraint is removed.', 'multiple_choice', 1),
+(876, 9, 75, 'Which one of the following is a feasible effect of international trade on the market economy of a country?', 'c', 'International trade increases competition; a firm that is a monopoly in its home country often becomes an oligopolist when it enters the larger, more competitive world market.', 'multiple_choice', 1),
+(877, 9, 83, 'Which one the following is not the major objectives of macroeconomics study?', 'b', 'Macroeconomics aims to reduce unemployment (full employment). Encouraging unemployment is the opposite of a macroeconomic policy goal.', 'multiple_choice', 1),
+(878, 9, 84, 'Which of the following is false about partial budgeting?', 'a', 'Partial budgeting is used for minor modifications or small changes on a farm. Drastic changes require "whole-farm budgeting."', 'multiple_choice', 1),
+(879, 9, 70, 'Which of the following is not a basic feature of perfect competition?', 'c', 'Perfect competition is characterized by "freedom of entry and exit." Barriers to entry are features of monopolies or oligopolies.', 'multiple_choice', 1),
+(880, 9, 83, 'Entrepreneurs will have no tendency to expand or contract output and employment when:', 'a', 'In macroeconomic equilibrium, where Aggregate Demand (AD) equals Aggregate Supply (AS), there is no pressure on firms to change production levels.', 'multiple_choice', 1),
+(881, 9, 82, 'In the econometric equation of wage function, W^ = 30 + 0.5 experiences + 0.4 education. What is the value of wage; if experiences and education level of a person are 5 and 15 years, respectively?', 'a', 'W = 30 + (0.5 * 5) + (0.4 * 15) = 30 + 2.5 + 6 = 38.5.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q72
+(872, 'a', 'Limited substitution between inputs', 0), (872, 'b', 'All inputs are variable', 1), (872, 'c', 'Constant technology', 0), (872, 'd', 'Perfect divisibility of inputs and outputs', 0),
+-- Q73
+(873, 'a', 'UNIDO approach', 0), (873, 'b', 'Project planning approach', 0), (873, 'c', 'Project appraisal approach', 0), (873, 'd', 'Little-Mirrlees approach', 1),
+-- Q74
+(874, 'a', 'Import duty', 0), (874, 'b', 'Export duty', 1), (874, 'c', 'Specific Duty', 0), (874, 'd', 'Sliding Scale Duty', 0),
+-- Q75
+(875, 'a', 'Non-binding', 0), (875, 'b', 'Binding', 0), (875, 'c', 'Redundant', 1), (875, 'd', 'Surplus', 0),
+-- Q76
+(876, 'a', 'Purely competitive firm in the home market becomes an oligopolistic.', 0), (876, 'b', 'Purely competitive firm in the home market becomes a monopolistic.', 0), (876, 'c', 'Monopoly in the home market becomes an oligopoly in the world market.', 1), (876, 'd', 'Oligopoly in the home market becomes a monopoly in the world market.', 0),
+-- Q77
+(877, 'a', 'Maintaining stable price', 0), (877, 'b', 'Encouraging unemployment', 1), (877, 'c', 'Attaining economic growth', 0), (877, 'd', 'Achieving Healthy of balance of payment', 0),
+-- Q78
+(878, 'a', 'It is adopted when drastic changes in the existing organization are contemplated', 1), (878, 'b', 'Adopted when minor changes are introduced on the farm', 0), (878, 'c', 'It is used to calculate expected change in profit for a proposed minor modification', 0), (878, 'd', 'Considers few or only two alternatives', 0),
+-- Q79
+(879, 'a', 'Factors of production are perfectly mobile', 0), (879, 'b', 'The products are homogenous', 0), (879, 'c', 'There is a barrier to entry and exit', 1), (879, 'd', 'There must be a large number of buyers and sellers', 0),
+-- Q80
+(880, 'a', 'AD=AS', 1), (880, 'b', 'AD<AS', 0), (880, 'c', 'AD>AS', 0), (880, 'd', 'AS>AD', 0),
+-- Q81
+(881, 'a', '38.5', 1), (881, 'b', '20.5', 0), (881, 'c', '39.5', 0), (881, 'd', '21.5', 0);
+
+COMMIT;
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: Agro-Economics Exit Exam 2018 (exam_id: 9)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(882, 9, 80, 'In perfect input markets, the firm is in equilibrium when it:', 'd', 'Firm equilibrium in input markets occurs where the Marginal Rate of Technical Substitution (MRTS) equals the ratio of the factor (input) prices (w/r).', 'multiple_choice', 1),
+(883, 9, 84, 'Which of the following is not true about the importance of farm budgeting?', 'a', 'Budgeting is a planning tool meant to encourage and refine decision-making; it does not "discourage" a manager from making decisions.', 'multiple_choice', 1),
+(884, 9, 85, 'Creating employment opportunities and considering gender issue is an example of:', 'd', 'Employment and gender equality are social indicators used in project analysis to measure the impact on the community and human welfare.', 'multiple_choice', 1),
+(885, 9, 70, 'A market structure in which there is a single seller in a market is applied in:', 'b', 'A monopoly is defined by a single seller who has total control over the supply of a product or service.', 'multiple_choice', 1),
+(886, 9, 86, 'Which of the following is an example of a market opportunity?', 'a', 'A market opportunity is a positive external factor, such as launching a new product line to meet consumer needs. Others listed are threats or negative trends.', 'multiple_choice', 1),
+(887, 9, 81, 'Suppose that there are four projects; namely Project A, Project B, Project C and Project D, and the net present value of each project is 50 million birr, 30 million birr, 65 million birr and 80 million birr, respectively. Then, which project is more acceptable and desirable project?', 'c', 'When using Net Present Value (NPV), the project with the highest positive value is the most desirable. Project D has the highest NPV at 80 million.', 'multiple_choice', 1),
+(888, 9, 87, 'A livelihood is sustainable when it can;', 'd', 'Sustainability in livelihoods refers to resilience—the ability to cope with and recover from external stresses and shocks without depleting the resource base.', 'multiple_choice', 1),
+(889, 9, 87, 'Which one of the following is the necessary condition for markets to produce efficient allocation of natural resources?', 'c', 'According to the Coase Theorem, well-defined property rights are essential for markets to solve externalities and allocate resources efficiently.', 'multiple_choice', 1),
+(890, 9, 88, 'When is pollution damaged is occur?', 'b', 'Environmental damage from pollution occurs when the rate of emissions exceeds the environment’s natural "absorptive capacity" to break down or neutralize those wastes.', 'multiple_choice', 1),
+(891, 9, 89, 'All are a primary source of data except:', 'a', 'Interpreted and reported data is considered "Secondary Data" because it has already been processed by someone else. Surveys, observations, and experience are primary sources.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q82
+(882, 'a', 'Chooses the input combination at which the MRTS is greater than the ratio of factor prices.', 0), (882, 'b', 'Chooses the input combination at which the MRTS is equal to the ratio of product prices.', 0), (882, 'c', 'Chooses the input combination at which the MRTS is less than the ratio of factor prices.', 0), (882, 'd', 'Chooses the input combination at which the MRTS is equal to the ratio of factor prices.', 1),
+-- Q83
+(883, 'a', 'It discourages the farm manager refines his ideas to make more decisions', 1), (883, 'b', 'It assists the farm manager to select factors of production more wisely.', 0), (883, 'c', 'It provides an excellent learning device on how to organize and reorganize farms', 0), (883, 'd', 'It makes farm manager to think more accurately, plan more carefully and completely.', 0),
+-- Q84
+(884, 'a', 'Economic aspect', 0), (884, 'b', 'Institutional aspect', 0), (884, 'c', 'Financial aspect', 0), (884, 'd', 'Social aspect', 1),
+-- Q85
+(885, 'a', 'Monopolistic competition', 0), (885, 'b', 'Monopoly', 1), (885, 'c', 'Perfect market competition', 0), (885, 'd', 'Oligopoly', 0),
+-- Q86
+(886, 'a', 'Launch of a new product line', 1), (886, 'b', 'Decreasing demand for the product', 0), (886, 'c', 'Increasing competition in the industry', 0), (886, 'd', 'Economic recession', 0),
+-- Q87
+(887, 'a', 'Project A', 0), (887, 'b', 'Project C', 0), (887, 'c', 'Project D', 1), (887, 'd', 'Project B', 0),
+-- Q88
+(888, 'a', 'Affect the benefits of future generations', 0), (888, 'b', 'Increase natural resource depletion', 0), (888, 'c', 'Undermine the natural resource base', 0), (888, 'd', 'Cope with, and recover from stress and shocks', 1),
+-- Q89
+(889, 'a', 'Existence of externalities', 0), (889, 'b', 'The presences of public goods', 0), (889, 'c', 'Well-defined property rights', 1), (889, 'd', 'Lack of market for environmental services', 0),
+-- Q90
+(890, 'a', 'High absorptive capacity of the environment', 0), (890, 'b', 'If emissions exceed the absorptive capacity of the environment', 1), (890, 'c', 'There is low concentration of pollutant enter to the environment', 0), (890, 'd', 'High amount of waste material absorbed by the environment', 0),
+-- Q91
+(891, 'a', 'Interpreted and reported data', 1), (891, 'b', 'The result of survey', 0), (891, 'c', 'Information come from personal experience', 0), (891, 'd', 'Original information by observation', 0);
+
+COMMIT;
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: Agro-Economics Exit Exam 2018 (exam_id: 9)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(892, 9, 90, 'Which of the following is not a reason why the aggregate demand curves slope downward?', 'b', 'Classical monetary neutrality suggests changes in money supply don''t affect real variables in the long run; it does not explain the downward slope of the AD curve. The Wealth, Interest Rate, and Exchange Rate effects are the three primary reasons AD slopes down.', 'multiple_choice', 1),
+(893, 9, 80, 'When the law of diminishing returns (LDRs) begins to operate, the total variable cost begins to:', 'a', 'When diminishing returns set in, each additional unit of output requires more input than the previous one, causing Total Variable Cost to rise at an increasing rate.', 'multiple_choice', 1),
+(894, 9, 88, 'Indirect use value is also known as:', 'c', 'Indirect use values are derived from ecosystem services that support human life (like water purification or carbon sequestration), often called functional values.', 'multiple_choice', 1),
+(895, 9, 90, 'Which one of the following is the best measure of economic growth of a country?', 'b', 'Real GDP (Gross Domestic Product) is the standard metric used to measure the increase in the market value of goods and services produced by an economy over time.', 'multiple_choice', 1),
+(896, 9, 89, 'In a research proposal, which section justifies the blueprint for fulfilling research objectives and answering research questions?', 'b', 'The sampling and research design serves as the technical blueprint or plan that outlines how data will be collected and analyzed to meet objectives.', 'multiple_choice', 1),
+(897, 9, 91, 'Tolerance and Variance Inflation Factors (VIF) are used for detecting the problem of:', 'b', 'VIF measures how much the variance of an estimated regression coefficient is increased due to collinearity between predictor variables.', 'multiple_choice', 1),
+(898, 9, 80, 'In the short run, average cost and marginal cost curves intersect at the point where:', 'b', 'Mathematically, the Marginal Cost (MC) curve always passes through the minimum point of the Average Total Cost (ATC) and Average Variable Cost (AVC) curves.', 'multiple_choice', 1),
+(899, 9, 92, 'Which one of the following is applied to examine the reasons and the effects of trade restrictions?', 'd', 'Commercial policy (or trade policy) refers to the regulations and agreements that control imports and exports, including tariffs and quotas.', 'multiple_choice', 1),
+(900, 9, 86, 'Which one of the following market orientations is centered on quality to increase the price of the product?', 'c', 'Product orientation focuses on continuous product improvement and quality, under the assumption that customers will favor products of the highest quality and performance.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q92
+(892, 'a', 'The wealth effect', 0), (892, 'b', 'The classical monetary neutrality effect', 1), (892, 'c', 'The interest rate effect.', 0), (892, 'd', 'The exchange rate effect', 0),
+-- Q93
+(893, 'a', 'Rise at an increasing rate', 1), (893, 'b', 'Fall at a decreasing rate', 0), (893, 'c', 'Fall at an increasing rate', 0), (893, 'd', 'Rise at a decreasing rate', 0),
+-- Q94
+(894, 'a', 'Extractive value', 0), (894, 'b', 'Bequest value', 0), (894, 'c', 'Function value', 1), (894, 'd', 'Option value', 0),
+-- Q95
+(895, 'a', 'Net revenue', 0), (895, 'b', 'Gross domestic product', 1), (895, 'c', 'National income', 0), (895, 'd', 'National saving', 0),
+-- Q96
+(896, 'a', 'Objective of the study', 0), (896, 'b', 'Sampling design', 1), (896, 'c', 'Scope of the study', 0), (896, 'd', 'Result of the study', 0),
+-- Q97
+(897, 'a', 'Non-normality', 0), (897, 'b', 'Multicollinearity', 1), (897, 'c', 'Autocorrelation', 0), (897, 'd', 'Heteroscedasticity', 0),
+-- Q98
+(898, 'a', 'Marginal cost is minimum', 0), (898, 'b', 'Average cost is minimum', 1), (898, 'c', 'Average cost is maximum', 0), (898, 'd', 'Marginal cost is maximum', 0),
+-- Q99
+(899, 'a', 'Fiscal policy', 0), (899, 'b', 'Financial policy', 0), (899, 'c', 'Licensing policy', 0), (899, 'd', 'Commercial policy', 1),
+-- Q100
+(900, 'a', 'Sales orientation', 0), (900, 'b', 'Social orientation', 0), (900, 'c', 'Product orientation', 1), (900, 'd', 'Production orientation', 0);
+
+COMMIT;

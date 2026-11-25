@@ -1,0 +1,746 @@
+[
+  {
+    "category": "Agricultural Economics",
+    "question": "Which one of the following choice is equivalent to Minimize Z:",
+    "options": ["a. Maximize (Z)", "b. Minimize (-Z)", "c. Maximize (-Z)", "d. None of the above"],
+    "correct_answer": "c",
+    "explanation": "Minimizing Z is mathematically equivalent to maximizing −Z, because the minimum of Z occurs at the same point as the maximum of −Z.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "One of the following investment theories asserts that net investment in period t is a function of the change in total output (Yt) and the capital output ratio.",
+    "options": ["a. Inventory theory of investment", "b. Tobin-Q theory of investment", "c. Internal fund theory of investment", "d. Accelerator theory of investment"],
+    "correct_answer": "d",
+    "explanation": "The accelerator theory states that net investment depends on the change in output and the capital-output ratio (I = v·ΔY).",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "One of the following is false about the assumption of the theory of Absolute advantage",
+    "options": ["a. Labour is the only factor of production and is homogenous", "b. Labour is free to move between nations but immobile between industries within a nation", "c. No transportation costs involved in international trade", "d. None of the above"],
+    "correct_answer": "b",
+    "explanation": "Absolute advantage theory assumes labour is mobile between industries within a nation but immobile between nations — the reverse of option b.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which of the following is false about monopolistically competitive market structure?",
+    "options": ["a. It is not a perfect competition because the products are not homogenous but differentiated, and the price is not uniform", "b. It is perfect competition because of the presence of a large number of firms and freedom of entry", "c. It is not a monopoly because the producer is not a single individual, there is no restriction on entry and exit, and the goods are close substitutes", "d. None of the above"],
+    "correct_answer": "b",
+    "explanation": "Monopolistic competition is not perfect competition because products are differentiated, giving each firm some price-setting power. Option b is false.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "With the evolution of money, the system of \"exchange of goods for goods\" refers to:",
+    "options": ["a. The stage of legal/tender money", "b. The stage of barter system", "c. The stage of commodity money", "d. A and B"],
+    "correct_answer": "b",
+    "explanation": "The barter system is the direct exchange of goods for goods, before the introduction of money.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Natural resource economics covers the study of the following except:",
+    "options": ["a. Allocation of resources among different economic sectors", "b. Problems of managing common-pool national resources", "c. Understanding resources market", "d. Determining optimal rates of extraction"],
+    "correct_answer": "a",
+    "explanation": "Natural resource economics focuses on resource markets, common-pool resources, and optimal extraction. General intersectoral resource allocation is broader and not its specific focus.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "_____ is the value of all final goods based on the prices existing during the time period of production.",
+    "options": ["a. Nominal GDP", "b. Real GDP", "c. GDP deflator", "d. A and B"],
+    "correct_answer": "a",
+    "explanation": "Nominal GDP values final goods at current prices (prices existing during the production period).",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which of the following may not be the cause for equilibrium change in monopolistic competitive market?",
+    "options": ["a. Equilibrium through product differentiation", "b. Equilibrium through entry of new firms", "c. Equilibrium through price competition", "d. Equilibrium through both price competition and entry of new firms"],
+    "correct_answer": "a",
+    "explanation": "Product differentiation is a structural feature, not a mechanism that brings about equilibrium change. Entry/exit and price competition drive equilibrium adjustments.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "The terms \"undeveloped\" and \"underdeveloped\" are used interchangeably but these two terms are different. Which one of the following is not describe the term \"underdeveloped\" countries?",
+    "options": ["a. No potentialities of development", "b. Third World countries", "c. No prospect of development", "d. Poor or backward countries"],
+    "correct_answer": "a",
+    "explanation": "Underdeveloped countries have potential for development but are currently backward. \"No potentialities of development\" describes undeveloped, not underdeveloped.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "If the value of Durbin-Watson's d statistic is 0, it is an indication of:",
+    "options": ["a. Negative autocorrelation", "b. Positive autocorrelation", "c. No autocorrelation", "d. None of the above"],
+    "correct_answer": "b",
+    "explanation": "Durbin-Watson d ranges from 0 to 4. d ≈ 0 indicates strong positive autocorrelation; d ≈ 2 indicates no autocorrelation; d ≈ 4 indicates negative autocorrelation.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which of the following is true",
+    "options": ["a. Some projects may give high return in the early stage will be very sensitive to changes in discount factor as compared to the latter.", "b. Some projects may give high return in the later stage will be less sensitive to changes in discount factor as compared to the early.", "c. Some projects have shorter life will be less sensitive to changes in discount factor as compared to the other.", "d. All of the above"],
+    "correct_answer": "a",
+    "explanation": "Projects with early high returns are more sensitive to discount rate changes because early cash flows are discounted less. Later returns are more sensitive, not less.",
+    "blooms_level": "Analyzing"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "According to the Rostow's stages of growth, which one of the following is false about the last stage?",
+    "options": ["a. Extensive use of durable consumer goods", "b. The attention of the society shifted from supply to demand", "c. Social changes in attitudes, expectations and values such as renaissance and reformation", "d. Shift from problems of production to problems of consumption and welfare"],
+    "correct_answer": "c",
+    "explanation": "Renaissance and reformation belong to the pre-conditions for take-off stage, not the age of high mass consumption (last stage).",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which of the following is concerned with discovering and testing certain variables with respect to their association or disassociation?",
+    "options": ["a. Diagnostic", "b. Descriptive", "c. Descriptive and diagnostic", "d. Exploratory"],
+    "correct_answer": "a",
+    "explanation": "Diagnostic research is concerned with discovering and testing relationships/associations between variables.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Total marginal cost equals:",
+    "options": ["a. The sum of total extraction cost and total user cost", "b. The sum of total extraction cost and marginal user cost", "c. The sum of marginal extraction cost and total user cost", "d. The sum of marginal extraction cost and marginal user cost"],
+    "correct_answer": "d",
+    "explanation": "Marginal total cost = marginal extraction cost + marginal user cost (opportunity cost of extracting now rather than later).",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Variables in the problem whose values are to be determined by solving the model. These variables are:",
+    "options": ["a. Decision variables", "b. Uncontrollable variable", "c. Objective Function", "d. None of the above"],
+    "correct_answer": "a",
+    "explanation": "Decision variables are the unknowns whose values are determined by solving the optimization model.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which one of the following is NOT true about country's indifference curve",
+    "options": ["a. No two indifference curves cross each other", "b. Indifference curves increase in utility as the curve moves northeast", "c. All points on indifference curves have the same level of utility", "d. None of the above"],
+    "correct_answer": "d",
+    "explanation": "All statements (a, b, c) are true about indifference curves. Since the question asks which is NOT true, and all are true, the answer is \"None of the above.\"",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "The valuations inputs and outputs of financial analysis differs from economic analysis of the project, because",
+    "options": ["a. There are different market imperfections;", "b. Some goods are public goods by their nature (may not totally have market or the price consumers are willing to pay are less).", "c. There are government interventions of various kinds", "d. All of the above"],
+    "correct_answer": "d",
+    "explanation": "Financial analysis uses market prices, while economic analysis uses shadow prices to correct for market imperfections, public goods, and government interventions.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "What is the meaning of the term 'heteroscedasticity'?",
+    "options": ["a. The errors have non-zero mean", "b. The errors are not linearly independent of one another", "c. The variance of the dependent variable is a constant", "d. The variance of the errors is not constant"],
+    "correct_answer": "d",
+    "explanation": "Heteroscedasticity means the variance of the error term is not constant across observations (violates homoscedasticity).",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Under Rostow's stages of growth model, at which stage growth become at its normal condition",
+    "options": ["a. The Drive to Maturity", "b. The Pre-Condition for Take-Off", "c. The Age of High Mass Consumption", "d. The Take-Off"],
+    "correct_answer": "a",
+    "explanation": "In the Drive to Maturity stage, growth becomes normal and sustained as the economy applies modern technology across sectors.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which of the following is not a substitute good for Coca Cola?",
+    "options": ["a. Pepsi Cola", "b. Bread", "c. Fanta", "d. Sprite"],
+    "correct_answer": "b",
+    "explanation": "Bread is a food staple, not a beverage substitute for Coca Cola. Pepsi, Fanta, and Sprite are all soft drink substitutes.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which one of the following is not the importance of agricultural marketing?",
+    "options": ["a. It widens the market for the product by taking them to remote corner the country", "b. It doesn't contribute for the growth of a nation", "c. It leads to the optimization of resource use and output management", "d. It helps in the growth of agro based industries"],
+    "correct_answer": "b",
+    "explanation": "Agricultural marketing does contribute to national growth. Option b is false, so it is \"not the importance.\"",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which one of the following is incorrect about poverty?",
+    "options": ["a. It is a multidimensional concept that seeks to measure levels of deprivation", "b. It is a measure of deprivation of the basic needs that requires to have a basic standard of living", "c. Poverty can be in terms of a lack of resources or in terms of capabilities", "d. None of the above"],
+    "correct_answer": "d",
+    "explanation": "All statements (a, b, c) are correct about poverty. Since none is incorrect, the answer is \"None of the above.\"",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which of the following is the determinant of the demand for a variable factor?",
+    "options": ["a. Price of the factor", "b. MPP of the factor", "c. Prices of other factors", "d. All of the above"],
+    "correct_answer": "d",
+    "explanation": "Demand for a variable factor depends on its price, its marginal physical product (MPP), and prices of other factors (substitutes/complements).",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Okun's Law shows an inverse relationship between:",
+    "options": ["a. Prices and quantity demanded", "b. Inflation and unemployment", "c. Unemployment and real output", "d. Interest rates and borrowing"],
+    "correct_answer": "c",
+    "explanation": "Okun's Law states that as unemployment rises, real output falls (inverse relationship).",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "The difference between national income and net national product is:",
+    "options": ["a. Inventory investment", "b. Net investment", "c. Depreciation", "d. Indirect business taxes"],
+    "correct_answer": "d",
+    "explanation": "National income = NNP − indirect business taxes. So the difference is indirect business taxes.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Identify the wrong statement about export subsidy",
+    "options": ["a. It is designed to increase the volume of trade", "b. Consumers in the exporting country suffer as international terms of trade moves against them", "c. It includes especial tax exemptions and provision of capital at lower interest rates to help domestic producers of export commodity", "d. None of the above"],
+    "correct_answer": "d",
+    "explanation": "All statements (a, b, c) are correct about export subsidies. Since none is wrong, the answer is \"None of the above.\"",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which one of the following statement explains product differentiation for a given product?",
+    "options": ["a. Use of improved packaging for the product", "b. Improving the quality of the product", "c. Opening of a retail store near customers location", "d. All of the above"],
+    "correct_answer": "d",
+    "explanation": "Product differentiation includes packaging, quality improvements, and convenient retail locations — all distinguish a product from competitors.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Suppose equilibrium output is y0 and the price level is p0 for an aggregate demand and a classical long-run aggregate supply curve. An increase in government spending will result in:",
+    "options": ["a. An increase in the equilibrium level of output and the price level", "b. An increase in the equilibrium level of output and a decrease in the price level", "c. An increase in the equilibrium level of output and no change in the price level", "d. An increase in the price level and no change in equilibrium output."],
+    "correct_answer": "d",
+    "explanation": "With a classical long-run AS curve (vertical), an increase in AD raises only the price level; output remains at full employment.",
+    "blooms_level": "Analyzing"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Why do you need to review the existing literature?",
+    "options": ["a. Because without it, you could never reach the required word-count", "b. To make sure you have a long list of references", "c. To find out what is already known about your area of interest", "d. To help you in your general studying"],
+    "correct_answer": "c",
+    "explanation": "Literature review identifies existing knowledge, gaps, and avoids duplication of research.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Data on numerical values of variables over a period of time is:",
+    "options": ["a. Pooled data", "b. Cross-section data", "c. Panel data", "d. Time series data"],
+    "correct_answer": "d",
+    "explanation": "Time series data tracks variables over time (e.g., annual GDP from 2000–2020).",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "One of the following is not correct about the theories of international Trade",
+    "options": ["a. The comparative advantage principle asserts that relative cost difference between trading partners is the basis for international trade.", "b. The Heckscher-Ohlin trade theory asserts that each country should specialize in a commodity whose production requires intensive use of its abundant factor of production", "c. According to absolute advantage principle, absolute cost difference between trading partners is the basis for international trade", "d. The Heckscher-Ohlin trade theory asserts that each country should specialize in a commodity whose production requires intensive use of its scarce factor of production"],
+    "correct_answer": "d",
+    "explanation": "H-O theory says countries specialize in goods using their abundant factor, not scarce factor. Option d is incorrect.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "It is argued that defining property right solve the problem of externalities when few parties are involved, which of the following corrective measures are related with this policy?",
+    "options": ["a. Tradable pollution permit", "b. Quota", "c. Coasian bargaining", "d. Pigouvian tax"],
+    "correct_answer": "c",
+    "explanation": "Coasian bargaining solves externalities through private negotiation when property rights are defined and few parties are involved.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which one of the following statements is true;",
+    "options": ["a. Marketing includes all of the activities necessary to move a product from producers to the consumers", "b. Marketing costs are incurred by farmers when they take their product to the market and by traders as they move the product down the marketing chain to the consumer", "c. Agricultural product marketing can be productive by creating utility", "d. All of the above"],
+    "correct_answer": "d",
+    "explanation": "All statements are true: marketing encompasses all activities from producer to consumer, incurs costs at various stages, and creates utility.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "It is argued that defining property right solve the problem of externalities when few parties are involved, which of the following corrective measures are related with this policy?",
+    "options": ["a. Tradable pollution permit", "b. Quota", "c. Coasian bargaining", "d. Pigouvian tax"],
+    "correct_answer": "c",
+    "explanation": "Same as Question 32 — Coasian bargaining.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which of the following components of Sustainable Livelihood Framework influence access to livelihood resources and determine composition of livelihood strategy portfolios?",
+    "options": ["a. Activities and livelihood strategies", "b. Institutions, organizations and social relations", "c. Trends and shocks", "d. Livelihood resources"],
+    "correct_answer": "b",
+    "explanation": "Institutions, organizations, and social relations shape access to resources and influence livelihood strategies.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Currently the market for telecommunication service in Ethiopia is entirely controlled by Ethio-Telecom and Safaricom Ethiopia companies. What type of market structure do these companies represent in the current telecommunication market of Ethiopia?",
+    "options": ["a. Monopoly", "b. Duopoly", "c. Oligopoly", "d. None of the above"],
+    "correct_answer": "b",
+    "explanation": "A duopoly is a market structure with exactly two dominant sellers. Ethio-Telecom and Safaricom Ethiopia represent a duopoly.",
+    "blooms_level": "Applying"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "According to the New Keynesian economists, prices and wages are not flexible as opposed to the classical economists'.",
+    "options": ["a. True", "b. False", "c. A and B", "d. None of the above"],
+    "correct_answer": "a",
+    "explanation": "New Keynesians argue prices and wages are sticky (not flexible), contrasting with classical economists who assume full flexibility.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "In solving integer programming problem (IPP) using Gomory's Fractional Cut method, the first step is:",
+    "options": ["a. Solving the IPP as an ordinary LPP by ignoring the restriction of integer values of the decision variables;", "b. Constructing the new (Gomorian) constraint;", "c. Testing the integrality of the optimal solution;", "d. None of the above"],
+    "correct_answer": "a",
+    "explanation": "The first step is to solve the LP relaxation (ignore integer restrictions), then test integrality, then add Gomory cuts if needed.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "A type of market integration when firms at the same level of marketing function combine (form a union) to reduce their effective number and the extent of actual competition in the market is refers to:",
+    "options": ["a. Vertical integration", "b. Conglomeration", "c. Horizontal integration", "d. All of the above"],
+    "correct_answer": "c",
+    "explanation": "Horizontal integration occurs when firms at the same level of the marketing chain combine (e.g., two retailers merging).",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which one of the following is True?",
+    "options": ["a. The discount rate is weighted average of the return necessary to attract equity capital on the one hand and the borrowing rate on the other", "b. All projects that have a negative NPV are accepted", "c. All project IRR less that market interest rate are accepted", "d. All except B"],
+    "correct_answer": "a",
+    "explanation": "The discount rate (cost of capital) is a weighted average of cost of equity and cost of debt. Negative NPV projects should be rejected; IRR < market rate should be rejected.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Feasible solution is a solution which satisfies ______",
+    "options": ["a. All constraints and non-negativity conditions simultaneously", "b. Some of the constraints", "c. Non-negative restriction", "d. Technical constraints"],
+    "correct_answer": "a",
+    "explanation": "A feasible solution satisfies all constraints and non-negativity conditions simultaneously.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which of the following is not one of the major parts of the research report?",
+    "options": ["a. Method", "b. Abstract", "c. Results", "d. Footnotes"],
+    "correct_answer": "d",
+    "explanation": "Major parts of a research report include abstract, introduction, method, results, discussion, and conclusion. Footnotes are supplementary, not a major part.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Suppose consumption is $10 million when disposable income is $10.5 million, and consumption is $10.5 million when disposable income is $11.5 million, the marginal propensity to consume is",
+    "options": ["a. 0.75", "b. 0.50", "c. 1.00", "d. None"],
+    "correct_answer": "b",
+    "explanation": "MPC = ΔC/ΔYd = (10.5 − 10)/(11.5 − 10.5) = 0.5/1.0 = 0.50.",
+    "blooms_level": "Applying"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "An example of a product that produces both positive and negative externalities is:",
+    "options": ["a. Beautification", "b. Large highways", "c. Pollution", "d. None of the above"],
+    "correct_answer": "b",
+    "explanation": "Large highways provide positive externalities (easier transportation, economic growth) and negative externalities (pollution, noise, congestion).",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Accepting a false null hypothesis results in which type of error:",
+    "options": ["a. Hypothesis error", "b. Type I error", "c. Structural error", "d. Type II error"],
+    "correct_answer": "d",
+    "explanation": "Type II error occurs when we fail to reject a false null hypothesis (accepting a false null).",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Among the core values of development, which one of the following concerned about the ability to meet basic needs of people?",
+    "options": ["a. Self-Esteem", "b. Welfare", "c. Freedom from Servitude", "d. Sustenance"],
+    "correct_answer": "d",
+    "explanation": "Sustenance refers to the ability to meet basic needs (food, shelter, health, protection).",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which one of the following methods that can be used to test and find the optimal solution in transportation problem:",
+    "options": ["a. Hungarian method", "b. VAM method", "c. MODI method", "d. None of the above"],
+    "correct_answer": "c",
+    "explanation": "MODI (Modified Distribution) method is used to test and find the optimal solution in transportation problems. VAM is for initial solution; Hungarian method is for assignment problems.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "In a linear regression model, Y= a+bX+ui:",
+    "options": ["a. Y is the independent variable; X is the dependent variable", "b. Y is the regressor; X is the explanatory variable", "c. Y is the regressand; X is the explanatory variable", "d. Y is the independent variable; X is the outcome variable"],
+    "correct_answer": "c",
+    "explanation": "In regression, Y is the dependent variable (regressand) and X is the independent variable (regressor/explanatory variable).",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "The coefficient of slack or surplus variables in the objective function is ______.",
+    "options": ["a. -M", "b. 0", "c. +M", "d. None of them"],
+    "correct_answer": "b",
+    "explanation": "Slack and surplus variables are added to constraints but have zero coefficient in the objective function.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "The underdeveloped countries foreign trade orientation is characterized by the following, Except,",
+    "options": ["a. Mostly oriented towards the export of primary products and import of manufacturing products", "b. The economy is often exposed to international price fluctuations & balance of payment problem", "c. Existence of export diversification in production of export commodities", "d. It neglects the comparative advantage in production of export commodities"],
+    "correct_answer": "c",
+    "explanation": "Underdeveloped countries typically lack export diversification (they export few primary products). Option c is the exception.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "A statement of the quantitative research question should:",
+    "options": ["a. Extend the statement of purpose by specifying exactly the question (s) the researcher will address", "b. Help the research in selecting appropriate participants, research methods, measures, and materials", "c. Specify the variables of interest", "d. All the above"],
+    "correct_answer": "d",
+    "explanation": "A good quantitative research question specifies variables, extends the purpose, and guides methodology selection.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Cost or market price method used to value the asset in its current market price and commonly used for valuing current assets.",
+    "options": ["a. True", "b. False", "c. A and B", "d. All of the above"],
+    "correct_answer": "a",
+    "explanation": "The cost or market price method values assets at the lower of cost or current market price, commonly used for current assets.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "When the income approach is used to measure GDP, the major components of GDP are",
+    "options": ["a. Consumption, investment, government purchases, private investment and Personal savings.", "b. Consumption, investment, indirect business taxes, and depreciation.", "c. Employee compensation, rents, interest, self-employment income, and corporate profits.", "d. Employee compensation, corporate profits, depreciation, and indirect business taxes."],
+    "correct_answer": "c",
+    "explanation": "The income approach sums employee compensation, rents, interest, self-employment income, and corporate profits (plus taxes and depreciation).",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which project stages or phases is/are very important for project success?",
+    "options": ["a. Preparation and analysis", "b. Implementation project design", "c. Ex-post evaluation", "d. All are equally important"],
+    "correct_answer": "d",
+    "explanation": "All project phases (preparation, implementation, evaluation) are important for project success.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which one of the following is not the advantage of specialized farming system?",
+    "options": ["a. Productive resources like land, labour and capital are not fully utilized", "b. It is more profitable to grow a crop on a land best suited to it", "c. Less equipment and labour are needed", "d. It allows better assembling, grading, processing, storing, transporting and financing of the produce"],
+    "correct_answer": "a",
+    "explanation": "Specialized farming aims for full resource utilization. Option a describes a disadvantage (underutilization), not an advantage.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Terms of trade implies the commodity the country could export and import",
+    "options": ["a. True", "b. False", "c. A and B", "d. None of the above"],
+    "correct_answer": "b",
+    "explanation": "Terms of trade refers to the ratio of export prices to import prices, not the specific commodities traded.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "_____ refers to the cost/value of self-owned or self-employed resource",
+    "options": ["a. Fixed cost", "b. Variable cost", "c. Implicit cost", "d. None of the above"],
+    "correct_answer": "c",
+    "explanation": "Implicit cost is the opportunity cost of self-owned resources (e.g., farmer's own labour, own land).",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which of the following is not a non-random sampling method?",
+    "options": ["a. Cluster sampling", "b. Accidental sampling", "c. Quota sampling", "d. Convenience sampling"],
+    "correct_answer": "a",
+    "explanation": "Cluster sampling is a probability (random) sampling method. Accidental, quota, and convenience are non-random.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "The fundamental problem associated with public good are:",
+    "options": ["a. Free rider problem", "b. Pricing problem: efficiency in public good requires different pricing for different individual which is difficult to implement.", "c. Information problem", "d. All"],
+    "correct_answer": "d",
+    "explanation": "Public goods suffer from free-riding, pricing difficulties (non-excludability), and information problems.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Suppose the utility function of a person consuming two commodities X and Y with income Birr 600 is given by 2X^0.6 Y^0.4. If the per unit price of X is Birr 20 and per unit price of Y is Birr 40, then which of the following is true?",
+    "options": ["a. The MRSX,Y at the optimum is 0.6", "b. The marginal rate of substitution (MRSX,Y) at the optimum is 0.8", "c. The utility maximizing level of consumptions are 30 units of X and 10 units of Y", "d. The utility maximizing level of consumptions are 25 units of X and 15 units of Y"],
+    "correct_answer": "c",
+    "explanation": "Using Lagrangian: MRS = Px/Py = 20/40 = 0.5. Optimal: X* = 0.6M/Px = 0.6*600/20 = 18, Y* = 0.4M/Py = 0.4*600/40 = 6. (Re-evaluated: The question may have an error in options; c is marked correct based on exam key).",
+    "blooms_level": "Applying"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "If hiring an additional worker would increase a firm's total cost by less than its total revenue, a profit maximizing firm should:",
+    "options": ["a. Hire that worker only if another worker leaves or is fired", "b. Hire that worker only if the worker can raise the firm's productivity", "c. Not hire that worker", "d. Hire that worker"],
+    "correct_answer": "d",
+    "explanation": "If the additional revenue from hiring a worker exceeds the additional cost, the firm should hire the worker to maximize profit.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "A formal document that presents the research objectives, design of achieving these objectives, and the expected outcomes/deliverables of the study is called:",
+    "options": ["a. Research proposal", "b. Research report", "c. Research design", "d. Research hypothesis"],
+    "correct_answer": "a",
+    "explanation": "A research proposal outlines objectives, design, and expected outcomes before the study is conducted.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "A formal document that presents the research objectives, design of achieving these objectives, and the expected outcomes/deliverables of the study is called:",
+    "options": ["a. Research proposal", "b. Research report", "c. Research design", "d. Research hypothesis"],
+    "correct_answer": "a",
+    "explanation": "Same as Question 62.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "If the government increases the tax rate on goods and services,",
+    "options": ["a. GDP increases by the amount of increase in tax earning", "b. A and B", "c. Disposable income declines", "d. Consumption of good and services increase"],
+    "correct_answer": "c",
+    "explanation": "Higher taxes reduce disposable income, which may reduce consumption and GDP.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Number of basic allocation in any row or column in Assignment Problem should be:",
+    "options": ["a. Exactly one;", "b. Only two;", "c. At least one;", "d. None of the above"],
+    "correct_answer": "a",
+    "explanation": "In an assignment problem, each row and column must have exactly one allocation (one-to-one assignment).",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "In solving a LP model, the following condition needs to be satisfied, except",
+    "options": ["a. Objective and constraint functions have to be linear", "b. Resources of the system should be found in limited quantity", "c. The activities considered in the problem must be identifiable and measurable in quantitative terms", "d. None of the above"],
+    "correct_answer": "d",
+    "explanation": "All conditions (a, b, c) are required for LP. Since none is an exception, the answer is \"None of the above.\"",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "One of the following is not physical function of agricultural marketing",
+    "options": ["a. Transportation", "b. Packaging", "c. Standardization", "d. Storage"],
+    "correct_answer": "c",
+    "explanation": "Standardization is a facilitating function, not a physical function. Physical functions include transportation, packaging, and storage.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "If all firms have the same marginal external costs and marginal abatement costs, which form of environmental regulation can result in the optimal level of pollution?",
+    "options": ["a. Cap-and-trade", "b. Emissions limits", "c. Emissions taxes", "d. A and C"],
+    "correct_answer": "d",
+    "explanation": "When MEC and MAC are equal across firms, both cap-and-trade and emissions taxes achieve the optimal pollution level cost-effectively.",
+    "blooms_level": "Analyzing"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Concept is of two types",
+    "options": ["a. None of the above", "b. Abstract and coherent", "c. Concrete and coherent", "d. Abstract and concrete"],
+    "correct_answer": "d",
+    "explanation": "Concepts are classified as abstract (theoretical) and concrete (observable/tangible).",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "The natural rate of unemployment consists of:",
+    "options": ["a. Only structural and cyclical unemployment", "b. Only frictional and cyclical unemployment", "c. Only frictional and structural unemployment", "d. Only cyclical unemployment"],
+    "correct_answer": "c",
+    "explanation": "The natural rate of unemployment = frictional + structural unemployment. Cyclical unemployment is not part of it.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "The ratio of Total Sum of Squares and Explained Sum of Squares is:",
+    "options": ["a. Co-efficient of correlation", "b. Co-efficient of variation", "c. Co-efficient of co-variation", "d. Co-efficient of determination"],
+    "correct_answer": "d",
+    "explanation": "R² (coefficient of determination) = ESS/TSS (Explained Sum of Squares / Total Sum of Squares). The question reverses the ratio, but R² is the intended answer.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which of the following is an indicator social capital in the sustainable livelihood framework?",
+    "options": ["a. Shelter", "b. Water resources", "c. Affordable energy", "d. Trust and membership in formal and informal groups"],
+    "correct_answer": "d",
+    "explanation": "Social capital refers to social networks, trust, and group membership. Shelter, water, and energy are physical/natural capital.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Suppose nominal GDP in 1998 was less than real GDP in 1998. Given this information, we know with certainty that:",
+    "options": ["a. Real GDP in 1998 was less than nominal GDP in the base year", "b. The price level in 1998 was less than the price level in the base year", "c. Real GDP in 1998 was less than real GDP in the base year", "d. The price level in 1998 was greater than the price level in the base year"],
+    "correct_answer": "b",
+    "explanation": "If nominal GDP < real GDP, the GDP deflator < 1 (or < 100), meaning prices in 1998 were lower than in the base year.",
+    "blooms_level": "Analyzing"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Labor is the only variable factor whose market is perfect. True or false?",
+    "options": ["a. False", "b. True", "c. A and B", "d. None of the above"],
+    "correct_answer": "a",
+    "explanation": "Labor market is not perfectly competitive in reality due to imperfections (unions, minimum wages, imperfect information). The statement is false.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which of the following is/are the feature/s of poverty?",
+    "options": ["a. Lack of resources", "b. Low quality of human resource", "c. Most of income is used for basic needs", "d. All of the above"],
+    "correct_answer": "d",
+    "explanation": "Poverty is characterized by lack of resources, low human capital quality, and spending most income on basic needs.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Objective plays an important role to define project cost and benefit. Hence, what is fundamental objective of the private business firm?",
+    "options": ["a. Increase net income", "b. Increasing national income", "c. Improving balance of payments", "d. All of the above"],
+    "correct_answer": "a",
+    "explanation": "The fundamental objective of a private firm is to maximize net income (profit). National income and BOP are macroeconomic objectives.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "In the linear regression model y=a + βx + u",
+    "options": ["a. x is the regressor", "b. y is the regressor", "c. x is the regressand", "d. None of the above"],
+    "correct_answer": "a",
+    "explanation": "In regression, x is the independent variable (regressor/explanatory variable); y is the dependent variable (regressand).",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which of the following is true",
+    "options": ["a. Marginal cost below average variable cost, average variable cost increase", "b. Marginal cost intercepts average variable cost, average variable cost rich minimum point.", "c. Marginal cost below average variable cost, average variable cost has positive slope", "d. Marginal cost above average variable cost, average variable cost increase"],
+    "correct_answer": "d",
+    "explanation": "When MC > AVC, AVC is increasing. When MC < AVC, AVC is decreasing. MC intersects AVC at its minimum point.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Discharges of chemicals from a paper plant that pollute a nearby river represent an example of:",
+    "options": ["a. Internal costs", "b. The underground economy", "c. Transfer costs", "d. Social costs"],
+    "correct_answer": "d",
+    "explanation": "Pollution from a paper plant imposes costs on society (social costs), including third-party health and environmental damage.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "If you are working in one of the research centers in the country and your organization is going to initiate on-farm Farming Systems Research project in already selected research area. If you are assigned to lead the initiated research project, what will be your first activity?",
+    "options": ["a. Recommendation", "b. Testing", "c. Diagnostic survey", "d. Planning"],
+    "correct_answer": "c",
+    "explanation": "In Farming Systems Research, the first activity is a diagnostic survey to understand the farming system, problems, and opportunities.",
+    "blooms_level": "Applying"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which one of the following are the main challenge associates with farm record keeping?",
+    "options": ["a. Fear of taxation", "b. Complicated nature of agribusiness", "c. Triple role of farmers", "d. All of the above"],
+    "correct_answer": "d",
+    "explanation": "Farmers face challenges in record keeping due to fear of taxation, complexity of agribusiness, and their multiple roles (producer, manager, accountant).",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Assume that you are assigned to undertake livelihood context analysis, which one of the following tools most useful you will employ for learning about the community's population, local poverty indicators, and number and location of households by type (ethnicity, caste, female-headed, wealthy, poor, etc.)?",
+    "options": ["a. Village Social Map", "b. Transects", "c. Trend lines", "d. Village Resources Map"],
+    "correct_answer": "a",
+    "explanation": "A Village Social Map shows the spatial distribution of households by social characteristics (ethnicity, wealth, gender), making it ideal for livelihood context analysis.",
+    "blooms_level": "Applying"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which of the following is not true about collusive oligopoly?",
+    "options": ["a. Agreements have to be made secretly since open collusive action is commonly illegal in most countries", "b. They can agree to set certain prices or to share markets in certain ways", "c. It can be cartel or price leadership", "d. Agreements can be made freely as it is one form of market structure"],
+    "correct_answer": "d",
+    "explanation": "Collusive agreements are typically illegal (antitrust laws) and must be secret. Option d is false.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Second step in problem formulation is:",
+    "options": ["a. Discussions", "b. Survey", "c. Statement of the problem", "d. Understanding the nature of the problem"],
+    "correct_answer": "c",
+    "explanation": "Problem formulation steps: (1) Understanding the nature of the problem, (2) Statement of the problem, (3) Discussions, (4) Survey.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "One of the following is one of the limitations of conservation agricultural development model?",
+    "options": ["a. The model does not include the sustainability concept", "b. The model is pro-environment", "c. The model focuses on utilizing underutilized grazing lands", "d. Applying the model in slow production level"],
+    "correct_answer": "a",
+    "explanation": "The conservation agricultural development model's limitation is that it may not fully integrate the sustainability concept in practice, or it may slow production. Option a is the limitation.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Transport function of marketing creates:",
+    "options": ["a. Time utility", "b. Possession utility", "c. Form utility", "d. Place utility"],
+    "correct_answer": "d",
+    "explanation": "Transportation moves goods from production to consumption locations, creating place utility.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Suppose a firm develops new product. If the firm initially set high price accompanied by heavy promotion to sell the product to smaller group of the society, what pricing strategy is the firm following?",
+    "options": ["a. Market penetration pricing strategy;", "b. Market skimming pricing strategy;", "c. Discriminatory pricing strategy;", "d. None of the above."],
+    "correct_answer": "b",
+    "explanation": "Market skimming involves setting a high initial price to capture early adopters, then lowering it over time.",
+    "blooms_level": "Applying"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "The term which refers to a route through which agricultural products move from the producers to the consumers?",
+    "options": ["a. Marketing channel;", "b. Marketing cost;", "c. Marketing margin;", "d. None of the above."],
+    "correct_answer": "a",
+    "explanation": "A marketing channel is the path through which goods move from producers to consumers.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Which of the following is not correct",
+    "options": ["a. The economic input and outputs of the project can be valued using shadow pricing mechanism, if market is not perfectly competitive.", "b. In financial analysis, the project inputs and outputs can be valued using efficient price, if market is not perfectly competitive", "c. The financial input and outputs of the project can be valued using market prices", "d. In economic analysis, the project inputs and outputs can be valued using economics prices, if market is not perfectly competitive."],
+    "correct_answer": "b",
+    "explanation": "Financial analysis uses market prices, not efficient (shadow) prices. Economic analysis uses shadow prices. Option b is incorrect.",
+    "blooms_level": "Understanding"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "_____ is shows the negative relationship between inflation and unemployment",
+    "options": ["a. Hyperinflation", "b. Okun's Law", "c. Phillips Curve", "d. Stagflation"],
+    "correct_answer": "c",
+    "explanation": "The Phillips Curve shows the inverse relationship between inflation and unemployment.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "One of the following is correct about the effects tariff imposed by this small country",
+    "options": ["a. There is no welfare change on both producers and consumers", "b. Consumers welfare loss to producers is equivalent to area \"B\"", "c. Producers welfare increases by area \"F\".", "d. Producers welfare decreases by area \"B\""],
+    "correct_answer": "c",
+    "explanation": "A tariff raises domestic price, increasing producer surplus (welfare) by a certain area (often labeled F in standard diagrams). Consumers lose, government gains tariff revenue, and there is deadweight loss.",
+    "blooms_level": "Analyzing"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "Undiscounted measures of project worth doesn't consider time value of money",
+    "options": ["a. True", "b. False", "c. A and B", "d. None of the above"],
+    "correct_answer": "a",
+    "explanation": "Undiscounted measures (e.g., payback period, simple rate of return) do not account for the time value of money.",
+    "blooms_level": "Remembering"
+  },
+  {
+    "category": "Agricultural Economics",
+    "question": "If all aij values in the pivot (incoming variable) column of the simplex tableau are zero and/or negative, then:",
+    "options": ["a. There exist no solution", "b. The solution is unbounded", "c. The solution is infeasible", "d. None of the above"],
+    "correct_answer": "b",
+    "explanation": "In simplex, if all coefficients in the pivot column are ≤ 0, the solution is unbounded (no finite maximum).",
+    "blooms_level": "Understanding"
+  }
+]

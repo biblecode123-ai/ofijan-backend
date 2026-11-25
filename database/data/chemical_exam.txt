@@ -1,0 +1,506 @@
+Which one of the following is correct about dissolved oxygen (DO) concentration in water sources?
+ High DO concentration is correlated with high productivity and little pollution. 
+Low DO concentration indicates no water pollution.  
+High DO concentration indicates high biological oxygen demand (BOD) 
+The DO concentration does not indicate the degree of water pollution.
+What is the five-day and seven-day BOD for a sample of treated wastewater assuming a BOD rate constant, k = 0.10 days−1 and an ultimate BOD of 350 mg/L?
+122mg/l and 161 mg/l
+220 mg/l and 240 mg/l
+138 mg∕L and 176mg/L
+178 mg/l and 205 mg/l
+Which one of the following is the most preferable and recommended waste management hierarchical order?  
+Recycling, Reuse, Incineration, Land fill  
+Land fill, Incineration, Reuse, Recycling, 
+Recycle, Reuse, Incineration, Land fill  
+Reuse, Recycling, incineration, Land fill  
+Taking into account cost, ease of operation, and safety, what is the best disposal options for the following solid waste types?
+Cellulosic, paper and plastic wastes 
+Biodegradable or putrescible wastes
+Ashes released from power plants 
+ Sludge from wastewater treatment plant 
+(I) Landfills, (II) Land fill, (III) Combustion, (IV) Composting and digestion
+(I) Combustion, (II) Composting and digestion, (II) Landfills, (IV) Land fill
+(I) Composting and digestion (II) Landfills (III)Land fill (IV) Combustion
+(I) Landfills, (II) Composting and digestion, (III)Land fill, (IV) Combustion
+One of the following meteorological elements has no signiﬁcant effects on the distribution of air pollutants. 
+Wind speed and direction
+Solar radiation
+Stability and precipitation
+Light intensity 
+------ uses centrifugal forces to separate particulate matter from air pollutant streams.
+Cyclone 
+Electrostatic precipitators 
+Fabric filter
+Adsorbed  
+Which of the following technique is not possibly used to reduce tube-side pressure drop during heat exchanger design?
+Reducing tube-side velocity
+Reducing  baffle spacing 
+Reducing heat transfer coefficient
+Increasing number of tubes per pass
+Which of the following heads and closures can be used for high pressures operating processes?
+Flange-only/Flat plates
+Torispherical
+Ellipsoidal
+Hemispherical
+Which of the following support is used for the horizontal pressure vessels?
+Leg support
+Saddle support
+Skirt support
+Lug support
+In evaporator design if the concentrated product may degenerate if exposed to high temperature, which feeding arrangement is best?
+Mixed feed
+Backward feed
+Forward feed
+Parallel feed  
+If maximum in pressure vessel is 3.5N/mm², diameter=200mm and permissible tensile stress is 40N/mm², calculate thickness of cylinder wall considering corrosion allowance: 
+10.75mm
+ 8.75mm
+9.75mm
+12.75mm
+A competitive inhibitor of an enzyme is usually
+a highly reactive compound
+a metal ion such as Hg2+ or Pb2+
+structurally similar to the substrate.
+water-insoluble
+The phenomenon in which substrates are used sequentially is known as
+Dialism
+Trans-substrate genesis
+Diauxie
+Multiplicity
+The dilution rate, D is defined as (where F = volumetric flow rate, VR = total volume of culture in the reactor and μ specific growth rate) 
+F/VR
+VR/F
+μ/F
+F/μ
+An open system in which the growth rate is maintained by the removal and addition of media at such a rate as to maintain a constant cell density is called a
+Manostat
+Chemostat
+Turbidostat
+Culturostat
+. The moist heat is more effective than the dry heat because the intrinsic heat resistance of vegetative cells is greatly
+increased in a dry state
+decreased in a dry state
+increased in a wet state
+decreased in a wet state
+Typical aeration rates for aerobic fermentation are
+0 - 0.5 vvm
+0.5 - 1.0 vvm
+1.0 - 1.5 vvm
+1.5 - 2.0 vvm
+What causes cavitation in centrifugal pump?
+High suction pressure
+Low barometric pressure
+Low suction pressure
+High suction velocity
+What feature distinguish reciprocating pumps compared to centrifugal pumps
+Deliver liquid at uniform pressure.
+Can handle slurries more efficiently.
+Are not subject to air binding.
+Can be operated with delivery valve closed.
+Pumping of a corrosive liquid is generally preferred to be done by a __________ pump, as it can be made of a variety of materials including plastics.
+piston
+gear
+positive displacement
+sump
+The excess of the sum of pressure & velocity heads over the vapor pressure of the liquid at the suction is called the
+static submergence.
+net positive suction head (NPSH).
+cavitation sensitivity.
+priming.
+The energy loss over a length of pipeline according to Darcy-Weisbach equation for pipe flow is......the mean velocity of flow.
+directly proportional to
+directly proportional to square of
+inversely proportional to
+inversely proportional to square of
+Which of the following can be used to create a flow of gas, where no significant compression is required?
+Reciprocating compressor
+Blower
+Axial flow compressor
+Centrifugal compressor
+Two fluids 1 and 2 have mass densities of p1 and p2 respectively. If ρ1 > ρ2, which one of the following expressions will represent the relation between their specific volumes v1 and v2? 
+v1 > v2 
+v1 < v2
+v1 = v2
+The rise in the level of a liquid in a tube is h. What will be the rise in the level if the same amount of liquid is poured into a tube of half the diameter?
+0 
+h/2 
+h 
+2h 
+Which property of the fluid accounts for the major losses in pipes?
+density 
+specific gravity 
+viscosity 
+compressibility
+A soap bubble of d mm diameter is observed inside a bucket of water. If the pressure inside the bubble is 0.075 N/cm2, what will be the value of d? (Take surface tension as 0.075 N/m) 
+0.4 
+b) 0.8 
+1.6 
+4 
+When is a fluid flow called turbulent? 
+High viscosity of fluid 
+Reynolds number is greater than 2000 
+Reynolds number is less than 2000 
+The density of the fluid is low.
+Which device is popularly used for measuring difference of low pressure?
+      a) Inverted U-tube Differential Manometer 
+b) U-tube Differential Manometer 
+c) Inclined Single column manometer 
+d) Vertical Single column manometer 
+	It is required to prepare 1250 kg of a solution composed of 12 wt.% ethanol and 88 wt.% water. Two solutions (A and B) are available, the first (A) contains 5 wt.% ethanol, and the second (B) contains 25 wt.% ethanol. How much of each solution are mixed to prepare the desired solution?
+	803.5 kg of A and 446.5 kg of B
+	812.5 kg of A and 437.5 kg of B
+	907.5 kg of A and 342.5 kg of B
+	903.5 kg of A and 346.5 kg of B
+	A ____________ stream is one that skips one or more stages of the process and goes directly to another downstream stage.
+	 Recycle
+	Purge
+	Bypass
+	None of the above
+	20 moles of O2 is added to 20 moles of H2, how many moles of H2O will it produce?
+	5
+	10
+	15
+	20
+	Among the following unit operations, find the odd one
+	Condensation
+	Evaporation  
+	Distillation 
+	Adsorption
+	The core services of Chemical Engineer are not included
+	Economic feasibility study
+	Construction, operation and maintenance of pilot plant
+	Establishing and conducting of quality control
+	Sewerage assessment
+	Which one of the following is a dimensionless quantity?
+	Mass
+	Weight
+	Specific weight
+	Reynold’s number
+	Coefficient of thermal conductivity is defined as the heat flow per unit time.
+	when temperature gradient is unity
+	across unit area when temperature gradient is unity
+	across unit area
+	through unit thickness
+	Rate of heat conduction through a thick sphere of radius r1 and r2 is equal to.
+	(4πk(t1-t2))/((r2-r1)) 
+	 (4πk r1r2(t1-t2))/((r2-r1))
+	(4πk r1r2)/((r2-r1))                                
+	Ratio of emissive power of a body to the emissive power of a perfectly black body, is defined as 
+	emissivity
+	absorptivity
+	transmissivity
+	reflectivity
+	The overall heat transfer coefficient (U) for a composite wall of thickness x1, x2, x3, and of corresponding thermal conductivities k1, k2, k3 is given by the equation (Analyzing)
+	1/U = k1/x1 + k2/x2 = k3/x3
+	U = k1/x1 + k2/x2 = k3/x3
+	1/U = x1/k1 + x2/k2 + x3/k3
+	U = x1/k1 + x2/k2 + x3/k3
+	Transient three-dimensional heat conduction is governed by one of the following differential equations ( α = thermal diffusivity, K = thermal conductivity and e = volumetric rate of heat generation) 
+	1/ α* ∂T/∂t=  ∇T+ek                 
+	1/ α* ∂T/∂t=  ∇T+e/k
+	1/ α* ∂T/∂t=  ∇ 2 T + ek             
+	1/ α* ∂T/∂t=  ∇2 T + e/k
+	The Fourier number is used in the analysis of problem involving heat transfer by 
+	Forced convection
+	Natural convection
+	Transient conduction
+	Steady state conduction
+	The reason for preferring packed towers over plate towers in distillation practice is that the packed tower operation gives
+	low pressure drop and high hold up.
+	high pressure drop and low hold up.
+	low pressure drop and low hold up.
+	high pressure drop and high hold up.
+	Find the time taken to dry 50% to 40% of moisture (dry basis) if critical moisture content is 30%. If the weight of the wet solid is 5 kg and the product of area and the constant rate is 0.5 kg/min.
+	20 sec
+	40 sec
+	60 sec
+	80 sec
+	Positive deviation from Raoult's law means a mixture whose total pressure is
+	greater than that computed for ideality.
+	less than that computed for ideality.
+	less than the sum of the vapour pressure of the components.
+	none of these.
+	If the feed enters the distillation column at its dew point, then the slope of the Flash vaporization operating line is
+	Infinity
+	0
+	1
+	Between 0 and 1
+	---------------is preferred for the binary mixture having component A and B with vapour pressure 360mmHg and 355mmHg.
+	Multi-component distillation
+	Reactive distillation
+	Azeotropic distillation
+	Fractionating distillation 
+	In liquid extraction, if the selectivity is unity, then
+	separation of the constituents is the most effective.
+	no separation will occur.
+	amount of solvent required will be minimum.
+	solvent flow rate should be very low
+	 Component A is diffusing in a medium B. The flux N_A relative to a stationary point is equal to the flux due to molecular diffusion, if
+	mass transfer is accompanied by reaction.
+	diffusion of A is in stagnant medium B.
+	molecular mean free path is high.
+	there is equimolar counter diffusion.
+	A piece of equipment originally costing $40,000 was put into use 12 years ago. At the time the equipment was put into use, the service life was estimated to be 20 years and the salvage and scrap value at the end of the service life were assumed to be zero. On this basis, a straight-line depreciation fund was set up. The equipment can now be sold for $10,000, and a more advanced model can be installed for $55,000. Assuming the depreciation fund is available for use, how much new capital must be supplied to make the purchase? 
+	$35,000 
+	$2,000
+	$21,000
+	$24,000
+	In the area of plant design and Engineering Economics, which one of the following definition describes the term “payback period”?
+	the total amount of money needed to supply the necessary plant and manufacturing facilities
+	The amount of money required as working capital for operation of the facilities.
+	The length of time it takes to recover the cost of an investment 
+	 Is the net gain or loss of an investment over a specified time period, expressed as a percentage of the investment's initial cost.
+	When considering possible ways of achieving the objective the designer will be constrained by many factors which are called the design constraints. Which one of the following is EXTERNAL constraint?
+	Choice of Process
+	Process Condition 
+	Safety Regulation  
+	Methods 
+	Expenditure on research and development (R & D) is categorized as the __________, while making an estimate of the total product cost for a chemical plant.
+	Overhead cost
+	Fixed expenses
+	General expenses
+	Direct production cost
+	Which of the following is not a component of working capital?
+	Raw materials is stock
+	Finished products in stock
+	Transportation facilities
+	Semi-finished products in the process
+	In a manufacturing industry, breakeven point occurs, when the
+	Total annual rate of production equals the assigned value
+	Total annual product cost equals the total annual sales
+	Annual profit equals the expected value
+	Annual sales equals the fixed cost
+	Which of the following operation is not included in Beam house operation?
+	Fleshing
+	Soaking and washing
+	Liming
+	Trimming
+	Which of the following statement explains the advantages of using precalciner?
+	Larger kiln size
+	fuel efficiency
+	sound cement 
+	fine grained cement  
+	________ is a method for producing hydrogen, carbon monoxide, or other useful products from hydrocarbon fuels such as natural gas
+	carbonation
+	Meth nation
+	 Steam reforming 
+	dehydration process 
+	Which of the following nitrogenous fertilizer contains the highest nitrogen in percent?
+	DAP
+	MAP
+	NH3
+	Ammonium sulfate 
+	High concentration of NaOH is produced by ________
+	Mercury cell process
+	Diaphragm cell process
+	Membrane cell process 
+	Electrolysis process
+	Which of the following chemical product belongs to sulfuric acid production process?
+	H 2S2O7
+	H 2S2O8
+	H 2S2O6 
+	H 2S2O5
+	In a heat exchanger, floating head is provided to
+	Facilitate cleaning of the exchanger.
+	Increase the heat transfer area.
+	Relieve stresses caused by thermal expansion.
+	Increase log mean temperature gradient.
+	In the equation Q = UAΔt; Δt is
+	Geometric mean temperature difference.
+	Arithmetic mean temperature difference.
+	Logarithmic mean temperature difference.
+	The difference of average bulk temperatures of hot and cold fluids.
+	In case of parallel flow heat exchanger, the lowest temperature theoretically attainable by the hot fluid is 
+	Equal to the outlet temperature of the cold fluid
+	More than the outlet temperature of the cold fluid
+	Less than the outlet temperature of the cold fluid
+	Either more or less than the outlet temperature of the cold fluid (depending upon the fluid)
+	In a liquid-liquid heat exchanger, for the same process temperature, the ratio of the LMTD in parallel flow to the LMTD in counter flow is always
+	< 1
+	> 1
+	1
+	∞
+	In a heat exchanger it is observed that, ΔT1 = ΔT2, where ΔT1 is the temperature difference between the two single phase fluid streams at one end and ΔT2 is the temperature difference at the other end. This heat exchanger is
+	A condenser
+	An evaporator
+	A counter flow heat exchanger
+	A parallel flow heat exchanger
+	In counter flow heat exchanger between the two fluids,
+	Both the fluids at inlet are at the hottest state
+	Both the fluids at exit are at the hottest state
+	One of the fluids in the hottest state and the other in the coldest state
+	Any combination possible depending on the heat exchanger design
+	The rate equation can be found experimentally means
+	Characterizing the rate of reaction
+	 Designing the reactor
+	Finding the order of reaction and rate constant
+	Measuring variation of concentration with time 
+	Which one of the following is the design equation of packed bed reactor 
+	F_(A,O) dX_A=(〖-r〗_A)dV
+	C_(A,O) dX_A=(〖-r〗_A)dV
+	F_(A,O) dX_A=(〖-r〗_A)dW
+	C_(A,O) dX_A=(〖-r〗_A)dW
+	If the time required to complete a definite fraction of reaction varies inversely as the concentration of the reactants, then the order of reaction is 
+	Negative Zero order
+	Zero order
+	Second order
+	Third order
+	Sizing (/or designing) of a reactor means
+	Developing the rate of equation
+	Determining the reactor volume necessary to achieve a specified conversion and rate of production
+	Finding the appropriate kinetic equation
+	Expressing the concentration of the reacting species in terms of conversion
+	The design equation of batch reactor is
+	t_r=n_(A,O) ∫_0^(X_A)▒(dX_A)/((〖-r〗_A)V_f )
+	t_r=-n_(A,O) ∫_0^(X_A)▒(dX_A)/((〖-r〗_A)V_f )
+	t_r=〖-C〗_(A,O) ∫_0^(X_A)▒(dX_A)/((〖-r〗_A)V_f )
+	t_r=C_(A,O) ∫_0^(X_A)▒(dX_A)/((〖-r〗_A)V_f )
+	Which one is true about characteristics of ideal plug flow reactor, PFR?
+	There is no complete radial mixing of fluid inside the reactor
+	The density of the flowing system may vary in the direction of flow
+	The fluid properties are uniform in composition, temperature anywhere in the vessel 
+	The operation of the reactor is unsteady state
+	For a chemical reaction A→B, it is found that the rate of reaction doubles when the concentration of A is increased four times. Find order of this reaction.
+	0.5 
+	0.25
+	2
+	1
+	What are the measures of reactors performance based on material equation?
+	Conversion, Yield, and Rate constant
+	Fraction of unreacted, Yield, and Rate constant
+	Conversion, Yield, and Rate of reaction
+	Conversion, Yield, and Selectivity
+	The fractional volume change of the system for the isothermal gas phase reaction, A  4B, between no conversion and complete conversion of reactant A with 50% inert present at the start is
+	3
+	2
+	1.5
+	2.5
+	As trainee chemical engineers, if you test the variation of concentration with time in an irreversible batch reaction and you find that the rate equation is independent of the concentration of the participating species, what order of the reaction do this test represent?
+	First order 
+	Second order 
+	Zero order
+	Negative order
+	Which one is false for factors that affect the rate of reaction?
+	The nature of the species involved in the reaction
+	Temperature and pressure of a system
+	Wave-length of incident radiation
+	Type of the system (reactor)
+	The four properties of a system viz. P, V, T, S are related by __________ equation.
+		Gibbs-Duhem        
+	Gibbs-Helmholtz     
+	Maxwell's        
+	 Clayperon
+	Which of the following properties describe entropy?
+	point function, intensive property
+	point function, extensive property
+	path function, extensive property
+	path function, intensive property
+	Extensive properties of a thermodynamic system depend upon the __________ of the system.
+	Specific Volume
+	Temperature
+	Mass
+	Pressure
+	Heat of formation of A, B, C and D are 3J, 5J, 4J and 8J respectively. What is the heat of reaction 4A+5B           2C+2D? 
+	-10J
+	-7J
+	-5J
+	0
+	Which one of the following statements regarding chemical equilibria is false?
+	Catalysts do not alter the position of equilibrium: they do not shift the equilibrium to the left or right
+	At equilibrium, G = 0
+	If G for a reaction is negative, the forward reaction happens spontaneously
+	If the equilibrium constant is very large, G is positive
+	Which one of the following statement is incorrect regarding agglomeration? 
+	Agglomerates can be obtained using binders or in a binderless manner 
+	In tumble agglomeration fine particles are brought into contact with each other in a flowing system in the presence of binders  
+	in growth agglomeration pressure forces act on a confined mass of particulate solids, which is then shaped and densified
+	In agglomeration large degree of densification, resulting in low product porosity.
+	Which type of conveying equipment you will recommend for Transporting coal from the mine to the thermal power plant situated at more than 3 km 
+	Screw                   
+	Belt                
+	Apron                        
+	Bucket
+	………….. Is a condition in which the solid particles are arranged randomly forming a non- moveable stationary bed of solids?
+	Fluidized bed          
+	Packed bed  
+	Fixed bed 
+	Movable bed
+	A packed bed of solid particles of density 2500 kg/m3, occupies a depth of 1m in a vessel of cross-sectional area 0.04m2. The mass of solids in the bed is 59 kg and the surface volume mean diameter of the particles is 1 mm. A liquid of density 800 kg/m3 and viscosity 0.002 Pa.s flows upwards through the bed. Calculate the voidage. 
+	0.59             
+	0.41              
+	0.0236           
+	0.9764
+	A unit operation in which the insoluble solid component of a solid–liquid suspension is separated from the liquid component by passing the suspension through a porous barrier which retains the solid particles on its upstream surface is known as
+	Sedimentation       
+	Clarification        
+	Filtration          
+	Adsorption
+	Ball mill is used for 
+	 Course crushing                                      
+	B. Ultra-fine reduction   
+	 Intermediate and fine reduction               
+	Cutting 
+	Which of the following is a characteristic of an adiabatic process? 
+(A) ΔU = 0 
+(B) W = 0 
+(C) Q = 0 
+(D) ΔV = 0 
+	Heat does not spontaneously flow from a colder body to a hotter one. Which of the following thermodynamics law states this?
+	Zeroth law of thermodynamics
+	First law of thermodynamics
+	Second law of thermodynamics
+	Third law of thermodynamics
+	Cascade control means
+	Feed forward control
+	More than one feed-back loop
+	On-off control
+	One feed-back loop
+	Find the Laplace transform of the following input function shown in figure.
+ 
+ 
+		 
+		 
+		 
+		 
+
+	The offset introduced by proportional controller with gain Kc in response of first order system can be reduced by
+ 
+	Reducing value of Kc.
+	Introducing integral control.
+	Introducing derivative control.
+	None of the above.
+	Which of the following controllers has maximum offset?
+	P-controller
+	P-I controller
+	P-D controller
+	D.	P-I-D controller
+		Which of the following is an undesirable dynamic characteristic of an instrument?
+	Reproducibility
+	Dead zone
+	Time lag
+	Static error
+	For a feedback control system to be stable, the
+	Roots of the characteristic equation should be real
+	Poles of the closed loop transfer function should lie in the left half of the complex plane
+	Bode plots of the corresponding open loop transfer function should monotonically decrease
+	Poles of the closed loop transfer function should lie in the right half of the complex plane
+	In a shell and tube heat exchanger, the outlet temperature of heating/cooling fluid is the ________ variable.
+	Load
+	Manipulated
+	Controlled
+	Disturbance 
+	 If response of a control system is to be free of offset and oscillation, the most suitable controller is
+	Proportional controller
+	Proportional-derivative (PD) controller
+	Proportional-integral (PI) controller
+	Proportional integral-derivative (PID) controller
+	umber of poles in a system with transfer function 1/(s2 + 2s2 + 1) is
+	2
+	5
+	3
+	1
+	When the damping co-efficient (ξ) is unity, the system is
+	Overdamped
+	Critically damped
+	Underdamped
+	Highly fluctuating

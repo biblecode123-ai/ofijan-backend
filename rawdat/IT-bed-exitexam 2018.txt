@@ -1,0 +1,516 @@
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- Exam: B.Ed. in Information Technology (exam_id: 10)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(1001, 10, 107, 'Which of the following is a type of cyberattack that involves tricking users into revealing sensitive information?', 'b', 'Phishing is a social engineering attack used to steal user data, including login credentials and credit card numbers.', 'multiple_choice', 1),
+(1002, 10, 104, 'What is the primary purpose of a Router in a network?', 'c', 'Routers direct data packets between different networks (routing), ensuring information reaches the correct destination IP address.', 'multiple_choice', 1),
+(1003, 10, 110, 'In Object-Oriented Programming, what is "Inheritance"?', 'a', 'Inheritance allows a new class (subclass) to absorb the fields and methods of an existing class (superclass), promoting code reusability.', 'multiple_choice', 1),
+(1004, 10, 105, 'Which SQL command is used to remove all records from a table without deleting the table structure?', 'd', 'TRUNCATE removes all rows from a table, whereas DROP deletes the entire table structure and data.', 'multiple_choice', 1),
+(1005, 10, 111, 'Which phase of the SDLC involves fixing bugs and updating the system after it is deployed?', 'c', 'The Maintenance phase is the final stage where the system is monitored, repaired, and enhanced over time.', 'multiple_choice', 1),
+(1006, 10, 102, 'Which of the following is a "Volatile" memory?', 'a', 'RAM (Random Access Memory) is volatile because it loses its stored data when the power is turned off.', 'multiple_choice', 1),
+(1007, 10, 101, 'In HTML, which tag is used to create a hyperlink?', 'b', 'The <a> (anchor) tag is used to define a link from one page to another.', 'multiple_choice', 1),
+(1008, 10, 109, 'Which of the following is a characteristic of "Black Box" testing?', 'c', 'Black box testing focuses on the functional requirements (inputs and outputs) without knowledge of the internal code structure.', 'multiple_choice', 1),
+(1009, 10, 104, 'What is the default port number for HTTP?', 'a', 'Port 80 is the standard port for unencrypted web traffic (HTTP), while Port 443 is used for HTTPS.', 'multiple_choice', 1),
+(1010, 10, 105, 'What does ACID stand for in database transactions?', 'b', 'ACID stands for Atomicity, Consistency, Isolation, and Durability, ensuring reliable database transactions.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q1
+(1001, 'a', 'Denial of Service (DoS)', 0), (1001, 'b', 'Phishing', 1), (1001, 'c', 'SQL Injection', 0), (1001, 'd', 'Man-in-the-Middle', 0),
+-- Q2
+(1002, 'a', 'To provide wireless signals', 0), (1002, 'b', 'To convert digital signals to analog', 0), (1002, 'c', 'To connect different networks and route traffic', 1), (1002, 'd', 'To act as a firewall only', 0),
+-- Q3
+(1003, 'a', 'The ability of a class to derive properties from another class', 1), (1003, 'b', 'Hiding the internal details of an object', 0), (1003, 'c', 'Defining multiple methods with the same name', 0), (1003, 'd', 'The process of creating an instance of a class', 0),
+-- Q4
+(1004, 'a', 'DELETE TABLE', 0), (1004, 'b', 'REMOVE', 0), (1004, 'c', 'DROP', 0), (1004, 'd', 'TRUNCATE', 1),
+-- Q5
+(1005, 'a', 'Design', 0), (1005, 'b', 'Implementation', 0), (1005, 'c', 'Maintenance', 1), (1005, 'd', 'Analysis', 0),
+-- Q6
+(1006, 'a', 'RAM', 1), (1006, 'b', 'ROM', 0), (1006, 'c', 'Hard Disk', 0), (1006, 'd', 'Flash Drive', 0),
+-- Q7
+(1007, 'a', '<link>', 0), (1007, 'b', '<a>', 1), (1007, 'c', '<href>', 0), (1007, 'd', '<url>', 0),
+-- Q8
+(1008, 'a', 'Testing the internal logic of the code', 0), (1008, 'b', 'Testing performed by the developers only', 0), (1008, 'c', 'Testing without knowledge of internal source code', 1), (1008, 'd', 'Testing individual units of code', 0),
+-- Q9
+(1009, 'a', '80', 1), (1009, 'b', '21', 0), (1009, 'c', '443', 0), (1009, 'd', '25', 0),
+-- Q10
+(1010, 'a', 'Access, Control, Integrity, Delivery', 0), (1010, 'b', 'Atomicity, Consistency, Isolation, Durability', 1), (1010, 'c', 'Authentication, Cipher, Identity, Data', 0), (1010, 'd', 'Algorithm, Computation, Input, Design', 0);
+
+COMMIT;
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(1011, 10, 104, 'Which one of the following is the largest network in the geographic coverage of services?', 'c', 'WAN (Wide Area Network) covers large geographic areas such as cities, countries, or even the entire world.', 'multiple_choice', 1),
+(1012, 10, 101, 'Which of the following is not true about PHP language?', 'd', 'PHP is a server-side scripting language, not a client-side language like JavaScript.', 'multiple_choice', 1),
+(1013, 10, 105, 'Which transaction property states that "a transaction should not be interfered with by any other transactions executing concurrently"?', 'a', 'Isolation ensures that concurrent execution of transactions leaves the database in the same state as if they were executed sequentially.', 'multiple_choice', 1),
+(1014, 10, 112, 'Which of the following is Count Controlled loop in Visual Basic programming?', 'a', 'The For...Next loop is used when the number of iterations is known beforehand (count-controlled).', 'multiple_choice', 1),
+(1015, 10, 111, 'The purpose of analysis in system analysis and design is?', 'a', 'The analysis phase focuses on understanding the business needs and determining the information requirements to support organization functions.', 'multiple_choice', 1),
+(1016, 10, 113, 'Which one of the following is belonging to the levels of psychomotor domain?', 'a', 'Integration (sometimes referred to as Articulation in Simpson’s or Dave’s taxonomy) is a level of the psychomotor domain involving manual or physical skills.', 'multiple_choice', 1),
+(1017, 10, 105, 'What is cardinality of a relationship in database?', 'a', 'Cardinality defines the numerical attributes of the relationship between two entities (e.g., one-to-one, one-to-many).', 'multiple_choice', 1),
+(1018, 10, 107, 'Which one of the following is an example of Asymmetric Key Algorithm?', 'c', 'RSA is a widely used asymmetric (public-key) algorithm. Caesar and Playfair are symmetric/classical ciphers.', 'multiple_choice', 1),
+(1019, 10, 104, '__ layer corrects errors which can occur at the physical layer.', 'd', 'The Data Link layer is responsible for node-to-node data transfer and error detection/correction from the physical layer.', 'multiple_choice', 1),
+(1020, 10, 105, 'Copies of data may be stored at multiple sites for better availability, performance, and reliability. This distributed database concept is called?', 'b', 'Replication is the process of storing the same data on multiple storage devices or servers.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q11
+(1011, 'a', 'LAN', 0), (1011, 'b', 'WLAN', 0), (1011, 'c', 'WAN', 1), (1011, 'd', 'PAN', 0),
+-- Q12
+(1012, 'a', 'It can encrypt data and restrict users to access website pages', 0), (1012, 'b', 'It can collect data from form, and it can send and receive cookies', 0), (1012, 'c', 'It can handle connecting to the database and communicating with it', 0), (1012, 'd', 'It is a client-side scripting language', 1),
+-- Q13
+(1013, 'a', 'Isolation', 1), (1013, 'b', 'Durability', 0), (1013, 'c', 'Atomicity', 0), (1013, 'd', 'Consistency', 0),
+-- Q14
+(1014, 'a', 'For...Next Loop', 1), (1014, 'b', 'Do Loop', 0), (1014, 'c', 'Do while Loop', 0), (1014, 'd', 'Nested Loop', 0),
+-- Q15
+(1015, 'a', 'To determine what information are needed to support objectives and functions of the organization', 1), (1015, 'b', 'To translate the software design into source code', 0), (1015, 'c', 'To transform requirements into a structure that is suitable for implementation', 0), (1015, 'd', 'To ensure that the developed system functions according to its requirements', 0),
+-- Q16
+(1016, 'a', 'Integration', 1), (1016, 'b', 'Organization', 0), (1016, 'c', 'Application', 0), (1016, 'd', 'Responding', 0),
+-- Q17
+(1017, 'a', 'Number of instances participating or associated with a single instance from an entity', 1), (1017, 'b', 'The numbers of associated relation in a database', 0), (1017, 'c', 'The total numbers of records in a relation', 0), (1017, 'd', 'The numbers of attributes in a relation', 0),
+-- Q18
+(1018, 'a', 'Classical', 0), (1018, 'b', 'Caesar', 0), (1018, 'c', 'RSA', 1), (1018, 'd', 'Playfair', 0),
+-- Q19
+(1019, 'a', 'Presentation', 0), (1019, 'b', 'Network', 0), (1019, 'c', 'Session Layer', 0), (1019, 'd', 'Data Link', 1),
+-- Q20
+(1020, 'a', 'Integration', 0), (1020, 'b', 'Replication', 1), (1020, 'c', 'Fragmentation', 0), (1020, 'd', 'Duplication', 0);
+
+COMMIT;
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(1021, 10, 104, '____ used to measure the maximum data transfer rate of a network in an organization?', 'b', 'Bandwidth refers to the maximum capacity of a wired or wireless communications link to transmit data over a network connection in a given amount of time.', 'multiple_choice', 1),
+(1022, 10, 104, 'What type of possible Color arrangement by using one side of Cable (side_B in RJ-45) is required during in the rollover cabling?', 'd', 'In a rollover cable, the pinouts are completely reversed. If Side A is A-B-C-D-E-F-G-H, Side B must be H-G-F-E-D-C-B-A.', 'multiple_choice', 1),
+(1023, 10, 109, 'Which software testing type bring together all of the modules that a program comprises?', 'a', 'Integration testing is the phase in software testing in which individual software modules are combined and tested as a group.', 'multiple_choice', 1),
+(1024, 10, 105, 'Select the wrong statement from the given alternatives below?', 'd', 'A Tuple is another name for a record or a row, whereas a "field" is another name for an attribute or a column.', 'multiple_choice', 1),
+(1025, 10, 105, 'A constraint that state "No value of the attribute should be beyond the allowable limits" is called?', 'd', 'Domain integrity specifies the set of data values that are valid for a column and determines whether null values are allowed.', 'multiple_choice', 1),
+(1026, 10, 110, 'What is the error of the following program segment? int[] b = new int[10]; for (int i = 0; i <= b.length; i++) b[i] = 1;', 'a', 'The loop uses "<=" which attempts to access index 10 in a size-10 array (indices 0-9), causing an IndexOutOfBounds exception.', 'multiple_choice', 1),
+(1027, 10, 112, 'Which one of the following is true about Remark in VB Programming?', 'c', 'Remarks (comments) are non-executable statements used to document code for humans and are ignored by the compiler.', 'multiple_choice', 1),
+(1028, 10, 105, 'Which of the following is not the property of relational database?', 'b', 'In a formal relation, every tuple (row) must be unique to ensure data integrity.', 'multiple_choice', 1),
+(1029, 10, 111, 'Which skill is not such important for a project manager to manage information technology projects?', 'a', 'While helpful, advanced mathematical skill is generally less critical for a PM than leadership, technical understanding, and management skills.', 'multiple_choice', 1),
+(1030, 10, 113, 'Which one is true about action research?', 'a', 'Action research is characterized by being conducted by the practitioners (like teachers or developers) to solve their own professional problems.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q21
+(1021, 'a', 'Packet size', 0), (1021, 'b', 'Bandwidth', 1), (1021, 'c', 'Speed', 0), (1021, 'd', 'Frequency', 0),
+-- Q22
+(1022, 'a', 'H>G>F>D>E>A>B>C', 0), (1022, 'b', 'H>G>E>F>D>C>B>A', 0), (1022, 'c', 'A>B>C>D>E>F>G>H', 0), (1022, 'd', 'H>G>F>E>D>C>B>A', 1),
+-- Q23
+(1023, 'a', 'Integration testing', 1), (1023, 'b', 'Unit testing', 0), (1023, 'c', 'Stub testing', 0), (1023, 'd', 'System testing', 0),
+-- Q24
+(1024, 'a', 'Relation is a table with rows and columns', 0), (1024, 'b', 'Domain is a set of allowable values for one or more attributes', 0), (1024, 'c', 'Attribute is a named column of a relation', 0), (1024, 'd', 'Tuple is another name of a field', 1),
+-- Q25
+(1025, 'a', 'Referential Integrity', 0), (1025, 'b', 'Entity Integrity', 0), (1025, 'c', 'Enterprise Integrity', 0), (1025, 'd', 'Domain Integrity', 1),
+-- Q26
+(1026, 'a', 'Referencing an array element outside the bounds', 1), (1026, 'b', 'Array initialization is not correct', 0), (1026, 'c', 'Array assignment is not correct', 0), (1026, 'd', 'No error', 0),
+-- Q27
+(1027, 'a', '// used for single line remark', 0), (1027, 'b', 'Remark is useful for small program', 0), (1027, 'c', 'Remark statements are non-executable.', 1), (1027, 'd', 'A Remark is only read by Machines', 0),
+-- Q28
+(1028, 'a', 'Each column has a distinct name', 0), (1028, 'b', 'Each tuple in a relation should not be unique', 1), (1028, 'c', 'The values of an attribute are all from the same domain', 0), (1028, 'd', 'Each cell of a relation contains exactly one single value', 0),
+-- Q29
+(1029, 'a', 'Mathematical skill', 1), (1029, 'b', 'Leadership skill', 0), (1029, 'c', 'Technical skill', 0), (1029, 'd', 'Management skill', 0),
+-- Q30
+(1030, 'a', 'It is done by the actual practitioners of the problem', 1), (1030, 'b', 'It is regress and highly procedural', 0), (1030, 'c', 'It is done in a group form but not at individual level', 0), (1030, 'd', 'It is a two-step spiral process that includes planning and fact-finding.', 0);
+
+COMMIT;
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(1031, 10, 104, 'One end-point of a two-way communication link between two programs or process running on the network is called?', 'b', 'A socket is an endpoint in a communication flow between two processes over a network.', 'multiple_choice', 1),
+(1032, 10, 113, 'I feel that a blackboard is an instructional technology if and only if:', 'b', 'Technology becomes "instructional" when it is used to deliver or organize content for learning purposes.', 'multiple_choice', 1),
+(1033, 10, 104, 'Which one of the following network devices is used to transmit packets to their destinations by charting a path through the sea of interconnected networking devices using different network topologies?', 'd', 'Routers operate at the Network Layer (Layer 3) and use routing tables to determine the best path for data packets.', 'multiple_choice', 1),
+(1034, 10, 113, 'Which one refers the identification of the major parts of the curriculum plan?', 'b', 'Curriculum design refers to the deliberate organization of curriculum parts to facilitate learning.', 'multiple_choice', 1),
+(1035, 10, 113, 'Which one is a curriculum type that the learner has no option but to study the prescribed course or subjects?', 'd', 'Core curriculum consists of a set of courses that are considered essential for all students.', 'multiple_choice', 1),
+(1036, 10, 111, 'What is Constructive Cost Model (COCOMO) in project management?', 'd', 'COCOMO is an algorithmic software cost estimation model that uses a regression formula based on historical data.', 'multiple_choice', 1),
+(1037, 10, 104, 'Which one of the following command is use to show the OSPF operation on the interfaces?', 'a', 'The "show ip ospf interface" command provides OSPF-specific information on a per-interface basis.', 'multiple_choice', 1),
+(1038, 10, 107, 'Which one of the following is true about symmetric Key Algorithms?', 'd', 'Symmetric encryption uses the same (shared) key for both encryption and decryption.', 'multiple_choice', 1),
+(1039, 10, 111, 'Which of the following activity cannot be carried out during project execution?', 'd', 'Describing scope and feasibility are part of the initiation and planning phases, which occur before execution begins.', 'multiple_choice', 1),
+(1040, 10, 101, 'Which of the following tag used to embed JavaScript in HTML document?', 'd', 'The <script> tag is the standard HTML element used to define or reference executable client-side scripts.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q31
+(1031, 'a', 'Port', 0), (1031, 'b', 'Socket', 1), (1031, 'c', 'Client-server', 0), (1031, 'd', 'TCP/IP', 0),
+-- Q32
+(1032, 'a', 'It is available in the classroom', 0), (1032, 'b', 'Contents are printed/written on it', 1), (1032, 'c', 'Chalk is available around it.', 0), (1032, 'd', 'its color is black', 0),
+-- Q33
+(1033, 'a', 'Switch', 0), (1033, 'b', 'Repeater', 0), (1033, 'c', 'Bridge', 0), (1033, 'd', 'Router', 1),
+-- Q34
+(1034, 'a', 'Curriculum type', 0), (1034, 'b', 'Curriculum design', 1), (1034, 'c', 'Curriculum evaluation', 0), (1034, 'd', 'Curriculum development', 0),
+-- Q35
+(1035, 'a', 'Actual Curriculum', 0), (1035, 'b', 'Formal curriculum', 0), (1035, 'c', 'Informal curriculum', 0), (1035, 'd', 'Core curriculum', 1),
+-- Q36
+(1036, 'a', 'It is a graphical technique used in planning and controlling projects', 0), (1036, 'b', 'It is a technique that used to calculate the expected time for a particular task', 0), (1036, 'c', 'It is a method to show project tasks and their interrelationships', 0), (1036, 'd', 'It is an automated software estimation model to estimate project costs', 1),
+-- Q37
+(1037, 'a', 'router#show ip ospf interface', 1), (1037, 'b', 'router#show ip ospf events', 0), (1037, 'c', 'router#show ip ospf database', 0), (1037, 'd', 'router#show ip ospf', 0),
+-- Q38
+(1038, 'a', 'The Sender uses the private Key to encrypt whereas the receiver uses Public decrypt', 0), (1038, 'b', 'The Sender uses the Public Key to encrypt whereas the receiver uses private decrypt', 0), (1038, 'c', 'The sender and receiver use both Private and Public keys', 0), (1038, 'd', 'The sender and receiver use the shared or single key.', 1),
+-- Q39
+(1039, 'a', 'Communicating the Project Status', 0), (1039, 'b', 'Managing Changes to the Baseline Project Plan', 0), (1039, 'c', 'Monitoring Project Progress against the Baseline Project Plan', 0), (1039, 'd', 'Describing Project Scope, Alternatives, and Feasibility', 1),
+-- Q40
+(1040, 'a', '<JavaScript>', 0), (1040, 'b', '<jvscript>', 0), (1040, 'c', '<style>', 0), (1040, 'd', '<script>', 1);
+
+COMMIT;
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(1031, 10, 104, 'One end-point of a two-way communication link between two programs or process running on the network is called?', 'b', 'A socket is an endpoint in a communication flow between two processes over a network.', 'multiple_choice', 1),
+(1032, 10, 113, 'I feel that a blackboard is an instructional technology if and only if:', 'b', 'Technology becomes "instructional" when it is used to deliver or organize content for learning purposes.', 'multiple_choice', 1),
+(1033, 10, 104, 'Which one of the following network devices is used to transmit packets to their destinations by charting a path through the sea of interconnected networking devices using different network topologies?', 'd', 'Routers operate at the Network Layer (Layer 3) and use routing tables to determine the best path for data packets.', 'multiple_choice', 1),
+(1034, 10, 113, 'Which one refers the identification of the major parts of the curriculum plan?', 'b', 'Curriculum design refers to the deliberate organization of curriculum parts to facilitate learning.', 'multiple_choice', 1),
+(1035, 10, 113, 'Which one is a curriculum type that the learner has no option but to study the prescribed course or subjects?', 'd', 'Core curriculum consists of a set of courses that are considered essential for all students.', 'multiple_choice', 1),
+(1036, 10, 111, 'What is Constructive Cost Model (COCOMO) in project management?', 'd', 'COCOMO is an algorithmic software cost estimation model that uses a regression formula based on historical data.', 'multiple_choice', 1),
+(1037, 10, 104, 'Which one of the following command is use to show the OSPF operation on the interfaces?', 'a', 'The "show ip ospf interface" command provides OSPF-specific information on a per-interface basis.', 'multiple_choice', 1),
+(1038, 10, 107, 'Which one of the following is true about symmetric Key Algorithms?', 'd', 'Symmetric encryption uses the same (shared) key for both encryption and decryption.', 'multiple_choice', 1),
+(1039, 10, 111, 'Which of the following activity cannot be carried out during project execution?', 'd', 'Describing scope and feasibility are part of the initiation and planning phases, which occur before execution begins.', 'multiple_choice', 1),
+(1040, 10, 101, 'Which of the following tag used to embed JavaScript in HTML document?', 'd', 'The <script> tag is the standard HTML element used to define or reference executable client-side scripts.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q31 (Source: 31_9.PNG)
+(1031, 'a', 'Port', 0), (1031, 'b', 'Socket', 1), (1031, 'c', 'Client-server', 0), (1031, 'd', 'TCP/IP', 0),
+-- Q32 (Source: 32_9.PNG)
+(1032, 'a', 'It is available in the classroom', 0), (1032, 'b', 'Contents are printed/written on it', 1), (1032, 'c', 'Chalk is available around it.', 0), (1032, 'd', 'its color is black', 0),
+-- Q33 (Source: 33_9.PNG)
+(1033, 'a', 'Switch', 0), (1033, 'b', 'Repeater', 0), (1033, 'c', 'Bridge', 0), (1033, 'd', 'Router', 1),
+-- Q34 (Source: 34_9.PNG)
+(1034, 'a', 'Curriculum type', 0), (1034, 'b', 'Curriculum design', 1), (1034, 'c', 'Curriculum evaluation', 0), (1034, 'd', 'Curriculum development', 0),
+-- Q35 (Source: 35_8.PNG)
+(1035, 'a', 'Actual Curriculum', 0), (1035, 'b', 'Formal curriculum', 0), (1035, 'c', 'Informal curriculum', 0), (1035, 'd', 'Core curriculum', 1),
+-- Q36 (Source: 36_9.PNG)
+(1036, 'a', 'It is a graphical technique used in planning and controlling projects', 0), (1036, 'b', 'It is a technique that used to calculate the expected time for a particular task', 0), (1036, 'c', 'It is a method to show project tasks and their interrelationships', 0), (1036, 'd', 'It is an automated software estimation model to estimate project costs', 1),
+-- Q37 (Source: 37_9.PNG)
+(1037, 'a', 'router#show ip ospf interface', 1), (1037, 'b', 'router#show ip ospf events', 0), (1037, 'c', 'router#show ip ospf database', 0), (1037, 'd', 'router#show ip ospf', 0),
+-- Q38 (Source: 38_9.PNG)
+(1038, 'a', 'The Sender uses the private Key to encrypt whereas the receiver uses Public decrypt', 0), (1038, 'b', 'The Sender uses the Public Key to encrypt whereas the receiver uses private decrypt', 0), (1038, 'c', 'The sender and receiver use both Private and Public keys', 0), (1038, 'd', 'The sender and receiver use the shared or single key.', 1),
+-- Q39 (Source: 39_9.PNG)
+(1039, 'a', 'Communicating the Project Status', 0), (1039, 'b', 'Managing Changes to the Baseline Project Plan', 0), (1039, 'c', 'Monitoring Project Progress against the Baseline Project Plan', 0), (1039, 'd', 'Describing Project Scope, Alternatives, and Feasibility', 1),
+-- Q40 (Source: 40_9.PNG)
+(1040, 'a', '<JavaScript>', 0), (1040, 'b', '<jvscript>', 0), (1040, 'c', '<style>', 0), (1040, 'd', '<script>', 1);
+
+COMMIT;
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(1041, 10, 114, 'In a mobile user interface allowing users to make mistakes and giving them the opportunity to revoke changes refers to?', 'd', 'Tolerance in UI design refers to the ability of the interface to prevent errors or allow users to easily recover from them.', 'multiple_choice', 1),
+(1042, 10, 101, 'The java database connectivity (JDBC) application program interface (API) that provides communication with database is called?', 'c', 'The JDBC Driver is a software component enabling a Java application to interact with a database.', 'multiple_choice', 1),
+(1043, 10, 113, 'What questions Metaphysics deals with about?', 'b', 'Metaphysics is the branch of philosophy that examines the fundamental nature of reality and existence.', 'multiple_choice', 1),
+(1044, 10, 113, 'Which of the following statements does not go in favor of the individual aims of education?', 'd', 'Individual aims focus on personal growth; the idea that "Society is supreme" aligns with social aims rather than individual ones.', 'multiple_choice', 1),
+(1045, 10, 113, 'Application of principles of sociology to education is known as.', 'c', 'Educational sociology is the study of how social institutions and individual experiences affect education and its outcomes.', 'multiple_choice', 1),
+(1046, 10, 115, 'What is Primary Partition?', 'a', 'A primary partition is a partition that can be used to boot an operating system.', 'multiple_choice', 1),
+(1047, 10, 113, 'If teacher Mohamed reports the assumptions/data as he observes without making certain analysis/interpretation, what levels of reflection that teacher Mohamed does?', 'd', 'Technical reflection focuses on the routine reporting of events and behaviors without deeper analysis of the underlying causes.', 'multiple_choice', 1),
+(1048, 10, 115, 'Which of the following is not true about Power-On Self-Test (POST)', 'a', 'POST is a built-in firmware (BIOS/UEFI) routine, not a Microsoft Diagnostics (MSD) program.', 'multiple_choice', 1),
+(1049, 10, 114, 'Good mobile user interface cannot be characterized by?', 'a', 'Complexity and difficulty to use are traits of poor UI design, not good UI design.', 'multiple_choice', 1),
+(1050, 10, 102, 'Which of the following MySQL command is used to view only Student with ID Number ET00123/13 from Table student?', 'd', 'The SELECT statement combined with the WHERE clause is used to filter records based on specific criteria.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q41
+(1041, 'a', 'Uniqueness', 0), (1041, 'b', 'Gestures', 0), (1041, 'c', 'Consistency', 0), (1041, 'd', 'Tolerance', 1),
+-- Q42
+(1042, 'a', 'Connection', 0), (1042, 'b', 'ResultSet', 0), (1042, 'c', 'Driver', 1), (1042, 'd', 'Statement', 0),
+-- Q43
+(1043, 'a', 'Self-indulgence', 0), (1043, 'b', 'The nature of reality.', 1), (1043, 'c', 'The meaning of life.', 0), (1043, 'd', 'The nature and connecting with the earth.', 0),
+-- Q44
+(1044, 'a', 'The individual is an asset to the society; his development and growth are necessary', 0), (1044, 'b', 'Every individual is unique; development of his potentialities is essential,', 0), (1044, 'c', 'The society is strong if the individual is strong,', 0), (1044, 'd', 'Society is supreme and all individuals are only parts of it.', 1),
+-- Q45
+(1045, 'a', 'Social Science of Education', 0), (1045, 'b', 'Social foundation of Education.', 0), (1045, 'c', 'Educational Sociology.', 1), (1045, 'd', 'Sociology of Education.', 0),
+-- Q46
+(1046, 'a', 'Active Partition used to boot the system', 1), (1046, 'b', 'formatted Partitions which cannot be for any file system', 0), (1046, 'c', 'used to organize files and folders on the hard disk', 0), (1046, 'd', 'unallocated space on the hard disk', 0),
+-- Q47
+(1047, 'a', 'Procedural reflection', 0), (1047, 'b', 'Critical reflection', 0), (1047, 'c', 'Reflection before the action', 0), (1047, 'd', 'Technical reflection', 1),
+-- Q48
+(1048, 'a', 'It is a Microsoft Diagnostics (MSD) program to detect software errors', 1), (1048, 'b', 'It cannot indicate whether there is a problem with the hard disk', 0), (1048, 'c', 'It detects and tests major hardware components', 0), (1048, 'd', 'It is a software diagnostic tool to identify software problem', 0),
+-- Q49
+(1049, 'a', 'how it is complex and hard to use', 1), (1049, 'b', 'How easy it is to use a certain user interface', 0), (1049, 'c', 'How fast information can be input through the user interface', 0), (1049, 'd', 'How fast the user can process the information coming back from the system', 0),
+-- Q50
+(1050, 'a', 'View * FROM Student WHERE ID=\'ET00123/13\';', 0), (1050, 'b', 'View * FROM Student;', 0), (1050, 'c', 'SELECT * FROM Student;', 0), (1050, 'd', 'SELECT * FROM Student WHERE ID=\'ET00123/13\';', 1);
+
+COMMIT;
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(1051, 10, 105, 'A part of the hard disk that the operating system uses as temporary storage is?', 'a', 'Virtual memory uses a portion of the hard drive (page file/swap space) to simulate additional RAM.', 'multiple_choice', 1),
+(1052, 10, 106, 'Which of the following tag is used to create links with different HTML pages?', 'a', 'The <a> (anchor) tag is used with the href attribute to create hyperlinks.', 'multiple_choice', 1),
+(1053, 10, 102, 'Which of the following command used for canceling privileges?', 'd', 'The REVOKE command is used in SQL to remove permissions previously granted to users.', 'multiple_choice', 1),
+(1054, 10, 101, 'One of the following statements is not correct about an array?', 'd', 'In most typed languages (like Java or C++), arrays are homogeneous, meaning they can only store one type of value.', 'multiple_choice', 1),
+(1055, 10, 116, 'Which one of the following is false about Active directory (AD)?', 'c', 'Active Directory is a proprietary directory service developed by Microsoft, not GNU.', 'multiple_choice', 1),
+(1056, 10, 117, 'Host command in Linux is used for:_______?', 'b', 'The host command is a DNS lookup utility used to find the IP address of a domain or vice versa.', 'multiple_choice', 1),
+(1057, 10, 115, 'If your computer will take a long time to open applications and requests, then what will be the cause of this issue?', 'a', 'Slow application loading is often caused by a failing hard drive or poor data cable connections.', 'multiple_choice', 1),
+(1058, 10, 113, 'Which one of the following is focused on interpreting, analyzing, and evaluating information so as to guide thoughts, beliefs and actions?', 'c', 'Reflective thinking involves the active and careful consideration of beliefs or knowledge.', 'multiple_choice', 1),
+(1059, 10, 113, 'Which is not true about projects', 'c', 'Educational projects are learner-centered or student-centered activities, not teacher-centered.', 'multiple_choice', 1),
+(1060, 10, 116, '___ refers to the management of one or more hardware and software systems.', 'a', 'System Administration is the field of work in which someone manages a computer system and its resources.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q51
+(1051, 'a', 'Virtual memory', 1), (1051, 'b', 'Read-only memory', 0), (1051, 'c', 'Cache Memory', 0), (1051, 'd', 'physical memory', 0),
+-- Q52
+(1052, 'a', '<a>', 1), (1052, 'b', '<anchor>', 0), (1052, 'c', '<link>', 0), (1052, 'd', '<href>', 0),
+-- Q53
+(1053, 'a', 'CANCEL', 0), (1053, 'b', 'GRANT', 0), (1053, 'c', 'GIVE', 0), (1053, 'd', 'REVOKE', 1),
+-- Q54
+(1054, 'a', 'An array is a group of variables that all have the same type', 0), (1054, 'b', 'The first element in every array has index zero', 0), (1054, 'c', 'An index must be a nonnegative integer', 0), (1054, 'd', 'An array can store many different types of values', 1),
+-- Q55
+(1055, 'a', 'AD uses LDAP versions 2.0 and 3.0', 0), (1055, 'b', 'AD-Domain Services is called a domain controller', 0), (1055, 'c', 'AD is a directory service developed by GNU', 1), (1055, 'd', 'AD checks password and determines whether the user is a system administrator or not', 0),
+-- Q56
+(1056, 'a', 'To check host is alive', 0), (1056, 'b', 'To check and display information on domain', 1), (1056, 'c', 'To check packet flow', 0), (1056, 'd', 'To check local machine', 0),
+-- Q57
+(1057, 'a', 'Hard disk problem or an incorrect/loose connection', 1), (1057, 'b', 'The memory modules has failed', 0), (1057, 'c', 'A power supply is malfunctioning', 0), (1057, 'd', 'The motherboard or the CPU is not functioning', 0),
+-- Q58
+(1058, 'a', 'Thinking to recall things as it is.', 0), (1058, 'b', 'Thinking for Procedural aspects', 0), (1058, 'c', 'Reflective thinking aspects', 1), (1058, 'd', 'Thinking for technical aspects', 0),
+-- Q59
+(1059, 'a', 'It is a purposeful activity', 0), (1059, 'b', 'It proceeds in a social environment', 0), (1059, 'c', 'It is a teacher-centered activity', 1), (1059, 'd', 'It is accomplished in real life', 0),
+-- Q60
+(1060, 'a', 'System Administration', 1), (1060, 'b', 'System Administrator', 0), (1060, 'c', 'Network Administrator', 0), (1060, 'd', 'Network Administration', 0);
+
+COMMIT;
+
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(1061, 10, 113, 'Which one works for mental operations of students so as to realize appropriate learning?', 'c', 'Learning experiences are the interactions and activities that trigger mental operations leading to learning.', 'multiple_choice', 1),
+(1062, 10, 115, 'A majority of computer problems are a result of failure of what?', 'c', 'Statistically, mechanical drives (Hard Drives) have higher failure rates than solid-state electronics like motherboards or RAM.', 'multiple_choice', 1),
+(1063, 10, 117, 'Select the Odd?', 'b', 'OSPF, RIP, and BGP are Routing Protocols (Layer 3). STP (Spanning Tree Protocol) is a Switching Protocol (Layer 2).', 'multiple_choice', 1),
+(1064, 10, 114, 'The final phase of the SDLC, in which an information system is systematically repaired and improved, is called?', 'a', 'System Maintenance is the ongoing phase after deployment where bugs are fixed and improvements are made.', 'multiple_choice', 1),
+(1065, 10, 106, 'Which of the following MySQL Query is used to insert data from VB GUI Form to the table STUDENT?', 'c', 'Option C follows the correct INSERT INTO syntax with the VALUES keyword and proper VB string concatenation.', 'multiple_choice', 1),
+(1066, 10, 106, 'HTTPS is ___?', 'c', 'HTTPS (Hypertext Transfer Protocol Secure) provides encrypted communication and is essential for financial and sensitive data.', 'multiple_choice', 1),
+(1067, 10, 102, 'What is database schema?', 'c', 'A schema is the formal description or structure of the entire database, defining how data is organized.', 'multiple_choice', 1),
+(1068, 10, 113, 'Which of the following does not influence the process of education?', 'c', 'While a Principal manages a school, the broader "process of education" is driven by social, political, and cultural structures.', 'multiple_choice', 1),
+(1069, 10, 102, 'Which of the following command used to retrieve data form the stored database file?', 'b', 'The SELECT statement is the primary DML command used to query or retrieve data from a database.', 'multiple_choice', 1),
+(1070, 10, 113, 'Which of the following is not the characteristics of student-centered approach', 'b', 'Student-centered learning is active and noisy; a "quiet classroom and passive role" describes a teacher-centered approach.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q61
+(1061, 'a', 'Curriculum implementations', 0), (1061, 'b', 'objectives', 0), (1061, 'c', 'Learning experiences', 1), (1061, 'd', 'Content', 0),
+-- Q62
+(1062, 'a', 'Power supply', 0), (1062, 'b', 'Motherboard', 0), (1062, 'c', 'Hard drive', 1), (1062, 'd', 'Random access memory', 0),
+-- Q63
+(1063, 'a', 'OSPF', 0), (1063, 'b', 'STP', 1), (1063, 'c', 'RIP', 0), (1063, 'd', 'BGP', 0),
+-- Q64
+(1064, 'a', 'System Maintenance', 1), (1064, 'b', 'System analysis', 0), (1064, 'c', 'System planning', 0), (1064, 'd', 'System design', 0),
+-- Q65
+(1065, 'a', 'Insert into STUDENT values('''' & TextBox1.Text & ...)', 0), 
+(1065, 'b', 'Insert into STUDENT (fullame, ID, Dept)('''' & TextBox1.Text & ...)', 0), 
+(1065, 'c', 'Insert into STUDENT (fullame, ID, Dept) VALUES ('''' & TextBox1.Text & ...)', 1), 
+(1065, 'd', 'Insert STUDENT values('''' & TextBox1.Text & ...)', 0),
+-- Q66
+(1066, 'a', 'It is not important for the web programming', 0), (1066, 'b', 'It use the port number 8080', 0), (1066, 'c', 'It is the secured HTTP and useful financial industry', 1), (1066, 'd', 'It is the same as HTTP.', 0),
+-- Q67
+(1067, 'a', 'It is a collection of logically related data', 0), (1067, 'b', 'It is an interface that used to interact with the DBMS', 0), (1067, 'c', 'It is the description of a database', 1), (1067, 'd', 'It is a named, two-dimensional table of data', 0),
+-- Q68
+(1068, 'a', 'Political organization of the society', 0), (1068, 'b', 'The culture of the society and its social institutions', 0), (1068, 'c', 'The interest of the school Principal', 1), (1068, 'd', 'Social class structures', 0),
+-- Q69
+(1069, 'a', 'CREATE', 0), (1069, 'b', 'SELECT', 1), (1069, 'c', 'GRANT', 0), (1069, 'd', 'ALTER', 0),
+-- Q70
+(1070, 'a', 'Shifting leadership roles from the teacher to the students', 0), (1070, 'b', 'A quiet classroom and passive role of students', 1), (1070, 'c', 'Maximum students'' participation in decision making', 0), (1070, 'd', 'The presence of interactions among students', 0);
+
+COMMIT;
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(1071, 10, 101, 'Which of the following Java keyword is used to declare an exception?', 'b', 'The "throws" keyword is used in a method signature to declare that the method might throw specific exceptions.', 'multiple_choice', 1),
+(1072, 10, 118, 'What is the application of manifest file in the context of mobile application?', 'c', 'The manifest file (e.g., AndroidManifest.xml) acts as the glue that defines components, permissions, and app structure.', 'multiple_choice', 1),
+(1073, 10, 106, 'Which one is the correct HTML tag that used to run the lists in below? (1. Cyber Security...)', 'b', 'An ordered list <ol> is used for numbered sequences, with <li> for individual items.', 'multiple_choice', 1),
+(1074, 10, 113, 'Which of the following is the reason to have objectives in a lesson plan?', 'c', 'Objectives serve as benchmarks to show if the intended learning or "attainment" of the lesson has been reached.', 'multiple_choice', 1),
+(1075, 10, 106, 'Which one of the following Keyword is used to declare Variables in VB at local or block level?', 'c', 'The "Dim" (Dimension) keyword is the standard way to declare local variables in Visual Basic.', 'multiple_choice', 1),
+(1076, 10, 115, 'ABC Company has daily transactions... Data must be secured and free from man-made and natural attacks. What solution is advisable?', 'b', 'To protect against natural attacks (like fires/floods) and man-made issues, regular backups are the primary defense for data recovery.', 'multiple_choice', 1),
+(1077, 10, 101, 'Which of the following is not the advantage of object oriented programming?', 'b', 'Lesser extensibility is a disadvantage; OOP is actually designed for high extensibility through inheritance and polymorphism.', 'multiple_choice', 1),
+(1078, 10, 114, 'The purpose of implementation or coding in project management is?', 'c', 'The implementation phase is specifically where the software design is translated into executable source code.', 'multiple_choice', 1),
+(1079, 10, 101, 'The name that programmers give to classes, methods, and variables is called?', 'c', 'Identifiers are user-defined names for various programmable elements like variables and functions.', 'multiple_choice', 1),
+(1080, 10, 114, 'The key difference between structured and object oriented Paradigm is that?', 'b', 'The core of OOP is viewing a system as a set of objects that interact with each other to perform tasks.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q71
+(1071, 'a', 'catch', 0), (1071, 'b', 'throws', 1), (1071, 'c', 'finally', 0), (1071, 'd', 'void', 0),
+-- Q72
+(1072, 'a', 'A method to connect to a database', 0), (1072, 'b', 'A module used to add multimedia files', 0), (1072, 'c', 'A glue that pulls various elements together', 1), (1072, 'd', 'A technique to design the user interface', 0),
+-- Q73
+(1073, 'a', '<ul><li>...</ul>', 0), (1073, 'b', '<ol><li>...</ol>', 1), (1073, 'c', '<ol><li>...</ul>', 0), (1073, 'd', '<li><ol>...</li>', 0),
+-- Q74
+(1074, 'a', 'Objectives provide ideas about topic of past lesson', 0), (1074, 'b', 'Objectives ensure the lesson overall course standards', 0), (1074, 'c', 'Objectives shows the attainment of lesson', 1), (1074, 'd', 'Objectives help to excite students', 0),
+-- Q75
+(1075, 'a', 'Const', 0), (1075, 'b', 'Public', 0), (1075, 'c', 'Dim', 1), (1075, 'd', 'Private', 0),
+-- Q76
+(1076, 'a', 'Handling Printed document', 0), (1076, 'b', 'Handling daily/weekly Backups', 1), (1076, 'c', 'Locking systems with good password', 0), (1076, 'd', 'Establishing Task force to monitor physical security', 0),
+-- Q77
+(1077, 'a', 'Robust to eliminate error-prone situations', 0), (1077, 'b', 'Lesser extensibility', 1), (1077, 'c', 'Reuse to build more reliable and effective systems', 0), (1077, 'd', 'Portable and having no implementation dependent', 0),
+-- Q78
+(1078, 'a', 'To convert logical design into conceptual design', 0), (1078, 'b', 'To install and operate the developed information system', 0), (1078, 'c', 'To translate the software design into source code', 1), (1078, 'd', 'To transform the requirements specified in the SRS document into a structure', 0),
+-- Q79
+(1079, 'a', 'Key words', 0), (1079, 'b', 'Data types', 0), (1079, 'c', 'Identifiers', 1), (1079, 'd', 'Class', 0),
+-- Q80
+(1080, 'a', 'In structured approach applications is developed in which data is separated from behavior', 0), (1080, 'b', 'In object oriented approach, system is defined as a collection of interacting objects', 1), (1080, 'c', 'In object oriented approach, systems is developed based on data or processes rather than objects', 0), (1080, 'd', 'In structured approach, a system be separated into data and functions', 0);
+
+COMMIT;
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(1081, 10, 113, 'Identify from the following group of action verbs that are not used to write specific educational objectives.', 'a', 'Action verbs must be observable and measurable. Verbs like "understand" or "know" are internal mental states and difficult to measure directly.', 'multiple_choice', 1),
+(1082, 10, 115, 'Which one of the following is a proprietary cryptographic network tool for secure data communication between two networked computers?', 'b', 'SSH (Secure Shell) provides a secure, encrypted channel over an unsecure network, protecting data communication.', 'multiple_choice', 1),
+(1083, 10, 118, 'The developed mobile applications can be launched to users in the following ways except?', 'a', 'While Microsoft offers cloud services (Azure), the primary "launch" or distribution points for mobile apps are App Stores (Apple, Google, Amazon).', 'multiple_choice', 1),
+(1084, 10, 103, 'Which of the following statement is not true?', 'c', 'Option C represents a conflict-serializable schedule. In database theory, if a schedule is serializable, it is considered correct and recoverable in this context.', 'multiple_choice', 1),
+(1085, 10, 113, 'Films, filmstrips, television, video, multimedia can be named as:', 'a', 'These media types combine both sound (audio) and visual elements, classifying them as Audiovisual media.', 'multiple_choice', 1),
+(1086, 10, 105, 'Which one of the following cisco’s router command is used to assign name GC to the router?', 'a', 'The correct syntax in Cisco IOS global configuration mode is "hostname [name]".', 'multiple_choice', 1),
+(1087, 10, 115, '___ is a network security device that monitors incoming and outgoing network traffic and permits or blocks data packets based on a set of security rules.', 'c', 'A firewall acts as a barrier, filtering traffic based on predefined security rules.', 'multiple_choice', 1),
+(1088, 10, 106, 'Which of the following PHP Programming is used to find the length of a string?', 'b', 'The strlen() function in PHP is specifically designed to return the length of a given string.', 'multiple_choice', 1),
+(1089, 10, 106, 'Which one of the following loop will always execute the block of code once, it will then check the condition, and repeat the loop while the specified condition is true in PHP programming', 'd', 'A "do...while" loop is an exit-controlled loop, ensuring the code block runs at least once before the condition is evaluated.', 'multiple_choice', 1),
+(1090, 10, 105, 'Which one of the following routing protocol is used to connect two autonomous systems?', 'b', 'BGP (Border Gateway Protocol) is the standard Exterior Gateway Protocol (EGP) used to exchange routing information between different autonomous systems.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q81
+(1081, 'a', 'understand, appreciate, admire and know', 1), (1081, 'b', 'explains, discuss, identify, debate and measure', 0), (1081, 'c', 'participate, perform, practice and express', 0), (1081, 'd', 'write, list, select and arrange', 0),
+-- Q82
+(1082, 'a', 'Firewall', 0), (1082, 'b', 'SSH', 1), (1082, 'c', 'Proxy', 0), (1082, 'd', 'Telnet', 0),
+-- Q83
+(1083, 'a', 'Microsoft cloud service', 1), (1083, 'b', 'Apple AppStore', 0), (1083, 'c', 'Google Play Store', 0), (1083, 'd', 'Amazone AppStore', 0),
+-- Q84
+(1084, 'a', 'A schedule is serializable if it is equivalent to some serial schedule', 0), (1084, 'b', 'A Serial schedule is serializable', 0), (1084, 'c', 'r1(X); w1(X); r2(X); r1(Y); w2(X); w1(Y); a1; a2; this schedule is not recoverable schedule', 1), (1084, 'd', 'Concurrent execution of transactions improves throughput and system utilization', 0),
+-- Q85
+(1085, 'a', 'Audiovisual media', 1), (1085, 'b', 'Print media', 0), (1085, 'c', 'Static /display media', 0), (1085, 'd', 'Locally prepared media', 0),
+-- Q86
+(1086, 'a', 'Hostname GC', 1), (1086, 'b', 'Name GC', 0), (1086, 'c', 'Host GC', 0), (1086, 'd', 'Host name GC', 0),
+-- Q87
+(1087, 'a', 'Telnet', 0), (1087, 'b', 'VPN', 0), (1087, 'c', 'Firewall', 1), (1087, 'd', 'SSH', 0),
+-- Q88
+(1088, 'a', 'strpos example', 0), (1088, 'b', 'strlen example', 1), (1088, 'c', 'strrev example', 0), (1088, 'd', 'No PHP code', 0),
+-- Q89
+(1089, 'a', 'For', 0), (1089, 'b', 'For each', 0), (1089, 'c', 'While', 0), (1089, 'd', 'Do... while', 1),
+-- Q90
+(1090, 'a', 'OSPF', 0), (1090, 'b', 'BGP', 1), (1090, 'c', 'RIP', 0), (1090, 'd', 'EIGRP', 0);
+
+COMMIT;
+
+
+START TRANSACTION;
+
+-- =============================================
+-- SECTION 1: INSERTING QUESTIONS (questions table)
+-- =============================================
+
+INSERT INTO questions (id, exam_id, topic_id, question_text, answer, explanation, question_type, points) VALUES
+(1091, 10, 113, 'All of the followings are true about lecture method except', 'a', 'The lecture method is primarily a verbal presentation where the teacher speaks to the class.', 'multiple_choice', 1),
+(1092, 10, 103, 'The concurrency problem occurs when two transactions that access the same database items have their operations interleaved in a way that makes the value of some database items incorrect during concurrent operation is called?', 'd', 'The Lost Update problem occurs when two transactions select the same row and then update the row based on the values originally selected, with the second update overwriting the first.', 'multiple_choice', 1),
+(1093, 10, 113, 'One of the following is not the benefits of reflection in education.', 'b', 'While reflection improves teaching quality and confidence, "power of resistant" is not a standard educational outcome of the reflective process.', 'multiple_choice', 1),
+(1094, 10, 105, 'Alice Want to share data from her own laptop to Bob’s Laptop: Which type of cable is required?', 'c', 'A Cross Over cable is used to connect two similar devices (like two laptops) directly without a switch or hub.', 'multiple_choice', 1),
+(1095, 10, 114, 'Which of the following sequence of project management process phases are stated correctly?', 'd', 'The standard order is Initiating (starting), Planning (designing), Executing (building), and Closing (finishing).', 'multiple_choice', 1),
+(1096, 10, 106, '___ is the Request and Response Protocol.', 'd', 'HTTP (Hypertext Transfer Protocol) is the foundational request-response protocol used for data communication on the World Wide Web.', 'multiple_choice', 1),
+(1097, 10, 106, 'Which of the following PHP function is used to search string or character within a string?', 'd', 'The strpos() function finds the position of the first occurrence of a substring in a string.', 'multiple_choice', 1),
+(1098, 10, 112, 'Aster is working as a chief executive secretary... Her computer is dead and not starts at all. What will be your recommended solution?', 'b', 'When a computer does not start (no power at all), the first logical step is to check the Power Supply Unit (PSU) and voltages.', 'multiple_choice', 1),
+(1099, 10, 114, 'A graphic representation that illustrates the movement of data between external entities, processes and data stores within a system is called?', 'd', 'A Data Flow Diagram (DFD) maps out the flow of information for any process or system.', 'multiple_choice', 1),
+(1100, 10, 101, 'A type of visibility that enables the members of the class to be accessed by any class is called?', 'a', 'The "Public" access modifier allows a class member to be accessed from any other class in the application.', 'multiple_choice', 1);
+
+-- =============================================
+-- SECTION 2: INSERTING OPTIONS (question_options table)
+-- =============================================
+
+INSERT INTO question_options (question_id, option_label, option_text, is_correct) VALUES
+-- Q91
+(1091, 'a', 'It is a non-verbal presentation of a lesson', 1), (1091, 'b', 'It is time saving and good for large class', 0), (1091, 'c', 'It is appropriate at time of teacher shortage', 0), (1091, 'd', 'Teacher is a role model for students', 0),
+-- Q92
+(1092, 'a', 'Incorrect Summary Problem', 0), (1092, 'b', 'Unrepeatable Read Problem', 0), (1092, 'c', 'Temporary Update (or Dirty Read) Problem', 0), (1092, 'd', 'Lost Update Problem', 1),
+-- Q93
+(1093, 'a', 'It develops teachers confidence', 0), (1093, 'b', 'It increases your power of resistant.', 1), (1093, 'c', 'It facilitates your students level of arguments', 0), (1093, 'd', 'It maintains the standard of teaching', 0),
+-- Q94
+(1094, 'a', 'Console Cable', 0), (1094, 'b', 'Straight Through', 0), (1094, 'c', 'Cross Over', 1), (1094, 'd', 'Roll over', 0),
+-- Q95
+(1095, 'a', 'Planning -> Initiating -> Closing -> Executing', 0), (1095, 'b', 'Initiating -> Planning -> Closing -> Executing', 0), (1095, 'c', 'Planning -> Initiating -> Executing -> Closing', 0), (1095, 'd', 'Initiating -> Planning -> Executing -> Closing', 1),
+-- Q96
+(1096, 'a', 'SMTP', 0), (1096, 'b', 'URL', 0), (1096, 'c', 'TCP', 0), (1096, 'd', 'HTTP', 1),
+-- Q97
+(1097, 'a', 'strlen() function', 0), (1097, 'b', 'strcount() function', 0), (1097, 'c', 'strrev() function', 0), (1097, 'd', 'strpos() function', 1),
+-- Q98
+(1098, 'a', 'Motherboard or the CPU is not functioning', 0), (1098, 'b', 'Power supply is malfunctioning', 1), (1098, 'c', 'Replace the old computer', 0), (1098, 'd', 'Hard disk is failed', 0),
+-- Q99
+(1099, 'a', 'Entity-relationship diagram', 0), (1099, 'b', 'Class-diagram', 0), (1099, 'c', 'Sequence diagram', 0), (1099, 'd', 'Data-flow diagram', 1),
+-- Q100
+(1100, 'a', 'Public', 1), (1100, 'b', 'Default', 0), (1100, 'c', 'Private', 0), (1100, 'd', 'Protected', 0);
+
+COMMIT;
