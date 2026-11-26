@@ -8,6 +8,9 @@ use RuntimeException;
 
 class ChapaService
 {
+    /** Exception code: Chapa has no transaction with this reference. */
+    public const NOT_FOUND = 404;
+
     private string $baseUrl;
     private ?string $secretKey;
 
@@ -61,9 +64,11 @@ class ChapaService
             Log::warning('Chapa initialization rejected', [
                 'http_status' => $response->status(),
                 'tx_ref' => $payload['tx_ref'] ?? null,
-                'provider_message' => is_scalar($data['message'] ?? null) ? substr((string) $data['message'], 0, 300) : null,
+                'provider_message' => $this->providerMessage($data),
             ]);
-            throw new RuntimeException('Chapa could not initialize this payment. Please try again.');
+            // The HTTP status is the exception code so callers can react to
+            // validation rejections (400/422) differently from outages.
+            throw new RuntimeException('Chapa could not initialize this payment. Please try again.', $response->status());
         }
 
         return $data['data'];
@@ -105,7 +110,18 @@ class ChapaService
                     : null,
             ]);
 
-            throw new RuntimeException('Chapa could not find this transaction reference.');
+            throw new RuntimeException('Chapa could not find this transaction reference.', self::NOT_FOUND);
+        }
+
+        // Chapa answers 400 "Invalid transaction reference" for a tx_ref it
+        // never created (e.g. an initialization it rejected).
+        if ($response->status() === 400
+            && str_contains(strtolower((string) $this->providerMessage($data)), 'invalid transaction reference')) {
+            Log::warning('Chapa verification reference is unknown to Chapa', [
+                'http_status' => 400,
+                'tx_ref' => $transactionReference,
+            ]);
+            throw new RuntimeException('Chapa could not find this transaction reference.', self::NOT_FOUND);
         }
 
         if (!$response->successful() || ($data['status'] ?? null) !== 'success' || !is_array($data['data'] ?? null)) {
@@ -118,5 +134,19 @@ class ChapaService
         }
 
         return $data['data'];
+    }
+
+    /** Chapa's message as text; validation errors arrive as an object of field errors. */
+    private function providerMessage(mixed $data): ?string
+    {
+        $message = is_array($data) ? ($data['message'] ?? null) : null;
+        if (is_scalar($message)) {
+            return substr((string) $message, 0, 500);
+        }
+        if (is_array($message)) {
+            $json = json_encode($message, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            return is_string($json) ? substr($json, 0, 500) : null;
+        }
+        return null;
     }
 }

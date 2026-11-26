@@ -123,12 +123,13 @@ class ChapaPaymentController extends BaseController
             $payment = $creation['payment'];
 
             $returnUrl = config('services.chapa.return_url') ?: rtrim(config('app.frontend_url'), '/') . '/payment/result';
-            $checkout = $this->chapa->initialize([
+            $fallbackEmail = $this->fallbackChapaEmail($user);
+            $checkoutPayload = [
                 'amount' => (string) $plan->price,
                 'currency' => 'ETB',
-                'email' => $user->email,
-                'first_name' => $nameParts[0] ?? 'Student',
-                'last_name' => $nameParts[1] ?? 'Ofijan',
+                'email' => $this->chapaEmail($user),
+                'first_name' => $this->chapaName($nameParts[0] ?? null, 'Student'),
+                'last_name' => $this->chapaName($nameParts[1] ?? null, 'Ofijan'),
                 'tx_ref' => $txRef,
                 'callback_url' => url('/api/v1/payments/chapa/callback'),
                 'return_url' => rtrim($returnUrl, '/') . '?tx_ref=' . urlencode($txRef),
@@ -140,7 +141,23 @@ class ChapaPaymentController extends BaseController
                         'Premium subscription: ' . (string) $plan->name
                     )) ?: 'Premium subscription',
                 ],
-            ]);
+            ];
+
+            try {
+                $checkout = $this->chapa->initialize($checkoutPayload);
+            } catch (\RuntimeException $e) {
+                // Chapa validates the customer email. Students often register
+                // with made-up addresses, so retry once with an address on our
+                // own domain. A rejected initialization creates no transaction,
+                // so reusing the same tx_ref is safe.
+                if (!in_array($e->getCode(), [400, 422], true) || $checkoutPayload['email'] === $fallbackEmail) {
+                    throw $e;
+                }
+                $checkoutPayload['email'] = $fallbackEmail;
+                $checkoutPayload['first_name'] = 'Student';
+                $checkoutPayload['last_name'] = 'Ofijan';
+                $checkout = $this->chapa->initialize($checkoutPayload);
+            }
 
             if (empty($checkout['checkout_url'])) {
                 throw new \RuntimeException('Chapa did not return a checkout URL.');
@@ -194,6 +211,27 @@ class ChapaPaymentController extends BaseController
                         ],
                     ], 409);
                 }
+            }
+
+            // Chapa answered and refused (validation error): no transaction
+            // exists, so close the request instead of leaving it "uncertain",
+            // which would block every later attempt.
+            if (isset($payment) && in_array($e->getCode(), [400, 422], true)) {
+                $payment->update([
+                    'status' => 'rejected',
+                    'admin_note' => 'Chapa rejected the checkout request (HTTP ' . $e->getCode() . '). No transaction was created.',
+                ]);
+                \Log::error('Chapa rejected checkout initialization', [
+                    'user_id' => $user->id,
+                    'payment_id' => $payment->id,
+                    'tx_ref' => $txRef,
+                ]);
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Chapa could not start this payment. You were not charged. Please try again later or contact support.',
+                    'error_code' => 'CHAPA_REJECTED',
+                ], 422);
             }
 
             if (isset($payment)) {
@@ -409,6 +447,27 @@ class ChapaPaymentController extends BaseController
             $payment = $this->payments->approvePayment($payment->id, null, true);
             return $this->successResponse(['status' => 'success', 'payment' => $payment], 'Payment verified and Premium activated.');
         } catch (Throwable $e) {
+            // Chapa never created this checkout (its initialization was
+            // rejected), so the student cannot have paid it. Close it so the
+            // student can start a new payment instead of looping on 409/502.
+            if ($e->getCode() === ChapaService::NOT_FOUND) {
+                $closed = SubscriptionPayment::whereKey($payment->id)
+                    ->where('status', 'pending')
+                    ->whereNull('gateway_checkout_url')
+                    ->update([
+                        'status' => 'rejected',
+                        'admin_note' => 'Closed automatically: Chapa never created this checkout. The student can start a new payment.',
+                    ]);
+                if ($closed) {
+                    \Log::warning('Closed a Chapa payment whose checkout was never created', ['payment_id' => $payment->id]);
+                    return $this->successResponse([
+                        'status' => 'failed',
+                        'retry_available' => false,
+                        'payment' => $payment->fresh(),
+                    ], 'This payment was never started at Chapa, and you were not charged. Start a new payment.');
+                }
+            }
+
             // Another callback or verification request may have completed the
             // same payment while this request was waiting on Chapa.
             $payment = $payment->fresh();
@@ -631,6 +690,39 @@ class ChapaPaymentController extends BaseController
 
             return $retryAvailable;
         });
+    }
+
+    /**
+     * The student's email when it looks deliverable (valid syntax and a domain
+     * that resolves), otherwise an address on our own domain. Chapa rejects
+     * checkouts whose customer email fails its validation.
+     */
+    private function chapaEmail($user): string
+    {
+        $email = strtolower(trim((string) $user->email));
+        if ($email !== '' && strlen($email) <= 100 && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $domain = substr((string) strrchr($email, '@'), 1);
+            $resolves = !function_exists('checkdnsrr')
+                || checkdnsrr($domain . '.', 'MX')
+                || checkdnsrr($domain . '.', 'A');
+            if ($domain !== '' && $resolves) {
+                return $email;
+            }
+        }
+
+        return $this->fallbackChapaEmail($user);
+    }
+
+    private function fallbackChapaEmail($user): string
+    {
+        return 'student' . $user->id . '@ofijan.com';
+    }
+
+    /** Letters, spaces, apostrophes and hyphens only; Chapa rejects other characters in names. */
+    private function chapaName(?string $value, string $fallback): string
+    {
+        $clean = trim((string) preg_replace("/[^\\p{L} '\\-]/u", '', (string) $value));
+        return $clean !== '' ? mb_substr($clean, 0, 50) : $fallback;
     }
 
     /**
