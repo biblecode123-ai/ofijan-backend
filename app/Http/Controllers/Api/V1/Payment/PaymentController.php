@@ -90,6 +90,10 @@ class PaymentController extends BaseController
                 '2' => 'Save your payment receipt / screenshot.',
                 '3' => 'Return here and upload the receipt to activate your subscription.',
             ],
+            // Tells the frontend whether the secure Chapa checkout can be
+            // offered. ChapaService throws at construction when the secret key
+            // is missing, so an empty key means the button must stay hidden.
+            'chapa_enabled'    => trim((string) config('services.chapa.secret_key')) !== '',
         ]);
     }
 
