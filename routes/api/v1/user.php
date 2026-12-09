@@ -36,7 +36,6 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::post('/admin/users', [UserController::class, 'store']);
     Route::post('/users', [UserController::class, 'store']);
     Route::put('/users/{id}', [UserController::class, 'update']);
-    Route::post('/users/{id}/reset-password', [UserController::class, 'resetPassword']);
     Route::delete('/users/{id}', [UserController::class, 'destroy']);
     Route::post('/users/{id}/activate', [UserController::class, 'activate']);
     Route::post('/users/{id}/deactivate', [UserController::class, 'deactivate']);
