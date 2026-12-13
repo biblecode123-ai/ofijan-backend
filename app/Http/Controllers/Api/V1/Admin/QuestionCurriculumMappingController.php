@@ -43,7 +43,7 @@ class QuestionCurriculumMappingController extends Controller
     {
         [$payload, $fileName, $error] = $this->readPayload($request);
         if ($error) {
-            return response()->json(['ok' => false, 'file_errors' => [$error]], 422);
+            return response()->json(['ok' => false, 'message' => $error, 'file_errors' => [$error]], 422);
         }
 
         $result = $this->service->validate($department, $payload);
@@ -55,7 +55,7 @@ class QuestionCurriculumMappingController extends Controller
     {
         [$payload, $fileName, $error] = $this->readPayload($request);
         if ($error) {
-            return response()->json(['ok' => false, 'file_errors' => [$error]], 422);
+            return response()->json(['ok' => false, 'message' => $error, 'file_errors' => [$error]], 422);
         }
 
         $result = $this->service->apply($department, $payload, optional($request->user())->id, 'api', $fileName);
@@ -116,6 +116,8 @@ class QuestionCurriculumMappingController extends Controller
 
         return [
             'ok' => $result['ok'],
+            // fetchApi in the CMS shows "message" when a request fails.
+            'message' => $result['ok'] ? null : implode(' ', $result['file_errors'] ?? ['The file could not be read.']),
             'file_name' => $fileName,
             'file_errors' => $result['file_errors'] ?? [],
             'summary' => $result['summary'] ?? null,
