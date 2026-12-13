@@ -13,6 +13,12 @@ class TelegramDailyPostQuestion extends Model
         'telegram_daily_post_id',
         'question_id',
         'question_order',
+        'sent_at',
+        'telegram_message_id',
+    ];
+
+    protected $casts = [
+        'sent_at' => 'datetime',
     ];
 
     public function post()
