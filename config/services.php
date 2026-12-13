@@ -54,6 +54,16 @@ return [
 
         // Master switch for the scheduled daily-quiz command.
         'daily_questions_enabled' => env('TELEGRAM_DAILY_QUESTIONS_ENABLED', false),
+
+        // How long after a department's send_time a missed run may still send.
+        'daily_quiz_catch_up_minutes' => env('TELEGRAM_DAILY_QUIZ_CATCH_UP_MINUTES', 180),
+
+        // Retries for a partly delivered daily post (only missing questions are resent).
+        'daily_quiz_max_attempts' => env('TELEGRAM_DAILY_QUIZ_MAX_ATTEMPTS', 3),
+
+        // Telegram allows ~20 messages per minute in a group.
+        'daily_quiz_max_questions' => 20,
+        'daily_quiz_message_delay_ms' => env('TELEGRAM_DAILY_QUIZ_DELAY_MS', 3500),
     ],
 
     'gemini' => [
