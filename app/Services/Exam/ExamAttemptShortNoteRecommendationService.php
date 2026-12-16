@@ -26,14 +26,23 @@ class ExamAttemptShortNoteRecommendationService
             return [];
         }
 
+        // Each wrong question's places: its own columns plus approved extra places.
+        $placeSets = [];
+        $mappedPlaces = app(\App\Services\Question\QuestionMappingService::class)
+            ->locationsForQuestions($incorrectQuestions->filter()->pluck('id')->all());
+        foreach ($incorrectQuestions->filter() as $question) {
+            $placeSets[$question->id] = $mappedPlaces[$question->id] ?? [];
+        }
+        $matches = app(\App\Services\ShortNote\ShortNoteFinder::class)->forPlaceSets($placeSets, Auth::user(), 1);
+
         $recommendations = [];
+        $notes = StudyMaterial::with(['course', 'chapter', 'topic', 'subTopic'])
+            ->whereIn('id', collect($matches)->flatten(1)->pluck('id')->unique())->get()->keyBy('id');
 
-        foreach ($incorrectQuestions as $question) {
-            $note = $this->findMatchingNote($question);
-
-            // authorize() returns null when access is granted (EntitlementService
-            // + audience + published checks); [status, message] otherwise.
-            if ($note && ShortNoteProtectionService::authorize(Auth::user(), $note) === null) {
+        foreach ($matches as $questionNotes) {
+            // The finder already checked publication, department and plan access.
+            $note = isset($questionNotes[0]) ? ($notes[$questionNotes[0]['id']] ?? null) : null;
+            if ($note) {
                 $noteId = $note->id;
                 if (!isset($recommendations[$noteId])) {
                     $recommendations[$noteId] = [
@@ -54,43 +63,10 @@ class ExamAttemptShortNoteRecommendationService
                 'course' => ['id' => $note->course_id, 'name' => $note->course->name ?? ''],
                 'chapter' => ['id' => $note->chapter_id, 'name' => $note->chapter->name ?? ''],
                 'topic' => ['id' => $note->topic_id, 'name' => $note->topic->topic_name ?? ''],
-                'subtopic' => ['id' => $note->sub_topic_id, 'name' => $note->subTopic->sub_topic_name ?? ''],
+                'subtopic' => ['id' => $note->sub_topic_id, 'name' => $note->subTopic->name ?? $note->subTopic->title ?? ''],
                 'related_incorrect_question_count' => $item['related_incorrect_questions'],
                 'access' => ['allowed' => true] // Access is already verified by ShortNoteProtectionService
             ];
         }, $recommendations));
-    }
-
-    private function findMatchingNote($question): ?StudyMaterial
-    {
-        $query = StudyMaterial::query()
-            ->where('type', 'short_note')
-            ->where('status', 'published');
-
-        // Priority 1: Subtopic
-        if ($question->sub_topic_id) {
-            $note = (clone $query)->where('sub_topic_id', $question->sub_topic_id)->first();
-            if ($note) return $note;
-        }
-
-        // Priority 2: Topic
-        if ($question->topic_id) {
-            $note = (clone $query)->where('topic_id', $question->topic_id)->first();
-            if ($note) return $note;
-        }
-
-        // Priority 3: Chapter
-        if ($question->chapter_id) {
-            $note = (clone $query)->where('chapter_id', $question->chapter_id)->first();
-            if ($note) return $note;
-        }
-
-        // Priority 4: Course
-        if ($question->course_id) {
-            $note = (clone $query)->where('course_id', $question->course_id)->first();
-            if ($note) return $note;
-        }
-
-        return null;
     }
 }

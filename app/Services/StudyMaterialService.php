@@ -305,6 +305,10 @@ class StudyMaterialService
         $query = StudyMaterial::where('type', $type)
             ->where('is_active', true);
 
+        if (! empty($filters['published_only'])) {
+            $query->where(fn ($q) => $q->where('status', 'published')->orWhereNull('status'));
+        }
+
         // Apply hierarchy filters
         if (isset($filters['department_id'])) {
             $query->whereHas('course.departments', function ($q) use ($filters) {

@@ -1,5 +1,5 @@
 -- Ofijan: curriculum versions, question places, revisions and AI review batches
--- Target: MariaDB (production). Matches database/migrations/2026_12_17_00000{1..5}.
+-- Target: MariaDB (production). Matches database/migrations/2026_12_17_00000{1..7}.
 -- Safe to run more than once: every statement checks before it creates.
 -- Nothing here changes or deletes an existing row.
 --
@@ -74,3 +74,28 @@ INSERT INTO migrations (migration, batch)
 -- If MariaDB refuses ALGORITHM=INSTANT (older than 10.3), run the same two
 -- ADD COLUMN lines without ", ALGORITHM=INSTANT". That copies the table and
 -- can take minutes on student_answers; plan for that.
+
+-- 7. 2026_12_17_000007_create_short_note_workflow_tables (Short Notes review,
+-- places and history). study_materials is a small table, so the column
+-- additions are quick. Existing notes keep their status; nothing is published
+-- or hidden by this step.
+ALTER TABLE `study_materials`
+  ADD COLUMN IF NOT EXISTS `learning_objectives` text NULL,
+  ADD COLUMN IF NOT EXISTS `revision_number` int unsigned NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `submitted_by` bigint unsigned NULL,
+  ADD COLUMN IF NOT EXISTS `submitted_at` timestamp NULL,
+  ADD COLUMN IF NOT EXISTS `reviewed_by` bigint unsigned NULL,
+  ADD COLUMN IF NOT EXISTS `reviewed_at` timestamp NULL,
+  ADD COLUMN IF NOT EXISTS `review_note` text NULL;
+CREATE TABLE IF NOT EXISTS `study_material_revisions` (`id` bigint unsigned not null auto_increment primary key, `study_material_id` bigint unsigned not null, `revision_number` int unsigned not null, `status` varchar(20) not null default 'applied', `note_status` varchar(20) null, `title` varchar(255) null, `description` text null, `content` longtext null, `learning_objectives` text null, `places` json null, `content_hash` char(64) null, `source` varchar(20) not null default 'manual', `reason` varchar(255) null, `created_by` bigint unsigned null, `decided_by` bigint unsigned null, `decided_at` timestamp null, `created_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+ALTER TABLE `study_material_revisions` ADD UNIQUE INDEX IF NOT EXISTS `smr_material_number_unique`(`study_material_id`, `revision_number`);
+ALTER TABLE `study_material_revisions` ADD INDEX IF NOT EXISTS `smr_material_status_idx`(`study_material_id`, `status`);
+CREATE TABLE IF NOT EXISTS `study_material_places` (`id` bigint unsigned not null auto_increment primary key, `study_material_id` bigint unsigned not null, `department_id` bigint unsigned null, `course_id` bigint unsigned not null, `chapter_id` bigint unsigned null, `topic_id` bigint unsigned null, `sub_topic_id` bigint unsigned null, `location_key` varchar(64) not null, `role` varchar(20) not null default 'secondary', `created_by` bigint unsigned null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+ALTER TABLE `study_material_places` ADD UNIQUE INDEX IF NOT EXISTS `smp_material_location_unique`(`study_material_id`, `location_key`);
+ALTER TABLE `study_material_places` ADD INDEX IF NOT EXISTS `smp_course_idx`(`course_id`);
+ALTER TABLE `study_material_places` ADD INDEX IF NOT EXISTS `smp_chapter_idx`(`chapter_id`);
+ALTER TABLE `study_material_places` ADD INDEX IF NOT EXISTS `smp_topic_idx`(`topic_id`);
+ALTER TABLE `study_material_places` ADD INDEX IF NOT EXISTS `smp_sub_topic_idx`(`sub_topic_id`);
+INSERT INTO migrations (migration, batch)
+  SELECT '2026_12_17_000007_create_short_note_workflow_tables', COALESCE(MAX(batch), 0) + 1 FROM migrations
+  WHERE NOT EXISTS (SELECT 1 FROM (SELECT migration FROM migrations) m WHERE m.migration = '2026_12_17_000007_create_short_note_workflow_tables');

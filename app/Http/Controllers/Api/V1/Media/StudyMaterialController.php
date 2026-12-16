@@ -22,6 +22,11 @@ class StudyMaterialController extends BaseController
     {
         $query = StudyMaterial::query()->where('is_active', true);
 
+        // Drafts, notes in review and archived notes are for staff only.
+        if (! \App\Services\EntitlementService::isStaff($request->user('sanctum') ?? $request->user())) {
+            $query->where(fn ($q) => $q->where('status', 'published')->orWhereNull('status'));
+        }
+
         // Only load relationships that exist
         $withRelations = ['department', 'course', 'creator'];
         if (Schema::hasColumn('study_materials', 'chapter_id')) {
@@ -172,6 +177,7 @@ class StudyMaterialController extends BaseController
 
         $data['created_by'] = auth()->id();
         $data['is_active'] = $data['is_active'] ?? true;
+        $data['status'] = $this->allowedShortNoteStatus($request, $data['type'] ?? null, $data['status'] ?? null, null);
         // file_path is NOT NULL in the schema; URL/inline-only materials get a
         // placeholder instead of failing the insert.
         $data['file_path'] = $data['file_path'] ?? ($data['material_url'] ?? '');
@@ -181,12 +187,25 @@ class StudyMaterialController extends BaseController
         // Sync specific-student assignments
         $material->syncAudienceUsers($audienceUserIds);
 
+        if ((string) $material->type === 'short_note') {
+            $workflow = app(\App\Services\ShortNote\ShortNoteWorkflowService::class);
+            $workflow->syncPrimaryFromColumns($material, auth()->id());
+            $workflow->record($material, 'manual', 'Created', auth()->id());
+        }
+
         return $this->createdResponse($material->load(['department', 'course', 'chapter', 'topic', 'subTopic', 'creator']), 'Study material uploaded successfully');
     }
 
     public function show(StudyMaterial $studyMaterial): JsonResponse
     {
         if (!$studyMaterial->is_active) {
+            return $this->notFoundResponse('Material not found or inactive');
+        }
+
+        // Drafts, notes in review and archived notes are for staff only.
+        $viewer = request()->user('sanctum') ?? request()->user();
+        if (! \App\Services\EntitlementService::isStaff($viewer)
+            && ! in_array((string) ($studyMaterial->status ?? 'published'), ['published', ''], true)) {
             return $this->notFoundResponse('Material not found or inactive');
         }
 
@@ -322,7 +341,30 @@ class StudyMaterialController extends BaseController
             return $this->validationErrorResponse([$hierarchy['field'] => [$hierarchy['message']]]);
         }
 
+        $isShortNote = (string) ($data['type'] ?? $studyMaterial->type) === 'short_note';
+        if ($isShortNote) {
+            $workflow = app(\App\Services\ShortNote\ShortNoteWorkflowService::class);
+            $currentStatus = $workflow->currentStatus($studyMaterial);
+            $isAdmin = (bool) $request->user()?->hasRole('admin');
+            // Students see a published note at once, so only an admin edits one.
+            if ($currentStatus === 'published' && ! $isAdmin && (string) $studyMaterial->type === 'short_note') {
+                $contentFields = array_intersect_key($data, array_flip(['title', 'description', 'content', 'file_path', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id']));
+                if ($contentFields || array_key_exists('status', $data)) {
+                    return $this->errorResponse('Only an admin can change a published note. Ask an admin, or have it archived and send a new version for review.', 403);
+                }
+            }
+            if (array_key_exists('status', $data)) {
+                $data['status'] = $this->allowedShortNoteStatus($request, 'short_note', $data['status'], $currentStatus);
+            }
+            $workflow->ensureBaseline($studyMaterial, $request->user()?->id);
+        }
+
         $studyMaterial->update($data);
+
+        if ($isShortNote) {
+            $workflow->syncPrimaryFromColumns($studyMaterial, $request->user()?->id);
+            $workflow->record($studyMaterial->fresh(), 'manual', 'Edited', $request->user()?->id);
+        }
 
         // Sync specific-student assignments only when the request carries the
         // audience state — a partial update (e.g. a status toggle) must never
@@ -332,6 +374,23 @@ class StudyMaterialController extends BaseController
         }
 
         return $this->successResponse($studyMaterial->load(['department', 'course', 'chapter', 'topic', 'subTopic', 'creator']), 'Study material updated successfully');
+    }
+
+    /**
+     * Short notes reach students only through an admin: another staff member
+     * asking to publish a note sends it for review instead.
+     */
+    private function allowedShortNoteStatus(Request $request, ?string $type, ?string $requested, ?string $current): ?string
+    {
+        if ($type !== 'short_note') {
+            return $requested;
+        }
+        $wanted = $requested ?? ($current ?? 'published');
+        if ($wanted === 'published' && $current !== 'published' && ! $request->user()?->hasRole('admin')) {
+            return \App\Services\ShortNote\ShortNoteWorkflowService::IN_REVIEW;
+        }
+
+        return $requested ?? ($current === null ? 'published' : $requested);
     }
 
     public function destroy(StudyMaterial $studyMaterial): JsonResponse

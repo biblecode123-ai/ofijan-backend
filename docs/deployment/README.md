@@ -20,6 +20,7 @@ rename them to `.sql` if your tool wants that.
    nullable column and one index each to `student_answers` and `questions`;
    on MariaDB 10.3+ the column is instant and the index build does not block
    writes, but it does read the whole table, so pick a quiet hour.
+   Step 7 adds the Short Notes review columns and two small tables.
 3. **Upload the PHP files** listed under "Files" below, keeping paths.
    Delete `app/Models/Subtopic.php` if it is still there (removed in PR 49).
 4. `php artisan route:clear && php artisan config:clear && php artisan cache:clear`
@@ -31,7 +32,12 @@ rename them to `.sql` if your tool wants that.
    course, chapter, topic and subtopic; it never edits questions.
 6. **Check**: log in to the CMS as admin, open a question and see its
    Curriculum places card; open Exams > AI Processing Batches and export one
-   small department; open Question Quality and pick that department.
+   small department; open Question Quality and pick that department; open
+   Short Notes > Review queue and one note's Review tab.
+7. **Tell note writers**: after this release, a teacher or encoder who saves a
+   short note as "published" sends it for review instead; an admin publishes
+   it. Published notes can only be edited by an admin. Existing notes keep
+   their status.
 
 The code checks that each new table exists before using it, so uploading the
 files before the SQL does not break existing pages; the new features just

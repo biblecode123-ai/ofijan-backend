@@ -158,6 +158,17 @@ class StudyMaterial extends Model
         return $this->belongsTo(SubTopic::class, 'sub_topic_id');
     }
 
+    /** Curriculum places this note covers (the primary one mirrors the columns above). */
+    public function places()
+    {
+        return $this->hasMany(StudyMaterialPlace::class, 'study_material_id');
+    }
+
+    public function revisions()
+    {
+        return $this->hasMany(StudyMaterialRevision::class, 'study_material_id');
+    }
+
     public function studySessions()
     {
         return $this->hasMany(StudySession::class);
