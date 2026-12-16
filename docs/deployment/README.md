@@ -61,28 +61,63 @@ Restore the previous PHP files, then run `2026-12-curriculum-review-rollback.sql
 if the tables must go too. Questions and student answers are never changed by
 the SQL, so the backup is a safety net, not a required restore.
 
-## Files (phases 2 to 5)
+## Files (phases 2 to 8)
 
-New: `app/Console/Commands/BackfillQuestionCurriculumMappings.php`,
-`app/Http/Controllers/Api/V1/Admin/QuestionReviewController.php`,
-`app/Http/Controllers/Api/V1/Question/QuestionCurriculumController.php`,
-`app/Models/QuestionCurriculumMapping.php`, `app/Models/QuestionReviewBatch.php`,
-`app/Models/QuestionReviewItem.php`, `app/Models/QuestionRevision.php`,
-`app/Services/Question/QuestionMappingService.php`,
-`app/Services/Question/QuestionRevisionService.php`,
-`app/Services/QuestionReview/QuestionReviewImportService.php`,
-`app/Services/QuestionReview/QuestionReviewPackageService.php`,
-`routes/api/v1/question-review.php`,
-`app/Http/Controllers/Api/V1/Admin/QuestionQualityDashboardController.php`,
-`app/Services/QuestionQuality/QuestionQualitySummaryService.php`,
-`routes/api/v1/question-quality.php`, and the five `database/migrations/2026_12_17_00000{2..6}` files.
+Upload these, keeping their paths. Tests are not needed on the server.
 
-Changed: `app/Http/Controllers/Api/AISuggestionController.php`,
-`app/Services/QuestionReview/QuestionReviewPackageService.php` (logs exports),
-`app/Http/Controllers/Api/V1/Question/QuestionController.php`,
-`app/Http/Controllers/QuestionController.php`, `app/Models/Question.php`,
-`app/Models/StudentAnswer.php`,
-`app/Services/CurriculumMapping/CurriculumMappingService.php`,
-`routes/api/v1.php`, `routes/api/v1/question.php`.
+New:
 
-The CMS side ships separately (its own PR on `ofijan-cms`).
+- `app/Console/Commands/BackfillQuestionCurriculumMappings.php`
+- `app/Http/Controllers/Api/V1/Admin/QuestionQualityDashboardController.php`
+- `app/Http/Controllers/Api/V1/Admin/QuestionReviewController.php`
+- `app/Http/Controllers/Api/V1/Admin/ShortNoteWorkflowController.php`
+- `app/Http/Controllers/Api/V1/Question/QuestionCurriculumController.php`
+- `app/Http/Controllers/Api/V1/Student/MyLearningController.php`
+- `app/Models/QuestionCurriculumMapping.php`, `app/Models/QuestionReviewBatch.php`,
+  `app/Models/QuestionReviewItem.php`, `app/Models/QuestionRevision.php`,
+  `app/Models/StudyMaterialPlace.php`, `app/Models/StudyMaterialRevision.php`
+- `app/Services/Exam/AttemptReviewEnricher.php`
+- `app/Services/Learning/LearningImprovementService.php`
+- `app/Services/Question/QuestionMappingService.php`,
+  `app/Services/Question/QuestionRevisionService.php`
+- `app/Services/QuestionQuality/QuestionQualitySummaryService.php`
+- `app/Services/QuestionReview/QuestionReviewImportService.php`,
+  `app/Services/QuestionReview/QuestionReviewPackageService.php`
+- `app/Services/ShortNote/ShortNoteFinder.php`,
+  `app/Services/ShortNote/ShortNotePackageService.php`,
+  `app/Services/ShortNote/ShortNoteWorkflowService.php`
+- `routes/api/v1/my-learning.php`, `routes/api/v1/question-quality.php`,
+  `routes/api/v1/question-review.php`, `routes/api/v1/short-note-workflow.php`
+- the six `database/migrations/2026_12_17_00000{2..7}_*.php` files (kept for
+  other environments; the live server uses the SQL instead)
+
+Changed:
+
+- `app/Http/Controllers/Api/AISuggestionController.php`
+- `app/Http/Controllers/Api/V1/Exam/ExamAttemptController.php`
+- `app/Http/Controllers/Api/V1/Media/StudyMaterialController.php`
+- `app/Http/Controllers/Api/V1/Question/QuestionController.php`
+- `app/Http/Controllers/QuestionController.php`
+- `app/Http/Controllers/StudyMaterialController.php`
+- `app/Models/Question.php`, `app/Models/StudentAnswer.php`, `app/Models/StudyMaterial.php`
+- `app/Services/CurriculumMapping/CurriculumMappingService.php`
+- `app/Services/Exam/ExamAttemptShortNoteRecommendationService.php`
+- `app/Services/Quiz/QuizService.php`
+- `app/Services/StudyMaterialService.php`
+- `routes/api/v1.php`, `routes/api/v1/question.php`
+
+## Releasing the CMS and the website
+
+The CMS (`ofijan-cms` PR 23) and the website (`ofijan-new-front` PR 20) call
+the new API routes. Release them only after the backend files and SQL above
+are live, in this order:
+
+1. Backend: steps 1 to 7 above.
+2. CMS: merge PR 23. The new screens are Exams > AI Processing Batches,
+   Question Quality, Short Notes Review and Short Notes Import/Export.
+3. Website: merge PR 20. Merging `main` deploys ofijan.com. It adds the
+   places and notes on exam review pages and the My Learning page at
+   `/student/learning`.
+
+If the website goes out before the backend, the review pages still work (the
+new fields are optional) but My Learning shows an error until the API is live.

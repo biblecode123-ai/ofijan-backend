@@ -394,7 +394,7 @@ Set `proposed` to `null` to leave a question alone. Otherwise use:
   "places": [
     {"course_id": 1, "chapter_id": 2, "topic_id": 3, "sub_topic_id": null, "role": "primary", "confidence": 0.9}
   ],
-  "quality_flags": ["ambiguous_wording", "wrong_answer_key", "duplicate", "outdated", "missing_explanation", "other"],
+  "quality_flags": ["ambiguous_wording", "wrong_answer_key", "duplicate", "outdated", "missing_explanation", "formatting", "other"],
   "confidence": 0.85,
   "note": "One or two sentences on what you changed and why"
 }
