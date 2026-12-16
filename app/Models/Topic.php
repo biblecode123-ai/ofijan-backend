@@ -6,31 +6,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-/**
- * App\Models\Topic
- *
- * @property int $id
- * @property string $topic_name
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property-read mixed $learning_objective_count
- * @property-read mixed $prerequisite_count
- * @property-read mixed $tag_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Question> $questions
- * @property-read int|null $questions_count
- *
- * @method static \Database\Factories\TopicFactory factory($count = null, $state = [])
- * @method static \Illuminate\Database\Eloquent\Builder|Topic newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Topic newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|Topic query()
- * @method static \Illuminate\Database\Eloquent\Builder|Topic whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Topic whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Topic whereTopicName($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Topic whereUpdatedAt($value)
- *
- * @mixin \Eloquent
- */
 class Topic extends Model
 {
     use HasFactory, SoftDeletes;
@@ -43,6 +18,7 @@ class Topic extends Model
         'learning_objectives',
         'is_active',
         'sort_order',
+        'source_number',
     ];
 
     protected $appends = ['name'];
@@ -54,6 +30,7 @@ class Topic extends Model
         'metadata' => 'array',
         'is_active' => 'boolean',
         'sort_order' => 'integer',
+        'order_index' => 'integer',
     ];
 
     public function getNameAttribute()
@@ -81,34 +58,80 @@ class Topic extends Model
         return $this->hasMany(StudyMaterial::class);
     }
 
-        /**
-         * Get question count for this topic.
-         */
-        public function getQuestionCountAttribute()
-        {
-            return $this->questions()->count();
-        }
+    public function getQuestionCountAttribute()
+    {
+        return $this->questions()->count();
+    }
 
-        public function category()
-        {
-            return $this->belongsTo(ExamCategory::class);
-        }
+    public function category()
+    {
+        return $this->belongsTo(ExamCategory::class);
+    }
 
-        // Accessor for tag_count
-        public function getTagCountAttribute()
-        {
-            return is_array($this->tags) ? count($this->tags) : 0;
-        }
+    public function getTagCountAttribute()
+    {
+        return is_array($this->tags) ? count($this->tags) : 0;
+    }
 
-        // Accessor for prerequisite_count
-        public function getPrerequisiteCountAttribute()
-        {
-            return is_array($this->prerequisites) ? count($this->prerequisites) : 0;
-        }
+    public function getPrerequisiteCountAttribute()
+    {
+        return is_array($this->prerequisites) ? count($this->prerequisites) : 0;
+    }
 
-        // Accessor for learning_objective_count
-        public function getLearningObjectiveCountAttribute()
-        {
-            return is_array($this->learning_objectives) ? count($this->learning_objectives) : 0;
-        }
+    public function getLearningObjectiveCountAttribute()
+    {
+        return is_array($this->learning_objectives) ? count($this->learning_objectives) : 0;
+    }
+
+    public function getDifficultyLevelLabel(): string
+    {
+        return [
+            'beginner' => 'Beginner',
+            'intermediate' => 'Intermediate',
+            'advanced' => 'Advanced',
+        ][$this->difficulty_level] ?? 'Not Specified';
+    }
+
+    public function getEstimatedHoursFormatted(): string
+    {
+        if (!$this->estimated_hours) return 'Not specified';
+        return $this->estimated_hours == 1 ? '1 hour' : $this->estimated_hours . ' hours';
+    }
+
+    public function getDescriptionPreview(): string
+    {
+        if (!$this->description) return 'No description available';
+        return mb_strlen($this->description) > 150
+            ? mb_substr($this->description, 0, 150) . '...'
+            : $this->description;
+    }
+
+    public function getTopicCompleteness(): float
+    {
+        $fields = [
+            $this->description,
+            $this->difficulty_level,
+            $this->estimated_hours,
+            $this->prerequisites,
+            $this->learning_objectives,
+            $this->tags,
+            $this->is_active,
+            $this->metadata,
+        ];
+        $filled = count(array_filter($fields, fn ($value) => !empty($value)));
+        return round(($filled / count($fields)) * 100, 2);
+    }
+
+    public function getTopicSummary(): array
+    {
+        return [
+            'topic_name' => $this->topic_name,
+            'difficulty_level' => $this->getDifficultyLevelLabel(),
+            'estimated_hours' => $this->getEstimatedHoursFormatted(),
+            'tag_count' => $this->tag_count,
+            'completeness' => $this->getTopicCompleteness() . '%',
+            'is_active' => $this->is_active ? 'Active' : 'Inactive',
+        ];
+    }
+
 }

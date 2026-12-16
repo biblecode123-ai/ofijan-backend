@@ -15,6 +15,7 @@ require __DIR__ . '/v1/auth.php';
 require __DIR__ . '/v1/common.php';
 require __DIR__ . '/v1/college.php';
 require __DIR__ . '/v1/department.php';
+require __DIR__ . '/v1/curriculum.php';
 require __DIR__ . '/v1/topic.php';
 require __DIR__ . '/v1/subtopic.php';
 require __DIR__ . '/v1/course.php';

@@ -18,6 +18,8 @@ class Course extends Model
         'slug',
         'description',
         'credit_hours',
+        'learning_objectives_source_text',
+        'source_outline_text',
         'is_active',
         'region_id',
     ];
@@ -32,6 +34,19 @@ class Course extends Model
     public function departments(): BelongsToMany
     {
         return $this->belongsToMany(Department::class, 'course_department')
+            ->withPivot([
+                'year_level',
+                'semester',
+                'ects',
+                'course_category',
+                'contact_hours',
+                'lecture_hours',
+                'tutorial_hours',
+                'prerequisites_source_text',
+                'curriculum_edition',
+                'source_document',
+                'source_pages',
+            ])
             ->withTimestamps();
     }
 

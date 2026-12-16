@@ -22,6 +22,7 @@ class SubTopic extends Model
         'sort_order',
         'description',
         'content',
+        'source_number',
         'is_active',
         'has_visualization',
         'visualization_type',
