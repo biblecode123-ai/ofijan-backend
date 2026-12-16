@@ -69,6 +69,21 @@ class CurriculumController extends Controller
         return response()->json(['data' => $courses]);
     }
 
+    /**
+     * GET /courses/{courseId}/curriculum: one course with its chapters,
+     * topics and sub-topics. This route used to call tree(), which reads its
+     * argument as a department id, so it returned another department's
+     * courses.
+     */
+    public function courseTree(int $courseId): JsonResponse
+    {
+        $course = Course::with([
+            'chapters' => fn($q) => $q->with('topics.subTopics')->orderBy('order_index'),
+        ])->findOrFail($courseId);
+
+        return response()->json(['data' => $course]);
+    }
+
     public function showCourse(int $id): JsonResponse
     {
         $course = Course::with([
