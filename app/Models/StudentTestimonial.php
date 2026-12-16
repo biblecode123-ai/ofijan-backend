@@ -68,6 +68,64 @@ class StudentTestimonial extends Model
         'deleted_at' => 'datetime',
     ];
 
+    /** Name shown on a review the student asked to post anonymously. */
+    public const ANONYMOUS_NAME = 'Anonymous student';
+
+    /** Largest page size the public and admin lists will return. */
+    public const MAX_PER_PAGE = 50;
+
+    /**
+     * Create a review from a student's own submission.
+     *
+     * Only the fields a student may set are copied: a submission can never
+     * approve or feature itself, and the avatar always comes from the
+     * student's account rather than from the request. Every new review
+     * waits for an admin to approve it.
+     *
+     * @param  \App\Models\User  $user
+     * @param  array<string, mixed>  $input  validated request data
+     */
+    public static function createFromSubmission($user, array $input): self
+    {
+        $anonymous = filter_var($input['is_anonymous'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $chosenName = trim((string) ($input['student_name'] ?? ''));
+
+        $testimonial = new static();
+        $testimonial->forceFill([
+            'student_id' => $user->id,
+            'testimonial' => trim((string) $input['testimonial']),
+            'rating' => (int) $input['rating'],
+            'course_or_exam' => isset($input['course_or_exam']) ? trim((string) $input['course_or_exam']) : null,
+            'student_name' => $anonymous ? self::ANONYMOUS_NAME : ($chosenName !== '' ? $chosenName : $user->name),
+            'student_avatar' => $anonymous ? null : $user->avatar,
+            'is_approved' => false,
+            'is_featured' => false,
+        ])->save();
+
+        return $testimonial;
+    }
+
+    /** Clamp a requested page size to 1..MAX_PER_PAGE. */
+    public static function perPage($value, int $default = 10): int
+    {
+        $n = (int) ($value ?? $default);
+
+        return max(1, min($n > 0 ? $n : $default, self::MAX_PER_PAGE));
+    }
+
+    /**
+     * Reviews about the two exams Ofijan serves: the University Exit Exam
+     * and the GAT (also written NGAT or "Graduate Admission Test").
+     */
+    public function scopeAboutExitExamOrGat($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereRaw('LOWER(course_or_exam) LIKE ?', ['%exit%'])
+                ->orWhereRaw('LOWER(course_or_exam) LIKE ?', ['%graduate admission%'])
+                ->orWhereRaw('LOWER(course_or_exam) REGEXP ?', ['(^|[^a-z])n?gat([^a-z]|$)']);
+        });
+    }
+
     /**
      * Get the student that owns the testimonial.
      */

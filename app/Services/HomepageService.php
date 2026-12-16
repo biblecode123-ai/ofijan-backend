@@ -176,6 +176,9 @@ class HomepageService
         $testimonials = StudentTestimonial::query()
             ->with(['student:id,name,avatar'])
             ->approved()
+            // Ofijan only serves the Exit Exam and the GAT, so reviews about
+            // anything else (for example Grade 8) stay off the homepage.
+            ->aboutExitExamOrGat()
             ->orderByDesc('is_featured')
             ->orderByDesc('created_at')
             ->limit(3)

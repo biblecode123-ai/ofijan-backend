@@ -13,9 +13,14 @@ Route::middleware(['auth:sanctum'])->group(function () {
 // GET — list published testimonials (public)
 Route::get('/feedback', [FeedbackController::class, 'index']);
 Route::get('/feedbacks', [FeedbackController::class, 'index']);
-Route::get('/feedbacks/all', [FeedbackController::class, 'all']);
 
 // ─── ADMIN FEEDBACK ROUTES ──────────────────────────────
+
+// /feedbacks/all lists every review, including ones not yet approved, so it
+// is admin-only. It used to be public.
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    Route::get('/feedbacks/all', [FeedbackController::class, 'all']);
+});
 
 Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/feedback', [FeedbackController::class, 'all']);
