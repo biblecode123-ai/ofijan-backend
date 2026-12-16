@@ -410,4 +410,17 @@ class QuizAnswerLockAndWindowTest extends QuizTestCase
             ->assertStatus(423)
             ->assertJsonPath('error_code', 'QUIZ_EXPIRED');
     }
+
+    public function test_hidden_quiz_details_are_not_shown_to_students_or_guests(): void
+    {
+        $quiz = $this->quiz(['is_active' => false]);
+
+        $this->getJson("/api/v1/quizzes/public/{$quiz->id}")->assertStatus(404);
+        $this->actingAs($this->student(), 'sanctum')
+            ->getJson("/api/v1/quizzes/{$quiz->id}")
+            ->assertStatus(404);
+
+        $quiz->update(['is_active' => true]);
+        $this->getJson("/api/v1/quizzes/public/{$quiz->id}")->assertStatus(200);
+    }
 }
