@@ -229,17 +229,10 @@ class ExamSubmissionService
      */
     private function updateOptionStatistics($questionId, $optionId)
     {
-        // Revive trashed option statistics instead of failing on the unique
-        // (question_id, option_id) constraint when an option was previously
-        // trashed and its statistic row soft-deleted.
-        $stat = OptionStatistic::withTrashed()->firstOrNew([
+        $stat = OptionStatistic::firstOrNew([
             'question_id' => $questionId,
             'option_id' => $optionId,
         ]);
-
-        if ($stat->trashed()) {
-            $stat->restore();
-        }
 
         $stat->selected_count = ($stat->selected_count ?? 0) + 1;
         $stat->save();

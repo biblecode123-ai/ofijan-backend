@@ -224,14 +224,9 @@ class TeacherStudentImportController extends BaseController
                         'must_change_password' => true,
                     ]);
 
-                    // Revive trashed teacher-student links instead of colliding on the
-                    // unique (teacher_id, student_id) constraint.
-                    $teacherStudent = TeacherStudent::withTrashed()->firstOrCreate(
+                    TeacherStudent::firstOrCreate(
                         ['teacher_id' => $teacherId, 'student_id' => $user->id]
                     );
-                    if ($teacherStudent->trashed()) {
-                        $teacherStudent->restore();
-                    }
 
                     $created[] = [
                         'row' => $row['row'],

@@ -48,17 +48,15 @@ class SyncStatistics extends Command
             foreach ($attempt->studentAnswers as $answer) {
                 // Update Option Statistic for matching options
                 if ($answer->selected_option_id) {
-                    // Revive trashed option statistics instead of colliding on the
-                    // unique (question_id, option_id) constraint.
-                    $optionStat = \App\Models\OptionStatistic::withTrashed()->firstOrNew([
-                        'question_id' => $answer->question_id,
-                        'option_id' => $answer->selected_option_id,
-                    ]);
-                    if ($optionStat->trashed()) {
-                        $optionStat->restore();
-                    }
-                    $optionStat->selected_count = ($optionStat->selected_count ?? 0) + 1;
-                    $optionStat->save();
+                    \App\Models\OptionStatistic::updateOrCreate(
+                        [
+                            'question_id' => $answer->question_id,
+                            'option_id' => $answer->selected_option_id,
+                        ],
+                        [
+                            'selected_count' => \DB::raw('selected_count + 1'),
+                        ]
+                    );
                 }
 
                 // Update Question Statistic

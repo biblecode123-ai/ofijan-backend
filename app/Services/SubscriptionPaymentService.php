@@ -25,7 +25,32 @@ class SubscriptionPaymentService
 
     public function createPayment(User $user, array $data): SubscriptionPayment
     {
-        $plan = Plan::findOrFail($data['plan_id']);
+        if (! $user->department_id) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'department_id' => 'Select your department before purchasing Premium.',
+            ]);
+        }
+
+        $eligibilityDenial = PremiumEligibilityService::denial($user);
+        if ($eligibilityDenial !== null) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'department_id' => $eligibilityDenial['message'],
+            ]);
+        }
+
+        $plan = Plan::where('is_active', true)->findOrFail($data['plan_id']);
+
+        if (strcasecmp(trim((string) ($data['payment_method'] ?? '')), 'Chapa') === 0) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'payment_method' => 'Chapa payments must use the secure online checkout endpoint.',
+            ]);
+        }
+
+        if (isset($data['amount']) && number_format((float) $data['amount'], 2, '.', '') !== number_format((float) $plan->price, 2, '.', '')) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'amount' => 'The submitted amount does not match the selected plan price.',
+            ]);
+        }
 
         // Build insert data with only columns that exist in the table
         $insertData = [
@@ -42,7 +67,10 @@ class SubscriptionPaymentService
         // driver, so the student flow runs identically in tests and production.
         $optionalFields = [
             'plan_name'           => $plan->name,
+            // Immutable department snapshot; client-supplied department ids are ignored.
+            'department_id'       => $user->department_id,
             'plan_price'          => $plan->price,
+            'plan_duration_days'  => $plan->duration_days,
             'payment_account_id'  => $data['payment_account_id'] ?? null,
             'payment_method'      => $data['payment_method'] ?? null,
             'transaction_id'      => $data['transaction_id'] ?? null,
@@ -106,6 +134,12 @@ class SubscriptionPaymentService
         return DB::transaction(function () use ($user, $data, $screenshotPath) {
             $plan = Plan::where('is_active', true)->findOrFail($data['plan_id']);
 
+            if (number_format((float) $data['amount'], 2, '.', '') !== number_format((float) $plan->price, 2, '.', '')) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'amount' => 'The submitted amount does not match the selected plan price.',
+                ]);
+            }
+
             $existingPending = SubscriptionPayment::where('user_id', $user->id)
                 ->where('plan_id', $plan->id)
                 ->whereIn('status', ['pending', 're_upload_requested'])
@@ -116,12 +150,28 @@ class SubscriptionPaymentService
             $transactionId = $data['transaction_id'] ?? 'MANUAL-' . $user->id . '-' . now()->timestamp;
             $paymentMethod = $data['payment_method'] ?? 'Manual';
 
+            // Never let a manual receipt submission mutate an existing Chapa
+            // transaction (or let a client relabel a payment as another method).
+            if ($existingPending && strcasecmp(trim((string) $existingPending->payment_method), 'Chapa') === 0) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'payment_method' => 'A Chapa checkout is already pending for this plan. Verify or resolve that transaction before submitting a manual receipt.',
+                ]);
+            }
+
+            if (strcasecmp(trim((string) $paymentMethod), 'Chapa') === 0) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'payment_method' => 'Chapa payments must be initiated through the secure Chapa checkout endpoint.',
+                ]);
+            }
+
             if ($existingPending) {
                 $oldStatus = $existingPending->status;
 
                 $updateFields = [
                     'payment_account_id'  => $data['payment_account_id'] ?? null,
                     'amount'              => $data['amount'],
+                    'plan_price'          => $plan->price,
+                    'plan_duration_days'  => $plan->duration_days,
                     'transaction_id'      => $transactionId,
                     'payment_method'      => $paymentMethod,
                     'screenshot'          => $screenshotPath,
@@ -183,7 +233,7 @@ class SubscriptionPaymentService
     public function initiatePayment(User $user, int $planId, ?int $paymentAccountId = null): SubscriptionPayment
     {
         return DB::transaction(function () use ($user, $planId, $paymentAccountId) {
-            $plan = Plan::findOrFail($planId);
+            $plan = Plan::where('is_active', true)->findOrFail($planId);
 
             $existing = SubscriptionPayment::where('user_id', $user->id)
                 ->where('plan_id', $plan->id)
@@ -193,6 +243,11 @@ class SubscriptionPaymentService
                 ->first();
 
             if ($existing) {
+                if (strcasecmp(trim((string) $existing->payment_method), 'Chapa') === 0) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'payment_method' => 'A Chapa checkout is already pending for this plan. Verify it before starting a manual payment.',
+                    ]);
+                }
                 return $existing;
             }
 
@@ -207,15 +262,55 @@ class SubscriptionPaymentService
     // Admin: Approve Payment
     // ──────────────────────────────────────────────────
 
-    public function approvePayment(int $paymentId, User $admin): SubscriptionPayment
+    public function approvePayment(int $paymentId, ?User $admin = null, bool $chapaVerified = false): SubscriptionPayment
     {
         DB::beginTransaction();
         try {
-            $payment = SubscriptionPayment::with('plan', 'user')->findOrFail($paymentId);
+            $payment = SubscriptionPayment::with('plan', 'user')->lockForUpdate()->findOrFail($paymentId);
 
-            // Fix: allow approving both pending and re_upload_requested payments
-            if (!$payment->isActionable()) {
+            // Repeated provider callbacks and verification requests are safe.
+            if ($payment->isApproved()) {
+                DB::commit();
+                return $payment->load('user', 'plan', 'admin', 'paymentAccount');
+            }
+
+            // Chapa payments require an explicit server-side verification
+            // result. Admin receipt approval cannot approve an online payment.
+            if (strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0
+                && ($admin !== null || !$chapaVerified)) {
+                throw new \Exception('Chapa payments can only be approved after successful server-side Chapa verification.');
+            }
+
+            $isVerifiedChapaPayment = strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0 && $chapaVerified;
+            $isLateVerifiedChapaSuccess = $isVerifiedChapaPayment && $payment->status === 'rejected';
+
+            // A delayed provider success can arrive after an earlier failed
+            // notification closed the request. A fresh server verification
+            // may reconcile that same Chapa transaction; manual methods cannot.
+            // isActionable() covers manual receipts only (Chapa is gateway-managed),
+            // so a verified Chapa payment is checked against its own open statuses.
+            $canApprove = $isVerifiedChapaPayment
+                ? (in_array($payment->status, ['pending', 're_upload_requested'], true) || $isLateVerifiedChapaSuccess)
+                : $payment->isActionable();
+            if (!$canApprove) {
                 throw new \Exception('Payment can only be approved when status is pending or re-upload-requested.');
+            }
+
+            if ($isLateVerifiedChapaSuccess) {
+                $newerPaymentExists = SubscriptionPayment::where('user_id', $payment->user_id)
+                    ->where('plan_id', $payment->plan_id)
+                    ->where('id', '>', $payment->id)
+                    ->whereIn('status', ['pending', 're_upload_requested', 'approved'])
+                    ->exists();
+
+                if ($newerPaymentExists) {
+                    Log::critical('Late Chapa success conflicts with a newer payment request; automatic fulfillment was blocked.', [
+                        'payment_id' => $payment->id,
+                        'user_id' => $payment->user_id,
+                        'plan_id' => $payment->plan_id,
+                    ]);
+                    throw new \RuntimeException('A newer payment request exists. This late Chapa success requires financial reconciliation before Premium can be activated.');
+                }
             }
 
             // Resolve relationships safely in case FK pointers are broken or un-hydrated
@@ -230,20 +325,49 @@ class SubscriptionPaymentService
             }
 
             // Guard: cannot approve free plans
-            $checkAmount = $payment->plan_price ?? $payment->amount ?? $plan->price ?? 0;
+            $checkAmount = $payment->amount ?? $payment->plan_price ?? $plan->price ?? 0;
             if ((float) $checkAmount <= 0) {
                 throw new \Exception('Cannot approve payment for a free plan.');
             }
 
             $oldStatus = $payment->status;
-            $durationDays = (int) ($plan->duration_days ?? 30);
+            $durationDays = (int) ($payment->plan_duration_days ?? $plan->duration_days ?? 30);
+            if ($durationDays < 1) {
+                throw new \Exception('The purchased plan has an invalid subscription duration.');
+            }
+
             $startDate = now();
-            $endDate   = now()->addDays($durationDays);
+            $subscriptionEndColumn = \Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'end_date')
+                ? 'end_date'
+                : (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'expires_at') ? 'expires_at' : null);
+
+            if ($subscriptionEndColumn !== null) {
+                $activeSubscriptions = Subscription::where('user_id', $user->id)
+                    ->where('status', 'active')
+                    ->where($subscriptionEndColumn, '>', now());
+
+                if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'department_id')) {
+                    $activeSubscriptions->where('department_id', $payment->department_id);
+                }
+
+                $latestActive = $activeSubscriptions
+                    ->orderByDesc($subscriptionEndColumn)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($latestActive) {
+                    $startDate = Carbon::parse($latestActive->{$subscriptionEndColumn});
+                }
+            }
+
+            $endDate = $startDate->copy()->addDays($durationDays);
 
             $payment->update([
                 'status'      => 'approved',
                 'admin_id'    => $admin?->id,
                 'approved_at' => now(),
+                'admin_note' => null,
+                'rejection_reason' => null,
             ]);
 
             // Create linked subscription safely checking schema columns
@@ -253,6 +377,9 @@ class SubscriptionPaymentService
                 'status'  => 'active',
             ];
 
+            if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'department_id')) {
+                $subscriptionData['department_id'] = $payment->department_id;
+            }
             if (\Illuminate\Support\Facades\Schema::hasColumn('subscriptions', 'start_date')) {
                 $subscriptionData['start_date'] = $startDate;
             }
@@ -277,44 +404,39 @@ class SubscriptionPaymentService
 
             $subscription = Subscription::create($subscriptionData);
 
-            // Create approved payment record (single source of truth for revenue) if table exists
-            if (\Illuminate\Support\Facades\Schema::hasTable('approved_payments')) {
-                try {
-                    $approvedData = [
-                        'payment_request_id' => $payment->id,
-                        'user_id'            => $user->id,
-                        'subscription_id'    => $subscription?->id,
-                        'plan_id'            => $plan->id,
-                        'amount'             => $payment->amount ?? $plan->price ?? 0,
-                        'payment_method'     => $payment->payment_method,
-                        'transaction_id'     => $payment->transaction_id,
-                        'approved_by'        => $admin?->id,
-                        'approved_at'        => now(),
-                        'plan_name'          => $plan->name ?? $payment->plan_name ?? 'Premium Plan',
-                        'plan_price'         => $plan->price ?? $payment->plan_price ?? 0,
-                    ];
-                    $filteredApproved = [];
-                    foreach ($approvedData as $col => $val) {
-                        if (\Illuminate\Support\Facades\Schema::hasColumn('approved_payments', $col)) {
-                            $filteredApproved[$col] = $val;
-                        }
-                    }
-                    ApprovedPayment::create($filteredApproved);
-                } catch (\Throwable $e) {
-                    Log::error('Failed to create approved_payments record: ' . $e->getMessage());
-                }
+            // Financial ledger creation is part of the approval transaction.
+            // Fail closed: never grant an entitlement without its revenue record.
+            if (!\Illuminate\Support\Facades\Schema::hasTable('approved_payments')) {
+                throw new \RuntimeException('Approved-payment ledger table is missing; payment approval was rolled back.');
             }
 
-            // Activate premium on user safely
-            try {
-                $user->activatePremium($durationDays);
-            } catch (\Throwable $e) {
-                Log::error('activatePremium failed: ' . $e->getMessage());
-                $user->update([
-                    'is_premium' => true,
-                    'premium_expires_at' => $endDate,
-                ]);
+            $approvedData = [
+                'payment_request_id' => $payment->id,
+                'user_id'            => $user->id,
+                'subscription_id'    => $subscription->id,
+                'plan_id'            => $plan->id,
+                'amount'             => $payment->amount ?? $plan->price ?? 0,
+                'payment_method'     => $payment->payment_method,
+                'transaction_id'     => $payment->transaction_id,
+                'approved_by'        => $admin?->id,
+                'approved_at'        => now(),
+                'plan_name'          => $payment->plan_name ?? $plan->name ?? 'Premium Plan',
+                'plan_price'         => $payment->plan_price ?? $plan->price,
+            ];
+            $filteredApproved = [];
+            foreach ($approvedData as $col => $val) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn('approved_payments', $col)) {
+                    $filteredApproved[$col] = $val;
+                }
             }
+            ApprovedPayment::updateOrCreate(
+                ['payment_request_id' => $payment->id],
+                $filteredApproved
+            );
+
+            // Do not silently fall back to a global Premium flag if the
+            // entitlement cache update fails; roll back the full approval.
+            $user->activatePremium($durationDays);
 
             DB::commit();
 
@@ -327,10 +449,10 @@ class SubscriptionPaymentService
 
             // Audit log (non-critical - must never 500 a successful approval)
             try {
-                PaymentAuditLog::record($payment, 'approved', $admin, 'admin', [
+                PaymentAuditLog::record($payment, 'approved', $admin, $admin ? 'admin' : 'system', [
                     'old_status'    => $oldStatus,
                     'new_status'    => 'approved',
-                    'notes'         => "Approved by {$admin?->name}. Premium activated until {$endDate->format('Y-m-d')}.",
+                    'notes'         => ($admin ? "Approved by {$admin->name}." : 'Automatically verified by Chapa.') . " Premium active until {$endDate->format('Y-m-d')}.",
                     'plan_id'       => $plan->id,
                     'duration_days' => $durationDays,
                     'premium_until' => $endDate->toISOString(),
@@ -353,6 +475,89 @@ class SubscriptionPaymentService
         }
     }
 
+    /**
+     * Reconcile a provider-confirmed refund or reversal. The matching
+     * department subscription is disabled, the payment is removed from the
+     * approved state, and the revenue ledger is marked accordingly.
+     */
+    public function reverseChapaPayment(int $paymentId, string $providerStatus, bool $providerVerified = false): SubscriptionPayment
+    {
+        if (!$providerVerified) {
+            throw new \RuntimeException('A Chapa refund or reversal requires verified provider evidence.');
+        }
+
+        $targetStatus = match (strtolower(trim($providerStatus))) {
+            'refunded', 'charge.refunded' => 'refunded',
+            'reversed', 'charge.reversed' => 'reversed',
+            default => throw new \InvalidArgumentException('Unsupported Chapa reversal status.'),
+        };
+
+        return DB::transaction(function () use ($paymentId, $targetStatus) {
+            $payment = SubscriptionPayment::with('user')->lockForUpdate()->findOrFail($paymentId);
+
+            if (strcasecmp(trim((string) $payment->payment_method), 'Chapa') !== 0) {
+                throw new \RuntimeException('Only Chapa payments can be reversed through the provider workflow.');
+            }
+
+            if (in_array($payment->status, ['refunded', 'reversed'], true)) {
+                return $payment;
+            }
+
+            $oldStatus = $payment->status;
+            $note = 'Chapa confirmed a ' . $targetStatus . ' transaction. The associated Premium entitlement has been disabled.';
+
+            $payment->update([
+                'status' => $targetStatus,
+                'admin_note' => $note,
+            ]);
+
+            // Reconcile linked records even if the local payment status was
+            // previously changed incorrectly; the verified provider reversal
+            // is authoritative for this exact transaction reference.
+            $subscription = Subscription::where('subscription_payment_id', $payment->id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($subscription && $subscription->status !== 'cancelled') {
+                $subscription->update(['status' => 'cancelled']);
+            }
+
+            if (\Illuminate\Support\Facades\Schema::hasTable('approved_payments')) {
+                $ledger = ApprovedPayment::where('payment_request_id', $payment->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($ledger) {
+                    $ledger->update([
+                        'status' => $targetStatus,
+                        'reversed_at' => now(),
+                        'reversal_reason' => $note,
+                    ]);
+                } elseif ($oldStatus === 'approved' || $subscription) {
+                    Log::error('Chapa reversal found no approved-payment ledger row.', [
+                        'payment_id' => $payment->id,
+                        'target_status' => $targetStatus,
+                    ]);
+                }
+            }
+
+            try {
+                PaymentAuditLog::record($payment->fresh(), $targetStatus, null, 'system', [
+                    'old_status' => $oldStatus,
+                    'new_status' => $payment->fresh()->status,
+                    'notes' => $note,
+                    'provider_status' => $targetStatus,
+                ]);
+            } catch (\Throwable $e) {
+                Log::error('Failed to write Chapa reversal audit log: ' . $e->getMessage(), [
+                    'payment_id' => $payment->id,
+                ]);
+            }
+
+            return $payment->fresh();
+        });
+    }
+
     // ──────────────────────────────────────────────────
     // Admin: Reject Payment
     // ──────────────────────────────────────────────────
@@ -360,6 +565,10 @@ class SubscriptionPaymentService
     public function rejectPayment(int $paymentId, User $admin, ?string $reason = null, ?string $rejectionReason = null): SubscriptionPayment
     {
         $payment = SubscriptionPayment::findOrFail($paymentId);
+
+        if (strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0) {
+            throw new \Exception('Chapa payment outcomes are controlled by verified provider responses.');
+        }
 
         if (!$payment->isActionable()) {
             throw new \Exception('Payment can only be rejected when status is pending or re-upload-requested.');
@@ -410,6 +619,10 @@ class SubscriptionPaymentService
     public function requestReUpload(int $paymentId, User $admin, string $reason, ?TelegramService $telegramService = null): SubscriptionPayment
     {
         $payment = SubscriptionPayment::with('plan', 'user')->findOrFail($paymentId);
+
+        if (strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0) {
+            throw new \Exception('Chapa payments cannot enter the manual receipt re-upload workflow.');
+        }
 
         if (!$payment->isActionable()) {
             throw new \Exception('Can only request re-upload for pending or previously re-upload-requested payments.');
@@ -475,6 +688,11 @@ class SubscriptionPaymentService
     {
         $payment = SubscriptionPayment::findOrFail($paymentId);
 
+        if (strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0
+            || strcasecmp(trim((string) ($data['payment_method'] ?? '')), 'Chapa') === 0) {
+            throw new \Exception('Chapa payments cannot be created or changed through the manual receipt re-upload workflow.');
+        }
+
         if ($payment->user_id !== $user->id) {
             throw new \Exception('You can only re-upload to your own payment request.');
         }
@@ -529,7 +747,7 @@ class SubscriptionPaymentService
 
     public function getUserPaymentHistory(User $user, int $perPage = 15)
     {
-        return SubscriptionPayment::with('plan', 'admin', 'paymentAccount')
+        return SubscriptionPayment::with('plan', 'admin', 'paymentAccount', 'subscription')
             ->where('user_id', $user->id)
             ->latest()
             ->paginate($perPage);

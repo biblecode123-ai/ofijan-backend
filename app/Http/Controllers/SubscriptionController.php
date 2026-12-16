@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Subscription;
 use App\Models\User;
+use App\Services\DepartmentPremiumService;
 use App\Models\Plan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -19,18 +20,16 @@ class SubscriptionController extends Controller
     public function mySubscription(Request $request)
     {
         $user = $request->user();
-        $subscription = $user->subscriptions()
-            ->with('plan')
-            ->where('status', 'active')
-            ->where('end_date', '>', now())
-            ->first();
+        $subscription = $user->isTutorial()
+            ? $user->activeSubscription()
+            : $user->activeDepartmentSubscription();
 
         return response()->json([
             'success' => true,
             'data' => [
                 'subscription' => $subscription,
-                'is_premium' => $user->isPremium(),
-                'premium_expires_at' => $user->premium_expires_at,
+                'is_premium' => DepartmentPremiumService::hasAccess($user, $user->department_id) || $user->isTutorial(),
+                'premium_expires_at' => DepartmentPremiumService::expiresAt($user, $user->department_id),
             ],
             'message' => null
         ]);
@@ -44,6 +43,7 @@ class SubscriptionController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'duration_days' => 'required|integer|min:1',
+            'department_id' => 'required|integer|exists:departments,id',
         ]);
 
         if ($validator->fails()) {
@@ -55,11 +55,24 @@ class SubscriptionController extends Controller
         }
 
         $user = User::findOrFail($id);
+        $departmentId = (int) $request->input('department_id');
+        if (! $user->department_id || (int) $user->department_id !== $departmentId) {
+            return response()->json([
+                'success' => false,
+                'message' => 'The selected department must match the student\'s current department.',
+            ], 422);
+        }
         $admin = $request->user();
 
         $durationDays = (int) $request->input('duration_days', 365);
-        $startDate = now();
-        $endDate = now()->addDays($durationDays);
+        $currentDepartmentEnd = Subscription::where('user_id', $user->id)
+            ->where('department_id', (int) $request->input('department_id'))
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->orderByDesc('end_date')
+            ->value('end_date');
+        $startDate = $currentDepartmentEnd ? \Illuminate\Support\Carbon::parse($currentDepartmentEnd) : now();
+        $endDate = $startDate->copy()->addDays($durationDays);
 
         $plan = Plan::where('name', 'Premium')->first();
 
@@ -67,6 +80,7 @@ class SubscriptionController extends Controller
         $subscription = Subscription::create([
             'user_id' => $user->id,
             'plan_id' => $plan?->id,
+            'department_id' => (int) $request->input('department_id'),
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',
@@ -134,6 +148,7 @@ class SubscriptionController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'duration_days' => 'required|integer|min:1',
+            'department_id' => 'required|integer|exists:departments,id',
         ]);
 
         if ($validator->fails()) {
@@ -141,11 +156,24 @@ class SubscriptionController extends Controller
         }
 
         $user = User::findOrFail($id);
+        $departmentId = (int) $request->input('department_id');
+        if (! $user->department_id || (int) $user->department_id !== $departmentId) {
+            return response()->json([
+                'success' => false,
+                'message' => 'The selected department must match the student\'s current department.',
+            ], 422);
+        }
         $admin = $request->user();
 
         $durationDays = (int) $request->input('duration_days', 365);
-        $startDate = now();
-        $endDate = now()->addDays($durationDays);
+        $currentDepartmentEnd = Subscription::where('user_id', $user->id)
+            ->where('department_id', (int) $request->input('department_id'))
+            ->where('status', 'active')
+            ->where('end_date', '>', now())
+            ->orderByDesc('end_date')
+            ->value('end_date');
+        $startDate = $currentDepartmentEnd ? \Illuminate\Support\Carbon::parse($currentDepartmentEnd) : now();
+        $endDate = $startDate->copy()->addDays($durationDays);
 
         $plan = Plan::where('name', 'Premium')->first();
 
@@ -153,6 +181,7 @@ class SubscriptionController extends Controller
         $subscription = Subscription::create([
             'user_id' => $user->id,
             'plan_id' => $plan?->id,
+            'department_id' => (int) $request->input('department_id'),
             'start_date' => $startDate,
             'end_date' => $endDate,
             'status' => 'active',

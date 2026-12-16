@@ -63,6 +63,9 @@ class PremiumDepartmentEligibilityTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Legacy tag/threshold Premium rules: keep question-count pricing off here
+        // (covered by QuestionCountPricingTest).
+        config(['services.exam_access.free_exam_max_questions' => 0]);
 
         $this->catId = (int) DB::table('exam_categories')->insertGetId([
             'name' => 'Eligibility Cat', 'slug' => 'eligibility-cat-' . uniqid(),
@@ -162,8 +165,10 @@ class PremiumDepartmentEligibilityTest extends TestCase
         $published = $this->makeQuestion(true);
         $this->linkPivot($exam, $published);
 
-        $draft = $this->makeQuestion(false);            // draft — never counted
-        $this->linkPivot($exam, $draft);
+        // Attached to a live exam: served to students by the exam endpoints
+        // regardless of the moderation flag, so it counts as available.
+        $servedByExam = $this->makeQuestion(false);
+        $this->linkPivot($exam, $servedByExam);
 
         $deleted = $this->makeQuestion(true);           // soft-deleted — never counted
         $this->linkPivot($exam, $deleted);
@@ -200,12 +205,22 @@ class PremiumDepartmentEligibilityTest extends TestCase
             'created_at' => now(), 'updated_at' => now(),
         ]);
 
+        // Unreviewed draft reachable through the curriculum chain: the
+        // moderation flag gates the question bank, so it must not count.
+        DB::table('questions')->insert([
+            'question_text' => 'Curriculum Draft Question ' . uniqid(),
+            'question_type' => 'multiple_choice', 'answer' => 'A', 'points' => 1,
+            'topic_id' => $curriculum, 'approved' => 0,
+            'created_by' => $this->creatorId,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
         $data = $this->eligibilityJson($this->deptId);
 
-        // {published via exam, curriculum-only published} = 2
-        $this->assertSame(2, (int) $data['available_questions'], 'draft/deleted/misassigned/orphan questions must not count');
+        // {published via exam, exam-attached, curriculum-only published} = 3
+        $this->assertSame(3, (int) $data['available_questions'], 'deleted/misassigned/orphan/curriculum-draft questions must not count');
         $this->assertSame(400, (int) $data['min_questions'], 'threshold must come from config (default 400)');
-        $this->assertFalse((bool) $data['eligible'], 'two questions is far below the threshold');
+        $this->assertFalse((bool) $data['eligible'], 'three questions is far below the threshold');
         $this->assertSame(self::EXACT_MESSAGE, $data['message']);
     }
 

@@ -94,8 +94,6 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name',
-        'student_id',
-        'registration_source',
         'email',
         'password',
         'role_id',
@@ -118,6 +116,8 @@ class User extends Authenticatable
         'university',
         'university_id',
         'gender',
+        'department',
+        'dept_id',
         'department_id',
         'referral_code',
         'referred_by',
@@ -167,41 +167,26 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user has premium status.
-     * Premium is determined by either:
-     * 1. is_premium flag with valid premium_expires_at date
-     * 2. Active subscription in subscriptions table
+     * Check Premium entitlement for the user's current department.
+     * Legacy global flags are retained for compatibility but are not
+     * authoritative once department-scoped payments are enabled.
      */
     public function isPremium(): bool
     {
-        // Free-launch mode: while payments are on hold every account gets
-        // premium-level access (question limits lifted, premium exams visible,
-        // quiz/gaming modes unlocked). Flip the `payments_enabled` system
-        // setting to true to re-enable monetization without a code deploy.
-        if (! SystemSetting::paymentsEnabled()) {
-            return true;
-        }
-
-        // Check legacy premium fields first
-        if ($this->is_premium && $this->premium_expires_at && $this->premium_expires_at->isFuture()) {
-            return true;
-        }
-
-        // Check subscription-based premium
-        $sub = $this->activeSubscription();
-        if (!$sub || !$sub->plan) return false;
-        
-        $name = strtolower($sub->plan->name);
-        return str_contains($name, 'premium') || str_contains($name, 'tutorial');
+        // The legacy global flag has no reliable department history. The
+        // central service enforces the current department and free-launch rule.
+        return \App\Services\DepartmentPremiumService::hasAccess($this, $this->department_id)
+            || $this->isTutorial();
     }
 
     /**
      * Check if user has tutorial status.
-     * Tutorial is determined by an active subscription to a Tutorial plan.
+     * Tutorial is determined by an active subscription to a Tutorial plan
+     * for the user's current department.
      */
     public function isTutorial(): bool
     {
-        $sub = $this->activeSubscription();
+        $sub = $this->activeDepartmentSubscription();
         return $sub && $sub->plan && stripos($sub->plan->name, 'tutorial') !== false;
     }
 
@@ -224,6 +209,45 @@ class User extends Authenticatable
         return $this->subscriptions()
             ->where('status', 'active')
             ->where('end_date', '>', now())
+            ->first();
+    }
+
+    /**
+     * Get the active subscription for the user's current department.
+     */
+    public function activeDepartmentSubscription(): ?Subscription
+    {
+        if (! $this->department_id) {
+            return null;
+        }
+
+        $departmentSubscription = $this->subscriptions()
+            ->where('department_id', $this->department_id)
+            ->where('status', 'active')
+            ->where('start_date', '<=', now())
+            ->where('end_date', '>', now())
+            ->with('plan')
+            ->latest('end_date')
+            ->first();
+
+        if ($departmentSubscription) {
+            return $departmentSubscription;
+        }
+
+        // Backward compatibility for paid subscriptions created before
+        // department_id snapshots were added. New subscriptions are always
+        // scoped; legacy unscoped paid subscriptions remain valid until expiry.
+        return $this->subscriptions()
+            ->whereNull('department_id')
+            ->where('status', 'active')
+            ->where('start_date', '<=', now())
+            ->where('end_date', '>', now())
+            ->whereHas('plan', function ($query) {
+                $query->where('price', '>', 0)
+                    ->where('name', 'not like', '%tutorial%');
+            })
+            ->with('plan')
+            ->latest('end_date')
             ->first();
     }
 
@@ -390,11 +414,8 @@ class User extends Authenticatable
      */
     public function isPremiumActive(): bool
     {
-        if (!$this->is_premium || !$this->premium_expires_at) {
-            return false;
-        }
-
-        return $this->premium_expires_at->isFuture();
+        return \App\Services\DepartmentPremiumService::hasAccess($this, $this->department_id)
+            || $this->isTutorial();
     }
 
     /**
@@ -587,24 +608,6 @@ public function hasLinkedTelegram(): bool
     public function department()
     {
         return $this->belongsTo(Department::class);
-    }
-
-    /** Department Head / Examination Committee appointments held by this user. */
-    public function departmentAppointments()
-    {
-        return $this->hasMany(DepartmentAppointment::class);
-    }
-
-    /** Sections of examinations this user invigilates. */
-    public function invigilatorAssignments()
-    {
-        return $this->hasMany(InvigilatorAssignment::class, 'invigilator_id');
-    }
-
-    /** Invigilation reports this user submitted. */
-    public function examinationReports()
-    {
-        return $this->hasMany(ExaminationReport::class, 'invigilator_id');
     }
 
     /**

@@ -67,7 +67,7 @@ class BackupDatabase extends Command
             $database = $dbConfig['database'] ?? '';
             $username = $dbConfig['username'] ?? '';
             $password = $dbConfig['password'] ?? '';
-            $dumpBinaryPath = config('database.connections.mysql.dump.dump_binary_path', '');
+            $dumpBinaryPath = env('DB_DUMP_BINARY_PATH', '');
             $mysqldump = $dumpBinaryPath ? rtrim($dumpBinaryPath, '/\\') . '/mysqldump' : 'mysqldump';
 
             // Build mysqldump command

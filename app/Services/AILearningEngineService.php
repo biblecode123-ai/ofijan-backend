@@ -15,8 +15,8 @@ class AILearningEngineService
 
     public function __construct()
     {
-        $this->apiKey = config('services.openai.key') ?? env('OPENAI_API_KEY') ?? '';
-        $this->model = config('services.openai.model', 'gpt-4.1-mini');
+        $this->apiKey = env('OPENAI_API_KEY') ?? config('services.openai.key') ?? '';
+        $this->model = env('OPENAI_MODEL', 'gpt-4.1-mini');
     }
 
     /**

@@ -39,6 +39,14 @@ class ExpireSubscriptions extends Command
             // Expire users whose premium_expires_at has passed
             $expiredUsers = User::where('is_premium', true)
                 ->where('premium_expires_at', '<', now())
+                ->whereDoesntHave('subscriptions', function ($q) {
+                    $q->where('status', 'active')->where('end_date', '>', now());
+                })
+                ->whereDoesntHave('rewards', function ($q) {
+                    $q->where('status', 'active')
+                        ->where('end_date', '>', now())
+                        ->where('reward_type', 'like', 'premium_%');
+                })
                 ->get();
 
             $userCount = $expiredUsers->count();
@@ -55,6 +63,11 @@ class ExpireSubscriptions extends Command
             $orphanedUsers = User::where('is_premium', true)
                 ->whereDoesntHave('subscriptions', function ($q) {
                     $q->where('status', 'active')->where('end_date', '>', now());
+                })
+                ->whereDoesntHave('rewards', function ($q) {
+                    $q->where('status', 'active')
+                        ->where('end_date', '>', now())
+                        ->where('reward_type', 'like', 'premium_%');
                 })
                 ->where(function ($q) {
                     $q->whereNull('premium_expires_at')

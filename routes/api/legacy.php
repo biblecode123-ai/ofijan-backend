@@ -176,14 +176,17 @@ Route::get('/topics/grouped', [TopicController::class, 'getGrouped']);
 // ---------- CURRICULUM HIERARCHY (Public) ----------
 // All curriculum routes moved to routes/curriculum.php
 
-// Chapter questions
-Route::get('/chapters/{id}/questions', [QuestionController::class, 'getByChapter']);
+// Chapter questions - PROTECTED (department + Premium preview)
+Route::get('/chapters/{id}/questions', [QuestionController::class, 'getByChapter'])
+    ->middleware(['department', 'exam.access']);
 
-// Topic questions (already exists as /questions/topic/{topicId})
-Route::get('/topics/{id}/questions', [QuestionController::class, 'getByTopic']);
+// Topic questions (already exists as /questions/topic/{topicId}) - PROTECTED
+Route::get('/topics/{id}/questions', [QuestionController::class, 'getByTopic'])
+    ->middleware(['department', 'exam.access']);
 
-// SubTopic questions
-Route::get('/subtopics/{id}/questions', [QuestionController::class, 'getBySubTopic']);
+// SubTopic questions - PROTECTED (department + Premium preview)
+Route::get('/subtopics/{id}/questions', [QuestionController::class, 'getBySubTopic'])
+    ->middleware(['department', 'exam.access']);
 
 // ---------- UNIVERSITY SYSTEM ----------
 // Moved to routes/api/v1/university.php — removed from legacy to prevent duplicate routes.
@@ -191,7 +194,8 @@ Route::get('/subtopics/{id}/questions', [QuestionController::class, 'getBySubTop
 Route::get('/passages', [\App\Http\Controllers\PassageController::class, 'index']);
 Route::get('/passages/list-all', [\App\Http\Controllers\PassageController::class, 'listAll']);
 Route::get('/passages/{id}', [\App\Http\Controllers\PassageController::class, 'show']);
-Route::get('/passages/{id}/questions', [\App\Http\Controllers\PassageController::class, 'getQuestions']);
+Route::get('/passages/{id}/questions', [\App\Http\Controllers\PassageController::class, 'getQuestions'])
+    ->middleware(['department', 'exam.access']);
 
 // ---------- TELEGRAM WEBHOOK (Public) ----------
 // Accessible by Telegram without auth tokens.
@@ -257,7 +261,8 @@ Route::post('/referral/register', [GamificationController::class, 'registerWithR
 Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
-Route::get('/exams/public/{id}', [PublicExamController::class, 'show']);
+Route::get('/exams/public/{id}', [PublicExamController::class, 'show'])
+    ->middleware('department');
 // Question delivery — GATED (guest budget + department + premium preview).
 // These unversioned mirrors are exactly what the SPA falls back to, so they
 // must enforce the same rules as /api/v1 or the 10-question guest budget and
@@ -272,7 +277,8 @@ Route::get('/exams/question/by-exam/{id}', [QuestionController::class, 'indexByE
     ->middleware(['department', 'exam.access']);
 Route::get('/exams', [ExamController::class, 'index']);
 Route::get('/exams/statistics', [ExamController::class, 'getWithStatistics']);
-Route::get('/exams/{id}', [ExamController::class, 'show']);
+Route::get('/exams/{id}', [ExamController::class, 'show'])
+    ->middleware('department');
 Route::get('/exam-categories', [ExamCategoryController::class, 'index']);
 // SECURITY: question-bank reads previously returned raw models with answer
 // keys to anonymous callers, and question DELETEs were public. CMS calls

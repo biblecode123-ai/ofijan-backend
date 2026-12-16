@@ -268,7 +268,7 @@ class ExamAttemptController extends Controller
         // SaaS Rule: Game Mode requires Premium
         if ($mode === 'gaming') {
             $user = User::findOrFail($userId);
-            if (!$user->isPremium()) {
+            if (!(DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Game Mode requires a premium subscription.',

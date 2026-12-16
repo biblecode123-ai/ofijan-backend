@@ -89,6 +89,7 @@ class Question extends Model
         'visualization_data',
         'visualization_image_prompt',
         'visualization_generated',
+        'matching_data',
     ];
 
     protected $casts = [
@@ -98,6 +99,7 @@ class Question extends Model
         'explanation' => \App\Casts\ConditionalEncryption::class,
         'visualization_data' => 'array',
         'visualization_generated' => 'boolean',
+        'matching_data' => 'array',
     ];
 
     protected $pendingExamId = null;

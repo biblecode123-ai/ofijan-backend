@@ -22,9 +22,7 @@ Route::post('/register/promoter', [AuthController::class, 'registerPromoter'])
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:5,1');
 
-// Backward-compatible alias: role-based login now lives in /login above.
-// Kept so older portal builds that still probe this endpoint keep working.
-Route::post('/staff-login', [AuthController::class, 'login'])
+Route::post('/staff-login', [AuthController::class, 'staffLogin'])
     ->middleware('throttle:5,1');
 
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])

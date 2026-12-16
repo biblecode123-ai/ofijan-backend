@@ -6,6 +6,7 @@ use App\Models\Exam;
 use App\Models\GuestUsage;
 use App\Models\User;
 use App\Services\EntitlementService;
+use App\Services\DepartmentPremiumService;
 use App\Services\PremiumEligibilityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -185,6 +186,46 @@ class ExamAccessService
     }
 
     /**
+     * Question-count pricing threshold (0 = rule disabled, legacy tag-based
+     * Premium applies). See config services.exam_access.free_exam_max_questions.
+     */
+    public static function freeExamMaxQuestions(): int
+    {
+        return max(0, (int) config('services.exam_access.free_exam_max_questions', 50));
+    }
+
+    /** Whether the question-count pricing rule is active. */
+    public static function questionCountPricing(): bool
+    {
+        return self::freeExamMaxQuestions() > 0;
+    }
+
+    /** Number of questions attached to the exam (pivot first, legacy relation as fallback). */
+    public static function questionCount(Exam $exam): int
+    {
+        if (isset($exam->total_questions_count)) {
+            return (int) $exam->total_questions_count;
+        }
+        if (isset($exam->questions_count)) {
+            return (int) $exam->questions_count;
+        }
+
+        $pivot = DB::table('exam_questions')->where('exam_id', $exam->id)->count();
+
+        return $pivot > 0 ? $pivot : (int) $exam->questions()->count();
+    }
+
+    /**
+     * Under question-count pricing: an exam below the threshold is free for
+     * everyone and must never ask for payment.
+     */
+    public static function isFreeBySize(Exam $exam): bool
+    {
+        return self::questionCountPricing()
+            && self::questionCount($exam) < self::freeExamMaxQuestions();
+    }
+
+    /**
      * Is this exam behind the Premium wall?
      * `audience = premium` OR the legacy `is_premium` flag (both spell the
      * same product rule; see Exam::booted()).
@@ -288,8 +329,32 @@ class ExamAccessService
             );
         }
 
+        $premiumDepartmentId = $exam->department_id ?: $user->department_id;
+        $hasDepartmentPremium = DepartmentPremiumService::hasAccess($user, $premiumDepartmentId);
+
+        // ── Question-count pricing (EXAM_FREE_MAX_QUESTIONS, default 50):
+        //   small exam (< threshold)  → free, never paywalled (any category);
+        //   large exam, Premium       → every question;
+        //   large exam, no Premium    → first premium_preview_limit questions.
+        // The audience=premium tag and the department threshold no longer
+        // decide exam access while this rule is on.
+        if (self::questionCountPricing()) {
+            if (self::isFreeBySize($exam)) {
+                return ExamAccessDecision::allow();
+            }
+            if ($hasDepartmentPremium || $user->isTutorial()) {
+                return ExamAccessDecision::allow();
+            }
+
+            return ExamAccessDecision::allow(
+                questionLimit: self::premiumPreviewLimit(),
+                premiumPreview: true,
+            );
+        }
+
         // ── 4./5. Quiz + gaming exams stay Premium-only (existing product rule).
-        if (self::requiresHardPremium($exam) && ! $user->isPremium() && ! $user->isTutorial()) {
+
+        if (self::requiresHardPremium($exam) && ! $hasDepartmentPremium && ! $user->isTutorial()) {
             return ExamAccessDecision::deny(
                 'INSUFFICIENT_ENTITLEMENT',
                 'This exam requires a premium subscription. Please upgrade to access.'
@@ -303,7 +368,7 @@ class ExamAccessService
 
         // Premium content from here on.
 
-        if ($user->isPremium() || $user->isTutorial()) {
+        if ($hasDepartmentPremium || $user->isTutorial()) {
             return ExamAccessDecision::allow();
         }
 

@@ -37,8 +37,6 @@ return [
         // Exam portal previews only — NOT any *.vercel.app
         '/^https:\/\/online-examination-system-.*\.vercel\.app$/',
         '/^http:\/\/localhost:\d+$/',
-        // Vite dev server bound to the loopback IP (127.0.0.1:3000)
-        '/^http:\/\/127\.0\.0\.1:\d+$/',
     ],
 
     'allowed_headers' => [

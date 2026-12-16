@@ -276,24 +276,6 @@ class Exam extends Model
         return $this->belongsTo(Department::class);
     }
 
-    /** Departmental approval record (absent = never submitted). */
-    public function approval()
-    {
-        return $this->hasOne(ExamApproval::class);
-    }
-
-    /** Live and historical invigilator assignments for this exam. */
-    public function invigilatorAssignments()
-    {
-        return $this->hasMany(InvigilatorAssignment::class);
-    }
-
-    /** Invigilation reports (all revisions). */
-    public function examinationReports()
-    {
-        return $this->hasMany(ExaminationReport::class);
-    }
-
     public function course()
     {
         return $this->belongsTo(Course::class);

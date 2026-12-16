@@ -73,7 +73,7 @@ class Topic extends Model
 
     public function subtopics()
     {
-        return $this->hasMany(Subtopic::class)->orderBy('sort_order');
+        return $this->hasMany(SubTopic::class)->orderBy('sort_order');
     }
 
     public function studyMaterials()

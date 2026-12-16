@@ -50,10 +50,19 @@ class EntitlementService
             // and guests get the free 10-question budget. Locked questions are
             // simply never returned, so no solution data leaks.
             if ($model instanceof \App\Models\Exam) {
-                return static::canOpenPremiumExam($user);
+                return static::canOpenPremiumExam($user, $model);
             }
 
             if (! $user) {
+                return false;
+            }
+
+            // Tutorial remains a separate global entitlement for non-exam content.
+            if ($user->isTutorial()) {
+                return true;
+            }
+
+            if (! static::contentBelongsToUserDepartment($user, $model)) {
                 return false;
             }
 
@@ -61,16 +70,27 @@ class EntitlementService
             // refused while the student's department has not reached the
             // available-question threshold (Premium cannot be sold there).
             // Tutorial students and staff are unaffected.
+            if ($user->isTutorial()) {
+                return true;
+            }
+
             if (! static::premiumAvailable($user)) {
                 return false;
             }
 
-            return $user->isPremium() || $user->isTutorial();
+            $departmentId = static::contentDepartmentId($user, $model);
+            return $departmentId !== null && DepartmentPremiumService::hasAccess($user, $departmentId);
         }
 
         // Staff (admin/encoder/teacher) manage content — always allowed.
         if ($user && static::isStaff($user)) {
             return true;
+        }
+
+        // Premium-tagged EXAMS are previewable by guests too (capped by the
+        // guest budget in ExamAccessService) — same rule as the public+flag case.
+        if (! $user && $audience === 'premium' && $model instanceof \App\Models\Exam) {
+            return static::canOpenPremiumExam(null, $model);
         }
 
         if (! $user) {
@@ -85,18 +105,25 @@ class EntitlementService
                 // the Premium threshold has no Premium wall at all. Other
                 // premium content (notes, materials) keeps the strict rule.
                 if ($model instanceof \App\Models\Exam) {
-                    return static::canOpenPremiumExam($user);
+                    return static::canOpenPremiumExam($user, $model);
                 }
 
-                // Tutorial students inherit ALL premium entitlements, but a
-                // department below the Premium question threshold (and not on
-                // the Tutorial package) must not use premium content — the
-                // same rule that blocks its subscriptions.
+                // Tutorial remains a separate global entitlement for non-exam content.
+                if ($user->isTutorial()) {
+                    return true;
+                }
+
+                // A department subscription cannot unlock content owned by another department.
+                if (! static::contentBelongsToUserDepartment($user, $model)) {
+                    return false;
+                }
+
                 if (! static::premiumAvailable($user)) {
                     return false;
                 }
 
-                return $user->isPremium() || $user->isTutorial();
+                $departmentId = static::contentDepartmentId($user, $model);
+            return $departmentId !== null && DepartmentPremiumService::hasAccess($user, $departmentId);
 
             case 'tutorial':
                 return $user->isTutorial();
@@ -122,7 +149,7 @@ class EntitlementService
             if ($user->isTutorial()) {
                 $audiences[] = 'premium';
                 $audiences[] = 'tutorial';
-            } elseif ($user->isPremium()) {
+            } elseif (DepartmentPremiumService::hasAccess($user, $user->department_id)) {
                 $audiences[] = 'premium';
             }
         }
@@ -135,14 +162,56 @@ class EntitlementService
      * Excludes content the user cannot see; includes audience=specific rows
      * the user is explicitly assigned to.
      */
-    public static function applyAudienceFilter($query, ?User $user)
+    /**
+     * @param  int|null  $guestDepartmentId  department a GUEST is browsing
+     *         (mobile "look around before signing up"); ignored for signed-in
+     *         users, whose own department always applies.
+     */
+    public static function applyAudienceFilter($query, ?User $user, ?int $guestDepartmentId = null)
     {
         // Staff see everything.
         if ($user && static::isStaff($user)) {
             return $query;
         }
 
+        // When the content model has a department column, keep other
+        // departments out of the student's discovery list as well as its detail API.
+        $model = $query->getModel();
+        $departmentColumn = $model->qualifyColumn('department_id');
+        $scopeDepartmentId = $user ? $user->department_id : $guestDepartmentId;
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn($model->getTable(), 'department_id')) {
+            $query->where(function ($departmentQuery) use ($scopeDepartmentId, $departmentColumn) {
+                $departmentQuery->whereNull($departmentColumn);
+                if ($scopeDepartmentId) {
+                    $departmentQuery->orWhere($departmentColumn, $scopeDepartmentId);
+                }
+            });
+        }
+
+        if ($model instanceof \App\Models\StudyMaterial) {
+            $courseColumn = $model->qualifyColumn('course_id');
+            $query->where(function ($scope) use ($user, $departmentColumn, $courseColumn) {
+                $scope->where(function ($global) use ($departmentColumn, $courseColumn) {
+                    $global->whereNull($departmentColumn)->whereNull($courseColumn);
+                });
+
+                if ($user?->department_id) {
+                    $scope->orWhere($departmentColumn, $user->department_id)
+                        ->orWhereHas('course.departments', fn ($department) => $department->where('departments.id', $user->department_id));
+                }
+            });
+        }
+
         $visible = static::visibleAudiences($user);
+        // Question-count pricing: exam access is decided by size (first N free),
+        // not by the premium tag, so premium-tagged exams must stay listed —
+        // otherwise free students and guests could never preview or buy them.
+        if ($model instanceof \App\Models\Exam
+            && \App\Services\Exam\ExamAccessService::questionCountPricing()
+            && ! in_array('premium', $visible, true)) {
+            $visible[] = 'premium';
+        }
 
         return $query->where(function ($q) use ($visible, $user) {
             $q->whereIn('audience', $visible);
@@ -176,7 +245,7 @@ class EntitlementService
      *     reached the Premium threshold, because Premium does not exist
      *     there yet).
      */
-    protected static function canOpenPremiumExam(?User $user): bool
+    protected static function canOpenPremiumExam(?User $user, $model = null): bool
     {
         if ($user === null) {
             return true;
@@ -186,13 +255,79 @@ class EntitlementService
             return true;
         }
 
-        // Subscribers (Premium or Tutorial) always keep their access — the
-        // department rule never takes away something they already bought.
-        if ($user->isPremium() || $user->isTutorial()) {
+        // Department ownership is always enforced for students; staff are
+        // the only cross-department bypass.
+        if ($model instanceof \App\Models\Exam && $model->department_id
+            && (! $user->department_id || (int) $model->department_id !== (int) $user->department_id)) {
+            return false;
+        }
+
+        // Tutorial remains its separate legacy entitlement.
+        if ($user->isTutorial()) {
             return true;
         }
 
-        return (bool) $user->department_id;
+        if (! $user->department_id && $model instanceof \App\Models\Exam && $model->department_id) {
+            return false;
+        }
+
+        // Non-subscribers with a department may open the exam for the preview
+        // cap enforced by ExamAccessService. A matching subscription is not
+        // required at this discovery stage.
+        return true;
+    }
+
+    /**
+     * Whether a non-exam content item belongs to the student's department.
+     * Items with no department/course assignment are treated as global.
+     */
+    protected static function contentBelongsToUserDepartment(User $user, $model): bool
+    {
+        $contentDepartmentId = $model->department_id ?? null;
+
+        if ($contentDepartmentId !== null) {
+            return $user->department_id
+                && (int) $contentDepartmentId === (int) $user->department_id;
+        }
+
+        if ($model instanceof \App\Models\StudyMaterial && $model->course_id) {
+            $courseDepartmentIds = $model->course?->departments?->pluck('id')->map(fn ($id) => (int) $id);
+            if ($courseDepartmentIds && $courseDepartmentIds->isNotEmpty()) {
+                return $user->department_id
+                    && $courseDepartmentIds->contains((int) $user->department_id);
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Resolve and validate the department that owns a premium content item.
+     * Content assigned to another department is never unlocked by a student's
+     * subscription, even if the student previously subscribed there.
+     */
+    protected static function contentDepartmentId(User $user, $model): ?int
+    {
+        $contentDepartmentId = $model->department_id ?? null;
+
+        if ($contentDepartmentId === null && $model instanceof \App\Models\StudyMaterial && $model->course_id) {
+            $courseDepartmentIds = $model->course?->departments?->pluck('id')->map(fn ($id) => (int) $id);
+            if ($courseDepartmentIds && $courseDepartmentIds->isNotEmpty()) {
+                return $user->department_id && $courseDepartmentIds->contains((int) $user->department_id)
+                    ? (int) $user->department_id
+                    : null;
+            }
+        }
+
+        if ($contentDepartmentId !== null) {
+            if (! $user->department_id || (int) $contentDepartmentId !== (int) $user->department_id) {
+                return null;
+            }
+
+            return (int) $contentDepartmentId;
+        }
+
+        return $user->department_id ? (int) $user->department_id : null;
     }
 
     /**

@@ -43,6 +43,15 @@ Route::prefix('teacher')->middleware(['auth:sanctum', 'roles:admin,teacher'])->g
     Route::post('/real-exams/{id}/students', [TeacherRealExamController::class, 'assignStudents']);
     Route::delete('/real-exams/{id}/students/{studentId}', [TeacherRealExamController::class, 'unassignStudent']);
 
+    // Department student picker for assignment
+    Route::get('/departments/{departmentId}/students', [TeacherRealExamController::class, 'departmentStudents']);
+
+    // Teacher grading for essay/matching questions
+    Route::post('/real-exams/{examId}/attempts/{attemptId}/grade', [TeacherRealExamController::class, 'gradeAttempt']);
+
+    // Results export
+    Route::get('/real-exams/{examId}/results/export', [\App\Http\Controllers\Api\V1\ResultsExportController::class, 'teacherExport']);
+
     // Bulk student registration (Excel/CSV)
     Route::get('/students/import-template', [TeacherStudentImportController::class, 'template']);
     Route::post('/students/import/preview', [TeacherStudentImportController::class, 'preview'])

@@ -972,7 +972,7 @@ class ExamService
         $message .= '📚 <b>Category:</b> ' . ($exam->category ? ($exam->category->name ?? $exam->category->category_name) : 'N/A') . "\n\n";
         $message .= "<i>Get ahead with our premium challenges!</i>\n";
 
-        $appUrl = config('app.frontend_url', 'https://ofijan.com');
+        $appUrl = config('app.frontend_url') ?? env('NEXT_PUBLIC_FRONTEND_URL') ?? 'https://ofijan.com';
         $message .= "\n<a href=\"{$appUrl}/client/exams/{$exam->id}\">Start Exam Now</a>";
 
         $successCount = 0;

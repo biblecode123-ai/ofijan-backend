@@ -13,25 +13,39 @@ use Illuminate\Support\Facades\Validator;
 class PassageController extends Controller
 {
     /**
-     * Display a listing of passages.
+     * Display a listing of passages created by the authenticated user.
      */
-    public function index()
+    public function index(Request $request)
     {
-        // Don't return full content in list for performance
-        $passages = Passage::select('id', 'title', 'content', 'created_at', 'updated_at')
+        $userId = $request->user()?->id;
+
+        $query = Passage::select('id', 'title', 'content', 'created_by', 'created_at', 'updated_at')
             ->withCount('questions')
-            ->orderBy('created_at', 'desc')
-            ->paginate(15); // eager:ok
+            ->orderBy('created_at', 'desc');
+
+        if ($userId) {
+            $query->where('created_by', $userId);
+        }
+
+        $perPage = (int) $request->input('per_page', 100);
+        $passages = $query->paginate($perPage);
             
         return PassageResource::collection($passages);
     }
 
     /**
-     * Get all passages (simple list for dropdowns).
+     * Get all passages created by the authenticated user.
      */
-    public function listAll()
+    public function listAll(Request $request)
     {
-        $passages = Passage::select('id', 'title')->orderBy('title', 'asc')->get();
+        $userId = $request->user()?->id;
+
+        $query = Passage::select('id', 'title', 'created_by')->orderBy('title', 'asc');
+        if ($userId) {
+            $query->where('created_by', $userId);
+        }
+
+        $passages = $query->get();
         return response()->json([
             'success' => true,
             'data' => $passages
@@ -58,6 +72,7 @@ class PassageController extends Controller
             $passage = Passage::create([
                 'title' => $request->title,
                 'content' => $request->content,
+                'created_by' => $request->user()?->id,
             ]);
 
             if ($request->has('question_ids')) {
@@ -83,6 +98,11 @@ class PassageController extends Controller
     public function update(Request $request, $id)
     {
         $passage = Passage::findOrFail($id);
+        $userId = $request->user()?->id;
+
+        if ($userId && $passage->created_by && (int) $passage->created_by !== (int) $userId) {
+            return response()->json(['message' => 'You can only edit passages created by yourself.'], 403);
+        }
         
         $validator = Validator::make($request->all(), [
             'title' => 'nullable|string|max:255',
@@ -101,11 +121,15 @@ class PassageController extends Controller
     /**
      * Remove the specified passage.
      */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $passage = Passage::findOrFail($id);
+        $userId = $request->user()?->id;
+
+        if ($userId && $passage->created_by && (int) $passage->created_by !== (int) $userId) {
+            return response()->json(['message' => 'You can only delete passages created by yourself.'], 403);
+        }
         
-        // When deleting a passage, questions are automatically unlinked via DB foreign key 'set null'
         $passage->delete();
         
         return response()->json([
@@ -116,12 +140,43 @@ class PassageController extends Controller
 
     /**
      * Get only questions for a specific passage.
+     * PROTECTED: department + Premium preview enforced by middleware and controller logic.
      */
-    public function getQuestions($id)
+    public function getQuestions(Request $request, $id)
     {
         $passage = Passage::findOrFail($id);
-        $questions = $passage->questions()->with(['options', 'topic'])->get();
-        
-        return QuestionResource::collection($questions);
+        $user = $request->user();
+
+        // Department isolation: passage belongs to questions, which belong to topics
+        // We need to check if any of these questions belong to Premium exams
+        // and enforce the preview limit accordingly.
+        $allQuestions = $passage->questions()->with(['options', 'topic'])->get();
+
+        // Apply Premium preview logic using ExamAccessService
+        // Check if any of these questions belong to Premium exams
+        $premiumQuestions = collect();
+        foreach ($allQuestions as $question) {
+            $examQuestions = DB::table('exam_questions')
+                ->where('question_id', $question->id)
+                ->pluck('exam_id');
+            
+            foreach ($examQuestions as $examId) {
+                $exam = \App\Models\Exam::find($examId);
+                if ($exam && \App\Services\Exam\ExamAccessService::isPremiumContent($exam)) {
+                    $premiumQuestions->push($question);
+                    break;
+                }
+            }
+        }
+
+        // If user is not Premium and there are Premium questions, limit to 5 total
+        if ($user && !$user->isPremium() && $premiumQuestions->count() > 0) {
+            $limit = \App\Services\Exam\ExamAccessService::premiumPreviewLimit();
+            if ($allQuestions->count() > $limit) {
+                $allQuestions = $allQuestions->take($limit);
+            }
+        }
+
+        return QuestionResource::collection($allQuestions);
     }
 }

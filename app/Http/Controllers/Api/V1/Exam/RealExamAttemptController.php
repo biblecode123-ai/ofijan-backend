@@ -119,7 +119,7 @@ class RealExamAttemptController extends BaseController
         }
 
         $fresh = $attempt->fresh();
-        $fresh->exam->load(['questions', 'sections.questions', 'instructions']);
+        $fresh->exam->load(['questions.matchingPairs', 'questions.passage', 'sections.questions', 'instructions']);
 
         if (RealExamService::isExpired($fresh)) {
             RealExamService::finalizeExpired($fresh);
@@ -154,17 +154,45 @@ class RealExamAttemptController extends BaseController
                 continue;
             }
 
-            $questions[] = [
+            $qData = [
                 'id'            => $q->id,
                 'order_number'  => $index + 1,
                 'question_text' => $q->question_text,
                 'question_type' => $q->question_type,
                 'points'        => $q->points ?? 1,
+                'question_image'=> $q->question_image,
+                'instructions'  => $q->instructions ? $q->instructions->pluck('content')->implode("\n") : null,
+                'multiple_correct' => $q->question_type === 'multiple_choice' && $q->options->where('is_correct', true)->count() > 1,
+                'passage'       => $q->passage ? [
+                    'id' => $q->passage->id,
+                    'title' => $q->passage->title,
+                    'content' => $q->passage->content,
+                ] : null,
                 'options'       => $q->options->map(fn ($o) => [
                     'id'          => $o->id,
                     'option_text' => $o->option_text,
                 ])->values(),
             ];
+
+            if ($q->question_type === 'matching' && $q->matchingPairs && $q->matchingPairs->isNotEmpty()) {
+                $leftItems = [];
+                $rightItems = [];
+                foreach ($q->matchingPairs as $mp) {
+                    $leftItems[] = ['id' => $mp->id, 'text' => $mp->left_item];
+                    $rightItems[] = ['id' => $mp->id, 'text' => $mp->right_item];
+                }
+                // Stable pseudo-random shuffle seeded by attempt ID and question ID
+                mt_srand($fresh->id + $q->id);
+                shuffle($rightItems);
+                mt_srand();
+
+                $qData['matching_data'] = [
+                    'left_items' => $leftItems,
+                    'right_options' => $rightItems,
+                ];
+            }
+
+            $questions[] = $qData;
         }
 
         $generalInstructions = $fresh->exam->instructions
@@ -333,6 +361,121 @@ class RealExamAttemptController extends BaseController
         }
 
         return $this->successResponse($data, 'Exam submitted.');
+    }
+
+    /**
+     * POST /real-exam-attempts/{attempt}/answers/batch
+     * Batch save answers with version tracking (idempotent upsert).
+     */
+    public function batchSaveAnswers(Request $request, ExamAttempt $attempt): JsonResponse
+    {
+        if ($error = $this->authorizeAttempt($attempt)) {
+            return $error;
+        }
+
+        $request->validate([
+            'answers' => 'required|array|max:200',
+            'answers.*.question_id' => 'required|integer',
+            'answers.*.option_id' => 'nullable|integer',
+            'answers.*.answer_text' => 'nullable|string|max:10000',
+            'answers.*.version' => 'nullable|integer|min:1',
+        ]);
+
+        $fresh = $attempt->fresh();
+
+        if (RealExamService::isExpired($fresh)) {
+            RealExamService::finalizeExpired($fresh);
+
+            return $this->errorResponse('This exam attempt has expired.', 423);
+        }
+
+        if ($fresh->attempt_status !== 'active') {
+            return $this->errorResponse('This exam attempt has ended.', 423);
+        }
+
+        // Verify all questions belong to this exam
+        $questionIds = $fresh->exam->questions()->pluck('id')->toArray();
+        $invalidQuestions = collect($request->answers)
+            ->pluck('question_id')
+            ->diff($questionIds);
+
+        if ($invalidQuestions->isNotEmpty()) {
+            return $this->errorResponse(
+                'Some questions do not belong to this exam.',
+                422
+            );
+        }
+
+        DB::beginTransaction();
+        try {
+            $savedAnswers = [];
+            $skippedAnswers = [];
+
+            foreach ($request->answers as $answerData) {
+                $questionId = $answerData['question_id'];
+                $optionId = $answerData['option_id'] ?? null;
+                $answerText = $answerData['answer_text'] ?? null;
+                $clientVersion = $answerData['version'] ?? 1;
+
+                // Skip if no value provided
+                if ($optionId === null && $answerText === null) {
+                    $skippedAnswers[] = $questionId;
+                    continue;
+                }
+
+                // Check existing answer
+                $existingAnswer = \App\Models\StudentAnswer::where('attempt_id', $fresh->id)
+                    ->where('question_id', $questionId)
+                    ->lockForUpdate()
+                    ->first();
+
+                // Version conflict check
+                if ($existingAnswer && $existingAnswer->version > $clientVersion) {
+                    // Server version is newer - skip this answer
+                    $skippedAnswers[] = $questionId;
+                    continue;
+                }
+
+                // Upsert with version increment
+                $newVersion = $existingAnswer ? $existingAnswer->version + 1 : 1;
+
+                \App\Models\StudentAnswer::updateOrCreate(
+                    [
+                        'attempt_id' => $fresh->id,
+                        'question_id' => $questionId,
+                    ],
+                    [
+                        'selected_option_id' => $optionId,
+                        'answer_text' => $answerText,
+                        'version' => $newVersion,
+                        'last_synced_at' => now(),
+                        'answered_at' => $existingAnswer?->answered_at ?? now(),
+                    ]
+                );
+
+                $savedAnswers[] = [
+                    'question_id' => $questionId,
+                    'version' => $newVersion,
+                ];
+            }
+
+            DB::commit();
+
+            return $this->successResponse([
+                'saved_count' => count($savedAnswers),
+                'skipped_count' => count($skippedAnswers),
+                'saved_answers' => $savedAnswers,
+                'skipped_question_ids' => $skippedAnswers,
+            ], 'Answers saved successfully.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Log::error('Real exam batch save answers failed: ' . $e->getMessage(), [
+                'attempt_id' => $fresh->id,
+                'user_id' => $request->user()->id,
+            ]);
+
+            return $this->errorResponse('Failed to save answers.', 500);
+        }
     }
 
     /**

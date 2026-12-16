@@ -93,39 +93,9 @@ class PaymentService
 
     public function approve(SubscriptionPayment $payment, User $admin): SubscriptionPayment
     {
-        $payment->update([
-            'status' => 'approved',
-            'admin_id' => $admin->id,
-        ]);
-
-        $plan = $payment->plan;
-        $user = $payment->user;
-
-        $startDate = now();
-        $endDate = now()->addDays($plan->duration_days);
-
-        Subscription::create([
-            'user_id' => $user->id,
-            'plan_id' => $plan->id,
-            'start_date' => $startDate,
-            'end_date' => $endDate,
-            'status' => 'active',
-            'source' => 'payment',
-            'created_by' => $admin->id,
-        ]);
-
-        $user->update([
-            'is_premium' => true,
-            'premium_expires_at' => $endDate,
-        ]);
-
-        try {
-            $this->telegramService->notifyAdmins("✅ <b>Payment Approved!</b>\n\nUser: {$user->name}\nPremium status activated until: " . $endDate->format('M d, Y'));
-        } catch (\Exception $e) {
-            Log::error("Telegram notification failed: " . $e->getMessage());
-        }
-
-        return $payment->fresh();
+        // Use the single approval authority so every payment path copies the
+        // immutable department snapshot and receives the same idempotency guards.
+        return $this->subscriptionPaymentService->approvePayment($payment->id, $admin);
     }
 
     public function reject(SubscriptionPayment $payment, User $admin): SubscriptionPayment

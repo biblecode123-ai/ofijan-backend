@@ -49,13 +49,117 @@ class QuestionController extends BaseController
             // link to exams only through the exam_questions pivot (there is no
             // exam_id column), so without this eager load the pages cannot
             // attribute questions to exams/departments at all.
-            $questions = Question::with(['topic', 'options', 'createdBy', 'instructions', 'passage.instructions', 'group.instructions', 'exam'])
-                ->orderBy('created_at', 'desc')
-                ->paginate($perPage);
+            $query = Question::with([
+                'topic.chapter.course',
+                'subTopic.topic.chapter.course',
+                'options', 'createdBy', 'instructions', 'passage.instructions',
+                'group.instructions', 'exam', 'matchingPairs',
+            ]);
+
+            // Hierarchy filters use the canonical SubTopic -> Topic -> Chapter -> Course chain.
+            // Parent-level filters intentionally include every descendant question.
+            $hierarchyFilters = [
+                'sub_topic_id' => ['subTopic', 'sub_topic_id'],
+                'topic_id' => ['subTopic.topic', 'topic_id'],
+                'chapter_id' => ['subTopic.topic.chapter', 'chapter_id'],
+                'course_id' => ['subTopic.topic.chapter.course', 'course_id'],
+            ];
+            foreach ($hierarchyFilters as $parameter => [$relation, $column]) {
+                if ($request->filled($parameter)) {
+                    $id = (int) $request->input($parameter);
+                    $query->where(function ($filter) use ($relation, $column, $id) {
+                        // Direct classification fields cover questions created at
+                        // topic/chapter/course level; the relation path also finds
+                        // older records whose ancestor fields were not populated.
+                        $filter->where("questions.{$column}", $id)
+                            ->orWhereHas($relation, fn ($related) => $related->where('id', $id));
+                    });
+                }
+            }
+
+            if ($request->filled('theme_id')) {
+                $themeId = (int) $request->input('theme_id');
+                $query->where(function ($filter) use ($themeId) {
+                    $filter->whereHas('course', function ($courseQuery) use ($themeId) {
+                        $courseQuery->whereIn('courses.id', function ($mapping) use ($themeId) {
+                            $mapping->select('course_id')->from('blueprint_courses')
+                                ->where('blueprint_theme_id', $themeId);
+                        });
+                    })->orWhereHas('subTopic.topic.chapter.course', function ($courseQuery) use ($themeId) {
+                        $courseQuery->whereIn('courses.id', function ($mapping) use ($themeId) {
+                            $mapping->select('course_id')->from('blueprint_courses')
+                                ->where('blueprint_theme_id', $themeId);
+                        });
+                    });
+                });
+            }
+
+            if ($request->filled('blueprint_id')) {
+                $blueprintId = (int) $request->input('blueprint_id');
+                $courseMatchesBlueprint = function ($courseQuery) use ($blueprintId) {
+                    $courseQuery->where(function ($mappingQuery) use ($blueprintId) {
+                        $mappingQuery->whereIn('courses.id', function ($mapping) use ($blueprintId) {
+                            $mapping->select('course_id')->from('blueprint_areas')
+                                ->where('blueprint_id', $blueprintId)->whereNotNull('course_id');
+                        })->orWhereIn('courses.id', function ($mapping) use ($blueprintId) {
+                            // Legacy blueprint structure: Blueprint -> Theme -> BlueprintCourse -> Course.
+                            $mapping->select('blueprint_courses.course_id')
+                                ->from('blueprint_courses')
+                                ->join('blueprint_themes', 'blueprint_themes.id', '=', 'blueprint_courses.blueprint_theme_id')
+                                ->where('blueprint_themes.blueprint_id', $blueprintId);
+                        });
+                    });
+                };
+                $query->where(function ($filter) use ($courseMatchesBlueprint) {
+                    $filter->whereHas('course', $courseMatchesBlueprint)
+                        ->orWhereHas('subTopic.topic.chapter.course', $courseMatchesBlueprint);
+                });
+            }
+
+            if ($request->filled('exam_id')) {
+                $examId = (int) $request->input('exam_id');
+                $query->whereHas('exams', fn ($q) => $q->where('exams.id', $examId));
+            }
+            if ($request->filled('question_type')) {
+                $query->where('question_type', $request->input('question_type'));
+            }
+            if ($request->filled('difficulty')) {
+                $query->where('difficulty', $request->input('difficulty'));
+            }
+            if ($request->filled('approved')) {
+                $query->where('approved', filter_var($request->input('approved'), FILTER_VALIDATE_BOOLEAN));
+            }
+            $questions = $query->orderByDesc('created_at')->orderByDesc('id')->paginate($perPage)->withQueryString();
 
             return $this->paginatedResponse($questions, 'Questions retrieved successfully');
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to load questions', $e);
+        }
+    }
+
+    /** Check for duplicate questions within the destination exam's department. */
+    public function checkDuplicates(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'exam_id' => 'required|integer|exists:exams,id',
+            'question_text' => 'required|string',
+            'exclude_question_id' => 'nullable|integer|exists:questions,id',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors()->toArray());
+        }
+
+        try {
+            $result = app(\App\Services\Question\DuplicateQuestionDetectionService::class)->check(
+                (int) $request->input('exam_id'),
+                (string) $request->input('question_text'),
+                $request->filled('exclude_question_id') ? (int) $request->input('exclude_question_id') : null
+            );
+
+            return $this->successResponse($result, 'Duplicate check completed');
+        } catch (\Throwable $e) {
+            return $this->serverErrorResponse('Failed to check question duplicates', $e);
         }
     }
 
@@ -94,6 +198,14 @@ class QuestionController extends BaseController
             'matching_pairs' => 'nullable|array',
             'matching_pairs.*.left_item' => 'required_with:matching_pairs|string',
             'matching_pairs.*.right_item' => 'required_with:matching_pairs|string',
+            'matching_data' => 'nullable|array',
+            'matching_data.left_items' => 'required_with:matching_data|array',
+            'matching_data.left_items.*.text' => 'required_with:matching_data|string',
+            'matching_data.left_items.*.correct_option_id' => 'required_with:matching_data|integer',
+            'matching_data.right_options' => 'required_with:matching_data|array',
+            'matching_data.right_options.*.text' => 'required_with:matching_data|string',
+            'images' => 'nullable|array',
+            'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
             'options' => 'nullable|array',
             'options.*.option_text' => 'required_with:options|string',
             'options.*.is_correct' => 'required_with:options|boolean',
@@ -110,9 +222,78 @@ class QuestionController extends BaseController
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
+        // Block exact duplicates within the destination department.
+        // Near matches are returned by the check endpoint as review warnings.
+        try {
+            if ($request->filled('exam_id')) {
+                $duplicateCheck = app(\App\Services\Question\DuplicateQuestionDetectionService::class)->check(
+                    (int) $request->input('exam_id'),
+                    (string) $request->input('question_text')
+                );
+                if (! empty($duplicateCheck['exact_duplicates'])) {
+                    return response()->json([
+                        'success' => false,
+                        'code' => 'QUESTION_DUPLICATE',
+                        'message' => 'An identical question already exists in this department.',
+                        'data' => $duplicateCheck,
+                    ], 409);
+                }
+            }
+        } catch (\Throwable $e) {
+            return $this->serverErrorResponse('Failed to verify question uniqueness', $e);
+        }
+
         try {
             $result = DB::transaction(function () use ($request) {
-                $questionData = $request->except(['images', 'topic', 'matching_pairs', 'options']);
+                $questionData = $request->except(['images', 'topic', 'matching_pairs', 'options', 'matching_data']);
+
+                // Subtopic is optional. When supplied, it is authoritative and its
+                // ancestors are derived. Otherwise retain valid classification at
+                // topic, chapter, or course level without inventing a General topic.
+                if ($request->filled('sub_topic_id')) {
+                    $subTopic = \App\Models\SubTopic::with('topic.chapter.course')->findOrFail((int) $request->input('sub_topic_id'));
+                    $topic = $subTopic->topic;
+                    $chapter = $topic?->chapter;
+                    $course = $chapter?->course;
+                    if (! $topic || ! $chapter || ! $course) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'sub_topic_id' => ['The selected subtopic must belong to a valid Topic → Chapter → Course hierarchy.'],
+                        ]);
+                    }
+                    foreach (['topic_id' => $topic->id, 'chapter_id' => $chapter->id, 'course_id' => $course->id] as $field => $derivedId) {
+                        if ($request->filled($field) && (int) $request->input($field) !== (int) $derivedId) {
+                            throw \Illuminate\Validation\ValidationException::withMessages([
+                                $field => ['This value does not match the selected subtopic hierarchy.'],
+                            ]);
+                        }
+                    }
+                    $questionData['sub_topic_id'] = $subTopic->id;
+                    $questionData['topic_id'] = $topic->id;
+                    $questionData['chapter_id'] = $chapter->id;
+                    $questionData['course_id'] = $course->id;
+                } elseif ($request->filled('topic_id')) {
+                    $topic = \App\Models\Topic::with('chapter.course')->findOrFail((int) $request->input('topic_id'));
+                    if ($request->filled('chapter_id') && (int) $request->input('chapter_id') !== (int) $topic->chapter_id) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'chapter_id' => ['Chapter does not belong to the selected topic.'],
+                        ]);
+                    }
+                    if ($request->filled('course_id') && (int) $request->input('course_id') !== (int) $topic->chapter?->course_id) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'course_id' => ['Course does not belong to the selected topic.'],
+                        ]);
+                    }
+                    $questionData['chapter_id'] = $topic->chapter_id;
+                    $questionData['course_id'] = $topic->chapter?->course_id;
+                } elseif ($request->filled('chapter_id')) {
+                    $chapter = \App\Models\Chapter::with('course')->findOrFail((int) $request->input('chapter_id'));
+                    if ($request->filled('course_id') && (int) $request->input('course_id') !== (int) $chapter->course_id) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'course_id' => ['Course does not belong to the selected chapter.'],
+                        ]);
+                    }
+                    $questionData['course_id'] = $chapter->course_id;
+                }
 
                 if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
                     try {
@@ -139,29 +320,10 @@ class QuestionController extends BaseController
                         ->max('order_number') + 1;
                 }
 
-                // Resolve a topic so every question is always linked to a valid topic_id.
-                // The QuestionObserver requires a topic_id; the frontend may send either a
-                // numeric topic_id, a topic name string (topic / topic_name), or nothing at all.
-                if (empty($questionData['topic_id'])) {
-                    $topicName = trim((string) ($request->input('topic') ?? $request->input('topic_name') ?? ''));
-                    if ($topicName !== '') {
-                        $topic = \App\Models\Topic::firstOrCreate(
-                            ['topic_name' => $topicName],
-                            ['subject' => null, 'description' => null, 'is_active' => true]
-                        );
-                        $questionData['topic_id'] = $topic->id;
-                    }
-                }
-
-                if (empty($questionData['topic_id'])) {
-                    $topic = \App\Models\Topic::firstOrCreate(
-                        ['topic_name' => 'General'],
-                        ['subject' => null, 'description' => null, 'is_active' => true]
-                    );
-                    $questionData['topic_id'] = $topic->id;
-                }
-
+                // Optional subtopic classification was resolved above when supplied.
                 unset($questionData['topic'], $questionData['topic_name']);
+
+
 
                 $question = Question::create($questionData);
 
@@ -177,12 +339,43 @@ class QuestionController extends BaseController
                 }
 
                 if ($request->question_type === 'matching' && $request->has('matching_pairs')) {
+                    $pairsMap = [];
                     foreach ($request->matching_pairs as $pair) {
                         MatchingPair::create([
                             'question_id' => $question->id,
                             'left_item' => $pair['left_item'],
                             'right_item' => $pair['right_item'],
                         ]);
+                        $pairsMap[trim($pair['left_item'])] = trim($pair['right_item']);
+                    }
+                    if (empty($question->answer) && !empty($pairsMap)) {
+                        $question->update(['answer' => json_encode($pairsMap)]);
+                    }
+                }
+
+                // Handle new matching_data format (Column A / Column B)
+                if ($request->question_type === 'matching' && $request->has('matching_data')) {
+                    $matchingData = $request->matching_data;
+                    $question->matching_data = $matchingData;
+
+                    // Also create legacy matching_pairs for backward compatibility
+                    $pairsMap = [];
+                    if (isset($matchingData['left_items']) && isset($matchingData['right_options'])) {
+                        foreach ($matchingData['left_items'] as $leftItem) {
+                            $rightOptionIndex = $leftItem['correct_option_id'] ?? null;
+                            if ($rightOptionIndex !== null && isset($matchingData['right_options'][$rightOptionIndex])) {
+                                $rightText = $matchingData['right_options'][$rightOptionIndex]['text'];
+                                MatchingPair::create([
+                                    'question_id' => $question->id,
+                                    'left_item' => $leftItem['text'],
+                                    'right_item' => $rightText,
+                                ]);
+                                $pairsMap[trim($leftItem['text'])] = trim($rightText);
+                            }
+                        }
+                    }
+                    if (empty($question->answer) && !empty($pairsMap)) {
+                        $question->update(['answer' => json_encode($pairsMap)]);
                     }
                 }
 
@@ -216,6 +409,8 @@ class QuestionController extends BaseController
             });
 
             return $this->createdResponse($result, 'Question created successfully');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return $this->validationErrorResponse($e->errors());
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to create question', $e);
         }
@@ -230,6 +425,10 @@ class QuestionController extends BaseController
             'images' => 'required|array|min:1',
             'images.*' => 'required|image|max:10240|mimes:jpg,jpeg,png,webp',
             'exam_id' => 'required|integer|exists:exams,id',
+            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
+            'topic_id' => 'nullable|integer|exists:topics,id',
+            'chapter_id' => 'nullable|integer|exists:chapters,id',
+            'course_id' => 'nullable|integer|exists:courses,id',
             'question_type' => 'required|in:multiple_choice,true_false,essay,blank',
             'question_text' => 'required|string',
             'points' => 'nullable|integer|min:1',
@@ -253,11 +452,52 @@ class QuestionController extends BaseController
                     ->where('exam_id', $examId)
                     ->max('order_number') ?? 0;
 
-                // Get or create default topic
-                $topic = \App\Models\Topic::firstOrCreate(
-                    ['topic_name' => 'General'],
-                    ['subject' => null, 'description' => null, 'is_active' => true]
-                );
+                // Subtopic is optional for image-based question creation.
+                $classification = [
+                    'sub_topic_id' => null,
+                    'topic_id' => $request->input('topic_id'),
+                    'chapter_id' => $request->input('chapter_id'),
+                    'course_id' => $request->input('course_id'),
+                ];
+                if ($request->filled('sub_topic_id')) {
+                    $subTopic = \App\Models\SubTopic::with('topic.chapter.course')->findOrFail((int) $request->input('sub_topic_id'));
+                    $topic = $subTopic->topic;
+                    $chapter = $topic?->chapter;
+                    $course = $chapter?->course;
+                    if (! $topic || ! $chapter || ! $course) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'sub_topic_id' => ['The selected subtopic must belong to a valid Topic → Chapter → Course hierarchy.'],
+                        ]);
+                    }
+                    $classification = [
+                        'sub_topic_id' => $subTopic->id,
+                        'topic_id' => $topic->id,
+                        'chapter_id' => $chapter->id,
+                        'course_id' => $course->id,
+                    ];
+                } elseif ($request->filled('topic_id')) {
+                    $topic = \App\Models\Topic::with('chapter.course')->findOrFail((int) $request->input('topic_id'));
+                    if ($request->filled('chapter_id') && (int) $request->input('chapter_id') !== (int) $topic->chapter_id) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'chapter_id' => ['Chapter does not belong to the selected topic.'],
+                        ]);
+                    }
+                    if ($request->filled('course_id') && (int) $request->input('course_id') !== (int) $topic->chapter?->course_id) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'course_id' => ['Course does not belong to the selected topic.'],
+                        ]);
+                    }
+                    $classification['chapter_id'] = $topic->chapter_id;
+                    $classification['course_id'] = $topic->chapter?->course_id;
+                } elseif ($request->filled('chapter_id')) {
+                    $chapter = \App\Models\Chapter::with('course')->findOrFail((int) $request->input('chapter_id'));
+                    if ($request->filled('course_id') && (int) $request->input('course_id') !== (int) $chapter->course_id) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'course_id' => ['Course does not belong to the selected chapter.'],
+                        ]);
+                    }
+                    $classification['course_id'] = $chapter->course_id;
+                }
 
                 $createdQuestions = [];
                 $failedImages = [];
@@ -278,7 +518,10 @@ class QuestionController extends BaseController
                             'question_text' => $questionText,
                             'question_type' => $questionType,
                             'exam_id' => $examId,
-                            'topic_id' => $topic->id,
+                            'sub_topic_id' => $classification['sub_topic_id'],
+                            'topic_id' => $classification['topic_id'],
+                            'chapter_id' => $classification['chapter_id'],
+                            'course_id' => $classification['course_id'],
                             'created_by' => $userId,
                             'points' => $points,
                             'approved' => true,
@@ -343,6 +586,8 @@ class QuestionController extends BaseController
 
             return $this->createdResponse($result, "Successfully created {$result['created_count']} questions");
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return $this->validationErrorResponse($e->errors());
         } catch (\Exception $e) {
             Log::error('Bulk image upload failed: ' . $e->getMessage());
             return $this->serverErrorResponse('Failed to bulk upload images', $e);
@@ -355,7 +600,7 @@ class QuestionController extends BaseController
     public function show($id): JsonResponse
     {
         try {
-            $question = Question::with(['topic', 'options', 'createdBy', 'images', 'questionStats', 'instructions', 'passage.instructions', 'group.instructions'])->findOrFail($id);
+            $question = Question::with(['topic', 'options', 'createdBy', 'images', 'questionStats', 'instructions', 'passage.instructions', 'group.instructions', 'matchingPairs'])->findOrFail($id);
             return $this->successResponse(new QuestionResource($question), 'Question retrieved successfully');
         } catch (\Exception $e) {
             return $this->notFoundResponse('Question not found');
@@ -381,6 +626,14 @@ class QuestionController extends BaseController
             'matching_pairs' => 'nullable|array',
             'matching_pairs.*.left_item' => 'required_with:matching_pairs|string',
             'matching_pairs.*.right_item' => 'required_with:matching_pairs|string',
+            'matching_data' => 'nullable|array',
+            'matching_data.left_items' => 'required_with:matching_data|array',
+            'matching_data.left_items.*.text' => 'required_with:matching_data|string',
+            'matching_data.left_items.*.correct_option_id' => 'required_with:matching_data|integer',
+            'matching_data.right_options' => 'required_with:matching_data|array',
+            'matching_data.right_options.*.text' => 'required_with:matching_data|string',
+            'images' => 'nullable|array',
+            'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
             'options' => 'nullable|array',
             'options.*.option_text' => 'required_with:options|string',
             'options.*.is_correct' => 'required_with:options|boolean',
@@ -389,7 +642,7 @@ class QuestionController extends BaseController
             'answer' => 'nullable|string',
             'course_id' => 'nullable|integer|exists:courses,id',
             'chapter_id' => 'nullable|integer|exists:chapters,id',
-            'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
+            'sub_topic_id' => 'sometimes|nullable|integer|exists:sub_topics,id',
             'knowledge_domain' => 'nullable|string',
         ]);
 
@@ -399,10 +652,70 @@ class QuestionController extends BaseController
 
         try {
             $question = Question::findOrFail($id);
+            if ($request->filled('question_text')) {
+                $destinationExamIds = $request->filled('exam_id')
+                    ? [(int) $request->input('exam_id')]
+                    : $question->exams()->pluck('exams.id')->map(fn ($examId) => (int) $examId)->all();
+
+                foreach (array_unique($destinationExamIds) as $destinationExamId) {
+                    $duplicateCheck = app(\App\Services\Question\DuplicateQuestionDetectionService::class)->check(
+                        $destinationExamId,
+                        (string) $request->input('question_text'),
+                        (int) $question->id
+                    );
+                    if (! empty($duplicateCheck['exact_duplicates'])) {
+                        return response()->json([
+                            'success' => false,
+                            'code' => 'QUESTION_DUPLICATE',
+                            'message' => 'An identical question already exists in this department.',
+                            'data' => $duplicateCheck,
+                        ], 409);
+                    }
+                }
+            }
 
             $result = DB::transaction(function () use ($request, $question) {
-                $questionData = $request->except(['matching_pairs', 'options']);
-                 // Map frontend field names to database columns
+                $questionData = $request->except(['matching_pairs', 'options', 'matching_data']);
+
+                if ($request->exists('sub_topic_id') && $request->filled('sub_topic_id')) {
+                    $subTopic = \App\Models\SubTopic::with('topic.chapter.course')->findOrFail((int) $request->input('sub_topic_id'));
+                    $topic = $subTopic->topic;
+                    $chapter = $topic?->chapter;
+                    $course = $chapter?->course;
+                    if (! $topic || ! $chapter || ! $course) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'sub_topic_id' => ['The selected subtopic must belong to a valid Topic → Chapter → Course hierarchy.'],
+                        ]);
+                    }
+                    foreach (['topic_id' => $topic->id, 'chapter_id' => $chapter->id, 'course_id' => $course->id] as $field => $derivedId) {
+                        if ($request->filled($field) && (int) $request->input($field) !== (int) $derivedId) {
+                            throw \Illuminate\Validation\ValidationException::withMessages([
+                                $field => ['This value does not match the selected subtopic hierarchy.'],
+                            ]);
+                        }
+                    }
+                    $questionData['topic_id'] = $topic->id;
+                    $questionData['chapter_id'] = $chapter->id;
+                    $questionData['course_id'] = $course->id;
+                } elseif ($request->filled('topic_id') || $request->filled('chapter_id') || $request->filled('course_id')) {
+                    // Subtopic is optional; validate any supplied parent chain without forcing a subtopic.
+                    if ($request->filled('topic_id')) {
+                        $topic = \App\Models\Topic::with('chapter.course')->findOrFail((int) $request->input('topic_id'));
+                        if ($request->filled('chapter_id') && (int) $request->input('chapter_id') !== (int) $topic->chapter_id) {
+                            throw \Illuminate\Validation\ValidationException::withMessages(['chapter_id' => ['Chapter does not belong to the selected topic.']]);
+                        }
+                        if ($request->filled('course_id') && (int) $request->input('course_id') !== (int) $topic->chapter?->course_id) {
+                            throw \Illuminate\Validation\ValidationException::withMessages(['course_id' => ['Course does not belong to the selected topic.']]);
+                        }
+                        $questionData['chapter_id'] = $topic->chapter_id;
+                        $questionData['course_id'] = $topic->chapter?->course_id;
+                    }
+                    if ($request->exists('sub_topic_id') && $request->input('sub_topic_id') === null) {
+                        $questionData['sub_topic_id'] = null;
+                    }
+                }
+
+                // Map frontend field names to database columns
                 if (isset($questionData['knowledge_domain'])) {
                     $questionData['domain'] = $questionData['knowledge_domain'];
                     unset($questionData['knowledge_domain']);
@@ -431,12 +744,44 @@ class QuestionController extends BaseController
 
                 if ($request->has('matching_pairs')) {
                     $question->matchingPairs()->delete();
+                    $pairsMap = [];
                     foreach ($request->matching_pairs as $pair) {
                         MatchingPair::create([
                             'question_id' => $question->id,
                             'left_item' => $pair['left_item'],
                             'right_item' => $pair['right_item'],
                         ]);
+                        $pairsMap[trim($pair['left_item'])] = trim($pair['right_item']);
+                    }
+                    if (!empty($pairsMap)) {
+                        $question->update(['answer' => json_encode($pairsMap)]);
+                    }
+                }
+
+                // Handle new matching_data format (Column A / Column B)
+                if ($request->has('matching_data')) {
+                    $matchingData = $request->matching_data;
+                    $question->matching_data = $matchingData;
+
+                    // Delete existing matching_pairs and recreate for backward compatibility
+                    $question->matchingPairs()->delete();
+                    $pairsMap = [];
+                    if (isset($matchingData['left_items']) && isset($matchingData['right_options'])) {
+                        foreach ($matchingData['left_items'] as $leftItem) {
+                            $rightOptionIndex = $leftItem['correct_option_id'] ?? null;
+                            if ($rightOptionIndex !== null && isset($matchingData['right_options'][$rightOptionIndex])) {
+                                $rightText = $matchingData['right_options'][$rightOptionIndex]['text'];
+                                MatchingPair::create([
+                                    'question_id' => $question->id,
+                                    'left_item' => $leftItem['text'],
+                                    'right_item' => $rightText,
+                                ]);
+                                $pairsMap[trim($leftItem['text'])] = trim($rightText);
+                            }
+                        }
+                    }
+                    if (!empty($pairsMap)) {
+                        $question->update(['answer' => json_encode($pairsMap)]);
                     }
                 }
 
@@ -457,6 +802,8 @@ class QuestionController extends BaseController
             });
 
             return $this->successResponse($result, 'Question updated successfully');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return $this->validationErrorResponse($e->errors());
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to update question', $e);
         }
@@ -1023,6 +1370,48 @@ class QuestionController extends BaseController
 
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors()->toArray());
+        }
+
+        // Check persisted and in-batch duplicates before opening the transaction.
+        try {
+            $duplicateService = app(\App\Services\Question\DuplicateQuestionDetectionService::class);
+            $seenInBatch = [];
+            foreach ($request->input('questions', []) as $questionInput) {
+                $destinationExamId = (int) ($questionInput['exam_id'] ?? 0);
+                if (! $destinationExamId) {
+                    continue;
+                }
+
+                $duplicateCheck = $duplicateService->check(
+                    $destinationExamId,
+                    (string) $questionInput['question_text']
+                );
+                if (! empty($duplicateCheck['exact_duplicates'])) {
+                    return response()->json([
+                        'success' => false,
+                        'code' => 'QUESTION_DUPLICATE',
+                        'message' => 'An identical question already exists in this department.',
+                        'data' => $duplicateCheck,
+                    ], 409);
+                }
+
+                $departmentId = $duplicateCheck['department_id'] ?? null;
+                if ($departmentId !== null) {
+                    $normalized = $duplicateService->normalizeText((string) $questionInput['question_text']);
+                    $batchKey = $departmentId.':'.hash('sha256', $normalized);
+                    if (isset($seenInBatch[$batchKey])) {
+                        return response()->json([
+                            'success' => false,
+                            'code' => 'QUESTION_DUPLICATE_IN_IMPORT',
+                            'message' => 'The import contains the same question more than once in this department.',
+                            'data' => ['first_item_index' => $seenInBatch[$batchKey]],
+                        ], 409);
+                    }
+                    $seenInBatch[$batchKey] = count($seenInBatch);
+                }
+            }
+        } catch (\Throwable $e) {
+            return $this->serverErrorResponse('Failed to verify imported question uniqueness', $e);
         }
 
         try {

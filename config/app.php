@@ -62,7 +62,7 @@ return [
     // Reads FRONTEND_URL first (the documented key on all environments);
     // APP_FRONTEND_URL is honoured as a legacy alias, and APP_URL only as a
     // last resort for single-domain deployments.
-    'frontend_url' => env('FRONTEND_URL', env('APP_FRONTEND_URL', env('NEXT_PUBLIC_FRONTEND_URL', env('APP_URL', 'http://localhost')))),
+    'frontend_url' => env('FRONTEND_URL', env('APP_FRONTEND_URL', env('APP_URL', 'http://localhost'))),
 
     // The CMS (Next.js) deployment that owns the login page. The API root
     // hands visitors over to <cms_url>/login. Override with CMS_URL when the

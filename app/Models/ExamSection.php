@@ -76,18 +76,6 @@ class ExamSection extends Model
         return $this->belongsTo(Exam::class, 'exam_id');
     }
 
-    /** Invigilators assigned to this section. */
-    public function invigilatorAssignments()
-    {
-        return $this->hasMany(InvigilatorAssignment::class, 'exam_section_id');
-    }
-
-    /** Invigilation reports filed for this section. */
-    public function examinationReports()
-    {
-        return $this->hasMany(ExaminationReport::class, 'exam_section_id');
-    }
-
     /**
      * Get the questions associated with this section.
      */

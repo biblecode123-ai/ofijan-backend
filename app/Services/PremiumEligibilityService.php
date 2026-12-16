@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Question;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Department Premium eligibility rule.
@@ -13,8 +14,6 @@ use App\Models\User;
  * threshold (config: services.premium.min_questions, default 400).
  *
  * An "available" question is one students can actually use:
- *   - published            → questions.approved = true (draft/unapproved
- *                            questions never count)
  *   - not deleted          → questions.deleted_at IS NULL (soft deletes)
  *   - assigned to the dept → reachable through the curriculum chain
  *                            (question → topic → chapter → course →
@@ -22,6 +21,16 @@ use App\Models\User;
  *                            department's non-deleted exams
  *                            (exam_questions → exams; the Exam model's
  *                            soft-delete scope applies automatically).
+ *   - published            → for curriculum-chain questions only:
+ *                            questions.approved = true (an unreviewed draft
+ *                            in the bank does not count).
+ *
+ * Questions attached to a non-deleted exam are ALREADY live content: the exam
+ * question endpoints serve them to students regardless of `approved` (see
+ * PublicExamController::getQuestions), so excluding them made the count
+ * advertise "0 questions" for departments whose exams students practise
+ * every day. The moderation flag only gates the question bank/curriculum
+ * surfaces, so it is applied to that channel alone.
  *
  * Nothing here ever moves free questions behind the Premium wall — the rule
  * only gates subscriptions and premium entitlements. Department names and
@@ -39,15 +48,34 @@ class PremiumEligibilityService
     /** Configured threshold (never hardcoded anywhere else). */
     public static function minQuestions(): int
     {
-        return max(0, (int) config('services.premium.min_questions', self::DEFAULT_MIN_QUESTIONS));
+        $configured = max(0, (int) config('services.premium.min_questions', self::DEFAULT_MIN_QUESTIONS));
+
+        // Question-count pricing paywalls any exam with >= N questions, so any
+        // department that HAS such an exam (its pool is then >= N) must be
+        // able to buy Premium — otherwise a student hits the paywall and is
+        // refused at checkout.
+        $freeMax = \App\Services\Exam\ExamAccessService::freeExamMaxQuestions();
+
+        return $freeMax > 0 ? min($configured, $freeMax) : $configured;
     }
 
-    /** The exact student-facing message; threshold interpolated dynamically. */
-    public static function unavailableMessage(?int $minQuestions = null): string
+    /**
+     * Student-facing eligibility message with the real department count.
+     * The threshold and remaining count are calculated dynamically.
+     */
+    public static function unavailableMessage(?int $minQuestions = null, ?int $availableQuestions = null): string
     {
         $min = $minQuestions ?? self::minQuestions();
 
-        return "Premium is not available yet for this department. We are adding more questions and study materials. Premium will become available when this department reaches {$min} questions.";
+        if ($availableQuestions === null) {
+            return "Premium is not available for this department yet. It will become available when the department reaches the minimum of {$min} available questions.";
+        }
+
+        $remaining = max(0, $min - $availableQuestions);
+        $questionLabel = $availableQuestions === 1 ? 'question' : 'questions';
+        $remainingLabel = $remaining === 1 ? 'more question' : 'more questions';
+
+        return "Premium is not available for your department yet. Your department currently has {$availableQuestions} available {$questionLabel}; {$remaining} {$remainingLabel} needed to reach the {$min}-question minimum. You can continue using the free features and check again after more questions are added.";
     }
 
     /**
@@ -56,14 +84,18 @@ class PremiumEligibilityService
     public static function availableQuestionCount(int $departmentId): int
     {
         return Question::query()
-            ->where('questions.approved', true)
             ->whereNull('questions.deleted_at')
             ->where(function ($query) use ($departmentId) {
                 $query
-                    ->whereHas(
-                        'topic.chapter.course.departments',
-                        fn ($dept) => $dept->where('departments.id', $departmentId)
-                    )
+                    ->where(function ($curriculum) use ($departmentId) {
+                        // Curriculum-chain questions only count once reviewed.
+                        $curriculum
+                            ->where('questions.approved', true)
+                            ->whereHas(
+                                'topic.chapter.course.departments',
+                                fn ($dept) => $dept->where('departments.id', $departmentId)
+                            );
+                    })
                     ->orWhereHas(
                         'exams',
                         fn ($exam) => $exam->where('exams.department_id', $departmentId)
@@ -83,12 +115,11 @@ class PremiumEligibilityService
      */
     public static function availableCountsByDepartment(): array
     {
-        // One grouped query per assignment channel (same two channels the
-        // per-department count uses via its OR), merged in PHP. Two cheap
-        // grouped scans beat N per-department OR-counts on list surfaces.
-        $curriculum = Question::query()
-            ->selectRaw('count(distinct questions.id) as available_questions')
-            ->addSelect('course_department.department_id')
+        // Same two assignment channels as the per-department count (its OR),
+        // expressed as a UNION of (department_id, question_id) pairs so the
+        // grouped total is the real union — never a per-channel MAX, which
+        // undercounts whenever a department has questions in both channels.
+        $curriculum = DB::table('questions')
             ->join('topics', 'topics.id', '=', 'questions.topic_id')
             ->join('chapters', 'chapters.id', '=', 'topics.chapter_id')
             ->join('courses', 'courses.id', '=', 'chapters.course_id')
@@ -96,31 +127,25 @@ class PremiumEligibilityService
             ->where('questions.approved', true)
             ->whereNull('questions.deleted_at')
             ->whereNull('courses.deleted_at')
-            ->groupBy('course_department.department_id')
-            ->get();
+            ->select('questions.id as question_id', 'course_department.department_id as department_id');
 
-        $examBased = Question::query()
-            ->selectRaw('count(distinct questions.id) as available_questions')
-            ->addSelect('exams.department_id')
+        $examBased = DB::table('questions')
             ->join('exam_questions', 'exam_questions.question_id', '=', 'questions.id')
             ->join('exams', 'exams.id', '=', 'exam_questions.exam_id')
-            ->where('questions.approved', true)
             ->whereNull('questions.deleted_at')
             ->whereNull('exams.deleted_at')
             ->whereNotNull('exams.department_id')
-            ->groupBy('exams.department_id')
+            ->select('questions.id as question_id', 'exams.department_id as department_id');
+
+        $rows = DB::query()
+            ->fromSub($curriculum->union($examBased), 'available_questions')
+            ->selectRaw('department_id, count(distinct question_id) as available_questions')
+            ->groupBy('department_id')
             ->get();
 
-        // A question assigned through BOTH channels belongs to the union —
-        // per-department MAX is correct because both channels count the same
-        // question pool (max >= either single-channel count; never a sum).
         $counts = [];
-        foreach ($curriculum as $row) {
+        foreach ($rows as $row) {
             $counts[(int) $row->department_id] = (int) $row->available_questions;
-        }
-        foreach ($examBased as $row) {
-            $deptId = (int) $row->department_id;
-            $counts[$deptId] = max($counts[$deptId] ?? 0, (int) $row->available_questions);
         }
 
         return $counts;
@@ -148,7 +173,7 @@ class PremiumEligibilityService
             'available_questions' => $available,
             'min_questions' => $minQuestions,
             'eligible' => $eligible,
-            'message' => $eligible ? null : self::unavailableMessage($minQuestions),
+            'message' => $eligible ? null : self::unavailableMessage($minQuestions, $available),
         ];
     }
 
@@ -161,6 +186,13 @@ class PremiumEligibilityService
     public static function denial(?User $user): ?array
     {
         if (! $user || ! $user->department_id) {
+            return null;
+        }
+
+        // Minimal legacy/test schemas may not have the question bank yet.
+        // Production migrations always provide it; do not turn a missing table
+        // into a failed payment request during schema bootstrap.
+        if (! \Illuminate\Support\Facades\Schema::hasTable('questions')) {
             return null;
         }
 

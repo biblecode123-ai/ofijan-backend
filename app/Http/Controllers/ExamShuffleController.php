@@ -91,17 +91,12 @@ class ExamShuffleController extends Controller
             }
         }
 
-        // Revive trashed shuffle settings instead of colliding on the
-        // unique (exam_id, question_id) constraint.
-        $settings = ExamShuffleSettings::withTrashed()->firstOrNew(['exam_id' => $examId]);
-        if ($settings->trashed()) {
-            $settings->restore();
-        }
-        $settings->fill(array_merge($request->all(), [
-            'created_by' => $request->user()->id,
-            'exam_id' => $examId,
-        ]));
-        $settings->save();
+        $settings = ExamShuffleSettings::updateOrCreate(
+            ['exam_id' => $examId],
+            array_merge($request->all(), [
+                'created_by' => $request->user()->id,
+            ])
+        );
 
         return new ExamShuffleSettingsResource($settings);
     }
