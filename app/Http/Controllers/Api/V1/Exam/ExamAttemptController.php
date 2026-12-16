@@ -1527,6 +1527,16 @@ class ExamAttemptController extends BaseController
           ->get()
           ->keyBy('question_id');
 
+        // Version answered, every curriculum place, and related published
+        // notes, per question. Never blocks the review if it fails.
+        $reviewExtra = [];
+        try {
+            $reviewExtra = app(\App\Services\Exam\AttemptReviewEnricher::class)
+                ->enrich($questionIds, $studentAnswers, \App\Models\User::find($attempt->user_id));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         // Build detailed question review
         $questionReview = [];
         $correctCount = 0;
@@ -1543,8 +1553,16 @@ class ExamAttemptController extends BaseController
                 continue; // Skip if question was deleted
             }
 
+            $more = $reviewExtra[(int) $questionId] ?? ['answered_version' => null, 'places' => [], 'related_notes' => []];
+            $version = $more['answered_version'];
+            // The options as the student saw them: the saved version when the
+            // question has been edited since, otherwise the live options.
+            $shownOptions = $version
+                ? collect($version['options'])->map(fn ($o) => (object) ['id' => $o['id'], 'option_text' => $o['text'], 'is_correct' => $o['is_correct']])
+                : $question->options;
+
             // Find correct option
-            $correctOption = $question->options->firstWhere('is_correct', true);
+            $correctOption = $shownOptions->firstWhere('is_correct', true);
 
             // Determine answer status
             $answerStatus = 'unanswered';
@@ -1570,7 +1588,7 @@ class ExamAttemptController extends BaseController
                 $totalTimeSpent += $timeSpent;
 
                 if ($studentAnswer->selected_option_id) {
-                    $selectedOption = $question->options->firstWhere('id', $studentAnswer->selected_option_id);
+                    $selectedOption = $shownOptions->firstWhere('id', $studentAnswer->selected_option_id);
                     $selectedOptionText = $selectedOption?->option_text;
                 }
 
@@ -1589,10 +1607,11 @@ class ExamAttemptController extends BaseController
             $questionData = [
                 'question_id' => $questionId,
                 'question_number' => $eq->order_number,
-                'question_text' => $question->question_text,
+                'question_text' => $version ? $version['question_text'] : $question->question_text,
                 'question_type' => $question->question_type,
-                'question_image' => $question->question_image,
+                'question_image' => $version ? $version['question_image'] : $question->question_image,
                 'points' => $eq->points ?? $question->points ?? 1,
+                'version' => $version ? ['revision_number' => $version['revision_number'], 'changed_since_answered' => true] : null,
 
                 // Student's answer
                 'student_answer' => [
@@ -1605,7 +1624,7 @@ class ExamAttemptController extends BaseController
                     'answer_change_count' => $studentAnswer?->answer_change_count ?? 0,
                     'initial_selected_option_id' => $studentAnswer?->initial_selected_option_id,
                     'initial_selected_option_text' => $studentAnswer?->initial_selected_option_id 
-                        ? ($question->options->firstWhere('id', $studentAnswer->initial_selected_option_id)?->option_text)
+                        ? ($shownOptions->firstWhere('id', $studentAnswer->initial_selected_option_id)?->option_text)
                         : null,
                     'first_answered_at' => $studentAnswer?->first_answered_at,
                     'confidence_level' => $studentAnswer?->confidence_level,
@@ -1618,16 +1637,21 @@ class ExamAttemptController extends BaseController
                 ],
 
                 // All options for reference
-                'options' => $question->options->map(function ($opt) {
+                'options' => $shownOptions->map(function ($opt) {
                     return [
                         'id' => $opt->id,
                         'text' => $opt->option_text,
                         'is_correct' => $opt->is_correct,
                     ];
-                }),
+                })->values(),
 
                 // Explanation if available
-                'explanation' => $question->explanation,
+                'explanation' => $version ? $version['explanation'] : $question->explanation,
+
+                // Every approved curriculum place (main first) and the
+                // published notes this student can open for them.
+                'places' => $more['places'],
+                'related_notes' => $more['related_notes'],
 
                 // Academic context
                 'academic_alignment' => [
