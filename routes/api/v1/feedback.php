@@ -46,3 +46,13 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin/student-testimo
     Route::post('/{id}/feature', [\App\Http\Controllers\Api\V1\Admin\StudentTestimonialAdminController::class, 'feature'])->whereNumber('id');
     Route::post('/{id}/unfeature', [\App\Http\Controllers\Api\V1\Admin\StudentTestimonialAdminController::class, 'unfeature'])->whereNumber('id');
 });
+
+// ─── ADMIN > EXAM FEEDBACK (ofijan-cms) ─────────────────
+// Question reports students send from exams ("wrong answer", "typo", ...).
+
+Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin/question-feedback')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Api\V1\Admin\QuestionFeedbackAdminController::class, 'index']);
+    Route::get('/stats', [\App\Http\Controllers\Api\V1\Admin\QuestionFeedbackAdminController::class, 'stats']);
+    Route::patch('/{id}', [\App\Http\Controllers\Api\V1\Admin\QuestionFeedbackAdminController::class, 'update'])->whereNumber('id');
+    Route::delete('/{id}', [\App\Http\Controllers\Api\V1\Admin\QuestionFeedbackAdminController::class, 'destroy'])->whereNumber('id');
+});
