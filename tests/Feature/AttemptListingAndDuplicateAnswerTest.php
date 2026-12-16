@@ -199,4 +199,32 @@ class AttemptListingAndDuplicateAnswerTest extends TestCase
         $this->assertSame(0, (int) $attempt->correct_answers);
         $this->assertSame(1, (int) $attempt->wrong_answers);
     }
+
+    public function test_single_answer_submit_updates_an_autosaved_answer(): void
+    {
+        $data = $this->exam();
+        $owner = $this->student();
+        $attempt = $this->attempt($owner->id, $data['exam_id']);
+        $qid = array_keys($data['correct'])[0];
+        $wrong = (int) DB::table('question_options')->where('question_id', $qid)->where('is_correct', 0)->value('id');
+
+        // Autosave a wrong answer, then submit the correct one for the same question.
+        $this->actingAs($owner, 'sanctum')
+            ->postJson("/api/v1/student/exams/attempts/{$attempt->id}/answers/batch", ['answers' => [
+                ['question_id' => $qid, 'selected_option_id' => $wrong],
+            ]])
+            ->assertOk();
+
+        $this->actingAs($owner, 'sanctum')
+            ->postJson('/api/v1/student/answers/submit', [
+                'attempt_id' => $attempt->id,
+                'question_id' => $qid,
+                'selected_option_id' => $data['correct'][$qid],
+            ])
+            ->assertOk();
+
+        $rows = DB::table('student_answers')->where('attempt_id', $attempt->id)->where('question_id', $qid)->get();
+        $this->assertCount(1, $rows);
+        $this->assertSame((int) $data['correct'][$qid], (int) $rows[0]->selected_option_id);
+    }
 }
