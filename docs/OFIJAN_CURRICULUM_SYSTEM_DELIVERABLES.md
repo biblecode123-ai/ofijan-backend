@@ -205,16 +205,18 @@ Run in this sandbox with PHPUnit on SQLite in memory (not MariaDB):
 | My Learning (`tests/Feature/Learning/LearningImprovementTest.php`) | OK, 10 tests, 46 assertions |
 | Phase 1 (merged PR 49) | 41 tests passed at the time |
 | Website navigation test (`navLinks.test.mts`, Node test runner) | 7 pass |
-| CMS "TypeScript Check" CI on commit ca59723b | passed |
+| CMS "TypeScript Check" CI on commits ca59723b and 83a5e97f | passed |
+| Website Vercel preview build for PR 20 (commit b13c45f) | succeeded |
 
 **Full backend suite**, branch against `main`: branch 909 tests, `main` 827.
 Both have the same 369 errors and 11 failures, in the same tests, so this work
 adds no failures and fixes none of those. The 82 added tests all pass. The
 existing failures come from tests that need MySQL or the full migration set.
 
-**Not run:** the full suite on MariaDB; a production build of the CMS or the
-website (no `node_modules` here, and installing them needed a yes); the
-website typecheck in CI; any browser test. `getAttemptResult` is covered
+**Not run:** the full suite on MariaDB; a local production build of the CMS
+or the website (no `node_modules` here, and installing them needed a yes);
+any browser test. The CMS Vercel preview does not build because of an
+existing cron setting, so the CMS has only the CI typecheck. `getAttemptResult` is covered
 through the shared enricher and the quiz review tests, not end to end.
 
 ## 15. Performance and security review
@@ -257,6 +259,6 @@ steps waits for the owner's go-ahead.
 - The older question update route does not record who reviewed a change (`reviewed_by`).
 - `/curriculum/audit` and a "create curriculum" POST named in the spec have no backend routes; the `sync:statistics` command named in the spec does not exist.
 - Some website pages outside this work still show fixed, hard-coded study recommendations.
-- No CMS or website production build was run here; the CMS Vercel preview fails because of an existing cron setting on the Hobby plan, not because of this work.
+- The CMS Vercel preview fails because of an existing cron setting on the Hobby plan, not because of this work, so no CMS production build has been seen. The website preview build for PR 20 succeeded.
 - The learning summary is computed on each request; for very active students it may need caching later.
 - Many existing backend tests fail on SQLite in the same way on `main`; they were not fixed.
