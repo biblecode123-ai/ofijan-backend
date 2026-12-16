@@ -96,6 +96,14 @@ class QuizController extends BaseController
         }
 
         $user = $request->user();
+
+        // A hidden Quiz is not shown to students or guests (its title and
+        // times stay private until an admin publishes it), the same as the
+        // list, which only returns live quizzes.
+        if (! $exam->is_active && ! ($user && $user->hasRole('admin'))) {
+            return response()->json(['success' => false, 'message' => 'Quiz not found.'], 404);
+        }
+
         $myAttempt = $user ? $exam->getUserAttempt($user->id) : null;
 
         return response()->json([
