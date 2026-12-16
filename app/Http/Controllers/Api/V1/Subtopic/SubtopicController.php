@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Subtopic;
 
 use App\Http\Controllers\Api\V1\BaseController;
-use App\Models\Subtopic;
+use App\Models\SubTopic as Subtopic;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
