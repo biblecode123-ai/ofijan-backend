@@ -394,7 +394,7 @@ class RealExamAttemptController extends BaseController
         }
 
         // Verify all questions belong to this exam
-        $questionIds = $fresh->exam->questions()->pluck('id')->toArray();
+        $questionIds = $fresh->exam->questions()->pluck('questions.id')->toArray();
         $invalidQuestions = collect($request->answers)
             ->pluck('question_id')
             ->diff($questionIds);

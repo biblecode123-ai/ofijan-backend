@@ -1519,6 +1519,12 @@ class QuestionController extends Controller
             $result = $this->aiAutoFillService->getOrGenerateExplanation($question, $selectedAnswer);
 
             return response()->json($result);
+        } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
+            return response()->json([
+                'questionId' => (int) $id,
+                'correctAnswer' => null,
+                'message' => 'Answer keys are locked while you have an active exam attempt. Submit your exam first.',
+            ], 403);
         } catch (\Exception $e) {
             Log::error('QuestionController::submitAnswer error: ' . $e->getMessage());
 

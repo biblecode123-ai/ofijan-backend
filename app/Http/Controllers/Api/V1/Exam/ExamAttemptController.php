@@ -12,9 +12,15 @@ use App\Models\Leaderboard;
 use App\Models\OptionStatistic;
 use App\Models\QuestionFlag;
 use App\Models\QuestionStat;
+use App\Models\Question;
 use App\Models\StudentAnswer;
+use App\Models\User;
 use App\Models\UserActivityLog;
+use App\Services\DepartmentPremiumService;
+use App\Services\ExamAttempt\GamingAnswerLock;
 use App\Services\ExamSubmissionService;
+use App\Services\Quiz\QuizService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -318,6 +324,21 @@ class ExamAttemptController extends BaseController
                     'error_code' => 'QUIZ_ALREADY_COMPLETED',
                 ], 422);
             }
+
+            // A NEW quiz attempt may only start while the quiz is published
+            // and inside its open window (server time). This used to be
+            // checked only by the unused quiz-engine start, so an expired,
+            // future or hidden quiz could be started by id and still earn XP.
+            $canStart = app(QuizService::class)->canStart($request->user(), $exam);
+            if (! $canStart['ok']) {
+                return response()->json(array_filter([
+                    'success' => false,
+                    'message' => $canStart['message'],
+                    'error_code' => $canStart['code'],
+                    'starts_at' => $canStart['starts_at'] ?? null,
+                    'ended_at' => $canStart['ended_at'] ?? null,
+                ], fn ($v) => $v !== null), 422);
+            }
         }
 
         // For time-limited quizzes, check if user already has an attempt
@@ -364,7 +385,7 @@ class ExamAttemptController extends BaseController
             'mode' => $modeName === 'real_state' ? 'real_exam' : $modeName,
             'source' => $request->header('X-Source') ?? $request->get('source_context'),
             'start_time' => now(),
-            'expires_at' => $exam->getExpiresAtFor(),
+            'expires_at' => $this->expiresAtFor($exam),
             'status' => 'started',
             'attempt_status' => 'active',
             'total_questions' => $questionCount,
@@ -442,14 +463,34 @@ class ExamAttemptController extends BaseController
             ], 403);
         }
 
+        // QUIZ WINDOW: an attempt that was started while the quiz was closed
+        // (before active_from or after active_until) is not graded. Attempts
+        // started inside the window may finish after it closes; their
+        // expires_at is capped at the close time when they start.
+        if ($exam->isQuiz() && ! $this->startedInsideQuizWindow($attempt, $exam)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This Quiz was not open when this attempt started.',
+                'error_code' => 'QUIZ_NOT_AVAILABLE',
+            ], 422);
+        }
+
         // Auto-submit if time has expired (server-side enforcement)
         $timeExpired = $attempt->hasTimeExpired();
         if ($timeExpired) {
             $attempt->update(['time_expired' => true]);
         }
 
+        // GAMING / QUIZ: the first answer given to a question is final. The
+        // stored answers replace whatever the client sends for those
+        // questions, so answers can't be swapped after a verdict was shown.
+        $answers = $request->input('answers', []);
+        if (GamingAnswerLock::applies($attempt)) {
+            $answers = app(GamingAnswerLock::class)->mergeStoredAnswers($attempt, $answers);
+        }
+
         // Process the exam completion
-        $result = $this->processExamCompletion($attempt, $request);
+        $result = app(ExamSubmissionService::class)->processSubmission($attempt, $answers);
 
         // QUIZ: a Quiz attempted through the standard exam flow earns the same
         // gamification as the quiz-engine path (XP per correct answer, streak,
@@ -470,12 +511,113 @@ class ExamAttemptController extends BaseController
     }
 
     /**
-     * Process exam completion logic
+     * Expiry for a new attempt. A quiz attempt never runs past the quiz's
+     * close time (active_until), so a quiz started a minute before closing
+     * can't be played for its full duration after it closed.
      */
-    private function processExamCompletion($attempt, $request)
+    private function expiresAtFor(Exam $exam): \Illuminate\Support\Carbon
     {
-        $submissionService = app(\App\Services\ExamSubmissionService::class);
-        return $submissionService->processSubmission($attempt, $request->input('answers', []));
+        $expiresAt = $exam->getExpiresAtFor();
+
+        if ($exam->isQuiz() && $exam->active_until && $expiresAt->gt($exam->active_until)) {
+            return $exam->active_until->copy();
+        }
+
+        return $expiresAt;
+    }
+
+    /** Whether a quiz attempt started inside the quiz's open window. */
+    private function startedInsideQuizWindow(ExamAttempt $attempt, Exam $exam): bool
+    {
+        $startedAt = $attempt->start_time ?? $attempt->created_at;
+        if (! $startedAt) {
+            return true;
+        }
+        if ($exam->active_from && $startedAt->lt($exam->active_from)) {
+            return false;
+        }
+        if ($exam->active_until && $startedAt->gt($exam->active_until)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * POST /student/exams/attempts/{attemptId}/check-answer
+     *
+     * Verdict for one answer in a gaming / quiz attempt. The first answer to
+     * a question is stored and final; asking again returns the verdict for
+     * the stored answer, never for a new one. Quiz attempts get right/wrong
+     * only (no correct answer, no explanation) until they are submitted.
+     */
+    public function checkGamingAnswer(Request $request, $attemptId): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'question_id' => 'required|integer',
+            'selected_option_id' => 'nullable|integer',
+            'answer_text' => 'nullable|string|max:10000',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        if ($request->input('selected_option_id') === null
+            && ($request->input('answer_text') === null || $request->input('answer_text') === '')) {
+            return response()->json(['message' => 'Send selected_option_id or answer_text.'], 422);
+        }
+
+        $attempt = ExamAttempt::find($attemptId);
+        if (! $attempt) {
+            return response()->json(['message' => 'Exam attempt not found.'], 404);
+        }
+
+        if ((int) $attempt->user_id !== (int) $request->user()->id) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        if (! GamingAnswerLock::applies($attempt)) {
+            return response()->json([
+                'message' => 'Answer checks are only available in Game Mode.',
+                'error_code' => 'NOT_A_GAMING_ATTEMPT',
+            ], 422);
+        }
+
+        if (! in_array($attempt->status, ['started', 'in_progress'], true)) {
+            return response()->json([
+                'message' => 'This attempt is not active.',
+                'status' => $attempt->status,
+            ], 423);
+        }
+
+        if ($attempt->hasTimeExpired()) {
+            return response()->json([
+                'message' => 'The time limit for this attempt has expired.',
+                'time_expired' => true,
+            ], 423);
+        }
+
+        $questionId = (int) $request->input('question_id');
+        if (! GamingAnswerLock::questionInAttempt($attempt, $questionId)) {
+            return response()->json(['message' => 'This question is not part of this attempt.'], 422);
+        }
+
+        $question = Question::with('options')->find($questionId);
+        if (! $question) {
+            return response()->json(['message' => 'Question not found.'], 404);
+        }
+
+        $result = app(GamingAnswerLock::class)->check($attempt, $question, [
+            'selected_option_id' => $request->input('selected_option_id'),
+            'answer_text' => $request->input('answer_text'),
+        ]);
+
+        if ($attempt->status === 'started') {
+            $attempt->update(['status' => 'in_progress']);
+        }
+
+        return response()->json(['success' => true, 'data' => $result]);
     }
 
     /**
@@ -523,7 +665,7 @@ class ExamAttemptController extends BaseController
 
         // Verify all questions belong to this exam
         $exam = Exam::findOrFail($attempt->exam_id);
-        $questionIds = $exam->questions()->pluck('id')->toArray();
+        $questionIds = $exam->questions()->pluck('questions.id')->toArray();
         $invalidQuestions = collect($request->answers)
             ->pluck('question_id')
             ->diff($questionIds);
@@ -535,16 +677,27 @@ class ExamAttemptController extends BaseController
             ], 422);
         }
 
+        // GAMING / QUIZ: an answer already on record is final.
+        $lockedIds = GamingAnswerLock::applies($attempt)
+            ? array_flip(app(GamingAnswerLock::class)->lockedQuestionIds($attempt))
+            : [];
+
         DB::beginTransaction();
         try {
             $savedAnswers = [];
             $skippedAnswers = [];
+            $lockedAnswers = [];
 
             foreach ($request->answers as $answerData) {
                 $questionId = $answerData['question_id'];
                 $optionId = $answerData['selected_option_id'] ?? null;
                 $answerText = $answerData['answer_text'] ?? null;
                 $clientVersion = $answerData['version'] ?? 1;
+
+                if (isset($lockedIds[(int) $questionId])) {
+                    $lockedAnswers[] = $questionId;
+                    continue;
+                }
 
                 // Skip if no value provided
                 if ($optionId === null && $answerText === null) {
@@ -596,10 +749,11 @@ class ExamAttemptController extends BaseController
                 'skipped_count' => count($skippedAnswers),
                 'saved_answers' => $savedAnswers,
                 'skipped_question_ids' => $skippedAnswers,
+                'locked_question_ids' => $lockedAnswers,
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::error('Batch save answers failed: ' . $e->getMessage(), [
+            \Illuminate\Support\Facades\Log::error('Batch save answers failed: ' . $e->getMessage(), [
                 'attempt_id' => $attempt->id,
                 'user_id' => $userId,
             ]);

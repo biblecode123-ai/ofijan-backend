@@ -142,7 +142,10 @@ class ExamSubmissionService
     private function storeAnswer($attemptId, $questionId, $answerData)
     {
         // Check if there's an existing answer for this question (answer change tracking)
-        $existingAnswer = StudentAnswer::where('attempt_id', $attemptId)
+        // withTrashed: the (attempt_id, question_id) unique index also
+        // covers soft-deleted rows, so a trashed row would block the insert.
+        $existingAnswer = StudentAnswer::withTrashed()
+            ->where('attempt_id', $attemptId)
             ->where('question_id', $questionId)
             ->first();
 
@@ -156,8 +159,11 @@ class ExamSubmissionService
             $initialOptionId = $existingAnswer->initial_selected_option_id ?? $existingAnswer->selected_option_id;
             $firstAnsweredAt = $existingAnswer->first_answered_at ?? $existingAnswer->answered_at;
             
-            // Delete the old answer and create a new one
-            $existingAnswer->delete();
+            // Remove the old row and create a new one. A soft delete would
+            // leave the row in the unique index and the insert below would
+            // fail with a duplicate key, so the old row is removed for good
+            // (its first answer and change count are carried over above).
+            $existingAnswer->forceDelete();
         }
 
         // Create question snapshot for historical accuracy

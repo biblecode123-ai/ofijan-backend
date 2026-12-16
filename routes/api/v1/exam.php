@@ -117,6 +117,10 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware('throttle:30,1'); // 30 answers per minute
         Route::post('/student/exams/attempts/{attemptId}/answers/batch', [ExamAttemptController::class, 'batchSaveAnswers'])
             ->middleware('throttle:60,1'); // 60 batch saves per minute
+        // Game Mode / Quiz verdict for one answer. The first answer is final;
+        // quizzes get right/wrong only until submitted.
+        Route::post('/student/exams/attempts/{attemptId}/check-answer', [ExamAttemptController::class, 'checkGamingAnswer'])
+            ->middleware('throttle:60,1');
         Route::post('/student/exams/attempts/{attemptId}/complete', [ExamAttemptController::class, 'submitExam']);
         Route::post('/student/exams/attempts/{attemptId}/submit', [ExamAttemptController::class, 'submitExam']);
         Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);

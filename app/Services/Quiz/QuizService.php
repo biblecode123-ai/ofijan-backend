@@ -300,6 +300,11 @@ class QuizService
             }
 
             // 1) Grade through the SAME pipeline every other exam uses.
+            //    Answers already locked in during play win over whatever
+            //    the client sends now, so a student can't change answers
+            //    after seeing a verdict.
+            $answers = app(\App\Services\ExamAttempt\GamingAnswerLock::class)
+                ->mergeStoredAnswers($locked, $answers);
             $this->submission->processSubmission($locked, $answers);
 
             // 2) Persist authoritative totals on the attempt.
@@ -349,6 +354,15 @@ class QuizService
     public function awardForSubmission(ExamAttempt $attempt): array
     {
         $exam = $attempt->exam()->with('category', 'league')->first();
+
+        // Rewards only for attempts that were legitimately inside the quiz:
+        // a hidden quiz, or an attempt started outside its open/close window
+        // (e.g. resumed from before the window or finalized by the expiry
+        // job after a quiz was hidden), is graded but earns nothing.
+        $withheld = $this->awardWithheldReason($attempt, $exam);
+        if ($withheld !== null) {
+            return $this->withheldAwardResult($withheld);
+        }
 
         $result = [];
 
@@ -414,6 +428,66 @@ class QuizService
         $result['total_xp_this_quiz'] = $questionXp + $milestone['xp'];
 
         return $result;
+    }
+
+    /**
+     * Why a graded Quiz attempt earns no XP, streak or league points, or
+     * null when it is eligible. Checks the quiz's hidden flag and that the
+     * attempt started inside the quiz's open/close window.
+     */
+    public function awardWithheldReason(ExamAttempt $attempt, ?Exam $exam, bool $checkHidden = true): ?string
+    {
+        if (! $exam || ! $exam->isQuiz()) {
+            return 'NOT_A_QUIZ';
+        }
+
+        if ($checkHidden && ! $exam->is_active) {
+            return 'QUIZ_NOT_AVAILABLE';
+        }
+
+        // One rewarded attempt per student per quiz: a second attempt made
+        // through another start route can't earn the quiz's XP again.
+        $alreadyRewarded = XpAward::where('user_id', $attempt->user_id)
+            ->where('exam_id', $exam->id)
+            ->where('source_type', XpAward::SOURCE_QUESTION_CORRECT)
+            ->where('idempotency_key', 'like', 'quiz:%')
+            ->where('idempotency_key', 'not like', "quiz:{$attempt->id}:%")
+            ->exists();
+        if ($alreadyRewarded) {
+            return 'QUIZ_ALREADY_REWARDED';
+        }
+
+        $startedAt = $attempt->start_time ?? $attempt->created_at;
+        if ($startedAt) {
+            if ($exam->active_from && $startedAt->lt($exam->active_from)) {
+                return 'QUIZ_NOT_STARTED';
+            }
+            if ($exam->active_until && $startedAt->gt($exam->active_until)) {
+                return 'QUIZ_EXPIRED';
+            }
+        }
+
+        return null;
+    }
+
+    private function withheldAwardResult(string $code): array
+    {
+        return [
+            'question_xp' => 0,
+            'xp_awarded_count' => 0,
+            'streak' => null,
+            'streak_reward_xp' => 0,
+            'milestone_awarded' => false,
+            'milestone' => null,
+            'league' => null,
+            'league_points' => 0,
+            'league_rank' => null,
+            'general_rank' => null,
+            'general_rank_daily' => null,
+            'total_xp_this_quiz' => 0,
+            'awards_withheld' => true,
+            'awards_withheld_code' => $code,
+        ];
     }
 
     /**
@@ -815,9 +889,14 @@ class QuizService
     {
         $exam = $attempt->exam()->with('category', 'league')->first();
 
-        $questionXp = (int) StudentAnswer::where('attempt_id', $attempt->id)
-            ->where('is_correct', true)
-            ->sum('points');
+        // XP actually granted for this attempt, read from the ledger, so a
+        // re-fetched result never shows XP that was withheld.
+        $questionXp = (int) XpAward::where('user_id', $attempt->user_id)
+            ->where('idempotency_key', 'like', "quiz:{$attempt->id}:question:%")
+            ->sum('xp_amount');
+        // The hidden flag is not re-checked here: a quiz hidden after it
+        // closed must not relabel the rewards students earned while it ran.
+        $withheldCode = $this->awardWithheldReason($attempt, $exam, checkHidden: false);
 
         $streak = Streak::where('user_id', $attempt->user_id)->first();
 
@@ -923,6 +1002,8 @@ class QuizService
             'general_rank' => $this->generalRank($attempt->user_id, 'all_time'),
             'general_rank_daily' => $this->generalRank($attempt->user_id, 'daily'),
             'total_xp_this_quiz' => $questionXp + $milestoneXp,
+            'awards_withheld' => $withheldCode !== null,
+            'awards_withheld_code' => $withheldCode,
 
             // Per-question review — only for finalised attempts, so the answer
             // key never leaves the server before submission.
