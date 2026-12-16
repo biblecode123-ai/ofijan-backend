@@ -1,0 +1,68 @@
+-- Ofijan: curriculum versions, question places, revisions and AI review batches
+-- Target: MariaDB (production). Matches database/migrations/2026_12_17_00000{1..5}.
+-- Safe to run more than once: every statement checks before it creates.
+-- Nothing here changes or deletes an existing row.
+--
+-- BEFORE RUNNING: take a full backup (mysqldump --single-transaction --routines).
+-- Run in this order. Run during a quiet period: steps 5 and 6 touch the two
+-- largest tables (see the notes there).
+
+-- 1. 2026_12_17_000001_create_curriculum_versions_table
+CREATE TABLE IF NOT EXISTS `curriculum_versions` (`id` bigint unsigned not null auto_increment primary key, `department_id` bigint unsigned not null, `version_number` int unsigned not null, `label` varchar(80) null, `source` varchar(20) not null default 'manual', `schema_version` varchar(10) not null default '1.0', `checksum` char(64) not null, `counts` json null, `snapshot` longtext not null, `note` text null, `created_by` bigint unsigned null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+ALTER TABLE `curriculum_versions` ADD UNIQUE INDEX IF NOT EXISTS `curriculum_versions_dept_number_unique`(`department_id`, `version_number`);
+ALTER TABLE `curriculum_versions` ADD INDEX IF NOT EXISTS `curriculum_versions_dept_checksum_index`(`department_id`, `checksum`);
+INSERT INTO migrations (migration, batch)
+  SELECT '2026_12_17_000001_create_curriculum_versions_table', COALESCE(MAX(batch), 0) + 1 FROM migrations
+  WHERE NOT EXISTS (SELECT 1 FROM (SELECT migration FROM migrations) m WHERE m.migration = '2026_12_17_000001_create_curriculum_versions_table');
+
+-- 2. 2026_12_17_000002_create_question_curriculum_mappings_table
+CREATE TABLE IF NOT EXISTS `question_curriculum_mappings` (`id` bigint unsigned not null auto_increment primary key, `question_id` bigint unsigned not null, `department_id` bigint unsigned null, `course_id` bigint unsigned null, `chapter_id` bigint unsigned null, `topic_id` bigint unsigned null, `sub_topic_id` bigint unsigned null, `location_key` varchar(100) not null, `role` varchar(12) not null default 'secondary', `status` varchar(12) not null default 'approved', `source` varchar(12) not null default 'manual', `confidence` decimal(5, 4) null, `batch_id` bigint unsigned null, `note` varchar(500) null, `created_by` bigint unsigned null, `reviewed_by` bigint unsigned null, `reviewed_at` timestamp null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+ALTER TABLE `question_curriculum_mappings` ADD UNIQUE INDEX IF NOT EXISTS `qcm_question_location_unique`(`question_id`, `location_key`);
+ALTER TABLE `question_curriculum_mappings` ADD INDEX IF NOT EXISTS `qcm_question_status_role_index`(`question_id`, `status`, `role`);
+ALTER TABLE `question_curriculum_mappings` ADD INDEX IF NOT EXISTS `qcm_topic_status_index`(`topic_id`, `status`);
+ALTER TABLE `question_curriculum_mappings` ADD INDEX IF NOT EXISTS `qcm_chapter_status_index`(`chapter_id`, `status`);
+ALTER TABLE `question_curriculum_mappings` ADD INDEX IF NOT EXISTS `qcm_subtopic_status_index`(`sub_topic_id`, `status`);
+ALTER TABLE `question_curriculum_mappings` ADD INDEX IF NOT EXISTS `qcm_department_status_index`(`department_id`, `status`);
+INSERT INTO migrations (migration, batch)
+  SELECT '2026_12_17_000002_create_question_curriculum_mappings_table', COALESCE(MAX(batch), 0) + 1 FROM migrations
+  WHERE NOT EXISTS (SELECT 1 FROM (SELECT migration FROM migrations) m WHERE m.migration = '2026_12_17_000002_create_question_curriculum_mappings_table');
+
+-- 3. 2026_12_17_000003_create_question_revisions_table
+CREATE TABLE IF NOT EXISTS `question_revisions` (`id` bigint unsigned not null auto_increment primary key, `question_id` bigint unsigned not null, `revision_number` int unsigned not null, `status` varchar(12) not null, `source` varchar(12) not null default 'manual', `batch_id` bigint unsigned null, `reason` varchar(500) null, `content_hash` char(64) not null, `snapshot` longtext not null, `changed_fields` json null, `submitted_by` bigint unsigned null, `reviewed_by` bigint unsigned null, `reviewed_at` timestamp null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+ALTER TABLE `question_revisions` ADD UNIQUE INDEX IF NOT EXISTS `qr_question_number_unique`(`question_id`, `revision_number`);
+ALTER TABLE `question_revisions` ADD INDEX IF NOT EXISTS `qr_question_status_index`(`question_id`, `status`);
+ALTER TABLE `question_revisions` ADD INDEX IF NOT EXISTS `qr_batch_status_index`(`batch_id`, `status`);
+INSERT INTO migrations (migration, batch)
+  SELECT '2026_12_17_000003_create_question_revisions_table', COALESCE(MAX(batch), 0) + 1 FROM migrations
+  WHERE NOT EXISTS (SELECT 1 FROM (SELECT migration FROM migrations) m WHERE m.migration = '2026_12_17_000003_create_question_revisions_table');
+
+-- 4. 2026_12_17_000005_create_question_review_tables
+CREATE TABLE IF NOT EXISTS `question_review_batches` (`id` bigint unsigned not null auto_increment primary key, `department_id` bigint unsigned not null, `batch_code` varchar(60) not null, `package_id` varchar(36) null, `file_checksum` char(64) not null, `file_name` varchar(191) null, `source` varchar(12) not null default 'ai_file', `status` varchar(12) not null default 'in_review', `total_items` int unsigned not null default '0', `unchanged_items` int unsigned not null default '0', `error_items` int unsigned not null default '0', `warning_items` int unsigned not null default '0', `stale_items` int unsigned not null default '0', `pending_items` int unsigned not null default '0', `approved_items` int unsigned not null default '0', `rejected_items` int unsigned not null default '0', `skipped_items` int unsigned not null default '0', `flagged_items` int unsigned not null default '0', `uploaded_by` bigint unsigned null, `completed_at` timestamp null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+ALTER TABLE `question_review_batches` ADD UNIQUE INDEX IF NOT EXISTS `qrb_department_code_unique`(`department_id`, `batch_code`);
+ALTER TABLE `question_review_batches` ADD INDEX IF NOT EXISTS `qrb_department_status_index`(`department_id`, `status`);
+CREATE TABLE IF NOT EXISTS `question_review_items` (`id` bigint unsigned not null auto_increment primary key, `batch_id` bigint unsigned not null, `question_id` bigint unsigned not null, `action` varchar(8) not null, `status` varchar(10) not null default 'pending', `revision_id` bigint unsigned null, `base_revision_id` bigint unsigned null, `base_content_hash` char(64) null, `is_stale` tinyint(1) not null default '0', `changed_fields` json null, `places` json null, `quality_flags` json null, `confidence` decimal(5, 4) null, `note` varchar(1000) null, `errors` json null, `warnings` json null, `review_note` varchar(500) null, `reviewed_by` bigint unsigned null, `reviewed_at` timestamp null, `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+ALTER TABLE `question_review_items` ADD UNIQUE INDEX IF NOT EXISTS `qri_batch_question_unique`(`batch_id`, `question_id`);
+ALTER TABLE `question_review_items` ADD INDEX IF NOT EXISTS `qri_batch_status_index`(`batch_id`, `status`);
+ALTER TABLE `question_review_items` ADD INDEX IF NOT EXISTS `qri_question_status_index`(`question_id`, `status`);
+INSERT INTO migrations (migration, batch)
+  SELECT '2026_12_17_000005_create_question_review_tables', COALESCE(MAX(batch), 0) + 1 FROM migrations
+  WHERE NOT EXISTS (SELECT 1 FROM (SELECT migration FROM migrations) m WHERE m.migration = '2026_12_17_000005_create_question_review_tables');
+
+-- 5. 2026_12_17_000004 (part 1): student_answers.question_revision_id
+-- Added BEFORE the questions column on purpose: the app starts writing this
+-- column as soon as questions.current_revision_id exists.
+-- A nullable column at the end of the table is an instant change on MariaDB
+-- 10.3+. The index build reads the whole table but does not block writes.
+ALTER TABLE `student_answers` ADD COLUMN IF NOT EXISTS `question_revision_id` bigint unsigned NULL, ALGORITHM=INSTANT;
+ALTER TABLE `student_answers` ADD INDEX IF NOT EXISTS `student_answers_question_revision_id_index` (`question_revision_id`), ALGORITHM=INPLACE, LOCK=NONE;
+
+-- 6. 2026_12_17_000004 (part 2): questions.current_revision_id
+ALTER TABLE `questions` ADD COLUMN IF NOT EXISTS `current_revision_id` bigint unsigned NULL, ALGORITHM=INSTANT;
+ALTER TABLE `questions` ADD INDEX IF NOT EXISTS `questions_current_revision_id_index` (`current_revision_id`), ALGORITHM=INPLACE, LOCK=NONE;
+INSERT INTO migrations (migration, batch)
+  SELECT '2026_12_17_000004_add_question_revision_columns', COALESCE(MAX(batch), 0) + 1 FROM migrations
+  WHERE NOT EXISTS (SELECT 1 FROM (SELECT migration FROM migrations) m WHERE m.migration = '2026_12_17_000004_add_question_revision_columns');
+
+-- If MariaDB refuses ALGORITHM=INSTANT (older than 10.3), run the same two
+-- ADD COLUMN lines without ", ALGORITHM=INSTANT". That copies the table and
+-- can take minutes on student_answers; plan for that.

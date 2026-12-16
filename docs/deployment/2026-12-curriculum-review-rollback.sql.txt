@@ -1,0 +1,18 @@
+-- Rollback for 2026-12-curriculum-review.sql. Only needed if the release is
+-- pulled back. It removes the new tables and columns, and the data written to
+-- them since the release (places, revisions, review batches). Existing
+-- questions and student answers are not touched. Back up first.
+ALTER TABLE `questions` DROP INDEX IF EXISTS `questions_current_revision_id_index`, DROP COLUMN IF EXISTS `current_revision_id`;
+ALTER TABLE `student_answers` DROP INDEX IF EXISTS `student_answers_question_revision_id_index`, DROP COLUMN IF EXISTS `question_revision_id`;
+DROP TABLE IF EXISTS `question_review_items`;
+DROP TABLE IF EXISTS `question_review_batches`;
+DROP TABLE IF EXISTS `question_revisions`;
+DROP TABLE IF EXISTS `question_curriculum_mappings`;
+-- curriculum_versions shipped with the earlier release (PR 49); keep it unless
+-- that release is pulled back too.
+DELETE FROM migrations WHERE migration IN (
+  '2026_12_17_000002_create_question_curriculum_mappings_table',
+  '2026_12_17_000003_create_question_revisions_table',
+  '2026_12_17_000004_add_question_revision_columns',
+  '2026_12_17_000005_create_question_review_tables'
+);
