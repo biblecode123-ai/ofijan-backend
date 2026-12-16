@@ -252,6 +252,80 @@ class QuestionRevisionService
     }
 
     /**
+     * Store suggested content as a "proposed" revision. It does not change
+     * the question; approveProposed() does that after an administrator says yes.
+     */
+    public function createProposed(
+        Question $question,
+        array $snapshot,
+        array $changedFields,
+        string $source,
+        ?int $batchId,
+        ?int $userId,
+        ?string $reason = null
+    ): QuestionRevision {
+        $this->captureOriginal($question, $userId);
+
+        return DB::transaction(function () use ($question, $snapshot, $changedFields, $source, $batchId, $userId, $reason) {
+            $latest = QuestionRevision::where('question_id', $question->id)
+                ->lockForUpdate()
+                ->max('revision_number');
+
+            return QuestionRevision::create([
+                'question_id' => $question->id,
+                'revision_number' => ((int) $latest) + 1,
+                'status' => QuestionRevision::STATUS_PROPOSED,
+                'source' => mb_substr($source, 0, 12),
+                'batch_id' => $batchId,
+                'reason' => $reason !== null ? mb_substr($reason, 0, 500) : null,
+                'content_hash' => self::contentHash($snapshot),
+                'snapshot' => $snapshot,
+                'changed_fields' => $changedFields,
+                'submitted_by' => $userId,
+            ]);
+        });
+    }
+
+    /**
+     * After a proposed revision's content has been written to the question,
+     * turn it into the approved, current revision. The stored snapshot is
+     * replaced with the question as it now really is.
+     */
+    public function markProposedApproved(QuestionRevision $revision, Question $question, ?int $userId): QuestionRevision
+    {
+        $fresh = $question->fresh() ?? $question;
+        $fresh->unsetRelation('options')->unsetRelation('matchingPairs')
+            ->unsetRelation('blankAnswer')->unsetRelation('essayAnswer');
+        $snapshot = $this->snapshot($fresh);
+
+        $currentId = DB::table('questions')->where('id', $question->id)->value('current_revision_id');
+        $current = $currentId && (int) $currentId !== (int) $revision->id ? QuestionRevision::find($currentId) : null;
+
+        $revision->forceFill([
+            'status' => QuestionRevision::STATUS_APPROVED,
+            'snapshot' => $snapshot,
+            'content_hash' => self::contentHash($snapshot),
+            'changed_fields' => $current ? self::changedFields($current->snapshot ?? [], $snapshot) : $revision->changed_fields,
+            'reviewed_by' => $userId,
+            'reviewed_at' => now(),
+        ])->save();
+
+        DB::table('questions')->where('id', $question->id)->update(['current_revision_id' => $revision->id]);
+        \App\Models\StudentAnswer::forgetRevisionCache((int) $question->id);
+
+        return $revision;
+    }
+
+    /** Close a proposed revision without applying it. */
+    public function closeProposed(QuestionRevision $revision, string $status, ?int $userId): void
+    {
+        if ($revision->status !== QuestionRevision::STATUS_PROPOSED) {
+            return;
+        }
+        $revision->forceFill(['status' => $status, 'reviewed_by' => $userId, 'reviewed_at' => now()])->save();
+    }
+
+    /**
      * The revision an answer was given against: the stored one, or for older
      * answers (null) the question's original revision.
      */
