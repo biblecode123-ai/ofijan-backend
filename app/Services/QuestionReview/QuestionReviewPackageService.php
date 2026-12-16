@@ -204,7 +204,31 @@ class QuestionReviewPackageService
             'instructions_file' => 'AI_INSTRUCTIONS.md',
         ];
 
+        $this->recordExport($manifest);
+
         return ['manifest' => $manifest, 'curriculum_json' => $curriculumJson];
+    }
+
+    /** Log the download for the quality dashboard. Never blocks an export. */
+    private function recordExport(array $manifest): void
+    {
+        try {
+            if (! \Illuminate\Support\Facades\Schema::hasTable('question_review_exports')) {
+                return;
+            }
+            DB::table('question_review_exports')->insert([
+                'department_id' => $manifest['department']['id'],
+                'batch_code' => $manifest['batch_code'],
+                'package_id' => $manifest['package_id'],
+                'page_number' => $manifest['page']['number'],
+                'question_count' => $manifest['counts']['questions'],
+                'filters' => json_encode($manifest['filters']),
+                'exported_by' => $manifest['exported_by'],
+                'created_at' => now(),
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     /** Stream questions to a JSON array file. Returns how many were written. */

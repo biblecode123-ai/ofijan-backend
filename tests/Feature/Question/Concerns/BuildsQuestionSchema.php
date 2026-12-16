@@ -21,7 +21,7 @@ trait BuildsQuestionSchema
         foreach (['student_answers', 'question_options', 'matching_pairs', 'blank_answers', 'essay_answers',
             'exam_questions', 'exams', 'exam_categories', 'course_department', 'courses', 'chapters', 'topics', 'sub_topics',
             'departments', 'questions', 'question_revisions', 'question_curriculum_mappings',
-            'question_review_items', 'question_review_batches'] as $t) {
+            'question_review_items', 'question_review_batches', 'question_review_exports'] as $t) {
             Schema::dropIfExists($t);
         }
 

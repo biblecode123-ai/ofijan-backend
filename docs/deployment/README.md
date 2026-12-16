@@ -31,7 +31,7 @@ rename them to `.sql` if your tool wants that.
    course, chapter, topic and subtopic; it never edits questions.
 6. **Check**: log in to the CMS as admin, open a question and see its
    Curriculum places card; open Exams > AI Processing Batches and export one
-   small department.
+   small department; open Question Quality and pick that department.
 
 The code checks that each new table exists before using it, so uploading the
 files before the SQL does not break existing pages; the new features just
@@ -55,7 +55,7 @@ Restore the previous PHP files, then run `2026-12-curriculum-review-rollback.sql
 if the tables must go too. Questions and student answers are never changed by
 the SQL, so the backup is a safety net, not a required restore.
 
-## Files (phases 2 to 4)
+## Files (phases 2 to 5)
 
 New: `app/Console/Commands/BackfillQuestionCurriculumMappings.php`,
 `app/Http/Controllers/Api/V1/Admin/QuestionReviewController.php`,
@@ -66,9 +66,13 @@ New: `app/Console/Commands/BackfillQuestionCurriculumMappings.php`,
 `app/Services/Question/QuestionRevisionService.php`,
 `app/Services/QuestionReview/QuestionReviewImportService.php`,
 `app/Services/QuestionReview/QuestionReviewPackageService.php`,
-`routes/api/v1/question-review.php`, and the four `database/migrations/2026_12_17_00000{2..5}` files.
+`routes/api/v1/question-review.php`,
+`app/Http/Controllers/Api/V1/Admin/QuestionQualityDashboardController.php`,
+`app/Services/QuestionQuality/QuestionQualitySummaryService.php`,
+`routes/api/v1/question-quality.php`, and the five `database/migrations/2026_12_17_00000{2..6}` files.
 
 Changed: `app/Http/Controllers/Api/AISuggestionController.php`,
+`app/Services/QuestionReview/QuestionReviewPackageService.php` (logs exports),
 `app/Http/Controllers/Api/V1/Question/QuestionController.php`,
 `app/Http/Controllers/QuestionController.php`, `app/Models/Question.php`,
 `app/Models/StudentAnswer.php`,

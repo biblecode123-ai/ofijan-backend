@@ -48,6 +48,14 @@ INSERT INTO migrations (migration, batch)
   SELECT '2026_12_17_000005_create_question_review_tables', COALESCE(MAX(batch), 0) + 1 FROM migrations
   WHERE NOT EXISTS (SELECT 1 FROM (SELECT migration FROM migrations) m WHERE m.migration = '2026_12_17_000005_create_question_review_tables');
 
+-- 4b. 2026_12_17_000006_create_question_review_exports_table (quality dashboard: export log)
+CREATE TABLE IF NOT EXISTS `question_review_exports` (`id` bigint unsigned not null auto_increment primary key, `department_id` bigint unsigned not null, `batch_code` varchar(60) not null, `package_id` char(36) not null, `page_number` int unsigned not null default '1', `question_count` int unsigned not null default '0', `filters` json null, `exported_by` bigint unsigned null, `created_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+ALTER TABLE `question_review_exports` ADD INDEX IF NOT EXISTS `qre_department_created_index`(`department_id`, `created_at`);
+ALTER TABLE `question_review_exports` ADD UNIQUE INDEX IF NOT EXISTS `qre_package_unique`(`package_id`);
+INSERT INTO migrations (migration, batch)
+  SELECT '2026_12_17_000006_create_question_review_exports_table', COALESCE(MAX(batch), 0) + 1 FROM migrations
+  WHERE NOT EXISTS (SELECT 1 FROM (SELECT migration FROM migrations) m WHERE m.migration = '2026_12_17_000006_create_question_review_exports_table');
+
 -- 5. 2026_12_17_000004 (part 1): student_answers.question_revision_id
 -- Added BEFORE the questions column on purpose: the app starts writing this
 -- column as soon as questions.current_revision_id exists.
