@@ -51,6 +51,7 @@ require __DIR__ . '/v1/user.php';
 require __DIR__ . '/v1/university.php';
 require __DIR__ . '/v1/blueprint.php';
 require __DIR__ . '/v1/feedback.php';
+require __DIR__ . '/v1/contact.php';
 require __DIR__ . '/v1/study-plan.php';
 require __DIR__ . '/v1/mastery.php';
 require __DIR__ . '/v1/ai-import.php';
