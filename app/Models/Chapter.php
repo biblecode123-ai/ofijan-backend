@@ -18,6 +18,8 @@ class Chapter extends Model
         'order_index',
         'description',
         'learning_objectives',
+        'source_number',
+        'source_label',
         'is_active',
     ];
 

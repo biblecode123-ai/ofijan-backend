@@ -28,7 +28,9 @@ class ExamAttemptController extends BaseController
      */
     public function index(): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
-        $attempts = ExamAttempt::with(['user', 'exam', 'exam.category'])->paginate(10);
+        $query = ExamAttempt::with(['user', 'exam', 'exam.category']);
+        $this->limitToOwnAttemptsUnlessStaff($query);
+        $attempts = $query->paginate(10);
 
         return ExamAttemptResource::collection($attempts);
     }
@@ -194,10 +196,11 @@ class ExamAttemptController extends BaseController
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $attempts = ExamAttempt::where('exam_id', $examId)
+        $query = ExamAttempt::where('exam_id', $examId)
             ->with(['user', 'exam.category'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->orderBy('created_at', 'desc');
+        $this->limitToOwnAttemptsUnlessStaff($query);
+        $attempts = $query->paginate(10);
 
         return ExamAttemptResource::collection($attempts);
     }
@@ -2198,5 +2201,26 @@ class ExamAttemptController extends BaseController
         }
 
         return $streak;
+    }
+
+    /**
+     * Students may only list their own attempts. Admins and teachers see all.
+     * (Before this, GET /exam-attempts/exam/{id} showed every student's
+     * attempts at that exam to any logged-in student.)
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     */
+    private function limitToOwnAttemptsUnlessStaff($query): void
+    {
+        $user = auth()->user();
+        if (! $user) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+        if ($user->hasRole('admin') || $user->hasRole('teacher')) {
+            return;
+        }
+        $query->where('user_id', $user->id);
     }
 }

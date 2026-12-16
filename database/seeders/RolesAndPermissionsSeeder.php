@@ -18,6 +18,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['slug' => 'encoder', 'name' => 'Encoder', 'description' => 'Content entry and editing'],
             ['slug' => 'teacher', 'name' => 'Teacher', 'description' => 'Exam and student management'],
             ['slug' => 'student', 'name' => 'Student', 'description' => 'Student access'],
+            ['slug' => 'promoter', 'name' => 'Promoter', 'description' => 'Affiliate promoter'],
         ];
 
         foreach ($roles as $role) {

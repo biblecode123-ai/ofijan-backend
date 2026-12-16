@@ -101,7 +101,7 @@ class TopicController extends BaseController
 
             $query = Topic::where('chapter_id', $chapterId)
                 ->withCount('questions')
-                ->with('subTopics');
+                ->with('subtopics');
 
             if ($hasOrderIndex) {
                 $query->orderBy('order_index');

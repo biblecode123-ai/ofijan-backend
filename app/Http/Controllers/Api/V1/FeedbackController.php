@@ -25,7 +25,7 @@ class FeedbackController extends BaseController
         }
 
         $testimonials = $query->orderBy('created_at', 'desc')
-            ->paginate($request->get('per_page', 10));
+            ->paginate(StudentTestimonial::perPage($request->get('per_page'), 10));
 
         return StudentTestimonialResource::collection($testimonials);
     }
@@ -45,18 +45,9 @@ class FeedbackController extends BaseController
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
-        $data = $request->all();
-        $data['student_id'] = $request->user()->id;
-
-        if (!$request->boolean('is_anonymous') && !$request->has('student_name')) {
-            $data['student_name'] = $request->user()->name;
-        }
-
-        if (!$request->has('student_avatar')) {
-            $data['student_avatar'] = $request->user()->avatar;
-        }
-
-        $testimonial = StudentTestimonial::create($data);
+        // Only the validated fields are used. A student can never approve or
+        // feature their own review; it waits for an admin.
+        $testimonial = StudentTestimonial::createFromSubmission($request->user(), $validator->validated());
 
         return $this->createdResponse(new StudentTestimonialResource($testimonial));
     }
@@ -66,7 +57,7 @@ class FeedbackController extends BaseController
         $query = StudentTestimonial::with(['student:id,name,avatar']);
 
         $testimonials = $query->orderBy('created_at', 'desc')
-            ->paginate($request->get('per_page', 20));
+            ->paginate(StudentTestimonial::perPage($request->get('per_page'), 20));
 
         return StudentTestimonialResource::collection($testimonials);
     }
@@ -96,7 +87,7 @@ class FeedbackController extends BaseController
         }
 
         $testimonial = StudentTestimonial::findOrFail($id);
-        $testimonial->update($request->all());
+        $testimonial->update($validator->validated());
 
         return $this->successResponse(new StudentTestimonialResource($testimonial));
     }
@@ -114,7 +105,7 @@ class FeedbackController extends BaseController
         $testimonials = StudentTestimonial::with(['student:id,name,avatar'])
             ->pending()
             ->orderBy('created_at', 'desc')
-            ->paginate($request->get('per_page', 20));
+            ->paginate(StudentTestimonial::perPage($request->get('per_page'), 20));
 
         return StudentTestimonialResource::collection($testimonials);
     }

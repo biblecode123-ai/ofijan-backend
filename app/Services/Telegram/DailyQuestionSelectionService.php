@@ -58,23 +58,54 @@ class DailyQuestionSelectionService
             ->where('approved', true)
             ->when($recentlySent->isNotEmpty(), fn ($q) => $q->whereNotIn('questions.id', $recentlySent->all()));
 
-        $questions = $eligible->inRandomOrder()->limit($count)->get();
+        // Rotation: questions this department has NEVER received come first.
+        // (Previously anything older than the recency window was back in the
+        // random pool, so repeats happened even when unsent questions existed.)
+        $everSent = DB::table('telegram_daily_post_questions as tdpq')
+            ->join('telegram_daily_posts as tdp', 'tdp.id', '=', 'tdpq.telegram_daily_post_id')
+            ->where('tdp.department_id', $department->id)
+            ->pluck('tdpq.question_id')
+            ->unique();
 
-        // Small-pool fallback: top up with recently-sent questions (oldest
-        // sends first) when the fresh pool cannot fill the request.
+        $questions = (clone $eligible)
+            ->when($everSent->isNotEmpty(), fn ($q) => $q->whereNotIn('questions.id', $everSent->all()))
+            ->inRandomOrder()
+            ->limit($count)
+            ->get();
+
+        // Then questions sent before but outside the recency window, at random.
+        if ($questions->count() < $count) {
+            $questions = $questions->merge(
+                (clone $eligible)
+                    ->whereNotIn('questions.id', $questions->pluck('id')->all() ?: [0])
+                    ->inRandomOrder()
+                    ->limit($count - $questions->count())
+                    ->get()
+            );
+        }
+
+        // Small-pool fallback: top up with recently-sent questions, the ones
+        // sent longest ago first, when the fresh pool cannot fill the request.
         if ($questions->count() < $count && $recentlySent->isNotEmpty()) {
             $needed = $count - $questions->count();
             $existing = $questions->pluck('id')->all();
+
+            $lastSent = DB::table('telegram_daily_post_questions as tdpq')
+                ->join('telegram_daily_posts as tdp', 'tdp.id', '=', 'tdpq.telegram_daily_post_id')
+                ->where('tdp.department_id', $department->id)
+                ->groupBy('tdpq.question_id')
+                ->select('tdpq.question_id', DB::raw('MAX(tdp.scheduled_for) as last_sent'))
+                ->pluck('last_sent', 'tdpq.question_id');
 
             $fallback = Question::query()
                 ->select('questions.*')
                 ->whereHas('topic.chapter.course.departments', fn ($d) => $d->where('departments.id', $deptId))
                 ->where('approved', true)
                 ->whereIn('questions.id', $recentlySent->all())
-                ->whereNotIn('questions.id', $existing)
-                ->orderBy('updated_at', 'asc')
-                ->limit($needed)
-                ->get();
+                ->whereNotIn('questions.id', $existing ?: [0])
+                ->get()
+                ->sortBy(fn ($q) => (string) ($lastSent[$q->id] ?? ''))
+                ->take($needed);
 
             $questions = $questions->merge($fallback);
         }

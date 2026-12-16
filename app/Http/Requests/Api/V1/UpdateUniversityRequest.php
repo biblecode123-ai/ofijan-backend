@@ -21,7 +21,7 @@ class UpdateUniversityRequest extends FormRequest
             'slug' => 'nullable|string|max:255|unique:universities,slug,' . $universityId,
             'short_name' => 'nullable|string|max:100',
             'institution_type' => 'nullable|in:Public,Private',
-            'generation' => 'nullable|integer|min:1',
+            'generation' => 'nullable|integer|between:1,4',
             'distance_from_aa_km' => 'nullable|numeric|min:0',
             'established_year' => 'nullable|integer|min:1800|max:2100',
             // Accept URL string OR uploaded file for logo/cover_image

@@ -12,8 +12,70 @@ class TelegramService
 
     public function __construct()
     {
-        $this->botToken = config('services.telegram.bot_token');
-        $this->baseUrl = config('services.telegram.api_base_url');
+        // Cast: a missing token must not crash the container with a TypeError.
+        $this->botToken = (string) config('services.telegram.bot_token');
+        $this->baseUrl = (string) config('services.telegram.api_base_url', 'https://api.telegram.org');
+    }
+
+    /**
+     * Send a native Telegram quiz poll (the correct answer is revealed to each
+     * member after they vote).
+     */
+    public function sendQuizPoll(string $chatId, string $question, array $options, int $correctOptionId, ?string $explanation = null): array
+    {
+        $payload = [
+            'chat_id' => $chatId,
+            'question' => $question,
+            'options' => array_values($options),
+            'type' => 'quiz',
+            'correct_option_id' => $correctOptionId,
+            'is_anonymous' => true,
+        ];
+        if ($explanation !== null && $explanation !== '') {
+            $payload['explanation'] = $explanation;
+        }
+
+        return $this->call('sendPoll', $payload, $chatId);
+    }
+
+    /**
+     * Call a Bot API method and normalise the result.
+     * Returns: success, message_id, error, status (HTTP), retry_after (seconds, on 429).
+     */
+    public function call(string $method, array $payload, string $chatIdForLog = ''): array
+    {
+        $url = "{$this->baseUrl}/bot{$this->botToken}/{$method}";
+
+        try {
+            $response = Http::timeout(20)->post($url, $payload);
+
+            if ($response->successful() && $response->json('ok')) {
+                return [
+                    'success' => true,
+                    'message_id' => $response->json('result.message_id'),
+                    'error' => null,
+                    'status' => $response->status(),
+                ];
+            }
+
+            Log::warning("Telegram {$method} failed", [
+                'chat_id' => $chatIdForLog,
+                'status' => $response->status(),
+                'description' => $response->json('description'),
+            ]);
+
+            return [
+                'success' => false,
+                'message_id' => null,
+                'error' => $response->json('description') ?? "Telegram {$method} failed (HTTP {$response->status()})",
+                'status' => $response->status(),
+                'retry_after' => $response->json('parameters.retry_after'),
+            ];
+        } catch (\Throwable $e) {
+            Log::error("Telegram {$method} exception", ['chat_id' => $chatIdForLog, 'message' => $e->getMessage()]);
+
+            return ['success' => false, 'message_id' => null, 'error' => $e->getMessage(), 'status' => 0];
+        }
     }
 
     public function sendMessage(string $chatId, string $text, array $options = [])

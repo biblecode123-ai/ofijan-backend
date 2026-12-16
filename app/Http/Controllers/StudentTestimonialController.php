@@ -35,10 +35,10 @@ class StudentTestimonialController extends Controller
         if ($request->boolean('featured_first', false)) {
             $testimonials = $query->orderBy('is_featured', 'desc')
                 ->orderBy('created_at', 'desc')
-                ->paginate($request->get('per_page', 10));
+                ->paginate(StudentTestimonial::perPage($request->get('per_page'), 10));
         } else {
             $testimonials = $query->orderBy('created_at', 'desc')
-                ->paginate($request->get('per_page', 10));
+                ->paginate(StudentTestimonial::perPage($request->get('per_page'), 10));
         }
 
         return StudentTestimonialResource::collection($testimonials);
@@ -65,20 +65,9 @@ class StudentTestimonialController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $data = $request->all();
-        $data['student_id'] = $request->user()->id;
-
-        // Use student's actual name if not anonymous
-        if (!$request->boolean('is_anonymous') && !$request->has('student_name')) {
-            $data['student_name'] = $request->user()->name;
-        }
-
-        // Use student's avatar if not provided
-        if (!$request->has('student_avatar')) {
-            $data['student_avatar'] = $request->user()->avatar;
-        }
-
-        $testimonial = StudentTestimonial::create($data);
+        // Only the validated fields are used. A student can never approve or
+        // feature their own review; it waits for an admin.
+        $testimonial = StudentTestimonial::createFromSubmission($request->user(), $validator->validated());
 
         return new StudentTestimonialResource($testimonial);
     }
@@ -125,7 +114,7 @@ class StudentTestimonialController extends Controller
         }
 
         $testimonial = StudentTestimonial::findOrFail($id);
-        $testimonial->update($request->all());
+        $testimonial->update($validator->validated());
 
         return new StudentTestimonialResource($testimonial);
     }
@@ -155,7 +144,7 @@ class StudentTestimonialController extends Controller
         $testimonials = StudentTestimonial::with(['student:id,name,avatar'])
             ->pending()
             ->orderBy('created_at', 'desc')
-            ->paginate($request->get('per_page', 20));
+            ->paginate(StudentTestimonial::perPage($request->get('per_page'), 20));
 
         return StudentTestimonialResource::collection($testimonials);
     }
@@ -214,7 +203,7 @@ class StudentTestimonialController extends Controller
             ->approved()
             ->featured()
             ->orderBy('created_at', 'desc')
-            ->paginate($request->get('per_page', 10));
+            ->paginate(StudentTestimonial::perPage($request->get('per_page'), 10));
 
         return StudentTestimonialResource::collection($testimonials);
     }

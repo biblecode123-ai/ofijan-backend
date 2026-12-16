@@ -173,13 +173,9 @@ class HomepageService
      */
     private function getPublishedTestimonials(): array
     {
-        $testimonials = StudentTestimonial::query()
-            ->with(['student:id,name,avatar'])
-            ->approved()
-            ->orderByDesc('is_featured')
-            ->orderByDesc('created_at')
-            ->limit(3)
-            ->get();
+        // Approved only, featured first, then other approved reviews; Exit
+        // Exam and GAT only; at most 3. Admins pick featured ones in the CMS.
+        $testimonials = StudentTestimonial::homepageSelection();
 
         return StudentTestimonialResource::collection($testimonials)->resolve();
     }

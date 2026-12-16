@@ -49,10 +49,13 @@ class TelegramPostController extends Controller
             return response()->json(['message' => 'Post was already sent successfully.'], 422);
         }
 
-        $post->update(['status' => 'pending', 'error_message' => null]);
-        SendTelegramDailyQuestionsJob::dispatch($post);
+        // attempts reset so a manual retry is always allowed; only questions
+        // not yet delivered are sent (per-question sent_at).
+        $post->update(['status' => 'pending', 'error_message' => null, 'attempts' => 0]);
+        // Runs right after the response in this PHP process: no queue worker needed.
+        SendTelegramDailyQuestionsJob::dispatchAfterResponse($post);
 
-        return response()->json(['message' => 'Retry queued', 'data' => $post->fresh()]);
+        return response()->json(['message' => 'Retry started', 'data' => $post->fresh()]);
     }
 
     /**

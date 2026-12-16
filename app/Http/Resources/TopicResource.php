@@ -16,6 +16,9 @@ class TopicResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'chapter_id' => $this->chapter_id,
+            'source_number' => $this->source_number,
+            'order_index' => $this->order_index,
             'topic_name' => $this->topic_name,
             'description' => $this->description,
             'difficulty_level' => $this->difficulty_level,
@@ -29,6 +32,9 @@ class TopicResource extends JsonResource
             'updated_at' => $this->updated_at,
             
             // Include relationships when loaded
+            'subtopics' => $this->whenLoaded('subtopics', function () {
+                return SubTopicResource::collection($this->subtopics);
+            }),
             'questions' => $this->whenLoaded('questions', function () {
                 return $this->questions->map(function ($question) {
                     return [

@@ -66,7 +66,138 @@ class StudentTestimonial extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'deleted_at' => 'datetime',
+        'rejected_at' => 'datetime',
+        'reviewed_at' => 'datetime',
+        'edited_at' => 'datetime',
     ];
+
+    /** Name shown on a review the student asked to post anonymously. */
+    public const ANONYMOUS_NAME = 'Anonymous student';
+
+    /** Largest page size the public and admin lists will return. */
+    public const MAX_PER_PAGE = 50;
+
+    /** Most reviews the homepage shows, and so the most that can be featured. */
+    public const HOMEPAGE_LIMIT = 3;
+
+    /** @var bool|null cached check for the moderation columns */
+    private static ?bool $hasModerationColumns = null;
+
+    /**
+     * True once the moderation migration has run. Lets this code run against a
+     * database that hasn't been migrated yet: "rejected" then simply means
+     * nothing and every unapproved review counts as pending.
+     */
+    public static function hasModerationColumns(): bool
+    {
+        if (static::$hasModerationColumns === null) {
+            try {
+                static::$hasModerationColumns = \Illuminate\Support\Facades\Schema::hasColumn('student_testimonials', 'rejected_at');
+            } catch (\Throwable $e) {
+                static::$hasModerationColumns = false;
+            }
+        }
+
+        return static::$hasModerationColumns;
+    }
+
+    /** For tests that change the schema. */
+    public static function forgetSchemaCache(): void
+    {
+        static::$hasModerationColumns = null;
+    }
+
+    /** pending, approved or rejected */
+    public function getModerationStatusAttribute(): string
+    {
+        if ($this->is_approved) {
+            return 'approved';
+        }
+
+        return static::hasModerationColumns() && $this->rejected_at ? 'rejected' : 'pending';
+    }
+
+    /** Whether the review is about the Exit Exam or the GAT (homepage rule). */
+    public function isAboutExitExamOrGat(): bool
+    {
+        $value = strtolower((string) $this->course_or_exam);
+
+        return str_contains($value, 'exit')
+            || str_contains($value, 'graduate admission')
+            || (bool) preg_match('/(^|[^a-z])n?gat([^a-z]|$)/', $value);
+    }
+
+    /**
+     * The reviews the homepage shows, in order: approved featured reviews
+     * first, then other approved Exit Exam or GAT reviews, newest first, at
+     * most HOMEPAGE_LIMIT and never the same review twice.
+     */
+    public static function homepageSelection(int $limit = self::HOMEPAGE_LIMIT)
+    {
+        return static::query()
+            ->with(['student:id,name,avatar'])
+            ->approved()
+            ->aboutExitExamOrGat()
+            ->orderByDesc('is_featured')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get()
+            ->unique('id')
+            ->values();
+    }
+
+    /**
+     * Create a review from a student's own submission.
+     *
+     * Only the fields a student may set are copied: a submission can never
+     * approve or feature itself, and the avatar always comes from the
+     * student's account rather than from the request. Every new review
+     * waits for an admin to approve it.
+     *
+     * @param  \App\Models\User  $user
+     * @param  array<string, mixed>  $input  validated request data
+     */
+    public static function createFromSubmission($user, array $input): self
+    {
+        $anonymous = filter_var($input['is_anonymous'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $chosenName = trim((string) ($input['student_name'] ?? ''));
+
+        $testimonial = new static();
+        $testimonial->forceFill([
+            'student_id' => $user->id,
+            'testimonial' => trim((string) $input['testimonial']),
+            'rating' => (int) $input['rating'],
+            'course_or_exam' => isset($input['course_or_exam']) ? trim((string) $input['course_or_exam']) : null,
+            'student_name' => $anonymous ? self::ANONYMOUS_NAME : ($chosenName !== '' ? $chosenName : $user->name),
+            'student_avatar' => $anonymous ? null : $user->avatar,
+            'is_approved' => false,
+            'is_featured' => false,
+        ])->save();
+
+        return $testimonial;
+    }
+
+    /** Clamp a requested page size to 1..MAX_PER_PAGE. */
+    public static function perPage($value, int $default = 10): int
+    {
+        $n = (int) ($value ?? $default);
+
+        return max(1, min($n > 0 ? $n : $default, self::MAX_PER_PAGE));
+    }
+
+    /**
+     * Reviews about the two exams Ofijan serves: the University Exit Exam
+     * and the GAT (also written NGAT or "Graduate Admission Test").
+     */
+    public function scopeAboutExitExamOrGat($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereRaw('LOWER(course_or_exam) LIKE ?', ['%exit%'])
+                ->orWhereRaw('LOWER(course_or_exam) LIKE ?', ['%graduate admission%'])
+                ->orWhereRaw('LOWER(course_or_exam) REGEXP ?', ['(^|[^a-z])n?gat([^a-z]|$)']);
+        });
+    }
 
     /**
      * Get the student that owns the testimonial.
@@ -121,7 +252,24 @@ class StudentTestimonial extends Model
      */
     public function scopePending($query)
     {
-        return $query->where('is_approved', false);
+        $query->where('is_approved', false);
+        if (static::hasModerationColumns()) {
+            $query->whereNull('rejected_at');
+        }
+
+        return $query;
+    }
+
+    /**
+     * Scope to get rejected testimonials.
+     */
+    public function scopeRejected($query)
+    {
+        if (! static::hasModerationColumns()) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where('is_approved', false)->whereNotNull('rejected_at');
     }
 
     /**

@@ -54,10 +54,11 @@ class Kernel extends ConsoleKernel
         $schedule->command('studyplan:missed-tasks')->hourly();
 
         // --- TELEGRAM DAILY DEPARTMENT QUIZ (Workflow A) ---
-        // Runs every minute; the command itself matches each department's
-        // configured send_time and de-duplicates via the daily-post unique
-        // constraint.
-        $schedule->command('telegram:send-daily-questions')->everyMinute();
+        // Runs every minute; each department is due from its send_time for a
+        // catch-up window (default 3 h) and gets one post per local day
+        // (unique constraint). withoutOverlapping: a run sending 20 questions
+        // can take over a minute, so the next tick must not start a second one.
+        $schedule->command('telegram:send-daily-questions')->everyMinute()->withoutOverlapping(30);
 
         // --- DATABASE BACKUP ---
         // Daily backup at 2:00 AM UTC

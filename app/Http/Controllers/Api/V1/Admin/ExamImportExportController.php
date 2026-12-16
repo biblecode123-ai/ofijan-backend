@@ -192,6 +192,11 @@ class ExamImportExportController extends Controller
                             'explanation' => $question->explanation,
                             'bloom_level' => $question->bloom_level,
                             'difficulty' => $question->difficulty,
+                            // Curriculum placement (so exports show where each question sits).
+                            'course_id' => $question->course_id,
+                            'chapter_id' => $question->chapter_id,
+                            'topic_id' => $question->topic_id,
+                            'sub_topic_id' => $question->sub_topic_id,
                             'options' => $question->questionOptions->map(function ($option) {
                                 return [
                                     'database_id' => $option->id,

@@ -135,6 +135,20 @@ class RouteServiceProvider extends ServiceProvider
                 ->by($request->user()?->id ?: $request->ip());
         });
 
+        // Public contact form. Browser calls arrive through the frontend's
+        // same-origin /api proxy, so many visitors can share one IP here: the
+        // tight per-minute limit is keyed by IP + sender email, and the
+        // per-IP limit is an hourly ceiling against floods.
+        RateLimiter::for('contact', function (Request $request) {
+            $email = $request->input('email');
+            $email = is_string($email) ? strtolower(trim($email)) : '';
+
+            return [
+                Limit::perMinute(5)->by('contact-sender:' . $request->ip() . '|' . $email),
+                Limit::perHour(60)->by('contact-ip:' . $request->ip()),
+            ];
+        });
+
         RateLimiter::for('premium', function (Request $request) {
             return Limit::perMinute(200)
                 ->by($request->user()?->id ?: $request->ip());

@@ -154,9 +154,13 @@ class StudentAnswerController extends BaseController
             $pointsEarned = $questionPoints;
         }
 
-        $studentAnswer = StudentAnswer::create([
+        // One row per (attempt, question): answers autosaved earlier through
+        // the batch endpoint are updated in place instead of tripping the
+        // unique index, and a changed answer replaces the old one.
+        $studentAnswer = StudentAnswer::updateOrCreate([
             'attempt_id' => $request->attempt_id,
             'question_id' => $request->question_id,
+        ], [
             // Persist what the student actually chose, in both shapes, so the
             // study review and the option statistics stay coherent.
             'selected_option' => $request->selected_option ?? $request->answer_text,

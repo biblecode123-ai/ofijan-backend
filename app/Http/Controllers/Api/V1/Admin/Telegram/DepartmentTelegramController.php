@@ -46,8 +46,9 @@ class DepartmentTelegramController extends Controller
             'enabled' => 'boolean',
             'daily_quiz_enabled' => 'boolean',
             'new_question_notifications_enabled' => 'boolean',
-            'questions_per_day' => 'integer|min:1|max:50',
-            'send_time' => 'nullable|date_format:H:i',
+            'questions_per_day' => 'integer|min:1|max:20',
+            // The CMS may send "08:00" or "08:00:00" (from the stored TIME column).
+            'send_time' => ['nullable', 'regex:/^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/'],
             'timezone' => 'string',
         ]);
 
@@ -101,8 +102,11 @@ class DepartmentTelegramController extends Controller
             ]);
         }
 
-        SendTelegramDailyQuestionsJob::dispatch($post);
+        // Send right after the HTTP response is returned, in this same PHP
+        // process: works without a queue worker (shared hosting) and doesn't
+        // make the admin wait for every message.
+        SendTelegramDailyQuestionsJob::dispatchAfterResponse($post);
 
-        return response()->json(['message' => 'Questions queued for sending', 'post_id' => $post->id]);
+        return response()->json(['message' => 'Questions are being sent now', 'post_id' => $post->id]);
     }
 }

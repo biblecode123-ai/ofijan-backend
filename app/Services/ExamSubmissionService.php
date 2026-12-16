@@ -48,6 +48,11 @@ class ExamSubmissionService
             // Create a map of questions in this attempt for validation
             $validQuestionIds = array_flip($examQuestionIds);
 
+            // Keep one answer per question (the last one sent). Without this,
+            // sending the same correct answer many times counted it many
+            // times and could push a score past 100%.
+            $answers = $this->oneAnswerPerQuestion($answers);
+
             // Process each answer
             foreach ($answers as $answerData) {
                 $questionId = $answerData['question_id'] ?? null;
@@ -316,5 +321,29 @@ class ExamSubmissionService
         } else {
             return 'very difficult';
         }
+    }
+
+    /**
+     * Collapse a submission to one answer per question, keeping the last
+     * answer sent for each question and the order questions first appeared.
+     *
+     * @param  array<int, mixed>  $answers
+     * @return array<int, array<string, mixed>>
+     */
+    private function oneAnswerPerQuestion(array $answers): array
+    {
+        $byQuestion = [];
+        foreach ($answers as $answerData) {
+            if (! is_array($answerData)) {
+                continue;
+            }
+            $questionId = $answerData['question_id'] ?? null;
+            if ($questionId === null || $questionId === '') {
+                continue;
+            }
+            $byQuestion[(string) $questionId] = $answerData;
+        }
+
+        return array_values($byQuestion);
     }
 }
