@@ -503,6 +503,9 @@ class QuestionController extends Controller
                     unset($questionData['knowledge_domain']);
                 }
 
+                $revisionService = app(\App\Services\Question\QuestionRevisionService::class);
+                $revisionService->captureOriginal($question, $request->user()?->id);
+
                 $question->update($questionData);
 
                 // Handle exam_id to sync exam_question pivot record
@@ -551,6 +554,8 @@ class QuestionController extends Controller
                         ]);
                     }
                 }
+
+                $revisionService->recordApproved($question, 'manual', $request->user()?->id, $request->input('revision_reason'));
 
                 $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'matchingPairs', 'passage']);
 

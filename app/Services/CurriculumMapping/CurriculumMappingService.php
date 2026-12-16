@@ -200,6 +200,11 @@ class CurriculumMappingService
         DB::table('question_curriculum_mapping_batches')->where('id', $batchId)
             ->update(['updated_count' => $updated, 'updated_at' => now()]);
 
+        // These updates bypass the Question model, so keep the primary rows in
+        // question_curriculum_mappings in step here.
+        app(\App\Services\Question\QuestionMappingService::class)
+            ->syncPrimaryFromQuestions(array_column($toUpdate, 'question_id'), 'import', $userId, $batchId);
+
         $summary['updated'] = $updated;
 
         return ['ok' => true, 'file_errors' => [], 'batch_id' => $batchId, 'summary' => $summary, 'rows' => $check['rows']];
@@ -223,10 +228,11 @@ class CurriculumMappingService
         $reverted = 0;
         $already = 0;
         $conflicts = [];
+        $revertedIds = [];
 
         DB::table('question_curriculum_mapping_changes')->where('batch_id', $batchId)
-            ->chunkById(200, function ($changes) use (&$reverted, &$already, &$conflicts) {
-                DB::transaction(function () use ($changes, &$reverted, &$already, &$conflicts) {
+            ->chunkById(200, function ($changes) use (&$reverted, &$already, &$conflicts, &$revertedIds) {
+                DB::transaction(function () use ($changes, &$reverted, &$already, &$conflicts, &$revertedIds) {
                     $current = DB::table('questions')->whereIn('id', $changes->pluck('question_id'))->lockForUpdate()
                         ->get(['id', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id'])->keyBy('id');
                     foreach ($changes as $c) {
@@ -252,10 +258,14 @@ class CurriculumMappingService
                             'updated_at' => now(),
                         ]);
                         DB::table('question_curriculum_mapping_changes')->where('id', $c->id)->update(['reverted_at' => now()]);
+                        $revertedIds[] = (int) $c->question_id;
                         $reverted++;
                     }
                 });
             });
+
+        app(\App\Services\Question\QuestionMappingService::class)
+            ->syncPrimaryFromQuestions($revertedIds, 'import', $userId, $batchId);
 
         DB::table('question_curriculum_mapping_batches')->where('id', $batchId)->update([
             'status' => count($conflicts) > 0 ? 'partially_reverted' : 'reverted',

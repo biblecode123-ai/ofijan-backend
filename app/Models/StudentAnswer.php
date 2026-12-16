@@ -60,6 +60,7 @@ class StudentAnswer extends Model
         'answer_change_count',
         'first_answered_at',
         'question_snapshot',
+        'question_revision_id',
         'version',
         'last_synced_at',
     ];
@@ -255,5 +256,71 @@ class StudentAnswer extends Model
         }
 
         return $maxPoints;
+    }
+
+    /** Whether student_answers.question_revision_id exists (cached per process). */
+    private static ?bool $hasRevisionColumn = null;
+
+    /** questions.current_revision_id by question id, for this request. */
+    private static array $currentRevisionCache = [];
+
+    /**
+     * Record which version of the question the student answered. Runs on every
+     * save that sets or changes the answer, so all answer paths are covered.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (StudentAnswer $answer) {
+            if (! self::revisionColumnExists()) {
+                return;
+            }
+            $answerChanged = ! $answer->exists
+                || $answer->isDirty(['selected_option_id', 'selected_option', 'answer_text', 'question_id']);
+            if (! $answerChanged || ! $answer->question_id) {
+                return;
+            }
+            if ($answer->isDirty('question_revision_id') && $answer->question_revision_id) {
+                return; // set explicitly by the caller
+            }
+            $answer->question_revision_id = self::currentRevisionId((int) $answer->question_id);
+        });
+    }
+
+    private static function revisionColumnExists(): bool
+    {
+        if (self::$hasRevisionColumn === null) {
+            try {
+                self::$hasRevisionColumn = \Illuminate\Support\Facades\Schema::hasColumn('student_answers', 'question_revision_id')
+                    && \Illuminate\Support\Facades\Schema::hasColumn('questions', 'current_revision_id');
+            } catch (\Throwable $e) {
+                self::$hasRevisionColumn = false;
+            }
+        }
+
+        return self::$hasRevisionColumn;
+    }
+
+    private static function currentRevisionId(int $questionId): ?int
+    {
+        if (! array_key_exists($questionId, self::$currentRevisionCache)) {
+            if (count(self::$currentRevisionCache) > 2000) {
+                self::$currentRevisionCache = [];
+            }
+            $value = \Illuminate\Support\Facades\DB::table('questions')->where('id', $questionId)->value('current_revision_id');
+            self::$currentRevisionCache[$questionId] = $value !== null ? (int) $value : null;
+        }
+
+        return self::$currentRevisionCache[$questionId];
+    }
+
+    /** For tests and long-running workers after a question is revised. */
+    public static function forgetRevisionCache(?int $questionId = null): void
+    {
+        if ($questionId === null) {
+            self::$currentRevisionCache = [];
+            self::$hasRevisionColumn = null;
+        } else {
+            unset(self::$currentRevisionCache[$questionId]);
+        }
     }
 }

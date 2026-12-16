@@ -84,6 +84,8 @@ class AISuggestionController extends Controller
                 $question = Question::find($suggestion->question_id);
 
                 if ($question) {
+                    $revisionService = app(\App\Services\Question\QuestionRevisionService::class);
+                    $revisionService->captureOriginal($question, $request->user()?->id);
                     match ($suggestion->type) {
                         'explanation' => $question->update([
                             'explanation' => $suggestion->suggested_value['text'] ?? $suggestion->suggested_value['value'] ?? null,
@@ -92,13 +94,14 @@ class AISuggestionController extends Controller
                             'difficulty' => $suggestion->suggested_value['value'] ?? null,
                         ]),
                         'bloom_level' => $question->update([
-                            'domain' => $suggestion->suggested_value['value'] ?? null,
+                            'bloom_level' => $suggestion->suggested_value['value'] ?? null,
                         ]),
                         'correct_answer' => $question->update([
                             'answer' => $suggestion->suggested_value['value'] ?? null,
                         ]),
                         default => null,
                     };
+                    $revisionService->recordApproved($question, 'ai', $request->user()?->id, 'AI suggestion #'.$suggestion->id.' ('.$suggestion->type.') approved');
                 }
             }
 
@@ -172,6 +175,8 @@ class AISuggestionController extends Controller
                     $question = Question::find($suggestion->question_id);
 
                     if ($question) {
+                        $revisionService = app(\App\Services\Question\QuestionRevisionService::class);
+                        $revisionService->captureOriginal($question, $request->user()?->id);
                         match ($suggestion->type) {
                             'explanation' => $question->update([
                                 'explanation' => $suggestion->suggested_value['text'] ?? $suggestion->suggested_value['value'] ?? null,
@@ -180,13 +185,14 @@ class AISuggestionController extends Controller
                                 'difficulty' => $suggestion->suggested_value['value'] ?? null,
                             ]),
                             'bloom_level' => $question->update([
-                                'domain' => $suggestion->suggested_value['value'] ?? null,
+                                'bloom_level' => $suggestion->suggested_value['value'] ?? null,
                             ]),
                             'correct_answer' => $question->update([
                                 'answer' => $suggestion->suggested_value['value'] ?? null,
                             ]),
                             default => null,
                         };
+                        $revisionService->recordApproved($question, 'ai', $request->user()?->id, 'AI suggestion #'.$suggestion->id.' ('.$suggestion->type.') approved');
                     }
                 }
 
