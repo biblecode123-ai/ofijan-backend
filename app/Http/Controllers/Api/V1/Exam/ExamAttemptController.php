@@ -486,7 +486,9 @@ class ExamAttemptController extends BaseController
         // questions, so answers can't be swapped after a verdict was shown.
         $answers = $request->input('answers', []);
         if (GamingAnswerLock::applies($attempt)) {
-            $answers = app(GamingAnswerLock::class)->mergeStoredAnswers($attempt, $answers);
+            $answers = GamingAnswerLock::isLateQuizSubmit($attempt)
+                ? app(GamingAnswerLock::class)->storedAnswersOnly($attempt)
+                : app(GamingAnswerLock::class)->mergeStoredAnswers($attempt, $answers);
         }
 
         // Process the exam completion
@@ -595,6 +597,13 @@ class ExamAttemptController extends BaseController
             return response()->json([
                 'message' => 'The time limit for this attempt has expired.',
                 'time_expired' => true,
+            ], 423);
+        }
+
+        if (GamingAnswerLock::quizHasClosed($attempt)) {
+            return response()->json([
+                'message' => 'This Quiz has ended.',
+                'error_code' => 'QUIZ_EXPIRED',
             ], 423);
         }
 

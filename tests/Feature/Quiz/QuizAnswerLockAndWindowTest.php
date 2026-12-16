@@ -346,4 +346,68 @@ class QuizAnswerLockAndWindowTest extends QuizTestCase
         $this->assertSame(2, XpAward::where('user_id', $student->id)
             ->where('source_type', XpAward::SOURCE_QUESTION_CORRECT)->count());
     }
+
+    public function test_late_submit_after_the_quiz_closed_only_counts_answers_given_while_open(): void
+    {
+        $quiz = $this->quiz(['active_from' => now()->subHour(), 'active_until' => now()->addMinutes(10)]);
+        $student = $this->student();
+        $attemptId = $this->startOk($student, $quiz);
+        [$q1, $q2] = $this->questions($quiz)->all();
+
+        $this->check($student, $attemptId, $q1->id, $this->correctOptionId($q1))->assertStatus(200);
+
+        // The quiz closes while the student still has it open; they submit
+        // well after the close with an answer they never gave in time.
+        $this->travel(20)->minutes();
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson("/api/v1/student/exams/attempts/{$attemptId}/submit", [
+                'answers' => [
+                    ['question_id' => $q1->id, 'selected_option_id' => $this->correctOptionId($q1)],
+                    ['question_id' => $q2->id, 'selected_option_id' => $this->correctOptionId($q2)],
+                ],
+            ])
+            ->assertStatus(200)
+            ->assertJsonPath('correct_answers', 1);
+
+        $this->assertSame(1, XpAward::where('user_id', $student->id)
+            ->where('source_type', XpAward::SOURCE_QUESTION_CORRECT)->count());
+    }
+
+    public function test_submit_right_at_the_deadline_still_counts_its_answers(): void
+    {
+        $quiz = $this->quiz(['active_from' => now()->subHour(), 'active_until' => now()->addMinutes(10)]);
+        $student = $this->student();
+        $attemptId = $this->startOk($student, $quiz);
+        [$q1, $q2] = $this->questions($quiz)->all();
+
+        // An auto-submit that lands a few seconds after the close is graded
+        // normally.
+        $this->travel(10 * 60 + 30)->seconds();
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson("/api/v1/student/exams/attempts/{$attemptId}/submit", [
+                'answers' => [
+                    ['question_id' => $q1->id, 'selected_option_id' => $this->correctOptionId($q1)],
+                    ['question_id' => $q2->id, 'selected_option_id' => $this->correctOptionId($q2)],
+                ],
+            ])
+            ->assertStatus(200)
+            ->assertJsonPath('correct_answers', 2);
+    }
+
+    public function test_answer_check_is_refused_once_the_quiz_is_closed_early(): void
+    {
+        $quiz = $this->quiz();
+        $student = $this->student();
+        $attemptId = $this->startOk($student, $quiz);
+        $q1 = $this->questions($quiz)->first();
+
+        // An admin moves the close time to the past while the student plays.
+        $quiz->update(['active_until' => now()->subMinute()]);
+
+        $this->check($student, $attemptId, $q1->id, $this->correctOptionId($q1))
+            ->assertStatus(423)
+            ->assertJsonPath('error_code', 'QUIZ_EXPIRED');
+    }
 }
