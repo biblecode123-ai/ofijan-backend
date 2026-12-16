@@ -71,6 +71,7 @@ require __DIR__ . '/v1/question-mapping.php';
 require __DIR__ . '/v1/question-review.php';
 require __DIR__ . '/v1/question-quality.php';
 require __DIR__ . '/v1/short-note-workflow.php';
+require __DIR__ . '/v1/my-learning.php';
 require __DIR__ . '/v1/teacher.php';
 require __DIR__ . '/v1/results-export.php';
 require __DIR__ . '/v1/invigilation.php';
