@@ -34,7 +34,19 @@ class AIAutoFillService
             && auth()->user() && method_exists($question, 'exams')) {
             $blocked = \App\Models\ExamAttempt::query()
                 ->where('user_id', auth()->id())
-                ->whereIn('mode', ['test', 'real_exam', 'real_state'])
+                ->where(function ($q) {
+                    // Timed exams lock while active. Game Mode and Quiz
+                    // attempts lock too (they used to read the key here and
+                    // then submit a perfect sheet), until they expire.
+                    $q->whereIn('mode', ['test', 'real_exam', 'real_state'])
+                        ->orWhere(function ($g) {
+                            $g->where(function ($m) {
+                                $m->where('mode', 'gaming')->orWhere('source', 'quiz');
+                            })->where(function ($e) {
+                                $e->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                            });
+                        });
+                })
                 ->whereIn('status', ['started', 'in_progress'])
                 ->where(function ($q) {
                     $q->whereNull('end_time')->orWhere('end_time', '>', now());

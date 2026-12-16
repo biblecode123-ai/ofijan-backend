@@ -88,6 +88,21 @@ class StudentAnswerController extends BaseController
             return $this->errorResponse('This question is locked for your current attempt.', 403);
         }
 
+        // GAMING / QUIZ: the first answer to a question is final.
+        if (\App\Services\ExamAttempt\GamingAnswerLock::applies($attempt)) {
+            $locked = StudentAnswer::where('attempt_id', $attempt->id)
+                ->where('question_id', $question->id)
+                ->first();
+            if ($locked && ($locked->selected_option_id !== null
+                || ($locked->answer_text !== null && $locked->answer_text !== '')
+                || ($locked->selected_option !== null && $locked->selected_option !== ''))) {
+                return $this->successResponse([
+                    'answer_id' => $locked->id,
+                    'locked' => true,
+                ], 'This answer is already locked in.');
+            }
+        }
+
         $isCorrect = false;
         $correctAnswer = null;
         $pointsEarned = 0;

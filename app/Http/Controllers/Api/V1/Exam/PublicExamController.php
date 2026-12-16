@@ -477,6 +477,31 @@ class PublicExamController extends BaseController
             }
         }
 
+        // Quizzes are played through the student exam flow, which enforces
+        // the quiz's open/close time, hidden flag and one-attempt rule. This
+        // route must not start a quiz attempt that skips those checks.
+        if ($isQuiz && $exam->isQuiz()) {
+            $canStart = app(\App\Services\Quiz\QuizService::class)->canStart($user, $exam);
+            if (! $canStart['ok']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $canStart['message'],
+                    'error_code' => $canStart['code'] ?? 'QUIZ_NOT_AVAILABLE',
+                ], 422);
+            }
+
+            $hasAttempt = \App\Models\ExamAttempt::where('user_id', $user->id)
+                ->where('exam_id', $exam->id)
+                ->exists();
+            if ($hasAttempt) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You can only attempt this quiz once.',
+                    'error_code' => 'QUIZ_ALREADY_COMPLETED',
+                ], 422);
+            }
+        }
+
         // Check daily attempt limit
         if ($this->hasExceededDailyLimit($user)) {
             $limit = $this->getExamAttemptLimit($user);

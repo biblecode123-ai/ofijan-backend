@@ -1493,9 +1493,23 @@ class QuestionController extends BaseController
             // answer and explanation. Deny it while the student has an active
             // test/real-exam attempt on any exam containing this question, so
             // it cannot be used as a live answer-key lookup mid-exam.
+            //
+            // Game Mode and Quiz attempts are covered too: the gaming player
+            // used to read the key here for every question and then submit
+            // a perfect sheet (Quiz XP farming). Their verdicts now come from
+            // POST /student/exams/attempts/{id}/check-answer instead.
             $hasActiveSecureAttempt = ExamAttempt::query()
                 ->where('user_id', $request->user()->id)
-                ->whereIn('mode', ['test', 'real_exam', 'real_state'])
+                ->where(function ($q) {
+                    $q->whereIn('mode', ['test', 'real_exam', 'real_state'])
+                        ->orWhere(function ($g) {
+                            $g->where(function ($m) {
+                                $m->where('mode', 'gaming')->orWhere('source', 'quiz');
+                            })->where(function ($e) {
+                                $e->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                            });
+                        });
+                })
                 ->whereIn('status', ['started', 'in_progress'])
                 ->where(function ($q) {
                     $q->whereNull('end_time')->orWhere('end_time', '>', now());
@@ -1521,6 +1535,11 @@ class QuestionController extends BaseController
             $result = $this->aiAutoFillService->getOrGenerateExplanation($question, $selectedAnswer);
 
             return $this->successResponse($result, 'Answer submitted successfully');
+        } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
+            return $this->errorResponse(
+                'Answer keys are locked while you have an active exam attempt. Submit your exam first.',
+                403
+            );
         } catch (\Exception $e) {
             Log::error('QuestionController::submitAnswer error: ' . $e->getMessage());
 
