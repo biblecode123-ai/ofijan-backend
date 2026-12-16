@@ -4,7 +4,6 @@ namespace App\Services\Curriculum;
 
 use App\Exceptions\CurriculumImportException;
 use App\Models\Chapter;
-use App\Models\College;
 use App\Models\Course;
 use App\Models\Department;
 use App\Models\Region;
@@ -226,7 +225,7 @@ class CurriculumTransferService
 
     private function normaliseObjectives(mixed $objectives): ?array
     {
-        if (!is_array($objectives) || $objectives === []) {
+        if (! is_array($objectives) || $objectives === []) {
             return null;
         }
 
@@ -257,7 +256,7 @@ class CurriculumTransferService
 
     public function normalizePayload(mixed $payload, ?int $targetDepartmentId = null): array
     {
-        if (!is_array($payload) || $payload === []) {
+        if (! is_array($payload) || $payload === []) {
             return [
                 'type' => self::SCHEMA_TYPE,
                 'schema_version' => self::SCHEMA_VERSION,
@@ -309,16 +308,16 @@ class CurriculumTransferService
         } elseif (is_array($deptNode)) {
             // Blueprint format with courses inside department
             $courseLists = [];
-            if (!empty($deptNode['core_courses']) && is_array($deptNode['core_courses'])) {
+            if (! empty($deptNode['core_courses']) && is_array($deptNode['core_courses'])) {
                 $courseLists[] = $deptNode['core_courses'];
             }
-            if (!empty($deptNode['supporting_courses']) && is_array($deptNode['supporting_courses'])) {
+            if (! empty($deptNode['supporting_courses']) && is_array($deptNode['supporting_courses'])) {
                 $courseLists[] = $deptNode['supporting_courses'];
             }
-            if (!empty($deptNode['exit_exam_core_courses']) && is_array($deptNode['exit_exam_core_courses'])) {
+            if (! empty($deptNode['exit_exam_core_courses']) && is_array($deptNode['exit_exam_core_courses'])) {
                 $courseLists[] = $deptNode['exit_exam_core_courses'];
             }
-            if (!empty($deptNode['additional_supporting_courses']) && is_array($deptNode['additional_supporting_courses'])) {
+            if (! empty($deptNode['additional_supporting_courses']) && is_array($deptNode['additional_supporting_courses'])) {
                 $courseLists[] = $deptNode['additional_supporting_courses'];
             }
 
@@ -360,14 +359,16 @@ class CurriculumTransferService
         $deptIdToStamp = $matchedDept['id'] ?? $targetDepartmentId;
 
         foreach ($rawEntries as $cIdx => $entry) {
-            if (!is_array($entry)) {
+            if (! is_array($entry)) {
                 $normalizedCurriculum[] = $entry;
+
                 continue;
             }
 
             $rawCourse = $entry['course'] ?? $entry;
-            if (!is_array($rawCourse)) {
+            if (! is_array($rawCourse)) {
                 $normalizedCurriculum[] = $entry;
+
                 continue;
             }
 
@@ -378,10 +379,10 @@ class CurriculumTransferService
             $cCode = trim((string) ($rawCourse['code'] ?? $rawCourse['course_code'] ?? ''));
 
             $deptIds = $rawCourse['department_ids'] ?? [];
-            if (!is_array($deptIds)) {
+            if (! is_array($deptIds)) {
                 $deptIds = is_numeric($deptIds) ? [(int) $deptIds] : [];
             }
-            if ($deptIdToStamp !== null && !in_array((int) $deptIdToStamp, $deptIds, true)) {
+            if ($deptIdToStamp !== null && ! in_array((int) $deptIdToStamp, $deptIds, true)) {
                 $deptIds[] = (int) $deptIdToStamp;
             }
 
@@ -402,8 +403,9 @@ class CurriculumTransferService
 
             if (is_array($rawChapters)) {
                 foreach ($rawChapters as $chIdx => $rawChapter) {
-                    if (!is_array($rawChapter)) {
+                    if (! is_array($rawChapter)) {
                         $normChapters[] = $rawChapter;
+
                         continue;
                     }
 
@@ -419,8 +421,9 @@ class CurriculumTransferService
 
                     if (is_array($rawTopics)) {
                         foreach ($rawTopics as $tIdx => $rawTopic) {
-                            if (!is_array($rawTopic)) {
+                            if (! is_array($rawTopic)) {
                                 $normTopics[] = $rawTopic;
+
                                 continue;
                             }
 
@@ -649,7 +652,7 @@ class CurriculumTransferService
 
         if (isset($payload['department']) && is_array($payload['department'])) {
             foreach ($payload['department'] as $k => $v) {
-                if (!in_array($k, $knownDeptFields, true) && !in_array($k, ['core_courses', 'supporting_courses', 'exit_exam_core_courses', 'additional_supporting_courses'], true)) {
+                if (! in_array($k, $knownDeptFields, true) && ! in_array($k, ['core_courses', 'supporting_courses', 'exit_exam_core_courses', 'additional_supporting_courses'], true)) {
                     $unsupported[] = [
                         'field' => $k,
                         'level' => 'department',
@@ -672,9 +675,9 @@ class CurriculumTransferService
         }
 
         $sampleCourse = null;
-        if (!empty($payload['courses'][0])) {
+        if (! empty($payload['courses'][0])) {
             $sampleCourse = $payload['courses'][0];
-        } elseif (!empty($payload['curriculum'][0]['course'])) {
+        } elseif (! empty($payload['curriculum'][0]['course'])) {
             $sampleCourse = $payload['curriculum'][0]['course'];
         }
 
@@ -705,7 +708,7 @@ class CurriculumTransferService
         $duplicates = [];
         $totals = self::emptyCounts();
 
-        if (!is_array($payload) || $payload === [] || array_is_list($payload)) {
+        if (! is_array($payload) || $payload === [] || array_is_list($payload)) {
             $this->push($errors, '$', 'The uploaded file must contain a JSON object exported from Ofijan CMS (with "type" and "curriculum").');
 
             return $this->makeReport(false, null, $totals, $errors, $warnings, $duplicates);
@@ -719,8 +722,8 @@ class CurriculumTransferService
             || isset($payload['courses']);
         $type = $payload['type'] ?? null;
 
-        if (!$isBlueprint) {
-            if (!is_string($type) || $type !== self::SCHEMA_TYPE) {
+        if (! $isBlueprint) {
+            if (! is_string($type) || $type !== self::SCHEMA_TYPE) {
                 $this->push($errors, 'type', 'Expected type "'.self::SCHEMA_TYPE.'". This file was not exported by Ofijan CMS.');
             }
         }
@@ -730,7 +733,7 @@ class CurriculumTransferService
 
         if ($schemaVersion === null || $schemaVersion === '') {
             $this->push($errors, 'schema_version', 'The schema_version field is required. Supported versions: '.implode(', ', self::SUPPORTED_SCHEMA_VERSIONS).'.');
-        } elseif (!in_array($schemaVersion, self::SUPPORTED_SCHEMA_VERSIONS, true)) {
+        } elseif (! in_array($schemaVersion, self::SUPPORTED_SCHEMA_VERSIONS, true)) {
             $this->push($errors, 'schema_version', 'Unsupported schema version "'.$schemaVersion.'". Supported versions: '.implode(', ', self::SUPPORTED_SCHEMA_VERSIONS).'.');
         }
 
@@ -741,7 +744,7 @@ class CurriculumTransferService
         $detectedCurriculum = $normalized['detected_curriculum'];
         $unsupportedFields = $normalized['unsupported_fields'];
 
-        if (!isset($payload['curriculum']) && !isset($payload['courses']) && !is_array($payload['department'] ?? null)) {
+        if (! isset($payload['curriculum']) && ! isset($payload['courses']) && ! is_array($payload['department'] ?? null)) {
             $this->push($errors, 'curriculum', 'The curriculum field must be an array of { course, chapters } entries.');
 
             return $this->makeReport(false, $schemaVersion, $totals, $errors, $warnings, $duplicates);
@@ -751,7 +754,7 @@ class CurriculumTransferService
             $this->push($warnings, 'curriculum', 'The file contains no courses.');
         }
 
-        if ($detectedDept && !empty($detectedDept['is_new'])) {
+        if ($detectedDept && ! empty($detectedDept['is_new'])) {
             $this->push($warnings, 'department', 'Department "'.$detectedDept['name'].'" does not exist yet. It will be created during import.');
         }
 
@@ -774,7 +777,7 @@ class CurriculumTransferService
 
     private function validateEntry(mixed $entry, string $base, array &$errors, array &$warnings, array &$totals): void
     {
-        if (!is_array($entry) || array_is_list($entry)) {
+        if (! is_array($entry) || array_is_list($entry)) {
             $this->push($errors, $base, 'Each curriculum entry must be an object with a "course" object and an optional "chapters" array.');
 
             return;
@@ -782,7 +785,7 @@ class CurriculumTransferService
 
         $course = $entry['course'] ?? null;
 
-        if (!is_array($course) || array_is_list($course)) {
+        if (! is_array($course) || array_is_list($course)) {
             $this->push($errors, "$base.course", 'A course object is required.');
 
             return;
@@ -793,7 +796,7 @@ class CurriculumTransferService
 
         $chapters = $entry['chapters'] ?? [];
 
-        if (!is_array($chapters) || !array_is_list($chapters)) {
+        if (! is_array($chapters) || ! array_is_list($chapters)) {
             $this->push($errors, "$base.chapters", 'The chapters field must be an array.');
 
             return;
@@ -802,7 +805,7 @@ class CurriculumTransferService
         foreach ($chapters as $chapterIndex => $chapter) {
             $chapterPath = "$base.chapters[$chapterIndex]";
 
-            if (!is_array($chapter) || array_is_list($chapter)) {
+            if (! is_array($chapter) || array_is_list($chapter)) {
                 $this->push($errors, $chapterPath, 'Each chapter must be an object.');
 
                 continue;
@@ -813,7 +816,7 @@ class CurriculumTransferService
 
             $topics = $chapter['topics'] ?? [];
 
-            if (!is_array($topics) || !array_is_list($topics)) {
+            if (! is_array($topics) || ! array_is_list($topics)) {
                 $this->push($errors, "$chapterPath.topics", 'The topics field must be an array.');
 
                 continue;
@@ -822,7 +825,7 @@ class CurriculumTransferService
             foreach ($topics as $topicIndex => $topic) {
                 $topicPath = "$chapterPath.topics[$topicIndex]";
 
-                if (!is_array($topic) || array_is_list($topic)) {
+                if (! is_array($topic) || array_is_list($topic)) {
                     $this->push($errors, $topicPath, 'Each topic must be an object.');
 
                     continue;
@@ -833,7 +836,7 @@ class CurriculumTransferService
 
                 $subtopics = $topic['subtopics'] ?? [];
 
-                if (!is_array($subtopics) || !array_is_list($subtopics)) {
+                if (! is_array($subtopics) || ! array_is_list($subtopics)) {
                     $this->push($errors, "$topicPath.subtopics", 'The subtopics field must be an array.');
 
                     continue;
@@ -842,7 +845,7 @@ class CurriculumTransferService
                 foreach ($subtopics as $subtopicIndex => $subtopic) {
                     $subtopicPath = "$topicPath.subtopics[$subtopicIndex]";
 
-                    if (!is_array($subtopic) || array_is_list($subtopic)) {
+                    if (! is_array($subtopic) || array_is_list($subtopic)) {
                         $this->push($errors, $subtopicPath, 'Each subtopic must be an object.');
 
                         continue;
@@ -867,17 +870,17 @@ class CurriculumTransferService
         $this->validateOptionalBoolean($node, 'is_active', $path, $errors);
 
         $code = $node['code'] ?? null;
-        if (!is_string($code) || trim($code) === '') {
+        if (! is_string($code) || trim($code) === '') {
             $this->push($warnings, "$path.code", 'No course code provided; one will be derived from the course name.');
         }
 
-        if (!array_key_exists('department_ids', $node) || $node['department_ids'] === null) {
+        if (! array_key_exists('department_ids', $node) || $node['department_ids'] === null) {
             $this->push($warnings, "$path.department_ids", 'No department is set for this course; it will not appear under a department until one is assigned.');
 
             return;
         }
 
-        if (!is_array($node['department_ids']) || !array_is_list($node['department_ids'])) {
+        if (! is_array($node['department_ids']) || ! array_is_list($node['department_ids'])) {
             $this->push($errors, "$path.department_ids", 'The department_ids field must be an array of department IDs.');
 
             return;
@@ -890,13 +893,13 @@ class CurriculumTransferService
         $knownDepartments = $this->departmentIds();
 
         foreach ($node['department_ids'] as $index => $departmentId) {
-            if (!$this->isInteger($departmentId)) {
+            if (! $this->isInteger($departmentId)) {
                 $this->push($errors, "$path.department_ids[$index]", 'Department IDs must be whole numbers.');
 
                 continue;
             }
 
-            if (!in_array((int) $departmentId, $knownDepartments, true)) {
+            if (! in_array((int) $departmentId, $knownDepartments, true)) {
                 $this->push($warnings, "$path.department_ids[$index]", 'Department #'.(int) $departmentId.' does not exist in this database and will be ignored.');
             }
         }
@@ -932,7 +935,7 @@ class CurriculumTransferService
         $this->validateOptionalBoolean($node, 'has_visualization', $path, $errors);
         $this->validateOptionalString($node, 'visualization_type', $path, $errors, self::MAX_NAME_LENGTH);
 
-        if (array_key_exists('visualization_config', $node) && $node['visualization_config'] !== null && !is_array($node['visualization_config'])) {
+        if (array_key_exists('visualization_config', $node) && $node['visualization_config'] !== null && ! is_array($node['visualization_config'])) {
             $this->push($errors, "$path.visualization_config", 'The visualization_config field must be an object or null.');
         }
     }
@@ -941,7 +944,7 @@ class CurriculumTransferService
     {
         $name = $node['name'] ?? null;
 
-        if (!is_string($name) || trim($name) === '') {
+        if (! is_string($name) || trim($name) === '') {
             $this->push($errors, "$path.name", 'The '.$level.' name is required.');
 
             return;
@@ -954,11 +957,11 @@ class CurriculumTransferService
 
     private function validateOptionalString(array $node, string $key, string $path, array &$errors, ?int $maxLength = null): void
     {
-        if (!array_key_exists($key, $node) || $node[$key] === null) {
+        if (! array_key_exists($key, $node) || $node[$key] === null) {
             return;
         }
 
-        if (!is_string($node[$key])) {
+        if (! is_string($node[$key])) {
             $this->push($errors, "$path.$key", 'The '.$key.' field must be a string.');
 
             return;
@@ -971,11 +974,11 @@ class CurriculumTransferService
 
     private function validateOptionalInteger(array $node, string $key, string $path, array &$errors, ?int $min = null, ?int $max = null): void
     {
-        if (!array_key_exists($key, $node) || $node[$key] === null || $node[$key] === '') {
+        if (! array_key_exists($key, $node) || $node[$key] === null || $node[$key] === '') {
             return;
         }
 
-        if (!$this->isInteger($node[$key])) {
+        if (! $this->isInteger($node[$key])) {
             $this->push($errors, "$path.$key", 'The '.$key.' field must be a whole number.');
 
             return;
@@ -994,29 +997,29 @@ class CurriculumTransferService
 
     private function validateOptionalBoolean(array $node, string $key, string $path, array &$errors): void
     {
-        if (!array_key_exists($key, $node) || $node[$key] === null) {
+        if (! array_key_exists($key, $node) || $node[$key] === null) {
             return;
         }
 
-        if (!is_bool($node[$key]) && !in_array($node[$key], [0, 1, '0', '1'], true)) {
+        if (! is_bool($node[$key]) && ! in_array($node[$key], [0, 1, '0', '1'], true)) {
             $this->push($errors, "$path.$key", 'The '.$key.' field must be true or false.');
         }
     }
 
     private function validateObjectives(array $node, string $path, array &$errors): void
     {
-        if (!array_key_exists('learning_objectives', $node) || $node['learning_objectives'] === null) {
+        if (! array_key_exists('learning_objectives', $node) || $node['learning_objectives'] === null) {
             return;
         }
 
-        if (!is_array($node['learning_objectives']) || !array_is_list($node['learning_objectives'])) {
+        if (! is_array($node['learning_objectives']) || ! array_is_list($node['learning_objectives'])) {
             $this->push($errors, "$path.learning_objectives", 'The learning_objectives field must be an array of strings.');
 
             return;
         }
 
         foreach ($node['learning_objectives'] as $index => $objective) {
-            if (!is_string($objective)) {
+            if (! is_string($objective)) {
                 $this->push($errors, "$path.learning_objectives[$index]", 'Each learning objective must be a string.');
             }
         }
@@ -1036,11 +1039,11 @@ class CurriculumTransferService
             $code = $this->normalise($course->code);
             $name = $this->normalise($course->name);
 
-            if ($code !== '' && !isset($byCode[$code])) {
+            if ($code !== '' && ! isset($byCode[$code])) {
                 $byCode[$code] = (int) $course->id;
             }
 
-            if ($name !== '' && !isset($byName[$name])) {
+            if ($name !== '' && ! isset($byName[$name])) {
                 $byName[$name] = (int) $course->id;
             }
         }
@@ -1051,7 +1054,7 @@ class CurriculumTransferService
         foreach ($curriculum as $index => $entry) {
             $node = $entry['course'] ?? null;
 
-            if (!is_array($node)) {
+            if (! is_array($node)) {
                 continue;
             }
 
@@ -1064,7 +1067,7 @@ class CurriculumTransferService
                 $courseMatches[$index] = ['id' => $byName[$name], 'match' => 'name'];
             }
 
-            if (!isset($courseMatches[$index])) {
+            if (! isset($courseMatches[$index])) {
                 continue;
             }
 
@@ -1085,14 +1088,14 @@ class CurriculumTransferService
         $chapterMatches = [];
 
         foreach ($curriculum as $index => $entry) {
-            if (!isset($courseMatches[$index])) {
+            if (! isset($courseMatches[$index])) {
                 continue;
             }
 
             $courseId = $courseMatches[$index]['id'];
 
             foreach ($entry['chapters'] ?? [] as $chapterIndex => $chapter) {
-                if (!is_array($chapter)) {
+                if (! is_array($chapter)) {
                     continue;
                 }
 
@@ -1139,14 +1142,14 @@ class CurriculumTransferService
         $topicMatches = [];
 
         foreach ($curriculum as $index => $entry) {
-            if (!isset($chapterMatches[$index])) {
+            if (! isset($chapterMatches[$index])) {
                 continue;
             }
 
             $matchedChapters = $chapterMatches[$index];
 
             foreach ($entry['chapters'] ?? [] as $chapterIndex => $chapter) {
-                if (!is_array($chapter)) {
+                if (! is_array($chapter)) {
                     continue;
                 }
 
@@ -1156,7 +1159,7 @@ class CurriculumTransferService
                 }
 
                 foreach ($chapter['topics'] ?? [] as $topicIndex => $topic) {
-                    if (!is_array($topic)) {
+                    if (! is_array($topic)) {
                         continue;
                     }
 
@@ -1206,12 +1209,12 @@ class CurriculumTransferService
 
         foreach ($curriculum as $index => $entry) {
             foreach ($entry['chapters'] ?? [] as $chapterIndex => $chapter) {
-                if (!is_array($chapter)) {
+                if (! is_array($chapter)) {
                     continue;
                 }
 
                 foreach ($chapter['topics'] ?? [] as $topicIndex => $topic) {
-                    if (!is_array($topic)) {
+                    if (! is_array($topic)) {
                         continue;
                     }
 
@@ -1221,7 +1224,7 @@ class CurriculumTransferService
                     }
 
                     foreach ($topic['subtopics'] ?? [] as $subtopicIndex => $subtopic) {
-                        if (!is_array($subtopic)) {
+                        if (! is_array($subtopic)) {
                             continue;
                         }
 
@@ -1365,13 +1368,13 @@ class CurriculumTransferService
             $strategy = 'preview';
         }
 
-        if (!in_array($strategy, self::STRATEGIES, true)) {
+        if (! in_array($strategy, self::STRATEGIES, true)) {
             throw new CurriculumImportException('Unsupported import strategy "'.$strategy.'". Use create, update or preview.', 422);
         }
 
         $report = $this->buildValidationReport($payload, $targetDepartmentId);
 
-        if (!$report['valid']) {
+        if (! $report['valid']) {
             $exception = new CurriculumImportException('The uploaded curriculum JSON is not valid. Fix the reported errors and try again.', 422);
             $exception->report = $report;
 
@@ -1407,8 +1410,8 @@ class CurriculumTransferService
                 $deptInfo = $normalized['detected_department'];
                 $deptId = $targetDepartmentId;
 
-                if ($deptInfo && !empty($deptInfo['is_new'])) {
-                    $newDept = new Department();
+                if ($deptInfo && ! empty($deptInfo['is_new'])) {
+                    $newDept = new Department;
                     $newDept->name = $deptInfo['name'];
                     $newDept->abbreviation = $deptInfo['abbreviation'] ?? null;
                     $newDept->description = $deptInfo['description'] ?? null;
@@ -1423,7 +1426,7 @@ class CurriculumTransferService
                     $deptInfo['id'] = $deptId;
                     $deptInfo['is_new'] = false;
                     $this->departmentIdCache = null;
-                } elseif ($deptInfo && !empty($deptInfo['id'])) {
+                } elseif ($deptInfo && ! empty($deptInfo['id'])) {
                     $deptId = (int) $deptInfo['id'];
                 }
 
@@ -1586,11 +1589,11 @@ class CurriculumTransferService
             $code = $this->normalise($course->code);
             $name = $this->normalise($course->name);
 
-            if ($code !== '' && !isset($index['courses_by_code'][$code])) {
+            if ($code !== '' && ! isset($index['courses_by_code'][$code])) {
                 $index['courses_by_code'][$code] = $course;
             }
 
-            if ($name !== '' && !isset($index['courses_by_name'][$name])) {
+            if ($name !== '' && ! isset($index['courses_by_name'][$name])) {
                 $index['courses_by_name'][$name] = $course;
             }
         }
@@ -1726,7 +1729,7 @@ class CurriculumTransferService
         $name = trim((string) $node['name']);
         $code = trim((string) ($node['code'] ?? ''));
 
-        $course = new Course();
+        $course = new Course;
         $course->code = $code !== '' ? $code : $this->deriveCode($name);
         $course->name = $name;
         $course->slug = $this->uniqueSlug($node['slug'] ?? $name, $usedSlugs);
@@ -1783,7 +1786,7 @@ class CurriculumTransferService
 
     private function syncDepartments(Course $course, array $node, array $knownDepartments): void
     {
-        if (!array_key_exists('department_ids', $node) || !is_array($node['department_ids'])) {
+        if (! array_key_exists('department_ids', $node) || ! is_array($node['department_ids'])) {
             return;
         }
 
@@ -1802,7 +1805,7 @@ class CurriculumTransferService
 
     private function createChapter(int $courseId, array $node): Chapter
     {
-        $chapter = new Chapter();
+        $chapter = new Chapter;
         $chapter->course_id = $courseId;
         $chapter->name = trim((string) $node['name']);
         $chapter->order_index = (int) ($node['order_index'] ?? 0);
@@ -1814,7 +1817,7 @@ class CurriculumTransferService
             $chapter->title = trim((string) $node['title']);
         }
 
-        if (!empty($node['learning_objectives'])) {
+        if (! empty($node['learning_objectives'])) {
             $chapter->learning_objectives = array_values($node['learning_objectives']);
         }
 
@@ -1858,14 +1861,14 @@ class CurriculumTransferService
 
     private function createTopic(int $chapterId, array $node): Topic
     {
-        $topic = new Topic();
+        $topic = new Topic;
         $topic->chapter_id = $chapterId;
         $topic->topic_name = trim((string) $node['name']);
         $topic->order_index = (int) ($node['order_index'] ?? 0);
         $topic->description = $node['description'] ?? null;
         $topic->is_active = $node['is_active'] ?? true;
 
-        if (!empty($node['learning_objectives'])) {
+        if (! empty($node['learning_objectives'])) {
             $topic->learning_objectives = array_values($node['learning_objectives']);
         }
 
@@ -2019,7 +2022,7 @@ class CurriculumTransferService
 
     private function validRegionId(mixed $regionId, array $knownRegions): ?int
     {
-        if (!$this->isInteger($regionId)) {
+        if (! $this->isInteger($regionId)) {
             return null;
         }
 
@@ -2074,7 +2077,7 @@ class CurriculumTransferService
 
     private function normalise(mixed $value): string
     {
-        if (!is_string($value) && !is_numeric($value)) {
+        if (! is_string($value) && ! is_numeric($value)) {
             return '';
         }
 

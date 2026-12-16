@@ -6,21 +6,25 @@ use App\Models\Department;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class CurriculumDepartmentExportTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_can_export_department_when_subtopics_have_no_order_index_column(): void
+    public function test_admin_can_export_a_department_curriculum(): void
     {
-        // The repository's fresh-install migrations create sort_order but do
-        // not create sub_topics.order_index. The export must support that schema.
-        $this->assertFalse(Schema::hasColumn('sub_topics', 'order_index'));
+        // Departments need an exam category, and admin users need the seeded roles.
+        $this->artisan('db:seed', ['--class' => 'RolesAndPermissionsSeeder']);
+        $categoryId = DB::table('exam_categories')->insertGetId([
+            'name' => 'Curriculum Export Test',
+            'slug' => 'curriculum-export-test-'.uniqid(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
         $admin = User::factory()->admin()->create();
-        $department = Department::factory()->create();
+        $department = Department::factory()->create(['exam_category_id' => $categoryId]);
 
         $courseId = DB::table('courses')->insertGetId([
             'code' => 'EXPORT-TEST-101',
@@ -48,7 +52,6 @@ class CurriculumDepartmentExportTest extends TestCase
 
         $topicId = DB::table('topics')->insertGetId([
             'chapter_id' => $chapterId,
-            'course_id' => $courseId,
             'topic_name' => 'Introduction',
             'order_index' => 1,
             'is_active' => true,
@@ -65,12 +68,38 @@ class CurriculumDepartmentExportTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        $this->actingAs($admin)
-            ->getJson("/api/v1/curriculum/export/department/{$department->id}")
+        $this->actingAs($admin, 'sanctum')
+            ->getJson("/api/curriculum/export/department/{$department->id}")
             ->assertOk()
-            ->assertJsonPath('data.counts.courses', 1)
-            ->assertJsonPath('data.counts.chapters', 1)
-            ->assertJsonPath('data.counts.topics', 1)
-            ->assertJsonPath('data.counts.subtopics', 1);
+            ->assertJsonPath('totals.courses', 1)
+            ->assertJsonPath('totals.chapters', 1)
+            ->assertJsonPath('totals.topics', 1)
+            ->assertJsonPath('totals.subtopics', 1);
+    }
+
+    public function test_invalid_curriculum_import_answers_422_with_the_report(): void
+    {
+        $this->artisan('db:seed', ['--class' => 'RolesAndPermissionsSeeder']);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin, 'sanctum')
+            ->postJson('/api/curriculum/import?strategy=create', ['curriculum' => [['course' => []]]])
+            ->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('valid', false);
+
+        $this->actingAs($admin, 'sanctum')
+            ->postJson('/api/curriculum/import?strategy=nonsense', ['curriculum' => []])
+            ->assertStatus(422)
+            ->assertJsonPath('success', false);
+    }
+
+    public function test_students_cannot_export_or_import_curriculum(): void
+    {
+        $this->artisan('db:seed', ['--class' => 'RolesAndPermissionsSeeder']);
+        $student = User::factory()->create();
+
+        $this->actingAs($student, 'sanctum')->getJson('/api/curriculum/export')->assertForbidden();
+        $this->actingAs($student, 'sanctum')->postJson('/api/curriculum/import', [])->assertForbidden();
     }
 }

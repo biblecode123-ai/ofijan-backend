@@ -23,9 +23,7 @@ use Throwable;
  */
 class CurriculumTransferController extends Controller
 {
-    public function __construct(private CurriculumTransferService $service)
-    {
-    }
+    public function __construct(private CurriculumTransferService $service) {}
 
     public function exportAll(): JsonResponse
     {
@@ -47,7 +45,7 @@ class CurriculumTransferController extends Controller
 
     public function exportCourse(mixed $courseId): JsonResponse
     {
-        if (!is_numeric($courseId) || (int) $courseId <= 0) {
+        if (! is_numeric($courseId) || (int) $courseId <= 0) {
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid course ID.',
@@ -83,7 +81,7 @@ class CurriculumTransferController extends Controller
 
     public function exportDepartment(mixed $departmentId): JsonResponse
     {
-        if (!is_numeric($departmentId) || (int) $departmentId <= 0) {
+        if (! is_numeric($departmentId) || (int) $departmentId <= 0) {
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid department ID.',
@@ -173,7 +171,7 @@ class CurriculumTransferController extends Controller
 
     public function importDepartment(Request $request, mixed $departmentId): JsonResponse
     {
-        if (!is_numeric($departmentId) || (int) $departmentId <= 0) {
+        if (! is_numeric($departmentId) || (int) $departmentId <= 0) {
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid department ID.',
@@ -189,7 +187,7 @@ class CurriculumTransferController extends Controller
         $strategy = (string) ($request->query('strategy') ?? $request->input('strategy', 'create'));
 
         try {
-            return response()->json($this->service->importForDepartment($payload, (int)$departmentId, $strategy));
+            return response()->json($this->service->importForDepartment($payload, (int) $departmentId, $strategy));
         } catch (CurriculumImportException $exception) {
             return $this->handleImportException($exception);
         } catch (Throwable $exception) {
@@ -268,7 +266,7 @@ class CurriculumTransferController extends Controller
             return $this->invalidPayload('The uploaded file is not valid JSON: '.$exception->getMessage());
         }
 
-        if (!is_array($decoded)) {
+        if (! is_array($decoded)) {
             return $this->invalidPayload('The uploaded file must contain a single JSON object.');
         }
 

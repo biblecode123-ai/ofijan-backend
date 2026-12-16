@@ -14,11 +14,12 @@ class QuestionExamRelationshipsApiTest extends TestCase
 
     public function test_v1_question_index_returns_every_exam_linked_through_pivot(): void
     {
+        $this->artisan('db:seed', ['--class' => 'RolesAndPermissionsSeeder']);
         $admin = User::factory()->admin()->create();
 
         $categoryId = DB::table('exam_categories')->insertGetId([
             'name' => 'Question Exam Relationship Test',
-            'slug' => 'question-exam-relationship-' . uniqid(),
+            'slug' => 'question-exam-relationship-'.uniqid(),
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -28,7 +29,6 @@ class QuestionExamRelationshipsApiTest extends TestCase
             $examIds[] = (int) DB::table('exams')->insertGetId([
                 'exam_title' => $title,
                 'category_id' => $categoryId,
-                'exam_type' => 'normal',
                 'total_time' => 60,
                 'created_by' => $admin->id,
                 'created_at' => now(),
@@ -39,7 +39,7 @@ class QuestionExamRelationshipsApiTest extends TestCase
         $question = Question::factory()->create(['created_by' => $admin->id]);
         $question->exams()->attach($examIds);
 
-        $response = $this->actingAs($admin)->getJson('/api/v1/questions');
+        $response = $this->actingAs($admin, 'sanctum')->getJson('/api/v1/questions');
 
         $response->assertOk();
 

@@ -1,10 +1,10 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Curriculum\CurriculumController;
 use App\Http\Controllers\Api\Curriculum\CurriculumTransferController;
 use App\Http\Controllers\Api\Curriculum\RegionController;
 use App\Http\Controllers\Api\Curriculum\SubTopicController;
+use Illuminate\Support\Facades\Route;
 
 // REGIONS
 Route::get('/regions', [RegionController::class, 'index']);
