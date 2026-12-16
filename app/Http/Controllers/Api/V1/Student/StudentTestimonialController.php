@@ -31,6 +31,7 @@ class StudentTestimonialController extends BaseController
         if ($request->boolean('featured_first', false)) {
             $testimonials = $query->orderBy('is_featured', 'desc')
                 ->orderBy('created_at', 'desc')
+                ->orderBy('id', 'desc')
                 ->paginate(StudentTestimonial::perPage($request->get('per_page'), 10));
         } else {
             $testimonials = $query->orderBy('created_at', 'desc')
