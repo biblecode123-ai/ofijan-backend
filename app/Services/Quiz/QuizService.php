@@ -303,8 +303,12 @@ class QuizService
             //    Answers already locked in during play win over whatever
             //    the client sends now, so a student can't change answers
             //    after seeing a verdict.
-            $answers = app(\App\Services\ExamAttempt\GamingAnswerLock::class)
-                ->mergeStoredAnswers($locked, $answers);
+            //    A submit that arrives after the Quiz's deadline (plus a
+            //    short grace) only counts answers locked in while it was open.
+            $lock = app(\App\Services\ExamAttempt\GamingAnswerLock::class);
+            $answers = $lock::isLateQuizSubmit($locked)
+                ? $lock->storedAnswersOnly($locked)
+                : $lock->mergeStoredAnswers($locked, $answers);
             $this->submission->processSubmission($locked, $answers);
 
             // 2) Persist authoritative totals on the attempt.
