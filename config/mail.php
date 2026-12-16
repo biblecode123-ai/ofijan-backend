@@ -107,6 +107,21 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Contact Form Notifications
+    |--------------------------------------------------------------------------
+    |
+    | Where messages from the public "Contact us" form are emailed. Leave
+    | CONTACT_NOTIFY_EMAIL unset to only store them (admin list) and send no
+    | email.
+    |
+    */
+
+    'contact' => [
+        'notify_address' => env('CONTACT_NOTIFY_EMAIL'),
+    ],
+
     'markdown' => [
         'theme' => 'ofijan',
 
