@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Curriculum\CurriculumController;
+use App\Http\Controllers\Api\Curriculum\CurriculumTransferController;
 use App\Http\Controllers\Api\Curriculum\RegionController;
 use App\Http\Controllers\Api\Curriculum\SubTopicController;
 
@@ -51,3 +52,23 @@ Route::delete('/subtopics/{id}', [SubTopicController::class, 'destroy']);
 
 // Curriculum tree view
 Route::get('/curriculum/tree/{departmentId}', [CurriculumController::class, 'tree']);
+
+// CURRICULUM JSON EXPORT / IMPORT
+// Unlike the read routes above these are NOT public: a full export is a
+// complete curriculum dump and the importer writes to every curriculum
+// table. Admin only, enforced here (and mirrored in
+// routes/api/v1/curriculum.php for the /api/v1 prefix).
+Route::get('/curriculum/export', [CurriculumTransferController::class, 'exportAll'])
+    ->middleware(['auth:sanctum', 'roles:admin']);
+Route::get('/curriculum/export/department/{departmentId}', [CurriculumTransferController::class, 'exportDepartment'])
+    ->middleware(['auth:sanctum', 'roles:admin']);
+Route::get('/curriculum/export/{courseId}', [CurriculumTransferController::class, 'exportCourse'])
+    ->middleware(['auth:sanctum', 'roles:admin']);
+
+Route::post('/curriculum/import/validate', [CurriculumTransferController::class, 'validateImport'])
+    ->middleware(['auth:sanctum', 'roles:admin']);
+Route::post('/curriculum/import', [CurriculumTransferController::class, 'import'])
+    ->middleware(['auth:sanctum', 'roles:admin']);
+
+Route::post('/curriculum/import/department/{departmentId}', [CurriculumTransferController::class, 'importDepartment'])
+    ->middleware(['auth:sanctum', 'roles:admin']);
