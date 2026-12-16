@@ -1289,15 +1289,29 @@ class ExamAttemptController extends BaseController
             ->where('exam_id', $attempt->exam_id)
             ->get(['question_id', 'points']);
 
-        $allowed = $attempt->access_question_ids;
-        if (! empty($allowed) && is_array($allowed)) {
-            $allowed = array_flip(array_map('intval', $allowed));
-            $questions = $questions->filter(
-                fn ($q) => isset($allowed[(int) $q->question_id])
-            )->values();
-        }
+        $questions = $this->onlyAllowedQuestions($attempt, $questions);
 
         return (float) $questions->sum(fn ($q) => $q->points ?? 1);
+    }
+
+    /**
+     * Keep only the exam_questions rows a capped attempt was allowed to see.
+     * An attempt with no cap (access_question_ids NULL or empty) keeps all.
+     *
+     * @param  \Illuminate\Support\Collection  $examQuestions  rows with question_id
+     */
+    private function onlyAllowedQuestions(ExamAttempt $attempt, \Illuminate\Support\Collection $examQuestions): \Illuminate\Support\Collection
+    {
+        $allowed = $attempt->access_question_ids;
+        if (empty($allowed) || ! is_array($allowed)) {
+            return $examQuestions;
+        }
+
+        $allowed = array_flip(array_map('intval', $allowed));
+
+        return $examQuestions->filter(
+            fn ($q) => isset($allowed[(int) $q->question_id])
+        )->values();
     }
 
     /**
@@ -1485,6 +1499,13 @@ class ExamAttemptController extends BaseController
             ->orderBy('order_number')
             ->get();
 
+        // ACCESS: a capped attempt (a non-Premium student on a Premium exam)
+        // only covered the questions it was allowed to see. The review must
+        // not return the rest, because it carries their correct answers and
+        // explanations. Same rule as grading (ExamSubmissionService) and
+        // maxPointsForAttempt().
+        $examQuestions = $this->onlyAllowedQuestions($attempt, $examQuestions);
+
         $questionIds = $examQuestions->pluck('question_id')->toArray();
 
         // Get questions with their options and academic metadata
@@ -1532,6 +1553,14 @@ class ExamAttemptController extends BaseController
             $selectedOptionText = null;
             $answerText = null;
             $timeSpent = 0;
+
+            // A saved row with nothing chosen and no text (an empty autosave)
+            // is unanswered, never incorrect.
+            if ($studentAnswer && \App\Services\Performance\LatestAnswerSelector::isUnanswered($studentAnswer)) {
+                $timeSpent = $studentAnswer->time_taken_seconds ?? 0;
+                $totalTimeSpent += $timeSpent;
+                $studentAnswer = null;
+            }
 
             if ($studentAnswer) {
                 $selectedOptionId = $studentAnswer->selected_option_id;
@@ -1881,7 +1910,24 @@ class ExamAttemptController extends BaseController
             }
         }
 
+        // Time is spent on every answer, retries included.
         foreach ($allAnswers as $answer) {
+            $timeSpent = (int) ($answer->time_taken_seconds ?? 0);
+            $totalTimeSpent += $timeSpent;
+            if ($timeSpent > 0) $totalTimeWithAnswers++;
+        }
+
+        // Accuracy counts each question once: a question answered again on a
+        // retry uses the latest answer, and a question the student never
+        // answered is "unanswered", not incorrect. Before this, every retry
+        // added the same question again.
+        $attemptOrder = $attempts->mapWithKeys(fn ($a) => [
+            $a->id => $a->completed_at ?? $a->end_time ?? $a->created_at,
+        ])->all();
+        $selection = \App\Services\Performance\LatestAnswerSelector::select($allAnswers, $attemptOrder);
+        $answerRowCount = $selection['answer_rows'];
+
+        foreach ($selection['latest'] as $answer) {
             $question = $answer->question;
             if (!$question) continue;
 
@@ -1897,8 +1943,6 @@ class ExamAttemptController extends BaseController
 
             $totalQuestions++;
             if ($isCorrect) $totalCorrect++;
-            $totalTimeSpent += $timeSpent;
-            if ($timeSpent > 0) $totalTimeWithAnswers++;
 
             // By course
             if (!isset($byCourse[$courseName])) {
@@ -1909,7 +1953,8 @@ class ExamAttemptController extends BaseController
             $byCourse[$courseName]['time_spent'] += $timeSpent;
 
             // By topic
-            $topicKey = $courseName . ' > ' . $topicName;
+            // Keyed by id so two topics with the same name stay apart.
+            $topicKey = ($question->course_id ?? 0) . ':' . ($question->topic_id ?? 0);
             if (!isset($byTopic[$topicKey])) {
                 $byTopic[$topicKey] = ['total' => 0, 'correct' => 0, 'course' => $courseName, 'topic' => $topicName];
             }
@@ -1917,7 +1962,7 @@ class ExamAttemptController extends BaseController
             if ($isCorrect) $byTopic[$topicKey]['correct']++;
 
             // By chapter
-            $chapterKey = $courseName . ' > ' . $chapterName;
+            $chapterKey = ($question->course_id ?? 0) . ':' . ($question->chapter_id ?? 0);
             if (!isset($byChapter[$chapterKey])) {
                 $byChapter[$chapterKey] = ['total' => 0, 'correct' => 0, 'course' => $courseName, 'chapter' => $chapterName];
             }
@@ -2046,9 +2091,17 @@ class ExamAttemptController extends BaseController
                     'overall_accuracy' => $totalQuestions > 0 ? round(($totalCorrect / $totalQuestions) * 100, 2) : 0,
                     // Per-answer times preferred; wall-clock fallback keeps the
                     // metric meaningful for bulk-graded (quiz) attempts.
+                    // Counted per answer given (retries included), since
+                    // time is spent on every answer.
                     'average_time_per_question' => $totalTimeSpent > 0
-                        ? ($totalQuestions > 0 ? round($totalTimeSpent / $totalQuestions, 2) : 0)
-                        : ($totalQuestions > 0 && $totalWallClockSeconds > 0 ? round($totalWallClockSeconds / $totalQuestions, 2) : 0),
+                        ? ($answerRowCount > 0 ? round($totalTimeSpent / $answerRowCount, 2) : 0)
+                        : ($answerRowCount > 0 && $totalWallClockSeconds > 0 ? round($totalWallClockSeconds / $answerRowCount, 2) : 0),
+                    // total_questions_attempted, total_correct, total_incorrect
+                    // and overall_accuracy count each question once (latest
+                    // answer). These show the rest of the picture.
+                    'total_answers_given' => $selection['answered_rows'],
+                    'questions_retried' => $selection['retried_questions'],
+                    'total_unanswered' => $selection['unanswered_questions'],
                     'total_study_time_seconds' => $totalTimeSpent,
                     'mastery' => $calculateMastery($totalQuestions > 0 ? ($totalCorrect / $totalQuestions) * 100 : 0),
                 ],
