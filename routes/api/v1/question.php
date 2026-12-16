@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Question\QuestionController;
+use App\Http\Controllers\Api\V1\Question\QuestionCurriculumController;
 use App\Http\Controllers\Api\V1\Question\QuestionOptionController;
 use App\Http\Controllers\Api\V1\Question\QuestionStatisticsController;
 use App\Http\Controllers\Api\V1\Question\QuestionFeedbackController;
@@ -61,6 +62,22 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
     Route::post('/questions/bulk-approve', [QuestionController::class, 'bulkApprove']);
     Route::post('/questions/bulk-reject', [QuestionController::class, 'bulkReject']);
     Route::post('/questions/bulk-update-metadata', [QuestionController::class, 'bulkUpdateMetadata']);
+});
+
+// ---------- CURRICULUM PLACES AND REVISION HISTORY (staff only) ----------
+// A question can sit in several places in the curriculum; one is primary and
+// matches the question's own course/chapter/topic/subtopic columns. Revisions
+// keep every saved version of the question's content.
+Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
+    Route::get('/questions/{id}/curriculum-mappings', [QuestionCurriculumController::class, 'index'])->whereNumber('id');
+    Route::post('/questions/{id}/curriculum-mappings', [QuestionCurriculumController::class, 'store'])->whereNumber('id');
+    Route::patch('/questions/{id}/curriculum-mappings/{mappingId}', [QuestionCurriculumController::class, 'update'])
+        ->whereNumber('id')->whereNumber('mappingId');
+
+    Route::get('/questions/{id}/revisions', [QuestionCurriculumController::class, 'revisions'])->whereNumber('id');
+    Route::get('/questions/{id}/revisions/compare', [QuestionCurriculumController::class, 'compare'])->whereNumber('id');
+    Route::get('/questions/{id}/revisions/{revisionId}', [QuestionCurriculumController::class, 'showRevision'])
+        ->whereNumber('id')->whereNumber('revisionId');
 });
 
 // ---------- QUESTION OPTIONS ----------
