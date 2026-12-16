@@ -1030,6 +1030,10 @@ class QuizService
             ->orderBy('order_number')
             ->get();
 
+        // ACCESS: a capped attempt only covered the questions it was allowed
+        // to see; the rest carry answers and explanations it must not get.
+        $examQuestions = \App\Services\Exam\AttemptReviewEnricher::onlyAllowed($attempt, $examQuestions);
+
         if ($examQuestions->isEmpty()) {
             return [];
         }
@@ -1043,6 +1047,17 @@ class QuizService
             ->get()
             ->keyBy('question_id');
 
+        $extra = [];
+        try {
+            $extra = app(\App\Services\Exam\AttemptReviewEnricher::class)->enrich(
+                $examQuestions->pluck('question_id')->all(),
+                $answers,
+                $attempt->user
+            );
+        } catch (\Throwable $e) {
+            report($e); // the extra detail never blocks the review itself
+        }
+
         $review = [];
         $position = 0;
         foreach ($examQuestions as $eq) {
@@ -1054,22 +1069,40 @@ class QuizService
 
             $answer = $answers->get($eq->question_id);
             $selectedOptionId = $answer?->selected_option_id;
+            $answered = $selectedOptionId !== null || ($answer?->answer_text !== null && $answer?->answer_text !== '');
+            $more = $extra[(int) $eq->question_id] ?? ['answered_version' => null, 'places' => [], 'related_notes' => []];
+            $version = $more['answered_version'];
 
-            $review[] = [
-                'question_id' => (int) $eq->question_id,
-                'position' => $position,
-                'question_text' => $question->question_text,
-                'question_type' => $question->question_type,
-                'answered' => $selectedOptionId !== null || ($answer?->answer_text !== null && $answer?->answer_text !== ''),
-                'is_correct' => (bool) $answer?->is_correct,
-                'selected_option_id' => $selectedOptionId !== null ? (int) $selectedOptionId : null,
-                'explanation' => $question->explanation ?? null,
-                'options' => $question->questionOptions->map(fn ($o) => [
+            // Show the question as the student answered it. When it has been
+            // edited since, the saved version replaces the live text.
+            $options = $version
+                ? array_map(fn ($o) => [
+                    'option_id' => $o['id'],
+                    'option_text' => $o['text'],
+                    'is_correct' => $o['is_correct'],
+                    'selected' => $selectedOptionId !== null && $o['id'] === (int) $selectedOptionId,
+                ], $version['options'])
+                : $question->questionOptions->map(fn ($o) => [
                     'option_id' => (int) $o->id,
                     'option_text' => $o->option_text,
                     'is_correct' => (bool) $o->is_correct,
                     'selected' => $selectedOptionId !== null && (int) $o->id === (int) $selectedOptionId,
-                ])->values()->toArray(),
+                ])->values()->toArray();
+
+            $review[] = [
+                'question_id' => (int) $eq->question_id,
+                'position' => $position,
+                'question_text' => $version ? $version['question_text'] : $question->question_text,
+                'question_type' => $question->question_type,
+                'answered' => $answered,
+                'is_correct' => (bool) $answer?->is_correct,
+                'answer_status' => ! $answered ? 'unanswered' : ($answer?->is_correct ? 'correct' : 'incorrect'),
+                'selected_option_id' => $selectedOptionId !== null ? (int) $selectedOptionId : null,
+                'explanation' => $version ? $version['explanation'] : ($question->explanation ?? null),
+                'options' => $options,
+                'version' => $version ? ['revision_number' => $version['revision_number'], 'changed_since_answered' => true] : null,
+                'places' => $more['places'],
+                'related_notes' => $more['related_notes'],
             ];
         }
 

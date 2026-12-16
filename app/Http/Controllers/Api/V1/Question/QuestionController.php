@@ -740,6 +740,10 @@ class QuestionController extends BaseController
                     }
                 }
 
+                // Keep the question as it was before its first tracked change.
+                $revisionService = app(\App\Services\Question\QuestionRevisionService::class);
+                $revisionService->captureOriginal($question, $request->user()?->id);
+
                 $question->update($questionData);
 
                 if ($request->has('matching_pairs')) {
@@ -795,6 +799,9 @@ class QuestionController extends BaseController
                         ]);
                     }
                 }
+
+                // Save the new content as a revision (skipped when nothing changed).
+                $revisionService->recordApproved($question, 'manual', $request->user()?->id, $request->input('revision_reason'));
 
                 $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'matchingPairs', 'passage.instructions', 'group.instructions', 'instructions']);
 

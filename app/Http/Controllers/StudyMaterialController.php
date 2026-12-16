@@ -144,6 +144,8 @@ class StudyMaterialController extends Controller
             'chapter_id' => $request->get('chapter_id'),
             'course_id' => $request->get('course_id'),
             'department_id' => $request->get('department_id'),
+            // Drafts and notes in review are listed for staff only.
+            'published_only' => ! \App\Services\EntitlementService::isStaff($request->user('sanctum') ?? $request->user()),
         ];
 
         $perPage = $request->get('per_page', 20);

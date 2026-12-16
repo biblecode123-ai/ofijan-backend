@@ -92,6 +92,9 @@ class Question extends Model
         'matching_data',
     ];
 
+    // current_revision_id is managed by QuestionRevisionService only, so it is
+    // deliberately not fillable.
+
     protected $casts = [
         'approved' => 'boolean',
         'question_text' => \App\Casts\ConditionalEncryption::class,
@@ -113,6 +116,20 @@ class Question extends Model
             if (array_key_exists('exam_id', $attrs)) {
                 $question->pendingExamId = $attrs['exam_id'];
                 $question->offsetUnset('exam_id');
+            }
+        });
+
+        // Keep the primary row in question_curriculum_mappings in step with the
+        // question's own curriculum columns, whichever code path saved them.
+        static::saved(function ($question) {
+            if ($question->wasRecentlyCreated
+                || $question->wasChanged(['course_id', 'chapter_id', 'topic_id', 'sub_topic_id'])) {
+                try {
+                    app(\App\Services\Question\QuestionMappingService::class)
+                        ->syncPrimaryFromQuestions([$question->id], 'manual', auth()->id());
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('Curriculum mapping sync failed', ['question_id' => $question->id, 'error' => $e->getMessage()]);
+                }
             }
         });
 
