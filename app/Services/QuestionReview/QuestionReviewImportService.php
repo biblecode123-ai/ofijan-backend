@@ -360,6 +360,15 @@ class QuestionReviewImportService
      *
      * @return array{0: array, 1: array<string>, 2: array<string>}
      */
+    /**
+     * AI files are untrusted. Question text is shown to students as HTML in
+     * places, so refuse anything that could run script there.
+     */
+    public static function hasUnsafeMarkup(string $text): bool
+    {
+        return (bool) preg_match('/<\s*(script|iframe|object|embed|style|link|meta|form)\b|javascript\s*:|vbscript\s*:|data\s*:\s*text\/html|<[^>]*\son[a-z]+\s*=/i', $text);
+    }
+
     private function applyContent(array $current, array $proposed): array
     {
         $errors = [];
@@ -376,6 +385,10 @@ class QuestionReviewImportService
             }
             if (mb_strlen($proposed[$field]) > self::MAX_TEXT) {
                 $errors[] = "{$field} is longer than ".self::MAX_TEXT.' characters.';
+                continue;
+            }
+            if (self::hasUnsafeMarkup($proposed[$field])) {
+                $errors[] = "{$field} contains script or event-handler markup, which is not allowed.";
                 continue;
             }
             $next[$field] = $proposed[$field];
@@ -414,6 +427,10 @@ class QuestionReviewImportService
                     }
                     if (mb_strlen($text) > 5000) {
                         $errors[] = 'Option '.($i + 1).' is longer than 5,000 characters.';
+                        continue;
+                    }
+                    if (self::hasUnsafeMarkup($text)) {
+                        $errors[] = 'Option '.($i + 1).' contains script or event-handler markup, which is not allowed.';
                         continue;
                     }
                     $isCorrect = filter_var($o['is_correct'] ?? false, FILTER_VALIDATE_BOOLEAN);

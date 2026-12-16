@@ -106,7 +106,8 @@ class QuestionReviewController extends Controller
         $package = $this->readPackage($request);
         $result = $this->imports->preview($department, $package);
 
-        return response()->json(['success' => ! $result['file_errors'], 'data' => $result], $result['file_errors'] ? 422 : 200);
+        // File problems are part of the answer (file_errors), not a failed request.
+        return response()->json(['success' => true, 'data' => $result]);
     }
 
     /** Save a filled package as a batch. Uploading the same file again returns the same batch. */

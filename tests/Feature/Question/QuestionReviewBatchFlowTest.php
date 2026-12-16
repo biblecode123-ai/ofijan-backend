@@ -218,6 +218,27 @@ class QuestionReviewBatchFlowTest extends TestCase
         $this->assertStringContainsString('exactly one correct', $byId[$this->q['bad']]['errors'][0]);
     }
 
+    public function test_script_markup_in_ai_text_is_an_error(): void
+    {
+        $service = app(QuestionReviewImportService::class);
+        $doc = $this->exportDoc();
+        $doc['questions'][0]['proposed'] = ['question_text' => 'Pulse <img src=x onerror=alert(1)>'];
+        $options = $doc['questions'][1]['options'];
+        $options[0]['text'] = '<script>steal()</script>';
+        $doc['questions'][1]['proposed'] = ['options' => $options];
+        $doc['questions'][2]['proposed'] = ['explanation' => 'Onset = 3 days, only = 2 doses, <b>bold</b> is fine.'];
+
+        $preview = $service->preview($this->department(), $service->readDocument(['manifest' => $doc['manifest'], 'questions' => $doc['questions']]));
+        $byId = collect($preview['items'])->keyBy('question_id');
+        $this->assertStringContainsString('script or event-handler', $byId[$this->q['good']]['errors'][0]);
+        $this->assertStringContainsString('script or event-handler', $byId[$this->q['bad']]['errors'][0]);
+        $this->assertEmpty($byId[$this->q['same']]['errors']);
+
+        foreach (['javascript:alert(1)', '<iframe src=x>', '<A HREF="#" OnClick = "x">'] as $bad) {
+            $this->assertTrue(QuestionReviewImportService::hasUnsafeMarkup($bad), $bad);
+        }
+    }
+
     public function test_zip_export_can_be_read_back(): void
     {
         if (! class_exists(\ZipArchive::class)) {
