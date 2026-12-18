@@ -12,6 +12,7 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('admin/standa
     Route::put('/{id}', [AdminStandaloneQuizController::class, 'update'])->whereNumber('id');
     Route::delete('/{id}', [AdminStandaloneQuizController::class, 'destroy'])->whereNumber('id');
     Route::post('/{id}/publish', [AdminStandaloneQuizController::class, 'publish'])->whereNumber('id');
+    Route::get('/{id}/report', [AdminStandaloneQuizController::class, 'report'])->whereNumber('id');
 });
 
 Route::middleware(['auth:sanctum', 'role:student'])->prefix('standalone-quizzes')->group(function () {
