@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class StandaloneQuizAnswer extends Model
+{
+    protected $table = 'standalone_quiz_answers';
+    protected $fillable = ['attempt_id', 'question_id', 'selected_option_ids', 'answer_text', 'is_correct', 'points_awarded', 'answered_at'];
+    protected $casts = ['selected_option_ids' => 'array', 'is_correct' => 'boolean', 'points_awarded' => 'decimal:2', 'answered_at' => 'datetime'];
+
+    public function attempt() { return $this->belongsTo(StandaloneQuizAttempt::class, 'attempt_id'); }
+    public function question() { return $this->belongsTo(StandaloneQuizQuestion::class, 'question_id'); }
+}
