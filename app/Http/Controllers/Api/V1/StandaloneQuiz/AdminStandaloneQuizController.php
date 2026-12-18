@@ -122,7 +122,7 @@ class AdminStandaloneQuizController extends Controller
             'title' => ($creating ? 'required' : 'sometimes').'|string|max:255',
             'description' => 'nullable|string',
             'instructions' => 'nullable|string',
-            'quiz_type' => 'sometimes|in:practice,competition',
+            'quiz_type' => 'sometimes|in:practice',
             'duration_seconds' => 'nullable|integer|min:1|max:86400',
             'max_attempts' => 'nullable|integer|min:1|max:100',
             'xp_reward' => 'sometimes|integer|min:0|max:100000',
