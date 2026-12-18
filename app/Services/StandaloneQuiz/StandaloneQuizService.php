@@ -159,8 +159,65 @@ class StandaloneQuizService
                 'correct_count' => $correctCount,
             ]);
 
-            return $this->resultPayload($attempt->fresh(), $quiz);
+            $completedAttempt = $attempt->fresh();
+            $this->applyGamification($completedAttempt, $quiz);
+
+            return $this->resultPayload($completedAttempt, $quiz);
         });
+    }
+
+
+    private function applyGamification(StandaloneQuizAttempt $attempt, StandaloneQuiz $quiz): void
+    {
+        $xpReward = (int) ($quiz->xp_reward ?? 0);
+        if ($xpReward > 0) {
+            StandaloneQuizXpLedger::firstOrCreate(
+                ['idempotency_key' => 'standalone-quiz-attempt:'.$attempt->id.':completion'],
+                [
+                    'user_id' => $attempt->user_id,
+                    'quiz_id' => $quiz->id,
+                    'attempt_id' => $attempt->id,
+                    'event_type' => 'quiz_completion',
+                    'points' => $xpReward,
+                    'metadata' => ['score' => (float) $attempt->score, 'max_score' => (float) $attempt->max_score],
+                ]
+            );
+        }
+
+        StandaloneQuizStreak::firstOrCreate(['user_id' => $attempt->user_id]);
+        $streak = StandaloneQuizStreak::where('user_id', $attempt->user_id)->lockForUpdate()->firstOrFail();
+
+        // Ofijan daily participation is measured in Ethiopia's local calendar day.
+        $today = Carbon::now('Africa/Addis_Ababa')->toDateString();
+        $lastDay = $streak->last_participation_date?->format('Y-m-d');
+        if ($lastDay !== $today) {
+            $yesterday = Carbon::now('Africa/Addis_Ababa')->subDay()->toDateString();
+            $streak->daily_participation_current = $lastDay === $yesterday
+                ? $streak->daily_participation_current + 1
+                : 1;
+            $streak->daily_participation_best = max(
+                $streak->daily_participation_best,
+                $streak->daily_participation_current
+            );
+            $streak->last_participation_date = $today;
+        }
+
+        $answersByQuestion = $attempt->answers()->get()->keyBy('question_id');
+        $questionIds = $quiz->questions()->orderBy('sort_order')->pluck('id');
+        foreach ($questionIds as $questionId) {
+            $answer = $answersByQuestion->get($questionId);
+            if ($answer && $answer->is_correct) {
+                $streak->consecutive_correct_current++;
+                $streak->consecutive_correct_best = max(
+                    $streak->consecutive_correct_best,
+                    $streak->consecutive_correct_current
+                );
+            } else {
+                $streak->consecutive_correct_current = 0;
+            }
+        }
+
+        $streak->save();
     }
 
     public function resultPayload(StandaloneQuizAttempt $attempt, StandaloneQuiz $quiz): array
