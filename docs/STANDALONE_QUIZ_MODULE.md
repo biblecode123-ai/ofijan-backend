@@ -40,6 +40,7 @@ Admin/encoder endpoints:
 - Draft creation with multiple single-choice or multiple-choice questions.
 - Publishing validation.
 - Student list/detail/start/attempt/submit/history endpoints.
+- Admin quiz/question performance report with completion, unique-student, average-score and per-question accuracy summaries.
 - Server-side answer-key validation and scoring.
 - Answer keys are omitted from student question payloads.
 - Question content is locked once an attempt exists to preserve historical result accuracy.
@@ -50,7 +51,7 @@ Admin/encoder endpoints:
 1. Reliable server-enforced timers, autosave and reconnect/resume.
 2. True/false, image/media and richer question authoring.
 3. Full edit/reorder/duplicate/import workflow, including copy-only import from Exam question bank.
-4. Reports: per-quiz, per-question, student and cohort analytics.
+4. Expand reports to student-level, department/course and cohort analytics.
 5. Live rooms: host controls, join codes, lobby, synchronized question release, answer windows and live rankings.
 6. Separate XP ledger, rewards and the two streak tracks: daily participation streak and consecutive-correct-answer streak.
 7. Additional game modes, moderation controls, anti-abuse protections and load/concurrency tests.
