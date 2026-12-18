@@ -7,6 +7,7 @@ use App\Models\StandaloneQuiz;
 use App\Models\StandaloneQuizAttempt;
 use App\Services\StandaloneQuiz\StandaloneQuizService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class StudentStandaloneQuizController extends Controller
 {
