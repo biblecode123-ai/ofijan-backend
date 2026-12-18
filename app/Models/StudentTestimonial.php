@@ -160,9 +160,10 @@ class StudentTestimonial extends Model
             ->orderByDesc('is_featured')
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->limit($limit)
+            ->limit($limit * 4)
             ->get()
-            ->unique('id')
+            ->unique(fn ($testimonial) => mb_strtolower(trim((string) $testimonial->testimonial)))
+            ->take($limit)
             ->values();
     }
 
