@@ -13,7 +13,7 @@ class StandaloneQuiz extends Model
 
     protected $fillable = [
         'title', 'slug', 'description', 'instructions', 'status', 'quiz_type',
-        'duration_seconds', 'max_attempts', 'shuffle_questions', 'shuffle_options',
+        'duration_seconds', 'max_attempts', 'xp_reward', 'shuffle_questions', 'shuffle_options',
         'show_correct_answers', 'show_explanations', 'starts_at', 'ends_at',
         'created_by', 'published_at',
     ];
