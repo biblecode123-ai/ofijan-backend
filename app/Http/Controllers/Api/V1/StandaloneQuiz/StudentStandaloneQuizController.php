@@ -67,7 +67,7 @@ class StudentStandaloneQuizController extends Controller
     public function submit(Request $request, $attemptId)
     {
         $request->validate([
-            'answers' => 'required|array',
+            'answers' => 'present|array',
             'answers.*.question_id' => 'required|integer',
             'answers.*.selected_option_ids' => 'nullable|array',
             'answers.*.selected_option_ids.*' => 'integer',
