@@ -37,7 +37,7 @@ Admin/encoder endpoints:
 ## Implemented first vertical slice
 
 - Independent database schema and Eloquent models.
-- Draft creation with multiple single-choice questions.
+- Draft creation with multiple single-choice or multiple-choice questions.
 - Publishing validation.
 - Student list/detail/start/attempt/submit/history endpoints.
 - Server-side answer-key validation and scoring.
@@ -48,7 +48,7 @@ Admin/encoder endpoints:
 ## Follow-up phases
 
 1. Reliable server-enforced timers, autosave and reconnect/resume.
-2. Multi-select, true/false, image/media and richer question authoring.
+2. True/false, image/media and richer question authoring.
 3. Full edit/reorder/duplicate/import workflow, including copy-only import from Exam question bank.
 4. Reports: per-quiz, per-question, student and cohort analytics.
 5. Live rooms: host controls, join codes, lobby, synchronized question release, answer windows and live rankings.
