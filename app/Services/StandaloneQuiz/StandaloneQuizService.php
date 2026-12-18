@@ -103,7 +103,7 @@ class StandaloneQuizService
                 $answerRows[] = [
                     'attempt_id' => $attempt->id,
                     'question_id' => $question->id,
-                    'selected_option_ids' => json_encode($selected),
+                    'selected_option_ids' => $selected,
                     'is_correct' => $isCorrect,
                     'points_awarded' => $points,
                     'answered_at' => now(),
@@ -115,7 +115,7 @@ class StandaloneQuizService
             foreach ($answerRows as $row) {
                 StandaloneQuizAnswer::updateOrCreate(
                     ['attempt_id' => $row['attempt_id'], 'question_id' => $row['question_id']],
-                    collect($row)->except(['attempt_id', 'question_id', 'created_at'])->all()
+                    collect($row)->except(['attempt_id', 'question_id', 'created_at', 'updated_at'])->all()
                 );
             }
 
