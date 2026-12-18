@@ -100,6 +100,40 @@ class StudentStandaloneQuizController extends Controller
         ]);
     }
 
+
+    public function leaderboard()
+    {
+        $rows = DB::table('standalone_quiz_xp_ledger')
+            ->join('users', 'users.id', '=', 'standalone_quiz_xp_ledger.user_id')
+            ->select('standalone_quiz_xp_ledger.user_id', 'users.name', DB::raw('SUM(standalone_quiz_xp_ledger.points) as total_xp'))
+            ->groupBy('standalone_quiz_xp_ledger.user_id', 'users.name')
+            ->orderByDesc('total_xp')
+            ->limit(50)
+            ->get()
+            ->values()
+            ->map(fn ($row, $index) => [
+                'rank' => $index + 1,
+                'user_id' => $row->user_id,
+                'name' => $row->name,
+                'total_xp' => (int) $row->total_xp,
+            ]);
+
+        return response()->json(['success' => true, 'data' => $rows]);
+    }
+
+    public function myStreak(Request $request)
+    {
+        $streak = \\App\\Models\\StandaloneQuizStreak::firstOrCreate(['user_id' => $request->user()->id]);
+
+        return response()->json(['success' => true, 'data' => [
+            'daily_participation_current' => (int) $streak->daily_participation_current,
+            'daily_participation_best' => (int) $streak->daily_participation_best,
+            'last_participation_date' => $streak->last_participation_date?->format('Y-m-d'),
+            'consecutive_correct_current' => (int) $streak->consecutive_correct_current,
+            'consecutive_correct_best' => (int) $streak->consecutive_correct_best,
+        ]]);
+    }
+
     public function history(Request $request)
     {
         $items = StandaloneQuizAttempt::with('quiz:id,title,slug')
