@@ -42,13 +42,14 @@ Admin/encoder endpoints:
 - Student list/detail/start/attempt/submit/history endpoints.
 - Admin quiz/question performance report with completion, unique-student, average-score and per-question accuracy summaries.
 - Server-side answer-key validation and scoring.
+- Per-question answer autosave and restoration when a student resumes an unfinished attempt.
 - Answer keys are omitted from student question payloads.
 - Question content is locked once an attempt exists to preserve historical result accuracy.
 - Soft-deleted quizzes remain resolvable from historical attempt relationships.
 
 ## Follow-up phases
 
-1. Reliable server-enforced timers, autosave and reconnect/resume.
+1. Reliable server-enforced timers, expiry handling and reconnect edge-case tests.
 2. True/false, image/media and richer question authoring.
 3. Full edit/reorder/duplicate/import workflow, including copy-only import from Exam question bank.
 4. Expand reports to student-level, department/course and cohort analytics.
