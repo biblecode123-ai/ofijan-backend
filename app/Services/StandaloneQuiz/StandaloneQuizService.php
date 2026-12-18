@@ -76,37 +76,40 @@ class StandaloneQuizService
 
     public function saveAnswer(StandaloneQuizAttempt $attempt, int $questionId, array $selectedOptionIds): void
     {
-        if ($attempt->status !== 'in_progress') {
-            throw ValidationException::withMessages(['attempt' => 'This attempt is no longer accepting answers.']);
-        }
+        DB::transaction(function () use ($attempt, $questionId, $selectedOptionIds) {
+            $lockedAttempt = StandaloneQuizAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
+            if ($lockedAttempt->status !== 'in_progress') {
+                throw ValidationException::withMessages(['attempt' => 'This attempt is no longer accepting answers.']);
+            }
 
-        $quiz = $attempt->quiz()->with('questions.options')->firstOrFail();
-        $question = $quiz->questions->firstWhere('id', $questionId);
-        if (! $question) {
-            throw ValidationException::withMessages(['question_id' => 'This question does not belong to this Quiz.']);
-        }
+            $quiz = $lockedAttempt->quiz()->with('questions.options')->firstOrFail();
+            $question = $quiz->questions->firstWhere('id', $questionId);
+            if (! $question) {
+                throw ValidationException::withMessages(['question_id' => 'This question does not belong to this Quiz.']);
+            }
 
-        $selected = array_values(array_unique(array_map('intval', $selectedOptionIds)));
-        $validIds = $question->options->pluck('id')->map(fn ($id) => (int) $id)->all();
-        if (array_diff($selected, $validIds)) {
-            throw ValidationException::withMessages(['selected_option_ids' => 'One or more selected options do not belong to this question.']);
-        }
+            $selected = array_values(array_unique(array_map('intval', $selectedOptionIds)));
+            $validIds = $question->options->pluck('id')->map(fn ($id) => (int) $id)->all();
+            if (array_diff($selected, $validIds)) {
+                throw ValidationException::withMessages(['selected_option_ids' => 'One or more selected options do not belong to this question.']);
+            }
 
-        StandaloneQuizAnswer::updateOrCreate(
-            ['attempt_id' => $attempt->id, 'question_id' => $question->id],
-            ['selected_option_ids' => $selected, 'answered_at' => now()]
-        );
+            StandaloneQuizAnswer::updateOrCreate(
+                ['attempt_id' => $lockedAttempt->id, 'question_id' => $question->id],
+                ['selected_option_ids' => $selected, 'answered_at' => now()]
+            );
+        });
     }
 
     public function submit(StandaloneQuizAttempt $attempt, array $answers): array
     {
-        if ($attempt->status !== 'in_progress') {
-            throw ValidationException::withMessages(['attempt' => 'This attempt has already been submitted.']);
-        }
+        return DB::transaction(function () use ($attempt, $answers) {
+            $attempt = StandaloneQuizAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
+            if ($attempt->status !== 'in_progress') {
+                throw ValidationException::withMessages(['attempt' => 'This attempt has already been submitted.']);
+            }
+            $quiz = $attempt->quiz()->with('questions.options')->firstOrFail();
 
-        $quiz = $attempt->quiz()->with('questions.options')->firstOrFail();
-
-        return DB::transaction(function () use ($attempt, $quiz, $answers) {
             $score = 0.0;
             $correctCount = 0;
             $answerRows = [];
