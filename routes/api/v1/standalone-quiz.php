@@ -18,6 +18,8 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('admin/standa
 Route::middleware(['auth:sanctum', 'role:student'])->prefix('standalone-quizzes')->group(function () {
     Route::get('/', [StudentStandaloneQuizController::class, 'index']);
     Route::get('/history', [StudentStandaloneQuizController::class, 'history']);
+    Route::get('/leaderboard', [StudentStandaloneQuizController::class, 'leaderboard']);
+    Route::get('/my/streak', [StudentStandaloneQuizController::class, 'myStreak']);
     Route::get('/{id}', [StudentStandaloneQuizController::class, 'show'])->whereNumber('id');
     Route::post('/{id}/start', [StudentStandaloneQuizController::class, 'start'])->whereNumber('id');
     Route::get('/attempts/{attemptId}', [StudentStandaloneQuizController::class, 'attempt'])->whereNumber('attemptId');
