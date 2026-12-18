@@ -42,6 +42,12 @@ class AdminStandaloneQuizController extends Controller
     {
         $quiz = StandaloneQuiz::findOrFail($id);
         $data = $this->validated($request, false);
+        if (array_key_exists('questions', $data) && $quiz->attempts()->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Question content is locked after the first student attempt so historical results remain accurate.',
+            ], 409);
+        }
         DB::transaction(function () use ($quiz, $data) {
             $questions = $data['questions'] ?? null;
             unset($data['questions']);
