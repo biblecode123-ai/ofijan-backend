@@ -45,6 +45,7 @@ class StudentStandaloneQuizController extends Controller
             'attempt' => ['id' => $attempt->id, 'started_at' => $attempt->started_at, 'status' => $attempt->status],
             'quiz' => ['id' => $quiz->id, 'title' => $quiz->title, 'duration_seconds' => $quiz->duration_seconds],
             'questions' => $this->service->questionPayload($quiz),
+            'saved_answers' => $attempt->answers()->get(['question_id', 'selected_option_ids']),
         ]);
     }
 
@@ -61,7 +62,24 @@ class StudentStandaloneQuizController extends Controller
             'attempt' => ['id' => $attempt->id, 'started_at' => $attempt->started_at, 'status' => $attempt->status],
             'quiz' => ['id' => $attempt->quiz->id, 'title' => $attempt->quiz->title, 'duration_seconds' => $attempt->quiz->duration_seconds],
             'questions' => $this->service->questionPayload($attempt->quiz),
+            'saved_answers' => $attempt->answers()->get(['question_id', 'selected_option_ids']),
         ]);
+    }
+
+
+    public function saveAnswer(Request $request, $attemptId)
+    {
+        $data = $request->validate([
+            'question_id' => 'required|integer',
+            'selected_option_ids' => 'present|array',
+            'selected_option_ids.*' => 'integer',
+        ]);
+
+        $attempt = StandaloneQuizAttempt::with('quiz')->findOrFail($attemptId);
+        abort_unless((int) $attempt->user_id === (int) $request->user()->id, 403);
+        $this->service->saveAnswer($attempt, (int) $data['question_id'], $data['selected_option_ids']);
+
+        return response()->json(['success' => true, 'saved' => true]);
     }
 
     public function submit(Request $request, $attemptId)
