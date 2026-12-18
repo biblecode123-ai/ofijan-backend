@@ -21,5 +21,6 @@ Route::middleware(['auth:sanctum', 'role:student'])->prefix('standalone-quizzes'
     Route::get('/{id}', [StudentStandaloneQuizController::class, 'show'])->whereNumber('id');
     Route::post('/{id}/start', [StudentStandaloneQuizController::class, 'start'])->whereNumber('id');
     Route::get('/attempts/{attemptId}', [StudentStandaloneQuizController::class, 'attempt'])->whereNumber('attemptId');
+    Route::post('/attempts/{attemptId}/answers', [StudentStandaloneQuizController::class, 'saveAnswer'])->whereNumber('attemptId');
     Route::post('/attempts/{attemptId}/submit', [StudentStandaloneQuizController::class, 'submit'])->whereNumber('attemptId');
 });
