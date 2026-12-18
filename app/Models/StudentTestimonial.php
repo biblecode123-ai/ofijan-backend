@@ -80,6 +80,25 @@ class StudentTestimonial extends Model
     /** Most reviews the homepage shows, and so the most that can be featured. */
     public const HOMEPAGE_LIMIT = 3;
 
+    /** Cache key of the homepage bundle that embeds the published reviews. */
+    public const HOMEPAGE_CACHE_KEY = 'api_homepage_bundle';
+
+    /**
+     * Drop the cached homepage bundle whenever a review changes, so an
+     * approved, edited or removed review is reflected on the next request
+     * instead of waiting for the 60 second cache to expire.
+     */
+    protected static function booted(): void
+    {
+        $forget = static function (): void {
+            \Illuminate\Support\Facades\Cache::forget(self::HOMEPAGE_CACHE_KEY);
+        };
+
+        static::saved($forget);
+        static::deleted($forget);
+        static::restored($forget);
+    }
+
     /** @var bool|null cached check for the moderation columns */
     private static ?bool $hasModerationColumns = null;
 
@@ -195,7 +214,7 @@ class StudentTestimonial extends Model
         return $query->where(function ($q) {
             $q->whereRaw('LOWER(course_or_exam) LIKE ?', ['%exit%'])
                 ->orWhereRaw('LOWER(course_or_exam) LIKE ?', ['%graduate admission%'])
-                ->orWhereRaw('LOWER(course_or_exam) REGEXP ?', ['(^|[^a-z])n?gat([^a-z]|$)']);
+                ->orWhereRaw('LOWER(course_or_exam) LIKE ?', ['%gat%']);
         });
     }
 

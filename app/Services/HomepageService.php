@@ -26,7 +26,7 @@ class HomepageService
 
     public function getBundle(): array
     {
-        return Cache::remember('api_homepage_bundle', 60, function () {
+        return Cache::remember(StudentTestimonial::HOMEPAGE_CACHE_KEY, 60, function () {
             return [
                 'stats' => $this->platformStats->getStats(),
                 'categories' => $this->getCategories(),
