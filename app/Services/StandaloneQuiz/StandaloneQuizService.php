@@ -166,18 +166,19 @@ class StandaloneQuizService
             ]);
 
             $completedAttempt = $attempt->fresh();
-            $this->applyGamification($completedAttempt, $quiz);
+            $gamification = $this->applyGamification($completedAttempt, $quiz);
 
-            return $this->resultPayload($completedAttempt, $quiz);
+            return array_merge($this->resultPayload($completedAttempt, $quiz), ['gamification' => $gamification]);
         });
     }
 
 
-    private function applyGamification(StandaloneQuizAttempt $attempt, StandaloneQuiz $quiz): void
+    private function applyGamification(StandaloneQuizAttempt $attempt, StandaloneQuiz $quiz): array
     {
         $xpReward = (int) ($quiz->xp_reward ?? 0);
+        $xpEarned = 0;
         if ($xpReward > 0) {
-            StandaloneQuizXpLedger::firstOrCreate(
+            $ledger = StandaloneQuizXpLedger::firstOrCreate(
                 ['idempotency_key' => 'standalone-quiz-attempt:'.$attempt->id.':completion'],
                 [
                     'user_id' => $attempt->user_id,
@@ -188,6 +189,7 @@ class StandaloneQuizService
                     'metadata' => ['score' => (float) $attempt->score, 'max_score' => (float) $attempt->max_score],
                 ]
             );
+            $xpEarned = $ledger->wasRecentlyCreated ? $xpReward : 0;
         }
 
         StandaloneQuizStreak::firstOrCreate(['user_id' => $attempt->user_id]);
@@ -224,6 +226,12 @@ class StandaloneQuizService
         }
 
         $streak->save();
+
+        return [
+            'xp_earned' => $xpEarned,
+            'daily_participation_current' => (int) $streak->daily_participation_current,
+            'consecutive_correct_current' => (int) $streak->consecutive_correct_current,
+        ];
     }
 
     public function resultPayload(StandaloneQuizAttempt $attempt, StandaloneQuiz $quiz): array
