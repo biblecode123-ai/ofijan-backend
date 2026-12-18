@@ -179,7 +179,7 @@ class StandaloneQuizService
         $xpEarned = 0;
         if ($xpReward > 0) {
             $ledger = StandaloneQuizXpLedger::firstOrCreate(
-                ['idempotency_key' => 'standalone-quiz-attempt:'.$attempt->id.':completion'],
+                ['idempotency_key' => 'standalone-quiz-user:'.$attempt->user_id.':quiz:'.$quiz->id.':completion'],
                 [
                     'user_id' => $attempt->user_id,
                     'quiz_id' => $quiz->id,
