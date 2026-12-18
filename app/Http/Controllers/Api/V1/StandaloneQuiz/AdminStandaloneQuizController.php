@@ -125,6 +125,7 @@ class AdminStandaloneQuizController extends Controller
             'quiz_type' => 'sometimes|in:practice,competition',
             'duration_seconds' => 'nullable|integer|min:1|max:86400',
             'max_attempts' => 'nullable|integer|min:1|max:100',
+            'xp_reward' => 'sometimes|integer|min:0|max:100000',
             'shuffle_questions' => 'sometimes|boolean',
             'shuffle_options' => 'sometimes|boolean',
             'show_correct_answers' => 'sometimes|boolean',
