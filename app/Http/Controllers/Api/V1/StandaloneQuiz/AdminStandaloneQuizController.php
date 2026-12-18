@@ -76,6 +76,39 @@ class AdminStandaloneQuizController extends Controller
         return response()->json(['success' => true, 'data' => $quiz->fresh()]);
     }
 
+    public function report($id)
+    {
+        $quiz = StandaloneQuiz::with('questions')->findOrFail($id);
+        $completed = \\App\\Models\\StandaloneQuizAttempt::where('quiz_id', $quiz->id)->where('status', 'completed');
+        $summary = [
+            'attempts' => (clone $completed)->count(),
+            'unique_students' => (clone $completed)->distinct('user_id')->count('user_id'),
+            'average_score' => round((float) ((clone $completed)->avg('score') ?? 0), 2),
+            'average_percentage' => round((float) ((clone $completed)->selectRaw('AVG(CASE WHEN max_score > 0 THEN (score / max_score) * 100 ELSE 0 END) as average_percentage')->value('average_percentage') ?? 0), 2),
+        ];
+
+        $questionStats = $quiz->questions->map(function ($question) use ($quiz) {
+            $answers = \\App\\Models\\StandaloneQuizAnswer::where('question_id', $question->id)
+                ->whereHas('attempt', fn ($query) => $query->where('quiz_id', $quiz->id)->where('status', 'completed'));
+            $total = (clone $answers)->count();
+            $correct = (clone $answers)->where('is_correct', true)->count();
+
+            return [
+                'question_id' => $question->id,
+                'question_text' => $question->question_text,
+                'responses' => $total,
+                'correct_responses' => $correct,
+                'accuracy_percentage' => $total > 0 ? round(($correct / $total) * 100, 2) : 0,
+            ];
+        })->values();
+
+        return response()->json(['success' => true, 'data' => [
+            'quiz' => ['id' => $quiz->id, 'title' => $quiz->title],
+            'summary' => $summary,
+            'questions' => $questionStats,
+        ]]);
+    }
+
     public function destroy($id)
     {
         $quiz = StandaloneQuiz::findOrFail($id);
