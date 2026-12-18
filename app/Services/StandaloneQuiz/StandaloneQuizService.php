@@ -12,37 +12,37 @@ class StandaloneQuizService
 {
     public function start(StandaloneQuiz $quiz, int $userId): StandaloneQuizAttempt
     {
-        if (! $quiz->isAvailable()) {
-            throw ValidationException::withMessages(['quiz' => 'This Quiz is not currently available.']);
-        }
+        return DB::transaction(function () use ($quiz, $userId) {
+            // Serialize starts for the same Quiz row so parallel requests cannot
+            // bypass max_attempts or create duplicate active attempts.
+            $lockedQuiz = StandaloneQuiz::whereKey($quiz->id)->lockForUpdate()->firstOrFail();
+            if (! $lockedQuiz->isAvailable()) {
+                throw ValidationException::withMessages(['quiz' => 'This Quiz is not currently available.']);
+            }
 
-        $existing = StandaloneQuizAttempt::where('quiz_id', $quiz->id)
-            ->where('user_id', $userId)->where('status', 'in_progress')->first();
-        if ($existing) return $existing;
+            $existing = StandaloneQuizAttempt::where('quiz_id', $lockedQuiz->id)
+                ->where('user_id', $userId)->where('status', 'in_progress')->first();
+            if ($existing) return $existing;
 
-        $completedCount = StandaloneQuizAttempt::where('quiz_id', $quiz->id)
-            ->where('user_id', $userId)->where('status', 'completed')->count();
-        if ($quiz->max_attempts !== null && $completedCount >= $quiz->max_attempts) {
-            throw ValidationException::withMessages(['attempt' => 'You have reached the attempt limit for this Quiz.']);
-        }
+            $completedCount = StandaloneQuizAttempt::where('quiz_id', $lockedQuiz->id)
+                ->where('user_id', $userId)->where('status', 'completed')->count();
+            if ($lockedQuiz->max_attempts !== null && $completedCount >= $lockedQuiz->max_attempts) {
+                throw ValidationException::withMessages(['attempt' => 'You have reached the attempt limit for this Quiz.']);
+            }
 
-        $questions = $quiz->questions()->with('options')->get();
-        if ($questions->isEmpty()) {
-            throw ValidationException::withMessages(['quiz' => 'This Quiz does not have any questions yet.']);
-        }
+            $questions = $lockedQuiz->questions()->with('options')->get();
+            if ($questions->isEmpty()) {
+                throw ValidationException::withMessages(['quiz' => 'This Quiz does not have any questions yet.']);
+            }
 
-        return DB::transaction(function () use ($quiz, $userId, $completedCount) {
-            StandaloneQuiz::whereKey($quiz->id)->lockForUpdate()->firstOrFail();
-            $ongoing = StandaloneQuizAttempt::where('quiz_id', $quiz->id)->where('user_id', $userId)->where('status', 'in_progress')->first();
-            if ($ongoing) return $ongoing;
             return StandaloneQuizAttempt::create([
-            'quiz_id' => $quiz->id,
-            'user_id' => $userId,
-            'attempt_number' => $completedCount + 1,
-            'status' => 'in_progress',
-            'started_at' => now(),
-            'max_score' => $questions->sum(fn ($q) => (float) $q->points),
-            'total_questions' => $questions->count(),
+                'quiz_id' => $lockedQuiz->id,
+                'user_id' => $userId,
+                'attempt_number' => $completedCount + 1,
+                'status' => 'in_progress',
+                'started_at' => now(),
+                'max_score' => $questions->sum(fn ($q) => (float) $q->points),
+                'total_questions' => $questions->count(),
             ]);
         });
     }
