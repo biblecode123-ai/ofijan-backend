@@ -1,0 +1,165 @@
+<?php
+
+namespace App\Services\StandaloneQuiz;
+
+use App\Models\StandaloneQuiz;
+use App\Models\StandaloneQuizAttempt;
+use App\Models\StandaloneQuizAnswer;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class StandaloneQuizService
+{
+    public function start(StandaloneQuiz $quiz, int $userId): StandaloneQuizAttempt
+    {
+        if (! $quiz->isAvailable()) {
+            throw ValidationException::withMessages(['quiz' => 'This Quiz is not currently available.']);
+        }
+
+        $existing = StandaloneQuizAttempt::where('quiz_id', $quiz->id)
+            ->where('user_id', $userId)->where('status', 'in_progress')->first();
+        if ($existing) return $existing;
+
+        $completedCount = StandaloneQuizAttempt::where('quiz_id', $quiz->id)
+            ->where('user_id', $userId)->where('status', 'completed')->count();
+        if ($quiz->max_attempts !== null && $completedCount >= $quiz->max_attempts) {
+            throw ValidationException::withMessages(['attempt' => 'You have reached the attempt limit for this Quiz.']);
+        }
+
+        $questions = $quiz->questions()->with('options')->get();
+        if ($questions->isEmpty()) {
+            throw ValidationException::withMessages(['quiz' => 'This Quiz does not have any questions yet.']);
+        }
+
+        return StandaloneQuizAttempt::create([
+            'quiz_id' => $quiz->id,
+            'user_id' => $userId,
+            'attempt_number' => $completedCount + 1,
+            'status' => 'in_progress',
+            'started_at' => now(),
+            'max_score' => $questions->sum(fn ($q) => (float) $q->points),
+            'total_questions' => $questions->count(),
+        ]);
+    }
+
+    public function questionPayload(StandaloneQuiz $quiz): array
+    {
+        $questions = $quiz->questions()->with('options')->get();
+        if ($quiz->shuffle_questions) $questions = $questions->shuffle();
+
+        return $questions->values()->map(function ($question) use ($quiz) {
+            $options = $question->options;
+            if ($quiz->shuffle_options) $options = $options->shuffle();
+
+            return [
+                'id' => $question->id,
+                'question_text' => $question->question_text,
+                'question_type' => $question->question_type,
+                'points' => (float) $question->points,
+                'time_limit_seconds' => $question->time_limit_seconds,
+                'options' => $options->values()->map(fn ($option) => [
+                    'id' => $option->id,
+                    'text' => $option->option_text,
+                ]),
+            ];
+        })->all();
+    }
+
+    public function submit(StandaloneQuizAttempt $attempt, array $answers): array
+    {
+        if ($attempt->status !== 'in_progress') {
+            throw ValidationException::withMessages(['attempt' => 'This attempt has already been submitted.']);
+        }
+
+        $quiz = $attempt->quiz()->with('questions.options')->firstOrFail();
+        if ($quiz->duration_seconds && now()->gt($attempt->started_at->copy()->addSeconds($quiz->duration_seconds))) {
+            // Expired attempts are still graded from answers submitted before this request.
+        }
+
+        return DB::transaction(function () use ($attempt, $quiz, $answers) {
+            $score = 0.0;
+            $correctCount = 0;
+            $answerRows = [];
+
+            foreach ($answers as $answer) {
+                $question = $quiz->questions->firstWhere('id', (int) ($answer['question_id'] ?? 0));
+                if (! $question) {
+                    throw ValidationException::withMessages(['answers' => 'An answer references a question outside this Quiz.']);
+                }
+
+                $selected = array_values(array_unique(array_map('intval', $answer['selected_option_ids'] ?? [])));
+                $validOptionIds = $question->options->pluck('id')->map(fn ($id) => (int) $id)->all();
+                if (array_diff($selected, $validOptionIds)) {
+                    throw ValidationException::withMessages(['answers' => 'An answer contains an option that does not belong to its question.']);
+                }
+
+                $correct = $question->options->where('is_correct', true)->pluck('id')->map(fn ($id) => (int) $id)->sort()->values()->all();
+                sort($selected);
+                $isCorrect = count($correct) > 0 && $selected === $correct;
+                $points = $isCorrect ? (float) $question->points : 0.0;
+                $score += $points;
+                if ($isCorrect) $correctCount++;
+
+                $answerRows[] = [
+                    'attempt_id' => $attempt->id,
+                    'question_id' => $question->id,
+                    'selected_option_ids' => json_encode($selected),
+                    'is_correct' => $isCorrect,
+                    'points_awarded' => $points,
+                    'answered_at' => now(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+            }
+
+            foreach ($answerRows as $row) {
+                StandaloneQuizAnswer::updateOrCreate(
+                    ['attempt_id' => $row['attempt_id'], 'question_id' => $row['question_id']],
+                    collect($row)->except(['attempt_id', 'question_id', 'created_at'])->all()
+                );
+            }
+
+            $attempt->update([
+                'status' => 'completed',
+                'submitted_at' => now(),
+                'duration_seconds' => max(0, $attempt->started_at->diffInSeconds(now())),
+                'score' => $score,
+                'correct_count' => $correctCount,
+            ]);
+
+            return $this->resultPayload($attempt->fresh(), $quiz);
+        });
+    }
+
+    public function resultPayload(StandaloneQuizAttempt $attempt, StandaloneQuiz $quiz): array
+    {
+        $attempt->load('answers.question.options');
+        $details = [];
+        foreach ($attempt->answers as $answer) {
+            $question = $answer->question;
+            $row = [
+                'question_id' => $question->id,
+                'question_text' => $question->question_text,
+                'selected_option_ids' => $answer->selected_option_ids ?? [],
+                'is_correct' => (bool) $answer->is_correct,
+                'points_awarded' => (float) $answer->points_awarded,
+            ];
+            if ($quiz->show_correct_answers) {
+                $row['correct_option_ids'] = $question->options->where('is_correct', true)->pluck('id')->values();
+            }
+            if ($quiz->show_explanations) $row['explanation'] = $question->explanation;
+            $details[] = $row;
+        }
+
+        return [
+            'attempt_id' => $attempt->id,
+            'status' => $attempt->status,
+            'score' => (float) $attempt->score,
+            'max_score' => (float) $attempt->max_score,
+            'correct_count' => (int) $attempt->correct_count,
+            'total_questions' => (int) $attempt->total_questions,
+            'duration_seconds' => (int) $attempt->duration_seconds,
+            'answers' => $details,
+        ];
+    }
+}
