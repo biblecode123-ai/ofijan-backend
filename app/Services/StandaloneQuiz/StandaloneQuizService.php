@@ -77,9 +77,6 @@ class StandaloneQuizService
         }
 
         $quiz = $attempt->quiz()->with('questions.options')->firstOrFail();
-        if ($quiz->duration_seconds && now()->gt($attempt->started_at->copy()->addSeconds($quiz->duration_seconds))) {
-            // Expired attempts are still graded from answers submitted before this request.
-        }
 
         return DB::transaction(function () use ($attempt, $quiz, $answers) {
             $score = 0.0;
