@@ -31,7 +31,11 @@ class StandaloneQuizService
             throw ValidationException::withMessages(['quiz' => 'This Quiz does not have any questions yet.']);
         }
 
-        return StandaloneQuizAttempt::create([
+        return DB::transaction(function () use ($quiz, $userId, $completedCount) {
+            StandaloneQuiz::whereKey($quiz->id)->lockForUpdate()->firstOrFail();
+            $ongoing = StandaloneQuizAttempt::where('quiz_id', $quiz->id)->where('user_id', $userId)->where('status', 'in_progress')->first();
+            if ($ongoing) return $ongoing;
+            return StandaloneQuizAttempt::create([
             'quiz_id' => $quiz->id,
             'user_id' => $userId,
             'attempt_number' => $completedCount + 1,
@@ -39,7 +43,8 @@ class StandaloneQuizService
             'started_at' => now(),
             'max_score' => $questions->sum(fn ($q) => (float) $q->points),
             'total_questions' => $questions->count(),
-        ]);
+            ]);
+        });
     }
 
     public function questionPayload(StandaloneQuiz $quiz): array
@@ -81,12 +86,17 @@ class StandaloneQuizService
             $correctCount = 0;
             $answerRows = [];
 
+            $seenQuestionIds = [];
             foreach ($answers as $answer) {
                 $question = $quiz->questions->firstWhere('id', (int) ($answer['question_id'] ?? 0));
                 if (! $question) {
                     throw ValidationException::withMessages(['answers' => 'An answer references a question outside this Quiz.']);
                 }
 
+                if (in_array($question->id, $seenQuestionIds, true)) {
+                    throw ValidationException::withMessages(['answers' => 'Each question can only be answered once per submission.']);
+                }
+                $seenQuestionIds[] = $question->id;
                 $selected = array_values(array_unique(array_map('intval', $answer['selected_option_ids'] ?? [])));
                 $validOptionIds = $question->options->pluck('id')->map(fn ($id) => (int) $id)->all();
                 if (array_diff($selected, $validOptionIds)) {
