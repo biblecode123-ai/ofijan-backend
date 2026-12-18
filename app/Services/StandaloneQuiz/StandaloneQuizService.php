@@ -5,6 +5,9 @@ namespace App\Services\StandaloneQuiz;
 use App\Models\StandaloneQuiz;
 use App\Models\StandaloneQuizAttempt;
 use App\Models\StandaloneQuizAnswer;
+use App\Models\StandaloneQuizXpLedger;
+use App\Models\StandaloneQuizStreak;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
