@@ -181,6 +181,14 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
     });
 });
 
+Route::get('/admin', function (Request $request) use ($spaBaseUrl) {
+    $spaUrl = $spaBaseUrl();
+    if ($spaUrl === '') {
+        return redirect('/admin/payments');
+    }
+    return redirect($spaUrl . $request->getRequestUri());
+});
+
 Route::fallback(function (Request $request) use ($spaBaseUrl) {
     // Unknown web paths never fall back to a marketing page: API-style
     // requests get a JSON 404, browsers are handed to the SPA.
@@ -200,5 +208,5 @@ Route::fallback(function (Request $request) use ($spaBaseUrl) {
         ], 404);
     }
 
-    return redirect($spaUrl . '/');
+    return redirect($spaUrl . $request->getRequestUri());
 });

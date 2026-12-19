@@ -55,7 +55,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/leagues/{id}/leave', [LeagueController::class, 'leave']);
 });
 
-// Admin (CMS) — leagues + streak milestone configuration
+// Admin (CMS) — leagues + streak milestone configuration + standalone quizzes
 Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('admin')->group(function () {
     Route::get('/leagues', [AdminQuizController::class, 'leagues']);
     Route::post('/leagues', [AdminQuizController::class, 'storeLeague']);
@@ -70,6 +70,12 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('admin')->gro
     Route::post('/streak-milestones', [AdminQuizController::class, 'storeMilestone']);
     Route::put('/streak-milestones/{id}', [AdminQuizController::class, 'updateMilestone']);
     Route::delete('/streak-milestones/{id}', [AdminQuizController::class, 'destroyMilestone']);
+
+    Route::get('/standalone-quizzes', [AdminQuizController::class, 'standaloneQuizzes']);
+    Route::post('/standalone-quizzes', [AdminQuizController::class, 'storeStandaloneQuiz']);
+    Route::get('/standalone-quizzes/{id}', [AdminQuizController::class, 'showStandaloneQuiz']);
+    Route::put('/standalone-quizzes/{id}', [AdminQuizController::class, 'updateStandaloneQuiz']);
+    Route::delete('/standalone-quizzes/{id}', [AdminQuizController::class, 'destroyStandaloneQuiz']);
 });
 
 // quiz-engine/* aliases — the CMS calls /api/v1/quiz-engine/admin/leagues; the
@@ -89,4 +95,10 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('quiz-engine/
     Route::post('/streak-milestones', [AdminQuizController::class, 'storeMilestone']);
     Route::put('/streak-milestones/{id}', [AdminQuizController::class, 'updateMilestone']);
     Route::delete('/streak-milestones/{id}', [AdminQuizController::class, 'destroyMilestone']);
+
+    Route::get('/standalone-quizzes', [AdminQuizController::class, 'standaloneQuizzes']);
+    Route::post('/standalone-quizzes', [AdminQuizController::class, 'storeStandaloneQuiz']);
+    Route::get('/standalone-quizzes/{id}', [AdminQuizController::class, 'showStandaloneQuiz']);
+    Route::put('/standalone-quizzes/{id}', [AdminQuizController::class, 'updateStandaloneQuiz']);
+    Route::delete('/standalone-quizzes/{id}', [AdminQuizController::class, 'destroyStandaloneQuiz']);
 });
