@@ -637,6 +637,8 @@ class QuestionController extends BaseController
             'options' => 'nullable|array',
             'options.*.option_text' => 'required_with:options|string',
             'options.*.is_correct' => 'required_with:options|boolean',
+            'options.*.id' => 'nullable|integer',
+            'options.*.option_label' => 'nullable|string|max:10',
             'difficulty' => 'nullable|in:easy,medium,hard',
             'explanation' => 'nullable|string',
             'answer' => 'nullable|string',
@@ -790,14 +792,7 @@ class QuestionController extends BaseController
                 }
 
                 if ($request->has('options')) {
-                    $question->options()->delete();
-                    foreach ($request->options as $option) {
-                        QuestionOption::create([
-                            'question_id' => $question->id,
-                            'option_text' => $option['option_text'],
-                            'is_correct' => $option['is_correct'],
-                        ]);
-                    }
+                    $this->syncQuestionOptions($question, (array) $request->input('options', []));
                 }
 
                 // Save the new content as a revision (skipped when nothing changed).
@@ -1577,5 +1572,47 @@ class QuestionController extends BaseController
         } catch (\Exception $e) {
             return $this->serverErrorResponse('Failed to improve question.', $e);
         }
+    }
+
+    /**
+     * Updates a question's options in place.
+     *
+     * Options sent with an id that belongs to this question keep that id (and
+     * its label), so students' saved answers that point at the option stay
+     * linked. Options without a matching id are created, and stored options
+     * that are not in the list are removed.
+     */
+    private function syncQuestionOptions(Question $question, array $options): void
+    {
+        $existing = $question->options()->get()->keyBy('id');
+        $keptIds = [];
+
+        foreach (array_values($options) as $index => $option) {
+            $attributes = [
+                'option_text' => $option['option_text'],
+                'is_correct' => (bool) $option['is_correct'],
+            ];
+            $label = $option['option_label'] ?? null;
+            if (is_string($label) && trim($label) !== '') {
+                $attributes['option_label'] = trim($label);
+            }
+
+            $id = isset($option['id']) ? (int) $option['id'] : null;
+            $model = ($id && ! in_array($id, $keptIds, true)) ? $existing->get($id) : null;
+
+            if ($model) {
+                $model->update($attributes);
+            } else {
+                $attributes['question_id'] = $question->id;
+                if (! isset($attributes['option_label']) && $index < 26) {
+                    $attributes['option_label'] = chr(65 + $index);
+                }
+                $model = QuestionOption::create($attributes);
+            }
+
+            $keptIds[] = (int) $model->id;
+        }
+
+        $question->options()->whereNotIn('id', $keptIds)->delete();
     }
 }
