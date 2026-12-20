@@ -309,7 +309,10 @@ class EntitlementService
             return true;
         }
 
-        if (! $user->department_id && $model instanceof \App\Models\Exam && $model->department_id) {
+        if (! $user->department_id
+            && $model instanceof \App\Models\Exam
+            && ! static::isNationalGatExam($model)
+            && $model->department_id) {
             return false;
         }
 
