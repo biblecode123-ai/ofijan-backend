@@ -10,9 +10,19 @@ class StandaloneQuizQuestion extends Model
     protected $fillable = [
         'quiz_id', 'question_text', 'question_image', 'passage_title', 'passage', 'media', 'accepted_answers',
         'explanation', 'question_type', 'points', 'time_limit_seconds', 'sort_order',
+        'difficulty', 'tags', 'hint',
     ];
-    protected $casts = ['points' => 'decimal:2', 'media' => 'array', 'accepted_answers' => 'array'];
-    protected $appends = ['question_image_url'];
+    protected $casts = ['points' => 'decimal:2', 'media' => 'array', 'accepted_answers' => 'array', 'tags' => 'array'];
+    protected $appends = ['question_image_url', 'audio_url'];
+
+    /** Public URL of the question's audio clip, for the editor to play back. */
+    public function getAudioUrlAttribute(): ?string
+    {
+        $media = $this->media;
+        $path = is_array($media) ? ($media['audio'] ?? null) : null;
+
+        return is_string($path) ? \App\Services\StandaloneQuiz\StandaloneQuizContent::imageUrl($path) : null;
+    }
 
     public function getQuestionImageUrlAttribute(): ?string
     {
