@@ -60,6 +60,7 @@ class PublicExamEndpointsTest extends TestCase
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->unsignedBigInteger('role_id')->nullable();
+            $table->unsignedBigInteger('department_id')->nullable();
             $table->boolean('is_active')->default(true);
             $table->boolean('is_premium')->default(false);
             $table->boolean('email_verified')->default(true);
@@ -309,5 +310,77 @@ class PublicExamEndpointsTest extends TestCase
         $this->assertEquals(2, (int) $data->first()['questions_count']);
         // The aggregate sum must also be populated (sums the questions_count alias).
         $this->assertEquals(2, (int) $response->json('questions_count'));
+    }
+    
+    /** @test */
+    public function national_gat_exams_are_visible_across_departments_but_exit_exams_remain_isolated()
+    {
+        $studentDepartment = Department::create(['name' => 'Computer Science']);
+        $otherDepartment = Department::create(['name' => 'Accounting']);
+
+        $author = User::create([
+            'name' => 'Exam Author',
+            'email' => 'gat_author_' . uniqid() . '@ofijan.com',
+            'password' => bcrypt('password'),
+            'role_id' => 1,
+        ]);
+
+        $student = User::create([
+            'name' => 'Department Student',
+            'email' => 'gat_student_' . uniqid() . '@ofijan.com',
+            'password' => bcrypt('password'),
+            'role_id' => 2,
+        ]);
+        $student->department_id = $studentDepartment->id;
+        $student->save();
+
+        $gat = ExamCategory::create([
+            'name' => 'National Graduate Admission Test (NGAT)',
+            'category_name' => 'National Graduate Admission Test (NGAT)',
+            'slug' => 'ngat',
+        ]);
+        $exit = ExamCategory::create([
+            'name' => 'Exit Exam',
+            'category_name' => 'Exit Exam',
+            'slug' => 'exit-exam',
+        ]);
+
+        $gatExam = Exam::create([
+            'exam_title' => 'NGAT National Model Exam',
+            'category_id' => $gat->id,
+            'department_id' => $otherDepartment->id, // legacy assignment must not hide national GAT
+            'total_time' => 60,
+            'created_by' => $author->id,
+            'is_active' => true,
+            'is_premium' => false,
+            'audience' => 'public',
+        ]);
+
+        Exam::create([
+            'exam_title' => 'Accounting Exit Exam',
+            'category_id' => $exit->id,
+            'department_id' => $otherDepartment->id,
+            'total_time' => 60,
+            'created_by' => $author->id,
+            'is_active' => true,
+            'is_premium' => false,
+            'audience' => 'public',
+        ]);
+
+        $gatResponse = $this->actingAs($student, 'sanctum')
+            ->getJson('/api/v1/exams/public/category/' . $gat->id);
+        $gatResponse->assertOk();
+        $this->assertContains(
+            $gatExam->id,
+            collect($gatResponse->json('data'))->pluck('id')->all()
+        );
+
+        $exitResponse = $this->actingAs($student, 'sanctum')
+            ->getJson('/api/v1/exams/public/category/' . $exit->id);
+        $exitResponse->assertOk();
+        $this->assertNotContains(
+            'Accounting Exit Exam',
+            collect($exitResponse->json('data'))->pluck('exam_title')->all()
+        );
     }
 }
