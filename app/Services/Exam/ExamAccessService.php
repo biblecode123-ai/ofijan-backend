@@ -298,7 +298,7 @@ class ExamAccessService
         }
 
         // ── 1./2. Department: own department only (and a student must have one).
-        if ($exam->department_id) {
+        if ($exam->department_id && ! EntitlementService::isNationalGatExam($exam)) {
             if (! $user->department_id) {
                 return ExamAccessDecision::deny(
                     'DEPARTMENT_REQUIRED',
