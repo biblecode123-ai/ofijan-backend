@@ -112,9 +112,10 @@ class LeagueController extends BaseController
             return response()->json(['success' => false, 'message' => 'Invalid period.'], 422);
         }
 
-        $limit = (int) ($request->query('per_page') ?? $request->query('limit', 50));
+        $limit = max(1, min((int) ($request->query('per_page') ?? $request->query('limit', 50)) ?: 50, 200));
+        $page = max(1, (int) $request->query('page', 1));
         $user = $this->viewer($request);
-        $board = $this->quiz->leagueBoard($league, $period, $limit ?: 50);
+        $board = $this->quiz->leagueBoard($league, $period, $limit, $page);
 
         $rows = array_map(fn ($row) => $this->presentRow($row, $user), $board['rows']);
         $me = $user ? $this->quiz->leagueBoardRow($league, $user->id, $period) : null;
@@ -129,10 +130,10 @@ class LeagueController extends BaseController
                 'period_end' => $board['period_end'],
                 'leaderboard' => [
                     'data' => $rows,
-                    'current_page' => 1,
-                    'per_page' => count($rows),
+                    'current_page' => $page,
+                    'per_page' => $limit,
                     'total' => $board['total'],
-                    'total_pages' => 1,
+                    'total_pages' => max(1, (int) ceil($board['total'] / $limit)),
                 ],
                 'me' => $me ? $this->presentRow($me, $user) : null,
             ],

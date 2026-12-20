@@ -169,7 +169,12 @@ class QuizController extends BaseController
         }
 
         $viewer = $request->user();
-        $ranked = $this->quiz->generalLeaderboard($period, (int) $request->get('limit', 50));
+        $board = $this->quiz->generalLeaderboardPage(
+            $period,
+            (int) $request->query('page', 1),
+            (int) ($request->query('per_page') ?? $request->query('limit', 50)),
+        );
+        $ranked = $board['rows'];
 
         $userIds = collect($ranked)->pluck('user_id')->unique()->values();
         $names = \App\Models\User::whereIn('id', $userIds)->pluck('name', 'id');
@@ -186,8 +191,14 @@ class QuizController extends BaseController
             'success' => true,
             'data' => $ranked,
             'me' => $me ? $me + ['user_id' => $viewer->id, 'name' => $viewer->name] : null,
-            'players' => $me['players'] ?? null,
+            'players' => $me['players'] ?? $board['total'],
             'period' => $period,
+            'meta' => [
+                'current_page' => $board['page'],
+                'per_page' => $board['per_page'],
+                'total' => $board['total'],
+                'last_page' => $board['last_page'],
+            ],
         ]);
     }
 }
