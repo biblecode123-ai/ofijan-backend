@@ -428,6 +428,10 @@ class ExamImportService
                     'created_by' => auth()->id() ?? ($exam->created_by ?? 1),
                     'order_number' => $orderNum,
                     'exam_id' => $exam->id,
+                    'course_id' => isset($qData['course_id']) ? (int)$qData['course_id'] : null,
+                    'chapter_id' => isset($qData['chapter_id']) ? (int)$qData['chapter_id'] : null,
+                    'topic_id' => isset($qData['topic_id']) ? (int)$qData['topic_id'] : null,
+                    'sub_topic_id' => isset($qData['sub_topic_id']) ? (int)$qData['sub_topic_id'] : null,
                 ]);
 
                 // Create options
@@ -466,6 +470,61 @@ class ExamImportService
                 'total_marks' => $totalMarks,
                 'is_active' => $exam->is_active,
                 'audience' => $exam->audience,
+            ];
+        });
+    }
+
+    /**
+     * Create many exams in one request with full rollback on failure.
+     */
+    public function createManyExams(array $data): array
+    {
+        return DB::transaction(function () use ($data) {
+            $exams = $data['exams'] ?? null;
+            if (!is_array($exams)) {
+                if (isset($data['exam'])) {
+                    $exams = [$data];
+                } elseif (isset($data[0]) && is_array($data[0])) {
+                    $exams = $data;
+                } else {
+                    $exams = [$data];
+                }
+            }
+
+            if (empty($exams)) {
+                throw new \InvalidArgumentException('No exams provided for bulk creation.');
+            }
+
+            $results = [];
+            $totalQuestionsCreated = 0;
+            $totalMarks = 0;
+
+            foreach ($exams as $examData) {
+                $item = is_array($examData) ? $examData : [];
+                if (isset($item['exam']) || isset($item['questions'])) {
+                    $payload = $item;
+                } else {
+                    $payload = ['exam' => $item, 'questions' => $item['questions'] ?? []];
+                }
+
+                $result = $this->createNewExam($payload);
+
+                $results[] = [
+                    'exam_id' => $result['exam_id'],
+                    'exam_title' => $result['exam_title'],
+                    'total_questions_created' => $result['total_questions_created'],
+                    'total_marks' => $result['total_marks'],
+                ];
+                $totalQuestionsCreated += (int)$result['total_questions_created'];
+                $totalMarks += (float)$result['total_marks'];
+            }
+
+            return [
+                'success' => true,
+                'total_exams_created' => count($results),
+                'total_questions_created' => $totalQuestionsCreated,
+                'total_marks' => $totalMarks,
+                'exams' => $results,
             ];
         });
     }

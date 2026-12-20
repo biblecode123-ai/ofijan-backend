@@ -16,4 +16,5 @@ Route::prefix('admin/exams')->middleware(['auth:sanctum', 'role:admin'])->group(
     Route::post('/apply-update', [ExamImportExportController::class, 'applyUpdate']);
     Route::post('/create-new', [ExamImportExportController::class, 'createNew']);
     Route::post('/create-json', [ExamImportExportController::class, 'createNew']);
+    Route::post('/create-many', [ExamImportExportController::class, 'createMany']);
 });

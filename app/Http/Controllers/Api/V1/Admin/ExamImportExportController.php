@@ -137,6 +137,33 @@ class ExamImportExportController extends Controller
     }
 
     /**
+     * Create many exams in one request with full rollback on failure.
+     */
+    public function createMany(Request $request)
+    {
+        try {
+            $data = $this->parseInputData($request);
+
+            $service = new \App\Services\ExamImportService();
+            $result = $service->createManyExams($data);
+
+            return response()->json($result, 201);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => $e->getMessage(),
+                'message' => $e->getMessage(),
+            ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => $e->getMessage(),
+                'message' => 'Failed to create exams from JSON: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
      * Export exams.
      */
     public function export(Request $request)
