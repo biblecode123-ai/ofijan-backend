@@ -29,7 +29,13 @@ class AdminQuizController extends BaseController
     {
         return response()->json([
             'success' => true,
-            'data' => League::withCount('memberships')
+            // memberships_count = current members only (removed members keep
+            // an inactive row); quizzes_count = quizzes linked to the league
+            // (the CMS leagues table shows both).
+            'data' => League::withCount([
+                    'memberships' => fn ($q) => $q->where('is_active', true),
+                    'exams as quizzes_count',
+                ])
                 ->orderBy('tier_order')
                 ->orderBy('name')
                 ->get(),
@@ -44,14 +50,29 @@ class AdminQuizController extends BaseController
             'description' => 'nullable|string',
             'icon' => 'nullable|string|max:255',
             'is_active' => 'nullable|boolean',
+            'tier_order' => 'nullable|integer|min:0',
+            'min_xp' => 'nullable|integer|min:0',
         ]);
+
+        // A blank slug is derived from the name; a duplicate used to fail
+        // the insert with a database error (500) instead of a clear message.
+        $slug = $request->slug ?: Str::slug($request->name);
+        if (League::where('slug', $slug)->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'A league with this name or slug already exists.',
+                'errors' => ['slug' => ['A league with this name or slug already exists.']],
+            ], 422);
+        }
 
         $league = League::create([
             'name' => $request->name,
-            'slug' => $request->slug ?: Str::slug($request->name),
+            'slug' => $slug,
             'description' => $request->description,
             'icon' => $request->icon,
             'is_active' => $request->boolean('is_active', true),
+            'tier_order' => (int) $request->input('tier_order', 0),
+            'min_xp' => (int) $request->input('min_xp', 0),
         ]);
 
         return response()->json(['success' => true, 'data' => $league], 201);
@@ -67,9 +88,16 @@ class AdminQuizController extends BaseController
             'description' => 'nullable|string',
             'icon' => 'nullable|string|max:255',
             'is_active' => 'nullable|boolean',
+            'tier_order' => 'nullable|integer|min:0',
+            'min_xp' => 'nullable|integer|min:0',
         ]);
 
-        $league->update($request->only(['name', 'slug', 'description', 'icon', 'is_active']));
+        // tier_order and min_xp drive the student "next league" progress
+        // (QuizController::myProfile); they used to be dropped on save.
+        $league->update(array_filter(
+            $request->only(['name', 'slug', 'description', 'icon', 'is_active', 'tier_order', 'min_xp']),
+            fn ($value) => $value !== null
+        ) + $request->only(['description', 'icon']));
 
         return response()->json(['success' => true, 'data' => $league]);
     }

@@ -45,11 +45,10 @@ abstract class QuizTestCase extends TestCase
 
     protected function quizCategory(): ExamCategory
     {
-        return ExamCategory::create([
-            'name' => 'Quiz',
-            'slug' => ExamCategory::QUIZ_SLUG,
-            'is_real_exam' => false,
-        ]);
+        return ExamCategory::firstOrCreate(
+            ['slug' => ExamCategory::QUIZ_SLUG],
+            ['name' => 'Quiz', 'is_real_exam' => false]
+        );
     }
 
     protected function makeQuiz(ExamCategory $category, array $overrides = []): Exam
@@ -100,9 +99,34 @@ abstract class QuizTestCase extends TestCase
         return $question;
     }
 
+    /**
+     * Departments need an exam category (DepartmentObserver falls back to
+     * 'exit-exam'), so make sure one exists before creating departments.
+     */
+    protected function exitExamCategory(): ExamCategory
+    {
+        return ExamCategory::firstOrCreate(
+            ['slug' => 'exit-exam'],
+            ['name' => 'Exit Exam', 'is_real_exam' => false]
+        );
+    }
+
+    protected function testDepartment(): \App\Models\Department
+    {
+        return \App\Models\Department::where('name', 'Quiz Test Department')->first()
+            ?? \App\Models\Department::factory()->create([
+                'name' => 'Quiz Test Department',
+                'exam_category_id' => $this->exitExamCategory()->id,
+            ]);
+    }
+
+    /**
+     * Students must have a department before they can open quiz content
+     * (CheckDepartmentAccess returns DEPARTMENT_REQUIRED otherwise).
+     */
     protected function makeStudent(): User
     {
-        return User::factory()->create();
+        return User::factory()->create(['department_id' => $this->testDepartment()->id]);
     }
 
     protected function asUser(?User $user): static
