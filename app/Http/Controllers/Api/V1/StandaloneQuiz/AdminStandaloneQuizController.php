@@ -9,6 +9,7 @@ use App\Models\StandaloneQuizAnswer;
 use App\Services\StandaloneQuiz\StandaloneQuizContent;
 use App\Services\StandaloneQuiz\StandaloneQuizRewards;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -156,6 +157,67 @@ class AdminStandaloneQuizController extends Controller
             'summary' => $summary,
             'questions' => $questionStats,
         ]]);
+    }
+
+    /**
+     * Copy a quiz as a new draft with no time window. Images are copied too,
+     * so editing either quiz later never removes the other's pictures.
+     */
+    public function duplicate(Request $request, $id)
+    {
+        $source = StandaloneQuiz::with('questions.options')->findOrFail($id);
+        $rich = $this->rich();
+        $copied = [];
+        try {
+            $quiz = DB::transaction(function () use ($source, $request, $rich, &$copied) {
+                $data = Arr::only($source->getAttributes(), [
+                    'description', 'instructions', 'quiz_type', 'league_id', 'duration_seconds', 'max_attempts',
+                    'xp_reward', 'shuffle_questions', 'shuffle_options', 'show_correct_answers', 'show_explanations',
+                ]);
+                $data['title'] = Str::limit('Copy of '.$source->title, 255, '');
+                $data['slug'] = Str::slug($data['title']).'-'.Str::lower(Str::random(6));
+                $data['status'] = 'draft';
+                $data['created_by'] = $request->user()->id;
+                if (! StandaloneQuizRewards::supported()) unset($data['league_id']);
+                $quiz = StandaloneQuiz::create($data);
+
+                foreach ($source->questions as $question) {
+                    $attributes = Arr::only($question->getAttributes(), [
+                        'question_text', 'explanation', 'question_type', 'points', 'time_limit_seconds', 'sort_order',
+                        'passage_title', 'passage', 'media', 'accepted_answers',
+                    ]);
+                    if ($rich) {
+                        $attributes['question_image'] = $this->content->copyImage($question->getAttributes()['question_image'] ?? null);
+                        if ($attributes['question_image']) $copied[] = $attributes['question_image'];
+                    }
+                    // Raw attributes keep JSON columns as stored strings; set
+                    // them through the casts instead.
+                    foreach (['media', 'accepted_answers'] as $json) {
+                        if (array_key_exists($json, $attributes)) $attributes[$json] = $question->{$json};
+                    }
+                    $copy = $quiz->questions()->create($attributes);
+
+                    foreach ($question->options as $option) {
+                        $optionAttributes = Arr::only($option->getAttributes(), ['option_text', 'is_correct', 'sort_order']);
+                        if ($rich) {
+                            $optionAttributes['option_image'] = $this->content->copyImage($option->getAttributes()['option_image'] ?? null);
+                            if ($optionAttributes['option_image']) $copied[] = $optionAttributes['option_image'];
+                        }
+                        $copy->options()->create($optionAttributes);
+                    }
+                }
+
+                return $quiz;
+            });
+        } catch (\Throwable $e) {
+            $this->content->deleteImages($copied);
+            throw $e;
+        }
+
+        $quiz = $quiz->fresh()->load('questions.options')->loadCount(['questions', 'attempts']);
+        if (StandaloneQuizRewards::supported()) $quiz->load('league:id,name,slug');
+
+        return response()->json(['success' => true, 'data' => $quiz], 201);
     }
 
     public function destroy($id)
