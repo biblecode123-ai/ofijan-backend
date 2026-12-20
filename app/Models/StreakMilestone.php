@@ -19,6 +19,7 @@ class StreakMilestone extends Model
     protected $fillable = [
         'required_days',
         'reward_xp',
+        'reward_freezes',
         'name',
         'description',
         'is_active',
@@ -28,6 +29,7 @@ class StreakMilestone extends Model
     protected $casts = [
         'required_days' => 'integer',
         'reward_xp' => 'integer',
+        'reward_freezes' => 'integer',
         'is_active' => 'boolean',
         'sort_order' => 'integer',
     ];

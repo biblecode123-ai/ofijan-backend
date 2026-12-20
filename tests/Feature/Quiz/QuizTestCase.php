@@ -43,6 +43,35 @@ abstract class QuizTestCase extends TestCase
         }
     }
 
+    /**
+     * The quiz suites written before the XP bonuses check exact ledger rows,
+     * so they run with the "classic" rules: 1 XP per point and no bonuses.
+     * Tests of the bonus rules call useDefaultQuizRules() instead.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->useClassicQuizRules();
+    }
+
+    protected function useClassicQuizRules(): void
+    {
+        foreach ([
+            'quiz_xp_per_correct_point' => 1,
+            'quiz_participation_xp' => 0,
+            'quiz_perfect_score_xp' => 0,
+            'quiz_speed_bonus_max_xp' => 0,
+            'quiz_answer_streak_xp' => 0,
+        ] as $key => $value) {
+            \App\Models\SystemSetting::set($key, (string) $value);
+        }
+    }
+
+    protected function useDefaultQuizRules(): void
+    {
+        \App\Models\SystemSetting::where('setting_key', 'like', 'quiz\\_%')->delete();
+    }
+
     protected function quizCategory(): ExamCategory
     {
         return ExamCategory::firstOrCreate(

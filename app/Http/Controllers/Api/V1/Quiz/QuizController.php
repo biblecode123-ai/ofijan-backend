@@ -11,6 +11,7 @@ use App\Models\LeagueMembership;
 use App\Models\Streak;
 use App\Models\StreakMilestone;
 use App\Services\EntitlementService;
+use App\Services\Quiz\QuizRules;
 use App\Services\Quiz\QuizService;
 use Illuminate\Http\Request;
 
@@ -42,6 +43,11 @@ class QuizController extends BaseController
             ->where('is_active', true);
 
         EntitlementService::applyAudienceFilter($query, $user);
+
+        // Quizzes of one league (league detail page and live view).
+        if ($request->filled('league_id') && is_numeric($request->query('league_id'))) {
+            $query->where('league_id', (int) $request->query('league_id'));
+        }
 
         $quizzes = $query->orderByDesc('active_from')->paginate((int) $request->get('per_page', 20));
 
@@ -242,19 +248,26 @@ class QuizController extends BaseController
         // Smallest active milestone above the current streak — the next goal
         // the student can hit. Null when every milestone is already earned.
         $nextMilestone = StreakMilestone::where('is_active', true)
-            ->where('required_days', '>', (int) $streak->current_streak)
+            ->where('required_days', '>', $streak->effectiveCurrent())
             ->orderBy('required_days')
             ->first();
 
         return response()->json([
             'success' => true,
             'data' => [
-                'current_streak' => (int) $streak->current_streak,
+                // A streak whose gap is too long for the student's freezes
+                // is already broken; show 0 instead of the stale number.
+                'current_streak' => $streak->effectiveCurrent(),
                 'longest_streak' => (int) $streak->longest_streak,
                 'last_active_date' => $streak->last_active_date ? $streak->last_active_date->toDateString() : null,
+                'is_at_risk' => $streak->isAtRisk(),
+                'played_today' => $streak->last_active_date !== null && $streak->last_active_date->isToday(),
+                'freezes_available' => QuizService::supportsStreakFreezes() ? (int) $streak->freezes_available : 0,
+                'freezes_max' => QuizRules::int('quiz_streak_freeze_max'),
                 'next_milestone' => $nextMilestone ? [
                     'day' => (int) $nextMilestone->required_days,
                     'bonus_xp' => (int) $nextMilestone->reward_xp,
+                    'bonus_freezes' => (int) ($nextMilestone->reward_freezes ?? 0),
                     'name' => $nextMilestone->name,
                 ] : null,
             ],
@@ -343,10 +356,10 @@ class QuizController extends BaseController
                 'rank_all_time' => $this->quiz->generalRank($userId, 'all_time'),
                 'rank_daily' => $this->quiz->generalRank($userId, 'daily'),
                 'streak' => [
-                    'current_streak' => (int) $streak->current_streak,
+                    'current_streak' => $streak->effectiveCurrent(),
                     'longest_streak' => (int) $streak->longest_streak,
-                    'is_at_risk' => $streak->last_active_date !== null
-                        && $streak->last_active_date->lt(now()->startOfDay()),
+                    'is_at_risk' => $streak->isAtRisk(),
+                    'freezes_available' => QuizService::supportsStreakFreezes() ? (int) $streak->freezes_available : 0,
                 ],
                 'my_league' => $membership?->league ? [
                     'id' => $membership->league->id,
@@ -364,6 +377,57 @@ class QuizController extends BaseController
     }
 
     /** General XP leaderboard (separate from League leaderboards). */
+    /**
+     * Ranking for one quiz (public): each student's first finished attempt,
+     * ordered by correct answers, then less time. Names follow the public
+     * name rule except the signed-in student's own row.
+     */
+    public function quizLeaderboard(Request $request, $id)
+    {
+        $exam = Exam::with('category', 'league')->findOrFail($id);
+        if (! $exam->isQuiz() || ! $exam->is_active) {
+            return response()->json(['success' => false, 'message' => 'Quiz not found.', 'code' => 'NOT_A_QUIZ'], 404);
+        }
+
+        $viewer = $request->user() ?? auth('sanctum')->user();
+        if (($exam->audience ?? 'public') !== 'public' && ! EntitlementService::canAccess($viewer, $exam->audience, $exam)) {
+            return response()->json(['success' => false, 'message' => 'Quiz not found.', 'code' => 'NOT_A_QUIZ'], 404);
+        }
+
+        $board = $this->quiz->quizLeaderboard($exam, (int) $request->get('limit', 50));
+        $present = function (array $row) use ($viewer) {
+            $isMe = $viewer && (int) $row['user_id'] === (int) $viewer->id;
+            $row['is_current_user'] = $isMe;
+            $row['name'] = $isMe ? ($viewer->name ?: 'You') : QuizRules::publicName($row['name']);
+
+            return $row;
+        };
+
+        $me = null;
+        if ($viewer) {
+            $rank = $this->quiz->quizRank($exam, $viewer->id);
+            if ($rank !== null) {
+                $mine = collect($board['rows'])->firstWhere('user_id', $viewer->id);
+                $me = $mine ? $present($mine) : ['rank' => $rank, 'is_current_user' => true, 'name' => $viewer->name];
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'quiz' => [
+                    'id' => $exam->id,
+                    'title' => $exam->exam_title,
+                    'status' => $this->quiz->availabilityStatus($exam),
+                    'league' => $exam->league ? ['id' => $exam->league->id, 'name' => $exam->league->name] : null,
+                ],
+                'total_players' => $board['total_players'],
+                'rows' => array_map($present, $board['rows']),
+                'me' => $me,
+            ],
+        ]);
+    }
+
     public function xpLeaderboard(Request $request)
     {
         $period = $request->query('period', 'all_time');

@@ -32,6 +32,14 @@ class RebuildLeagueLeaderboards extends Command
 
         foreach ($leagues as $league) {
             foreach ($periods as $periodType => [$start, $end]) {
+                // Keep today's ranks so movement arrows survive the rebuild.
+                $previousRanks = LeagueLeaderboard::where('league_id', $league->id)
+                    ->where('period_type', $periodType)
+                    ->whereDate('period_start', $start->toDateString())
+                    ->whereNotNull('rank')
+                    ->pluck('rank', 'user_id')
+                    ->all();
+
                 LeagueLeaderboard::where('league_id', $league->id)
                     ->where('period_type', $periodType)
                     ->whereDate('period_start', $start->toDateString())
@@ -59,7 +67,7 @@ class RebuildLeagueLeaderboards extends Command
                     ]);
                 }
 
-                LeagueLeaderboard::recalculateRanks($league->id, $periodType, $start->toDateString());
+                LeagueLeaderboard::recalculateRanks($league->id, $periodType, $start->toDateString(), $previousRanks);
             }
         }
 

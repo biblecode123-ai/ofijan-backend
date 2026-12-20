@@ -22,6 +22,18 @@ class XpAward extends Model
 
     public const SOURCE_QUESTION_CORRECT = 'QUESTION_CORRECT';
     public const SOURCE_STREAK_MILESTONE = 'STREAK_MILESTONE';
+    public const SOURCE_QUIZ_COMPLETED = 'QUIZ_COMPLETED';
+    public const SOURCE_SPEED_BONUS = 'SPEED_BONUS';
+    public const SOURCE_PERFECT_SCORE = 'PERFECT_SCORE';
+    public const SOURCE_ANSWER_STREAK = 'ANSWER_STREAK';
+
+    /** Per-quiz bonus sources, in the order the result page lists them. */
+    public const QUIZ_BONUS_SOURCES = [
+        self::SOURCE_QUIZ_COMPLETED,
+        self::SOURCE_ANSWER_STREAK,
+        self::SOURCE_SPEED_BONUS,
+        self::SOURCE_PERFECT_SCORE,
+    ];
 
     protected $fillable = [
         'user_id',
