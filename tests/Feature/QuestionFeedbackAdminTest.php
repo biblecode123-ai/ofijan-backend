@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Exam;
+use App\Models\ExamAttempt;
 use App\Models\Question;
 use App\Models\QuestionFeedback;
 use App\Models\User;
@@ -152,5 +154,38 @@ class QuestionFeedbackAdminTest extends TestCase
         $report = $this->report();
         $this->actingAs($this->user('admin'), 'sanctum')
             ->patchJson("{$this->base}/{$report->id}", ['status' => 'done'])->assertStatus(422);
+    }
+
+    public function test_exam_comes_from_the_question_when_the_report_has_no_attempt(): void
+    {
+        $exam = Exam::factory()->create(['exam_title' => 'Accounting Exit Exam 2025']);
+        $question = Question::factory()->create();
+        DB::table('exam_questions')->insert([
+            'exam_id' => $exam->id,
+            'question_id' => $question->id,
+        ]);
+        $withExam = $this->report(['question_id' => $question->id]);
+        $withoutExam = $this->report();
+
+        $rows = collect($this->actingAs($this->user('admin'), 'sanctum')->getJson($this->base)
+            ->assertOk()->json('data'))->keyBy('id');
+
+        $this->assertSame(['id' => $exam->id, 'title' => 'Accounting Exit Exam 2025', 'via' => 'question'], $rows[$withExam->id]['exam']);
+        $this->assertNull($rows[$withoutExam->id]['exam']);
+    }
+
+    public function test_exam_comes_from_the_attempt_when_there_is_one(): void
+    {
+        $exam = Exam::factory()->create(['exam_title' => 'Nursing Exit Exam']);
+        $student = $this->user('student');
+        $attempt = ExamAttempt::factory()->create(['exam_id' => $exam->id, 'user_id' => $student->id]);
+        $report = $this->report(['user_id' => $student->id, 'exam_attempt_id' => $attempt->id]);
+
+        $this->actingAs($this->user('admin'), 'sanctum')->getJson($this->base)
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $report->id)
+            ->assertJsonPath('data.0.exam.title', 'Nursing Exit Exam')
+            ->assertJsonPath('data.0.exam.via', 'attempt')
+            ->assertJsonPath('data.0.exam_attempt_id', $attempt->id);
     }
 }

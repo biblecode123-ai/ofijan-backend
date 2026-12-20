@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\QuestionFeedback;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -18,6 +20,10 @@ use Illuminate\Support\Facades\Validator;
  *
  * Status: pending until an admin marks the report resolved. Needs the
  * 2026_12_16_000002 migration; before it, every report reads as pending.
+ *
+ * Exam: taken from the report's exam attempt. Reports sent from the study or
+ * practice screens carry no attempt, so for those the exam is the one the
+ * question belongs to (exam.via = "question").
  */
 class QuestionFeedbackAdminController extends BaseController
 {
@@ -71,10 +77,12 @@ class QuestionFeedbackAdminController extends BaseController
 
         $perPage = min(max((int) ($request->query('per_page') ?: 20), 1), 100);
         $page = $query->orderByDesc('created_at')->orderByDesc('id')->paginate($perPage);
+        $items = collect($page->items());
+        $questionExams = $this->questionExams($items);
 
         return response()->json([
             'success' => true,
-            'data' => collect($page->items())->map(fn ($f) => $this->present($f))->values(),
+            'data' => $items->map(fn ($f) => $this->present($f, $questionExams))->values(),
             'meta' => [
                 'current_page' => $page->currentPage(),
                 'last_page' => $page->lastPage(),
@@ -135,8 +143,10 @@ class QuestionFeedbackAdminController extends BaseController
         }
         $feedback->save();
 
+        $feedback = $feedback->fresh(['user', 'question', 'examAttempt.exam']);
+
         return $this->successResponse(
-            $this->present($feedback->fresh(['user', 'question', 'examAttempt.exam'])),
+            $this->present($feedback, $this->questionExams(collect([$feedback]))),
             $resolved ? 'Marked as resolved' : 'Marked as pending'
         );
     }
@@ -148,7 +158,34 @@ class QuestionFeedbackAdminController extends BaseController
         return $this->successResponse(null, 'Feedback deleted');
     }
 
-    private function present(QuestionFeedback $f): array
+    /**
+     * For reports with no exam attempt (study / practice screens): the first
+     * exam each question belongs to, keyed by question id. One query per page.
+     */
+    private function questionExams(Collection $items): Collection
+    {
+        $questionIds = $items
+            ->filter(fn (QuestionFeedback $f) => ! optional($f->examAttempt)->exam)
+            ->pluck('question_id')
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($questionIds->isEmpty()) {
+            return collect();
+        }
+
+        return DB::table('exam_questions')
+            ->join('exams', 'exams.id', '=', 'exam_questions.exam_id')
+            ->whereIn('exam_questions.question_id', $questionIds)
+            ->whereNull('exams.deleted_at')
+            ->orderBy('exam_questions.id')
+            ->get(['exam_questions.question_id', 'exams.id', 'exams.exam_title'])
+            ->groupBy('question_id')
+            ->map(fn ($rows) => $rows->first());
+    }
+
+    private function present(QuestionFeedback $f, ?Collection $questionExams = null): array
     {
         $hasReview = QuestionFeedback::hasReviewColumns();
         $user = $f->relationLoaded('user') ? $f->user : null;
@@ -164,10 +201,21 @@ class QuestionFeedbackAdminController extends BaseController
             'admin_notes' => $hasReview ? $f->admin_notes : null,
             'resolved_at' => $hasReview ? optional($f->resolved_at)->toIso8601String() : null,
             'question' => $question ? ['id' => $question->id, 'text' => $question->question_text] : ['id' => $f->question_id, 'text' => null],
-            'exam' => $exam ? ['id' => $exam->id, 'title' => $exam->exam_title] : null,
+            'exam' => $this->examFor($f, $exam, $questionExams),
             'exam_attempt_id' => $f->exam_attempt_id,
             'user' => $user ? ['id' => $user->id, 'name' => $user->name, 'email' => $user->email] : null,
             'created_at' => optional($f->created_at)->toIso8601String(),
         ];
+    }
+
+    private function examFor(QuestionFeedback $f, $attemptExam, ?Collection $questionExams): ?array
+    {
+        if ($attemptExam) {
+            return ['id' => $attemptExam->id, 'title' => $attemptExam->exam_title, 'via' => 'attempt'];
+        }
+
+        $row = $questionExams ? $questionExams->get($f->question_id) : null;
+
+        return $row ? ['id' => (int) $row->id, 'title' => $row->exam_title, 'via' => 'question'] : null;
     }
 }
