@@ -755,12 +755,23 @@ class CurriculumTransferService
             $this->push($warnings, 'department', 'Department "'.$detectedDept['name'].'" does not exist yet. It will be created during import.');
         }
 
+        if ($targetDepartmentId !== null) {
+            $fileDept = $payload['department'] ?? null;
+            $fileDeptId = is_numeric($fileDept)
+                ? (int) $fileDept
+                : (is_array($fileDept) && is_numeric($fileDept['id'] ?? null) ? (int) $fileDept['id'] : null);
+
+            if ($fileDeptId !== null && $fileDeptId !== $targetDepartmentId) {
+                $this->push($warnings, 'department', 'This file was exported from another department (ID '.$fileDeptId.'). It will be imported into this department only; the other department is not changed.');
+            }
+        }
+
         foreach ($curriculum as $index => $entry) {
             $this->validateEntry($entry, "curriculum[$index]", $errors, $warnings, $totals);
         }
 
         if ($errors === [] && $totals['courses'] > 0) {
-            $duplicates = $this->detectDuplicates($curriculum);
+            $duplicates = $this->detectDuplicates($curriculum, $targetDepartmentId);
         }
 
         $report = $this->makeReport($errors === [], $schemaVersion, $totals, $errors, $warnings, $duplicates);
@@ -1026,13 +1037,13 @@ class CurriculumTransferService
     // Duplicate detection (read-only, batched)
     // ---------------------------------------------------------------------
 
-    private function detectDuplicates(array $curriculum): array
+    private function detectDuplicates(array $curriculum, ?int $departmentId = null): array
     {
         $duplicates = [];
         $byCode = [];
         $byName = [];
 
-        foreach (Course::query()->get(['id', 'code', 'name']) as $course) {
+        foreach ($this->matchableCourses($departmentId, ['courses.id', 'courses.code', 'courses.name']) as $course) {
             $code = $this->normalise($course->code);
             $name = $this->normalise($course->name);
 
@@ -1468,19 +1479,20 @@ class CurriculumTransferService
         $knownRegions = $this->regionIds();
         $usedSlugs = $this->usedSlugs();
 
-        $index = $this->buildExistingIndex();
+        // Match existing courses only inside the target department, so an
+        // import never renames or reuses another department's course.
+        $index = $this->buildExistingIndex($departmentId);
         $subtopicBuffer = [];
         $now = now();
 
         foreach ($curriculum as $entry) {
             $courseNode = $entry['course'];
 
-            // Stamp department ID
+            // Link the course to the target department only. Department ids
+            // written in the file (for example from another department's
+            // export) must never link this department's courses elsewhere.
             if ($departmentId !== null) {
-                $courseNode['department_ids'] = array_values(array_unique(array_merge(
-                    $courseNode['department_ids'] ?? [],
-                    [$departmentId]
-                )));
+                $courseNode['department_ids'] = [$departmentId];
             }
 
             $existingCourse = $this->matchCourse($index, $courseNode);
@@ -1572,7 +1584,27 @@ class CurriculumTransferService
         ];
     }
 
-    private function buildExistingIndex(): array
+    /**
+     * Courses an import may match against. With a target department this is
+     * only that department's courses; without one, every course.
+     */
+    private function matchableCourses(?int $departmentId, array $columns = ['*'])
+    {
+        $query = Course::query();
+
+        if ($departmentId !== null) {
+            $query->where(function ($q) use ($departmentId) {
+                $q->whereHas('departments', fn ($d) => $d->where('departments.id', $departmentId));
+                if (Schema::hasColumn('courses', 'department_id')) {
+                    $q->orWhere('courses.department_id', $departmentId);
+                }
+            });
+        }
+
+        return $query->get($columns);
+    }
+
+    private function buildExistingIndex(?int $departmentId = null): array
     {
         $index = [
             'courses_by_code' => [],
@@ -1582,7 +1614,7 @@ class CurriculumTransferService
             'subtopics' => [],
         ];
 
-        foreach (Course::query()->get() as $course) {
+        foreach ($this->matchableCourses($departmentId) as $course) {
             $code = $this->normalise($course->code);
             $name = $this->normalise($course->name);
 
