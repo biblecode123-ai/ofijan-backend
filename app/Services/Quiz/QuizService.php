@@ -364,7 +364,7 @@ class QuizService
             $query->whereBetween('created_at', $this->periodRange($period));
         }
 
-        $rows = $query->selectRaw('user_id, SUM(xp_amount) as total_xp, COUNT(*) as awards')
+        $rows = $query->selectRaw('user_id, SUM(xp_amount) as total_xp, COUNT(*) as awards, '.self::QUIZZES_PLAYED_SQL.' as quizzes')
             ->groupBy('user_id')
             ->orderByDesc('total_xp')
             ->limit(max(1, min($limit, 200)))
@@ -387,10 +387,56 @@ class QuizService
                 'user_id' => (int) $row->user_id,
                 'total_xp' => (int) $row->total_xp,
                 'awards' => (int) $row->awards,
+                'quizzes' => (int) $row->quizzes,
             ];
         }
 
         return $ranked;
+    }
+
+    /**
+     * Quizzes behind a set of XP awards: one per rewarded play, read from the
+     * ledger keys (standalone attempt "squiz:{id}:…", live show "live:{id}:…",
+     * old exam-quiz attempt "quiz:{id}:…"). Milestone XP is not a quiz.
+     */
+    public const QUIZZES_PLAYED_SQL = "COUNT(DISTINCT CASE WHEN idempotency_key LIKE 'squiz:%' OR idempotency_key LIKE 'live:%' OR idempotency_key LIKE 'quiz:%' THEN SUBSTRING_INDEX(idempotency_key, ':', 2) END)";
+
+    /**
+     * One student's place on the overall XP board for a period: rank (0 when
+     * they have no XP yet), XP, quizzes played, and how many students have XP.
+     *
+     * @return array{rank: int, total_xp: int, quizzes: int, players: int}
+     */
+    public function generalStanding(int $userId, string $period = 'all_time'): array
+    {
+        $query = XpAward::query();
+        if ($period !== 'all_time') {
+            $query->whereBetween('created_at', $this->periodRange($period));
+        }
+        $totals = $query->selectRaw('user_id, SUM(xp_amount) as total_xp, '.self::QUIZZES_PLAYED_SQL.' as quizzes')
+            ->groupBy('user_id')
+            ->orderByDesc('total_xp')
+            ->get();
+
+        $standing = ['rank' => 0, 'total_xp' => 0, 'quizzes' => 0, 'players' => $totals->count()];
+        $position = 0;
+        $lastTotal = null;
+        $rank = 0;
+        foreach ($totals as $row) {
+            $position++;
+            if ($lastTotal === null || (int) $row->total_xp < $lastTotal) {
+                $rank = $position;
+            }
+            $lastTotal = (int) $row->total_xp;
+            if ((int) $row->user_id === $userId) {
+                $standing['rank'] = $rank;
+                $standing['total_xp'] = (int) $row->total_xp;
+                $standing['quizzes'] = (int) $row->quizzes;
+                break;
+            }
+        }
+
+        return $standing;
     }
 
     public function generalRank(int $userId, string $period = 'all_time'): int

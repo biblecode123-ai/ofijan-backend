@@ -188,4 +188,23 @@ class StandaloneQuizGamificationTest extends QuizTestCase
         $this->assertSame(3, $row->total_xp);
         $this->assertSame(2, $row->quizzes_completed);
     }
+
+    public function test_overall_board_uses_public_names_and_returns_my_standing(): void
+    {
+        $a = $this->student('Abebe Kebede');
+        $b = $this->student('Hana Tesfaye');
+        $this->play($a, $this->quiz('Big', [30, 30]));
+        $this->play($b, $this->quiz('Small', [10]));
+
+        Sanctum::actingAs($b, ['*']);
+        $res = $this->getJson('/api/v1/quizzes/leaderboard/xp?period=weekly')->assertOk()->json();
+
+        $this->assertSame('Abebe K.', $res['data'][0]['name']);
+        $this->assertFalse($res['data'][0]['is_current_user']);
+        $this->assertSame(1, $res['data'][0]['quizzes']);
+        $this->assertSame('Hana Tesfaye', $res['data'][1]['name']);
+        $this->assertTrue($res['data'][1]['is_current_user']);
+        $this->assertSame(['rank' => 2, 'total_xp' => 10, 'quizzes' => 1, 'players' => 2], array_intersect_key($res['me'], array_flip(['rank', 'total_xp', 'quizzes', 'players'])));
+        $this->assertSame(2, $res['players']);
+    }
 }
