@@ -7,30 +7,12 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Quiz Routes - V1
+| Quiz gamification Routes - V1
 |--------------------------------------------------------------------------
-| Quiz is an Exam Category ('quiz'). These routes add the quiz-specific
-| availability / attempt / XP / streak / league surface on top of the
-| existing Exam system.
-|
-| Route order matters: literal segments (/my, /leaderboard, /attempts) must be
-| registered BEFORE the parameterized /{id} routes.
+| Quizzes themselves are standalone quizzes (routes/api/v1/standalone-quiz.php).
+| These routes are the shared gamification around them: leagues and their
+| boards, XP, streaks, the quiz rules and streak milestones.
 */
-
-/*
-| Public, read-only browse surface. Lets logged-out visitors see which
-| quizzes are live without an account. QuizController::index is null-user
-| safe: my_attempt stays null and the audience filter limits results to
-| public quizzes only — no attempt/XP data is ever exposed here.
-| Registered BEFORE the auth group so /quizzes/public isn't captured by
-| the parameterized /quizzes/{id} route.
-*/
-Route::get('/quizzes/public', [QuizController::class, 'index']);
-
-// Public single-quiz detail for logged-out visitors — show() is null-user safe
-// (my_attempt stays null, is_member false). Registered BEFORE the auth group
-// so the parameterized /quizzes/{id} route can't shadow it.
-Route::get('/quizzes/public/{id}', [QuizController::class, 'show']);
 
 /*
 | Public league + ranking surface. Readable without an account so the
@@ -39,7 +21,6 @@ Route::get('/quizzes/public/{id}', [QuizController::class, 'show']);
 | "me" rows — the controllers resolve the optional sanctum user.
 */
 Route::middleware('throttle:120,1')->group(function () {
-    Route::get('/quizzes/{id}/leaderboard', [QuizController::class, 'quizLeaderboard'])->whereNumber('id');
     Route::get('/leagues', [LeagueController::class, 'index']);
     Route::get('/leagues/{id}', [LeagueController::class, 'show'])->whereNumber('id');
     Route::get('/leagues/{id}/leaderboard', [LeagueController::class, 'leaderboard'])->whereNumber('id');
@@ -47,18 +28,12 @@ Route::middleware('throttle:120,1')->group(function () {
 });
 
 Route::middleware('auth:sanctum')->group(function () {
-    // Quizzes
-    Route::get('/quizzes', [QuizController::class, 'index']);
+    // XP, streak and rank (shared by every quiz)
     Route::get('/quizzes/leaderboard/xp', [QuizController::class, 'xpLeaderboard']);
     Route::get('/quizzes/my/streak', [QuizController::class, 'myStreak']);
     Route::get('/quizzes/my/xp-history', [QuizController::class, 'xpHistory']);
     Route::get('/quizzes/my/xp-rank', [QuizController::class, 'myXpRank']);
     Route::get('/quizzes/my/profile', [QuizController::class, 'myProfile']);
-    Route::get('/quizzes/attempts/{attemptId}', [QuizController::class, 'attempt']);
-    Route::post('/quizzes/attempts/{attemptId}/submit', [QuizController::class, 'submit']);
-    Route::get('/quizzes/attempts/{attemptId}/result', [QuizController::class, 'result']);
-    Route::get('/quizzes/{id}', [QuizController::class, 'show']);
-    Route::post('/quizzes/{id}/start', [QuizController::class, 'start'])->middleware('department');
 
     // Leagues (student)
     Route::get('/leagues/me', [LeagueController::class, 'myLeagues']);
@@ -66,11 +41,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/leagues/{id}/leave', [LeagueController::class, 'leave']);
 });
 
-// Admin (CMS) — leagues + streak milestone configuration + standalone quizzes
+// Admin (CMS) — leagues + quiz rules + streak milestones
 Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('admin')->group(function () {
     Route::get('/quiz-settings', [AdminQuizController::class, 'quizSettings']);
     Route::put('/quiz-settings', [AdminQuizController::class, 'updateQuizSettings']);
-    Route::get('/quizzes/{id}/leaderboard', [AdminQuizController::class, 'quizLeaderboard']);
     Route::get('/leagues', [AdminQuizController::class, 'leagues']);
     Route::post('/leagues', [AdminQuizController::class, 'storeLeague']);
     Route::put('/leagues/{id}', [AdminQuizController::class, 'updateLeague']);
@@ -84,12 +58,6 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('admin')->gro
     Route::post('/streak-milestones', [AdminQuizController::class, 'storeMilestone']);
     Route::put('/streak-milestones/{id}', [AdminQuizController::class, 'updateMilestone']);
     Route::delete('/streak-milestones/{id}', [AdminQuizController::class, 'destroyMilestone']);
-
-    Route::get('/standalone-quizzes', [AdminQuizController::class, 'standaloneQuizzes']);
-    Route::post('/standalone-quizzes', [AdminQuizController::class, 'storeStandaloneQuiz']);
-    Route::get('/standalone-quizzes/{id}', [AdminQuizController::class, 'showStandaloneQuiz']);
-    Route::put('/standalone-quizzes/{id}', [AdminQuizController::class, 'updateStandaloneQuiz']);
-    Route::delete('/standalone-quizzes/{id}', [AdminQuizController::class, 'destroyStandaloneQuiz']);
 });
 
 // quiz-engine/* aliases — the CMS calls /api/v1/quiz-engine/admin/leagues; the
@@ -98,7 +66,6 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('admin')->gro
 Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('quiz-engine/admin')->group(function () {
     Route::get('/quiz-settings', [AdminQuizController::class, 'quizSettings']);
     Route::put('/quiz-settings', [AdminQuizController::class, 'updateQuizSettings']);
-    Route::get('/quizzes/{id}/leaderboard', [AdminQuizController::class, 'quizLeaderboard']);
     Route::get('/leagues', [AdminQuizController::class, 'leagues']);
     Route::post('/leagues', [AdminQuizController::class, 'storeLeague']);
     Route::put('/leagues/{id}', [AdminQuizController::class, 'updateLeague']);
@@ -112,10 +79,4 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('quiz-engine/
     Route::post('/streak-milestones', [AdminQuizController::class, 'storeMilestone']);
     Route::put('/streak-milestones/{id}', [AdminQuizController::class, 'updateMilestone']);
     Route::delete('/streak-milestones/{id}', [AdminQuizController::class, 'destroyMilestone']);
-
-    Route::get('/standalone-quizzes', [AdminQuizController::class, 'standaloneQuizzes']);
-    Route::post('/standalone-quizzes', [AdminQuizController::class, 'storeStandaloneQuiz']);
-    Route::get('/standalone-quizzes/{id}', [AdminQuizController::class, 'showStandaloneQuiz']);
-    Route::put('/standalone-quizzes/{id}', [AdminQuizController::class, 'updateStandaloneQuiz']);
-    Route::delete('/standalone-quizzes/{id}', [AdminQuizController::class, 'destroyStandaloneQuiz']);
 });

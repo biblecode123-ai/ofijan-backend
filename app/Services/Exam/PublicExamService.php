@@ -112,12 +112,6 @@ class PublicExamService
             });
         }
 
-        if (!$isPremium) {
-            $query->whereHas('category', function ($q) {
-                $q->whereNotIn('slug', ['quiz', 'daily-quiz']);
-            });
-        }
-
         $exams = $query->paginate($perPage);
 
         return [
@@ -179,20 +173,19 @@ class PublicExamService
             throw new \Illuminate\Database\Eloquent\ModelNotFoundException('Exam not found');
         }
 
-        $isQuiz = $exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz']);
 
-        if ($exam->isGaming() || $isQuiz) {
+        if ($exam->isGaming()) {
             if (!$user) {
                 throw new \App\Exceptions\AuthenticationRequiredException(
-                    ($isQuiz ? 'Quiz' : 'Gaming') . ' exams require authentication. Please log in to continue.',
-                    ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_LOGIN'
+                    'Gaming exams require authentication. Please log in to continue.',
+                    'GAMING_REQUIRES_LOGIN'
                 );
             }
             $hasDepartmentPremium = DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial();
             if (! $hasDepartmentPremium) {
                 throw new \App\Exceptions\PremiumRequiredException(
-                    ($isQuiz ? 'Quiz' : 'Gaming') . ' exams require a premium subscription. Please upgrade to access.',
-                    ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_PREMIUM'
+                    'Gaming exams require a premium subscription. Please upgrade to access.',
+                    'GAMING_REQUIRES_PREMIUM'
                 );
             }
         }
@@ -333,20 +326,19 @@ class PublicExamService
     {
         $exam = Exam::with('category')->findOrFail($id);
 
-        $isQuiz = $exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz']);
 
-        if ($exam->isGaming() || $isQuiz) {
+        if ($exam->isGaming()) {
             if (!$user) {
                 throw new \App\Exceptions\AuthenticationRequiredException(
-                    ($isQuiz ? 'Quiz' : 'Gaming') . ' exams require authentication.',
-                    ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_LOGIN'
+                    'Gaming exams require authentication.',
+                    'GAMING_REQUIRES_LOGIN'
                 );
             }
              $isPremium = DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial();
             if (!$isPremium) {
                 throw new \App\Exceptions\PremiumRequiredException(
-                    ($isQuiz ? 'Quiz' : 'Gaming') . ' exams require a premium subscription.',
-                    ($isQuiz ? 'QUIZ' : 'GAMING') . '_REQUIRES_PREMIUM'
+                    'Gaming exams require a premium subscription.',
+                    'GAMING_REQUIRES_PREMIUM'
                 );
             }
         }

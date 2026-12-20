@@ -43,7 +43,7 @@ class StandaloneQuizQuestionBankTest extends QuizTestCase
     {
         $category = ExamCategory::firstOrCreate(['slug' => $slug], ['name' => ucwords(str_replace('-', ' ', $slug)), 'is_real_exam' => $real]);
 
-        return $this->makeQuiz($category, ['exam_title' => $title]);
+        return $this->makeExam($category, ['exam_title' => $title]);
     }
 
     private function question(Exam $exam, string $text, string $type, array $options = [], array $extra = []): Question

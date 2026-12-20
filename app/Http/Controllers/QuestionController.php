@@ -68,19 +68,8 @@ class QuestionController extends Controller
                 ->sortBy(fn ($question) => $position[$question->id] ?? PHP_INT_MAX)
                 ->values();
 
-            // Quizzes are scored on the server (gaming mode check-answer), so
-            // their answer key must not reach a student who is still playing.
-            // Staff, and students who have finished the quiz, still get it.
-            $requester = $request->user('sanctum') ?? $request->user();
-            $hideKeys = $exam->isQuiz()
-                && ! \App\Services\EntitlementService::isStaff($requester)
-                && ! ($requester && $exam->examAttempts()
-                    ->where('user_id', $requester->id)
-                    ->where('status', 'completed')
-                    ->exists());
-
             return response()->json(
-                $questions->map(function ($question) use ($exam, $hideKeys) {
+                $questions->map(function ($question) use ($exam) {
                     $payload = [
                         'id' => $question->id,
                         'question_text' => $question->question_text,
@@ -103,14 +92,6 @@ class QuestionController extends Controller
                             'topic_name' => $question->topic->topic_name,
                         ] : null,
                     ];
-
-                    if ($hideKeys) {
-                        $payload['answer'] = null;
-                        $payload['explanation'] = null;
-                        $payload['options'] = collect($payload['options'])
-                            ->map(fn ($option) => collect($option)->except('is_correct')->all())
-                            ->values();
-                    }
 
                     return $payload;
                 })
@@ -1369,23 +1350,6 @@ class QuestionController extends Controller
         }
 
         $question = Question::with(['topic', 'options', 'createdBy', 'exam.category'])->findOrFail($id);
-
-        // Check if question belongs to a "Quiz" category (Premium Only)
-        $isQuiz = $question->exam && $question->exam->category && 
-                  in_array($question->exam->category->slug, ['quiz', 'daily-quiz']);
-
-        if ($isQuiz) {
-            $user = auth('sanctum')->user();
-            $isPremium = $user && $user->subscriptions()->where('status', 'active')->exists();
-
-            if (! $isPremium) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Premium access required for quiz related questions.',
-                    'require_premium' => true,
-                ], 403);
-            }
-        }
 
         // Get related questions
         $relatedIds = $question->related_questions ?? [];

@@ -23,10 +23,7 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // --- QUIZ (Quiz as Exam Category) ---
-        // Auto-finalize expired in-progress quiz attempts (server-side timer
-        // enforcement — independent of the frontend countdown).
-        $schedule->command('quiz:expire-attempts')->everyFiveMinutes();
+        // --- QUIZ LEAGUES ---
         // Rebuild league leaderboards from the XP ledger nightly.
         $schedule->command('quiz:leaderboards')->daily();
 

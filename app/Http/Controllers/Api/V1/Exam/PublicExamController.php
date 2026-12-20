@@ -144,13 +144,6 @@ class PublicExamController extends BaseController
         // Audience filter: hide premium/tutorial/specific exams the user cannot access
         \App\Services\EntitlementService::applyAudienceFilter($query, $user);
 
-        // If not premium, hide quiz/daily-quiz category exams from the main list
-        if (! $isPremium) {
-            $query->whereHas('category', function ($q) {
-                $q->whereNotIn('slug', ['quiz', 'daily-quiz']);
-            });
-        }
-
         $exams = $query->paginate(12);
 
         return response()->json([
@@ -251,7 +244,6 @@ class PublicExamController extends BaseController
                 ], 404);
             }
 
-            $isQuiz = $exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz']);
             // SECURITY: Answer keys are only exposed while the authenticated
             // user has an ACTIVE study-mode attempt for this exam (created via
             // start?mode=study). Simply adding ?mode=study to the URL without
@@ -267,13 +259,13 @@ class PublicExamController extends BaseController
                     ->exists();
             }
 
-            if ($exam->isGaming() || $isQuiz) {
+            if ($exam->isGaming()) {
                 if (! $user) {
                     return response()->json([
                         'success' => false,
                         'message' => 'Login required',
-                        'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require authentication. Please log in to continue.',
-                        'code' => ($isQuiz ? 'QUIZ' : 'GAMING').'_REQUIRES_LOGIN',
+                        'error' => 'Gaming exams require authentication. Please log in to continue.',
+                        'code' => 'GAMING_REQUIRES_LOGIN',
                         'require_login' => true,
                     ], 401);
                 }
@@ -282,8 +274,8 @@ class PublicExamController extends BaseController
                     return response()->json([
                         'success' => false,
                         'message' => 'Premium required',
-                        'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require a premium subscription. Please upgrade to access.',
-                        'code' => ($isQuiz ? 'QUIZ' : 'GAMING').'_REQUIRES_PREMIUM',
+                        'error' => 'Gaming exams require a premium subscription. Please upgrade to access.',
+                        'code' => 'GAMING_REQUIRES_PREMIUM',
                         'require_premium' => true,
                     ], 403);
                 }
@@ -411,7 +403,7 @@ class PublicExamController extends BaseController
                                         'option_text' => $option->option_text,
                                     ];
                                     // Answer-key protection: is_correct is only
-                                    // revealed to non-quiz study-mode requests.
+                                    // revealed to study-mode requests.
                                     if ($revealAnswerKey && $request->get('mode') === 'study') {
                                         $data['is_correct'] = (bool)$option->is_correct;
                                     }
@@ -454,15 +446,14 @@ class PublicExamController extends BaseController
         // Load exam first to check type
         $exam = Exam::with('category')->findOrFail($id);
 
-        $isQuiz = $exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz']);
 
-        // Gaming and Quiz exams require authentication and a premium subscription
-        if ($exam->isGaming() || $isQuiz) {
+        // Gaming exams require authentication and a premium subscription
+        if ($exam->isGaming()) {
             if (! $user) {
                 return response()->json([
                     'message' => 'Login required',
-                    'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require authentication. Please log in to continue.',
-                    'code' => ($isQuiz ? 'QUIZ' : 'GAMING').'_REQUIRES_LOGIN',
+                    'error' => 'Gaming exams require authentication. Please log in to continue.',
+                    'code' => 'GAMING_REQUIRES_LOGIN',
                     'require_login' => true,
                 ], 401);
             }
@@ -470,35 +461,10 @@ class PublicExamController extends BaseController
                 && ! (DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
                 return response()->json([
                     'message' => 'Premium required',
-                    'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require a premium subscription. Please upgrade to access.',
-                    'code' => ($isQuiz ? 'QUIZ' : 'GAMING').'_REQUIRES_PREMIUM',
+                    'error' => 'Gaming exams require a premium subscription. Please upgrade to access.',
+                    'code' => 'GAMING_REQUIRES_PREMIUM',
                     'require_premium' => true,
                 ], 403);
-            }
-        }
-
-        // Quizzes are played through the student exam flow, which enforces
-        // the quiz's open/close time, hidden flag and one-attempt rule. This
-        // route must not start a quiz attempt that skips those checks.
-        if ($isQuiz && $exam->isQuiz()) {
-            $canStart = app(\App\Services\Quiz\QuizService::class)->canStart($user, $exam);
-            if (! $canStart['ok']) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $canStart['message'],
-                    'error_code' => $canStart['code'] ?? 'QUIZ_NOT_AVAILABLE',
-                ], 422);
-            }
-
-            $hasAttempt = \App\Models\ExamAttempt::where('user_id', $user->id)
-                ->where('exam_id', $exam->id)
-                ->exists();
-            if ($hasAttempt) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'You can only attempt this quiz once.',
-                    'error_code' => 'QUIZ_ALREADY_COMPLETED',
-                ], 422);
             }
         }
 
@@ -671,23 +637,6 @@ class PublicExamController extends BaseController
 
         if (! $user && $attempt->session_id != $request->ip()) {
             return response()->json(['message' => 'Unauthorized'], 403);
-        }
-
-        // Quiz-category exams enforce the attempt timer server-side: late
-        // submissions are rejected instead of accepted as normal answers.
-        // (Non-quiz exams keep their historical behavior — no regression.)
-        $attemptExam = Exam::with('category')->find($attempt->exam_id);
-        if ($attemptExam) {
-            $attempt->setRelation('exam', $attemptExam); // avoids a second query in hasTimeExpired()
-        }
-        if ($attemptExam?->category?->isQuizCategory() && $attempt->hasTimeExpired()) {
-            $attempt->update(['time_expired' => true]);
-
-            return response()->json([
-                'message' => 'Quiz time expired',
-                'error' => 'The time limit for this quiz attempt has expired.',
-                'code' => 'ATTEMPT_EXPIRED',
-            ], 403);
         }
 
         // Process submission server-side using ExamSubmissionService

@@ -268,10 +268,9 @@ class ExamController extends Controller
             'created_by' => 'nullable|exists:users,id',
             'is_active' => 'nullable|boolean',
             'is_premium' => 'nullable|boolean',
-            // Quiz-specific fields (only meaningful for the 'quiz' category)
+            // Availability window (used by real exams and invigilation)
             'active_from' => 'nullable|date',
             'active_until' => 'nullable|date|after_or_equal:active_from',
-            'league_id' => 'nullable|exists:leagues,id',
             'audience' => 'nullable|in:public,premium,tutorial,specific',
             'audience_user_ids' => 'nullable|array',
             'audience_user_ids.*' => 'integer|exists:users,id',
@@ -315,8 +314,8 @@ class ExamController extends Controller
                 return response()->json(['message' => 'Real exam categories require a password.'], 422);
             }
 
-            // Category mode rules (server-enforced): Quiz = Gaming only,
-            // Real Exam = Real Exam Mode only (spec §3/§27).
+            // Category mode rules (server-enforced): Real Exam = Real Exam
+            // Mode only (spec §3/§27).
             $modeCheck = \App\Support\ExamCategoryRules::validateModes($category, $allowedModes);
             if (! $modeCheck['ok']) {
                 return response()->json(['message' => $modeCheck['message']], 422);
@@ -574,10 +573,9 @@ class ExamController extends Controller
             'course_id' => 'sometimes|nullable|exists:courses,id',
             'is_active' => 'sometimes|boolean',
             'is_premium' => 'sometimes|boolean',
-            // Quiz-specific fields (only meaningful for the 'quiz' category)
+            // Availability window (used by real exams and invigilation)
             'active_from' => 'nullable|date',
             'active_until' => 'nullable|date|after_or_equal:active_from',
-            'league_id' => 'nullable|exists:leagues,id',
             'audience' => 'sometimes|in:public,premium,tutorial,specific',
             'audience_user_ids' => 'nullable|array',
             'audience_user_ids.*' => 'integer|exists:users,id',
@@ -638,9 +636,7 @@ class ExamController extends Controller
                 if (\App\Support\ExamCategoryRules::conversionBlocked($exam, $newCategory)) {
                     $attemptCount = $exam->examAttempts()->count();
                     return response()->json([
-                        'message' => $attemptCount > 0
-                            ? "Cannot change the category of an exam with {$attemptCount} recorded attempt(s) — that would invalidate existing history."
-                            : 'Cannot convert this exam between quiz and non-quiz categories.',
+                        'message' => "Cannot change the category of an exam with {$attemptCount} recorded attempt(s) — that would invalidate existing history.",
                         'error_code' => 'CATEGORY_CONVERSION_BLOCKED',
                     ], 422);
                 }

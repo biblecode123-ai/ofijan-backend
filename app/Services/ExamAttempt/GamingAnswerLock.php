@@ -7,24 +7,21 @@ use App\Models\ExamQuestion;
 use App\Models\Question;
 use App\Models\StudentAnswer;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * "First answer is final" for gaming-mode attempts (and every Quiz attempt).
+ * "First answer is final" for gaming-mode attempts.
  *
  * The gaming player shows a verdict after each answer. Before this lock the
  * verdict came from the practice endpoint, which returns the correct answer
  * and never records anything, so a student could check every question and
- * then submit a perfect sheet (and farm Quiz XP).
+ * then submit a perfect sheet.
  *
  * Now the verdict comes from check(), bound to the student's own attempt:
  *   - the FIRST answer given to a question is stored and can never change
  *     (later checks, autosaves and the final submit all keep it);
- *   - Quiz attempts get only right/wrong — the correct answer and the
- *     explanation stay hidden until the attempt is submitted;
- *   - other gaming attempts also get the correct option (already locked, so
- *     it can no longer change the score) and a saved explanation, never an
+ *   - the verdict also carries the correct option (already locked, so it
+ *     can no longer change the score) and a saved explanation, never an
  *     AI call.
  */
 class GamingAnswerLock
@@ -32,21 +29,7 @@ class GamingAnswerLock
     /** Whether answers on this attempt lock on first answer. */
     public static function applies(ExamAttempt $attempt): bool
     {
-        if ($attempt->mode === 'gaming' || $attempt->source === 'quiz') {
-            return true;
-        }
-
-        $exam = $attempt->relationLoaded('exam') ? $attempt->exam : $attempt->exam()->with('category')->first();
-
-        return (bool) ($exam && $exam->isQuiz());
-    }
-
-    /** Whether the attempt's exam is a Quiz (verdict only, no key reveal). */
-    public static function isQuizAttempt(ExamAttempt $attempt): bool
-    {
-        $exam = $attempt->exam()->with('category')->first();
-
-        return (bool) ($exam && $exam->isQuiz());
+        return $attempt->mode === 'gaming';
     }
 
     /**
@@ -123,15 +106,12 @@ class GamingAnswerLock
             'explanation' => null,
         ];
 
-        // Quizzes: right/wrong only until the attempt is submitted.
-        if (! self::isQuizAttempt($attempt)) {
-            $correct = $question->options->firstWhere('is_correct', true);
-            $payload['reveals_answer'] = true;
-            $payload['correct_option_id'] = $correct?->id;
-            $payload['correct_answer'] = $correct?->option_text ?? ($question->answer ?: null);
-            $explanation = trim((string) ($question->explanation ?? ''));
-            $payload['explanation'] = $explanation !== '' ? $explanation : null;
-        }
+        $correct = $question->options->firstWhere('is_correct', true);
+        $payload['reveals_answer'] = true;
+        $payload['correct_option_id'] = $correct?->id;
+        $payload['correct_answer'] = $correct?->option_text ?? ($question->answer ?: null);
+        $explanation = trim((string) ($question->explanation ?? ''));
+        $payload['explanation'] = $explanation !== '' ? $explanation : null;
 
         return $payload;
     }
@@ -186,63 +166,6 @@ class GamingAnswerLock
             ->all();
     }
 
-    /**
-     * Seconds after a Quiz attempt's deadline during which a submit still
-     * counts the answers it carries (a client's auto-submit fires at the
-     * deadline and lands a moment later).
-     */
-    public const LATE_SUBMIT_GRACE_SECONDS = 120;
-
-    /**
-     * Whether a Quiz attempt is being submitted after its deadline (the
-     * attempt's own time limit or the Quiz's close time, whichever came
-     * first) plus the grace period. Answers sent that late are not counted:
-     * only answers locked in while the Quiz was open are graded, so nobody
-     * can learn answers after the Quiz closes and hand them in late.
-     */
-    public static function isLateQuizSubmit(ExamAttempt $attempt): bool
-    {
-        if (! self::isQuizAttempt($attempt)) {
-            return false;
-        }
-
-        $closesAt = $attempt->exam()->value('active_until');
-        $deadlines = array_filter([
-            $attempt->expires_at ? Carbon::parse($attempt->expires_at) : null,
-            $closesAt ? Carbon::parse($closesAt) : null,
-        ]);
-        if (empty($deadlines)) {
-            return false;
-        }
-
-        $deadline = collect($deadlines)->min();
-
-        return now()->gt($deadline->copy()->addSeconds(self::LATE_SUBMIT_GRACE_SECONDS));
-    }
-
-    /** Whether the attempt's Quiz has passed its close time. */
-    public static function quizHasClosed(ExamAttempt $attempt): bool
-    {
-        if (! self::isQuizAttempt($attempt)) {
-            return false;
-        }
-        $until = $attempt->exam()->value('active_until');
-
-        return $until !== null && now()->gt(Carbon::parse($until));
-    }
-
-    /**
-     * The answers locked in on this attempt, as submission rows. Used for a
-     * late Quiz submit, where answers sent with the submit are not counted.
-     */
-    public function storedAnswersOnly(ExamAttempt $attempt): array
-    {
-        return StudentAnswer::where('attempt_id', $attempt->id)->get()
-            ->filter(fn (StudentAnswer $a) => $this->hasValue($a))
-            ->map(fn (StudentAnswer $a) => $this->asSubmission($a))
-            ->values()
-            ->all();
-    }
 
     /** Whether the question belongs to the attempt (and its allowed subset). */
     public static function questionInAttempt(ExamAttempt $attempt, int $questionId): bool

@@ -47,7 +47,9 @@ class RebuildLeagueLeaderboards extends Command
 
                 $aggregates = XpAward::where('league_id', $league->id)
                     ->when($periodType !== LeagueLeaderboard::PERIOD_ALL_TIME, fn ($q) => $q->whereBetween('created_at', [$start, $end]))
-                    ->selectRaw('user_id, SUM(xp_amount) as total_xp, COUNT(DISTINCT exam_id) as quizzes_completed')
+                    // One quiz = one rewarded play: a standalone attempt ("squiz:{attempt}:…"),
+                    // a live show ("live:{session}:…") or an old exam-quiz attempt ("quiz:{attempt}:…").
+                    ->selectRaw("user_id, SUM(xp_amount) as total_xp, COUNT(DISTINCT CASE WHEN idempotency_key LIKE 'squiz:%' OR idempotency_key LIKE 'live:%' OR idempotency_key LIKE 'quiz:%' THEN SUBSTRING_INDEX(idempotency_key, ':', 2) END) as quizzes_completed")
                     ->groupBy('user_id')
                     ->get();
 

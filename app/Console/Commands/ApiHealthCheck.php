@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Http;
  * after the fixes are shipped.
  *
  *   php artisan api:health-check --base-url=https://ofijan.barakaagroplc.com
- *   php artisan api:health-check --base-url=... --token=<sanctum-token> --quiz-id=10019
+ *   php artisan api:health-check --base-url=... --token=<sanctum-token>
  *
  * Non-destructive by design: the GET checks are read-only, and the resume /
  * submit-proof POSTs send deliberately invalid payloads so they are rejected
@@ -23,50 +23,23 @@ class ApiHealthCheck extends Command
     protected $signature = 'api:health-check
         {--base-url= : API base URL (default: config("app.url"))}
         {--token= : Optional Sanctum bearer token for authenticated endpoints}
-        {--quiz-id=1 : Quiz id to probe for the quiz-engine resume endpoint}
         {--timeout=15 : HTTP timeout in seconds}';
 
-    protected $description = 'Health-check the previously-failing API endpoints (daily-quizzes, exams/public, quiz resume, submit-proof)';
+    protected $description = 'Health-check the previously-failing API endpoints (exams/public, submit-proof)';
 
     public function handle(): int
     {
         $baseUrl = rtrim($this->option('base-url') ?: config('app.url'), '/');
         $token = $this->option('token');
-        $quizId = (int) $this->option('quiz-id');
         $timeout = (int) $this->option('timeout');
 
         $this->info("Health-checking {$baseUrl}" . ($token ? ' (authenticated)' : ' (unauthenticated)'));
 
         $checks = [
-            'GET  /api/v1/exams/daily-quizzes' => [
-                'method'   => 'GET',
-                'url'      => '/api/v1/exams/daily-quizzes',
-                'expected' => [200],
-            ],
             'GET  /api/v1/exams/public' => [
                 'method'   => 'GET',
                 'url'      => '/api/v1/exams/public',
                 'expected' => [200],
-            ],
-            'GET  /api/v1/exams/public?category=quiz' => [
-                'method'   => 'GET',
-                'url'      => '/api/v1/exams/public?category=quiz',
-                'expected' => [200],
-            ],
-            "POST /api/v1/quiz-engine/quizzes/{$quizId}/resume" => [
-                'method'   => 'POST',
-                'url'      => "/api/v1/quiz-engine/quizzes/{$quizId}/resume",
-                // Without a token the route is behind auth:sanctum, so 401
-                // already proves the route exists. With a token: 404
-                // (ATTEMPT_NOT_FOUND for a valid quiz with no attempt — or a
-                // missing quiz row = data gap), 200 (attempt loaded),
-                // 403 (ownership/expiry), 409/422 (state conflicts). A 401
-                // with a token supplied means the token itself is invalid.
-                'expected' => $token ? [200, 403, 404, 409, 422] : [401],
-                // A 404 is only acceptable when the body carries the structured
-                // ATTEMPT_NOT_FOUND marker; a bare 404 means the route itself
-                // is missing (stale route cache / not deployed) and must fail.
-                'body_markers' => ['404' => 'ATTEMPT_NOT_FOUND'],
             ],
             'POST /api/v1/payments/submit-proof (invalid payload -> 422)' => [
                 'method'   => 'POST',
@@ -185,10 +158,10 @@ class ApiHealthCheck extends Command
     private function hint(int $status): void
     {
         $hints = [
-            404 => '→ Route/resource not found. If the route exists in code, run `php artisan route:clear` (stale route cache). For resume, a 404 with message ATTEMPT_NOT_FOUND means the quiz exists but the student has no attempt; a bare 404 means the quiz exam id is missing (data gap).',
+            404 => '→ Route/resource not found. If the route exists in code, run `php artisan route:clear` (stale route cache).',
             500 => '→ Server error. Check storage/logs/laravel.log. Likely a missing table (run `php artisan migrate --force`) or a code bug.',
             401 => '→ Unauthenticated. Without --token this is the expected proof that the route exists; if --token WAS passed, the token is missing/expired/invalid.',
-            403 => '→ Forbidden. Confirm the token belongs to an active user (and a premium one for quiz access).',
+            403 => '→ Forbidden. Confirm the token belongs to an active user.',
         ];
 
         $this->warn('      ' . ($hints[$status] ?? "→ Unexpected status {$status}."));

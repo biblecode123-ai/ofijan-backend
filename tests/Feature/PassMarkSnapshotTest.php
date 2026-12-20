@@ -12,16 +12,16 @@ class PassMarkSnapshotTest extends QuizTestCase
 
     public function test_pass_mark_and_passed_are_snapshotted_at_submission(): void
     {
-        $category = $this->quizCategory();
-        $quiz = $this->makeQuiz($category, ['passing_percentage' => 70]);
+        $quiz = $this->makeExam($this->exitExamCategory(), ['passing_percentage' => 70]);
         $q1 = $this->addQuestion($quiz, 10);
         $user = $this->makeStudent();
 
-        $attemptId = $this->asUser($user)->startQuiz($quiz);
+        $attemptId = $this->asUser($user)->postJson("/api/v1/student/exams/{$quiz->id}/start", ['exam_id' => $quiz->id, 'mode' => 'test'])
+            ->assertSuccessful()->json('attempt.id');
 
         // Submit with answer that gets 100% score (10 points / 10 max points = 100%)
-        $this->postJson("/api/v1/quizzes/attempts/{$attemptId}/submit", [
-            'answers' => $this->answersFor([$q1], $quiz),
+        $this->postJson("/api/v1/student/exams/attempts/{$attemptId}/submit", [
+            'answers' => $this->answersFor([$q1]),
         ])->assertOk();
 
         $attempt = ExamAttempt::find($attemptId);
@@ -40,8 +40,7 @@ class PassMarkSnapshotTest extends QuizTestCase
 
     public function test_legacy_attempt_without_snapshot_falls_back_gracefully(): void
     {
-        $category = $this->quizCategory();
-        $quiz = $this->makeQuiz($category, ['passing_percentage' => 60]);
+        $quiz = $this->makeExam($this->exitExamCategory(), ['passing_percentage' => 60]);
         $user = $this->makeStudent();
 
         // Create legacy attempt with score 50 and null pass_mark/passed

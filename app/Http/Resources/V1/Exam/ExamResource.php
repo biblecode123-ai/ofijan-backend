@@ -26,11 +26,7 @@ class ExamResource extends JsonResource
             'updated_at' => $this->updated_at,
             'questions_count' => $this->questions_count,
 
-            'is_time_limited_quiz' => $this->isTimeLimitedQuiz(),
             'effective_time_limit' => $this->getEffectiveTimeLimit(),
-            'has_countdown' => $this->hasCountdownEnabled(),
-            'remaining_time_seconds' => $this->getRemainingTimeSeconds(),
-            'is_time_expired' => $this->isTimeExpired(),
 
             'category' => $this->whenLoaded('category', function () {
                 return [

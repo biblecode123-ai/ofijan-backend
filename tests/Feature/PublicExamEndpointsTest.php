@@ -17,11 +17,9 @@ use Tests\TestCase;/**
  *
  *   1. GET /api/v1/exams/public        → 500  (withCount('questionsLegacy') — the
  *                                              relation does not exist on Exam)
- *   2. GET /api/v1/exams/public?category=quiz → 500 (same root cause)
- *
- * The historical /exams/daily-quizzes regression tests were removed: those
- * routes were retired by the quiz-engine refactor and nothing calls them.
- */
+ *   2. GET /api/v1/exams/public?category=... → 500 (same root cause)
+ */
+
 class PublicExamEndpointsTest extends TestCase
 {
     protected function setUp(): void
@@ -155,7 +153,7 @@ class PublicExamEndpointsTest extends TestCase
     private function makeExam(string $title, string $categorySlug, int $questionCount = 0): Exam
     {
         $creator = User::create([
-            'name'  => 'Quiz Author',
+            'name'  => 'Exam Author',
             'email' => 'author_' . uniqid() . '@ofijan.com',
             'password' => bcrypt('password'),
             'role_id' => 1,
@@ -209,7 +207,7 @@ class PublicExamEndpointsTest extends TestCase
     /** @test */
     public function public_exams_list_returns_200_with_counts()
     {
-        $this->makeExam('Daily Quiz One', 'daily-quiz', 3);
+        $this->makeExam('Exit Exam One', 'exit-exam', 3);
         $this->makeExam('General Exam', 'entrance', 2);
 
         $response = $this->getJson('/api/v1/exams/public');
@@ -231,20 +229,18 @@ class PublicExamEndpointsTest extends TestCase
         $general = $data->firstWhere('exam_title', 'General Exam');
         $this->assertEquals(2, (int) $general['questions_count']);
 
-        // The daily-quiz exam is hidden from guests (not premium).
         $titles = $data->pluck('exam_title')->all();
-        $this->assertNotContains('Daily Quiz One', $titles);
         $this->assertContains('General Exam', $titles);
     }
 
     /** @test */
     public function public_exams_filter_by_category_returns_200()
     {
-        $this->makeExam('Daily Quiz Two', 'daily-quiz', 2);
+        $this->makeExam('Entrance Two', 'entrance', 2);
 
-        // Regression: with category=quiz the handler used to 500 on
+        // Regression: with a category filter the handler used to 500 on
         // withCount('questionsLegacy').
-        $response = $this->getJson('/api/v1/exams/public?category=quiz');
+        $response = $this->getJson('/api/v1/exams/public?category=entrance');
 
         $response->assertStatus(200);
         $this->assertIsArray($response->json('data'));
@@ -265,25 +261,23 @@ class PublicExamEndpointsTest extends TestCase
     /** @test */
     public function get_by_category_returns_200_with_counts()
     {
-        // A category whose slug is literally 'quiz' (like the frontend's
-        // /exams/public?category=quiz filter) — getByCategory had the same
-        // withCount('questionsLegacy') 500.
-        $quizCategory = ExamCategory::create([
-            'name'          => 'Quiz',
-            'category_name' => 'Quiz',
-            'slug'          => 'quiz',
+        // getByCategory had the same withCount('questionsLegacy') 500.
+        $category = ExamCategory::create([
+            'name'          => 'Biology',
+            'category_name' => 'Biology',
+            'slug'          => 'biology',
         ]);
 
         $creator = User::create([
-            'name'     => 'Quiz Author',
+            'name'     => 'Exam Author',
             'email'    => 'author_cat_' . uniqid() . '@ofijan.com',
             'password' => bcrypt('password'),
             'role_id'  => 1,
         ]);
 
         $exam = Exam::create([
-            'exam_title'  => 'Categorized Quiz',
-            'category_id' => $quizCategory->id,
+            'exam_title'  => 'Categorized Exam',
+            'category_id' => $category->id,
             'total_time'  => 600,
             'created_by'  => $creator->id,
             'is_active'   => true,
@@ -306,7 +300,7 @@ class PublicExamEndpointsTest extends TestCase
             ]);
         }
 
-        $response = $this->getJson('/api/v1/exams/public/category/quiz');
+        $response = $this->getJson('/api/v1/exams/public/category/biology');
 
         $response->assertStatus(200);
 

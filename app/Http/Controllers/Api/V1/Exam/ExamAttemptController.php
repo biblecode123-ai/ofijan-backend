@@ -6,7 +6,6 @@ use App\Http\Controllers\Api\V1\BaseController;
 use App\Http\Resources\ExamAttemptResource;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
-use App\Models\ExamCategory;
 use App\Models\ExamMode;
 use App\Models\Leaderboard;
 use App\Models\OptionStatistic;
@@ -19,7 +18,6 @@ use App\Models\UserActivityLog;
 use App\Services\DepartmentPremiumService;
 use App\Services\ExamAttempt\GamingAnswerLock;
 use App\Services\ExamSubmissionService;
-use App\Services\Quiz\QuizService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -266,12 +264,8 @@ class ExamAttemptController extends BaseController
             ], 422);
         }
 
-        // SaaS Rule: Game Mode requires Premium — EXCEPT for the quiz
-        // category: quizzes ARE the gamified surface and were playable by any
-        // entitled student through the quiz engine (QuizService::start only
-        // checks audience entitlement, never premium). Routing quizzes through
-        // gaming mode must not silently paywall them.
-        if ($request->mode === 'gaming' && ! $exam->isQuiz()) {
+        // SaaS Rule: Game Mode requires Premium.
+        if ($request->mode === 'gaming') {
             $user = User::findOrFail($userId);
             if (!(DepartmentPremiumService::hasAccess($user, $exam->department_id ?: $user->department_id) || $user->isTutorial())) {
                 return response()->json([
@@ -279,80 +273,6 @@ class ExamAttemptController extends BaseController
                     'message' => 'Game Mode requires a premium subscription.',
                     'premium_required' => true,
                 ], 403);
-            }
-        }
-
-        // Check if exam is a time-limited quiz and if time has expired
-        if ($exam->isTimeExpired()) {
-            return response()->json([
-                'message' => 'This Quiz has expired. The time limit has been reached.',
-                'exam' => [
-                    'id' => $exam->id,
-                    'title' => $exam->exam_title,
-                    'category' => $exam->category->name,
-                    'countdown_type' => $exam->category->countdown_type,
-                    'next_end_time' => $exam->category->getNextEndTime(),
-                ],
-            ], 422);
-        }
-
-        // QUIZ CATEGORY: attempts run through the standard exam flow in gaming
-        // mode (the only mode the quiz category allows). The quiz-engine's
-        // once-only semantics are mirrored here: an ongoing attempt resumes
-        // (200, not the generic 422) and a completed attempt blocks re-entry.
-        if ($exam->isQuiz()) {
-            $quizExisting = ExamAttempt::where('user_id', $userId)
-                ->where('exam_id', $request->exam_id)
-                ->whereIn('status', ['started', 'in_progress'])
-                ->first();
-
-            if ($quizExisting) {
-                return response()->json([
-                    'attempt' => new ExamAttemptResource($quizExisting),
-                    'resumed' => true,
-                ]);
-            }
-
-            $quizCompleted = ExamAttempt::where('user_id', $userId)
-                ->where('exam_id', $request->exam_id)
-                ->where('status', 'completed')
-                ->exists();
-
-            if ($quizCompleted) {
-                return response()->json([
-                    'message' => 'You have already completed this Quiz.',
-                    'error_code' => 'QUIZ_ALREADY_COMPLETED',
-                ], 422);
-            }
-
-            // A NEW quiz attempt may only start while the quiz is published
-            // and inside its open window (server time). This used to be
-            // checked only by the unused quiz-engine start, so an expired,
-            // future or hidden quiz could be started by id and still earn XP.
-            $canStart = app(QuizService::class)->canStart($request->user(), $exam);
-            if (! $canStart['ok']) {
-                return response()->json(array_filter([
-                    'success' => false,
-                    'message' => $canStart['message'],
-                    'error_code' => $canStart['code'],
-                    'starts_at' => $canStart['starts_at'] ?? null,
-                    'ended_at' => $canStart['ended_at'] ?? null,
-                ], fn ($v) => $v !== null), 422);
-            }
-        }
-
-        // For time-limited quizzes, check if user already has an attempt
-        if ($exam->isTimeLimitedQuiz()) {
-            $existingAttempt = ExamAttempt::where('user_id', $userId)
-                ->where('exam_id', $request->exam_id)
-                ->whereIn('status', ['started', 'in_progress', 'completed'])
-                ->first();
-
-            if ($existingAttempt) {
-                return response()->json([
-                    'message' => 'You can only attempt this quiz once. Your previous attempt is already recorded.',
-                    'existing_attempt' => new ExamAttemptResource($existingAttempt),
-                ], 422);
             }
         }
 
@@ -400,10 +320,7 @@ class ExamAttemptController extends BaseController
             'reference_id' => $attempt->id,
             'metadata' => [
                 'exam_category' => $exam->category->name,
-                'is_time_limited' => $exam->isTimeLimitedQuiz(),
                 'time_limit_minutes' => $effectiveTimeLimit,
-                'has_countdown' => $exam->hasCountdownEnabled(),
-                'remaining_seconds' => $exam->getRemainingTimeSeconds(),
             ],
         ]);
 
@@ -413,11 +330,6 @@ class ExamAttemptController extends BaseController
                 'id' => $exam->id,
                 'title' => $exam->exam_title,
                 'effective_time_limit' => $effectiveTimeLimit,
-                'is_time_limited_quiz' => $exam->isTimeLimitedQuiz(),
-                'has_countdown' => $exam->hasCountdownEnabled(),
-                'remaining_time_seconds' => $exam->getRemainingTimeSeconds(),
-                'next_end_time' => $exam->category->getNextEndTime(),
-                'formatted_remaining_time' => $exam->category->getFormattedRemainingTime(),
             ],
         ]);
     }
@@ -463,42 +375,22 @@ class ExamAttemptController extends BaseController
             ], 403);
         }
 
-        // QUIZ WINDOW: an attempt that was started while the quiz was closed
-        // (before active_from or after active_until) is not graded. Attempts
-        // started inside the window may finish after it closes; their
-        // expires_at is capped at the close time when they start.
-        if ($exam->isQuiz() && ! $this->startedInsideQuizWindow($attempt, $exam)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'This Quiz was not open when this attempt started.',
-                'error_code' => 'QUIZ_NOT_AVAILABLE',
-            ], 422);
-        }
-
         // Auto-submit if time has expired (server-side enforcement)
         $timeExpired = $attempt->hasTimeExpired();
         if ($timeExpired) {
             $attempt->update(['time_expired' => true]);
         }
 
-        // GAMING / QUIZ: the first answer given to a question is final. The
-        // stored answers replace whatever the client sends for those
-        // questions, so answers can't be swapped after a verdict was shown.
+        // GAMING: the first answer given to a question is final. The stored
+        // answers replace whatever the client sends for those questions, so
+        // answers can't be swapped after a verdict was shown.
         $answers = $request->input('answers', []);
         if (GamingAnswerLock::applies($attempt)) {
-            $answers = GamingAnswerLock::isLateQuizSubmit($attempt)
-                ? app(GamingAnswerLock::class)->storedAnswersOnly($attempt)
-                : app(GamingAnswerLock::class)->mergeStoredAnswers($attempt, $answers);
+            $answers = app(GamingAnswerLock::class)->mergeStoredAnswers($attempt, $answers);
         }
 
         // Process the exam completion
         $result = app(ExamSubmissionService::class)->processSubmission($attempt, $answers);
-
-        // QUIZ: a Quiz attempted through the standard exam flow earns the same
-        // gamification as the quiz-engine path (XP per correct answer, streak,
-        // milestone, league contribution). All awards are idempotent, so re-running
-        // this endpoint can never double-award. No-op for every other category.
-        app(\App\Services\Quiz\QuizService::class)->awardForCompletedAttempt($attempt->fresh());
 
         return response()->json([
             'message' => $timeExpired ? 'Time expired. Exam auto-submitted.' : 'Exam completed successfully',
@@ -512,46 +404,18 @@ class ExamAttemptController extends BaseController
         ]);
     }
 
-    /**
-     * Expiry for a new attempt. A quiz attempt never runs past the quiz's
-     * close time (active_until), so a quiz started a minute before closing
-     * can't be played for its full duration after it closed.
-     */
+    /** Expiry for a new attempt. */
     private function expiresAtFor(Exam $exam): \Illuminate\Support\Carbon
     {
-        $expiresAt = $exam->getExpiresAtFor();
-
-        if ($exam->isQuiz() && $exam->active_until && $expiresAt->gt($exam->active_until)) {
-            return $exam->active_until->copy();
-        }
-
-        return $expiresAt;
-    }
-
-    /** Whether a quiz attempt started inside the quiz's open window. */
-    private function startedInsideQuizWindow(ExamAttempt $attempt, Exam $exam): bool
-    {
-        $startedAt = $attempt->start_time ?? $attempt->created_at;
-        if (! $startedAt) {
-            return true;
-        }
-        if ($exam->active_from && $startedAt->lt($exam->active_from)) {
-            return false;
-        }
-        if ($exam->active_until && $startedAt->gt($exam->active_until)) {
-            return false;
-        }
-
-        return true;
+        return $exam->getExpiresAtFor();
     }
 
     /**
      * POST /student/exams/attempts/{attemptId}/check-answer
      *
-     * Verdict for one answer in a gaming / quiz attempt. The first answer to
-     * a question is stored and final; asking again returns the verdict for
-     * the stored answer, never for a new one. Quiz attempts get right/wrong
-     * only (no correct answer, no explanation) until they are submitted.
+     * Verdict for one answer in a gaming attempt. The first answer to a
+     * question is stored and final; asking again returns the verdict for the
+     * stored answer, never for a new one.
      */
     public function checkGamingAnswer(Request $request, $attemptId): JsonResponse
     {
@@ -597,13 +461,6 @@ class ExamAttemptController extends BaseController
             return response()->json([
                 'message' => 'The time limit for this attempt has expired.',
                 'time_expired' => true,
-            ], 423);
-        }
-
-        if (GamingAnswerLock::quizHasClosed($attempt)) {
-            return response()->json([
-                'message' => 'This Quiz has ended.',
-                'error_code' => 'QUIZ_EXPIRED',
             ], 423);
         }
 
@@ -686,7 +543,7 @@ class ExamAttemptController extends BaseController
             ], 422);
         }
 
-        // GAMING / QUIZ: an answer already on record is final.
+        // GAMING: an answer already on record is final.
         $lockedIds = GamingAnswerLock::applies($attempt)
             ? array_flip(app(GamingAnswerLock::class)->lockedQuestionIds($attempt))
             : [];
@@ -1680,7 +1537,7 @@ class ExamAttemptController extends BaseController
         $totalQuestions = count($examQuestions);
         $percentage = $totalQuestions > 0 ? round(($correctCount / $totalQuestions) * 100, 2) : 0;
         // Per-answer times are the primary source; when they're absent (older
-        // quiz attempts submitted in bulk without time_taken_seconds) fall back
+        // attempts submitted in bulk without time_taken_seconds) fall back
         // to the attempt's wall-clock duration so the metric isn't a bare 0s.
         if ($totalTimeSpent > 0) {
             $averageTimePerQuestion = $totalQuestions > 0 ? round($totalTimeSpent / $totalQuestions, 2) : 0;
@@ -1702,10 +1559,7 @@ class ExamAttemptController extends BaseController
                     'exam_id' => $attempt->exam_id,
                     'exam_title' => $attempt->exam->exam_title,
                     'category' => $attempt->exam->category?->name,
-                    // exam_mode_id is NULL on legacy quiz attempts (the quiz
-                    // start path didn't stamp it). Resolve a truthful label
-                    // instead of rendering an empty mode badge.
-                    'mode' => $attempt->examMode?->name ?? ($attempt->source === 'quiz' ? 'gaming' : null),
+                    'mode' => $attempt->examMode?->name,
                     'status' => $attempt->status,
                     'score' => $attempt->score,
                     'total_questions' => $totalQuestions,
@@ -1838,16 +1692,11 @@ class ExamAttemptController extends BaseController
             ->where('status', 'completed')
             ->with(['exam', 'exam.category', 'examMode']);
 
-        // Optional category scope (slug) — e.g. ?category=quiz limits the whole
-        // overview (including recent_activity) to that exam category. 'quiz'
-        // also includes the legacy time-limited quiz slugs for backward
-        // compatibility, mirroring ExamCategory::isTimeLimitedQuiz().
+        // Optional category scope (slug) limits the whole overview
+        // (including recent_activity) to that exam category.
         $categorySlug = $request->query('category');
         if ($categorySlug) {
-            $slugs = $categorySlug === ExamCategory::QUIZ_SLUG
-                ? ['quiz', 'daily-quiz', 'weekly-quiz', 'monthly-quiz']
-                : [$categorySlug];
-            $attempts->whereHas('exam.category', fn ($q) => $q->whereIn('slug', $slugs));
+            $attempts->whereHas('exam.category', fn ($q) => $q->where('slug', $categorySlug));
         }
 
         $attempts = $attempts->get();
@@ -1912,7 +1761,7 @@ class ExamAttemptController extends BaseController
             }
             $scores[] = $score;
 
-            $modeName = $attempt->examMode?->name ?? ($attempt->source === 'quiz' ? 'gaming' : 'Not Specified');
+            $modeName = $attempt->examMode?->name ?? 'Not Specified';
             if (!isset($byMode[$modeName])) {
                 $byMode[$modeName] = [
                     'mode' => $modeName,
@@ -1928,7 +1777,7 @@ class ExamAttemptController extends BaseController
             $byMode[$modeName]['correct'] += (int) ($attempt->correct_answers ?? 0);
 
             // Wall-clock duration per attempt — the fallback time source when
-            // per-answer times are missing (bulk-graded quiz attempts).
+            // per-answer times are missing (bulk-graded attempts).
             if ($attempt->start_time && $attempt->completed_at) {
                 $totalWallClockSeconds += max(0, (int) $attempt->start_time->diffInSeconds($attempt->completed_at));
             }
@@ -2081,7 +1930,7 @@ class ExamAttemptController extends BaseController
                 'date' => $attempt->created_at->format('Y-m-d'),
                 'exam_title' => $attempt->exam->exam_title,
                 'category' => $attempt->exam->category?->name,
-                'mode' => $attempt->examMode?->name ?? ($attempt->source === 'quiz' ? 'gaming' : null),
+                'mode' => $attempt->examMode?->name,
                 'score' => $attempt->score,
                 'passed' => $attempt->getEffectivePassed(),
                 'correct' => $attempt->correct_answers,
@@ -2114,7 +1963,7 @@ class ExamAttemptController extends BaseController
                     'total_incorrect' => $totalQuestions - $totalCorrect,
                     'overall_accuracy' => $totalQuestions > 0 ? round(($totalCorrect / $totalQuestions) * 100, 2) : 0,
                     // Per-answer times preferred; wall-clock fallback keeps the
-                    // metric meaningful for bulk-graded (quiz) attempts.
+                    // metric meaningful for bulk-graded attempts.
                     // Counted per answer given (retries included), since
                     // time is spent on every answer.
                     'average_time_per_question' => $totalTimeSpent > 0
@@ -2238,10 +2087,7 @@ class ExamAttemptController extends BaseController
         // Optional category scope (slug) — same semantics as the overview.
         $categorySlug = $request->query('category');
         if ($categorySlug) {
-            $slugs = $categorySlug === ExamCategory::QUIZ_SLUG
-                ? ['quiz', 'daily-quiz', 'weekly-quiz', 'monthly-quiz']
-                : [$categorySlug];
-            $attempts->whereHas('exam.category', fn ($q) => $q->whereIn('slug', $slugs));
+            $attempts->whereHas('exam.category', fn ($q) => $q->where('slug', $categorySlug));
         }
 
         $attempts = $attempts->orderBy('completed_at')->get();
@@ -2398,10 +2244,7 @@ class ExamAttemptController extends BaseController
         // Optional category scope (slug) — same semantics as the overview.
         $categorySlug = $request->query('category');
         if ($categorySlug) {
-            $slugs = $categorySlug === ExamCategory::QUIZ_SLUG
-                ? ['quiz', 'daily-quiz', 'weekly-quiz', 'monthly-quiz']
-                : [$categorySlug];
-            $attempts = $attempts->filter(fn ($a) => in_array($a->exam?->category?->slug, $slugs, true))->values();
+            $attempts = $attempts->filter(fn ($a) => $a->exam?->category?->slug === $categorySlug)->values();
         }
 
         return response()->json([
@@ -2414,7 +2257,7 @@ class ExamAttemptController extends BaseController
                     'date' => $attempt->completed_at->format('Y-m-d'),
                     'exam_title' => $attempt->exam->exam_title ?? 'Unknown exam',
                     'category' => $attempt->exam->category?->name,
-                    'mode' => $attempt->examMode?->name ?? ($attempt->source === 'quiz' ? 'gaming' : null),
+                    'mode' => $attempt->examMode?->name,
                     'score' => $attempt->score,
                     'passed' => ((float) ($attempt->score ?? 0)) >= (float) ($attempt->exam->passing_percentage ?? 50),
                     'correct' => $attempt->correct_answers,

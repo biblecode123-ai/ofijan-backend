@@ -82,13 +82,6 @@ class ExamAllowedModesTest extends TestCase
         $this->assertContains('study', $names);
     }
 
-    public function test_quiz_category_defaults_to_gaming_only(): void
-    {
-        $exam = $this->makeExam(['name' => 'Quiz', 'slug' => 'quiz']);
-
-        $this->assertSame(['gaming'], $exam->getAllowedModeNames());
-    }
-
     public function test_real_exam_category_defaults_to_real_state_only(): void
     {
         $exam = $this->makeExam(['name' => 'Exit', 'slug' => 'realexam', 'is_real_exam' => true]);

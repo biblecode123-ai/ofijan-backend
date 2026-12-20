@@ -28,7 +28,7 @@ class TeacherExamAndStudentCreationTest extends TestCase
 
     private User $teacher;
     private ExamCategory $realExamCategory;
-    private ExamCategory $quizCategory;
+    private ExamCategory $otherCategory;
     private Department $department;
 
     protected function setUp(): void
@@ -48,9 +48,9 @@ class TeacherExamAndStudentCreationTest extends TestCase
             'is_real_exam' => true,
         ]);
 
-        $this->quizCategory = ExamCategory::factory()->create([
-            'name' => 'Quiz',
-            'slug' => 'quiz',
+        $this->otherCategory = ExamCategory::factory()->create([
+            'name' => 'Biology',
+            'slug' => 'biology',
             'is_real_exam' => false,
         ]);
 
@@ -95,7 +95,7 @@ class TeacherExamAndStudentCreationTest extends TestCase
     {
         $response = $this->actingAs($this->teacher, 'sanctum')
             ->postJson('/api/teacher/exams', $this->validExamPayload([
-                'category_id' => $this->quizCategory->id,
+                'category_id' => $this->otherCategory->id,
             ]));
 
         $response->assertStatus(422);
