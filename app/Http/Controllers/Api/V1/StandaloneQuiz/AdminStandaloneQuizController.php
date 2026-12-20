@@ -259,6 +259,8 @@ class AdminStandaloneQuizController extends Controller
             'questions.*.explanation' => 'nullable|string',
             'questions.*.question_type' => 'sometimes|in:'.implode(',', $this->types()),
             'questions.*.points' => 'sometimes|numeric|min:0.01|max:1000',
+            // Seconds a question stays open in a live show; empty uses the show's default.
+            'questions.*.time_limit_seconds' => 'nullable|integer|min:5|max:300',
             'questions.*.options' => 'nullable|array',
             'questions.*.options.*.option_text' => 'nullable|string',
             'questions.*.options.*.is_correct' => 'required|boolean',
@@ -333,6 +335,7 @@ class AdminStandaloneQuizController extends Controller
                 'explanation' => $item['explanation'] ?? null,
                 'question_type' => $type,
                 'points' => $item['points'] ?? 1,
+                'time_limit_seconds' => isset($item['time_limit_seconds']) && $item['time_limit_seconds'] !== '' ? (int) $item['time_limit_seconds'] : null,
                 'sort_order' => $index,
             ];
             if ($rich) {
