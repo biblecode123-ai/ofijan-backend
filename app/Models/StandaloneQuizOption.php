@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class StandaloneQuizOption extends Model
 {
     protected $table = 'standalone_quiz_options';
-    protected $fillable = ['question_id', 'option_text', 'option_image', 'is_correct', 'sort_order'];
+    protected $fillable = ['question_id', 'option_text', 'match_text', 'option_image', 'is_correct', 'sort_order'];
     protected $casts = ['is_correct' => 'boolean'];
     protected $appends = ['option_image_url'];
 
