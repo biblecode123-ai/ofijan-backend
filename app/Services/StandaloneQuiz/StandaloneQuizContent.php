@@ -148,6 +148,10 @@ class StandaloneQuizContent
                 }
                 $type = in_array($chart['type'] ?? 'bar', self::CHART_TYPES, true) ? $chart['type'] : 'bar';
                 if ($type === 'pie') {
+                    // Eight distinct slice colours at most.
+                    if (count($labels) > 8) {
+                        throw ValidationException::withMessages([$field => 'A pie chart can have at most 8 slices.']);
+                    }
                     $series = [$series[0]];
                     if (min($series[0]['values']) < 0 || array_sum($series[0]['values']) <= 0) {
                         throw ValidationException::withMessages([$field => 'A pie chart needs positive values.']);

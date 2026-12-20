@@ -223,6 +223,9 @@ class StandaloneQuizRichContentTest extends QuizTestCase
             ->assertStatus(422)->assertJsonValidationErrors('questions.0.question_image');
         $this->postJson('/api/v1/admin/standalone-quizzes', $base($choice(['media' => ['chart' => $this->chart(['type' => 'pie', 'series' => [['name' => 'x', 'values' => [3, -1, 2]]]])]])))
             ->assertStatus(422)->assertJsonValidationErrors('questions.0.media');
+        $nine = range(1, 9);
+        $this->postJson('/api/v1/admin/standalone-quizzes', $base($choice(['media' => ['chart' => $this->chart(['type' => 'pie', 'labels' => array_map('strval', $nine), 'series' => [['name' => 'x', 'values' => $nine]]])]])))
+            ->assertStatus(422)->assertJsonValidationErrors('questions.0.media');
         $this->postJson('/api/v1/admin/standalone-quizzes', $base($choice(['media' => ['chart' => $this->chart(['series' => []])]])))
             ->assertStatus(422)->assertJsonValidationErrors('questions.0.media');
         $this->postJson('/api/v1/admin/standalone-quizzes', $base($choice(['media' => ['chart' => $this->chart(['series' => [['name' => 'x', 'values' => ['ten']]]])]])))

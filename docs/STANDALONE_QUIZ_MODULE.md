@@ -36,7 +36,7 @@ content as exam questions:
   the quiz already has keeps it; images a save no longer uses are deleted.
 - `passage_title`, `passage`: a reading passage shown above the question.
 - `media.chart`: `{type: bar|line|pie, title, x_label, y_label, labels[], series[{name, values[]}]}`
-  (20 labels, 5 series max; a pie uses one series of positive values).
+  (20 labels, 5 series max; a pie uses one series of positive values and 8 slices max).
 - `media.table`: `{caption, headers[], rows[][]}` (8 columns, 30 rows max).
 - `options[].option_image`: an image on an option; an option needs text or an image.
 - Types: `single_choice`, `multiple_choice`, `true_false` (exactly two options),
