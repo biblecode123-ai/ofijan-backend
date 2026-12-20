@@ -52,6 +52,12 @@ class CheckDepartmentAccess
             return $next($request);
         }
 
+        // National GAT/NGAT content is not owned by a university department.
+        // Ignore any legacy department_id on those exam rows.
+        if ($model instanceof Exam && EntitlementService::isNationalGatExam($model)) {
+            return $next($request);
+        }
+
         // Priority 1+2: a student must have a department selected before
         // department-specific content can be opened — regardless of premium.
 
