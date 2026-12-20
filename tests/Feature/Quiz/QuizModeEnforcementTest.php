@@ -27,7 +27,13 @@ class QuizModeEnforcementTest extends QuizTestCase
             ['name' => ucfirst($slug), 'description' => ucfirst($slug)]
         );
 
-        return User::factory()->create(['role_id' => $role->id]);
+        $attributes = ['role_id' => $role->id];
+        if ($slug === 'student') {
+            // Students need a department before they can open quiz content.
+            $attributes['department_id'] = $this->testDepartment()->id;
+        }
+
+        return User::factory()->create($attributes);
     }
 
     private function categoryIdBySlug(string $slug): int
