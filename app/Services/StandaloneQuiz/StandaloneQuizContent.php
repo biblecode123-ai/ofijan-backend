@@ -105,6 +105,31 @@ class StandaloneQuizContent
         return preg_match('#^'.self::IMAGE_DIR.'/[A-Za-z0-9_-]+\.(png|jpg|jpeg|gif|webp)$#', $value) ? $value : null;
     }
 
+    /** The image MIME type of these bytes when it is one quizzes accept, else null. */
+    public static function imageMime(string $bytes): ?string
+    {
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes) ?: '';
+
+        return isset(self::IMAGE_TYPES[$mime]) ? $mime : null;
+    }
+
+    /**
+     * Copy a stored quiz image to a new file, so a duplicated quiz keeps its
+     * pictures even when the original is later edited. Null when the source
+     * is not a quiz image or the file is gone.
+     */
+    public function copyImage(?string $path): ?string
+    {
+        if ($path === null || $path === '') return null;
+        $path = $this->existingPath($path);
+        if ($path === null || ! Storage::disk('public')->exists($path)) return null;
+
+        $copy = self::IMAGE_DIR.'/'.Str::uuid()->toString().'.'.pathinfo($path, PATHINFO_EXTENSION);
+        Storage::disk('public')->copy($path, $copy);
+
+        return $copy;
+    }
+
     public function deleteImages(iterable $paths): void
     {
         foreach ($paths as $path) {

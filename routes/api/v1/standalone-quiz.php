@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\StandaloneQuiz\AdminStandaloneQuizController;
+use App\Http\Controllers\Api\V1\StandaloneQuiz\StandaloneQuizQuestionBankController;
 use App\Http\Controllers\Api\V1\StandaloneQuiz\StudentStandaloneQuizController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,6 +14,11 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('admin/standa
     Route::delete('/{id}', [AdminStandaloneQuizController::class, 'destroy'])->whereNumber('id');
     Route::post('/{id}/publish', [AdminStandaloneQuizController::class, 'publish'])->whereNumber('id');
     Route::get('/{id}/report', [AdminStandaloneQuizController::class, 'report'])->whereNumber('id');
+    Route::post('/{id}/duplicate', [AdminStandaloneQuizController::class, 'duplicate'])->whereNumber('id');
+    // Reuse questions from the question bank (read-only; real exams excluded).
+    Route::get('/question-bank/exams', [StandaloneQuizQuestionBankController::class, 'exams']);
+    Route::get('/question-bank/exams/{examId}/questions', [StandaloneQuizQuestionBankController::class, 'questions'])->whereNumber('examId');
+    Route::post('/question-bank/drafts', [StandaloneQuizQuestionBankController::class, 'drafts']);
 });
 
 // Public list (league pages, live board): titles and windows only, no questions.
