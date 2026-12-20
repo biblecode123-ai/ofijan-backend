@@ -17,8 +17,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $password
  * @property int $category_id
  * @property bool $is_active
- * @property bool $is_daily_quiz
- * @property \Illuminate\Support\Carbon|null $quiz_date
  * @property int $total_time
  * @property int $created_by
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -48,9 +46,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @method static \Illuminate\Database\Eloquent\Builder|Exam whereExamTitle($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Exam whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Exam whereIsActive($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Exam whereIsDailyQuiz($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Exam wherePassword($value)
- * @method static \Illuminate\Database\Eloquent\Builder|Exam whereQuizDate($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Exam whereTotalTime($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Exam whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Exam withTrashed()
@@ -78,7 +74,6 @@ class Exam extends Model
         'audience',
         'active_from',
         'active_until',
-        'league_id',
         'real_exam_settings',
         'lifecycle_status',
         'lifecycle_changed_at',
@@ -102,12 +97,11 @@ class Exam extends Model
 
     /**
      * The attributes that should be default values.
-     * Quiz System: All exams are premium-only with 24-minute time limit
      */
     protected $attributes = [
         'is_active' => true,
-        'is_premium' => true,  // All quizzes are premium-only
-        'total_time' => 1440,  // 24 minutes in seconds
+        'is_premium' => true,
+        'total_time' => 1440,
     ];
 
     /**
@@ -174,7 +168,7 @@ class Exam extends Model
     }
 
     /**
-     * Quiz System: Scope for premium-only exams
+     * Scope for premium-only exams
      */
     public function scopePremiumOnly($query)
     {
@@ -182,17 +176,7 @@ class Exam extends Model
     }
 
     /**
-     * Quiz System: Scope for quiz category exams
-     */
-    public function scopeQuizCategory($query)
-    {
-        return $query->whereHas('category', function ($q) {
-            $q->whereIn('slug', ['daily-quiz', 'weekly-quiz', 'monthly-quiz']);
-        });
-    }
-
-    /**
-     * Quiz System: Check if user has already attempted this quiz
+     * Whether the user has already attempted this exam
      */
     public function hasUserAttempted(int $userId): bool
     {
@@ -202,7 +186,7 @@ class Exam extends Model
     }
 
     /**
-     * Quiz System: Get user's attempt for this quiz
+     * The user's attempt for this exam
      */
     public function getUserAttempt(int $userId): ?ExamAttempt
     {
@@ -228,47 +212,6 @@ class Exam extends Model
     public function category()
     {
         return $this->belongsTo(ExamCategory::class, 'category_id');
-    }
-
-    /**
-     * The optional League this Quiz contributes to (null for non-quiz exams
-     * or quizzes without a league).
-     */
-    public function league()
-    {
-        return $this->belongsTo(League::class, 'league_id');
-    }
-
-    /**
-     * Whether this exam IS a Quiz (canonical category slug 'quiz').
-     * All quiz-specific behavior keys off this single source of truth.
-     */
-    public function isQuiz(): bool
-    {
-        return $this->category && $this->category->isQuizCategory();
-    }
-
-    /**
-     * Availability of the QUIZ WINDOW (active_from → active_until) — the
-     * period during which students may START the quiz. This is entirely
-     * separate from total_time (how long the student has after starting).
-     * Non-quiz exams have no window and are always 'active' here.
-     */
-    public function availabilityStatus(): string
-    {
-        if (! $this->isQuiz()) {
-            return 'active';
-        }
-
-        $now = now();
-        if ($this->active_from && $now->lt($this->active_from)) {
-            return 'upcoming';
-        }
-        if ($this->active_until && $now->gt($this->active_until)) {
-            return 'expired';
-        }
-
-        return 'active';
     }
 
     public function department()
@@ -515,24 +458,6 @@ class Exam extends Model
     }
 
     /**
-     * Get available questions for daily quiz import.
-     */
-    public function getQuestionsForDailyQuiz()
-    {
-        return $this->questions()
-            ->with(['questionOptions', 'topic'])
-            ->get();
-    }
-
-    /**
-     * Check if this exam is a time-limited quiz
-     */
-    public function isTimeLimitedQuiz(): bool
-    {
-        return $this->category && $this->category->isTimeLimitedQuiz();
-    }
-
-    /**
      * Get the effective time limit for this exam
      */
     public function getEffectiveTimeLimit(): ?int
@@ -551,41 +476,9 @@ class Exam extends Model
     }
 
     /**
-     * Check if this exam has countdown enabled
-     */
-    public function hasCountdownEnabled(): bool
-    {
-        return $this->category && $this->category->hasCountdownEnabled();
-    }
-
-    /**
-     * Get remaining time for this exam's countdown
-     */
-    public function getRemainingTimeSeconds(): ?int
-    {
-        if (! $this->hasCountdownEnabled()) {
-            return null;
-        }
-
-        $categoryEndTime = $this->category->getNextEndTime();
-
-        return $categoryEndTime ? $categoryEndTime->diffInSeconds(now()) : null;
-    }
-
-    /**
-     * Check if the exam time has expired
-     */
-    public function isTimeExpired(): bool
-    {
-        $remainingTime = $this->getRemainingTimeSeconds();
-
-        return $remainingTime !== null && $remainingTime <= 0;
-    }
-
-    /**
      * C-1 Timer normalization: the attempt engine's canonical duration in
-     * SECONDS. Academic exams (120/180) store total_time in MINUTES; legacy
-     * quiz categories (600) store SECONDS. Both are honored via the unit flag.
+     * SECONDS. Most categories store total_time in MINUTES (120/180); a
+     * category with time_limit_unit_seconds stores SECONDS. Both are honored.
      */
     public function getDurationSeconds(): int
     {
@@ -595,7 +488,7 @@ class Exam extends Model
     }
 
     /**
-     * C-1: legacy quiz categories set total_time in SECONDS (e.g. 600 = 10 min);
+     * C-1: a category can set total_time in SECONDS (e.g. 600 = 10 min);
      * academic exams use MINUTES (e.g. 120 = 2 hours). The flag lives on the
      * category so it migrates with the catalog, not with per-exam edits.
      */

@@ -58,7 +58,7 @@ class StandaloneQuizRewards
 
         // Playing counts for the daily streak even when the XP was already earned.
         $streak = $this->quiz->recordParticipation($userId);
-        $milestone = $this->quiz->awardMilestone($userId, $streak, null);
+        $milestone = $this->quiz->awardMilestone($userId, $streak);
         if (($milestone['freezes'] ?? 0) > 0) {
             $streak['freezes_available'] = (int) ($streak['freezes_available'] ?? 0) + (int) $milestone['freezes'];
         }

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 class PlatformStatsService
 {
     /** @var list<string> */
-    private const HIDDEN_CATEGORY_SLUGS = ['quiz', 'realexam', 'real-exam', 'daily-quiz'];
+    private const HIDDEN_CATEGORY_SLUGS = ['realexam', 'real-exam'];
 
     /**
      * @return array{

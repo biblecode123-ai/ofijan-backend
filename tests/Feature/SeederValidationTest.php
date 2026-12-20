@@ -143,8 +143,7 @@ class SeederValidationTest extends TestCase
         DB::table('exam_categories')->insert([
             ['id' => 1, 'name' => 'Exit Exam', 'slug' => 'exit-exam', 'created_at' => $now, 'updated_at' => $now],
             ['id' => 2, 'name' => 'Model Exam', 'slug' => 'model-exam', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 3, 'name' => 'Quiz', 'slug' => 'quiz', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 4, 'name' => 'Daily Quiz', 'slug' => 'daily-quiz', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 3, 'name' => 'Entrance Exam', 'slug' => 'entrance', 'created_at' => $now, 'updated_at' => $now],
         ]);
 
         // ── Colleges ──

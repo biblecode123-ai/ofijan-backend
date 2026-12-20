@@ -101,19 +101,8 @@ class StudentAnswerController extends Controller
             $isCorrect = ($studentAnswer === $question->answer);
         }
 
-        // Calculate points with weighted scoring for quiz categories
+        // Points for this question
         $questionPoints = $question->points ?? 1;
-        
-        // Check if this is a quiz category exam and get weighted points from ExamQuestion pivot
-        $isQuizCategory = $attempt->exam && $attempt->exam->category && 
-            in_array($attempt->exam->category->slug, ['daily-quiz', 'weekly-quiz', 'monthly-quiz', 'quiz']);
-        
-        if ($isQuizCategory) {
-            $examQuestion = \App\Models\ExamQuestion::where('exam_id', $attempt->exam_id)
-                ->where('question_id', $request->question_id)
-                ->first();
-            $questionPoints = $examQuestion?->points ?? $questionPoints;
-        }
         
         if ($isCorrect === true) {
             $pointsEarned = $questionPoints;

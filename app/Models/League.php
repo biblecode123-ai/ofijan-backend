@@ -8,10 +8,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A League is an admin-created competition group (e.g. "Science League").
- * Leagues have NO active start/end interval by design — each Quiz owns its
- * own availability window (active_from → active_until). A Quiz may optionally
- * belong to one League; all of that League's quizzes contribute to the same
- * League leaderboard.
+ * Leagues have NO active start/end interval by design — each standalone
+ * quiz owns its own window (starts_at → ends_at). A quiz or a live quiz show
+ * may belong to one League; all of them contribute to that League's
+ * leaderboard.
  */
 class League extends Model
 {
@@ -32,11 +32,6 @@ class League extends Model
         'min_xp' => 'integer',
         'is_active' => 'boolean',
     ];
-
-    public function exams(): HasMany
-    {
-        return $this->hasMany(Exam::class, 'league_id');
-    }
 
     /** Standalone quizzes (standalone_quizzes.league_id) that count toward this league. */
     public function standaloneQuizzes(): HasMany

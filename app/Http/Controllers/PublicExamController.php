@@ -121,13 +121,6 @@ class PublicExamController extends Controller
             });
         }
 
-        // If not premium, hide quiz/daily-quiz category exams from the main list
-        if (! $isPremium) {
-            $query->whereHas('category', function ($q) {
-                $q->whereNotIn('slug', ['quiz', 'daily-quiz']);
-            });
-        }
-
         $exams = $query->paginate(12);
 
         return response()->json([
@@ -213,15 +206,14 @@ class PublicExamController extends Controller
                 ], 404);
             }
 
-            $isQuiz = $exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz']);
 
-            if ($exam->isGaming() || $isQuiz) {
+            if ($exam->isGaming()) {
                 if (! $user) {
                     return response()->json([
                         'success' => false,
                         'message' => 'Login required',
-                        'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require authentication. Please log in to continue.',
-                        'code' => ($isQuiz ? 'QUIZ' : 'GAMING').'_REQUIRES_LOGIN',
+                        'error' => 'Gaming exams require authentication. Please log in to continue.',
+                        'code' => 'GAMING_REQUIRES_LOGIN',
                         'require_login' => true,
                     ], 401);
                 }
@@ -230,8 +222,8 @@ class PublicExamController extends Controller
                     return response()->json([
                         'success' => false,
                         'message' => 'Premium required',
-                        'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require a premium subscription. Please upgrade to access.',
-                        'code' => ($isQuiz ? 'QUIZ' : 'GAMING').'_REQUIRES_PREMIUM',
+                        'error' => 'Gaming exams require a premium subscription. Please upgrade to access.',
+                        'code' => 'GAMING_REQUIRES_PREMIUM',
                         'require_premium' => true,
                     ], 403);
                 }
@@ -421,15 +413,14 @@ class PublicExamController extends Controller
         // Load exam first to check type
         $exam = Exam::with('category')->findOrFail($id);
 
-        $isQuiz = $exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz']);
 
-        // Gaming and Quiz exams require authentication and a premium subscription
-        if ($exam->isGaming() || $isQuiz) {
+        // Gaming exams require authentication and a premium subscription
+        if ($exam->isGaming()) {
             if (! $user) {
                 return response()->json([
                     'message' => 'Login required',
-                    'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require authentication. Please log in to continue.',
-                    'code' => ($isQuiz ? 'QUIZ' : 'GAMING').'_REQUIRES_LOGIN',
+                    'error' => 'Gaming exams require authentication. Please log in to continue.',
+                    'code' => 'GAMING_REQUIRES_LOGIN',
                     'require_login' => true,
                 ], 401);
             }
@@ -437,8 +428,8 @@ class PublicExamController extends Controller
             if (! $isPremium) {
                 return response()->json([
                     'message' => 'Premium required',
-                    'error' => ($isQuiz ? 'Quiz' : 'Gaming').' exams require a premium subscription. Please upgrade to access.',
-                    'code' => ($isQuiz ? 'QUIZ' : 'GAMING').'_REQUIRES_PREMIUM',
+                    'error' => 'Gaming exams require a premium subscription. Please upgrade to access.',
+                    'code' => 'GAMING_REQUIRES_PREMIUM',
                     'require_premium' => true,
                 ], 403);
             }

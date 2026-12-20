@@ -236,15 +236,11 @@ class ExamAccessService
     }
 
     /**
-     * Quiz and gaming exams keep their pre-existing hard Premium gate: they
-     * are a Premium-only product surface, not a "first 10 free" preview.
+     * Gaming exams keep their pre-existing hard Premium gate: they are a
+     * Premium-only product surface, not a "first 10 free" preview.
      */
     public static function requiresHardPremium(Exam $exam): bool
     {
-        if ($exam->category && in_array($exam->category->slug, ['quiz', 'daily-quiz'], true)) {
-            return true;
-        }
-
         return method_exists($exam, 'isGaming') && $exam->isGaming();
     }
 

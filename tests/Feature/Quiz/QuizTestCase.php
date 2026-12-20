@@ -72,30 +72,21 @@ abstract class QuizTestCase extends TestCase
         \App\Models\SystemSetting::where('setting_key', 'like', 'quiz\\_%')->delete();
     }
 
-    protected function quizCategory(): ExamCategory
-    {
-        return ExamCategory::firstOrCreate(
-            ['slug' => ExamCategory::QUIZ_SLUG],
-            ['name' => 'Quiz', 'is_real_exam' => false]
-        );
-    }
-
-    protected function makeQuiz(ExamCategory $category, array $overrides = []): Exam
+    /** A plain exam (a question bank source, or an exam to attempt). */
+    protected function makeExam(ExamCategory $category, array $overrides = []): Exam
     {
         return Exam::create(array_merge([
             'exam_title' => 'Solar System Challenge',
             'category_id' => $category->id,
-            'total_time' => 600, // seconds (10 minutes)
+            'total_time' => 60,
             'created_by' => User::factory()->create()->id,
             'is_active' => true,
             'audience' => 'public',
-            'active_from' => now()->subDay(),
-            'active_until' => now()->addDay(),
         ], $overrides));
     }
 
     /**
-     * Add a multiple-choice question to the quiz. $points is written both to
+     * Add a multiple-choice question to the exam. $points is written both to
      * the question and to the exam_questions pivot (the pivot is what the
      * authoritative scoring pipeline reads).
      */
@@ -175,12 +166,5 @@ abstract class QuizTestCase extends TestCase
 
             return ['question_id' => $question->id, 'selected_option_id' => $correct->id];
         })->values()->all();
-    }
-
-    protected function startQuiz(Exam $quiz): int
-    {
-        return $this->postJson("/api/v1/quizzes/{$quiz->id}/start")
-            ->assertOk()
-            ->json('attempt.id');
     }
 }

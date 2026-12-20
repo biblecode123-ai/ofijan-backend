@@ -720,7 +720,8 @@ class LiveQuizService
                         }
                     }
 
-                    $this->quiz->recordParticipation($uid);
+                    // Playing counts for the daily streak, with its milestones.
+                    $this->quiz->awardMilestone($uid, $this->quiz->recordParticipation($uid));
                     if ($league && $total > 0) {
                         $this->quiz->contributeToLeague($league, $uid, $total);
                     }

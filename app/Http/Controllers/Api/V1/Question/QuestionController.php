@@ -1304,18 +1304,6 @@ class QuestionController extends BaseController
         try {
             $question = Question::with(['topic', 'options', 'createdBy', 'exam.category'])->findOrFail($id);
 
-            $isQuiz = $question->exam && $question->exam->category && 
-                      in_array($question->exam->category->slug, ['quiz', 'daily-quiz']);
-
-            if ($isQuiz) {
-                $user = auth('sanctum')->user();
-                $isPremium = $user && $user->subscriptions()->where('status', 'active')->exists();
-
-                if (! $isPremium) {
-                    return $this->forbiddenResponse('Premium access required for quiz related questions.');
-                }
-            }
-
             $relatedIds = $question->related_questions ?? [];
             $relatedQuestions = [];
 

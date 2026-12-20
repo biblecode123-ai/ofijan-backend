@@ -88,37 +88,6 @@ class ExamAttemptService
             }
         }
 
-        if ($exam->isTimeExpired()) {
-            return [
-                'success' => false,
-                'message' => 'This Quiz has expired. The time limit has been reached.',
-                'exam' => [
-                    'id' => $exam->id,
-                    'title' => $exam->exam_title,
-                    'category' => $exam->category->name,
-                    'countdown_type' => $exam->category->countdown_type,
-                    'next_end_time' => $exam->category->getNextEndTime(),
-                ],
-                'status' => 422,
-            ];
-        }
-
-        if ($exam->isTimeLimitedQuiz()) {
-            $existingAttempt = ExamAttempt::where('user_id', $userId)
-                ->where('exam_id', $examId)
-                ->whereIn('status', ['started', 'in_progress', 'completed'])
-                ->first();
-
-            if ($existingAttempt) {
-                return [
-                    'success' => false,
-                    'message' => 'You can only attempt this quiz once. Your previous attempt is already recorded.',
-                    'existing_attempt' => $existingAttempt,
-                    'status' => 422,
-                ];
-            }
-        }
-
         $ongoingAttempt = ExamAttempt::where('user_id', $userId)
             ->where('exam_id', $examId)
             ->whereIn('status', ['started', 'in_progress'])
@@ -158,10 +127,7 @@ class ExamAttemptService
             'reference_id' => $attempt->id,
             'metadata' => [
                 'exam_category' => $exam->category->name,
-                'is_time_limited' => $exam->isTimeLimitedQuiz(),
                 'time_limit_minutes' => $effectiveTimeLimit,
-                'has_countdown' => $exam->hasCountdownEnabled(),
-                'remaining_seconds' => $exam->getRemainingTimeSeconds(),
             ],
         ]);
 
@@ -172,11 +138,6 @@ class ExamAttemptService
                 'id' => $exam->id,
                 'title' => $exam->exam_title,
                 'effective_time_limit' => $effectiveTimeLimit,
-                'is_time_limited_quiz' => $exam->isTimeLimitedQuiz(),
-                'has_countdown' => $exam->hasCountdownEnabled(),
-                'remaining_time_seconds' => $exam->getRemainingTimeSeconds(),
-                'next_end_time' => $exam->category->getNextEndTime(),
-                'formatted_remaining_time' => $exam->category->getFormattedRemainingTime(),
             ],
         ];
     }

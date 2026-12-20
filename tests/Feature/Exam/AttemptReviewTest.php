@@ -8,7 +8,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\Exam\AttemptReviewEnricher;
 use App\Services\Question\QuestionRevisionService;
-use App\Services\Quiz\QuizService;
+use App\Models\StudentAnswer;
 use App\Services\ShortNote\ShortNoteWorkflowService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -17,10 +17,10 @@ use Tests\Feature\Question\Concerns\BuildsQuestionSchema;
 use Tests\TestCase;
 
 /**
- * The student's review of a finished attempt: the version they answered,
- * every curriculum place named with the main one first, related published
- * notes only, unanswered kept apart from wrong, and capped attempts never
- * receiving answers for questions they were not allowed to see.
+ * What the attempt review adds to each question (AttemptReviewEnricher, used
+ * by the exam result page): the version the student answered, every
+ * curriculum place named with the main one first, related published notes
+ * only, and capped attempts never reviewing questions they could not see.
  */
 class AttemptReviewTest extends TestCase
 {
@@ -116,12 +116,12 @@ class AttemptReviewTest extends TestCase
         ]);
     }
 
-    private function review(ExamAttempt $attempt): array
+    /** The enricher's extras per question id, for the student's answers. */
+    private function review(array $questionIds): array
     {
-        $method = new \ReflectionMethod(QuizService::class, 'reviewQuestions');
-        $method->setAccessible(true);
+        $answers = StudentAnswer::where('attempt_id', 50)->get()->keyBy('question_id');
 
-        return $method->invoke(app(QuizService::class), $attempt);
+        return app(AttemptReviewEnricher::class)->enrich($questionIds, $answers, $this->student());
     }
 
     public function test_a_question_in_two_topics_lists_both_places_named_with_the_main_one_first(): void
@@ -141,9 +141,8 @@ class AttemptReviewTest extends TestCase
         ]);
         $this->answer($q, 'A', false);
 
-        $row = $this->review($this->attempt())[0];
+        $row = $this->review([$q])[$q];
 
-        $this->assertSame('incorrect', $row['answer_status']);
         $this->assertCount(2, $row['places']);
         $this->assertSame('primary', $row['places'][0]['role']);
         $this->assertSame('Fundamentals › Vital signs › Blood pressure', $row['places'][0]['label']);
@@ -164,34 +163,16 @@ class AttemptReviewTest extends TestCase
         DB::table('question_options')->where('question_id', $q)->update(['is_correct' => false]);
         DB::table('question_options')->where('question_id', $q)->where('option_label', 'D')->update(['is_correct' => true, 'option_text' => 'Option D (new)']);
 
-        $rows = collect($this->review($this->attempt()))->keyBy('question_id');
+        $rows = $this->review([$q, $untouched]);
 
-        $changed = $rows[$q];
+        $changed = $rows[$q]['answered_version'];
         $this->assertSame('Old wording', $changed['question_text']);
         $this->assertSame('Because.', $changed['explanation']);
-        $this->assertSame(['revision_number' => 1, 'changed_since_answered' => true], $changed['version']);
+        $this->assertSame(1, $changed['revision_number']);
         $correct = collect($changed['options'])->firstWhere('is_correct', true);
-        $this->assertSame('Option B', $correct['option_text']);
-        $this->assertTrue(collect($changed['options'])->firstWhere('selected', true)['is_correct']);
-        $this->assertSame('correct', $changed['answer_status']);
+        $this->assertSame('Option B', $correct['text']);
 
-        $this->assertNull($rows[$untouched]['version']);
-        $this->assertSame('Never edited', $rows[$untouched]['question_text']);
-    }
-
-    public function test_unanswered_is_kept_apart_from_incorrect(): void
-    {
-        $a = $this->makeQuestion('Answered wrong');
-        $b = $this->makeQuestion('Skipped');
-        $c = $this->makeQuestion('Never opened');
-        $this->answer($a, 'A', false);
-        $this->answer($b, null, false);
-
-        $status = collect($this->review($this->attempt()))->pluck('answer_status', 'question_id');
-
-        $this->assertSame('incorrect', $status[$a]);
-        $this->assertSame('unanswered', $status[$b]);
-        $this->assertSame('unanswered', $status[$c]);
+        $this->assertNull($rows[$untouched]['answered_version']);
     }
 
     public function test_related_notes_are_published_notes_the_student_may_open_closest_first(): void
@@ -204,7 +185,7 @@ class AttemptReviewTest extends TestCase
         $this->note('Hidden BP note', ['is_active' => false]);
         $this->note('Pharmacy note', ['department_id' => 8, 'course_id' => 9, 'chapter_id' => 10, 'topic_id' => 11]);
 
-        $notes = $this->review($this->attempt())[0]['related_notes'];
+        $notes = $this->review([$q])[$q]['related_notes'];
 
         $this->assertSame([$topicNote, $chapterNote], array_column($notes, 'id'));
         $this->assertSame(['topic', 'chapter'], array_column($notes, 'match_level'));
@@ -216,10 +197,10 @@ class AttemptReviewTest extends TestCase
         $locked = $this->makeQuestion('Premium question');
         $this->answer($seen, 'B', true);
 
-        $rows = $this->review($this->attempt(['access_question_ids' => [$seen]]));
+        $examQuestions = collect([(object) ['question_id' => $seen], (object) ['question_id' => $locked]]);
+        $rows = AttemptReviewEnricher::onlyAllowed($this->attempt(['access_question_ids' => [$seen]]), $examQuestions);
 
-        $this->assertSame([$seen], array_column($rows, 'question_id'));
-        $this->assertNotContains($locked, array_column($rows, 'question_id'));
+        $this->assertSame([$seen], $rows->pluck('question_id')->values()->all());
     }
 
     public function test_enricher_never_fails_the_review_without_mappings_or_notes_tables(): void
@@ -230,11 +211,11 @@ class AttemptReviewTest extends TestCase
         $q = $this->makeQuestion('Plain');
         $this->answer($q, 'B', true);
 
-        $rows = $this->review($this->attempt());
+        $rows = $this->review([$q]);
 
         $this->assertCount(1, $rows);
-        $this->assertSame([], $rows[0]['related_notes']);
-        $this->assertSame('Fundamentals › Vital signs › Blood pressure', $rows[0]['places'][0]['label']);
+        $this->assertSame([], $rows[$q]['related_notes']);
+        $this->assertSame('Fundamentals › Vital signs › Blood pressure', $rows[$q]['places'][0]['label']);
     }
 
     public function test_only_allowed_keeps_every_row_for_an_uncapped_attempt(): void

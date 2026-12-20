@@ -54,9 +54,7 @@ class HomepageService
         $exams = Exam::query()
             ->with(['category:id,name,slug'])
             ->withCount('questions')
-            ->whereHas('category', function ($q) {
-                $q->whereNotIn('slug', ['quiz', 'daily-quiz']);
-            })
+            ->has('category')
             ->whereNull('deleted_at')
             ->where('is_active', true)
             ->withCount(['examAttempts as attempts_count' => function ($query) {
@@ -99,7 +97,7 @@ class HomepageService
     private function getCategories(): array
     {
         $categories = ExamCategory::query()
-            ->whereNotIn('slug', ['quiz', 'realexam', 'real-exam', 'daily-quiz'])
+            ->whereNotIn('slug', ['realexam', 'real-exam'])
             ->whereHas('exams', function ($query) {
                 $query->whereNull('deleted_at');
             })
@@ -136,9 +134,7 @@ class HomepageService
         $exams = Exam::query()
             ->with(['category:id,name,slug'])
             ->withCount('questions')
-            ->whereHas('category', function ($q) {
-                $q->whereNotIn('slug', ['quiz', 'daily-quiz']);
-            })
+            ->has('category')
             ->whereNull('deleted_at')
             ->orderByDesc('created_at')
             ->limit(100)

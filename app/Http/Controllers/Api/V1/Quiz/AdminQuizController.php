@@ -31,21 +31,15 @@ class AdminQuizController extends BaseController
         return response()->json([
             'success' => true,
             // memberships_count = current members only (removed members keep
-            // an inactive row); quizzes_count = quizzes linked to the league
-            // (the CMS leagues table shows both).
-            'data' => League::withCount(array_merge([
+            // an inactive row); quizzes_count = standalone quizzes linked to
+            // the league (the CMS leagues table shows both).
+            'data' => League::withCount([
                 'memberships' => fn ($q) => $q->where('is_active', true),
-                'exams as quizzes_count',
-            ], \App\Services\StandaloneQuiz\StandaloneQuizRewards::supported() ? [
-                'standaloneQuizzes as standalone_quizzes_count',
-            ] : []))
+                'standaloneQuizzes as quizzes_count',
+            ])
                 ->orderBy('tier_order')
                 ->orderBy('name')
-                ->get()
-                // quizzes_count covers both kinds of quiz linked to the league.
-                ->each(function (League $league) {
-                    $league->quizzes_count = (int) $league->quizzes_count + (int) ($league->standalone_quizzes_count ?? 0);
-                }),
+                ->get(),
         ]);
     }
 
@@ -147,20 +141,6 @@ class AdminQuizController extends BaseController
         QuizRules::save($validated);
 
         return response()->json(['success' => true, 'message' => 'Quiz rules saved.', 'data' => QuizRules::all()]);
-    }
-
-    /** Ranking for one quiz, with full names (staff only). */
-    public function quizLeaderboard(Request $request, $id)
-    {
-        $exam = \App\Models\Exam::with('category')->findOrFail($id);
-        if (! $exam->isQuiz()) {
-            return response()->json(['success' => false, 'message' => 'This exam is not a Quiz.'], 422);
-        }
-
-        return response()->json([
-            'success' => true,
-            'data' => app(QuizService::class)->quizLeaderboard($exam, (int) $request->get('limit', 100)),
-        ]);
     }
 
     /* ------------------------------------------------------------------
@@ -330,77 +310,5 @@ class AdminQuizController extends BaseController
         $milestone->delete();
 
         return response()->json(['success' => true, 'message' => 'Streak milestone deleted.']);
-    }
-
-    /* ------------------------------------------------------------------
-     | Standalone Quizzes
-     | ------------------------------------------------------------------ */
-
-    public function standaloneQuizzes(Request $request)
-    {
-        $categoryId = \App\Models\ExamCategory::where('slug', 'quiz')->value('id');
-        $query = \App\Models\Exam::query();
-        if ($categoryId) {
-            $query->where('exam_category_id', $categoryId);
-        }
-        return response()->json([
-            'success' => true,
-            'data' => $query->with('category', 'questions')->latest()->paginate(20),
-        ]);
-    }
-
-    public function storeStandaloneQuiz(Request $request)
-    {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'duration' => 'nullable|integer',
-            'pass_mark' => 'nullable|numeric',
-        ]);
-
-        $category = \App\Models\ExamCategory::firstOrCreate(
-            ['slug' => 'quiz'],
-            ['name' => 'Quiz', 'description' => 'Standalone quiz category']
-        );
-
-        $quiz = \App\Models\Exam::create([
-            'title' => $request->title,
-            'description' => $request->description,
-            'exam_category_id' => $category->id,
-            'duration' => $request->input('duration', 30),
-            'pass_mark' => $request->input('pass_mark', 50),
-            'is_active' => $request->boolean('is_active', true),
-        ]);
-
-        return response()->json(['success' => true, 'data' => $quiz], 201);
-    }
-
-    public function showStandaloneQuiz($id)
-    {
-        $quiz = \App\Models\Exam::with('category', 'questions', 'questions.options')->findOrFail($id);
-        return response()->json(['success' => true, 'data' => $quiz]);
-    }
-
-    public function updateStandaloneQuiz(Request $request, $id)
-    {
-        $quiz = \App\Models\Exam::findOrFail($id);
-        $request->validate([
-            'title' => 'sometimes|string|max:255',
-            'description' => 'nullable|string',
-            'duration' => 'sometimes|integer',
-            'pass_mark' => 'sometimes|numeric',
-        ]);
-
-        $quiz->update($request->only(['title', 'description', 'duration', 'pass_mark', 'is_active']));
-
-        return response()->json(['success' => true, 'data' => $quiz]);
-    }
-
-    public function destroyStandaloneQuiz($id)
-    {
-        $quiz = \App\Models\Exam::findOrFail($id);
-        $quiz->delete();
-
-        return response()->json(['success' => true, 'message' => 'Standalone quiz deleted.']);
     }
 }

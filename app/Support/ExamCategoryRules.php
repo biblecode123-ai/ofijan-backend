@@ -9,8 +9,8 @@ use App\Models\ExamCategory;
  * Category → attempt-mode business rules, enforced server-side.
  *
  * The exam_modes catalog (study / test / gaming / real_state) is the only
- * source of mode identity — never numeric IDs. Quiz categories accept ONLY
- * Gaming Mode (spec §3); Real Exam categories accept ONLY Real Exam Mode.
+ * source of mode identity — never numeric IDs. Real Exam categories accept
+ * ONLY Real Exam Mode.
  * Everything else keeps the category's default set.
  *
  * Used by ExamController (store/update) so the CMS cannot persist an
@@ -26,10 +26,6 @@ class ExamCategoryRules
     public static function allowedModeNames(ExamCategory $category): array
     {
         $slug = strtolower((string) $category->slug);
-
-        if ($slug === ExamCategory::QUIZ_SLUG) {
-            return ['gaming'];
-        }
 
         if ($slug === 'real-exam' || $category->is_real_exam) {
             return ['real_state'];
@@ -83,18 +79,9 @@ class ExamCategoryRules
             return false;
         }
 
-        $fromQuiz = $exam->category && $exam->category->isQuizCategory();
-        $toQuiz = $newCategory->isQuizCategory();
-
         // Any category change on an exam that already has attempts would
         // change the meaning of that history (mode set, attempt rules,
         // availability semantics). Block it with a clear message instead.
-        if ($exam->examAttempts()->exists()) {
-            return true;
-        }
-
-        // Even without attempts, a quiz → non-quiz (or reverse) conversion
-        // flips gaming-only/one-attempt semantics — allowed only when clean.
-        return $fromQuiz !== $toQuiz;
+        return $exam->examAttempts()->exists();
     }
 }

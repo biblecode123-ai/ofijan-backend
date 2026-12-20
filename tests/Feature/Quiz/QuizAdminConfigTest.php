@@ -83,7 +83,6 @@ class QuizAdminConfigTest extends QuizTestCase
 
     public function test_student_can_join_a_league(): void
     {
-        $category = $this->quizCategory();
         $league = League::create(['name' => 'Science League', 'slug' => 'science', 'is_active' => true]);
         $student = $this->makeStudent();
 
