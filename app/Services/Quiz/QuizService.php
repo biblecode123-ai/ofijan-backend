@@ -380,12 +380,13 @@ class QuizService
 
         $questionXp = 0;
         $awardedCount = 0;
-        StudentAnswer::where('attempt_id', $attempt->id)->get()->each(function (StudentAnswer $answer) use ($attempt, $exam, $leagueIdForAwards, &$questionXp, &$awardedCount) {
+        $xpPerPoint = QuizRules::int('quiz_xp_per_correct_point');
+        StudentAnswer::where('attempt_id', $attempt->id)->get()->each(function (StudentAnswer $answer) use ($attempt, $exam, $leagueIdForAwards, $xpPerPoint, &$questionXp, &$awardedCount) {
             if (! $answer->is_correct) {
                 return;
             }
 
-            $points = (int) ($answer->points ?? 1);
+            $points = max(1, (int) ($answer->points ?? 1)) * $xpPerPoint;
             $questionXp += $points;
 
             if ($this->award([
@@ -405,6 +406,14 @@ class QuizService
         $result['question_xp'] = $questionXp;
         $result['xp_awarded_count'] = $awardedCount;
 
+        // 3b) Quiz bonuses (Kahoot / Duolingo style): finishing, answer
+        //     streak, speed and perfect score. Each is its own ledger row
+        //     with its own idempotency key.
+        $bonuses = $this->awardQuizBonuses($attempt, $exam, $leagueIdForAwards);
+        $bonusXp = array_sum(array_column($bonuses, 'xp'));
+        $result['bonuses'] = $bonuses;
+        $result['bonus_xp'] = $bonusXp;
+
         // 4) Participation streak (a finalized attempt counts regardless
         //    of score — participation is separate from correctness).
         $streak = $this->recordParticipation($attempt->user_id);
@@ -418,7 +427,7 @@ class QuizService
 
         // 6) Optional League contribution (only for active members of the
         //    quiz's specific league).
-        $league = $this->recordLeagueContribution($attempt, $exam, $questionXp);
+        $league = $this->recordLeagueContribution($attempt, $exam, $questionXp + $bonusXp);
         $result['league'] = $league['league'];
         $result['league_points'] = $league['points'];
 
@@ -429,7 +438,9 @@ class QuizService
         $result['general_rank'] = $this->generalRank($attempt->user_id, 'all_time');
         $result['general_rank_daily'] = $this->generalRank($attempt->user_id, 'daily');
 
-        $result['total_xp_this_quiz'] = $questionXp + $milestone['xp'];
+        $result['streak_freeze_awarded'] = $milestone['freezes'] ?? 0;
+        $result['total_xp_this_quiz'] = $questionXp + $bonusXp + $milestone['xp'];
+        $result['quiz_rank'] = $this->quizRank($exam, $attempt->user_id);
 
         return $result;
     }
@@ -453,7 +464,7 @@ class QuizService
         // through another start route can't earn the quiz's XP again.
         $alreadyRewarded = XpAward::where('user_id', $attempt->user_id)
             ->where('exam_id', $exam->id)
-            ->where('source_type', XpAward::SOURCE_QUESTION_CORRECT)
+            ->whereIn('source_type', array_merge([XpAward::SOURCE_QUESTION_CORRECT], XpAward::QUIZ_BONUS_SOURCES))
             ->where('idempotency_key', 'like', 'quiz:%')
             ->where('idempotency_key', 'not like', "quiz:{$attempt->id}:%")
             ->exists();
@@ -479,6 +490,10 @@ class QuizService
         return [
             'question_xp' => 0,
             'xp_awarded_count' => 0,
+            'bonuses' => [],
+            'bonus_xp' => 0,
+            'streak_freeze_awarded' => 0,
+            'quiz_rank' => null,
             'streak' => null,
             'streak_reward_xp' => 0,
             'milestone_awarded' => false,
@@ -534,6 +549,8 @@ class QuizService
 
     public function recordParticipation(int $userId): array
     {
+        $freezes = static::supportsStreakFreezes();
+
         // Lock the streak row so two concurrent finalizes (different quiz
         // attempts, same student) serialize their read-modify-write.
         $streak = Streak::where('user_id', $userId)->lockForUpdate()->first();
@@ -554,26 +571,44 @@ class QuizService
             }
         }
 
-        $today = now()->toDateString();
-        $last = $streak->last_active_date ? $streak->last_active_date->toDateString() : null;
+        $today = now()->startOfDay();
+        $last = $streak->last_active_date ? $streak->last_active_date->copy()->startOfDay() : null;
+        $freezesUsed = 0;
 
-        if ($last === $today) {
+        if ($last && $last->equalTo($today)) {
             // Already counted today — no change.
-        } elseif ($last === now()->subDay()->toDateString()) {
-            $streak->current_streak = (int) $streak->current_streak + 1;
+        } elseif ($last && $last->lt($today)) {
+            $missed = (int) $last->diffInDays($today) - 1;
+            $available = $freezes ? (int) $streak->freezes_available : 0;
+
+            if ($missed === 0) {
+                $streak->current_streak = (int) $streak->current_streak + 1;
+            } elseif ($missed <= $available && (int) $streak->current_streak > 0) {
+                // Streak freeze (Duolingo): each freeze covers one missed
+                // day, so the streak carries on instead of resetting.
+                $freezesUsed = $missed;
+                $streak->freezes_available = $available - $missed;
+                $streak->freezes_used_total = (int) $streak->freezes_used_total + $missed;
+                $streak->last_freeze_used_on = $today->copy()->subDay()->toDateString();
+                $streak->current_streak = (int) $streak->current_streak + 1;
+            } else {
+                $streak->current_streak = 1;
+            }
         } else {
-            // First participation, or a missed day reset the streak.
+            // First participation (or a clock oddity): start a new streak.
             $streak->current_streak = 1;
         }
 
         $streak->longest_streak = max((int) $streak->longest_streak, (int) $streak->current_streak);
-        $streak->last_active_date = $today;
+        $streak->last_active_date = $today->toDateString();
         $streak->save();
 
         return [
             'current_streak' => (int) $streak->current_streak,
             'longest_streak' => (int) $streak->longest_streak,
-            'last_active_date' => $today,
+            'last_active_date' => $today->toDateString(),
+            'freezes_available' => $freezes ? (int) $streak->freezes_available : 0,
+            'freezes_used_now' => $freezesUsed,
         ];
     }
 
@@ -581,13 +616,14 @@ class QuizService
      * Award a streak milestone when the current streak hits a configured
      * milestone. Idempotent per streak cycle: a milestone can only be earned
      * again after the streak resets and a new cycle reaches it again.
+     * A milestone can also grant streak freezes, up to the configured cap.
      *
-     * @return array{awarded: bool, xp: int, milestone: ?array}
+     * @return array{awarded: bool, xp: int, freezes: int, milestone: ?array}
      */
     public function awardMilestone(int $userId, array $streak, ?int $examId = null): array
     {
         $current = (int) ($streak['current_streak'] ?? 0);
-        $none = ['awarded' => false, 'xp' => 0, 'milestone' => null];
+        $none = ['awarded' => false, 'xp' => 0, 'freezes' => 0, 'milestone' => null];
 
         if ($current < 1) {
             return $none;
@@ -618,16 +654,252 @@ class QuizService
             'idempotency_key' => $key,
         ]);
 
+        $freezesGranted = 0;
+        if ($awarded && static::supportsStreakFreezes() && (int) ($milestone->reward_freezes ?? 0) > 0) {
+            $cap = QuizRules::int('quiz_streak_freeze_max');
+            $row = Streak::where('user_id', $userId)->lockForUpdate()->first();
+            if ($row) {
+                $before = (int) $row->freezes_available;
+                $row->freezes_available = min($cap, $before + (int) $milestone->reward_freezes);
+                $row->save();
+                $freezesGranted = max(0, (int) $row->freezes_available - $before);
+            }
+        }
+
         return [
             'awarded' => $awarded,
             'xp' => $awarded ? (int) $milestone->reward_xp : 0,
+            'freezes' => $freezesGranted,
             'milestone' => $awarded ? [
                 'id' => $milestone->id,
                 'name' => $milestone->name,
                 'required_days' => $milestone->required_days,
                 'reward_xp' => (int) $milestone->reward_xp,
+                'reward_freezes' => (int) ($milestone->reward_freezes ?? 0),
             ] : null,
         ];
+    }
+
+    /* ------------------------------------------------------------------
+     | Quiz bonuses
+     | ------------------------------------------------------------------ */
+
+    /**
+     * Bonus XP for one graded quiz attempt, all computed on the server from
+     * the stored answers and the server clock:
+     *
+     *  - QUIZ_COMPLETED: flat XP for finishing (Duolingo lesson XP).
+     *  - ANSWER_STREAK: per correct answer from the 3rd in a row, in the
+     *    quiz's question order (Kahoot answer streak), capped.
+     *  - SPEED_BONUS: up to N XP, scaled by accuracy and the share of the
+     *    quiz time left, only above a minimum accuracy (Kahoot speed).
+     *  - PERFECT_SCORE: every question correct.
+     *
+     * @return array<int, array{type: string, label: string, xp: int}>
+     */
+    public function awardQuizBonuses(ExamAttempt $attempt, Exam $exam, ?int $leagueId): array
+    {
+        $plan = $this->planQuizBonuses($attempt, $exam);
+        $out = [];
+
+        foreach ($plan as $bonus) {
+            if ($bonus['xp'] <= 0) {
+                continue;
+            }
+
+            $this->award([
+                'user_id' => $attempt->user_id,
+                'source_type' => $bonus['type'],
+                'source_id' => $exam->id,
+                'xp_amount' => $bonus['xp'],
+                'description' => $bonus['label'].' in "'.$exam->exam_title.'"',
+                'exam_id' => $exam->id,
+                'league_id' => $leagueId,
+                'idempotency_key' => "quiz:{$attempt->id}:bonus:".strtolower($bonus['type']),
+            ]);
+
+            $out[] = $bonus;
+        }
+
+        return $out;
+    }
+
+    /** Bonus amounts for an attempt, without writing anything. */
+    public function planQuizBonuses(ExamAttempt $attempt, Exam $exam): array
+    {
+        $total = (int) ($attempt->total_questions ?? 0);
+        $correct = (int) ($attempt->correct_answers ?? 0);
+
+        // Correctness in the quiz's own question order.
+        $order = DB::table('exam_questions')
+            ->where('exam_id', $exam->id)
+            ->orderBy('order_number')
+            ->orderBy('id')
+            ->pluck('question_id')
+            ->all();
+        $answers = StudentAnswer::where('attempt_id', $attempt->id)->pluck('is_correct', 'question_id');
+
+        if ($total <= 0) {
+            $total = count($order);
+        }
+
+        $bonuses = [];
+
+        $bonuses[] = [
+            'type' => XpAward::SOURCE_QUIZ_COMPLETED,
+            'label' => 'Quiz finished',
+            'xp' => QuizRules::int('quiz_participation_xp'),
+        ];
+
+        // Answer streak: +N for each correct answer from the third in a row.
+        $perAnswer = QuizRules::int('quiz_answer_streak_xp');
+        $run = 0;
+        $streakXp = 0;
+        $bestRun = 0;
+        foreach ($order as $questionId) {
+            if ((bool) ($answers[$questionId] ?? false)) {
+                $run++;
+                $bestRun = max($bestRun, $run);
+                if ($run >= 3) {
+                    $streakXp += $perAnswer;
+                }
+            } else {
+                $run = 0;
+            }
+        }
+        $bonuses[] = [
+            'type' => XpAward::SOURCE_ANSWER_STREAK,
+            'label' => $bestRun >= 3 ? "{$bestRun} correct in a row" : 'Answer streak',
+            'xp' => min($streakXp, QuizRules::int('quiz_answer_streak_max_xp')),
+        ];
+
+        // Speed: share of the quiz time left, scaled by accuracy. Uses the
+        // server-stamped start and completion times only.
+        $accuracy = $total > 0 ? $correct / $total : 0.0;
+        $duration = (int) (method_exists($exam, 'getDurationSeconds') ? $exam->getDurationSeconds() : 0);
+        $speedXp = 0;
+        if ($duration > 0 && $attempt->start_time && $attempt->completed_at && ! $attempt->time_expired
+            && $accuracy * 100 >= QuizRules::int('quiz_speed_bonus_min_accuracy') && $correct > 0) {
+            $used = max(0, (int) $attempt->start_time->diffInSeconds($attempt->completed_at));
+            $left = max(0.0, 1 - ($used / $duration));
+            $speedXp = (int) round(QuizRules::int('quiz_speed_bonus_max_xp') * $left * $accuracy);
+        }
+        $bonuses[] = [
+            'type' => XpAward::SOURCE_SPEED_BONUS,
+            'label' => 'Speed bonus',
+            'xp' => $speedXp,
+        ];
+
+        $bonuses[] = [
+            'type' => XpAward::SOURCE_PERFECT_SCORE,
+            'label' => 'Perfect score',
+            'xp' => ($total > 0 && $correct >= $total) ? QuizRules::int('quiz_perfect_score_xp') : 0,
+        ];
+
+        return $bonuses;
+    }
+
+    /* ------------------------------------------------------------------
+     | Per-quiz ranking (Kahoot podium)
+     | ------------------------------------------------------------------ */
+
+    /**
+     * Ranking for one quiz: each student's first finished attempt, ordered by
+     * correct answers, then points, then less time used, then who finished
+     * first. Every row gets its own place, like a quiz show podium.
+     */
+    public function quizLeaderboard(Exam $exam, int $limit = 50): array
+    {
+        $rows = $this->quizRankingQuery($exam)->get();
+
+        $ranked = [];
+        $seen = [];
+        foreach ($rows as $row) {
+            if (isset($seen[$row->user_id])) {
+                continue;
+            }
+            $seen[$row->user_id] = true;
+            $ranked[] = $row;
+        }
+
+        $userIds = array_map(fn ($r) => (int) $r->user_id, $ranked);
+        $names = User::whereIn('id', $userIds)->pluck('name', 'id');
+        $xp = XpAward::whereIn('user_id', $userIds)
+            ->where('exam_id', $exam->id)
+            ->where('idempotency_key', 'like', 'quiz:%')
+            ->selectRaw('user_id, SUM(xp_amount) as xp')
+            ->groupBy('user_id')
+            ->pluck('xp', 'user_id');
+
+        $out = [];
+        foreach (array_slice($ranked, 0, max(1, min($limit, 200))) as $i => $row) {
+            $out[] = [
+                'rank' => $i + 1,
+                'user_id' => (int) $row->user_id,
+                'name' => $names->get($row->user_id),
+                'correct_answers' => (int) $row->correct_answers,
+                'total_questions' => (int) $row->total_questions,
+                'score' => round((float) $row->score, 1),
+                'time_used_seconds' => (int) $row->time_used_seconds,
+                'xp' => (int) ($xp[$row->user_id] ?? 0),
+                'finished_at' => $row->completed_at ? Carbon::parse($row->completed_at)->toIso8601String() : null,
+            ];
+        }
+
+        return ['rows' => $out, 'total_players' => count($ranked)];
+    }
+
+    /** The student's place on a quiz's ranking, or null if not on it. */
+    public function quizRank(Exam $exam, int $userId): ?int
+    {
+        $position = 0;
+        $seen = [];
+        foreach ($this->quizRankingQuery($exam)->get(['user_id']) as $row) {
+            if (isset($seen[$row->user_id])) {
+                continue;
+            }
+            $seen[$row->user_id] = true;
+            $position++;
+            if ((int) $row->user_id === $userId) {
+                return $position;
+            }
+        }
+
+        return null;
+    }
+
+    private function quizRankingQuery(Exam $exam)
+    {
+        $driver = DB::connection()->getDriverName();
+        $timeUsed = $driver === 'sqlite'
+            ? "CAST((julianday(completed_at) - julianday(start_time)) * 86400 AS INTEGER)"
+            : 'GREATEST(0, TIMESTAMPDIFF(SECOND, start_time, completed_at))';
+
+        return DB::table('exam_attempts')
+            ->where('exam_id', $exam->id)
+            ->where('status', 'completed')
+            ->whereNotNull('completed_at')
+            ->whereNull('deleted_at')
+            // Only attempts started while the quiz was open count.
+            ->when($exam->active_from, fn ($q) => $q->where('start_time', '>=', $exam->active_from))
+            ->when($exam->active_until, fn ($q) => $q->where('start_time', '<=', $exam->active_until))
+            ->select([
+                'id', 'user_id', 'correct_answers', 'total_questions', 'score', 'points', 'completed_at',
+                DB::raw("COALESCE({$timeUsed}, 0) as time_used_seconds"),
+            ])
+            ->orderByDesc('correct_answers')
+            ->orderByDesc('points')
+            ->orderBy('time_used_seconds')
+            ->orderBy('completed_at')
+            ->orderBy('id');
+    }
+
+    private static ?bool $freezeColumns = null;
+
+    /** Streak freezes need the 2026_12_20 migration; skip them until it has run. */
+    public static function supportsStreakFreezes(): bool
+    {
+        return static::$freezeColumns ??= \Illuminate\Support\Facades\Schema::hasColumn('streaks', 'freezes_available');
     }
 
     /* ------------------------------------------------------------------
@@ -822,23 +1094,82 @@ class QuizService
 
     public function leagueLeaderboard(League $league, string $period = 'all_time', int $limit = 50): array
     {
-        [$start] = $this->leaguePeriodWindows()[$period] ?? $this->leaguePeriodWindows()['all_time'];
+        return array_map(fn ($row) => [
+            'rank' => $row['rank'],
+            'previous_rank' => $row['previous_rank'],
+            'movement' => $row['movement'],
+            'user' => ['id' => $row['user_id'], 'name' => $row['name']],
+            'total_xp' => $row['total_xp'],
+            'quizzes_completed' => $row['quizzes_completed'],
+        ], $this->leagueBoard($league, $period, $limit)['rows']);
+    }
 
-        return LeagueLeaderboard::where('league_id', $league->id)
+    /**
+     * One league's board for a period window: ranked rows with movement,
+     * the window dates and the number of students on it.
+     *
+     * @return array{period: string, period_start: string, period_end: string, total: int, rows: array}
+     */
+    public function leagueBoard(League $league, string $period = 'all_time', int $limit = 50): array
+    {
+        $windows = $this->leaguePeriodWindows();
+        [$start, $end] = $windows[$period] ?? $windows['all_time'];
+
+        $base = LeagueLeaderboard::where('league_id', $league->id)
             ->where('period_type', $period)
-            ->whereDate('period_start', $start->toDateString())
-            ->with('user:id,name')
+            ->whereDate('period_start', $start->toDateString());
+
+        $total = (clone $base)->count();
+
+        $rows = $base->with('user:id,name')
             ->orderByDesc('total_xp')
+            ->orderByDesc('quizzes_completed')
+            ->orderBy('id')
             ->limit(max(1, min($limit, 200)))
             ->get()
-            ->map(fn ($row) => [
+            ->map(fn (LeagueLeaderboard $row) => [
                 'rank' => (int) $row->rank,
-                'user' => ['id' => $row->user?->id, 'name' => $row->user?->name],
+                'previous_rank' => $row->previous_rank !== null ? (int) $row->previous_rank : null,
+                'movement' => $row->movement(),
+                'user_id' => (int) $row->user_id,
+                'name' => $row->user?->name,
                 'total_xp' => (int) $row->total_xp,
                 'quizzes_completed' => (int) $row->quizzes_completed,
             ])
             ->values()
             ->toArray();
+
+        return [
+            'period' => $period,
+            'period_start' => $start->toDateString(),
+            'period_end' => $end->toDateString(),
+            'total' => $total,
+            'rows' => $rows,
+        ];
+    }
+
+    /** The student's own row on a league board, or null. */
+    public function leagueBoardRow(League $league, int $userId, string $period = 'all_time'): ?array
+    {
+        $windows = $this->leaguePeriodWindows();
+        [$start] = $windows[$period] ?? $windows['all_time'];
+
+        $row = LeagueLeaderboard::where('league_id', $league->id)
+            ->where('user_id', $userId)
+            ->where('period_type', $period)
+            ->whereDate('period_start', $start->toDateString())
+            ->with('user:id,name')
+            ->first();
+
+        return $row ? [
+            'rank' => (int) $row->rank,
+            'previous_rank' => $row->previous_rank !== null ? (int) $row->previous_rank : null,
+            'movement' => $row->movement(),
+            'user_id' => (int) $row->user_id,
+            'name' => $row->user?->name,
+            'total_xp' => (int) $row->total_xp,
+            'quizzes_completed' => (int) $row->quizzes_completed,
+        ] : null;
     }
 
     public function leagueRank(int $leagueId, int $userId, string $period = 'all_time'): ?int
@@ -903,6 +1234,27 @@ class QuizService
         $withheldCode = $this->awardWithheldReason($attempt, $exam, checkHidden: false);
 
         $streak = Streak::where('user_id', $attempt->user_id)->first();
+
+        // Bonus rows written for this attempt (finish, answer streak, speed,
+        // perfect score), read back from the ledger.
+        $bonusRows = XpAward::where('user_id', $attempt->user_id)
+            ->where('idempotency_key', 'like', "quiz:{$attempt->id}:bonus:%")
+            ->get(['source_type', 'xp_amount', 'description']);
+        $bonusLabels = collect($exam ? $this->planQuizBonuses($attempt, $exam) : [])->pluck('label', 'type');
+        $bonuses = collect(XpAward::QUIZ_BONUS_SOURCES)
+            ->map(function ($type) use ($bonusRows, $bonusLabels) {
+                $row = $bonusRows->firstWhere('source_type', $type);
+
+                return $row ? [
+                    'type' => $type,
+                    'label' => $bonusLabels->get($type, $type),
+                    'xp' => (int) $row->xp_amount,
+                ] : null;
+            })
+            ->filter()
+            ->values()
+            ->all();
+        $bonusXp = array_sum(array_column($bonuses, 'xp'));
 
         // Milestone awards are stamped with the triggering exam_id, so a
         // replayed submit can still report the reward that was granted.
@@ -990,10 +1342,13 @@ class QuizService
             'xp_awarded_count' => (int) XpAward::where('user_id', $attempt->user_id)
                 ->where('idempotency_key', 'like', "quiz:{$attempt->id}:question:%")
                 ->count(),
+            'bonuses' => $bonuses,
+            'bonus_xp' => $bonusXp,
             'streak' => $streak ? [
                 'current_streak' => (int) $streak->current_streak,
                 'longest_streak' => (int) $streak->longest_streak,
                 'last_active_date' => $streak->last_active_date ? $streak->last_active_date->toDateString() : null,
+                'freezes_available' => static::supportsStreakFreezes() ? (int) $streak->freezes_available : 0,
             ] : null,
             'streak_reward_xp' => $milestoneXp,
             'milestone_awarded' => $milestoneXp > 0,
@@ -1005,7 +1360,8 @@ class QuizService
             'league_rank' => $leagueRank,
             'general_rank' => $this->generalRank($attempt->user_id, 'all_time'),
             'general_rank_daily' => $this->generalRank($attempt->user_id, 'daily'),
-            'total_xp_this_quiz' => $questionXp + $milestoneXp,
+            'total_xp_this_quiz' => $questionXp + $bonusXp + $milestoneXp,
+            'quiz_rank' => $exam ? $this->quizRank($exam, $attempt->user_id) : null,
             'awards_withheld' => $withheldCode !== null,
             'awards_withheld_code' => $withheldCode,
 

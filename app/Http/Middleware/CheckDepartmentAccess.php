@@ -54,6 +54,12 @@ class CheckDepartmentAccess
 
         // Priority 1+2: a student must have a department selected before
         // department-specific content can be opened — regardless of premium.
+        // Quizzes not tied to a department are open to every student, with
+        // or without a department chosen (league quizzes are usually general).
+        if ($model instanceof Exam && empty($model->department_id) && $model->isQuiz()) {
+            return $next($request);
+        }
+
         if (! $user->department_id) {
             return $this->deny('DEPARTMENT_REQUIRED', 'Select your department before accessing department-specific content.');
         }

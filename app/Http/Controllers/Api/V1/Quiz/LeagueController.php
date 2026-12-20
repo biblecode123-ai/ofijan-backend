@@ -3,15 +3,24 @@
 namespace App\Http\Controllers\Api\V1\Quiz;
 
 use App\Http\Controllers\Api\V1\BaseController;
+use App\Models\Exam;
+use App\Models\ExamCategory;
 use App\Models\League;
 use App\Models\LeagueLeaderboard;
 use App\Models\LeagueMembership;
+use App\Models\User;
+use App\Services\EntitlementService;
+use App\Services\Quiz\QuizRules;
 use App\Services\Quiz\QuizService;
 use Illuminate\Http\Request;
 
 /**
  * League API for students. A League is an admin-created competition group
  * with NO time interval of its own — each Quiz owns its availability window.
+ *
+ * index, show, leaderboard and live are readable without an account (the
+ * live view is shown on stream); names on those boards follow the
+ * quiz_public_name_style rule unless the row is the signed-in student's own.
  */
 class LeagueController extends BaseController
 {
@@ -19,28 +28,70 @@ class LeagueController extends BaseController
     {
     }
 
-    public function index()
+    /**
+     * Every active league, plus (when signed in) the student's memberships,
+     * lifetime XP and the next XP tier — the shape the website's leagues
+     * page reads: { leagues, my_memberships, lifetime_xp, my_league,
+     * next_league, xp_to_next_league }.
+     */
+    public function index(Request $request)
     {
+        $user = $this->viewer($request);
+
         $leagues = League::where('is_active', true)
-            ->withCount('memberships')
+            ->withCount([
+                'memberships' => fn ($q) => $q->where('is_active', true),
+                'exams as quizzes_count' => fn ($q) => $q->where('is_active', true)
+                    ->whereHas('category', fn ($c) => $c->where('slug', ExamCategory::QUIZ_SLUG)),
+            ])
             ->orderBy('tier_order')
             ->orderBy('name')
             ->get();
 
-        return response()->json([
-            'success' => true,
-            'data' => $leagues->map(fn (League $league) => $this->payload($league))->values(),
-        ]);
+        $data = [
+            'leagues' => $leagues->map(fn (League $league) => $this->payload($league))->values(),
+            'my_memberships' => [],
+            'lifetime_xp' => 0,
+            'my_league' => null,
+            'next_league' => null,
+            'xp_to_next_league' => null,
+        ];
+
+        if ($user) {
+            $memberships = LeagueMembership::where('user_id', $user->id)
+                ->where('is_active', true)
+                ->orderByDesc('total_xp_earned')
+                ->get();
+            $data['my_memberships'] = $memberships->pluck('league_id')->map(fn ($id) => (int) $id)->values();
+
+            $totalXp = $this->quiz->totalXp($user->id);
+            $data['lifetime_xp'] = $totalXp;
+
+            $top = $memberships->first();
+            $mine = $top ? $leagues->firstWhere('id', $top->league_id) : null;
+            $data['my_league'] = $mine ? $this->payload($mine) : null;
+
+            $next = $leagues->filter(fn ($l) => (int) $l->min_xp > $totalXp)->sortBy('min_xp')->first();
+            $data['next_league'] = $next ? $this->payload($next) : null;
+            $data['xp_to_next_league'] = $next ? max(0, (int) $next->min_xp - $totalXp) : null;
+        }
+
+        return response()->json(['success' => true, 'data' => $data]);
     }
 
     public function show(Request $request, $id)
     {
-        $league = League::withCount('memberships')->findOrFail($id);
+        $league = League::withCount([
+            'memberships' => fn ($q) => $q->where('is_active', true),
+            'exams as quizzes_count' => fn ($q) => $q->where('is_active', true)
+                ->whereHas('category', fn ($c) => $c->where('slug', ExamCategory::QUIZ_SLUG)),
+        ])->findOrFail($id);
 
         $payload = $this->payload($league);
+        $user = $this->viewer($request);
 
-        if ($request->user()) {
-            $membership = LeagueMembership::where('user_id', $request->user()->id)
+        if ($user) {
+            $membership = LeagueMembership::where('user_id', $user->id)
                 ->where('league_id', $league->id)
                 ->first();
 
@@ -49,13 +100,17 @@ class LeagueController extends BaseController
                 'joined_at' => $membership->joined_at,
                 'total_xp_earned' => (int) $membership->total_xp_earned,
                 'quizzes_completed' => (int) $membership->quizzes_completed,
-                'rank' => $this->quiz->leagueRank($league->id, $request->user()->id, LeagueLeaderboard::PERIOD_ALL_TIME),
+                'rank' => $this->quiz->leagueRank($league->id, $user->id, LeagueLeaderboard::PERIOD_ALL_TIME),
             ] : null;
         }
 
         return response()->json(['success' => true, 'data' => $payload]);
     }
 
+    /**
+     * One league's leaderboard for a period (daily | weekly | monthly |
+     * all_time), with rank movement and the viewer's own row as `me`.
+     */
     public function leaderboard(Request $request, $id)
     {
         $league = League::findOrFail($id);
@@ -65,9 +120,95 @@ class LeagueController extends BaseController
             return response()->json(['success' => false, 'message' => 'Invalid period.'], 422);
         }
 
+        $limit = (int) ($request->query('per_page') ?? $request->query('limit', 50));
+        $user = $this->viewer($request);
+        $board = $this->quiz->leagueBoard($league, $period, $limit ?: 50);
+
+        $rows = array_map(fn ($row) => $this->presentRow($row, $user), $board['rows']);
+        $me = $user ? $this->quiz->leagueBoardRow($league, $user->id, $period) : null;
+
         return response()->json([
             'success' => true,
-            'data' => $this->quiz->leagueLeaderboard($league, $period, (int) $request->get('limit', 50)),
+            'data' => [
+                'league_id' => $league->id,
+                'league' => ['id' => $league->id, 'name' => $league->name, 'slug' => $league->slug],
+                'period' => $board['period'],
+                'period_start' => $board['period_start'],
+                'period_end' => $board['period_end'],
+                'leaderboard' => [
+                    'data' => $rows,
+                    'current_page' => 1,
+                    'per_page' => count($rows),
+                    'total' => $board['total'],
+                    'total_pages' => 1,
+                ],
+                'me' => $me ? $this->presentRow($me, $user) : null,
+            ],
+        ]);
+    }
+
+    /**
+     * Everything the live stream view needs in one call: the league, its
+     * board for the chosen period, and the current (or latest) quiz with its
+     * own top players. Public and safe to poll every few seconds.
+     */
+    public function live(Request $request, $id)
+    {
+        $league = League::where('is_active', true)->findOrFail($id);
+        $period = $request->query('period', LeagueLeaderboard::PERIOD_WEEKLY);
+        if (! in_array($period, LeagueLeaderboard::PERIODS, true)) {
+            $period = LeagueLeaderboard::PERIOD_WEEKLY;
+        }
+
+        $size = QuizRules::int('quiz_live_board_size');
+        $board = $this->quiz->leagueBoard($league, $period, $size);
+
+        // The quiz to feature: one open right now, else the latest one.
+        $quizzes = Exam::where('league_id', $league->id)
+            ->where('is_active', true)
+            ->whereHas('category', fn ($c) => $c->where('slug', ExamCategory::QUIZ_SLUG))
+            ->where('audience', 'public')
+            ->orderByDesc('active_from')
+            ->orderByDesc('id')
+            ->limit(20)
+            ->get();
+        $featured = $quizzes->first(fn (Exam $e) => $this->quiz->availabilityStatus($e) === 'active')
+            ?? $quizzes->first(fn (Exam $e) => $this->quiz->availabilityStatus($e) === 'expired')
+            ?? $quizzes->first();
+
+        $featuredPayload = null;
+        if ($featured) {
+            $quizBoard = $this->quiz->quizLeaderboard($featured, 5);
+            $featuredPayload = [
+                'id' => $featured->id,
+                'title' => $featured->exam_title,
+                'status' => $this->quiz->availabilityStatus($featured),
+                'starts_at' => optional($featured->active_from)->toIso8601String(),
+                'ends_at' => optional($featured->active_until)->toIso8601String(),
+                'players' => $quizBoard['total_players'],
+                'top' => array_map(fn ($row) => $this->presentRow($row, null), $quizBoard['rows']),
+            ];
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'league' => [
+                    'id' => $league->id,
+                    'name' => $league->name,
+                    'description' => $league->description,
+                    'icon' => $league->icon,
+                    'members_count' => LeagueMembership::where('league_id', $league->id)->where('is_active', true)->count(),
+                ],
+                'period' => $board['period'],
+                'period_start' => $board['period_start'],
+                'period_end' => $board['period_end'],
+                'players' => $board['total'],
+                'rows' => array_map(fn ($row) => $this->presentRow($row, null), $board['rows']),
+                'featured_quiz' => $featuredPayload,
+                'server_time' => now()->toIso8601String(),
+                'refresh_seconds' => 15,
+            ],
         ]);
     }
 
@@ -124,7 +265,8 @@ class LeagueController extends BaseController
         $memberships = LeagueMembership::where('user_id', $request->user()->id)
             ->where('is_active', true)
             ->with('league')
-            ->get();
+            ->get()
+            ->filter(fn ($m) => $m->league !== null);
 
         return response()->json([
             'success' => true,
@@ -137,8 +279,25 @@ class LeagueController extends BaseController
                 'total_xp_earned' => (int) $membership->total_xp_earned,
                 'quizzes_completed' => (int) $membership->quizzes_completed,
                 'rank' => $this->quiz->leagueRank($membership->league_id, $request->user()->id, LeagueLeaderboard::PERIOD_ALL_TIME),
+                'weekly' => $this->quiz->leagueBoardRow($membership->league, $request->user()->id, LeagueLeaderboard::PERIOD_WEEKLY),
             ])->values(),
         ]);
+    }
+
+    /** The signed-in student on a route that also allows guests. */
+    private function viewer(Request $request): ?User
+    {
+        return $request->user() ?? auth('sanctum')->user();
+    }
+
+    /** A board row as shown to this viewer: public name unless it's their own row. */
+    private function presentRow(array $row, ?User $viewer): array
+    {
+        $isMe = $viewer && (int) $row['user_id'] === (int) $viewer->id;
+        $row['is_current_user'] = $isMe;
+        $row['name'] = $isMe ? ($viewer->name ?: 'You') : QuizRules::publicName($row['name'] ?? null);
+
+        return $row;
     }
 
     private function payload(League $league): array
@@ -149,8 +308,11 @@ class LeagueController extends BaseController
             'slug' => $league->slug,
             'description' => $league->description,
             'icon' => $league->icon,
+            'tier_order' => (int) $league->tier_order,
+            'min_xp' => (int) $league->min_xp,
             'is_active' => (bool) $league->is_active,
             'members_count' => (int) ($league->memberships_count ?? 0),
+            'quizzes_count' => (int) ($league->quizzes_count ?? 0),
         ];
     }
 }

@@ -32,6 +32,20 @@ Route::get('/quizzes/public', [QuizController::class, 'index']);
 // so the parameterized /quizzes/{id} route can't shadow it.
 Route::get('/quizzes/public/{id}', [QuizController::class, 'show']);
 
+/*
+| Public league + ranking surface. Readable without an account so the
+| leagues pages can be shared and the live view can run on a stream.
+| Signed-in students (Bearer token) still get their own memberships and
+| "me" rows — the controllers resolve the optional sanctum user.
+*/
+Route::middleware('throttle:120,1')->group(function () {
+    Route::get('/quizzes/{id}/leaderboard', [QuizController::class, 'quizLeaderboard'])->whereNumber('id');
+    Route::get('/leagues', [LeagueController::class, 'index']);
+    Route::get('/leagues/{id}', [LeagueController::class, 'show'])->whereNumber('id');
+    Route::get('/leagues/{id}/leaderboard', [LeagueController::class, 'leaderboard'])->whereNumber('id');
+    Route::get('/leagues/{id}/live', [LeagueController::class, 'live'])->whereNumber('id');
+});
+
 Route::middleware('auth:sanctum')->group(function () {
     // Quizzes
     Route::get('/quizzes', [QuizController::class, 'index']);
@@ -48,15 +62,15 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Leagues (student)
     Route::get('/leagues/me', [LeagueController::class, 'myLeagues']);
-    Route::get('/leagues', [LeagueController::class, 'index']);
-    Route::get('/leagues/{id}', [LeagueController::class, 'show']);
-    Route::get('/leagues/{id}/leaderboard', [LeagueController::class, 'leaderboard']);
     Route::post('/leagues/{id}/join', [LeagueController::class, 'join']);
     Route::post('/leagues/{id}/leave', [LeagueController::class, 'leave']);
 });
 
 // Admin (CMS) — leagues + streak milestone configuration + standalone quizzes
 Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('admin')->group(function () {
+    Route::get('/quiz-settings', [AdminQuizController::class, 'quizSettings']);
+    Route::put('/quiz-settings', [AdminQuizController::class, 'updateQuizSettings']);
+    Route::get('/quizzes/{id}/leaderboard', [AdminQuizController::class, 'quizLeaderboard']);
     Route::get('/leagues', [AdminQuizController::class, 'leagues']);
     Route::post('/leagues', [AdminQuizController::class, 'storeLeague']);
     Route::put('/leagues/{id}', [AdminQuizController::class, 'updateLeague']);
@@ -82,6 +96,9 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('admin')->gro
 // canonical backend route is /api/v1/admin/leagues. These aliases keep the
 // deployed CMS working without a second deploy.
 Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('quiz-engine/admin')->group(function () {
+    Route::get('/quiz-settings', [AdminQuizController::class, 'quizSettings']);
+    Route::put('/quiz-settings', [AdminQuizController::class, 'updateQuizSettings']);
+    Route::get('/quizzes/{id}/leaderboard', [AdminQuizController::class, 'quizLeaderboard']);
     Route::get('/leagues', [AdminQuizController::class, 'leagues']);
     Route::post('/leagues', [AdminQuizController::class, 'storeLeague']);
     Route::put('/leagues/{id}', [AdminQuizController::class, 'updateLeague']);

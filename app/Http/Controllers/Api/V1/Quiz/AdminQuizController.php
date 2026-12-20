@@ -7,6 +7,7 @@ use App\Models\League;
 use App\Models\LeagueLeaderboard;
 use App\Models\LeagueMembership;
 use App\Models\StreakMilestone;
+use App\Services\Quiz\QuizRules;
 use App\Services\Quiz\QuizService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -29,7 +30,11 @@ class AdminQuizController extends BaseController
     {
         return response()->json([
             'success' => true,
-            'data' => League::withCount('memberships')
+            'data' => League::withCount([
+                'memberships',
+                'memberships as active_members_count' => fn ($q) => $q->where('is_active', true),
+                'exams as quizzes_count',
+            ])
                 ->orderBy('tier_order')
                 ->orderBy('name')
                 ->get(),
@@ -97,6 +102,34 @@ class AdminQuizController extends BaseController
         return response()->json([
             'success' => true,
             'data' => app(QuizService::class)->leagueLeaderboard($league, $period, (int) $request->get('limit', 100)),
+        ]);
+    }
+
+    /** Gamification rules (XP amounts, bonuses, streak freezes, public names). */
+    public function quizSettings()
+    {
+        return response()->json(['success' => true, 'data' => QuizRules::all()]);
+    }
+
+    public function updateQuizSettings(Request $request)
+    {
+        $validated = $request->validate(QuizRules::validationRules());
+        QuizRules::save($validated);
+
+        return response()->json(['success' => true, 'message' => 'Quiz rules saved.', 'data' => QuizRules::all()]);
+    }
+
+    /** Ranking for one quiz, with full names (staff only). */
+    public function quizLeaderboard(Request $request, $id)
+    {
+        $exam = \App\Models\Exam::with('category')->findOrFail($id);
+        if (! $exam->isQuiz()) {
+            return response()->json(['success' => false, 'message' => 'This exam is not a Quiz.'], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => app(QuizService::class)->quizLeaderboard($exam, (int) $request->get('limit', 100)),
         ]);
     }
 
@@ -216,20 +249,24 @@ class AdminQuizController extends BaseController
         $request->validate([
             'required_days' => 'required|integer|min:1|unique:streak_milestones,required_days',
             'reward_xp' => 'required|integer|min:1',
+            'reward_freezes' => 'nullable|integer|min:0|max:10',
             'name' => 'required|string|max:100',
             'description' => 'nullable|string',
             'is_active' => 'nullable|boolean',
             'sort_order' => 'nullable|integer|min:0',
         ]);
 
-        $milestone = StreakMilestone::create([
+        $milestone = StreakMilestone::create(array_merge(
+            QuizService::supportsStreakFreezes() ? ['reward_freezes' => (int) $request->input('reward_freezes', 0)] : [],
+            [
             'required_days' => $request->required_days,
             'reward_xp' => $request->reward_xp,
             'name' => $request->name,
             'description' => $request->description,
             'is_active' => $request->boolean('is_active', true),
             'sort_order' => (int) $request->input('sort_order', 0),
-        ]);
+            ]
+        ));
 
         return response()->json(['success' => true, 'data' => $milestone], 201);
     }
@@ -241,13 +278,18 @@ class AdminQuizController extends BaseController
         $request->validate([
             'required_days' => 'sometimes|integer|min:1|unique:streak_milestones,required_days,'.$milestone->id,
             'reward_xp' => 'sometimes|integer|min:1',
+            'reward_freezes' => 'nullable|integer|min:0|max:10',
             'name' => 'sometimes|string|max:100',
             'description' => 'nullable|string',
             'is_active' => 'nullable|boolean',
             'sort_order' => 'nullable|integer|min:0',
         ]);
 
-        $milestone->update($request->only(['required_days', 'reward_xp', 'name', 'description', 'is_active', 'sort_order']));
+        $fields = ['required_days', 'reward_xp', 'name', 'description', 'is_active', 'sort_order'];
+        if (QuizService::supportsStreakFreezes()) {
+            $fields[] = 'reward_freezes';
+        }
+        $milestone->update($request->only($fields));
 
         return response()->json(['success' => true, 'data' => $milestone]);
     }
