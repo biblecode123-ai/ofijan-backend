@@ -325,7 +325,9 @@ class ExamAccessService
             );
         }
 
-        $premiumDepartmentId = $exam->department_id ?: $user->department_id;
+        $premiumDepartmentId = EntitlementService::isNationalGatExam($exam)
+            ? $user->department_id
+            : ($exam->department_id ?: $user->department_id);
         $hasDepartmentPremium = DepartmentPremiumService::hasAccess($user, $premiumDepartmentId);
 
         // ── Question-count pricing (EXAM_FREE_MAX_QUESTIONS, default 50):
