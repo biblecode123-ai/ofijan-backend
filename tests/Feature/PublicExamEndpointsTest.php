@@ -60,7 +60,6 @@ class PublicExamEndpointsTest extends TestCase
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->unsignedBigInteger('role_id')->nullable();
-            $table->unsignedBigInteger('department_id')->nullable();
             $table->boolean('is_active')->default(true);
             $table->boolean('is_premium')->default(false);
             $table->boolean('email_verified')->default(true);
@@ -325,14 +324,7 @@ class PublicExamEndpointsTest extends TestCase
             'role_id' => 1,
         ]);
 
-        $student = User::create([
-            'name' => 'Department Student',
-            'email' => 'gat_student_' . uniqid() . '@ofijan.com',
-            'password' => bcrypt('password'),
-            'role_id' => 2,
-        ]);
-        $student->department_id = $studentDepartment->id;
-        $student->save();
+
 
         $gat = ExamCategory::create([
             'name' => 'National Graduate Admission Test (NGAT)',
@@ -367,16 +359,17 @@ class PublicExamEndpointsTest extends TestCase
             'audience' => 'public',
         ]);
 
-        $gatResponse = $this->actingAs($student, 'sanctum')
-            ->getJson('/api/v1/exams/public/category/' . $gat->id);
+        // Guest catalogue requests use the same category/department scope;
+        // a national GAT exam must be discoverable even when a legacy row has
+        // a department_id, while department-specific Exit Exam rows stay hidden.
+        $gatResponse = $this->getJson('/api/v1/exams/public/category/' . $gat->id);
         $gatResponse->assertOk();
         $this->assertContains(
             $gatExam->id,
             collect($gatResponse->json('data'))->pluck('id')->all()
         );
 
-        $exitResponse = $this->actingAs($student, 'sanctum')
-            ->getJson('/api/v1/exams/public/category/' . $exit->id);
+        $exitResponse = $this->getJson('/api/v1/exams/public/category/' . $exit->id);
         $exitResponse->assertOk();
         $this->assertNotContains(
             'Accounting Exit Exam',
