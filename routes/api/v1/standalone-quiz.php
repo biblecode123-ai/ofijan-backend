@@ -15,11 +15,15 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder'])->prefix('admin/standa
     Route::get('/{id}/report', [AdminStandaloneQuizController::class, 'report'])->whereNumber('id');
 });
 
+// Public list (league pages, live board): titles and windows only, no questions.
+Route::middleware(['throttle:60,1'])->get('standalone-quizzes/public', [StudentStandaloneQuizController::class, 'publicIndex']);
+
 Route::middleware(['auth:sanctum', 'role:student'])->prefix('standalone-quizzes')->group(function () {
     Route::get('/', [StudentStandaloneQuizController::class, 'index']);
     Route::get('/history', [StudentStandaloneQuizController::class, 'history']);
     Route::get('/leaderboard', [StudentStandaloneQuizController::class, 'leaderboard']);
     Route::get('/my/streak', [StudentStandaloneQuizController::class, 'myStreak']);
+    Route::get('/{id}/leaderboard', [StudentStandaloneQuizController::class, 'quizLeaderboard'])->whereNumber('id');
     Route::get('/{id}', [StudentStandaloneQuizController::class, 'show'])->whereNumber('id');
     Route::post('/{id}/start', [StudentStandaloneQuizController::class, 'start'])->whereNumber('id');
     Route::get('/attempts/{attemptId}', [StudentStandaloneQuizController::class, 'attempt'])->whereNumber('attemptId');

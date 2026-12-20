@@ -30,14 +30,22 @@ class AdminQuizController extends BaseController
     {
         return response()->json([
             'success' => true,
-            'data' => League::withCount([
-                'memberships',
-                'memberships as active_members_count' => fn ($q) => $q->where('is_active', true),
+            // memberships_count = current members only (removed members keep
+            // an inactive row); quizzes_count = quizzes linked to the league
+            // (the CMS leagues table shows both).
+            'data' => League::withCount(array_merge([
+                'memberships' => fn ($q) => $q->where('is_active', true),
                 'exams as quizzes_count',
-            ])
+            ], \App\Services\StandaloneQuiz\StandaloneQuizRewards::supported() ? [
+                'standaloneQuizzes as standalone_quizzes_count',
+            ] : []))
                 ->orderBy('tier_order')
                 ->orderBy('name')
-                ->get(),
+                ->get()
+                // quizzes_count covers both kinds of quiz linked to the league.
+                ->each(function (League $league) {
+                    $league->quizzes_count = (int) $league->quizzes_count + (int) ($league->standalone_quizzes_count ?? 0);
+                }),
         ]);
     }
 

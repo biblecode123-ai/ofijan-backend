@@ -38,6 +38,12 @@ class League extends Model
         return $this->hasMany(Exam::class, 'league_id');
     }
 
+    /** Standalone quizzes (standalone_quizzes.league_id) that count toward this league. */
+    public function standaloneQuizzes(): HasMany
+    {
+        return $this->hasMany(StandaloneQuiz::class, 'league_id');
+    }
+
     public function memberships(): HasMany
     {
         return $this->hasMany(LeagueMembership::class, 'league_id');
