@@ -6,13 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Models\StandaloneQuiz;
 use App\Models\StandaloneQuizAttempt;
 use App\Models\StandaloneQuizAnswer;
+use App\Services\StandaloneQuiz\StandaloneQuizContent;
 use App\Services\StandaloneQuiz\StandaloneQuizRewards;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class AdminStandaloneQuizController extends Controller
 {
+    public function __construct(private StandaloneQuizContent $content)
+    {
+    }
+
     public function index(Request $request)
     {
         $query = StandaloneQuiz::withCount(['questions', 'attempts'])->latest();
@@ -26,7 +32,10 @@ class AdminStandaloneQuizController extends Controller
     public function store(Request $request)
     {
         $data = $this->validated($request, true);
-        $quiz = DB::transaction(function () use ($data, $request) {
+        $this->stored = [];
+        $this->reusable = [];
+        try {
+            $quiz = DB::transaction(function () use ($data, $request) {
             $questions = $data['questions'] ?? [];
             unset($data['questions']);
             $data['created_by'] = $request->user()->id;
@@ -34,7 +43,11 @@ class AdminStandaloneQuizController extends Controller
             $quiz = StandaloneQuiz::create($data);
             $this->syncQuestions($quiz, $questions);
             return $quiz;
-        });
+            });
+        } catch (\Throwable $e) {
+            $this->content->deleteImages($this->stored);
+            throw $e;
+        }
         return response()->json(['success' => true, 'data' => $quiz->load('questions.options')], 201);
     }
 
@@ -56,15 +69,25 @@ class AdminStandaloneQuizController extends Controller
                 'message' => 'Question content is locked after the first student attempt so historical results remain accurate.',
             ], 409);
         }
-        DB::transaction(function () use ($quiz, $data) {
-            $questions = $data['questions'] ?? null;
-            unset($data['questions']);
-            $quiz->update($data);
-            if ($questions !== null) {
-                $quiz->questions()->delete();
-                $this->syncQuestions($quiz, $questions);
-            }
-        });
+        $before = $this->imagePaths($quiz);
+        $this->stored = [];
+        $this->reusable = $before;
+        try {
+            DB::transaction(function () use ($quiz, $data) {
+                $questions = $data['questions'] ?? null;
+                unset($data['questions']);
+                $quiz->update($data);
+                if ($questions !== null) {
+                    $quiz->questions()->delete();
+                    $this->syncQuestions($quiz, $questions);
+                }
+            });
+        } catch (\Throwable $e) {
+            $this->content->deleteImages($this->stored);
+            throw $e;
+        }
+        // Remove images the edited questions no longer use.
+        $this->content->deleteImages(array_diff($before, $this->imagePaths($quiz)));
         return response()->json(['success' => true, 'data' => $quiz->fresh()->load('questions.options')]);
     }
 
@@ -72,16 +95,34 @@ class AdminStandaloneQuizController extends Controller
     {
         $quiz = StandaloneQuiz::with('questions.options')->findOrFail($id);
         if ($quiz->questions->isEmpty()) return response()->json(['success' => false, 'message' => 'Add at least one question before publishing.'], 422);
-        foreach ($quiz->questions as $question) {
-            if ($question->options->count() < 2 || $question->options->where('is_correct', true)->isEmpty()) {
-                return response()->json(['success' => false, 'message' => 'Every question needs at least two options and one correct answer.'], 422);
-            }
-            if ($question->question_type === 'single_choice' && $question->options->where('is_correct', true)->count() !== 1) {
-                return response()->json(['success' => false, 'message' => 'Single-choice questions must have exactly one correct option.'], 422);
+        foreach ($quiz->questions as $index => $question) {
+            $problem = $this->publishProblem($question);
+            if ($problem !== null) {
+                return response()->json(['success' => false, 'message' => 'Question '.($index + 1).': '.$problem], 422);
             }
         }
         $quiz->update(['status' => 'published', 'published_at' => now()]);
         return response()->json(['success' => true, 'data' => $quiz->fresh()]);
+    }
+
+    private function publishProblem($question): ?string
+    {
+        if ($question->question_type === 'fill_blank') {
+            return empty($question->accepted_answers) ? 'add at least one accepted answer.' : null;
+        }
+        $correct = $question->options->where('is_correct', true)->count();
+        if ($question->question_type === 'true_false') {
+            return $question->options->count() === 2 && $correct === 1 ? null : 'mark either True or False as the answer.';
+        }
+        if ($question->options->count() < 2 || $correct === 0) {
+            // Keeps the original wording the CMS already shows.
+            return 'every question needs at least two options and one correct answer.';
+        }
+        if ($question->question_type === 'single_choice' && $correct !== 1) {
+            return 'single-choice questions must have exactly one correct option.';
+        }
+
+        return null;
     }
 
     public function report($id)
@@ -119,6 +160,7 @@ class AdminStandaloneQuizController extends Controller
 
     public function destroy($id)
     {
+        // Soft delete: images stay so past results can still show them.
         $quiz = StandaloneQuiz::findOrFail($id);
         $quiz->delete();
         return response()->json(['success' => true]);
@@ -153,30 +195,107 @@ class AdminStandaloneQuizController extends Controller
             'questions' => 'sometimes|array',
             'questions.*.question_text' => 'required_with:questions|string',
             'questions.*.explanation' => 'nullable|string',
-            'questions.*.question_type' => 'sometimes|in:single_choice,multiple_choice',
+            'questions.*.question_type' => 'sometimes|in:'.implode(',', $this->types()),
             'questions.*.points' => 'sometimes|numeric|min:0.01|max:1000',
-            'questions.*.options' => 'required_with:questions|array|min:2',
-            'questions.*.options.*.option_text' => 'required|string',
+            'questions.*.options' => 'nullable|array',
+            'questions.*.options.*.option_text' => 'nullable|string',
             'questions.*.options.*.is_correct' => 'required|boolean',
-        ]);
+        ] + ($this->rich() ? [
+            'questions.*.question_image' => 'nullable|string',
+            'questions.*.passage_title' => 'nullable|string|max:255',
+            'questions.*.passage' => 'nullable|string|max:20000',
+            'questions.*.media' => 'nullable|array',
+            'questions.*.accepted_answers' => 'nullable|array|max:10',
+            'questions.*.accepted_answers.*' => 'nullable|string|max:200',
+            'questions.*.options.*.option_image' => 'nullable|string',
+        ] : []));
+    }
+
+    private function rich(): bool
+    {
+        return StandaloneQuizContent::supported();
+    }
+
+    /** Before migration 2026_12_20_000003 only the two choice types exist. */
+    private function types(): array
+    {
+        return $this->rich() ? StandaloneQuizContent::TYPES : ['single_choice', 'multiple_choice'];
+    }
+
+    /** Paths saved during this request, removed again if the save fails. */
+    private array $stored = [];
+
+    /** Images this quiz already has; only these may be sent back by path. */
+    private array $reusable = [];
+
+    private function imagePaths(StandaloneQuiz $quiz): array
+    {
+        if (! $this->rich()) return [];
+        $questions = $quiz->questions()->with('options')->get();
+
+        return $questions->pluck('question_image')
+            ->merge($questions->flatMap(fn ($q) => $q->options->pluck('option_image')))
+            ->filter()->unique()->values()->all();
+    }
+
+    private function image(?string $value, string $field): ?string
+    {
+        $path = $this->content->storeImage($value, $field);
+        if ($path === null) return null;
+        if (str_starts_with(trim((string) $value), 'data:')) {
+            $this->stored[] = $path;
+        } elseif (! in_array($path, $this->reusable, true)) {
+            throw ValidationException::withMessages([$field => 'Upload the image again; only images added in the quiz editor can be used.']);
+        }
+
+        return $path;
     }
 
     private function syncQuestions(StandaloneQuiz $quiz, array $questions): void
     {
+        $rich = $this->rich();
         foreach (array_values($questions) as $index => $item) {
-            $question = $quiz->questions()->create([
+            $field = "questions.{$index}";
+            $type = $item['question_type'] ?? 'single_choice';
+            $options = $type === 'fill_blank' ? [] : array_values($item['options'] ?? []);
+
+            if ($type !== 'fill_blank' && count($options) < 2) {
+                throw ValidationException::withMessages(["{$field}.options" => 'Add at least two options.']);
+            }
+            if ($type === 'true_false' && count($options) !== 2) {
+                throw ValidationException::withMessages(["{$field}.options" => 'A true or false question has exactly two options.']);
+            }
+
+            $attributes = [
                 'question_text' => $item['question_text'],
                 'explanation' => $item['explanation'] ?? null,
-                'question_type' => $item['question_type'] ?? 'single_choice',
+                'question_type' => $type,
                 'points' => $item['points'] ?? 1,
                 'sort_order' => $index,
-            ]);
-            foreach (array_values($item['options'] ?? []) as $optionIndex => $option) {
-                $question->options()->create([
-                    'option_text' => $option['option_text'],
+            ];
+            if ($rich) {
+                $accepted = $this->content->normalizeAcceptedAnswers($item['accepted_answers'] ?? []);
+                $attributes += [
+                    'question_image' => $this->image($item['question_image'] ?? null, "{$field}.question_image"),
+                    'passage_title' => isset($item['passage_title']) && trim($item['passage_title']) !== '' ? trim($item['passage_title']) : null,
+                    'passage' => isset($item['passage']) && trim($item['passage']) !== '' ? $item['passage'] : null,
+                    'media' => $this->content->normalizeMedia($item['media'] ?? null, "{$field}.media"),
+                    'accepted_answers' => $type === 'fill_blank' ? $accepted : null,
+                ];
+            }
+            $question = $quiz->questions()->create($attributes);
+
+            foreach ($options as $optionIndex => $option) {
+                $text = trim((string) ($option['option_text'] ?? ''));
+                $image = $rich ? $this->image($option['option_image'] ?? null, "{$field}.options.{$optionIndex}.option_image") : null;
+                if ($text === '' && $image === null) {
+                    throw ValidationException::withMessages(["{$field}.options.{$optionIndex}.option_text" => 'Each option needs text or an image.']);
+                }
+                $question->options()->create(array_merge([
+                    'option_text' => $text,
                     'is_correct' => (bool) $option['is_correct'],
                     'sort_order' => $optionIndex,
-                ]);
+                ], $rich ? ['option_image' => $image] : []));
             }
         }
     }

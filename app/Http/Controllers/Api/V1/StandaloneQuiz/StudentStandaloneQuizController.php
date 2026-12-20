@@ -89,7 +89,7 @@ class StudentStandaloneQuizController extends Controller
             'attempt' => ['id' => $attempt->id, 'started_at' => $attempt->started_at, 'status' => $attempt->status],
             'quiz' => ['id' => $quiz->id, 'title' => $quiz->title, 'duration_seconds' => $quiz->duration_seconds],
             'questions' => $this->service->questionPayload($quiz),
-            'saved_answers' => $attempt->answers()->get(['question_id', 'selected_option_ids']),
+            'saved_answers' => $attempt->answers()->get(['question_id', 'selected_option_ids', 'answer_text']),
         ]);
     }
 
@@ -106,7 +106,7 @@ class StudentStandaloneQuizController extends Controller
             'attempt' => ['id' => $attempt->id, 'started_at' => $attempt->started_at, 'status' => $attempt->status],
             'quiz' => ['id' => $attempt->quiz->id, 'title' => $attempt->quiz->title, 'duration_seconds' => $attempt->quiz->duration_seconds],
             'questions' => $this->service->questionPayload($attempt->quiz),
-            'saved_answers' => $attempt->answers()->get(['question_id', 'selected_option_ids']),
+            'saved_answers' => $attempt->answers()->get(['question_id', 'selected_option_ids', 'answer_text']),
         ]);
     }
 
@@ -115,13 +115,15 @@ class StudentStandaloneQuizController extends Controller
     {
         $data = $request->validate([
             'question_id' => 'required|integer',
-            'selected_option_ids' => 'present|array',
+            'selected_option_ids' => 'nullable|array',
             'selected_option_ids.*' => 'integer',
+            // Typed answer for fill-in-the-blank questions.
+            'answer_text' => 'nullable|string|max:500',
         ]);
 
         $attempt = StandaloneQuizAttempt::with('quiz')->findOrFail($attemptId);
         abort_unless((int) $attempt->user_id === (int) $request->user()->id, 403);
-        $this->service->saveAnswer($attempt, (int) $data['question_id'], $data['selected_option_ids']);
+        $this->service->saveAnswer($attempt, (int) $data['question_id'], $data['selected_option_ids'] ?? [], $data['answer_text'] ?? null);
 
         return response()->json(['success' => true, 'saved' => true]);
     }
@@ -133,6 +135,7 @@ class StudentStandaloneQuizController extends Controller
             'answers.*.question_id' => 'required|integer',
             'answers.*.selected_option_ids' => 'nullable|array',
             'answers.*.selected_option_ids.*' => 'integer',
+            'answers.*.answer_text' => 'nullable|string|max:500',
         ]);
 
         $attempt = StandaloneQuizAttempt::with('quiz')->findOrFail($attemptId);

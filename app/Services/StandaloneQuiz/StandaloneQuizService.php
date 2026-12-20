@@ -64,24 +64,46 @@ class StandaloneQuizService
             $options = $question->options;
             if ($quiz->shuffle_options) $options = $options->shuffle();
 
-            return [
+            // Never includes which option is correct or the accepted answers.
+            return array_merge([
                 'id' => $question->id,
                 'question_text' => $question->question_text,
                 'question_type' => $question->question_type,
                 'points' => (float) $question->points,
                 'time_limit_seconds' => $question->time_limit_seconds,
-                'options' => $options->values()->map(fn ($option) => [
-                    'id' => $option->id,
-                    'text' => $option->option_text,
-                ]),
-            ];
+            ], $this->richFields($question), [
+                'options' => $question->question_type === 'fill_blank' ? [] : $this->optionsPayload($options),
+            ]);
         })->all();
     }
 
 
-    public function saveAnswer(StandaloneQuizAttempt $attempt, int $questionId, array $selectedOptionIds): void
+    /** Image, passage, chart and table of a question, as the player shows them. */
+    private function richFields($question): array
     {
-        DB::transaction(function () use ($attempt, $questionId, $selectedOptionIds) {
+        if (! StandaloneQuizContent::supported()) return [];
+
+        return [
+            'question_image' => StandaloneQuizContent::imageUrl($question->question_image),
+            'passage_title' => $question->passage_title,
+            'passage' => $question->passage,
+            'media' => $question->media ?: null,
+        ];
+    }
+
+    private function optionsPayload($options): array
+    {
+        $rich = StandaloneQuizContent::supported();
+
+        return $options->values()->map(fn ($option) => array_merge(
+            ['id' => $option->id, 'text' => $option->option_text],
+            $rich ? ['image' => StandaloneQuizContent::imageUrl($option->option_image)] : []
+        ))->all();
+    }
+
+    public function saveAnswer(StandaloneQuizAttempt $attempt, int $questionId, array $selectedOptionIds, ?string $answerText = null): void
+    {
+        DB::transaction(function () use ($attempt, $questionId, $selectedOptionIds, $answerText) {
             $lockedAttempt = StandaloneQuizAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
             if ($lockedAttempt->status !== 'in_progress') {
                 throw ValidationException::withMessages(['attempt' => 'This attempt is no longer accepting answers.']);
@@ -95,15 +117,27 @@ class StandaloneQuizService
 
             $selected = array_values(array_unique(array_map('intval', $selectedOptionIds)));
             $validIds = $question->options->pluck('id')->map(fn ($id) => (int) $id)->all();
+            if ($question->question_type === 'fill_blank') $selected = [];
             if (array_diff($selected, $validIds)) {
                 throw ValidationException::withMessages(['selected_option_ids' => 'One or more selected options do not belong to this question.']);
             }
 
             StandaloneQuizAnswer::updateOrCreate(
                 ['attempt_id' => $lockedAttempt->id, 'question_id' => $question->id],
-                ['selected_option_ids' => $selected, 'answered_at' => now()]
+                [
+                    'selected_option_ids' => $question->question_type === 'fill_blank' ? [] : $selected,
+                    'answer_text' => $question->question_type === 'fill_blank' ? $this->cleanText($answerText) : null,
+                    'answered_at' => now(),
+                ]
             );
         });
+    }
+
+    private function cleanText(?string $text): ?string
+    {
+        $text = $text === null ? '' : trim(mb_substr($text, 0, 500));
+
+        return $text === '' ? null : $text;
     }
 
     public function submit(StandaloneQuizAttempt $attempt, array $answers): array
@@ -132,13 +166,21 @@ class StandaloneQuizService
                 $seenQuestionIds[] = $question->id;
                 $selected = array_values(array_unique(array_map('intval', $answer['selected_option_ids'] ?? [])));
                 $validOptionIds = $question->options->pluck('id')->map(fn ($id) => (int) $id)->all();
+                if ($question->question_type === 'fill_blank') $selected = [];
                 if (array_diff($selected, $validOptionIds)) {
                     throw ValidationException::withMessages(['answers' => 'An answer contains an option that does not belong to its question.']);
                 }
 
-                $correct = $question->options->where('is_correct', true)->pluck('id')->map(fn ($id) => (int) $id)->sort()->values()->all();
-                sort($selected);
-                $isCorrect = count($correct) > 0 && $selected === $correct;
+                $answerText = null;
+                if ($question->question_type === 'fill_blank') {
+                    $selected = [];
+                    $answerText = $this->cleanText($answer['answer_text'] ?? null);
+                    $isCorrect = StandaloneQuizContent::answerMatches($answerText, (array) ($question->accepted_answers ?? []));
+                } else {
+                    $correct = $question->options->where('is_correct', true)->pluck('id')->map(fn ($id) => (int) $id)->sort()->values()->all();
+                    sort($selected);
+                    $isCorrect = count($correct) > 0 && $selected === $correct;
+                }
                 $points = $isCorrect ? (float) $question->points : 0.0;
                 $score += $points;
                 if ($isCorrect) $correctCount++;
@@ -147,6 +189,7 @@ class StandaloneQuizService
                     'attempt_id' => $attempt->id,
                     'question_id' => $question->id,
                     'selected_option_ids' => $selected,
+                    'answer_text' => $answerText,
                     'is_correct' => $isCorrect,
                     'points_awarded' => $points,
                     'answered_at' => now(),
@@ -258,15 +301,22 @@ class StandaloneQuizService
         $details = [];
         foreach ($attempt->answers as $answer) {
             $question = $answer->question;
-            $row = [
+            $row = array_merge([
                 'question_id' => $question->id,
                 'question_text' => $question->question_text,
+                'question_type' => $question->question_type,
                 'selected_option_ids' => $answer->selected_option_ids ?? [],
+                'answer_text' => $answer->answer_text,
                 'is_correct' => (bool) $answer->is_correct,
                 'points_awarded' => (float) $answer->points_awarded,
-            ];
+            ], $this->richFields($question), [
+                'options' => $question->question_type === 'fill_blank' ? [] : $this->optionsPayload($question->options),
+            ]);
             if ($quiz->show_correct_answers) {
                 $row['correct_option_ids'] = $question->options->where('is_correct', true)->pluck('id')->values();
+                if ($question->question_type === 'fill_blank') {
+                    $row['accepted_answers'] = array_values((array) ($question->accepted_answers ?? []));
+                }
             }
             if ($quiz->show_explanations) $row['explanation'] = $question->explanation;
             $details[] = $row;
