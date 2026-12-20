@@ -158,6 +158,34 @@ class EntitlementService
     }
 
     /**
+     * GAT/NGAT is a national exam category, not department-owned content.
+     * Older exam records may still carry a department_id, so resolve this
+     * from the category identity rather than trusting that legacy column.
+     */
+    public static function isNationalGatExam($model): bool
+    {
+        if (! $model instanceof \App\Models\Exam) {
+            return false;
+        }
+
+        $category = $model->relationLoaded('category')
+            ? $model->getRelation('category')
+            : $model->category()->first(['id', 'name', 'slug']);
+
+        if (! $category) {
+            return false;
+        }
+
+        $slug = strtolower(trim((string) ($category->slug ?? '')));
+        $name = strtolower(trim((string) ($category->name ?? '')));
+
+        return in_array($slug, ['gat', 'ngat', 'ngat-gat', 'gat-ngat'], true)
+            || in_array($name, ['gat', 'ngat'], true)
+            || str_contains($slug, 'graduate-admission-test')
+            || str_contains($name, 'graduate admission test');
+    }
+
+    /**
      * Apply audience filtering to a content query (list endpoints).
      * Excludes content the user cannot see; includes audience=specific rows
      * the user is explicitly assigned to.
@@ -181,10 +209,22 @@ class EntitlementService
         $scopeDepartmentId = $user ? $user->department_id : $guestDepartmentId;
 
         if (\Illuminate\Support\Facades\Schema::hasColumn($model->getTable(), 'department_id')) {
-            $query->where(function ($departmentQuery) use ($scopeDepartmentId, $departmentColumn) {
+            $query->where(function ($departmentQuery) use ($scopeDepartmentId, $departmentColumn, $model) {
                 $departmentQuery->whereNull($departmentColumn);
                 if ($scopeDepartmentId) {
                     $departmentQuery->orWhere($departmentColumn, $scopeDepartmentId);
+                }
+
+                // National GAT/NGAT exams remain discoverable across departments,
+                // including legacy rows that were accidentally assigned one.
+                if ($model instanceof \App\Models\Exam) {
+                    $departmentQuery->orWhereHas('category', function ($categoryQuery) {
+                        $categoryQuery
+                            ->whereIn('slug', ['gat', 'ngat', 'ngat-gat', 'gat-ngat'])
+                            ->orWhereRaw('LOWER(name) IN (?, ?)', ['gat', 'ngat'])
+                            ->orWhereRaw('LOWER(name) LIKE ?', ['%graduate admission test%'])
+                            ->orWhereRaw('LOWER(slug) LIKE ?', ['%graduate-admission-test%']);
+                    });
                 }
             });
         }
@@ -255,9 +295,11 @@ class EntitlementService
             return true;
         }
 
-        // Department ownership is always enforced for students; staff are
-        // the only cross-department bypass.
-        if ($model instanceof \App\Models\Exam && $model->department_id
+        // Department ownership applies to department-specific exams. GAT/NGAT
+        // is national and must remain accessible regardless of legacy department_id.
+        if ($model instanceof \App\Models\Exam
+            && ! static::isNationalGatExam($model)
+            && $model->department_id
             && (! $user->department_id || (int) $model->department_id !== (int) $user->department_id)) {
             return false;
         }
