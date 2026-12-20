@@ -164,7 +164,7 @@ class EntitlementService
      */
     public static function isNationalGatExam($model): bool
     {
-        if (! $model instanceof \App\Models\Exam) {
+        if (! ($model instanceof \App\Models\Exam)) {
             return false;
         }
 
