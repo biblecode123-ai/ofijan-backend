@@ -39,6 +39,7 @@ require __DIR__ . '/v1/search.php';
 require __DIR__ . '/v1/leaderboard.php';
 require __DIR__ . '/v1/companion.php';
 require __DIR__ . '/v1/quiz.php';
+require __DIR__ . '/v1/standalone-quiz.php';
 require __DIR__ . '/v1/practice.php';
 require __DIR__ . '/v1/ai.php';
 require __DIR__ . '/v1/delta-sync.php';
