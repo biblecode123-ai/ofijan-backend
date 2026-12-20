@@ -89,7 +89,7 @@ class StudentStandaloneQuizController extends Controller
             'attempt' => ['id' => $attempt->id, 'started_at' => $attempt->started_at, 'status' => $attempt->status],
             'quiz' => ['id' => $quiz->id, 'title' => $quiz->title, 'duration_seconds' => $quiz->duration_seconds],
             'questions' => $this->service->questionPayload($quiz),
-            'saved_answers' => $attempt->answers()->get(['question_id', 'selected_option_ids', 'answer_text']),
+            'saved_answers' => $attempt->answers()->get($this->savedAnswerColumns()),
         ]);
     }
 
@@ -106,7 +106,7 @@ class StudentStandaloneQuizController extends Controller
             'attempt' => ['id' => $attempt->id, 'started_at' => $attempt->started_at, 'status' => $attempt->status],
             'quiz' => ['id' => $attempt->quiz->id, 'title' => $attempt->quiz->title, 'duration_seconds' => $attempt->quiz->duration_seconds],
             'questions' => $this->service->questionPayload($attempt->quiz),
-            'saved_answers' => $attempt->answers()->get(['question_id', 'selected_option_ids', 'answer_text']),
+            'saved_answers' => $attempt->answers()->get($this->savedAnswerColumns()),
         ]);
     }
 
@@ -119,11 +119,15 @@ class StudentStandaloneQuizController extends Controller
             'selected_option_ids.*' => 'integer',
             // Typed answer for fill-in-the-blank questions.
             'answer_text' => 'nullable|string|max:500',
+            // Matching questions: which right-hand text goes with each item.
+            'pairs' => 'nullable|array|max:20',
+            'pairs.*.option_id' => 'required|integer',
+            'pairs.*.match' => 'nullable|string|max:255',
         ]);
 
         $attempt = StandaloneQuizAttempt::with('quiz')->findOrFail($attemptId);
         abort_unless((int) $attempt->user_id === (int) $request->user()->id, 403);
-        $this->service->saveAnswer($attempt, (int) $data['question_id'], $data['selected_option_ids'] ?? [], $data['answer_text'] ?? null);
+        $this->service->saveAnswer($attempt, (int) $data['question_id'], $data['selected_option_ids'] ?? [], $data['answer_text'] ?? null, $data['pairs'] ?? []);
 
         return response()->json(['success' => true, 'saved' => true]);
     }
@@ -136,6 +140,9 @@ class StudentStandaloneQuizController extends Controller
             'answers.*.selected_option_ids' => 'nullable|array',
             'answers.*.selected_option_ids.*' => 'integer',
             'answers.*.answer_text' => 'nullable|string|max:500',
+            'answers.*.pairs' => 'nullable|array|max:20',
+            'answers.*.pairs.*.option_id' => 'required|integer',
+            'answers.*.pairs.*.match' => 'nullable|string|max:255',
         ]);
 
         $attempt = StandaloneQuizAttempt::with('quiz')->findOrFail($attemptId);
@@ -263,5 +270,13 @@ class StudentStandaloneQuizController extends Controller
             ->latest('started_at')->paginate(20);
 
         return response()->json(['success' => true, 'data' => $items]);
+    }
+
+    private function savedAnswerColumns(): array
+    {
+        $columns = ['question_id', 'selected_option_ids', 'answer_text'];
+        if (\App\Services\StandaloneQuiz\StandaloneQuizContent::proSupported()) $columns[] = 'answer_pairs';
+
+        return $columns;
     }
 }
