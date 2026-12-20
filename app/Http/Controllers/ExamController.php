@@ -612,8 +612,17 @@ class ExamController extends Controller
         if (array_key_exists('is_premium', $data) && ! array_key_exists('audience', $data)) {
             $data['audience'] = $data['is_premium'] ? 'premium' : 'public';
         }
+        // Only touch the assigned-students list when the client sent it, or
+        // when the exam stops being audience=specific. A partial update (the
+        // CMS "Toggle Live" / schedule calls send only is_active or dates)
+        // used to wipe every assignment because the missing list defaulted
+        // to [].
+        $audienceUserIdsSent = array_key_exists('audience_user_ids', $data);
         $audienceUserIds = $data['audience_user_ids'] ?? [];
         unset($data['audience_user_ids']);
+        $leavingSpecific = array_key_exists('audience', $data)
+            && $data['audience'] !== 'specific'
+            && $exam->audience === 'specific';
 
         // Category rules on update: mode enforcement + conversion guard.
         // If the category is changing, block conversions that would rewrite
@@ -647,8 +656,10 @@ class ExamController extends Controller
         }
         $exam->update($data);
 
-        // Sync specific-student assignments
-        $exam->syncAudienceUsers($audienceUserIds);
+        // Sync specific-student assignments (see note above)
+        if ($audienceUserIdsSent || $leavingSpecific) {
+            $exam->syncAudienceUsers($audienceUserIdsSent ? $audienceUserIds : []);
+        }
 
         // Sync explicit allowed attempt modes (only when the client sent the field;
         // empty array = revert to category defaults)

@@ -43,6 +43,7 @@ class ShortNoteHierarchyTest extends QuizTestCase
         $this->adminId = $admin->id;
         Sanctum::actingAs($admin, ['*']);
 
+        $this->exitExamCategory();
         $college = \App\Models\College::create(['name' => 'Test College']);
 
         $this->departmentA = Department::create(['name' => 'Veterinary Medicine', 'college_id' => $college->id]);

@@ -66,6 +66,8 @@ class QuizGamingModeFlowTest extends TestCase
 
         // A student fixture needs a department so the exam-access gate decides
         // on the correct department rule (not a null-dept DEPARTMENT_MISMATCH).
+        // Departments need an exam category (DepartmentObserver falls back to 'exit-exam').
+        \App\Models\ExamCategory::firstOrCreate(['slug' => 'exit-exam'], ['name' => 'Exit Exam', 'is_real_exam' => false]);
         $this->ownDepartment = \App\Models\Department::factory()->create(['name' => 'Quiz Gaming Dep']);
 
         // The student start route resolves `mode` against the exam_modes

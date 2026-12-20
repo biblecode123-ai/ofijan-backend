@@ -37,7 +37,7 @@ class QuizAnswerLockAndWindowTest extends QuizTestCase
         $this->artisan('db:seed', ['--class' => 'RolesAndPermissionsSeeder']);
         // Departments need an exam category to exist first.
         $this->category = $this->quizCategory();
-        $exitExam = \App\Models\ExamCategory::create(['name' => 'Exit Exam', 'slug' => 'exit-exam', 'is_real_exam' => false]);
+        $exitExam = $this->exitExamCategory();
         $this->department = Department::factory()->create([
             'name' => 'Quiz Lock Dep',
             'exam_category_id' => $exitExam->id,
