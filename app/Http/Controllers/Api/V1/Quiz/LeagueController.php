@@ -215,6 +215,9 @@ class LeagueController extends BaseController
                 'players' => $board['total'],
                 'rows' => array_map(fn ($row) => $this->presentRow($row, null), $board['rows']),
                 'featured_quiz' => $featuredPayload,
+                // A live quiz show running for this league right now; the
+                // live page switches to the game while it runs.
+                'live_show' => $this->liveShow($league),
                 'server_time' => now()->toIso8601String(),
                 'refresh_seconds' => 15,
             ],
@@ -300,6 +303,23 @@ class LeagueController extends BaseController
     }
 
     /** A board row as shown to this viewer: public name unless it's their own row. */
+    private function liveShow(League $league): ?array
+    {
+        static $ready = null;
+        $ready ??= \Illuminate\Support\Facades\Schema::hasTable('live_quiz_sessions');
+        if (! $ready) {
+            return null;
+        }
+
+        $session = \App\Models\LiveQuizSession::where('league_id', $league->id)
+            ->where('status', '!=', \App\Models\LiveQuizSession::ENDED)
+            ->where('created_at', '>=', now()->subHours(12))
+            ->latest('id')
+            ->first(['id', 'code', 'status']);
+
+        return $session ? ['code' => $session->code, 'status' => $session->status] : null;
+    }
+
     private function presentRow(array $row, ?User $viewer): array
     {
         $isMe = $viewer && (int) $row['user_id'] === (int) $viewer->id;
