@@ -86,6 +86,7 @@ class QuizLeagueProTest extends QuizTestCase
         $this->assertSame(47, $data['bonus_xp']);
         $this->assertSame(87, $data['total_xp_this_quiz']);
         $this->assertSame(1, $data['quiz_rank']);
+        $this->assertSame((int) $quiz->id, $data['quiz_id']);
         $this->assertCount(4, $data['bonuses']);
     }
 
@@ -138,7 +139,9 @@ class QuizLeagueProTest extends QuizTestCase
         $user = $this->makeStudent();
 
         $quiz1 = $this->makeQuiz($category, ['exam_title' => 'Day 1']);
-        $this->play($quiz1, $user, [$this->addQuestion($quiz1, 1)]);
+        $first = $this->play($quiz1, $user, [$this->addQuestion($quiz1, 1)]);
+        $this->assertSame(1, $first['streak']['freezes_available']);
+        $this->assertSame(1, $first['streak_freeze_awarded']);
         $this->assertDatabaseHas('streaks', ['user_id' => $user->id, 'current_streak' => 1, 'freezes_available' => 1]);
 
         // Played two days ago, missed yesterday: the freeze keeps the streak.

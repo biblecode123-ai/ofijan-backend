@@ -424,6 +424,10 @@ class QuizService
         $result['streak_reward_xp'] = $milestone['xp'];
         $result['milestone_awarded'] = $milestone['awarded'];
         $result['milestone'] = $milestone['milestone'];
+        if (($milestone['freezes'] ?? 0) > 0 && is_array($result['streak'])) {
+            // The milestone just added freezes: show the count after it.
+            $result['streak']['freezes_available'] = (int) ($result['streak']['freezes_available'] ?? 0) + (int) $milestone['freezes'];
+        }
 
         // 6) Optional League contribution (only for active members of the
         //    quiz's specific league).
@@ -1298,6 +1302,8 @@ class QuizService
 
         return [
             'attempt_id' => $attempt->id,
+            // Lets the result page link to this quiz's own ranking.
+            'quiz_id' => (int) $attempt->exam_id,
             'auto_submitted' => (bool) $attempt->time_expired,
             'time_expired' => (bool) $attempt->time_expired,
             'score' => (float) $attempt->score,
