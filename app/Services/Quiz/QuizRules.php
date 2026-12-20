@@ -133,7 +133,8 @@ class QuizRules
         }
 
         $parts = preg_split('/\s+/u', $name) ?: [$name];
-        $first = $parts[0];
+        // Names typed in lower case ("abdi") read as "Abdi" on the boards.
+        $first = mb_strtoupper(mb_substr($parts[0], 0, 1)).mb_substr($parts[0], 1);
         if (count($parts) < 2) {
             return $first;
         }

@@ -10,6 +10,7 @@ use App\Models\StreakMilestone;
 use App\Models\XpAward;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Shared quiz gamification: the XP ledger, the daily participation streak
@@ -359,38 +360,113 @@ class QuizService
 
     public function generalLeaderboard(string $period = 'all_time', int $limit = 50): array
     {
+        return $this->generalLeaderboardPage($period, 1, max(1, min($limit, 200)))['rows'];
+    }
+
+    /**
+     * One page of the overall XP board. Ranks are shared on ties (1, 2, 2, 4)
+     * and stay correct across pages: a page that starts inside a tie keeps
+     * the tie's rank.
+     *
+     * @return array{rows: array<int, array{rank: int, user_id: int, total_xp: int, awards: int, quizzes: int}>, total: int, page: int, per_page: int, last_page: int}
+     */
+    public function generalLeaderboardPage(string $period = 'all_time', int $page = 1, int $perPage = 10): array
+    {
+        $perPage = max(1, min($perPage, 200));
+        $page = max(1, $page);
+
+        $totals = function () use ($period) {
+            $query = XpAward::query();
+            if ($period !== 'all_time') {
+                $query->whereBetween('created_at', $this->periodRange($period));
+            }
+
+            return $query->groupBy('user_id');
+        };
+
+        $total = DB::query()->fromSub($totals()->select('user_id'), 'players')->count();
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $offset = ($page - 1) * $perPage;
+
+        $rows = $totals()
+            ->selectRaw('user_id, SUM(xp_amount) as total_xp, COUNT(*) as awards, '.self::QUIZZES_PLAYED_SQL.' as quizzes')
+            ->orderByDesc('total_xp')
+            ->orderBy('user_id')
+            ->offset($offset)
+            ->limit($perPage)
+            ->get();
+
+        $ranked = [];
+        $rank = 0;
+        $lastTotal = null;
+        foreach ($rows as $index => $row) {
+            $xp = (int) $row->total_xp;
+            if ($lastTotal === null) {
+                // Students above this page with more XP decide the first rank.
+                $rank = 1 + DB::query()->fromSub(
+                    $totals()->select('user_id')->havingRaw('SUM(xp_amount) > ?', [$xp]),
+                    'ahead'
+                )->count();
+            } elseif ($xp < $lastTotal) {
+                $rank = $offset + $index + 1;
+            }
+            $lastTotal = $xp;
+
+            $ranked[] = [
+                'rank' => $rank,
+                'user_id' => (int) $row->user_id,
+                'total_xp' => $xp,
+                'awards' => (int) $row->awards,
+                'quizzes' => (int) $row->quizzes,
+            ];
+        }
+
+        return ['rows' => $ranked, 'total' => $total, 'page' => $page, 'per_page' => $perPage, 'last_page' => $lastPage];
+    }
+
+    /**
+     * Quizzes behind a set of XP awards: one per rewarded play, read from the
+     * ledger keys (standalone attempt "squiz:{id}:…", live show "live:{id}:…",
+     * old exam-quiz attempt "quiz:{id}:…"). Milestone XP is not a quiz.
+     */
+    public const QUIZZES_PLAYED_SQL = "COUNT(DISTINCT CASE WHEN idempotency_key LIKE 'squiz:%' OR idempotency_key LIKE 'live:%' OR idempotency_key LIKE 'quiz:%' THEN SUBSTRING_INDEX(idempotency_key, ':', 2) END)";
+
+    /**
+     * One student's place on the overall XP board for a period: rank (0 when
+     * they have no XP yet), XP, quizzes played, and how many students have XP.
+     *
+     * @return array{rank: int, total_xp: int, quizzes: int, players: int}
+     */
+    public function generalStanding(int $userId, string $period = 'all_time'): array
+    {
         $query = XpAward::query();
         if ($period !== 'all_time') {
             $query->whereBetween('created_at', $this->periodRange($period));
         }
-
-        $rows = $query->selectRaw('user_id, SUM(xp_amount) as total_xp, COUNT(*) as awards')
+        $totals = $query->selectRaw('user_id, SUM(xp_amount) as total_xp, '.self::QUIZZES_PLAYED_SQL.' as quizzes')
             ->groupBy('user_id')
             ->orderByDesc('total_xp')
-            ->limit(max(1, min($limit, 200)))
             ->get();
 
-        $ranked = [];
+        $standing = ['rank' => 0, 'total_xp' => 0, 'quizzes' => 0, 'players' => $totals->count()];
         $position = 0;
         $lastTotal = null;
         $rank = 0;
-
-        foreach ($rows as $row) {
+        foreach ($totals as $row) {
             $position++;
             if ($lastTotal === null || (int) $row->total_xp < $lastTotal) {
                 $rank = $position;
             }
             $lastTotal = (int) $row->total_xp;
-
-            $ranked[] = [
-                'rank' => $rank,
-                'user_id' => (int) $row->user_id,
-                'total_xp' => (int) $row->total_xp,
-                'awards' => (int) $row->awards,
-            ];
+            if ((int) $row->user_id === $userId) {
+                $standing['rank'] = $rank;
+                $standing['total_xp'] = (int) $row->total_xp;
+                $standing['quizzes'] = (int) $row->quizzes;
+                break;
+            }
         }
 
-        return $ranked;
+        return $standing;
     }
 
     public function generalRank(int $userId, string $period = 'all_time'): int
@@ -442,7 +518,7 @@ class QuizService
      *
      * @return array{period: string, period_start: string, period_end: string, total: int, rows: array}
      */
-    public function leagueBoard(League $league, string $period = 'all_time', int $limit = 50): array
+    public function leagueBoard(League $league, string $period = 'all_time', int $limit = 50, int $page = 1): array
     {
         $windows = $this->leaguePeriodWindows();
         [$start, $end] = $windows[$period] ?? $windows['all_time'];
@@ -457,6 +533,7 @@ class QuizService
             ->orderByDesc('total_xp')
             ->orderByDesc('quizzes_completed')
             ->orderBy('id')
+            ->offset((max(1, $page) - 1) * max(1, min($limit, 200)))
             ->limit(max(1, min($limit, 200)))
             ->get()
             ->map(fn (LeagueLeaderboard $row) => [

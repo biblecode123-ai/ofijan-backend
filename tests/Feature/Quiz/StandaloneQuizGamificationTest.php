@@ -188,4 +188,52 @@ class StandaloneQuizGamificationTest extends QuizTestCase
         $this->assertSame(3, $row->total_xp);
         $this->assertSame(2, $row->quizzes_completed);
     }
+
+    public function test_overall_board_uses_public_names_and_returns_my_standing(): void
+    {
+        $a = $this->student('Abebe Kebede');
+        $b = $this->student('Hana Tesfaye');
+        $this->play($a, $this->quiz('Big', [30, 30]));
+        $this->play($b, $this->quiz('Small', [10]));
+
+        Sanctum::actingAs($b, ['*']);
+        $res = $this->getJson('/api/v1/quizzes/leaderboard/xp?period=weekly')->assertOk()->json();
+
+        $this->assertSame('Abebe K.', $res['data'][0]['name']);
+        $this->assertFalse($res['data'][0]['is_current_user']);
+        $this->assertSame(1, $res['data'][0]['quizzes']);
+        $this->assertSame('Hana Tesfaye', $res['data'][1]['name']);
+        $this->assertTrue($res['data'][1]['is_current_user']);
+        $this->assertSame(['rank' => 2, 'total_xp' => 10, 'quizzes' => 1, 'players' => 2], array_intersect_key($res['me'], array_flip(['rank', 'total_xp', 'quizzes', 'players'])));
+        $this->assertSame(2, $res['players']);
+    }
+
+    public function test_overall_boards_page_with_ranks_kept_across_pages(): void
+    {
+        // XP 30, 20, 20, 20, 10: ranks 1, 2, 2, 2, 5. Page size 2 splits the tie.
+        $players = [];
+        foreach ([['amare tolosa', [30]], ['Bona B', [20]], ['Chala C', [20]], ['Dawit D', [20]], ['Eden E', [10]]] as [$name, $points]) {
+            $user = $this->student($name);
+            $this->play($user, $this->quiz('Q '.$name, $points));
+            $players[] = $user;
+        }
+        Sanctum::actingAs($players[4], ['*']);
+
+        $page1 = $this->getJson('/api/v1/quizzes/leaderboard/xp?period=weekly&page=1&per_page=2')->assertOk()->json();
+        $this->assertSame([1, 2], array_column($page1['data'], 'rank'));
+        $this->assertSame('Amare T.', $page1['data'][0]['name'], 'lower-case names are capitalised');
+        $this->assertSame(['current_page' => 1, 'per_page' => 2, 'total' => 5, 'last_page' => 3], $page1['meta']);
+
+        $page2 = $this->getJson('/api/v1/quizzes/leaderboard/xp?period=weekly&page=2&per_page=2')->assertOk()->json();
+        $this->assertSame([2, 2], array_column($page2['data'], 'rank'), 'a page that starts inside a tie keeps the tie rank');
+
+        $page3 = $this->getJson('/api/v1/standalone-quizzes/leaderboard?period=weekly&page=3&per_page=2')->assertOk()->json();
+        $this->assertSame([5], array_column($page3['data'], 'rank'));
+        $this->assertTrue($page3['data'][0]['is_current_user']);
+        $this->assertSame(3, $page3['meta']['last_page']);
+
+        // No page given: the first 50, as before.
+        $all = $this->getJson('/api/v1/standalone-quizzes/leaderboard?period=weekly')->assertOk()->json();
+        $this->assertCount(5, $all['data']);
+    }
 }

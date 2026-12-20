@@ -154,6 +154,12 @@ class QuizController extends BaseController
         ]);
     }
 
+    /**
+     * Overall XP board (all students, every quiz) for a period. Other
+     * students show by their short public name; the viewer sees their own
+     * full name, an is_current_user flag, and `me` with their own standing
+     * even when they are below the rows returned.
+     */
     public function xpLeaderboard(Request $request)
     {
         $period = $request->query('period', 'all_time');
@@ -162,20 +168,37 @@ class QuizController extends BaseController
             return response()->json(['success' => false, 'message' => 'Invalid period.'], 422);
         }
 
-        $ranked = $this->quiz->generalLeaderboard($period, (int) $request->get('limit', 50));
+        $viewer = $request->user();
+        $board = $this->quiz->generalLeaderboardPage(
+            $period,
+            (int) $request->query('page', 1),
+            (int) ($request->query('per_page') ?? $request->query('limit', 50)),
+        );
+        $ranked = $board['rows'];
 
-        // Hydrate display names so the SPA leaderboard renders real students
-        // instead of falling back to placeholders.
         $userIds = collect($ranked)->pluck('user_id')->unique()->values();
         $names = \App\Models\User::whereIn('id', $userIds)->pluck('name', 'id');
         foreach ($ranked as &$entry) {
-            $entry['name'] = $names->get($entry['user_id'], 'Student');
+            $isMe = $viewer && (int) $entry['user_id'] === (int) $viewer->id;
+            $entry['is_current_user'] = $isMe;
+            $entry['name'] = $isMe ? ($viewer->name ?: 'You') : QuizRules::publicName($names->get($entry['user_id']));
         }
         unset($entry);
+
+        $me = $viewer ? $this->quiz->generalStanding($viewer->id, $period) : null;
 
         return response()->json([
             'success' => true,
             'data' => $ranked,
+            'me' => $me ? $me + ['user_id' => $viewer->id, 'name' => $viewer->name] : null,
+            'players' => $me['players'] ?? $board['total'],
+            'period' => $period,
+            'meta' => [
+                'current_page' => $board['page'],
+                'per_page' => $board['per_page'],
+                'total' => $board['total'],
+                'last_page' => $board['last_page'],
+            ],
         ]);
     }
 }

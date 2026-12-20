@@ -167,21 +167,35 @@ class StudentStandaloneQuizController extends Controller
 
         $period = in_array($request->query('period'), ['daily', 'weekly', 'monthly', 'all_time'], true)
             ? $request->query('period') : 'all_time';
-        $rows = $this->quiz->generalLeaderboard($period, 50);
+        $board = $this->quiz->generalLeaderboardPage(
+            $period,
+            (int) $request->query('page', 1),
+            (int) $request->query('per_page', 50),
+        );
+        $rows = $board['rows'];
         $names = \App\Models\User::whereIn('id', array_column($rows, 'user_id'))->pluck('name', 'id');
         $viewer = $request->user();
 
-        return response()->json(['success' => true, 'data' => array_map(function ($row) use ($names, $viewer) {
-            $isMe = $viewer && (int) $row['user_id'] === (int) $viewer->id;
+        return response()->json([
+            'success' => true,
+            'data' => array_map(function ($row) use ($names, $viewer) {
+                $isMe = $viewer && (int) $row['user_id'] === (int) $viewer->id;
 
-            return [
-                'rank' => $row['rank'],
-                'user_id' => $row['user_id'],
-                'name' => $isMe ? $viewer->name : QuizRules::publicName($names->get($row['user_id'])),
-                'total_xp' => $row['total_xp'],
-                'is_current_user' => $isMe,
-            ];
-        }, $rows)]);
+                return [
+                    'rank' => $row['rank'],
+                    'user_id' => $row['user_id'],
+                    'name' => $isMe ? $viewer->name : QuizRules::publicName($names->get($row['user_id'])),
+                    'total_xp' => $row['total_xp'],
+                    'is_current_user' => $isMe,
+                ];
+            }, $rows),
+            'meta' => [
+                'current_page' => $board['page'],
+                'per_page' => $board['per_page'],
+                'total' => $board['total'],
+                'last_page' => $board['last_page'],
+            ],
+        ]);
     }
 
     private function standaloneLedgerBoard()
