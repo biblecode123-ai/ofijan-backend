@@ -143,4 +143,21 @@ class QuizCmsAndAnswerKeyTest extends QuizTestCase
             ->assertJsonPath('data.next_league.name', 'Silver')
             ->assertJsonPath('data.xp_to_next_league', 200);
     }
+
+    public function test_admin_league_list_counts_quizzes_and_current_members(): void
+    {
+        Sanctum::actingAs($this->userWithRole('admin'), ['*']);
+        $id = $this->postJson('/api/v1/admin/leagues', ['name' => 'Gold'])->assertCreated()->json('data.id');
+        $this->makeQuiz($this->quizCategory(), ['league_id' => $id]);
+        $member = $this->student();
+        $leaver = $this->student();
+        $this->postJson("/api/v1/admin/leagues/{$id}/participants", ['student_id' => $member->id])->assertSuccessful();
+        $this->postJson("/api/v1/admin/leagues/{$id}/participants", ['student_id' => $leaver->id])->assertSuccessful();
+        $this->deleteJson("/api/v1/admin/leagues/{$id}/participants/{$leaver->id}")->assertSuccessful();
+
+        $this->getJson('/api/v1/admin/leagues')
+            ->assertOk()
+            ->assertJsonPath('data.0.quizzes_count', 1)
+            ->assertJsonPath('data.0.memberships_count', 1);
+    }
 }

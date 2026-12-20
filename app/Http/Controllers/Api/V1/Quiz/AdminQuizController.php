@@ -29,7 +29,13 @@ class AdminQuizController extends BaseController
     {
         return response()->json([
             'success' => true,
-            'data' => League::withCount('memberships')
+            // memberships_count = current members only (removed members keep
+            // an inactive row); quizzes_count = quizzes linked to the league
+            // (the CMS leagues table shows both).
+            'data' => League::withCount([
+                    'memberships' => fn ($q) => $q->where('is_active', true),
+                    'exams as quizzes_count',
+                ])
                 ->orderBy('tier_order')
                 ->orderBy('name')
                 ->get(),
