@@ -66,3 +66,8 @@ Result of a quiz now has `bonuses`, `bonus_xp`, `quiz_rank` and the streak's
 
 Also fixed: a general quiz (no department) no longer refuses students who have
 not picked a department.
+
+
+## Standalone quizzes in leagues
+
+Quizzes made on the CMS page `/admin/standalone-quizzes` can belong to a league. They earn XP with the same rules, add to the same daily streak and feed the same league boards and live view (an open standalone quiz is featured when no exam-based quiz is open). See `STANDALONE_QUIZ_MODULE.md`, "League link". Run migration `2026_12_20_000002_link_standalone_quizzes_to_leagues` with the others.

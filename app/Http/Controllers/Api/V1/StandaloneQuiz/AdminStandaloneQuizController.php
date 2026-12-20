@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Api\V1\StandaloneQuiz;
 
 use App\Http\Controllers\Controller;
 use App\Models\StandaloneQuiz;
+use App\Models\StandaloneQuizAttempt;
+use App\Models\StandaloneQuizAnswer;
+use App\Services\StandaloneQuiz\StandaloneQuizRewards;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -13,8 +16,10 @@ class AdminStandaloneQuizController extends Controller
     public function index(Request $request)
     {
         $query = StandaloneQuiz::withCount(['questions', 'attempts'])->latest();
+        if (StandaloneQuizRewards::supported()) $query->with('league:id,name,slug');
         if ($request->filled('search')) $query->where('title', 'like', '%'.$request->query('search').'%');
         if ($request->filled('status')) $query->where('status', $request->query('status'));
+        if ($request->filled('league_id') && StandaloneQuizRewards::supported()) $query->where('league_id', (int) $request->query('league_id'));
         return response()->json(['success' => true, 'data' => $query->paginate(20)]);
     }
 
@@ -35,7 +40,10 @@ class AdminStandaloneQuizController extends Controller
 
     public function show($id)
     {
-        return response()->json(['success' => true, 'data' => StandaloneQuiz::with('questions.options')->withCount('attempts')->findOrFail($id)]);
+        $quiz = StandaloneQuiz::with('questions.options')->withCount('attempts')->findOrFail($id);
+        if (StandaloneQuizRewards::supported()) $quiz->load('league:id,name,slug');
+
+        return response()->json(['success' => true, 'data' => $quiz]);
     }
 
     public function update(Request $request, $id)
@@ -79,7 +87,7 @@ class AdminStandaloneQuizController extends Controller
     public function report($id)
     {
         $quiz = StandaloneQuiz::with('questions')->findOrFail($id);
-        $completed = \\App\\Models\\StandaloneQuizAttempt::where('quiz_id', $quiz->id)->where('status', 'completed');
+        $completed = StandaloneQuizAttempt::where('quiz_id', $quiz->id)->where('status', 'completed');
         $summary = [
             'attempts' => (clone $completed)->count(),
             'unique_students' => (clone $completed)->distinct('user_id')->count('user_id'),
@@ -88,7 +96,7 @@ class AdminStandaloneQuizController extends Controller
         ];
 
         $questionStats = $quiz->questions->map(function ($question) use ($quiz) {
-            $answers = \\App\\Models\\StandaloneQuizAnswer::where('question_id', $question->id)
+            $answers = StandaloneQuizAnswer::where('question_id', $question->id)
                 ->whereHas('attempt', fn ($query) => $query->where('quiz_id', $quiz->id)->where('status', 'completed'));
             $total = (clone $answers)->count();
             $correct = (clone $answers)->where('is_correct', true)->count();
@@ -118,11 +126,21 @@ class AdminStandaloneQuizController extends Controller
 
     private function validated(Request $request, bool $creating): array
     {
+        $data = $this->rules($request, $creating);
+        if (! StandaloneQuizRewards::supported()) unset($data['league_id']);
+
+        return $data;
+    }
+
+    private function rules(Request $request, bool $creating): array
+    {
         return $request->validate([
             'title' => ($creating ? 'required' : 'sometimes').'|string|max:255',
             'description' => 'nullable|string',
             'instructions' => 'nullable|string',
             'quiz_type' => 'sometimes|in:practice',
+            // The league this quiz counts toward (XP, streak and leaderboard).
+            'league_id' => 'nullable|integer|exists:leagues,id',
             'duration_seconds' => 'nullable|integer|min:1|max:86400',
             'max_attempts' => 'nullable|integer|min:1|max:100',
             'xp_reward' => 'sometimes|integer|min:0|max:100000',

@@ -13,6 +13,11 @@ use Illuminate\Validation\ValidationException;
 
 class StandaloneQuizService
 {
+    public function __construct(private ?StandaloneQuizRewards $rewards = null)
+    {
+        $this->rewards ??= app(StandaloneQuizRewards::class);
+    }
+
     public function start(StandaloneQuiz $quiz, int $userId): StandaloneQuizAttempt
     {
         return DB::transaction(function () use ($quiz, $userId) {
@@ -227,11 +232,24 @@ class StandaloneQuizService
 
         $streak->save();
 
-        return [
+        $result = [
             'xp_earned' => $xpEarned,
             'daily_participation_current' => (int) $streak->daily_participation_current,
             'consecutive_correct_current' => (int) $streak->consecutive_correct_current,
         ];
+
+        // Shared XP ledger, daily streak and league boards (one XP total and
+        // one streak across every kind of quiz). The standalone ledger above
+        // stays as the module's own record of its completion reward.
+        $shared = $this->rewards->award($attempt, $quiz);
+        if ($shared['linked'] ?? false) {
+            $result = array_merge($result, $shared, [
+                'xp_earned' => (int) $shared['total_xp_this_quiz'],
+                'daily_participation_current' => (int) ($shared['streak']['current_streak'] ?? $result['daily_participation_current']),
+            ]);
+        }
+
+        return $result;
     }
 
     public function resultPayload(StandaloneQuizAttempt $attempt, StandaloneQuiz $quiz): array
@@ -256,6 +274,8 @@ class StandaloneQuizService
 
         return [
             'attempt_id' => $attempt->id,
+            'quiz_id' => (int) $quiz->id,
+            'league_id' => $quiz->league_id ? (int) $quiz->league_id : null,
             'status' => $attempt->status,
             'score' => (float) $attempt->score,
             'max_score' => (float) $attempt->max_score,

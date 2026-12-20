@@ -42,6 +42,7 @@ class XpAward extends Model
         'xp_amount',
         'description',
         'exam_id',
+        'standalone_quiz_id',
         'league_id',
         'idempotency_key',
     ];
@@ -50,6 +51,7 @@ class XpAward extends Model
         'xp_amount' => 'integer',
         'source_id' => 'integer',
         'exam_id' => 'integer',
+        'standalone_quiz_id' => 'integer',
         'league_id' => 'integer',
     ];
 

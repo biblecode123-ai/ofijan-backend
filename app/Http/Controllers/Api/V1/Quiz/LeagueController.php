@@ -12,6 +12,8 @@ use App\Models\User;
 use App\Services\EntitlementService;
 use App\Services\Quiz\QuizRules;
 use App\Services\Quiz\QuizService;
+use App\Models\StandaloneQuiz;
+use App\Services\StandaloneQuiz\StandaloneQuizRewards;
 use Illuminate\Http\Request;
 
 /**
@@ -39,11 +41,7 @@ class LeagueController extends BaseController
         $user = $this->viewer($request);
 
         $leagues = League::where('is_active', true)
-            ->withCount([
-                'memberships' => fn ($q) => $q->where('is_active', true),
-                'exams as quizzes_count' => fn ($q) => $q->where('is_active', true)
-                    ->whereHas('category', fn ($c) => $c->where('slug', ExamCategory::QUIZ_SLUG)),
-            ])
+            ->withCount($this->countRelations())
             ->orderBy('tier_order')
             ->orderBy('name')
             ->get();
@@ -81,11 +79,7 @@ class LeagueController extends BaseController
 
     public function show(Request $request, $id)
     {
-        $league = League::withCount([
-            'memberships' => fn ($q) => $q->where('is_active', true),
-            'exams as quizzes_count' => fn ($q) => $q->where('is_active', true)
-                ->whereHas('category', fn ($c) => $c->where('slug', ExamCategory::QUIZ_SLUG)),
-        ])->findOrFail($id);
+        $league = League::withCount($this->countRelations())->findOrFail($id);
 
         $payload = $this->payload($league);
         $user = $this->viewer($request);
@@ -177,10 +171,25 @@ class LeagueController extends BaseController
             ?? $quizzes->first();
 
         $featuredPayload = null;
-        if ($featured) {
+        // An open standalone quiz beats a closed or upcoming exam-based one.
+        $openStandalone = ($featured && $this->quiz->availabilityStatus($featured) === 'active') ? null : $this->openStandaloneQuiz($league);
+        if ($openStandalone) {
+            $quizBoard = app(StandaloneQuizRewards::class)->quizLeaderboard($openStandalone, 5);
+            $featuredPayload = [
+                'id' => $openStandalone->id,
+                'kind' => 'standalone',
+                'title' => $openStandalone->title,
+                'status' => 'active',
+                'starts_at' => optional($openStandalone->starts_at)->toIso8601String(),
+                'ends_at' => optional($openStandalone->ends_at)->toIso8601String(),
+                'players' => $quizBoard['total_players'],
+                'top' => array_map(fn ($row) => $this->presentRow($row, null), $quizBoard['rows']),
+            ];
+        } elseif ($featured) {
             $quizBoard = $this->quiz->quizLeaderboard($featured, 5);
             $featuredPayload = [
                 'id' => $featured->id,
+                'kind' => 'exam',
                 'title' => $featured->exam_title,
                 'status' => $this->quiz->availabilityStatus($featured),
                 'starts_at' => optional($featured->active_from)->toIso8601String(),
@@ -312,7 +321,38 @@ class LeagueController extends BaseController
             'min_xp' => (int) $league->min_xp,
             'is_active' => (bool) $league->is_active,
             'members_count' => (int) ($league->memberships_count ?? 0),
-            'quizzes_count' => (int) ($league->quizzes_count ?? 0),
+            // Exam-based quizzes plus published standalone quizzes.
+            'quizzes_count' => (int) ($league->quizzes_count ?? 0) + (int) ($league->standalone_quizzes_count ?? 0),
         ];
+    }
+
+    /** Member and quiz counts for league lists and pages. */
+    private function countRelations(): array
+    {
+        $counts = [
+            'memberships' => fn ($q) => $q->where('is_active', true),
+            'exams as quizzes_count' => fn ($q) => $q->where('is_active', true)
+                ->whereHas('category', fn ($c) => $c->where('slug', ExamCategory::QUIZ_SLUG)),
+        ];
+        if (StandaloneQuizRewards::supported()) {
+            $counts['standaloneQuizzes as standalone_quizzes_count'] = fn ($q) => $q->where('status', 'published');
+        }
+
+        return $counts;
+    }
+
+    /** A standalone quiz of this league that is open right now, if any. */
+    private function openStandaloneQuiz(League $league): ?StandaloneQuiz
+    {
+        if (! StandaloneQuizRewards::supported()) {
+            return null;
+        }
+
+        return StandaloneQuiz::where('league_id', $league->id)
+            ->where('status', 'published')
+            ->where(fn ($q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
+            ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>=', now()))
+            ->latest('published_at')
+            ->first();
     }
 }

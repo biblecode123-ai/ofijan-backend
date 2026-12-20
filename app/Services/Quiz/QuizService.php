@@ -731,9 +731,6 @@ class QuizService
     /** Bonus amounts for an attempt, without writing anything. */
     public function planQuizBonuses(ExamAttempt $attempt, Exam $exam): array
     {
-        $total = (int) ($attempt->total_questions ?? 0);
-        $correct = (int) ($attempt->correct_answers ?? 0);
-
         // Correctness in the quiz's own question order.
         $order = DB::table('exam_questions')
             ->where('exam_id', $exam->id)
@@ -743,16 +740,42 @@ class QuizService
             ->all();
         $answers = StudentAnswer::where('attempt_id', $attempt->id)->pluck('is_correct', 'question_id');
 
+        $total = (int) ($attempt->total_questions ?? 0);
         if ($total <= 0) {
             $total = count($order);
         }
 
+        // Speed uses the server-stamped start and completion times only.
+        $duration = (int) (method_exists($exam, 'getDurationSeconds') ? $exam->getDurationSeconds() : 0);
+        $used = ($attempt->start_time && $attempt->completed_at && ! $attempt->time_expired)
+            ? max(0, (int) $attempt->start_time->diffInSeconds($attempt->completed_at))
+            : null;
+
+        return $this->planBonuses(
+            array_map(fn ($questionId) => (bool) ($answers[$questionId] ?? false), $order),
+            $total,
+            (int) ($attempt->correct_answers ?? 0),
+            $duration,
+            $used
+        );
+    }
+
+    /**
+     * Bonus amounts for any quiz (exam-based or standalone), from the
+     * correctness of each question in the quiz's order and the time used.
+     *
+     * @param  bool[]  $correctInOrder  correctness of each question, in quiz order
+     * @param  ?int  $usedSeconds  server-measured time used; null when unknown or the time ran out
+     * @param  ?int  $finishXp  per-quiz override for the "Quiz finished" XP
+     */
+    public function planBonuses(array $correctInOrder, int $total, int $correct, int $durationSeconds, ?int $usedSeconds, ?int $finishXp = null): array
+    {
         $bonuses = [];
 
         $bonuses[] = [
             'type' => XpAward::SOURCE_QUIZ_COMPLETED,
             'label' => 'Quiz finished',
-            'xp' => QuizRules::int('quiz_participation_xp'),
+            'xp' => $finishXp ?? QuizRules::int('quiz_participation_xp'),
         ];
 
         // Answer streak: +N for each correct answer from the third in a row.
@@ -760,8 +783,8 @@ class QuizService
         $run = 0;
         $streakXp = 0;
         $bestRun = 0;
-        foreach ($order as $questionId) {
-            if ((bool) ($answers[$questionId] ?? false)) {
+        foreach ($correctInOrder as $isCorrect) {
+            if ($isCorrect) {
                 $run++;
                 $bestRun = max($bestRun, $run);
                 if ($run >= 3) {
@@ -777,15 +800,12 @@ class QuizService
             'xp' => min($streakXp, QuizRules::int('quiz_answer_streak_max_xp')),
         ];
 
-        // Speed: share of the quiz time left, scaled by accuracy. Uses the
-        // server-stamped start and completion times only.
+        // Speed: share of the quiz time left, scaled by accuracy.
         $accuracy = $total > 0 ? $correct / $total : 0.0;
-        $duration = (int) (method_exists($exam, 'getDurationSeconds') ? $exam->getDurationSeconds() : 0);
         $speedXp = 0;
-        if ($duration > 0 && $attempt->start_time && $attempt->completed_at && ! $attempt->time_expired
+        if ($durationSeconds > 0 && $usedSeconds !== null
             && $accuracy * 100 >= QuizRules::int('quiz_speed_bonus_min_accuracy') && $correct > 0) {
-            $used = max(0, (int) $attempt->start_time->diffInSeconds($attempt->completed_at));
-            $left = max(0.0, 1 - ($used / $duration));
+            $left = max(0.0, 1 - ($usedSeconds / $durationSeconds));
             $speedXp = (int) round(QuizRules::int('quiz_speed_bonus_max_xp') * $left * $accuracy);
         }
         $bonuses[] = [
@@ -930,7 +950,25 @@ class QuizService
             return $none;
         }
 
-        $membership = LeagueMembership::where('user_id', $attempt->user_id)
+        return $this->contributeToLeague($league, (int) $attempt->user_id, $questionXp);
+    }
+
+    /**
+     * Adds one finished quiz's XP to a league for an active member: the
+     * membership totals and every leaderboard window. Shared by exam-based
+     * and standalone quizzes.
+     *
+     * @return array{league: ?array, points: int}
+     */
+    public function contributeToLeague(League $league, int $userId, int $xp): array
+    {
+        $none = ['league' => null, 'points' => 0];
+        $questionXp = $xp;
+        if ($questionXp <= 0 || ! $league->is_active) {
+            return $none;
+        }
+
+        $membership = LeagueMembership::where('user_id', $userId)
             ->where('league_id', $league->id)
             ->where('is_active', true)
             ->first();
@@ -946,7 +984,7 @@ class QuizService
 
         // Per-period leaderboard rows (upsert, unique keyed per window).
         foreach ($this->leaguePeriodWindows() as $period => [$start, $end]) {
-            $this->upsertLeagueRow($league->id, $attempt->user_id, $period, $start, $end, $questionXp);
+            $this->upsertLeagueRow($league->id, $userId, $period, $start, $end, $questionXp);
         }
 
         // Recalculate ranks for every window the row touched.
@@ -968,6 +1006,26 @@ class QuizService
      * The league a quiz's XP should be stamped with, or null unless the
      * student is an active member of that league.
      */
+    /** The league if it is active and the student is an active member of it, else null. */
+    public function activeLeagueFor(int $userId, ?int $leagueId): ?League
+    {
+        if (! $leagueId) {
+            return null;
+        }
+
+        $league = League::find($leagueId);
+        if (! $league || ! $league->is_active) {
+            return null;
+        }
+
+        $member = LeagueMembership::where('user_id', $userId)
+            ->where('league_id', $leagueId)
+            ->where('is_active', true)
+            ->exists();
+
+        return $member ? $league : null;
+    }
+
     private function leagueIdForAwards(ExamAttempt $attempt, Exam $exam): ?int
     {
         if (! $exam->league_id) {
@@ -1486,6 +1544,12 @@ class QuizService
      * key is caught and treated as "already awarded" instead of rolling
      * back the whole finalization.
      */
+    /** Writes one XP ledger row once per idempotency key; false when it already exists. */
+    public function awardXp(array $attributes): bool
+    {
+        return $this->award($attributes);
+    }
+
     private function award(array $attributes): bool
     {
         if (XpAward::where('idempotency_key', $attributes['idempotency_key'])->exists()) {

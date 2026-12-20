@@ -12,7 +12,18 @@ The standalone module owns the following persistence namespace:
 - `standalone_quiz_attempts`
 - `standalone_quiz_answers`
 
-It uses the existing Ofijan Sanctum authentication and `users` identity only. It does not read or write `exams`, `exam_questions`, `exam_attempts`, `student_answers`, legacy Quiz XP, or legacy League tables.
+It uses the existing Ofijan Sanctum authentication and `users` identity. It does not read or write `exams`, `exam_questions`, `exam_attempts` or `student_answers`.
+
+### League link (2026-12-20)
+
+On the owner's decision, standalone quizzes count toward leagues like exam-based quizzes do, so a student has one XP total, one daily streak and one board per league:
+
+- `standalone_quizzes.league_id` (nullable) links a quiz to a league; the CMS page `/admin/standalone-quizzes` sets it.
+- On submit, `StandaloneQuizRewards` writes the shared `xp_awards` ledger (keys `squiz:{attempt}:…`, column `xp_awards.standalone_quiz_id`), updates the shared daily streak (`streaks`, freezes and milestones) and, for active members of the quiz's league, the league leaderboards.
+- XP uses the Quiz Rules set in the CMS: points per correct answer, answer-streak, speed and perfect-score bonuses. A quiz's own `xp_reward`, when set, replaces the default "Quiz finished" XP.
+- One rewarded attempt per student per quiz; later attempts still count for the daily streak.
+- `standalone_quiz_xp_ledger` and `standalone_quiz_streaks` stay as the module's own records (the correct-answers-in-a-row streak still comes from them). `GET /standalone-quizzes/leaderboard` and `/my/streak` read the shared XP and daily streak once the migration has run.
+- Until migration `2026_12_20_000002_link_standalone_quizzes_to_leagues` has run, everything above is skipped and the module behaves as before.
 
 ## API surface
 
@@ -24,6 +35,8 @@ Student endpoints (student role):
 - `GET /api/v1/standalone-quizzes/attempts/{attemptId}`
 - `POST /api/v1/standalone-quizzes/attempts/{attemptId}/submit`
 - `GET /api/v1/standalone-quizzes/history`
+- `GET /api/v1/standalone-quizzes/{id}/leaderboard` (quiz podium)
+- `GET /api/v1/standalone-quizzes/public?league_id=` (no sign-in; titles and windows only)
 
 Admin/encoder endpoints:
 
@@ -64,7 +77,7 @@ Admin/encoder endpoints:
 
 - Do not remove or repurpose the legacy Quiz Engine.
 - Do not migrate legacy quiz rows into the new tables automatically.
-- Do not create foreign keys from standalone Quiz tables to Exam tables.
+- Do not create foreign keys from standalone Quiz tables to Exam tables (the league link is to `leagues` only).
 - Import from the Exam question bank only by copying selected content into new standalone question/option rows.
 - Do not mutate question content after attempts exist; use a new quiz revision/version in a later phase.
 - Keep all answer-key evaluation on the backend.
