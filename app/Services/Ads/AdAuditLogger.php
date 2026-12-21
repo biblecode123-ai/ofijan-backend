@@ -4,6 +4,8 @@ namespace App\Services\Ads;
 
 use App\Models\AdAuditLog;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Writes the ads audit log (approvals, payments, status changes, edits).
@@ -14,19 +16,58 @@ class AdAuditLogger
     /** Fields never written to the audit log. */
     private const HIDDEN = ['updated_at', 'created_at', 'deleted_at'];
 
-    public static function log(string $action, string $entityType, int $entityId, ?array $changes = null, ?string $reason = null): AdAuditLog
-    {
-        $request = request();
+    /** Whether ad_audit_logs exists; checked once per process. */
+    private static ?bool $tableExists = null;
 
-        return AdAuditLog::create([
-            'action' => $action,
-            'entity_type' => $entityType,
-            'entity_id' => $entityId,
-            'user_id' => auth()->id(),
-            'changes' => $changes ?: null,
-            'reason' => $reason !== null && trim($reason) !== '' ? $reason : null,
-            'ip_address' => $request ? $request->ip() : null,
-        ]);
+    private static function tableExists(): bool
+    {
+        if (self::$tableExists === null) {
+            try {
+                self::$tableExists = Schema::hasTable('ad_audit_logs');
+            } catch (\Throwable $e) {
+                self::$tableExists = false;
+            }
+            if (! self::$tableExists) {
+                Log::error('ad_audit_logs table is missing: run `php artisan migrate`. Ads audit entries are skipped until then.');
+            }
+        }
+
+        return self::$tableExists;
+    }
+
+    /** For tests: forget the cached table check. */
+    public static function resetTableCheck(): void
+    {
+        self::$tableExists = null;
+    }
+
+    /**
+     * Records an entry. Never throws: a missing ad_audit_logs table (the ads
+     * migrations not run yet on a server) or a failed insert is reported and
+     * the admin's action still succeeds, instead of failing it with a 500.
+     */
+    public static function log(string $action, string $entityType, int $entityId, ?array $changes = null, ?string $reason = null): ?AdAuditLog
+    {
+        if (! self::tableExists()) {
+            return null;
+        }
+        try {
+            $request = request();
+
+            return AdAuditLog::create([
+                'action' => $action,
+                'entity_type' => $entityType,
+                'entity_id' => $entityId,
+                'user_id' => auth()->id(),
+                'changes' => $changes ?: null,
+                'reason' => $reason !== null && trim($reason) !== '' ? $reason : null,
+                'ip_address' => $request ? $request->ip() : null,
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
     }
 
     /**
