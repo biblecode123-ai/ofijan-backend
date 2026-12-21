@@ -41,4 +41,4 @@ jobs:
         run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
 
       - name: Run cache header regression tests
-        run: vendor/bin/phpunit tests/Unit/CacheResponseHeadersTest.php
+        run: php vendor/bin/phpunit tests/Unit/CacheResponseHeadersTest.php
