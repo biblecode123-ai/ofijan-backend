@@ -189,7 +189,21 @@ class HomepageService
     /**
      * @return array<int, array<string, mixed>>
      */
+    public function getPublicDepartments(): array
+    {
+        return Cache::remember('homepage_public_departments_v1', 60, function () {
+            return $this->buildPublicDepartments();
+        });
+    }
+
+    /** @return array<int, array<string, mixed>> */
     private function getDepartments(): array
+    {
+        return $this->getPublicDepartments();
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function buildPublicDepartments(): array
     {
         return Department::query()
             ->with(['college:id,name'])
@@ -202,6 +216,8 @@ class HomepageService
                     'name' => $dept->name,
                     'college_id' => $dept->college_id,
                     'college' => $dept->college ? ['id' => $dept->college->id, 'name' => $dept->college->name] : null,
+                    'exam_category_id' => $dept->exam_category_id,
+                    'category_id' => $dept->exam_category_id,
                     'exams_count' => $dept->exams_count,
                 ];
             })
