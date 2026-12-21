@@ -26,7 +26,22 @@ class ExamSampleController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        $payload = Cache::remember("exam-sample:{$id}", self::CACHE_SECONDS, fn () => $this->build($id));
+        // Re-check access eligibility on every request. Caching the complete
+        // response without this check could keep exposing answers for an hour
+        // after an exam is made premium, inactive, password-protected or private.
+        $exam = Exam::with('category')->find($id);
+        if (! $exam || ! self::isFree($exam)) {
+            return response()->json(['message' => 'No public sample for this exam.'], 404);
+        }
+
+        // Version the cached sample by the exam's update timestamp so access
+        // setting changes never reuse a response created under older settings.
+        $version = $exam->updated_at?->format('YmdHis.u') ?? 'unknown';
+        $payload = Cache::remember(
+            "exam-sample:{$id}:{$version}",
+            self::CACHE_SECONDS,
+            fn () => $this->build($exam)
+        );
 
         if ($payload === null) {
             return response()->json(['message' => 'No public sample for this exam.'], 404);
@@ -36,14 +51,9 @@ class ExamSampleController extends Controller
             ->header('Cache-Control', 'public, max-age=3600');
     }
 
-    /** The sample, or null when the exam does not qualify or has no usable question. */
-    private function build(int $id): ?array
+    /** The sample, or null when the exam has no usable question. */
+    private function build(Exam $exam): ?array
     {
-        $exam = Exam::with('category')->find($id);
-        if (! $exam || ! self::isFree($exam)) {
-            return null;
-        }
-
         $total = $exam->questions()->count();
         $sample = [];
 
