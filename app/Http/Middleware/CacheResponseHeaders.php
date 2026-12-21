@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Middleware;
+namespace App\\Http\\Middleware;
 
 use Closure;
-use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
+use Illuminate\\Http\\Request;
+use Symfony\\Component\\HttpFoundation\\Response;
 
 class CacheResponseHeaders
 {
@@ -36,18 +36,21 @@ class CacheResponseHeaders
             $maxAge = $this->getCacheDuration($uri);
 
             if ($maxAge > 0) {
+                // Mark only explicitly allowlisted successful GET responses as
+                // public. SecurityHeaders uses this marker to retain the
+                // default no-store policy for every other API response.
+                $request->attributes->set('_ofijan_public_cacheable', true);
+
                 $etag = md5($response->getContent());
                 $staleAge = $maxAge * 5;
                 $response->headers->set('Cache-Control', "public, max-age={$maxAge}, s-maxage={$maxAge}, stale-while-revalidate={$staleAge}");
                 $response->headers->set('ETag', "\"{$etag}\"");
                 $response->headers->set('Last-Modified', $response->headers->get('Last-Modified', gmdate('D, d M Y H:i:s') . ' GMT'));
 
-                if ($request->headers->has('If-None-Match')) {
-                    $clientEtag = trim($request->headers->get('If-None-Match'), '"');
-                    if ($clientEtag === $etag) {
-                        return response()->setStatusCode(304)->setNotModified();
-                    }
-                }
+                // Symfony handles conditional requests, including weak ETags,
+                // wildcard validators and If-Modified-Since, while preserving
+                // the validators and cache headers on a 304 response.
+                $response->isNotModified($request);
             } else {
                 $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
                 $response->headers->set('Pragma', 'no-cache');
