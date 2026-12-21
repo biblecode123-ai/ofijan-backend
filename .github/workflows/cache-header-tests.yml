@@ -1,0 +1,52 @@
+name: Cache header regression tests
+
+on:
+  pull_request:
+    paths:
+      - "app/Http/Middleware/CacheResponseHeaders.php"
+      - "app/Http/Middleware/SecurityHeaders.php"
+      - "tests/Unit/CacheResponseHeadersTest.php"
+      - ".github/workflows/cache-header-tests.yml"
+      - "composer.json"
+      - "composer.lock"
+  push:
+    branches: [main]
+    paths:
+      - "app/Http/Middleware/CacheResponseHeaders.php"
+      - "app/Http/Middleware/SecurityHeaders.php"
+      - "tests/Unit/CacheResponseHeadersTest.php"
+      - ".github/workflows/cache-header-tests.yml"
+      - "composer.json"
+      - "composer.lock"
+
+permissions:
+  contents: read
+
+jobs:
+  cache-header-tests:
+    name: Cache header unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, mbstring, pdo, pdo_mysql, tokenizer, xml, zip
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
+
+      - name: Check PHP syntax for touched backend files
+        run: |
+          php -l app/Services/HomepageService.php
+          php -l app/Http/Controllers/Api/V1/Common/HomepageController.php
+          php -l routes/api/v1/common.php
+          php -l app/Http/Middleware/CacheResponseHeaders.php
+          php -l tests/Unit/CacheResponseHeadersTest.php
+
+      - name: Run cache header regression tests
+        run: php vendor/bin/phpunit tests/Unit/CacheResponseHeadersTest.php
