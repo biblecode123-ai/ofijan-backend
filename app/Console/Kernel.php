@@ -57,6 +57,10 @@ class Kernel extends ConsoleKernel
         // can take over a minute, so the next tick must not start a second one.
         $schedule->command('telegram:send-daily-questions')->everyMinute()->withoutOverlapping(30);
 
+        // --- SPONSORSHIP ADS ---
+        // Delete raw ad_events past the retention window (daily stats are kept).
+        $schedule->command('ads:prune-events')->dailyAt('03:30')->withoutOverlapping(60);
+
         // --- DATABASE BACKUP ---
         // Daily backup at 2:00 AM UTC
         $schedule->command('db:backup --disk=s3')->dailyAt('02:00');
