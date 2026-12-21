@@ -30,6 +30,8 @@ Route::get('/exams/public', [PublicExamController::class, 'index']);
 Route::middleware('throttle:exam-samples')->get('/insights/exit-exam', [\App\Http\Controllers\Api\V1\Exam\ExitExamInsightsController::class, 'index']);
 // First few questions (with answer and explanation) of free exams only; see ExamSampleController.
 Route::middleware('throttle:exam-samples')->get('/exams/{id}/sample-questions', [\App\Http\Controllers\Api\V1\Exam\ExamSampleController::class, 'show'])->whereNumber('id');
+// Up to 10 questions from one premium exam, only for departments with no free exam sample; see DepartmentSampleController.
+Route::middleware('throttle:exam-samples')->get('/departments/{id}/sample-questions', [\App\Http\Controllers\Api\V1\Exam\DepartmentSampleController::class, 'show'])->whereNumber('id');
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
 Route::middleware(['audience', 'department'])->get('/exams/public/{id}', [PublicExamController::class, 'show']);
