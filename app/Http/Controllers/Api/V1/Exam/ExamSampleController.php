@@ -40,7 +40,7 @@ class ExamSampleController extends Controller
         $payload = Cache::remember(
             "exam-sample:{$id}:{$version}",
             self::CACHE_SECONDS,
-            fn () => $this->build($exam)
+            fn () => self::buildSample($exam, self::SAMPLE_SIZE)
         );
 
         if ($payload === null) {
@@ -53,19 +53,22 @@ class ExamSampleController extends Controller
             ->header('Cache-Control', 'public, max-age=0, must-revalidate');
     }
 
-    /** The sample, or null when the exam has no usable question. */
-    private function build(Exam $exam): ?array
+    /**
+     * The first $size usable questions of an exam with their answers, or null
+     * when the exam has none. Callers decide which exams may be sampled.
+     */
+    public static function buildSample(Exam $exam, int $size): ?array
     {
         $total = $exam->questions()->count();
         $sample = [];
 
-        // Scan in bounded batches until five usable questions are found. A
+        // Scan in bounded batches until enough usable questions are found. A
         // fixed limit can incorrectly hide a valid sample when early records
         // contain malformed or incomplete options.
         $exam->questions()
             ->with(['questionOptions' => fn ($q) => $q->orderBy('option_label')->orderBy('id')])
             ->orderBy('questions.id')
-            ->chunk(50, function ($questions) use (&$sample) {
+            ->chunk(50, function ($questions) use (&$sample, $size) {
                 foreach ($questions as $question) {
                     $text = trim(strip_tags((string) $question->question_text));
                     $options = $question->questionOptions
@@ -88,7 +91,7 @@ class ExamSampleController extends Controller
                         'explanation' => trim(strip_tags((string) ($question->explanation ?? ''))) ?: null,
                     ];
 
-                    if (count($sample) >= self::SAMPLE_SIZE) {
+                    if (count($sample) >= $size) {
                         return false;
                     }
                 }
