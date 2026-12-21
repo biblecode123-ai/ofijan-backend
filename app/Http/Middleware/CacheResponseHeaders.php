@@ -41,6 +41,7 @@ class CacheResponseHeaders
         'api/v1/general/info' => 3600,
         'api/homepage' => 60,
         'api/v1/homepage' => 60,
+        'api/v1/homepage/most-attempted' => 60,
     ];
 
     /** Public parameterized routes whose full route shape is known. */
