@@ -47,8 +47,10 @@ class ExamSampleController extends Controller
             return response()->json(['message' => 'No public sample for this exam.'], 404);
         }
 
+        // Let the frontend's short revalidation window control page caching;
+        // do not let browsers or intermediary proxies retain answers for an hour.
         return response()->json(['data' => $payload])
-            ->header('Cache-Control', 'public, max-age=3600');
+            ->header('Cache-Control', 'public, max-age=0, must-revalidate');
     }
 
     /** The sample, or null when the exam has no usable question. */
