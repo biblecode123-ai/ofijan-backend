@@ -1,12 +1,12 @@
 <?php
 
-namespace Tests\\Unit;
+namespace Tests\Unit;
 
-use App\\Http\\Middleware\\CacheResponseHeaders;
-use App\\Http\\Middleware\\SecurityHeaders;
-use Illuminate\\Http\\Request;
-use Illuminate\\Http\\Response;
-use PHPUnit\\Framework\\TestCase;
+use App\Http\Middleware\CacheResponseHeaders;
+use App\Http\Middleware\SecurityHeaders;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use PHPUnit\Framework\TestCase;
 
 class CacheResponseHeadersTest extends TestCase
 {
