@@ -654,7 +654,17 @@ class QuestionController extends BaseController
 
         try {
             $question = Question::findOrFail($id);
-            if ($request->filled('question_text')) {
+            $duplicates = app(\App\Services\Question\DuplicateQuestionDetectionService::class);
+            // Only a changed text can create a new duplicate. Re-sending the
+            // current text (bulk imports always send it, also when only the
+            // course or answer key changes) must not be refused because an
+            // older copy of the question already exists in the department.
+            $textChanged = $request->filled('question_text')
+                && $duplicates->normalizeText((string) $request->input('question_text'))
+                    !== $duplicates->normalizeText((string) $question->question_text);
+            $movingToNewExam = $request->filled('exam_id')
+                && ! $question->exams()->where('exams.id', (int) $request->input('exam_id'))->exists();
+            if ($request->filled('question_text') && ($textChanged || $movingToNewExam)) {
                 $destinationExamIds = $request->filled('exam_id')
                     ? [(int) $request->input('exam_id')]
                     : $question->exams()->pluck('exams.id')->map(fn ($examId) => (int) $examId)->all();
