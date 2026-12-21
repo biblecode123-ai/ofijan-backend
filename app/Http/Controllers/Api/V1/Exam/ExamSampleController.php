@@ -45,39 +45,44 @@ class ExamSampleController extends Controller
         }
 
         $total = $exam->questions()->count();
-        $questions = $exam->questions()
+        $sample = [];
+
+        // Scan in bounded batches until five usable questions are found. A
+        // fixed limit can incorrectly hide a valid sample when early records
+        // contain malformed or incomplete options.
+        $exam->questions()
             ->with(['questionOptions' => fn ($q) => $q->orderBy('option_label')->orderBy('id')])
             ->orderBy('questions.id')
-            ->limit(self::SAMPLE_SIZE * 2) // a few spare in case some have no usable options
-            ->get();
+            ->chunk(50, function ($questions) use (&$sample) {
+                foreach ($questions as $question) {
+                    $text = trim(strip_tags((string) $question->question_text));
+                    $options = $question->questionOptions
+                        ->filter(fn ($o) => trim((string) $o->option_text) !== '')
+                        ->values();
+                    $correct = $options->where('is_correct', true);
+                    // Single-answer questions with text only: the sample must stand on its own.
+                    if ($text === '' || $options->count() < 2 || $correct->count() !== 1) {
+                        continue;
+                    }
 
-        $sample = [];
-        foreach ($questions as $question) {
-            $text = trim(strip_tags((string) $question->question_text));
-            $options = $question->questionOptions
-                ->filter(fn ($o) => trim((string) $o->option_text) !== '')
-                ->values();
-            $correct = $options->where('is_correct', true);
-            // Single-answer questions with text only: the sample must stand on its own.
-            if ($text === '' || $options->count() < 2 || $correct->count() !== 1) {
-                continue;
-            }
+                    $sample[] = [
+                        'number' => count($sample) + 1,
+                        'question' => $text,
+                        'options' => $options->map(fn ($o) => [
+                            'label' => (string) ($o->option_label ?: ''),
+                            'text' => trim(strip_tags((string) $o->option_text)),
+                            'is_correct' => (bool) $o->is_correct,
+                        ])->all(),
+                        'explanation' => trim(strip_tags((string) ($question->explanation ?? ''))) ?: null,
+                    ];
 
-            $sample[] = [
-                'number' => count($sample) + 1,
-                'question' => $text,
-                'options' => $options->map(fn ($o) => [
-                    'label' => (string) ($o->option_label ?: ''),
-                    'text' => trim(strip_tags((string) $o->option_text)),
-                    'is_correct' => (bool) $o->is_correct,
-                ])->all(),
-                'explanation' => trim(strip_tags((string) ($question->explanation ?? ''))) ?: null,
-            ];
+                    if (count($sample) >= self::SAMPLE_SIZE) {
+                        return false;
+                    }
+                }
 
-            if (count($sample) >= self::SAMPLE_SIZE) {
-                break;
-            }
-        }
+                return true;
+            });
 
         if ($sample === []) {
             return null;
