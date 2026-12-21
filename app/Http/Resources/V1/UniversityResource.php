@@ -14,11 +14,17 @@ class UniversityResource extends JsonResource
     // fixed.
     public function toArray($request)
     {
-        $campuses = $this->whenLoaded('campuses');
-        $travelRoute = $this->whenLoaded('travelRoute');
-        $socialMedia = $this->whenLoaded('socialMediaHandles');
-        $gallery = $this->whenLoaded('gallery');
-        $programs = $this->whenLoaded('programs');
+        // Do not use whenLoaded() as a boolean. When a relation is not loaded,
+        // Laravel returns a MissingValue object, which is truthy in PHP. The
+        // previous checks therefore tried to wrap MissingValue in nested
+        // resources on the index endpoint (where detail relations are not
+        // eager-loaded), causing /api/v1/universities to fail with HTTP 500.
+        // Read relations only after explicitly confirming they are loaded.
+        $campuses = $this->resource->relationLoaded('campuses') ? $this->resource->campuses : null;
+        $travelRoute = $this->resource->relationLoaded('travelRoute') ? $this->resource->travelRoute : null;
+        $socialMedia = $this->resource->relationLoaded('socialMediaHandles') ? $this->resource->socialMediaHandles : null;
+        $gallery = $this->resource->relationLoaded('gallery') ? $this->resource->gallery : null;
+        $programs = $this->resource->relationLoaded('programs') ? $this->resource->programs : null;
 
         $avgRating = $this->reviews_avg_rating;
         $reviewsCount = $this->reviews_count;
