@@ -18,15 +18,17 @@ class TitleSponsorController extends BaseController
     /** GET /title-sponsor */
     public function show(): JsonResponse
     {
+        // Cached on the server (TitleSponsorService, cleared on every admin
+        // change). The response itself keeps the API's default no-store
+        // header; the website caches it for a few minutes on its side.
         $data = TitleSponsorService::publicPayload();
-        $ttl = max(1, (int) config('ads.title_sponsor.cache_ttl_seconds', 60));
 
         return response()->json([
             'success' => true,
             'message' => $data ? 'Success' : 'No title sponsor',
             'data' => $data,
             'meta' => ['version' => 'v1', 'timezone' => TitleSponsorService::timezone()],
-        ])->header('Cache-Control', "public, max-age={$ttl}");
+        ]);
     }
 
     private function input(Request $request): array
