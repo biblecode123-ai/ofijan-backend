@@ -10,6 +10,8 @@ use App\Http\Controllers\Api\V1\Ads\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Ads\Admin\CampaignController;
 use App\Http\Controllers\Api\V1\Ads\Admin\CreativeController;
 use App\Http\Controllers\Api\V1\Ads\Admin\PlacementController;
+use App\Http\Controllers\Api\V1\Ads\Admin\TitleSponsorController as AdminTitleSponsorController;
+use App\Http\Controllers\Api\V1\Ads\TitleSponsorController;
 use App\Http\Middleware\BumpAdCacheVersion;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +31,13 @@ Route::middleware('throttle:ad-events')->group(function () {
     Route::post('/ads/{id}/impression', [AdDeliveryController::class, 'impression'])->where('id', 'c?[0-9]+');
     Route::post('/ads/{id}/click', [AdDeliveryController::class, 'click'])->where('id', 'c?[0-9]+');
     Route::post('/ads/{id}/dismiss', [AdDeliveryController::class, 'dismiss'])->where('id', 'c?[0-9]+');
+});
+
+// ---------- Public title sponsor ----------
+Route::get('/title-sponsor', [TitleSponsorController::class, 'show'])->middleware('throttle:ad-delivery');
+Route::middleware('throttle:ad-events')->group(function () {
+    Route::post('/title-sponsor/impression', [TitleSponsorController::class, 'impression']);
+    Route::post('/title-sponsor/click', [TitleSponsorController::class, 'click']);
 });
 
 // ---------- Legacy ads admin CRUD (/ads) ----------
@@ -90,4 +99,19 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'role:admin', BumpAdCacheVer
     Route::get('/ad-analytics/campaigns/{id}', [AnalyticsController::class, 'campaign'])->whereNumber('id');
     Route::get('/ad-analytics/export', [AnalyticsController::class, 'export']);
     Route::get('/ad-audit-logs', [AuditLogController::class, 'index']);
+
+    // Exclusive title sponsor
+    Route::get('/title-sponsors', [AdminTitleSponsorController::class, 'index']);
+    Route::get('/title-sponsors/pages', [AdminTitleSponsorController::class, 'pages']);
+    Route::get('/title-sponsors/check-dates', [AdminTitleSponsorController::class, 'checkDatesEndpoint']);
+    Route::post('/title-sponsors', [AdminTitleSponsorController::class, 'store']);
+    Route::get('/title-sponsors/{id}', [AdminTitleSponsorController::class, 'show'])->whereNumber('id');
+    Route::match(['put', 'patch'], '/title-sponsors/{id}', [AdminTitleSponsorController::class, 'update'])->whereNumber('id');
+    Route::post('/title-sponsors/{id}', [AdminTitleSponsorController::class, 'update'])->whereNumber('id'); // multipart + _method=PUT
+    Route::delete('/title-sponsors/{id}', [AdminTitleSponsorController::class, 'destroy'])->whereNumber('id');
+    Route::put('/title-sponsors/{id}/placements', [AdminTitleSponsorController::class, 'placements'])->whereNumber('id');
+    Route::post('/title-sponsors/{id}/publish', [AdminTitleSponsorController::class, 'publish'])->whereNumber('id');
+    Route::post('/title-sponsors/{id}/deactivate', [AdminTitleSponsorController::class, 'deactivate'])->whereNumber('id');
+    Route::post('/title-sponsors/{id}/discard-changes', [AdminTitleSponsorController::class, 'discardChanges'])->whereNumber('id');
+    Route::get('/title-sponsors/{id}/analytics', [AdminTitleSponsorController::class, 'analytics'])->whereNumber('id');
 });
