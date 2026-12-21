@@ -221,7 +221,7 @@ class EntitlementService
                     $departmentQuery->orWhereHas('category', function ($categoryQuery) {
                         $categoryQuery
                             ->whereIn('slug', ['gat', 'ngat', 'ngat-gat', 'gat-ngat', 'ngatgat', 'ngat/gat'])
-                            ->orWhereRaw('LOWER(name) IN (?, ?)', ['gat', 'ngat', 'ngat/gat'])
+                            ->orWhereRaw('LOWER(name) IN (?, ?, ?)', ['gat', 'ngat', 'ngat/gat'])
                             ->orWhereRaw('LOWER(name) LIKE ?', ['%graduate admission test%'])
                             ->orWhereRaw('LOWER(slug) LIKE ?', ['%graduate-admission-test%']);
                     });
