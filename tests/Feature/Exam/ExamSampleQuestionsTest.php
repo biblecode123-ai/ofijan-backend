@@ -158,6 +158,22 @@ class ExamSampleQuestionsTest extends TestCase
             ->assertJsonPath('data.questions.0.number', 1);
     }
 
+    public function test_finds_usable_questions_after_the_first_ten_records(): void
+    {
+        $exam = $this->exam([], 0);
+
+        for ($i = 1; $i <= 10; $i++) {
+            $this->question($exam, "Invalid question {$i}?", ['A' => true, 'B' => true]);
+        }
+        $this->question($exam, 'Usable question after invalid records?', ['A' => true, 'B' => false]);
+
+        $this->getJson("/api/v1/exams/{$exam->id}/sample-questions")
+            ->assertOk()
+            ->assertJsonPath('data.total_questions', 11)
+            ->assertJsonPath('data.sample_size', 1)
+            ->assertJsonPath('data.questions.0.question', 'Usable question after invalid records?');
+    }
+
     public function test_exam_without_usable_questions_returns_404(): void
     {
         $exam = $this->exam([], 0);
