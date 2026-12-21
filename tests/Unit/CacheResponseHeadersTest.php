@@ -63,4 +63,43 @@ class CacheResponseHeadersTest extends TestCase
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
         $this->assertStringContainsString('private', $response->headers->get('Cache-Control'));
     }
+
+    /**
+     * These routes are authenticated or gated and must never inherit public
+     * caching merely because their paths share a resource prefix.
+     *
+     * @dataProvider protectedRouteProvider
+     */
+    public function test_protected_resource_paths_are_not_publicly_cached(string $path): void
+    {
+        $request = Request::create($path, 'GET');
+        $response = $this->runMiddleware($request, new Response('{"sensitive":true}'));
+
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', $response->headers->get('Cache-Control'));
+        $this->assertStringNotContainsString('public', $response->headers->get('Cache-Control'));
+    }
+
+    public static function protectedRouteProvider(): array
+    {
+        return [
+            'authenticated leaderboard' => ['/api/v1/leaderboard'],
+            'protected exam category search' => ['/api/v1/exam-categories/search'],
+            'protected exam category detail' => ['/api/v1/exam-categories/7'],
+            'protected topic questions' => ['/api/v1/topics/12/questions'],
+            'gated public exam questions' => ['/api/v1/exams/public/12/questions'],
+            'gated public exam detail' => ['/api/v1/exams/public/12'],
+            'legacy protected topic questions' => ['/api/topics/12/questions'],
+            'prefix lookalike' => ['/api/v1/departments-private'],
+        ];
+    }
+
+    public function test_public_exam_category_listing_remains_cacheable(): void
+    {
+        $request = Request::create('/api/v1/exams/public/category/7', 'GET');
+        $response = $this->runMiddleware($request, new Response('{"exams":[]}'));
+
+        $this->assertStringContainsString('public', $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('max-age=300', $response->headers->get('Cache-Control'));
+    }
 }
