@@ -40,6 +40,7 @@ Route::get('/health', function () {
 // ---------- HOMEPAGE ----------
 Route::get('/homepage', [HomepageController::class, 'index']);
 Route::get('/homepage/most-attempted', [HomepageController::class, 'mostAttempted']);
+Route::get('/homepage/departments', [HomepageController::class, 'departments']);
 
 // ---------- PLATFORM STATS (Public) ----------
 Route::get('/platform-stats', [PlatformStatsController::class, 'index']);
