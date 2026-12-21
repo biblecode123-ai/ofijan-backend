@@ -300,6 +300,11 @@ class CampaignController extends AdsAdminController
         $original = $campaign->getAttributes();
         DB::transaction(function () use ($campaign, $data, $original) {
             $campaign->fill($this->fields($data));
+            // Moving the start date of a live campaign moves it between
+            // scheduled and running, the same way activate/resume decide.
+            if (in_array($campaign->campaign_status, ['scheduled', 'running'], true)) {
+                $campaign->campaign_status = AdCampaignWorkflow::liveStatus($campaign);
+            }
             $campaign->save();
             $changes = AdAuditLogger::diff($campaign, $original);
             if (array_key_exists('placements', $data)) {

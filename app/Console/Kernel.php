@@ -60,6 +60,8 @@ class Kernel extends ConsoleKernel
         // --- SPONSORSHIP ADS ---
         // Delete raw ad_events past the retention window (daily stats are kept).
         $schedule->command('ads:prune-events')->dailyAt('03:30')->withoutOverlapping(60);
+        // Scheduled → running at start_at, scheduled/running → completed at end_at.
+        $schedule->command('ads:sync-campaign-statuses')->everyFiveMinutes()->withoutOverlapping(10);
 
         // --- DATABASE BACKUP ---
         // Daily backup at 2:00 AM UTC
