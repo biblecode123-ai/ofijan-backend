@@ -289,6 +289,19 @@ class ExamController extends Controller
 
         try {
             $data = $validator->validated();
+
+            if (! empty($data['course_id'])) {
+                $courseErrors = (new \App\Services\Curriculum\CurriculumAlignmentService())
+                    ->checkExamCourse((int) $data['course_id'], ! empty($data['department_id']) ? (int) $data['department_id'] : null);
+                if ($courseErrors) {
+                    return response()->json([
+                        'message' => implode(' ', $courseErrors),
+                        'errors' => ['course_id' => $courseErrors],
+                        'error_code' => 'COURSE_NOT_IN_DEPARTMENT',
+                    ], 422);
+                }
+            }
+
             $instructions = $data['instructions'] ?? null;
             unset($data['instructions']);
             $allowedModes = $data['allowed_modes'] ?? null;
@@ -650,6 +663,34 @@ class ExamController extends Controller
             $allowedModes = $modeCheck['modes'] ?? $allowedModes;
 
         }
+
+        // Curriculum: the exam's course must be in its department's curriculum, and
+        // every question already in the exam must belong to that course.
+        if (array_key_exists('course_id', $data) || array_key_exists('department_id', $data)) {
+            $targetCourse = array_key_exists('course_id', $data) ? $data['course_id'] : $exam->course_id;
+            $targetDept = array_key_exists('department_id', $data) ? $data['department_id'] : $exam->department_id;
+            if ($targetCourse) {
+                $alignment = new \App\Services\Curriculum\CurriculumAlignmentService();
+                $courseErrors = $alignment->checkExamCourse((int) $targetCourse, $targetDept ? (int) $targetDept : null);
+                if ($courseErrors) {
+                    return response()->json([
+                        'message' => implode(' ', $courseErrors),
+                        'errors' => ['course_id' => $courseErrors],
+                        'error_code' => 'COURSE_NOT_IN_DEPARTMENT',
+                    ], 422);
+                }
+                $misaligned = $alignment->misalignedExamQuestions($exam->id, (int) $targetCourse);
+                if ($misaligned) {
+                    return response()->json([
+                        'message' => count($misaligned) . ' question(s) in this exam are mapped to a different course. Re-map or remove them before assigning this course.',
+                        'errors' => ['course_id' => ['Questions in the exam are mapped to another course.']],
+                        'error_code' => 'EXAM_QUESTIONS_NOT_IN_COURSE',
+                        'misaligned_questions' => $misaligned,
+                    ], 422);
+                }
+            }
+        }
+
         $exam->update($data);
 
         // Sync specific-student assignments (see note above)

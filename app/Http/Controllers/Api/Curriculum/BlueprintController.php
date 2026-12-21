@@ -165,6 +165,10 @@ class BlueprintController extends Controller
             'specific_objectives' => 'nullable|array',
         ]);
 
+        if ($guard = $this->blueprintCourseGuard((int) $validated['blueprint_theme_id'], (int) $validated['course_id'])) {
+            return $guard;
+        }
+
         // Blueprint integrity: course weights within a theme must not exceed 100%.
         $themeWeight = (float) \App\Models\BlueprintCourse::where('blueprint_theme_id', $validated['blueprint_theme_id'])
             ->sum('weight_percentage');
@@ -188,6 +192,9 @@ class BlueprintController extends Controller
         ]);
 
         $bc = \App\Models\BlueprintCourse::findOrFail($id);
+        if (isset($validated['course_id']) && ($guard = $this->blueprintCourseGuard((int) $bc->blueprint_theme_id, (int) $validated['course_id'], $bc->id))) {
+            return $guard;
+        }
         if (isset($validated['weight_percentage'])) {
             $otherWeight = (float) \App\Models\BlueprintCourse::where('blueprint_theme_id', $bc->blueprint_theme_id)
                 ->where('id', '!=', $id)
@@ -441,6 +448,18 @@ class BlueprintController extends Controller
             }
         }
 
+        if (array_intersect_key($validated, array_flip(['chapter_id', 'topic_id', 'sub_topic_id', 'blueprint_area_id']))) {
+            $area = \App\Models\BlueprintArea::findOrFail($validated['blueprint_area_id'] ?? $competency->blueprint_area_id);
+            if ($guard = $this->curriculumTargetGuard(
+                $area->course_id ? (int) $area->course_id : null,
+                array_key_exists('chapter_id', $validated) ? $validated['chapter_id'] : $competency->chapter_id,
+                array_key_exists('topic_id', $validated) ? $validated['topic_id'] : $competency->topic_id,
+                array_key_exists('sub_topic_id', $validated) ? $validated['sub_topic_id'] : $competency->sub_topic_id
+            )) {
+                return $guard;
+            }
+        }
+
         return response()->json(['data' => $this->blueprintService->updateCompetency($id, $validated)]);
     }
 
@@ -462,6 +481,16 @@ class BlueprintController extends Controller
             'outcome_share_percentage' => 'required|numeric|min:0|max:100',
         ]);
 
+        $bc = \App\Models\BlueprintCourse::findOrFail($validated['blueprint_course_id']);
+        if ($guard = $this->curriculumTargetGuard(
+            (int) $bc->course_id,
+            $validated['chapter_id'] ?? null,
+            $validated['topic_id'] ?? null,
+            $validated['subtopic_id'] ?? null
+        )) {
+            return $guard;
+        }
+
         return response()->json(['data' => $this->blueprintService->createOutcome($validated)], 201);
     }
 
@@ -475,6 +504,17 @@ class BlueprintController extends Controller
             'outcome_share_percentage' => 'sometimes|numeric|min:0|max:100',
         ]);
 
+        $outcome = \App\Models\BlueprintOutcome::findOrFail($id);
+        $bc = \App\Models\BlueprintCourse::findOrFail($outcome->blueprint_course_id);
+        if ($guard = $this->curriculumTargetGuard(
+            (int) $bc->course_id,
+            array_key_exists('chapter_id', $validated) ? $validated['chapter_id'] : $outcome->chapter_id,
+            array_key_exists('topic_id', $validated) ? $validated['topic_id'] : $outcome->topic_id,
+            array_key_exists('subtopic_id', $validated) ? $validated['subtopic_id'] : $outcome->subtopic_id
+        )) {
+            return $guard;
+        }
+
         return response()->json(['data' => $this->blueprintService->updateOutcome($id, $validated)]);
     }
 
@@ -482,5 +522,57 @@ class BlueprintController extends Controller
     {
         $this->blueprintService->deleteOutcome($id);
         return response()->json(['message' => 'Outcome deleted']);
+    }
+
+    /**
+     * Curriculum guard for theme → course rows: the course must be in the
+     * blueprint department's curriculum and appear only once per blueprint.
+     */
+    private function blueprintCourseGuard(int $themeId, int $courseId, ?int $ignoreBlueprintCourseId = null): ?JsonResponse
+    {
+        $theme = \App\Models\BlueprintTheme::findOrFail($themeId);
+        $blueprint = \App\Models\Blueprint::findOrFail($theme->blueprint_id);
+
+        $alignment = new \App\Services\Curriculum\CurriculumAlignmentService();
+        if (! $blueprint->department_id || ! $alignment->courseBelongsToDepartment($courseId, (int) $blueprint->department_id)) {
+            return response()->json([
+                'message' => 'Invalid curriculum reference: the selected course is not part of this blueprint department\'s curriculum.',
+                'errors' => ['course_id' => ['The selected course does not belong to this department\'s curriculum.']],
+            ], 422);
+        }
+
+        $duplicate = \App\Models\BlueprintCourse::where('course_id', $courseId)
+            ->whereIn('blueprint_theme_id', \App\Models\BlueprintTheme::where('blueprint_id', $blueprint->id)->pluck('id'))
+            ->when($ignoreBlueprintCourseId, fn ($q) => $q->where('id', '!=', $ignoreBlueprintCourseId))
+            ->exists();
+        if ($duplicate) {
+            return response()->json([
+                'message' => 'Duplicate blueprint course: this course is already in this blueprint.',
+                'errors' => ['course_id' => ['This course is already in this blueprint.']],
+            ], 422);
+        }
+
+        return null;
+    }
+
+    /**
+     * Chapter/topic/subtopic of an outcome or competency must sit under $courseId.
+     */
+    private function curriculumTargetGuard(?int $courseId, ?int $chapterId, ?int $topicId, ?int $subTopicId): ?JsonResponse
+    {
+        if (! $chapterId && ! $topicId && ! $subTopicId) {
+            return null;
+        }
+        $res = (new \App\Services\Curriculum\CurriculumAlignmentService())->resolveQuestion(
+            ['course_id' => $courseId, 'chapter_id' => $chapterId, 'topic_id' => $topicId, 'sub_topic_id' => $subTopicId]
+        );
+        if ($res['errors']) {
+            return response()->json([
+                'message' => 'Invalid curriculum hierarchy: ' . implode(' ', $res['errors']),
+                'errors' => ['curriculum' => $res['errors']],
+            ], 422);
+        }
+
+        return null;
     }
 }

@@ -66,6 +66,8 @@ class ExamImportExportController extends Controller
             $service = new \App\Services\ExamImportService();
             $service->applyUpdate($data);
             return response()->json(['success' => true]);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['success' => false, 'error' => $e->getMessage(), 'message' => $e->getMessage()], 422);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 400);
         }
@@ -79,7 +81,12 @@ class ExamImportExportController extends Controller
         try {
             $data = $this->parseInputData($request);
             $service = new \App\Services\ExamImportService();
-            return response()->json($service->validatePayload($data));
+            // Optional: re-check the file against the department/course chosen in the form.
+            $deptId = $request->filled('department_id') && is_numeric($request->input('department_id'))
+                ? (int) $request->input('department_id') : null;
+            $courseId = $request->filled('course_id') && is_numeric($request->input('course_id'))
+                ? (int) $request->input('course_id') : null;
+            return response()->json($service->validatePayload($data, $deptId, $courseId));
         } catch (\Exception $e) {
             return response()->json([
                 'valid' => false,

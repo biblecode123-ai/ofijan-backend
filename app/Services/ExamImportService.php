@@ -53,6 +53,7 @@ class ExamImportService
         $totalTime = $rawExam['total_time'] ?? $rawExam['duration_minutes'] ?? null;
         $categoryId = $rawExam['category_id'] ?? null;
         $departmentId = $rawExam['department_id'] ?? null;
+        $courseId = $rawExam['course_id'] ?? null;
         $passingPercentage = $rawExam['passing_percentage'] ?? null;
         $academicYear = $rawExam['academic_year'] ?? null;
         $isPremium = isset($rawExam['is_premium']) ? (bool)$rawExam['is_premium'] : (isset($rawExam['audience']) && $rawExam['audience'] === 'premium');
@@ -63,6 +64,7 @@ class ExamImportService
             'total_time' => $totalTime ? (int)$totalTime : null,
             'category_id' => $categoryId ? (int)$categoryId : null,
             'department_id' => $departmentId ? (int)$departmentId : null,
+            'course_id' => is_numeric($courseId) && (int)$courseId > 0 ? (int)$courseId : null,
             'passing_percentage' => $passingPercentage !== null ? (int)$passingPercentage : 50,
             'academic_year' => $academicYear,
             'is_premium' => $isPremium,
@@ -74,7 +76,7 @@ class ExamImportService
     /**
      * Validate payload, detect metadata, audit question completeness.
      */
-    public function validatePayload(array $data): array
+    public function validatePayload(array $data, ?int $departmentId = null, ?int $courseId = null): array
     {
         $report = [
             'valid' => true,
@@ -180,11 +182,62 @@ class ExamImportService
         $report['question_audit']['issues'] = $issues;
         $report['questions_preview'] = $sanitizedQuestions;
 
+        // Curriculum mapping: the form's department/course win over the file's.
+        $deptForCheck = $departmentId ?? $metadata['department_id'] ?? null;
+        $courseForCheck = $courseId ?? $metadata['course_id'] ?? null;
+        $report['curriculum_audit'] = $this->curriculumAuditReport($rawQuestions, $deptForCheck, $courseForCheck);
+        foreach ($report['curriculum_audit']['exam_errors'] as $msg) {
+            $report['errors'][] = $msg;
+        }
+        foreach ($report['curriculum_audit']['issues'] as $issue) {
+            foreach ($issue['errors'] as $msg) {
+                $report['errors'][] = "Question #{$issue['number']}: {$msg}";
+            }
+        }
+
         if (count($report['errors']) > 0) {
             $report['valid'] = false;
         }
 
         return $report;
+    }
+
+    /**
+     * Curriculum audit in the shape the CMS shows: summary, plus every question
+     * that has an error or warning (the full list for errors, so nothing is hidden).
+     */
+    public function curriculumAuditReport(array $rawQuestions, ?int $departmentId, ?int $courseId): array
+    {
+        $audit = $this->alignment()->auditQuestions($rawQuestions, $departmentId, $courseId);
+
+        $issues = [];
+        foreach ($audit['questions'] as $q) {
+            if ($q['errors'] || $q['warnings']) {
+                $issues[] = [
+                    'number' => $q['number'],
+                    'status' => $q['status'],
+                    'mapping' => $q['mapping'],
+                    'errors' => $q['errors'],
+                    'warnings' => $q['warnings'],
+                ];
+            }
+        }
+
+        return [
+            'valid' => $audit['valid'],
+            'department_id' => $departmentId,
+            'exam_course_id' => $courseId,
+            'exam_errors' => $audit['exam_errors'],
+            'summary' => $audit['summary'],
+            'issues' => $issues,
+        ];
+    }
+
+    private ?\App\Services\Curriculum\CurriculumAlignmentService $alignmentService = null;
+
+    private function alignment(): \App\Services\Curriculum\CurriculumAlignmentService
+    {
+        return $this->alignmentService ??= new \App\Services\Curriculum\CurriculumAlignmentService();
     }
 
     public function previewUpdate(array $data)
@@ -273,6 +326,22 @@ class ExamImportService
                 if (isset($examData['is_active'])) {
                     $examUpdate['is_active'] = (bool)$examData['is_active'];
                 }
+                // Department / course assignment (an explicit null clears the course).
+                if (array_key_exists('department_id', $examData)) {
+                    $examUpdate['department_id'] = $examData['department_id'] ? (int)$examData['department_id'] : null;
+                }
+                if (array_key_exists('course_id', $examData)) {
+                    $examUpdate['course_id'] = $examData['course_id'] ? (int)$examData['course_id'] : null;
+                }
+                $targetDept = $examUpdate['department_id'] ?? $exam->department_id;
+                $targetCourse = array_key_exists('course_id', $examUpdate) ? $examUpdate['course_id'] : $exam->course_id;
+                $examErrors = $this->alignment()->checkExamCourse(
+                    $targetCourse ? (int)$targetCourse : null,
+                    $targetDept ? (int)$targetDept : null
+                );
+                if ($examErrors) {
+                    throw new \InvalidArgumentException("Exam #{$exam->id}: " . implode(' ', $examErrors));
+                }
 
                 if (!empty($examUpdate)) {
                     $exam->update($examUpdate);
@@ -289,6 +358,21 @@ class ExamImportService
                     if (isset($qData['question_text'])) $questionUpdate['question_text'] = $qData['question_text'];
                     if (isset($qData['explanation'])) $questionUpdate['explanation'] = $qData['explanation'];
                     if (isset($qData['points'])) $questionUpdate['points'] = $qData['points'];
+
+                    // Curriculum re-mapping, only when the file names at least one level.
+                    $refs = $this->alignment()->extractRefs($qData);
+                    if (array_filter($refs)) {
+                        $res = $this->alignment()->resolveQuestion(
+                            $refs,
+                            $targetDept ? (int)$targetDept : null,
+                            $targetCourse ? (int)$targetCourse : null
+                        );
+                        if ($res['errors']) {
+                            throw new \InvalidArgumentException("Question #{$question->id}: " . implode(' ', $res['errors']));
+                        }
+                        $questionUpdate = array_merge($questionUpdate, $res['mapping']);
+                    }
+
                     if (!empty($questionUpdate)) {
                         $question->update($questionUpdate);
                     }
@@ -306,6 +390,18 @@ class ExamImportService
                                 'is_correct' => $isCorrect,
                             ]);
                         }
+                    }
+                }
+
+                // Every question in a course-assigned exam must belong to that course.
+                if ($targetCourse) {
+                    $misaligned = $this->alignment()->misalignedExamQuestions($exam->id, (int)$targetCourse);
+                    if ($misaligned) {
+                        $ids = implode(', ', array_map(fn ($r) => "#{$r['question_id']} (course #{$r['course_id']})", array_slice($misaligned, 0, 10)));
+                        throw new \InvalidArgumentException(
+                            "Exam #{$exam->id} is assigned to course #{$targetCourse}, but " . count($misaligned)
+                            . " question(s) are mapped to another course: {$ids}"
+                        );
                     }
                 }
             }
@@ -365,13 +461,33 @@ class ExamImportService
                 throw new \InvalidArgumentException('Real Exam category requires an access password.');
             }
 
+            // 5. Curriculum alignment — checked before anything is written.
+            $examCourseId = isset($examConfig['course_id']) && is_numeric($examConfig['course_id']) && (int)$examConfig['course_id'] > 0
+                ? (int)$examConfig['course_id']
+                : null;
+            $rawQuestionsForCheck = $this->extractQuestions($data);
+            $audit = $this->alignment()->auditQuestions($rawQuestionsForCheck, $departmentId ? (int)$departmentId : null, $examCourseId);
+            if (! $audit['valid']) {
+                $messages = $audit['exam_errors'];
+                foreach ($audit['questions'] as $q) {
+                    foreach ($q['errors'] as $msg) {
+                        $messages[] = "Question #{$q['number']}: {$msg}";
+                    }
+                }
+                $more = count($messages) > 10 ? ' (and ' . (count($messages) - 10) . ' more)' : '';
+                throw new \InvalidArgumentException(
+                    'Curriculum mapping check failed: ' . implode(' | ', array_slice($messages, 0, 10)) . $more
+                );
+            }
+            $resolvedMappings = array_map(fn ($q) => $q['mapping'], $audit['questions']);
+
             // Create Exam
             $exam = Exam::create([
                 'exam_title' => $title,
                 'description' => $examConfig['description'] ?? null,
                 'category_id' => $categoryId,
                 'department_id' => $departmentId,
-                'course_id' => $examConfig['course_id'] ?? null,
+                'course_id' => $examCourseId,
                 'academic_year' => $examConfig['academic_year'] ?? null,
                 'total_time' => $totalTime,
                 'passing_percentage' => $passingPercentage,
@@ -406,11 +522,12 @@ class ExamImportService
             $totalQuestionsCreated = 0;
             $totalMarks = 0;
 
-            foreach ($rawQuestions as $index => $qData) {
+            foreach (array_values($rawQuestions) as $index => $qData) {
                 $qText = $qData['question_text'] ?? $qData['text'] ?? $qData['title'] ?? '';
                 if (empty(trim((string)$qText))) {
                     throw new \InvalidArgumentException("Question #" . ($index + 1) . " is missing question_text.");
                 }
+                $mapping = $resolvedMappings[$index] ?? ['course_id' => null, 'chapter_id' => null, 'topic_id' => null, 'sub_topic_id' => null];
 
                 $points = isset($qData['points']) ? (float)$qData['points'] : (isset($qData['marks']) ? (float)$qData['marks'] : 1.0);
                 if ($points <= 0) $points = 1.0;
@@ -428,10 +545,10 @@ class ExamImportService
                     'created_by' => auth()->id() ?? ($exam->created_by ?? 1),
                     'order_number' => $orderNum,
                     'exam_id' => $exam->id,
-                    'course_id' => isset($qData['course_id']) ? (int)$qData['course_id'] : null,
-                    'chapter_id' => isset($qData['chapter_id']) ? (int)$qData['chapter_id'] : null,
-                    'topic_id' => isset($qData['topic_id']) ? (int)$qData['topic_id'] : null,
-                    'sub_topic_id' => isset($qData['sub_topic_id']) ? (int)$qData['sub_topic_id'] : null,
+                    'course_id' => $mapping['course_id'],
+                    'chapter_id' => $mapping['chapter_id'],
+                    'topic_id' => $mapping['topic_id'],
+                    'sub_topic_id' => $mapping['sub_topic_id'],
                 ]);
 
                 // Create options
