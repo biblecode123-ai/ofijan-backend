@@ -18,6 +18,7 @@ class UniversityResource extends JsonResource
         $travelRoute = $this->whenLoaded('travelRoute');
         $socialMedia = $this->whenLoaded('socialMediaHandles');
         $gallery = $this->whenLoaded('gallery');
+        $programs = $this->whenLoaded('programs');
 
         $avgRating = $this->reviews_avg_rating;
         $reviewsCount = $this->reviews_count;
@@ -76,6 +77,17 @@ class UniversityResource extends JsonResource
 
             // Gallery — only present when eager loaded (detail endpoint).
             'gallery' => $gallery ? UniversityGalleryResource::collection($gallery) : [],
+
+            // Programs the university teaches — only present when eager loaded
+            // (detail endpoint). Inactive programs are hidden from the public.
+            'programs' => $programs
+                ? UniversityProgramResource::collection(
+                    $request && $request->attributes->get('include_inactive_programs')
+                        ? $programs
+                        : $programs->where('is_active', true)->values()
+                )
+                : [],
+            'programs_count' => $this->whenCounted('programs'),
 
             // Review aggregation — null (not 0) when no reviews exist, so the
             // frontend can distinguish "no rating" from a verified zero.
