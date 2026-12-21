@@ -103,6 +103,15 @@ class CacheResponseHeadersTest extends TestCase
         $this->assertStringContainsString('max-age=60', $response->headers->get('Cache-Control'));
     }
 
+    public function test_lightweight_homepage_departments_endpoint_is_cacheable(): void
+    {
+        $request = Request::create('/api/v1/homepage/departments', 'GET');
+        $response = $this->runMiddleware($request, new Response('{"departments":[]}'));
+
+        $this->assertStringContainsString('public', $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('max-age=60', $response->headers->get('Cache-Control'));
+    }
+
     public function test_public_exam_category_listing_remains_cacheable(): void
     {
         $request = Request::create('/api/v1/exams/public/category/7', 'GET');
