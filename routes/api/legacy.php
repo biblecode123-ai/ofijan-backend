@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\AdController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
@@ -784,10 +783,8 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 Route::put('/departments/{id}', [DepartmentController::class, 'update']);
                 Route::delete('/departments/{id}', [DepartmentController::class, 'destroy']);
 
-                // Ads Management
-                Route::apiResource('ads', AdController::class);
-                Route::post('/ads/{id}/toggle-active', [AdController::class, 'toggleActive']);
-                Route::get('/ads/statistics', [AdController::class, 'statistics']);
+                // Ads Management (same fixed controller and route order as /api/v1/ads)
+                require __DIR__ . '/ads-legacy-admin.php';
 
                 // Fix restrictive resources for index access
                 Route::get('/exam-attempts', [ExamAttemptController::class, 'index']);

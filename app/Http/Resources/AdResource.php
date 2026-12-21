@@ -30,13 +30,12 @@ class AdResource extends JsonResource
             'slideshow_timer' => $this->slideshow_timer ?? 5000, // Default 5 seconds
             'is_slideshow' => $this->is_slideshow ?? false,
 
-            // Relationships
+            // Admin-only resource: creator name, never the email.
             'creator' => $this->whenLoaded('createdBy', function () {
-                return [
+                return $this->createdBy ? [
                     'id' => $this->createdBy->id,
                     'name' => $this->createdBy->name,
-                    'email' => $this->createdBy->email,
-                ];
+                ] : null;
             }),
 
             // Multiple media (images/videos)
@@ -44,6 +43,7 @@ class AdResource extends JsonResource
                 return $this->media->map(function ($item) {
                     return [
                         'id' => $item->id,
+                        'ad_id' => $item->ad_id,
                         'url' => asset('storage/'.$item->url),
                         'image_url' => $item->url,
                         'media_type' => $item->media_type,
