@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Middleware;
+namespace App\\Http\\Middleware;
 
 use Closure;
-use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
+use Illuminate\\Http\\Request;
+use Symfony\\Component\\HttpFoundation\\Response;
 
 /**
  * Security Headers Middleware
@@ -52,9 +52,14 @@ class SecurityHeaders
             // Remove server identification
             $response->headers->set('Server', 'Ofijan API');
 
-            // Cache control for sensitive data
-            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
-            $response->headers->set('Pragma', 'no-cache');
+            // Keep the default deny-cache policy for API responses. Only the
+            // explicit public GET allowlist in CacheResponseHeaders may opt out.
+            $isExplicitlyPublicCacheable = $request->attributes->get('_ofijan_public_cacheable') === true;
+
+            if (! $isExplicitlyPublicCacheable) {
+                $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+                $response->headers->set('Pragma', 'no-cache');
+            }
         }
 
         return $response;
