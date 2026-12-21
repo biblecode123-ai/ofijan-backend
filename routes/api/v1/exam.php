@@ -26,6 +26,8 @@ Route::middleware('auth:sanctum')->post('/exam-questions/batch', [ExamQuestionCo
 
 // ---------- PUBLIC EXAMS ----------
 Route::get('/exams/public', [PublicExamController::class, 'index']);
+// First few questions (with answer and explanation) of free exams only; see ExamSampleController.
+Route::middleware('throttle:exam-samples')->get('/exams/{id}/sample-questions', [\App\Http\Controllers\Api\V1\Exam\ExamSampleController::class, 'show'])->whereNumber('id');
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
 Route::middleware(['audience', 'department'])->get('/exams/public/{id}', [PublicExamController::class, 'show']);

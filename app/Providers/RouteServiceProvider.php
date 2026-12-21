@@ -92,6 +92,13 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by('ip:' . $request->ip());
         });
 
+        // Public exam samples are rendered by the website's servers (one IP for
+        // many visitors) and cached for an hour on both sides, so they get a
+        // roomier per-IP limit than the full question endpoints.
+        RateLimiter::for('exam-samples', function (Request $request) {
+            return Limit::perMinute(240)->by('ip:' . $request->ip());
+        });
+
         // Stricter limits for sensitive auth endpoints
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(5)
