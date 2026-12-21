@@ -24,12 +24,10 @@ class Course extends Model
         'region_id',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'is_active' => 'boolean',
-        ];
-    }
+    // Laravel 9 reads casts only from this property (a casts() method is ignored).
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
 
     public function departments(): BelongsToMany
     {
