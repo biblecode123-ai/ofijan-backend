@@ -332,6 +332,64 @@ class PublicExamEndpointsTest extends TestCase
     }
     
     /** @test */
+    public function free_only_category_listing_excludes_premium_password_and_inactive_exams()
+    {
+        $category = ExamCategory::create([
+            'name' => 'NGAT',
+            'category_name' => 'NGAT',
+            'slug' => 'ngat-free-only',
+        ]);
+        $creator = User::create([
+            'name' => 'Exam Author',
+            'email' => 'author_free_' . uniqid() . '@ofijan.com',
+            'password' => bcrypt('password'),
+            'role_id' => 1,
+        ]);
+
+        $free = Exam::create([
+            'exam_title' => 'Free NGAT practice',
+            'category_id' => $category->id,
+            'created_by' => $creator->id,
+            'is_active' => true,
+            'is_premium' => false,
+            'audience' => 'public',
+        ]);
+        Exam::create([
+            'exam_title' => 'Premium NGAT preview',
+            'category_id' => $category->id,
+            'created_by' => $creator->id,
+            'is_active' => true,
+            'is_premium' => true,
+            'audience' => 'public',
+        ]);
+        Exam::create([
+            'exam_title' => 'Password protected NGAT',
+            'category_id' => $category->id,
+            'created_by' => $creator->id,
+            'is_active' => true,
+            'is_premium' => false,
+            'audience' => 'public',
+            'password' => 'secret',
+        ]);
+        Exam::create([
+            'exam_title' => 'Inactive NGAT',
+            'category_id' => $category->id,
+            'created_by' => $creator->id,
+            'is_active' => false,
+            'is_premium' => false,
+            'audience' => 'public',
+        ]);
+
+        $response = $this->getJson('/api/v1/exams/public/category/' . $category->id . '?free_only=1');
+        $response->assertOk();
+        $rows = collect($response->json('data'));
+        $this->assertSame([$free->id], $rows->pluck('id')->all());
+        $this->assertFalse($rows->first()['is_premium']);
+        $this->assertTrue($rows->first()['is_active']);
+        $this->assertSame('public', $rows->first()['audience']);
+    }
+
+    /** @test */
     public function national_gat_exams_are_visible_across_departments_but_exit_exams_remain_isolated()
     {
         $studentDepartment = Department::create(['name' => 'Computer Science']);
