@@ -179,8 +179,8 @@ class EntitlementService
         $slug = strtolower(trim((string) ($category->slug ?? '')));
         $name = strtolower(trim((string) ($category->name ?? '')));
 
-        return in_array($slug, ['gat', 'ngat', 'ngat-gat', 'gat-ngat'], true)
-            || in_array($name, ['gat', 'ngat'], true)
+        return in_array($slug, ['gat', 'ngat', 'ngat-gat', 'gat-ngat', 'ngatgat', 'ngat/gat'], true)
+            || in_array($name, ['gat', 'ngat', 'ngat/gat'], true)
             || str_contains($slug, 'graduate-admission-test')
             || str_contains($name, 'graduate admission test');
     }
@@ -220,8 +220,8 @@ class EntitlementService
                 if ($model instanceof \App\Models\Exam) {
                     $departmentQuery->orWhereHas('category', function ($categoryQuery) {
                         $categoryQuery
-                            ->whereIn('slug', ['gat', 'ngat', 'ngat-gat', 'gat-ngat'])
-                            ->orWhereRaw('LOWER(name) IN (?, ?)', ['gat', 'ngat'])
+                            ->whereIn('slug', ['gat', 'ngat', 'ngat-gat', 'gat-ngat', 'ngatgat', 'ngat/gat'])
+                            ->orWhereRaw('LOWER(name) IN (?, ?)', ['gat', 'ngat', 'ngat/gat'])
                             ->orWhereRaw('LOWER(name) LIKE ?', ['%graduate admission test%'])
                             ->orWhereRaw('LOWER(slug) LIKE ?', ['%graduate-admission-test%']);
                     });
