@@ -94,6 +94,15 @@ class CacheResponseHeadersTest extends TestCase
         ];
     }
 
+    public function test_lightweight_homepage_most_attempted_endpoint_is_cacheable(): void
+    {
+        $request = Request::create('/api/v1/homepage/most-attempted', 'GET');
+        $response = $this->runMiddleware($request, new Response('{"most_attempted_exams":[]}'));
+
+        $this->assertStringContainsString('public', $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('max-age=60', $response->headers->get('Cache-Control'));
+    }
+
     public function test_public_exam_category_listing_remains_cacheable(): void
     {
         $request = Request::create('/api/v1/exams/public/category/7', 'GET');

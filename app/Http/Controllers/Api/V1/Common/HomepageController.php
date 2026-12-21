@@ -25,4 +25,12 @@ class HomepageController extends BaseController
         return $this->successResponse($bundle)
             ->header('Cache-Control', 'public, max-age=60, s-maxage=60, stale-while-revalidate=300');
     }
+
+    /** Small public payload used only to rank the homepage featured exams. */
+    public function mostAttempted(): JsonResponse
+    {
+        return $this->successResponse([
+            'most_attempted_exams' => $this->homepageService->getMostAttemptedExams(),
+        ])->header('Cache-Control', 'public, max-age=60, s-maxage=60, stale-while-revalidate=300');
+    }
 }

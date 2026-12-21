@@ -46,7 +46,17 @@ class HomepageService
      *
      * @return array<int, array<string, mixed>>
      */
-    private function getMostAttemptedExams(int $limit = 5): array
+    public function getMostAttemptedExams(int $limit = 5): array
+    {
+        $limit = max(1, min(20, $limit));
+
+        return Cache::remember('homepage_most_attempted_exams_v1_' . $limit, 60, function () use ($limit) {
+            return $this->buildMostAttemptedExams($limit);
+        });
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function buildMostAttemptedExams(int $limit): array
     {
         // Filter + rank in PHP after the aggregate so the query never depends
         // on HAVING against a withCount alias (fragile across MySQL modes).
