@@ -697,7 +697,20 @@ class PublicExamController extends BaseController
 
         // Optimized query - only load necessary data
         $query = Exam::where('category_id', $categoryId)
-            ->select(['id', 'exam_title', 'total_time', 'academic_year', 'category_id', 'department_id', 'course_id', 'created_at'])
+            ->where('is_active', true);
+
+        // Search/index consumers can request only exams that are genuinely
+        // free to open. The normal catalogue keeps its premium preview cards.
+        if ($request->boolean('free_only')) {
+            $query->where('is_premium', false)
+                ->where('audience', 'public')
+                ->whereNull('password');
+        }
+
+        $query->select([
+                'id', 'exam_title', 'total_time', 'academic_year', 'category_id',
+                'department_id', 'course_id', 'is_active', 'is_premium', 'audience', 'created_at',
+            ])
             ->with(['category' => function($query) {
                 $query->select(['id', 'name', 'slug']);
             }])
@@ -733,6 +746,8 @@ class PublicExamController extends BaseController
                     'academic_year' => $exam->academic_year,
                     'questions_count' => $exam->total_questions_count,
                     'created_at' => $exam->created_at,
+                    'is_active' => (bool) $exam->is_active,
+                    'is_premium' => (bool) $exam->is_premium,
                     'audience' => $exam->audience ?? 'public',
                     'category' => $exam->category ? [
                         'id' => $exam->category->id,
