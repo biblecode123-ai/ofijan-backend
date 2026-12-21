@@ -93,6 +93,17 @@ class University extends Model
         return $this->hasMany(SocialMediaHandle::class);
     }
 
+    /**
+     * Programs the university teaches (public profile + CMS). Not to be
+     * confused with AcademicProgram, which is tied to exam departments.
+     */
+    public function programs(): HasMany
+    {
+        return $this->hasMany(UniversityProgram::class)
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
     public function reviews(): HasMany
     {
         return $this->hasMany(UniversityReview::class);

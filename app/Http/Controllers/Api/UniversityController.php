@@ -111,6 +111,11 @@ class UniversityController extends BaseController
                 return $this->errorResponse('University not found', 404);
             }
 
+            if ($this->isAdminRequest($request)) {
+                // Admins (CMS) also see programs marked inactive.
+                $request->attributes->set('include_inactive_programs', true);
+            }
+
             return $this->successResponse(
                 new UniversityResource($university)
             );
@@ -490,7 +495,11 @@ class UniversityController extends BaseController
 
     private function findUniversity(string $identifier)
     {
-        $query = University::query()->with(['campuses', 'travelRoute.university', 'socialMediaHandles', 'gallery']);
+        $relations = ['campuses', 'travelRoute.university', 'socialMediaHandles', 'gallery'];
+        if (Schema::hasTable('university_programs')) {
+            $relations[] = 'programs.campus';
+        }
+        $query = University::query()->with($relations);
 
         try {
             if (Schema::hasTable('university_reviews') && \Schema::hasColumn('university_reviews', 'rating')) {

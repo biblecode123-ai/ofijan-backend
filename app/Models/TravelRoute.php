@@ -20,15 +20,14 @@ class TravelRoute extends Model
         'estimated_cost',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'major_transit_cities' => 'array',
-            'created_at' => 'datetime',
-            'updated_at' => 'datetime',
-            'deleted_at' => 'datetime',
-        ];
-    }
+    // Property, not a casts() method: this app runs Laravel 9, which ignores
+    // the Laravel 11 casts() method, so the JSON column was never decoded.
+    protected $casts = [
+        'major_transit_cities' => 'array',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'deleted_at' => 'datetime',
+    ];
 
     public function university(): BelongsTo
     {
