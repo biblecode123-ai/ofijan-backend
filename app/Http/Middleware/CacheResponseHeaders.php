@@ -62,6 +62,8 @@ class CacheResponseHeaders
             $maxAge = $this->getCacheDuration($uri);
 
             if ($maxAge > 0) {
+                // Mark only explicitly allowlisted successful GET responses as
+                // public. SecurityHeaders retains no-store for all other APIs.
                 // Mark only explicitly allowlisted successful GET requests public.
                 $request->attributes->set('_ofijan_public_cacheable', true);
 
@@ -71,6 +73,8 @@ class CacheResponseHeaders
                 $response->headers->set('ETag', '"' . $etag . '"');
                 $response->headers->set('Last-Modified', $response->headers->get('Last-Modified', gmdate('D, d M Y H:i:s') . ' GMT'));
 
+                // Symfony handles weak/wildcard ETags and date validators,
+                // retaining cache validators when it converts the response to 304.
                 // Symfony handles weak/wildcard ETags and date validators.
                 $response->isNotModified($request);
             } else {
