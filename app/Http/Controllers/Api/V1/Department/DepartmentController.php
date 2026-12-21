@@ -22,7 +22,7 @@ class DepartmentController extends BaseController
     public function listAll(Request $request): JsonResponse
     {
         try {
-            $query = Department::with('examCategory')->orderBy('name', 'asc');
+            $query = Department::with('examCategory')->withCourseCount()->orderBy('name', 'asc');
 
             if ($request->has('search') && $request->search !== '') {
                 $search = $request->search;
@@ -172,6 +172,7 @@ class DepartmentController extends BaseController
                 ->selectRaw($this->questionsCountSql() . ' as questions_count')
                 ->with(['college', 'examCategory'])
                 ->withCount('exams')
+                ->withCourseCount()
                 ->paginate($perPage);
             return $this->paginatedResponse($departments, 'Departments retrieved successfully');
         } catch (\Exception $e) {
@@ -195,6 +196,7 @@ class DepartmentController extends BaseController
                 ->where('college_id', $collegeId)
                 ->with('examCategory')
                 ->withCount('exams')
+                ->withCourseCount()
                 ->paginate($perPage);
             return $this->paginatedResponse($departments, 'Departments retrieved successfully');
         } catch (\Exception $e) {
@@ -216,6 +218,7 @@ class DepartmentController extends BaseController
                 ->selectRaw($this->questionsCountSql() . ' as questions_count')
                 ->with(['college', 'examCategory', 'exams'])
                 ->withCount('exams')
+                ->withCourseCount()
                 ->findOrFail($id);
 
             // Premium eligibility (dynamic): distinct available questions,

@@ -19,6 +19,7 @@ class BlueprintController extends Controller
         $departments = \App\Models\Department::whereHas('blueprints')
             ->with(['college', 'examCategory'])
             ->withCount('blueprints as blueprints_count')
+            ->withCourseCount()
             ->orderBy('name')
             ->get();
 
