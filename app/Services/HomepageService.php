@@ -109,11 +109,19 @@ class HomepageService
         $categories = ExamCategory::query()
             ->whereNotIn('slug', ['realexam', 'real-exam'])
             ->whereHas('exams', function ($query) {
-                $query->whereNull('deleted_at');
+                $query->whereNull('deleted_at')
+                    ->where('is_active', true);
             })
-            ->withCount(['exams', 'exams as active_exams' => function ($query) {
-                $query->where('is_active', true);
-            }])
+            ->withCount([
+                'exams as exams_count' => function ($query) {
+                    $query->whereNull('deleted_at')
+                        ->where('is_active', true);
+                },
+                'exams as active_exams' => function ($query) {
+                    $query->whereNull('deleted_at')
+                        ->where('is_active', true);
+                },
+            ])
             ->orderByDesc('exams_count')
             ->limit(12)
             ->get();
@@ -122,6 +130,7 @@ class HomepageService
             return DB::table('exam_questions')
                 ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
                 ->whereNull('exams.deleted_at')
+                ->where('exams.is_active', true)
                 ->select('exams.category_id', DB::raw('count(DISTINCT exam_questions.question_id) as total'))
                 ->groupBy('exams.category_id')
                 ->pluck('total', 'exams.category_id');
