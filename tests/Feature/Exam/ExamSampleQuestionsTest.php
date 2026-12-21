@@ -158,6 +158,22 @@ class ExamSampleQuestionsTest extends TestCase
             ->assertJsonPath('data.questions.0.number', 1);
     }
 
+    public function test_cached_sample_is_not_served_after_exam_becomes_premium(): void
+    {
+        $exam = $this->exam();
+
+        $this->getJson("/api/v1/exams/{$exam->id}/sample-questions")
+            ->assertOk()
+            ->assertJsonPath('data.sample_size', 5);
+
+        $exam->is_premium = true;
+        $exam->save();
+
+        $this->getJson("/api/v1/exams/{$exam->id}/sample-questions")
+            ->assertNotFound()
+            ->assertJsonMissingPath('data');
+    }
+
     public function test_finds_usable_questions_after_the_first_ten_records(): void
     {
         $exam = $this->exam([], 0);
