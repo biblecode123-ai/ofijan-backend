@@ -23,14 +23,15 @@ class Chapter extends Model
         'is_active',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'order_index' => 'integer',
-            'learning_objectives' => 'array',
-            'is_active' => 'boolean',
-        ];
-    }
+    // Laravel 9 reads casts only from this property. A casts() method (the
+    // Laravel 11 style) is ignored here, which left learning_objectives
+    // unencoded and made every curriculum import with objectives fail with
+    // "Array to string conversion".
+    protected $casts = [
+        'order_index' => 'integer',
+        'learning_objectives' => 'array',
+        'is_active' => 'boolean',
+    ];
 
     public function course(): BelongsTo
     {

@@ -68,6 +68,9 @@ class CurriculumTransferService
 
     private ?array $regionIdCache = null;
 
+    /** @var array<string, bool> table.column => exists */
+    private array $columnCache = [];
+
     // ---------------------------------------------------------------------
     // Export
     // ---------------------------------------------------------------------
@@ -1846,7 +1849,7 @@ class CurriculumTransferService
             $chapter->title = trim((string) $node['title']);
         }
 
-        if (!empty($node['learning_objectives'])) {
+        if (!empty($node['learning_objectives']) && $this->hasColumn('chapters', 'learning_objectives')) {
             $chapter->learning_objectives = array_values($node['learning_objectives']);
         }
 
@@ -1878,7 +1881,7 @@ class CurriculumTransferService
             $chapter->title = $node['title'] !== null ? trim((string) $node['title']) : null;
         }
 
-        if (array_key_exists('learning_objectives', $node)) {
+        if (array_key_exists('learning_objectives', $node) && $this->hasColumn('chapters', 'learning_objectives')) {
             $objectives = $node['learning_objectives'];
             $chapter->learning_objectives = is_array($objectives) && $objectives !== [] ? array_values($objectives) : null;
         }
@@ -1897,7 +1900,7 @@ class CurriculumTransferService
         $topic->description = $node['description'] ?? null;
         $topic->is_active = $node['is_active'] ?? true;
 
-        if (!empty($node['learning_objectives'])) {
+        if (!empty($node['learning_objectives']) && $this->hasColumn('topics', 'learning_objectives')) {
             $topic->learning_objectives = array_values($node['learning_objectives']);
         }
 
@@ -1924,7 +1927,7 @@ class CurriculumTransferService
             $topic->is_active = (bool) $node['is_active'];
         }
 
-        if (array_key_exists('learning_objectives', $node)) {
+        if (array_key_exists('learning_objectives', $node) && $this->hasColumn('topics', 'learning_objectives')) {
             $objectives = $node['learning_objectives'];
             $topic->learning_objectives = is_array($objectives) && $objectives !== [] ? array_values($objectives) : null;
         }
@@ -2016,6 +2019,22 @@ class CurriculumTransferService
     // ---------------------------------------------------------------------
     // Cache & lookup helpers
     // ---------------------------------------------------------------------
+
+    /**
+     * Whether a curriculum table has a column. Older databases have no
+     * chapters.learning_objectives column; writing it there failed the whole
+     * import, so objectives are only saved where the column exists.
+     */
+    private function hasColumn(string $table, string $column): bool
+    {
+        $key = $table.'.'.$column;
+
+        if (!array_key_exists($key, $this->columnCache)) {
+            $this->columnCache[$key] = Schema::hasColumn($table, $column);
+        }
+
+        return $this->columnCache[$key];
+    }
 
     private function departmentIds(): array
     {
