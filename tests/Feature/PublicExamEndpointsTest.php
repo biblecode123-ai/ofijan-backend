@@ -309,6 +309,26 @@ class PublicExamEndpointsTest extends TestCase
         $this->assertEquals(2, (int) $data->first()['questions_count']);
         // The aggregate sum must also be populated (sums the questions_count alias).
         $this->assertEquals(2, (int) $response->json('questions_count'));
+        $this->assertTrue($data->first()['is_active']);
+        $this->assertTrue($data->first()['is_premium']);
+        $this->assertSame('public', $data->first()['audience']);
+
+        $inactive = Exam::create([
+            'exam_title' => 'Inactive Categorized Exam',
+            'category_id' => $category->id,
+            'total_time' => 600,
+            'created_by' => $creator->id,
+            'is_active' => false,
+            'is_premium' => false,
+            'audience' => 'public',
+        ]);
+
+        $refreshed = $this->getJson('/api/v1/exams/public/category/biology');
+        $refreshed->assertOk();
+        $this->assertNotContains(
+            $inactive->id,
+            collect($refreshed->json('data'))->pluck('id')->all()
+        );
     }
     
     /** @test */
