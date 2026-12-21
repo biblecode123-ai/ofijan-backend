@@ -73,6 +73,17 @@ class RouteServiceProvider extends ServiceProvider
                 ->by($request->user()?->id ?: $request->ip());
         });
 
+        // Sponsorship ads: public delivery and event tracking, keyed by the
+        // anonymous viewer id (X-Ad-Viewer) plus the client IP.
+        RateLimiter::for('ad-delivery', function (Request $request) {
+            return Limit::perMinute((int) config('ads.rate_limits.delivery_per_minute', 240))
+                ->by('ad-delivery:'.\App\Services\Ads\AdViewer::rateKey($request));
+        });
+        RateLimiter::for('ad-events', function (Request $request) {
+            return Limit::perMinute((int) config('ads.rate_limits.events_per_minute', 180))
+                ->by('ad-events:'.\App\Services\Ads\AdViewer::rateKey($request));
+        });
+
         // Protected short-note content: per-user limit to deter automated
         // bulk extraction while leaving normal studying untouched.
         RateLimiter::for('short-notes', function (Request $request) {
