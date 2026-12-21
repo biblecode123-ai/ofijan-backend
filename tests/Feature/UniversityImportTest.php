@@ -195,6 +195,26 @@ class UniversityImportTest extends TestCase
         $this->postJson('/api/v1/universities/import', $this->samplePage())->assertStatus(401);
     }
 
+    public function test_admin_universities_index_does_not_serialize_unloaded_detail_relations(): void
+    {
+        University::create([
+            'name_en' => 'Test University',
+            'name_am' => 'Test University',
+            'institution_type' => 'Public',
+            'is_published' => false,
+        ]);
+
+        $this->actingAs($this->admin, 'sanctum')
+            ->getJson('/api/v1/universities?include_unpublished=1&page=1&per_page=100')
+            ->assertOk()
+            ->assertJsonPath('data.0.name_en', 'Test University')
+            ->assertJsonPath('data.0.campuses', [])
+            ->assertJsonPath('data.0.travel_route', null)
+            ->assertJsonPath('data.0.social_media_handles', [])
+            ->assertJsonPath('data.0.gallery', [])
+            ->assertJsonPath('data.0.programs', []);
+    }
+
     // ─── Schema (SQLite test DB) ──────────────────────────────────────
 
     private function createTables(): void
