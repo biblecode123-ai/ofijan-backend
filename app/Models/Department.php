@@ -29,6 +29,16 @@ class Department extends Model
         return $this->belongsTo(ExamCategory::class);
     }
 
+    /**
+     * Adds `courses_count`: the department's curriculum courses, counted from
+     * the course_department pivot (the same link the curriculum and blueprint
+     * pages use), excluding courses marked deleted.
+     */
+    public function scopeWithCourseCount($query)
+    {
+        return $query->withCount(['courses as courses_count' => fn ($q) => $q->whereNull('courses.deleted_at')]);
+    }
+
     public function courses(): BelongsToMany
     {
         return $this->belongsToMany(Course::class, 'course_department')
