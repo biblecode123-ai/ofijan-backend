@@ -24,6 +24,7 @@ class AdTrackingToken
             'ch' => $claims['channel'] ?? 'website',
             'v' => $claims['viewer_hash'] ?? null,
             'u' => $claims['user_id'] ?? null,
+            's' => $claims['title_sponsorship_id'] ?? null,
             't' => $claims['served_at'] ?? now()->getTimestamp(),
             'n' => Str::random(10),
         ];
@@ -65,6 +66,7 @@ class AdTrackingToken
             'channel' => $payload['ch'] ?? 'website',
             'viewer_hash' => $payload['v'] ?? null,
             'user_id' => isset($payload['u']) ? (int) $payload['u'] : null,
+            'title_sponsorship_id' => isset($payload['s']) ? (int) $payload['s'] : null,
             'served_at' => $servedAt,
         ];
     }

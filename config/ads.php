@@ -104,4 +104,51 @@ return [
         ['placement_key' => 'app_home_banner', 'placement_name' => 'App home banner', 'description' => 'Android; inactive until the app is confirmed.', 'supported_channels' => ['android'], 'supported_formats' => ['image'], 'aspect_ratio' => '6.4:1', 'recommended_width' => 320, 'recommended_height' => 50, 'legacy_placement' => null, 'is_active' => false],
         ['placement_key' => 'app_category_banner', 'placement_name' => 'App category banner', 'description' => 'Android; inactive until the app is confirmed.', 'supported_channels' => ['android'], 'supported_formats' => ['image'], 'aspect_ratio' => '6.4:1', 'recommended_width' => 320, 'recommended_height' => 50, 'legacy_placement' => null, 'is_active' => false],
     ],
+
+    /*
+    |----------------------------------------------------------------------
+    | Exclusive title sponsor
+    |----------------------------------------------------------------------
+    | One annual "Official Title Sponsor" managed in the CMS (Ads > Title
+    | sponsor). Dates are calendar days in this time zone: a sponsorship
+    | ending on 2027-12-31 shows until 23:59 that day in Addis Ababa.
+    */
+    'title_sponsor' => [
+        'timezone' => env('ADS_TITLE_SPONSOR_TIMEZONE', 'Africa/Addis_Ababa'),
+
+        // Exclusivity: two published sponsorships may not have overlapping
+        // dates. Only change this if Ofijan's business rule changes.
+        'allow_overlap' => (bool) env('ADS_TITLE_SPONSOR_ALLOW_OVERLAP', false),
+
+        // Public payload cache (an admin write clears it at once).
+        'cache_ttl_seconds' => (int) env('ADS_TITLE_SPONSOR_CACHE_TTL', 60),
+
+        // A visitor's view of one page counts once per this many minutes,
+        // and a click once per this many seconds.
+        'impression_dedupe_minutes' => 30,
+        'click_dedupe_seconds' => 60,
+
+        'logo' => [
+            'max_kb' => 2048,
+            'min_width' => 120,
+            'min_height' => 40,
+            'max_width' => 4000,
+            'max_height' => 4000,
+            // SVG is not accepted (it can carry scripts).
+            'mimes' => ['image/jpeg', 'image/png', 'image/webp'],
+        ],
+
+        'variants' => ['homepage', 'landing', 'compact'],
+
+        // Pages the website renders. Keys are fixed by the website code.
+        'pages' => [
+            ['page_key' => 'home', 'page_name' => 'Homepage', 'path' => '/', 'position' => 'Below the hero section', 'default_variant' => 'homepage', 'default_show_cta' => true],
+            ['page_key' => 'exit_exam', 'page_name' => 'Exit Exam', 'path' => '/exams/exit-exam', 'position' => 'Below the introduction, before the department list', 'default_variant' => 'landing', 'default_show_cta' => true],
+            ['page_key' => 'gat', 'page_name' => 'GAT', 'path' => '/exams/gat', 'position' => 'Below the introduction, before the practice content', 'default_variant' => 'landing', 'default_show_cta' => true],
+            ['page_key' => 'exit_exam_department', 'page_name' => 'Exit Exam department pages', 'path' => '/exams/exit-exam/[department]', 'position' => 'Below the department introduction, above the exam list', 'default_variant' => 'compact', 'default_show_cta' => false],
+            ['page_key' => 'exams', 'page_name' => 'Exams', 'path' => '/exams', 'position' => 'After the exam category cards', 'default_variant' => 'landing', 'default_show_cta' => false],
+            ['page_key' => 'blueprint', 'page_name' => 'Blueprint', 'path' => '/blueprint', 'position' => 'Below the introduction', 'default_variant' => 'landing', 'default_show_cta' => false],
+            ['page_key' => 'blueprint_department', 'page_name' => 'Department blueprint pages', 'path' => '/blueprint/department/[id]', 'position' => 'Below the department introduction', 'default_variant' => 'compact', 'default_show_cta' => false],
+        ],
+    ],
 ];

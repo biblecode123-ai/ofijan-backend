@@ -146,10 +146,12 @@ class AdvertiserController extends AdsAdminController
     public function destroy(int $id): JsonResponse
     {
         $advertiser = Advertiser::findOrFail($id);
-        if ($advertiser->agreements()->withTrashed()->exists() || $advertiser->campaigns()->withTrashed()->exists()) {
+        $hasTitleSponsorships = \Illuminate\Support\Facades\Schema::hasTable('ad_title_sponsorships')
+            && \App\Models\AdTitleSponsorship::withTrashed()->where('advertiser_id', $advertiser->id)->exists();
+        if ($advertiser->agreements()->withTrashed()->exists() || $advertiser->campaigns()->withTrashed()->exists() || $hasTitleSponsorships) {
             return $this->validationErrorResponse(
-                ['advertiser' => ['This advertiser has agreements or campaigns. Archive it instead.']],
-                'This advertiser has agreements or campaigns. Archive it instead.'
+                ['advertiser' => ['This advertiser has agreements, campaigns or a title sponsorship. Archive it instead.']],
+                'This advertiser has agreements, campaigns or a title sponsorship. Archive it instead.'
             );
         }
         $advertiser->delete();

@@ -15,6 +15,7 @@ class AdEvent extends Model
 
     protected $fillable = [
         'event_type', 'campaign_id', 'creative_id', 'advertiser_id', 'placement_id', 'legacy_ad_id',
+        'title_sponsorship_id', 'page_key',
         'channel', 'viewer_hash', 'user_id', 'ip_hash', 'token_hash', 'idempotency_key', 'is_unique',
         'occurred_at',
     ];
