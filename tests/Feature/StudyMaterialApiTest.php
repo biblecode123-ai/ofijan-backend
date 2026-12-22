@@ -31,6 +31,7 @@ class StudyMaterialApiTest extends TestCase
 
         $college = College::create(['name' => 'Test College']);
         $department = Department::create(['name' => 'Test Department', 'college_id' => $college->id]);
+        $this->student->update(['department_id' => $department->id]);
 
         $this->studyPlan = StudyPlan::factory()->create([
             'student_id' => $this->student->id,
@@ -38,6 +39,7 @@ class StudyMaterialApiTest extends TestCase
         ]);
 
         $this->course = Course::create(['code' => 'TPC-101', 'name' => 'Test Course', 'is_active' => true]);
+        $this->course->departments()->attach($department->id);
 
         $this->target = StudyPlanTarget::create([
             'study_plan_id' => $this->studyPlan->id,
@@ -86,6 +88,67 @@ class StudyMaterialApiTest extends TestCase
         $response->assertStatus(200)
                  ->assertJsonCount(1, 'data')
                  ->assertJsonPath('data.0.title', 'PDF Material');
+    }
+
+    public function test_student_task_materials_hide_restricted_notes_and_protected_content(): void
+    {
+        $publicNote = StudyMaterial::create([
+            'title' => 'Published public note',
+            'description' => 'A short description of the learning material.',
+            'type' => 'short_note',
+            'level' => 'course',
+            'status' => 'published',
+            'material_type' => 'pdf',
+            'file_path' => 'study_materials/private-public-note.pdf',
+            'file_extension' => 'pdf',
+            'content' => '<p>PRIVATE_NOTE_BODY_MUST_NEVER_APPEAR_HERE</p>',
+            'course_id' => $this->course->id,
+            'created_by' => $this->student->id,
+            'is_active' => true,
+            'audience' => 'public',
+        ]);
+
+        StudyMaterial::create([
+            'title' => 'Premium-only note',
+            'type' => 'short_note',
+            'level' => 'course',
+            'status' => 'published',
+            'material_type' => 'pdf',
+            'file_path' => 'study_materials/premium-note.pdf',
+            'course_id' => $this->course->id,
+            'created_by' => $this->student->id,
+            'is_active' => true,
+            'audience' => 'premium',
+        ]);
+
+        StudyMaterial::create([
+            'title' => 'Draft note',
+            'type' => 'short_note',
+            'level' => 'course',
+            'status' => 'draft',
+            'material_type' => 'pdf',
+            'file_path' => 'study_materials/draft-note.pdf',
+            'course_id' => $this->course->id,
+            'created_by' => $this->student->id,
+            'is_active' => true,
+            'audience' => 'public',
+        ]);
+
+        $response = $this->actingAs($this->student, 'sanctum')
+            ->getJson("/api/study-plan-tasks/{$this->task->id}/materials");
+
+        $response->assertStatus(200)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $publicNote->id)
+            ->assertJsonPath('data.0.title', 'Published public note')
+            ->assertJsonPath('data.0.open_url', '/short-notes/' . $publicNote->id);
+
+        $payload = $response->json();
+        $this->assertStringNotContainsString('PRIVATE_NOTE_BODY_MUST_NEVER_APPEAR_HERE', json_encode($payload));
+        $this->assertArrayNotHasKey('content', $payload['data'][0]);
+        $this->assertArrayNotHasKey('extracted_content', $payload['data'][0]);
+        $this->assertArrayNotHasKey('cleaned_content', $payload['data'][0]);
+        $this->assertArrayNotHasKey('file_path', $payload['data'][0]);
     }
 
     public function test_unauthorized_user_cannot_get_materials()
