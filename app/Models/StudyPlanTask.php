@@ -15,6 +15,8 @@ class StudyPlanTask extends Model
         'study_plan_target_id',
         'title',
         'description',
+        'task_type',
+        'blueprint_weight',
         'scheduled_date',
         'start_time',
         'end_time',
@@ -29,6 +31,7 @@ class StudyPlanTask extends Model
         'sort_order' => 'integer',
         'completed_at' => 'datetime',
         'planned_minutes' => 'integer',
+        'blueprint_weight' => 'float',
     ];
 
     /**
