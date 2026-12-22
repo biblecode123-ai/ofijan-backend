@@ -19,72 +19,88 @@ class StudyQuizController extends Controller
     public function generateQuiz(Request $request, $taskId)
     {
         $task = StudyPlanTask::with('target')->findOrFail($taskId);
-        
+
         if ($task->studyPlan->student_id !== auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        $size = $request->input('size', 5);
-        if (!in_array($size, [5, 10, 20])) {
-            return response()->json(['message' => 'Invalid quiz size. Allowed sizes: 5, 10, 20'], 400);
+        if (in_array($task->status, ['skipped', 'missed'], true)) {
+            return response()->json(['message' => 'This session is no longer available for practice. Replan your schedule first.'], 409);
+        }
+
+        $size = (int) $request->input('size', 5);
+        if (!in_array($size, [5, 10, 20], true)) {
+            return response()->json(['message' => 'Invalid quiz size. Allowed sizes: 5, 10, 20'], 422);
         }
 
         $target = $task->target;
         if (!$target) {
-            return response()->json(['message' => 'Task has no associated target'], 400);
+            return response()->json(['message' => 'This task has no curriculum target, so a topic quiz cannot be generated.'], 422);
         }
 
-        // Scope questions by the target's curriculum anchor. The questions table
-        // anchors on topic_id + sub_topic_id only (course_id/chapter_id columns
-        // were removed in 2026_06_20_133838), so course/chapter targets are
-        // resolved through the curriculum hierarchy.
-        $query = Question::query()->where('approved', true);
+        // Only single-answer objective questions are included. A usable study
+        // question must have at least two options and exactly one correct one.
+        $query = Question::query()
+            ->where('approved', true)
+            ->whereHas('options')
+            ->withCount('options')
+            ->withCount([
+                'options as correct_options_count' => fn ($options) => $options->where('is_correct', true),
+            ])
+            ->having('options_count', '>=', 2)
+            ->having('correct_options_count', '=', 1);
 
-        if ($target->topic_id) {
+        if ($target->sub_topic_id) {
+            $query->where('sub_topic_id', $target->sub_topic_id);
+        } elseif ($target->topic_id) {
             $query->where('topic_id', $target->topic_id);
-            if ($target->sub_topic_id) {
-                $query->where('sub_topic_id', $target->sub_topic_id);
-            }
         } elseif ($target->chapter_id) {
-            // Topics registered under the chapter (topics.chapter_id).
-            $query->whereHas('topic', function ($tq) use ($target) {
-                $tq->where('chapter_id', $target->chapter_id);
-            });
+            $query->whereHas('topic', fn ($topics) => $topics->where('chapter_id', $target->chapter_id));
         } elseif ($target->course_id) {
-            $query->whereHas('topic.chapter', function ($cq) use ($target) {
-                $cq->where('course_id', $target->course_id);
-            });
+            $query->whereHas('topic.chapter', fn ($chapters) => $chapters->where('course_id', $target->course_id));
+        } else {
+            return response()->json(['message' => 'The task target is not linked to a question-bearing curriculum unit.'], 422);
         }
 
-        $questions = $query->inRandomOrder()->limit($size)->get();
+        $questions = $query->inRandomOrder()
+            ->limit($size)
+            ->with(['options' => fn ($options) => $options->select('id', 'question_id', 'option_text')])
+            ->get();
 
         if ($questions->isEmpty()) {
-            return response()->json(['message' => 'No questions found for this target'], 404);
+            return response()->json(['message' => 'No approved single-answer questions are available for this topic yet.'], 404);
         }
 
         $quiz = StudyQuiz::create([
             'study_plan_task_id' => $task->id,
             'student_id' => auth()->id(),
             'size' => $questions->count(),
+            'question_ids' => $questions->pluck('id')->map(fn ($id) => (int) $id)->values()->all(),
             'status' => 'pending',
         ]);
 
-        // Attach questions without correct answers initially
-        $quizQuestions = $questions->map(function ($q) {
-            return [
-                'id' => $q->id,
-                'question_text' => $q->question_text,
-                'question_type' => $q->question_type,
-                'options' => $q->options()->select('id', 'question_id', 'option_text')->get()
-            ];
-        });
+        $quizQuestions = $questions->map(fn ($question) => [
+            'id' => $question->id,
+            'question_text' => $question->question_text,
+            'question_image' => $question->question_image,
+            'question_type' => $question->question_type,
+            'options' => $question->options->map(fn ($option) => [
+                'id' => $option->id,
+                'option_text' => $option->option_text,
+            ])->values(),
+        ]);
 
         return response()->json([
             'success' => true,
             'data' => [
-                'quiz' => $quiz,
-                'questions' => $quizQuestions
-            ]
+                'quiz' => [
+                    'id' => $quiz->id,
+                    'size' => $quiz->size,
+                    'status' => $quiz->status,
+                    'task_id' => $task->id,
+                ],
+                'questions' => $quizQuestions,
+            ],
         ], 201);
     }
 
@@ -93,38 +109,63 @@ class StudyQuizController extends Controller
      */
     public function submitQuiz(Request $request, $quizId)
     {
-        $quiz = StudyQuiz::findOrFail($quizId);
+        $validated = $request->validate([
+            'answers' => ['required', 'array', 'min:1'],
+            'answers.*.question_id' => ['required', 'integer', 'distinct'],
+            'answers.*.selected_option_id' => ['nullable', 'integer'],
+        ]);
 
-        if ($quiz->student_id !== auth()->id()) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
+        return DB::transaction(function () use ($validated, $quizId) {
+            $quiz = StudyQuiz::whereKey($quizId)->lockForUpdate()->firstOrFail();
 
-        if ($quiz->status === 'completed') {
-            return response()->json(['message' => 'Quiz already submitted'], 400);
-        }
+            if ($quiz->student_id !== auth()->id()) {
+                return response()->json(['message' => 'Unauthorized'], 403);
+            }
 
-        $answers = $request->input('answers', []);
-        $score = 0;
+            if ($quiz->status === 'completed') {
+                return response()->json(['message' => 'Quiz already submitted'], 409);
+            }
 
-        DB::beginTransaction();
+            $expectedIds = collect($quiz->question_ids ?? [])->map(fn ($id) => (int) $id)->unique()->values();
+            $answerRows = collect($validated['answers']);
+            $submittedIds = $answerRows->pluck('question_id')->map(fn ($id) => (int) $id)->unique()->values();
 
-        try {
-            foreach ($answers as $answerData) {
-                $questionId = $answerData['question_id'] ?? null;
+            if ($expectedIds->isEmpty() || $submittedIds->count() !== $expectedIds->count()
+                || $expectedIds->diff($submittedIds)->isNotEmpty()
+                || $submittedIds->diff($expectedIds)->isNotEmpty()) {
+                return response()->json([
+                    'message' => 'Submit exactly one answer for every question assigned to this quiz.',
+                ], 422);
+            }
+
+            $questions = Question::with('options')
+                ->whereIn('id', $expectedIds)
+                ->get()
+                ->keyBy('id');
+
+            if ($questions->count() !== $expectedIds->count()) {
+                return response()->json(['message' => 'One or more quiz questions are no longer available.'], 409);
+            }
+
+            $score = 0;
+            foreach ($answerRows as $answerData) {
+                $questionId = (int) $answerData['question_id'];
+                $question = $questions->get($questionId);
                 $selectedOptionId = $answerData['selected_option_id'] ?? null;
-
-                if (!$questionId) continue;
-
                 $isCorrect = false;
 
-                if ($selectedOptionId) {
-                    $option = QuestionOption::where('question_id', $questionId)
-                                            ->where('id', $selectedOptionId)
-                                            ->first();
-                    if ($option && $option->is_correct) {
-                        $isCorrect = true;
-                        $score++;
+                if ($selectedOptionId !== null) {
+                    $selectedOption = $question->options->firstWhere('id', (int) $selectedOptionId);
+                    if (!$selectedOption) {
+                        return response()->json([
+                            'message' => 'A selected answer does not belong to its question.',
+                        ], 422);
                     }
+                    $isCorrect = (bool) $selectedOption->is_correct;
+                }
+
+                if ($isCorrect) {
+                    $score++;
                 }
 
                 StudyQuizAnswer::create([
@@ -140,31 +181,31 @@ class StudyQuizController extends Controller
                 'status' => 'completed',
             ]);
 
-            // Update parent task if needed
-            $task = $quiz->task;
+            $task = StudyPlanTask::with('studyPlan')->find($quiz->study_plan_task_id);
             if ($task && $task->status !== 'completed') {
                 $task->update(['status' => 'completed']);
             }
 
-            // Update performance records indirectly 
-            // Depending on the performance service we might insert into user_activity_logs or similar
-            // Assuming UserActivityLog or similar exists
-            if (class_exists(\App\Models\UserActivityLog::class)) {
-                \App\Models\UserActivityLog::create([
-                    'user_id' => $quiz->student_id,
-                    'activity_type' => 'study_quiz_completed',
-                    'reference_id' => $quiz->id,
-                    'metadata' => [
-                        'score' => $score,
-                        'total' => $quiz->size,
-                    ]
-                ]);
+            if (class_exists(\\App\\Models\\UserActivityLog::class)) {
+                try {
+                    \\App\\Models\\UserActivityLog::create([
+                        'user_id' => $quiz->student_id,
+                        'activity_type' => 'study_quiz_completed',
+                        'reference_id' => $quiz->id,
+                        'metadata' => [
+                            'score' => $score,
+                            'total' => $quiz->size,
+                        ],
+                    ]);
+                } catch (\\Throwable $exception) {
+                    \\Log::warning('Study quiz activity log could not be written', [
+                        'quiz_id' => $quiz->id,
+                        'error' => $exception->getMessage(),
+                    ]);
+                }
             }
 
-            // Update student topic performance
-            app(\App\Services\PerformanceAggregationService::class)->updateFromQuiz($quiz);
-
-            DB::commit();
+            app(\\App\\Services\\PerformanceAggregationService::class)->updateFromQuiz($quiz);
 
             return response()->json([
                 'success' => true,
@@ -172,12 +213,10 @@ class StudyQuizController extends Controller
                 'data' => [
                     'score' => $score,
                     'total' => $quiz->size,
-                ]
+                    'percentage' => $quiz->size > 0 ? round(($score / $quiz->size) * 100, 2) : 0,
+                ],
             ], 200);
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return response()->json(['message' => 'Error submitting quiz: ' . $e->getMessage()], 500);
-        }
+        });
     }
 
     /**
