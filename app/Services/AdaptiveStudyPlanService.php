@@ -134,6 +134,74 @@ class AdaptiveStudyPlanService
             }
         }
 
+        // Build a practice-readiness signal from measured topic performance.
+        // This is intentionally not an exam-pass prediction: it reports the
+        // student's current evidence, coverage and weighted practice accuracy.
+        $courseReadiness = [];
+        foreach ($topics->groupBy(fn ($topic) => (int) ($topic->chapter?->course_id ?? 0)) as $courseId => $courseTopics) {
+            if (!$courseId) continue;
+            $courseAssessed = $courseTopics->filter(fn ($topic) =>
+                isset($performances[$topic->id]) && (int) $performances[$topic->id]->total_questions > 0
+            );
+            $courseReadiness[$courseId] = [
+                'total_topics' => $courseTopics->count(),
+                'assessed_topics' => $courseAssessed->count(),
+                'average_mastery' => $courseAssessed->isNotEmpty()
+                    ? round((float) $courseAssessed->avg(fn ($topic) => (float) $performances[$topic->id]->mastery_score), 1)
+                    : null,
+                'weight' => (float) ($courseWeights[$courseId] ?? 0),
+            ];
+        }
+
+        $weightedMasteryTotal = 0.0;
+        $assessedWeightTotal = 0.0;
+        foreach ($courseReadiness as $course) {
+            if ($course['average_mastery'] === null) continue;
+            $weight = $course['weight'] > 0 ? $course['weight'] : 1.0;
+            $weightedMasteryTotal += $course['average_mastery'] * $weight;
+            $assessedWeightTotal += $weight;
+        }
+
+        $averageMastery = $assessedWeightTotal > 0
+            ? round($weightedMasteryTotal / $assessedWeightTotal, 1)
+            : null;
+        $coveragePercentage = $topics->count() > 0
+            ? round(($assessedTopics->count() / $topics->count()) * 100, 1)
+            : 0.0;
+        $minimumAssessedTopics = min($topics->count(), max(5, (int) ceil($topics->count() * 0.30)));
+        $hasEnoughEvidence = $topics->count() > 0
+            && $assessedTopics->count() >= $minimumAssessedTopics
+            && $questionsAttempted >= 30;
+
+        if (!$hasEnoughEvidence || $averageMastery === null) {
+            $readiness = [
+                'status' => 'insufficient_evidence',
+                'label' => 'Building practice evidence',
+                'score' => null,
+                'coverage_percentage' => $coveragePercentage,
+                'assessed_topics' => $assessedTopics->count(),
+                'total_topics' => $topics->count(),
+                'questions_attempted' => $questionsAttempted,
+                'reason' => 'Complete more blueprint-aligned topic practice. A readiness signal requires at least 30 questions and evidence across a meaningful portion of the curriculum.',
+            ];
+        } else {
+            $status = $averageMastery < 65
+                ? 'needs_improvement'
+                : ($averageMastery >= 80 && $coveragePercentage >= 60 ? 'strong_practice' : 'developing');
+            $readiness = [
+                'status' => $status,
+                'label' => $status === 'strong_practice'
+                    ? 'Strong practice performance'
+                    : ($status === 'needs_improvement' ? 'More targeted practice needed' : 'Developing practice performance'),
+                'score' => $averageMastery,
+                'coverage_percentage' => $coveragePercentage,
+                'assessed_topics' => $assessedTopics->count(),
+                'total_topics' => $topics->count(),
+                'questions_attempted' => $questionsAttempted,
+                'reason' => 'This score summarizes measured topic practice, weighted by blueprint course importance. It is not a guaranteed exam result or pass probability.',
+            ];
+        }
+
         return [
             'plan_id' => (int) $plan->id,
             'department_id' => (int) $plan->department_id,
@@ -144,11 +212,8 @@ class AdaptiveStudyPlanService
             'weak_topic_count' => $weakTopics->count(),
             'missed_sessions' => $missed,
             'blueprint_course_weights' => $courseWeights,
-            'readiness' => [
-                'status' => 'insufficient_evidence',
-                'label' => 'Not estimated yet',
-                'reason' => 'A reliable Exit Exam readiness estimate requires enough blueprint-aligned practice across courses and timed mock-exam evidence.',
-            ],
+            'course_readiness' => $courseReadiness,
+            'readiness' => $readiness,
         ];
     }
 
@@ -213,6 +278,7 @@ class AdaptiveStudyPlanService
         }
 
         return DB::transaction(function () use ($plan, $today, $timezone, $slots) {
+            $slotCount = count($slots);
             $overdue = $plan->tasks()
                 ->whereIn('status', ['pending', 'in_progress'])
                 ->whereDate('scheduled_date', '<', $today->toDateString())
