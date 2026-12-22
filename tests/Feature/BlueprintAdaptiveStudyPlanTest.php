@@ -438,4 +438,59 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertSame($topic->id, $summary['weak_topics'][0]['topic_id']);
         $this->assertSame('insufficient_evidence', $summary['readiness']['status']);
     }
+    public function test_readiness_requires_three_timed_test_attempts_even_when_topic_practice_is_sufficient(): void
+    {
+        $student = User::factory()->create();
+        $department = Department::factory()->create();
+        $course = Course::create([
+            'code' => 'TIMED-' . uniqid(),
+            'name' => 'Timed Evidence Course',
+            'is_active' => true,
+        ]);
+        $department->courses()->attach($course->id);
+
+        $chapter = Chapter::create([
+            'course_id' => $course->id,
+            'name' => 'Timed Evidence Chapter',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+        $topic = Topic::create([
+            'chapter_id' => $chapter->id,
+            'topic_name' => 'Timed Evidence Topic',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $student->id,
+            'department_id' => $department->id,
+            'purpose' => 'exit_exam',
+            'exam_date' => Carbon::now(config('study_plan.timezone', 'Africa/Addis_Ababa'))->addDays(20)->toDateString(),
+            'status' => 'active',
+        ]);
+        StudyPlanTarget::create([
+            'study_plan_id' => $plan->id,
+            'target_type' => 'course',
+            'course_id' => $course->id,
+        ]);
+        StudentTopicPerformance::create([
+            'student_id' => $student->id,
+            'topic_id' => $topic->id,
+            'total_questions' => 30,
+            'correct_answers' => 24,
+            'wrong_answers' => 6,
+            'mastery_score' => 80,
+        ]);
+
+        $summary = app(AdaptiveStudyPlanService::class)->summary($plan->fresh());
+
+        $this->assertSame(30, $summary['questions_attempted']);
+        $this->assertSame(0, $summary['mock_exam_insights']['timed_attempts']);
+        $this->assertSame(3, $summary['readiness']['minimum_timed_attempts']);
+        $this->assertSame('insufficient_evidence', $summary['readiness']['status']);
+        $this->assertNull($summary['readiness']['score']);
+        $this->assertStringContainsString('timed Test-mode attempts', $summary['readiness']['reason']);
+    }
+
 }
