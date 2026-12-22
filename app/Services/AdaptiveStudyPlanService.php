@@ -434,8 +434,14 @@ class AdaptiveStudyPlanService
 
         usort($recommendations, function ($a, $b) {
             if ($a['due'] !== $b['due']) return $a['due'] ? -1 : 1;
-            if ($a['due'] && $b['due'] && $a['latest_accuracy'] !== $b['latest_accuracy']) {
-                return $a['latest_accuracy'] <=> $b['latest_accuracy'];
+            if ($a['due'] && $b['due']) {
+                if ($a['accuracy_trend'] !== $b['accuracy_trend']) {
+                    if ($a['accuracy_trend'] === 'declining') return -1;
+                    if ($b['accuracy_trend'] === 'declining') return 1;
+                }
+                if ($a['latest_accuracy'] !== $b['latest_accuracy']) {
+                    return $a['latest_accuracy'] <=> $b['latest_accuracy'];
+                }
             }
             return ($b['days_since_practice'] ?? -1) <=> ($a['days_since_practice'] ?? -1);
         });
