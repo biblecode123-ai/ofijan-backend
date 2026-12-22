@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Question;
-use App\Models\QuestionOption;
 use App\Models\StudyPlanTask;
 use App\Models\StudyQuiz;
 use App\Models\StudyQuizAnswer;
@@ -191,9 +190,9 @@ class StudyQuizController extends Controller
                 $task->update(['status' => 'completed']);
             }
 
-            if (class_exists(\\App\\Models\\UserActivityLog::class)) {
+            if (class_exists(\App\\Models\\UserActivityLog::class)) {
                 try {
-                    \\App\\Models\\UserActivityLog::create([
+                    \App\\Models\\UserActivityLog::create([
                         'user_id' => $quiz->student_id,
                         'activity_type' => 'study_quiz_completed',
                         'reference_id' => $quiz->id,
@@ -202,15 +201,15 @@ class StudyQuizController extends Controller
                             'total' => $quiz->size,
                         ],
                     ]);
-                } catch (\\Throwable $exception) {
-                    \\Log::warning('Study quiz activity log could not be written', [
+                } catch (\Throwable $exception) {
+                    \Log::warning('Study quiz activity log could not be written', [
                         'quiz_id' => $quiz->id,
                         'error' => $exception->getMessage(),
                     ]);
                 }
             }
 
-            app(\\App\\Services\\PerformanceAggregationService::class)->updateFromQuiz($quiz);
+            app(\App\\Services\\PerformanceAggregationService::class)->updateFromQuiz($quiz);
 
             return response()->json([
                 'success' => true,
