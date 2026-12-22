@@ -204,6 +204,7 @@ class AdaptiveStudyPlanService
         }
 
         $mockExamInsights = $this->mockExamInsights($plan, $courseIds, $courseWeights);
+        $learningPace = $this->learningPace($plan);
 
         return [
             'plan_id' => (int) $plan->id,
@@ -217,7 +218,81 @@ class AdaptiveStudyPlanService
             'blueprint_course_weights' => $courseWeights,
             'course_readiness' => $courseReadiness,
             'mock_exam_insights' => $mockExamInsights,
+            'learning_pace' => $learningPace,
             'readiness' => $readiness,
+        ];
+    }
+
+    /**
+     * Estimate the student's study pace only from completed, tracked sessions.
+     * Active seconds are preferred; untracked task completion timestamps are
+     * never treated as study duration.
+     */
+    private function learningPace(StudyPlan $plan): array
+    {
+        $rows = StudyPlanTask::query()
+            ->where('study_plan_id', $plan->id)
+            ->where('status', 'completed')
+            ->whereNotNull('planned_minutes')
+            ->where('planned_minutes', '>', 0)
+            ->whereHas('studySessions', fn ($query) => $query
+                ->where('user_id', $plan->student_id)
+                ->where('status', 'completed')
+                ->where('active_seconds', '>', 0))
+            ->with(['studySessions' => fn ($query) => $query
+                ->where('user_id', $plan->student_id)
+                ->where('status', 'completed')
+                ->where('active_seconds', '>', 0)])
+            ->orderByDesc('completed_at')
+            ->limit(30)
+            ->get();
+
+        $samples = $rows->map(function ($task) {
+            $seconds = (int) $task->studySessions->sum('active_seconds');
+            $actualMinutes = $seconds > 0 ? $seconds / 60 : 0;
+            $plannedMinutes = (int) $task->planned_minutes;
+            $ratio = $plannedMinutes > 0 ? $actualMinutes / $plannedMinutes : null;
+
+            // Ignore implausible telemetry and accidental idle sessions.
+            if ($ratio === null || $actualMinutes < 2 || $ratio < 0.25 || $ratio > 4) {
+                return null;
+            }
+
+            return [
+                'actual_minutes' => round($actualMinutes, 1),
+                'planned_minutes' => $plannedMinutes,
+                'ratio' => $ratio,
+            ];
+        })->filter()->values();
+
+        $count = $samples->count();
+        $ratios = $samples->pluck('ratio')->sort()->values();
+        $medianRatio = null;
+        if ($count > 0) {
+            $middle = intdiv($count, 2);
+            $medianRatio = $count % 2
+                ? (float) $ratios[$middle]
+                : (((float) $ratios[$middle - 1] + (float) $ratios[$middle]) / 2);
+        }
+
+        $status = $count < 3 ? 'insufficient_evidence' : ($count < 8 ? 'early_estimate' : 'personalized');
+        $plannedBaseline = $samples->isNotEmpty()
+            ? (int) round((float) $samples->avg('planned_minutes'))
+            : null;
+        $estimatedMinutes = $medianRatio !== null && $plannedBaseline !== null
+            ? (int) max(5, round($plannedBaseline * $medianRatio))
+            : null;
+
+        return [
+            'status' => $status,
+            'label' => $count >= 8 ? 'Personal study pace estimated' : ($count >= 3 ? 'Early pace estimate' : 'Learning your study pace'),
+            'completed_sessions_measured' => $count,
+            'median_time_ratio' => $medianRatio !== null ? round($medianRatio, 2) : null,
+            'average_actual_minutes' => $samples->isNotEmpty() ? round((float) $samples->avg('actual_minutes'), 1) : null,
+            'average_planned_minutes' => $plannedBaseline,
+            'estimated_minutes_for_similar_task' => $count >= 3 ? $estimatedMinutes : null,
+            'confidence' => $count >= 8 ? 'higher' : ($count >= 3 ? 'limited' : 'not_enough_data'),
+            'reason' => 'Uses active study time recorded in completed study sessions, compared with the planned duration of those tasks. Tasks without tracked active time are excluded.',
         ];
     }
 
