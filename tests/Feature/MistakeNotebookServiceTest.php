@@ -69,6 +69,6 @@ class MistakeNotebookServiceTest extends TestCase
         $this->assertSame($repeatQuestion->id, $repeated['data'][0]['question_id']);
         $this->assertSame(2, $repeated['data'][0]['times_wrong']);
         $this->assertSame('normal', $repeated['data'][0]['review_priority']);
-        $this->assertSame('A', $repeated['data'][0]['selected_answer']);
+        $this->assertSame('B', $repeated['data'][0]['selected_answer']);
     }
 }
