@@ -8,6 +8,9 @@ use App\Models\BlueprintCompetency;
 use App\Models\Chapter;
 use App\Models\Course;
 use App\Models\Department;
+use App\Models\Exam;
+use App\Models\ExamAttempt;
+use App\Models\ExamCategory;
 use App\Models\Question;
 use App\Models\StudentTopicPerformance;
 use App\Models\StudyQuiz;
@@ -24,6 +27,7 @@ use App\Services\Curriculum\BlueprintStudyPlanGeneratorService;
 use App\Services\PerformanceAggregationService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class BlueprintAdaptiveStudyPlanTest extends TestCase
@@ -493,6 +497,82 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertSame('insufficient_evidence', $summary['readiness']['status']);
         $this->assertNull($summary['readiness']['score']);
         $this->assertStringContainsString('timed Test-mode attempts', $summary['readiness']['reason']);
+    }
+
+    public function test_low_timed_mock_scores_prevent_a_strong_readiness_status(): void
+    {
+        $student = User::factory()->create();
+        $department = Department::factory()->create();
+        $course = Course::create([
+            'code' => 'MOCK-' . uniqid(),
+            'name' => 'Mock Evidence Course',
+            'is_active' => true,
+        ]);
+        $department->courses()->attach($course->id);
+        $chapter = Chapter::create([
+            'course_id' => $course->id,
+            'name' => 'Mock Evidence Chapter',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+        $topic = Topic::create([
+            'chapter_id' => $chapter->id,
+            'topic_name' => 'Mock Evidence Topic',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $student->id,
+            'department_id' => $department->id,
+            'purpose' => 'exit_exam',
+            'exam_date' => Carbon::now(config('study_plan.timezone', 'Africa/Addis_Ababa'))->addDays(20)->toDateString(),
+            'status' => 'active',
+        ]);
+        StudyPlanTarget::create([
+            'study_plan_id' => $plan->id,
+            'target_type' => 'course',
+            'course_id' => $course->id,
+        ]);
+        StudentTopicPerformance::create([
+            'student_id' => $student->id,
+            'topic_id' => $topic->id,
+            'total_questions' => 30,
+            'correct_answers' => 27,
+            'wrong_answers' => 3,
+            'mastery_score' => 90,
+        ]);
+
+        $category = ExamCategory::factory()->create(['is_real_exam' => false]);
+        $exam = Exam::factory()->create([
+            'category_id' => $category->id,
+            'department_id' => $department->id,
+            'course_id' => $course->id,
+            'total_time' => 60,
+        ]);
+        for ($i = 0; $i < 3; $i++) {
+            $attempt = ExamAttempt::create([
+                'user_id' => $student->id,
+                'exam_id' => $exam->id,
+                'status' => 'completed',
+                'score' => 40,
+                'total_questions' => 30,
+                'correct_answers' => 12,
+                'wrong_answers' => 18,
+                'skipped_answers' => 0,
+                'time_taken' => 1800,
+                'start_time' => now()->subMinutes(30),
+                'end_time' => now(),
+                'completed_at' => now(),
+            ]);
+            DB::table('exam_attempts')->where('id', $attempt->id)->update(['mode' => 'test']);
+        }
+
+        $summary = app(AdaptiveStudyPlanService::class)->summary($plan->fresh());
+
+        $this->assertSame(90.0, $summary['readiness']['score']);
+        $this->assertSame(40.0, $summary['readiness']['mock_average_score']);
+        $this->assertSame('needs_improvement', $summary['readiness']['status']);
     }
 
 }
