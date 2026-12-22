@@ -206,7 +206,10 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $response = $this->actingAs($student, 'sanctum')
             ->postJson("/api/study-plans/{$plan->id}/generate-tasks");
 
-        $response->assertStatus(200)->assertJson(['success' => true]);
+        $response->assertStatus(200)
+            ->assertJson(['success' => true])
+            ->assertJsonPath('data.0.target.target_type', 'topic')
+            ->assertJsonPath('data.0.target.topic.name', 'Regeneration Topic');
         $this->assertDatabaseHas('study_plan_tasks', [
             'id' => $completedTask->id,
             'status' => 'completed',
