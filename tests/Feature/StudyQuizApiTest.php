@@ -8,6 +8,8 @@ use App\Models\StudyPlan;
 use App\Models\StudyPlanTarget;
 use App\Models\StudyPlanTask;
 use App\Models\StudyQuiz;
+use App\Models\SubTopic;
+use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -75,6 +77,58 @@ class StudyQuizApiTest extends TestCase
                  ]);
 
         $this->assertCount(5, $response->json('data.questions'));
+    }
+
+    public function test_topic_quiz_includes_questions_mapped_only_to_child_subtopics()
+    {
+        $student = User::factory()->create();
+        $student->assignRole('student');
+
+        $plan = StudyPlan::factory()->create(['student_id' => $student->id]);
+        $topic = Topic::factory()->create();
+        $subTopic = SubTopic::create([
+            'topic_id' => $topic->id,
+            'name' => 'Child subtopic',
+            'is_active' => true,
+        ]);
+        $target = StudyPlanTarget::factory()->create([
+            'study_plan_id' => $plan->id,
+            'target_type' => 'topic',
+            'course_id' => null,
+            'chapter_id' => null,
+            'topic_id' => $topic->id,
+            'sub_topic_id' => null,
+        ]);
+        $task = StudyPlanTask::factory()->create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $target->id,
+            'status' => 'pending',
+        ]);
+
+        $question = Question::factory()->create([
+            'topic_id' => null,
+            'sub_topic_id' => $subTopic->id,
+            'approved' => true,
+        ]);
+        QuestionOption::factory()->create([
+            'question_id' => $question->id,
+            'is_correct' => true,
+        ]);
+        QuestionOption::factory()->count(3)->create([
+            'question_id' => $question->id,
+            'is_correct' => false,
+        ]);
+
+        $response = $this->actingAs($student, 'sanctum')->postJson(
+            "/api/study-plan-tasks/{$task->id}/generate-quiz",
+            ['size' => 5]
+        );
+
+        $response->assertStatus(201);
+        $this->assertSame(
+            [$question->id],
+            collect($response->json('data.questions'))->pluck('id')->all()
+        );
     }
 
     public function test_can_submit_quiz_and_calculate_score()
