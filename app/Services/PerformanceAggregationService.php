@@ -17,18 +17,24 @@ class PerformanceAggregationService
         }
 
         // We load the questions for the answers to get their topic_ids
-        $quiz->loadMissing('answers.question');
+        $quiz->loadMissing('answers.question.subTopic');
 
         // Group the answers by topic_id
         $topicStats = [];
         
         foreach ($quiz->answers as $answer) {
             $question = $answer->question;
-            if (!$question || !$question->topic_id) {
+            if (!$question) {
                 continue;
             }
 
-            $topicId = $question->topic_id;
+            // Some questions are linked directly to a subtopic rather than
+            // carrying topic_id. Attribute those answers to the parent topic
+            // so every blueprint-linked question contributes to mastery.
+            $topicId = $question->topic_id ?? $question->subTopic?->topic_id;
+            if (!$topicId) {
+                continue;
+            }
             if (!isset($topicStats[$topicId])) {
                 $topicStats[$topicId] = [
                     'total' => 0,
