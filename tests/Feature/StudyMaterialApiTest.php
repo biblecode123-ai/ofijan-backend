@@ -11,6 +11,7 @@ use App\Models\StudyPlanTask;
 use App\Models\StudyMaterial;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class StudyMaterialApiTest extends TestCase
@@ -61,6 +62,9 @@ class StudyMaterialApiTest extends TestCase
 
     public function test_can_get_materials_for_task()
     {
+        Storage::fake('public');
+        Storage::disk('public')->put('materials/test.pdf', 'test pdf content');
+
         StudyMaterial::create([
             'title' => 'PDF Material',
             'type' => 'other',
@@ -87,7 +91,8 @@ class StudyMaterialApiTest extends TestCase
 
         $response->assertStatus(200)
                  ->assertJsonCount(1, 'data')
-                 ->assertJsonPath('data.0.title', 'PDF Material');
+                 ->assertJsonPath('data.0.title', 'PDF Material')
+                 ->assertJsonPath('data.0.open_url', Storage::disk('public')->url('materials/test.pdf'));
     }
 
     public function test_student_task_materials_hide_restricted_notes_and_protected_content(): void
