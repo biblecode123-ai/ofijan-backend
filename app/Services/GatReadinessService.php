@@ -156,7 +156,12 @@ class GatReadinessService
                     'attempt_count' => count($row['attempt_ids']),
                 ];
             })
-            ->sortBy('accuracy')
+            ->sort(function ($left, $right) {
+                $accuracyOrder = ($left['accuracy'] ?? 0) <=> ($right['accuracy'] ?? 0);
+                return $accuracyOrder !== 0
+                    ? $accuracyOrder
+                    : strcmp($left['section_name'], $right['section_name']);
+            })
             ->values()
             ->all();
 
