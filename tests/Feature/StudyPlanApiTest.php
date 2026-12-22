@@ -397,6 +397,25 @@ class StudyPlanApiTest extends TestCase
             ->assertJsonPath('data.revision_insights.recommendations.0.attempt_count', 3)
             ->assertJsonPath('data.revision_insights.recommendations.0.latest_accuracy', 40)
             ->assertJsonPath('data.revision_insights.recommendations.0.due', true);
+
+        $plan->availabilities()->create([
+            'day_of_week' => now()->addDay()->dayOfWeek,
+            'start_time' => '18:00:00',
+            'end_time' => '19:00:00',
+        ]);
+
+        $this->actingAs($this->student, 'sanctum')
+            ->postJson('/api/v1/study-plans/'.$plan->id.'/replan')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('revision_tasks_added', 1);
+
+        $this->assertDatabaseHas('study_plan_tasks', [
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $target->id,
+            'task_type' => 'revision',
+            'title' => 'Spaced revision: Revision Topic',
+        ]);
     }
 
     public function test_adaptive_replan_handles_an_empty_task_list_without_overbooking()
