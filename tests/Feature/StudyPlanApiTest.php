@@ -372,6 +372,8 @@ class StudyPlanApiTest extends TestCase
                 'size' => 5,
                 'score' => 2,
                 'status' => 'completed',
+            ]);
+            DB::table('study_quizzes')->where('id', $quiz->id)->update([
                 'created_at' => now()->subDays($daysAgo),
                 'updated_at' => now()->subDays($daysAgo),
             ]);
