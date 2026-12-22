@@ -141,7 +141,7 @@ class StudyPlanTaskController extends Controller
 
         $result = $this->studyPlanService->getTaskRecommendedMaterials($task, 10, $request->user());
         $materials = $result['materials']
-            ->map(fn ($material) => (new \\App\\Http\\Resources\\StudyTaskMaterialResource($material))->resolve($request))
+            ->map(fn ($material) => (new \App\Http\Resources\StudyTaskMaterialResource($material))->resolve($request))
             ->values();
 
         return response()->json([
