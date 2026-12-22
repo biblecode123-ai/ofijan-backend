@@ -315,9 +315,22 @@ class StudyPlanController extends Controller
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
-        $studyPlan->load(['targets.course', 'targets.chapter', 'targets.topic', 'availabilities']);
+        $studyPlan->load(['targets.course', 'targets.chapter', 'targets.topic', 'targets.subTopic', 'availabilities']);
 
-        $tasks = $this->taskGenerator->regenerate($studyPlan);
+        if ($studyPlan->purpose === 'exit_exam') {
+            // Exit Exam plans must retain the blueprint -> competency -> topic
+            // pipeline when regenerated. The legacy generator expands course
+            // targets by chapter and would discard the blueprint weighting.
+            StudyPlanTask::where('study_plan_id', $studyPlan->id)
+                ->where('status', 'pending')
+                ->delete();
+
+            $tasks = DB::transaction(function () use ($studyPlan) {
+                return $this->blueprintGenerator->generateForExitExam($studyPlan->fresh());
+            });
+        } else {
+            $tasks = $this->taskGenerator->regenerate($studyPlan);
+        }
 
         return response()->json([
             'success' => true,
