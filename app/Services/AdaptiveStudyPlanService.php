@@ -511,7 +511,7 @@ class AdaptiveStudyPlanService
 
             $tasks = $plan->tasks()
                 ->whereIn('status', ['pending', 'in_progress', 'missed'])
-                ->with(['target.subTopic'])
+                ->with(['target.topic.chapter', 'target.subTopic.topic.chapter'])
                 ->get();
 
             $masteryByTopic = StudentTopicPerformance::where('student_id', $plan->student_id)
@@ -519,8 +519,34 @@ class AdaptiveStudyPlanService
                 ->get()
                 ->keyBy('topic_id');
 
+            // Use the student's recent timed-test results as a course-level
+            // priority signal. Courses with weaker mock performance are moved
+            // ahead when topic-level mastery evidence is otherwise comparable.
+            $mockCourseScores = ExamAttempt::query()
+                ->with('exam')
+                ->where('user_id', $plan->student_id)
+                ->where('status', 'completed')
+                ->where('mode', 'test')
+                ->whereHas('exam', function ($query) use ($plan, $courseIds) {
+                    $query->where(function ($scope) use ($plan, $courseIds) {
+                        $scope->where('department_id', $plan->department_id);
+                        if ($courseIds->isNotEmpty()) {
+                            $scope->orWhereIn('course_id', $courseIds->all());
+                        }
+                    })->where(function ($category) {
+                        $category->whereDoesntHave('category')
+                            ->orWhereHas('category', fn ($real) => $real->where('is_real_exam', false));
+                    });
+                })
+                ->orderByDesc('completed_at')
+                ->limit(12)
+                ->get()
+                ->groupBy(fn ($attempt) => (int) ($attempt->exam?->course_id ?? 0))
+                ->map(fn ($rows) => (float) $rows->avg(fn ($attempt) => (float) ($attempt->score ?? 0)))
+                ->all();
+
             $taskRows = $tasks->all();
-            usort($taskRows, function ($a, $b) use ($masteryByTopic) {
+            usort($taskRows, function ($a, $b) use ($masteryByTopic, $mockCourseScores) {
                 $topicIdA = $a->target?->topic_id ?? $a->target?->subTopic?->topic_id;
                 $topicIdB = $b->target?->topic_id ?? $b->target?->subTopic?->topic_id;
                 $masteryA = $topicIdA && isset($masteryByTopic[$topicIdA])
@@ -535,6 +561,25 @@ class AdaptiveStudyPlanService
                 if (abs($weaknessA - $weaknessB) > 0.0001) {
                     return $weaknessA <=> $weaknessB;
                 }
+
+                $courseIdA = $a->target?->course_id
+                    ?? $a->target?->topic?->chapter?->course_id
+                    ?? $a->target?->subTopic?->topic?->chapter?->course_id;
+                $courseIdB = $b->target?->course_id
+                    ?? $b->target?->topic?->chapter?->course_id
+                    ?? $b->target?->subTopic?->topic?->chapter?->course_id;
+                $courseScoreA = $courseIdA && isset($mockCourseScores[$courseIdA])
+                    ? (float) $mockCourseScores[$courseIdA]
+                    : null;
+                $courseScoreB = $courseIdB && isset($mockCourseScores[$courseIdB])
+                    ? (float) $mockCourseScores[$courseIdB]
+                    : null;
+
+                if ($courseScoreA !== null && $courseScoreB !== null && abs($courseScoreA - $courseScoreB) > 0.0001) {
+                    return $courseScoreA <=> $courseScoreB;
+                }
+                if ($courseScoreA !== null && $courseScoreB === null) return -1;
+                if ($courseScoreA === null && $courseScoreB !== null) return 1;
 
                 $weightA = (float) ($a->blueprint_weight ?? 0);
                 $weightB = (float) ($b->blueprint_weight ?? 0);
