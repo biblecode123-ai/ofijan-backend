@@ -159,6 +159,18 @@ class StudyMaterialService
             $materials = $materials->concat($courseMaterials);
         }
 
+        // Defence in depth: callers that serialize these models directly
+        // must not expose note bodies, extraction text, or storage locations.
+        $materials->each(function (StudyMaterial $material) {
+            $material->makeHidden([
+                'content',
+                'extracted_content',
+                'cleaned_content',
+                'file_path',
+                'material_url',
+            ]);
+        });
+
         return $materials;
     }
 
