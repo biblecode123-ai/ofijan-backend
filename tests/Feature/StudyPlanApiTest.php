@@ -189,7 +189,11 @@ class StudyPlanApiTest extends TestCase
                 ],
             ])
             ->assertJsonPath('data.mock_exam_insights.status', 'insufficient_evidence')
-            ->assertJsonPath('data.mock_exam_insights.attempt_count', 0);
+            ->assertJsonPath('data.mock_exam_insights.attempt_count', 0)
+            ->assertJsonPath('data.revision_insights.status', 'insufficient_evidence')
+            ->assertJsonPath('data.revision_insights.topics_with_practice_evidence', 0)
+            ->assertJsonPath('data.revision_insights.topics_due', 0)
+            ->assertJsonPath('data.revision_insights.is_forgetting_prediction', false);
     }
 
     public function test_adaptive_summary_uses_completed_timed_test_attempts_but_excludes_real_exams()
