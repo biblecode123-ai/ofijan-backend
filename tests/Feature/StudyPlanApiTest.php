@@ -396,6 +396,14 @@ class StudyPlanApiTest extends TestCase
             }
         }
 
+        // Simulate a retried answer submission; it must not inflate evidence.
+        StudyQuizAnswer::create([
+            'study_quiz_id' => $quiz->id,
+            'question_id' => $questions[0]->id,
+            'selected_option_id' => null,
+            'is_correct' => true,
+        ]);
+
         $this->actingAs($this->student, 'sanctum')
             ->getJson('/api/v1/study-plans/'.$plan->id.'/adaptive-summary')
             ->assertOk()
@@ -404,6 +412,7 @@ class StudyPlanApiTest extends TestCase
             ->assertJsonPath('data.revision_insights.topics_due', 1)
             ->assertJsonPath('data.revision_insights.recommendations.0.topic_id', $topicId)
             ->assertJsonPath('data.revision_insights.recommendations.0.attempt_count', 6)
+            ->assertJsonPath('data.revision_insights.recommendations.0.questions_attempted', 30)
             ->assertJsonPath('data.revision_insights.recommendations.0.latest_accuracy', 40)
             ->assertJsonPath('data.revision_insights.recommendations.0.recent_accuracy', 40)
             ->assertJsonPath('data.revision_insights.recommendations.0.accuracy_change', -40)
