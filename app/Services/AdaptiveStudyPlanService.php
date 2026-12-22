@@ -338,15 +338,22 @@ class AdaptiveStudyPlanService
                 'question.subTopic.topic:id,topic_name,chapter_id',
             ])
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->limit(1200)
             ->get();
 
         $topicAttempts = [];
+        $seenAnswers = [];
         foreach ($answers as $answer) {
             $topic = $answer->question?->topic ?? $answer->question?->subTopic?->topic;
             if (!$topic) continue;
             $topicId = (int) $topic->id;
             $quizId = (int) $answer->study_quiz_id;
+            $questionId = (int) $answer->question_id;
+            // A retried submission can leave duplicate answer rows. Count each
+            // question once per quiz and prefer the latest persisted answer.
+            if (isset($seenAnswers[$quizId][$questionId])) continue;
+            $seenAnswers[$quizId][$questionId] = true;
             $topicAttempts[$topicId][$quizId] ??= [
                 'topic' => $topic,
                 'quiz_id' => $quizId,
