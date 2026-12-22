@@ -161,6 +161,23 @@ class StudyPlanController extends Controller
     }
 
     /**
+     * Recalculate the current capacity assessment for an existing study plan.
+     */
+    public function feasibility(StudyPlan $studyPlan): JsonResponse
+    {
+        if (!$this->canAccess($studyPlan)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        $assessment = app(\\App\\Services\\Curriculum\\StudyPlanFeasibilityService::class)->assess($studyPlan);
+
+        return response()->json([
+            'success' => true,
+            'data' => $assessment,
+        ]);
+    }
+
+    /**
      * Update the specified resource in storage.
      */
     public function update(UpdateStudyPlanRequest $request, StudyPlan $studyPlan): JsonResponse
