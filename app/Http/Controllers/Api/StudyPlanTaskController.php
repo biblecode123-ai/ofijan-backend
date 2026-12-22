@@ -178,6 +178,13 @@ class StudyPlanTaskController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
+        if ($task->status === 'missed') {
+            return response()->json([
+                'success' => false,
+                'message' => 'This session was missed. Replan your study schedule before completing it.',
+            ], 409);
+        }
+
         $task->update([
             'status' => 'completed',
             'completed_at' => now(),
