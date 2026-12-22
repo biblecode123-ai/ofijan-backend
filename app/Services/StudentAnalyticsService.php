@@ -186,11 +186,11 @@ class StudentAnalyticsService
         $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
         $dates = StudySession::where('user_id', $studentId)
             ->whereNotNull('started_at')
-            ->orderBy('started_at')
-            ->pluck('started_at')
+            ->selectRaw('DATE(started_at) as study_date')
+            ->distinct()
+            ->orderBy('study_date')
+            ->pluck('study_date')
             ->map(fn ($value) => Carbon::parse($value, $timezone)->toDateString())
-            ->unique()
-            ->sort()
             ->values();
 
         if ($dates->isEmpty()) {
