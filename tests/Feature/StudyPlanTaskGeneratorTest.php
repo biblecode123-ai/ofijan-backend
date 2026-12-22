@@ -436,7 +436,43 @@ class StudyPlanTaskGeneratorTest extends TestCase
     }
 
     // ------------------------------------------------------------------
-    // Test 15: Unauthorized user cannot access another user's tasks
+    // Test 15: Missed sessions cannot be marked complete without replanning
+    // ------------------------------------------------------------------
+
+    /** @test */
+    public function api_rejects_direct_completion_of_a_missed_session(): void
+    {
+        $this->actingAs($this->student, 'sanctum');
+
+        $plan = $this->makePlan();
+        $course = Course::factory()->create(['is_active' => true]);
+        $chapter = Chapter::factory()->create(['course_id' => $course->id]);
+        $target = $this->addTarget($plan, [
+            'target_type' => 'chapter',
+            'chapter_id' => $chapter->id,
+        ]);
+        $task = StudyPlanTask::factory()->create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $target->id,
+            'status' => 'missed',
+        ]);
+
+        $response = $this->postJson("/api/study-plan-tasks/{$task->id}/complete");
+
+        $response->assertStatus(409)
+            ->assertJson([
+                'success' => false,
+                'message' => 'This session was missed. Replan your study schedule before completing it.',
+            ]);
+
+        $this->assertDatabaseHas('study_plan_tasks', [
+            'id' => $task->id,
+            'status' => 'missed',
+        ]);
+    }
+
+    // ------------------------------------------------------------------
+    // Test 16: Unauthorized user cannot access another user's tasks
     // ------------------------------------------------------------------
 
     /** @test */
