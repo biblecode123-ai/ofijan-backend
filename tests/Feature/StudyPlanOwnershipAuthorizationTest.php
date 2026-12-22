@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Course;
 use App\Models\Department;
 use App\Models\StudyPlan;
 use App\Models\User;
