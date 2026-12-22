@@ -856,6 +856,12 @@ class AdaptiveStudyPlanService
                 $revisionDueB = $topicIdB && isset($revisionPriorityByTopic[$topicIdB]) ? 1 : 0;
                 if ($revisionDueA !== $revisionDueB) return $revisionDueB <=> $revisionDueA;
                 if ($revisionDueA && $revisionDueB) {
+                    $trendA = $revisionPriorityByTopic[$topicIdA]['accuracy_trend'] ?? 'stable';
+                    $trendB = $revisionPriorityByTopic[$topicIdB]['accuracy_trend'] ?? 'stable';
+                    if ($trendA !== $trendB) {
+                        if ($trendA === 'declining') return -1;
+                        if ($trendB === 'declining') return 1;
+                    }
                     $accuracyA = (float) $revisionPriorityByTopic[$topicIdA]['latest_accuracy'];
                     $accuracyB = (float) $revisionPriorityByTopic[$topicIdB]['latest_accuracy'];
                     if (abs($accuracyA - $accuracyB) > 0.0001) return $accuracyA <=> $accuracyB;
