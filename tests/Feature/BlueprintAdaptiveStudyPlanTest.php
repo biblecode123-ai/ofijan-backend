@@ -486,6 +486,8 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $summary = app(AdaptiveStudyPlanService::class)->summary($plan->fresh());
 
         $this->assertSame(30, $summary['questions_attempted']);
+        $this->assertSame(100.0, $summary['readiness']['coverage_percentage']);
+        $this->assertSame(1, $summary['readiness']['minimum_assessed_topics']);
         $this->assertSame(0, $summary['mock_exam_insights']['timed_attempts']);
         $this->assertSame(3, $summary['readiness']['minimum_timed_attempts']);
         $this->assertSame('insufficient_evidence', $summary['readiness']['status']);
