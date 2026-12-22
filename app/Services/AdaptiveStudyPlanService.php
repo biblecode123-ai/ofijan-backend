@@ -292,7 +292,7 @@ class AdaptiveStudyPlanService
         $latestScore = round((float) $scores->first(), 1);
         $recentScores = $scores->take(3);
         $previousScores = $scores->slice(3, 3);
-        $scoreChange = $previousScores->isNotEmpty()
+        $scoreChange = $previousScores->count() === 3
             ? round((float) $recentScores->avg() - (float) $previousScores->avg(), 1)
             : null;
         $scoreTrend = $scoreChange === null
