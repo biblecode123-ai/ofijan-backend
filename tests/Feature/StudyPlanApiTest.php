@@ -188,8 +188,8 @@ class StudyPlanApiTest extends TestCase
             ->postJson('/api/v1/study-plans/'.$plan->id.'/replan')
             ->assertOk()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.rescheduled_tasks', 0)
-            ->assertJsonPath('data.unplaced_tasks', 0);
+            ->assertJsonPath('rescheduled_tasks', 0)
+            ->assertJsonPath('unplaced_tasks', 0);
     }
 
     public function test_can_create_final_exam_with_custom_targets()
