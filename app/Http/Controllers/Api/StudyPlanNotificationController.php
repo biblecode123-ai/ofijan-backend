@@ -14,7 +14,7 @@ class StudyPlanNotificationController extends Controller
      */
     public function index(Request $request)
     {
-        $query = StudyPlanNotification::where('user_id', auth()->id() ?? 1)
+        $query = StudyPlanNotification::where('user_id', auth()->id())
             ->with(['studyPlan', 'studyPlanTask'])
             ->latest();
 
