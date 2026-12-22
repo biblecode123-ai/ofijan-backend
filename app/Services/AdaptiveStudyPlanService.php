@@ -426,7 +426,7 @@ class AdaptiveStudyPlanService
             'topics_with_practice_evidence' => $measured,
             'topics_due' => $dueCount,
             'recommendations' => array_slice($recommendations, 0, 12),
-            'method' => 'Review intervals are a transparent heuristic based on the latest completed topic quiz accuracy: 1 day below 60%, 3 days below 80%, 7 days below 90%, and 14 days at 90% or above. A topic needs at least 5 answered questions before it is marked due.',
+            'method' => 'Review intervals are a transparent heuristic based on the accuracy across up to the three most recent completed topic quizzes: 1 day below 60%, 3 days below 80%, 7 days below 90%, and 14 days at 90% or above. A topic needs at least 5 answered questions before it is marked due.',
             'is_forgetting_prediction' => false,
         ];
     }
