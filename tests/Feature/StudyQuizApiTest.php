@@ -50,8 +50,14 @@ class StudyQuizApiTest extends TestCase
                 'topic_id' => $topic->id,
                 'approved' => true,
             ]);
-            QuestionOption::factory()->count(4)->create([
+            QuestionOption::factory()->create([
                 'question_id' => $q->id,
+                'is_correct' => true,
+                'option_label' => 'A',
+            ]);
+            QuestionOption::factory()->count(3)->create([
+                'question_id' => $q->id,
+                'is_correct' => false,
             ]);
         }
 
@@ -95,6 +101,7 @@ class StudyQuizApiTest extends TestCase
 
         $q2 = Question::factory()->create(['approved' => true]);
         $q2Correct = QuestionOption::factory()->create(['question_id' => $q2->id, 'is_correct' => true]);
+        $quiz->update(['question_ids' => [$q1->id, $q2->id]]);
 
         $answers = [
             ['question_id' => $q1->id, 'selected_option_id' => $q1Correct->id], // correct
