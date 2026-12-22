@@ -163,4 +163,26 @@ class StudentAnalyticsServiceTest extends TestCase
         $this->assertSame(2.5, $today['minutes']);
         $this->assertCount(7, $days);
     }
+    public function test_current_streak_resets_after_two_full_days_without_activity(): void
+    {
+        $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
+        Carbon::setTestNow(Carbon::parse('2026-12-22 20:00:00', $timezone));
+        $student = User::factory()->create();
+
+        StudySession::create([
+            'user_id' => $student->id,
+            'session_type' => 'note_viewed',
+            'status' => 'completed',
+            'started_at' => Carbon::parse('2026-12-20 09:00:00', $timezone),
+            'ended_at' => Carbon::parse('2026-12-20 09:10:00', $timezone),
+            'active_seconds' => 600,
+        ]);
+
+        $streak = app(StudentAnalyticsService::class)->getStudyStreak($student->id);
+
+        $this->assertSame(0, $streak['current_streak']);
+        $this->assertSame(1, $streak['longest_streak']);
+    }
+
+
 }
