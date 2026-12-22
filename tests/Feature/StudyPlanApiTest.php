@@ -7,6 +7,8 @@ use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\Department;
 use App\Models\StudyPlan;
+use App\Models\StudyPlanTask;
+use App\Models\StudySession;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -258,10 +260,15 @@ class StudyPlanApiTest extends TestCase
             'exam_date' => now()->addDays(30)->toDateString(),
         ]);
 
+        $course = Course::create(['code' => 'PACE1', 'name' => 'Pace Course']);
+        $this->department->courses()->attach([$course->id]);
+        $target = $plan->targets()->create(['target_type' => 'course', 'course_id' => $course->id]);
+
         foreach (['learn', 'practice', 'revision'] as $type) {
             for ($i = 0; $i < 3; $i++) {
                 $task = StudyPlanTask::create([
                     'study_plan_id' => $plan->id,
+                    'study_plan_target_id' => $target->id,
                     'title' => ucfirst($type).' task '.$i,
                     'task_type' => $type,
                     'scheduled_date' => now()->subDays(3 - $i)->toDateString(),
