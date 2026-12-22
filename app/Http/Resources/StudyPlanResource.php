@@ -63,7 +63,7 @@ class StudyPlanResource extends JsonResource
         }
         // Topic/chapter coverage is based on real curriculum targets and
         // completed target IDs, not total task count.
-        $topicTargets = $targets ? $targets->whereIn('target_type', ['topic', 'chapter']) : collect();
+        $topicTargets = $targets ? $targets->whereIn('target_type', ['topic', 'sub_topic', 'chapter']) : collect();
         $totalTopics = $topicTargets->count();
         $topicTargetIds = $topicTargets->pluck('id')->all();
         $topicsCompleted = $tasks
@@ -145,10 +145,22 @@ class StudyPlanResource extends JsonResource
         $lastLogin = null;
 
         $lastStudySession = null;
+        $latestSession = null;
         if ($studySessions->isNotEmpty()) {
             $latestSession = $studySessions->sortByDesc('started_at')->first();
             $lastStudySession = $latestSession->started_at ? $latestSession->started_at->format('Y-m-d H:i:s') : null;
         }
+
+        // Report the latest recorded study activity rather than the plan's
+        // updated_at timestamp, which can change for administrative edits.
+        $lastActivityAt = collect([
+            $latestCompletedTask?->updated_at,
+            $latestQuiz?->created_at,
+            $latestSession?->started_at,
+        ])->filter()
+            ->map(fn ($timestamp) => Carbon::parse($timestamp))
+            ->sort()
+            ->last();
 
         // Learning timeline
         $timeline = [];
@@ -214,7 +226,7 @@ class StudyPlanResource extends JsonResource
             'est_completion' => $this->exam_date ? $this->exam_date->format('Y-m-d') : null,
             
             // Recent Activity
-            'last_activity' => $this->updated_at ? $this->updated_at->format('Y-m-d H:i:s') : null,
+            'last_activity' => $lastActivityAt ? $lastActivityAt->format('Y-m-d H:i:s') : null,
             'recent_activity' => [
                 'last_topic_studied' => $lastTopicStudied,
                 'last_question_attempted' => $lastQuestionAttempted,
