@@ -136,15 +136,18 @@ class StudentAnalyticsService
     public function getWeakAreas(int $studentId): array
     {
         return StudentTopicPerformance::where('student_id', $studentId)
-            ->where('total_questions', '>', 0)
+            ->where('total_questions', '>=', self::MIN_TOPIC_EVIDENCE)
             ->get()
-            ->filter(fn($p) => ($p->correct_answers / $p->total_questions) * 100 < 50)
-            ->map(fn($p) => [
-                'topic_id' => $p->topic_id,
-                'topic_name' => $p->topic?->topic_name ?? $p->topic?->name,
-                'mastery_score' => round(($p->correct_answers / $p->total_questions) * 100, 2),
-                'total_questions' => $p->total_questions,
-                'wrong_answers' => $p->wrong_answers,
+            ->filter(fn ($performance) =>
+                ($performance->correct_answers / max(1, $performance->total_questions)) * 100
+                    < self::WEAK_MASTERY_THRESHOLD
+            )
+            ->map(fn ($performance) => [
+                'topic_id' => $performance->topic_id,
+                'topic_name' => $performance->topic?->topic_name ?? $performance->topic?->name,
+                'mastery_score' => round(($performance->correct_answers / max(1, $performance->total_questions)) * 100, 2),
+                'total_questions' => $performance->total_questions,
+                'wrong_answers' => $performance->wrong_answers,
             ])
             ->sortBy('mastery_score')
             ->values()
@@ -157,15 +160,18 @@ class StudentAnalyticsService
     public function getStrongAreas(int $studentId): array
     {
         return StudentTopicPerformance::where('student_id', $studentId)
-            ->where('total_questions', '>', 0)
+            ->where('total_questions', '>=', self::MIN_TOPIC_EVIDENCE)
             ->get()
-            ->filter(fn($p) => ($p->correct_answers / $p->total_questions) * 100 >= 80)
-            ->map(fn($p) => [
-                'topic_id' => $p->topic_id,
-                'topic_name' => $p->topic?->topic_name ?? $p->topic?->name,
-                'mastery_score' => round(($p->correct_answers / $p->total_questions) * 100, 2),
-                'total_questions' => $p->total_questions,
-                'correct_answers' => $p->correct_answers,
+            ->filter(fn ($performance) =>
+                ($performance->correct_answers / max(1, $performance->total_questions)) * 100
+                    >= self::STRONG_MASTERY_THRESHOLD
+            )
+            ->map(fn ($performance) => [
+                'topic_id' => $performance->topic_id,
+                'topic_name' => $performance->topic?->topic_name ?? $performance->topic?->name,
+                'mastery_score' => round(($performance->correct_answers / max(1, $performance->total_questions)) * 100, 2),
+                'total_questions' => $performance->total_questions,
+                'correct_answers' => $performance->correct_answers,
             ])
             ->sortByDesc('mastery_score')
             ->values()
