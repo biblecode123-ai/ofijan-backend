@@ -222,7 +222,7 @@ class StudyPlanController extends Controller
         }
 
         $query = $studyPlan->tasks()
-            ->with('target')
+            ->with(['target.course', 'target.chapter', 'target.topic', 'target.subTopic'])
             ->orderBy('scheduled_date')
             ->orderBy('start_time')
             ->orderBy('sort_order');
