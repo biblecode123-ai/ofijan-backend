@@ -2,7 +2,7 @@ name: Study Coach backend regression tests
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, codex/p0-release-security]
     paths:
       - "app/Http/Controllers/Api/StudyPlanTaskController.php"
       - "app/Http/Controllers/Api/StudyQuizController.php"
