@@ -98,8 +98,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('study-plan-tasks/{id}/materials', [StudyPlanTaskController::class, 'materials']);
 
     // Study Plan Notifications and student delivery preferences
-    Route::get('study-plan-notification-preferences', [\\App\\Http\\Controllers\\Api\\StudyPlanNotificationPreferenceController::class, 'show']);
-    Route::put('study-plan-notification-preferences', [\\App\\Http\\Controllers\\Api\\StudyPlanNotificationPreferenceController::class, 'update']);
+    Route::get('study-plan-notification-preferences', [\App\Http\Controllers\Api\StudyPlanNotificationPreferenceController::class, 'show']);
+    Route::put('study-plan-notification-preferences', [\App\Http\Controllers\Api\StudyPlanNotificationPreferenceController::class, 'update']);
     Route::get('study-plan-notifications', [StudyPlanNotificationController::class, 'index']);
     Route::post('study-plan-notifications/{id}/read', [StudyPlanNotificationController::class, 'markRead']);
 
