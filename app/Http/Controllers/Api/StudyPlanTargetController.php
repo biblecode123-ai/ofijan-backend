@@ -11,8 +11,7 @@ class StudyPlanTargetController extends Controller
     {
         $studyPlan = \App\Models\StudyPlan::findOrFail($study_plan);
         
-        // Ensure the user has access to this study plan
-        if (auth()->user()->role?->slug === 'student' && $studyPlan->student_id !== auth()->id()) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -27,7 +26,7 @@ class StudyPlanTargetController extends Controller
     {
         $studyPlan = \App\Models\StudyPlan::findOrFail($study_plan);
 
-        if (auth()->user()->role?->slug === 'student' && $studyPlan->student_id !== auth()->id()) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -54,7 +53,7 @@ class StudyPlanTargetController extends Controller
         $target = \App\Models\StudyPlanTarget::findOrFail($id);
         
         $studyPlan = $target->studyPlan;
-        if (auth()->user()->role?->slug === 'student' && $studyPlan->student_id !== auth()->id()) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -62,4 +61,13 @@ class StudyPlanTargetController extends Controller
 
         return response()->json(['message' => 'Study plan target deleted successfully.']);
     }
+    /** Only the owner or an administrator may access a student's plan. */
+    private function canAccess(\\App\\Models\\StudyPlan $studyPlan): bool
+    {
+        $user = auth()->user();
+        return $user !== null && (
+            $user->hasRole('admin') || (int) $studyPlan->student_id === (int) $user->id
+        );
+    }
+
 }
