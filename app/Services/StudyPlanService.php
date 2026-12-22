@@ -322,13 +322,13 @@ class StudyPlanService
      * @param  int  $limit
      * @return array
      */
-    public function getTaskRecommendedMaterials(StudyPlanTask $task, int $limit = 10): array
+    public function getTaskRecommendedMaterials(StudyPlanTask $task, int $limit = 10, ?\\App\\Models\\User $user = null): array
     {
         if (!$task->target) {
             return ['materials' => collect(), 'message' => 'No target associated with this task'];
         }
 
-        $materials = $this->materialService->getRecommendedMaterials($task->target, $limit);
+        $materials = $this->materialService->getRecommendedMaterials($task->target, $limit, $user ?? auth()->user());
 
         return [
             'materials' => $materials,
@@ -354,9 +354,10 @@ class StudyPlanService
             ->with('target')
             ->get();
 
-        $tasksWithMaterials = $todayTasks->map(function ($task) {
-            $materials = $task->target 
-                ? $this->materialService->getRecommendedMaterials($task->target, 5)
+        $student = \\App\\Models\\User::find($userId);
+        $tasksWithMaterials = $todayTasks->map(function ($task) use ($student) {
+            $materials = $task->target
+                ? $this->materialService->getRecommendedMaterials($task->target, 5, $student)
                 : collect();
 
             return [
@@ -380,8 +381,8 @@ class StudyPlanService
      */
     public function getTaskWithRequirementsAndMaterials(StudyPlanTask $task): array
     {
-        $materials = $task->target 
-            ? $this->materialService->getRecommendedMaterials($task->target, 10)
+        $materials = $task->target
+            ? $this->materialService->getRecommendedMaterials($task->target, 10, auth()->user())
             : collect();
 
         $requirements = $task->completionRequirements;
