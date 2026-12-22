@@ -151,5 +151,5 @@ jobs:
             tests/Feature/StudyMaterialApiTest.php \
             tests/Feature/StudyQuizApiTest.php \
             tests/Feature/StudyPlanTaskGeneratorTest.php \
-            tests/Feature/StudyPlanApiTest.php \\
+            tests/Feature/StudyPlanApiTest.php \
             tests/Feature/StudyPlanOwnershipAuthorizationTest.php
