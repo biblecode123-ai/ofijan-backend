@@ -215,6 +215,14 @@ class StudyPlanApiTest extends TestCase
             $attempt->forceFill(['mode' => 'test'])->save();
         }
 
+        $studyAttempt = ExamAttempt::factory()->create([
+            'user_id' => $this->student->id,
+            'exam_id' => $exam->id,
+            'score' => 100,
+            'time_taken' => 3000,
+        ]);
+        $studyAttempt->forceFill(['mode' => 'study'])->save();
+
         $realExam = Exam::factory()->create([
             'department_id' => $this->department->id,
             'course_id' => $course->id,
