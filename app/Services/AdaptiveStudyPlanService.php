@@ -653,8 +653,9 @@ class AdaptiveStudyPlanService
 
         $learningPace = $this->learningPace($plan);
         $paceByType = $learningPace['task_type_estimates'] ?? [];
+        $revisionInsights = $this->revisionInsights($plan);
 
-        return DB::transaction(function () use ($plan, $today, $timezone, $slots, $paceByType) {
+        return DB::transaction(function () use ($plan, $today, $timezone, $slots, $paceByType, $revisionInsights) {
             $slotCount = count($slots);
             $overdue = $plan->tasks()
                 ->whereIn('status', ['pending', 'in_progress'])
@@ -738,6 +739,59 @@ class AdaptiveStudyPlanService
                 $revisionAdded++;
             }
 
+            // Add due spaced-review tasks from dated topic quiz evidence.
+            foreach (($revisionInsights['recommendations'] ?? []) as $recommendation) {
+                if (empty($recommendation['due']) || (int) ($recommendation['questions_attempted'] ?? 0) < 5) {
+                    continue;
+                }
+                $topicId = (int) ($recommendation['topic_id'] ?? 0);
+                if (!$topicId) continue;
+
+                $target = $plan->targets()
+                    ->where('target_type', 'topic')
+                    ->where('topic_id', $topicId)
+                    ->first();
+                if (!$target) {
+                    $target = $plan->targets()->create([
+                        'target_type' => 'topic',
+                        'topic_id' => $topicId,
+                    ]);
+                }
+
+                $hasOpenRevision = $plan->tasks()
+                    ->where('study_plan_target_id', $target->id)
+                    ->where('task_type', 'revision')
+                    ->whereIn('status', ['pending', 'in_progress', 'missed'])
+                    ->exists();
+                if ($hasOpenRevision) continue;
+
+                $topic = Topic::with('chapter.course')->find($topicId);
+                if (!$topic) continue;
+                $weight = $plan->tasks()
+                    ->whereHas('target', fn ($query) => $query->where('topic_id', $topicId))
+                    ->max('blueprint_weight');
+
+                StudyPlanTask::create([
+                    'study_plan_id' => $plan->id,
+                    'study_plan_target_id' => $target->id,
+                    'title' => 'Spaced revision: ' . $topic->topic_name,
+                    'description' => 'Your latest completed topic practice was '
+                        . round((float) ($recommendation['latest_accuracy'] ?? 0), 1)
+                        . '% accurate. It has reached its suggested '
+                        . (int) ($recommendation['suggested_interval_days'] ?? 0)
+                        . '-day review interval. Revisit the material and complete a fresh question set.',
+                    'task_type' => 'revision',
+                    'blueprint_weight' => $weight,
+                    'scheduled_date' => $today->toDateString(),
+                    'start_time' => '08:00',
+                    'end_time' => '08:30',
+                    'planned_minutes' => 30,
+                    'status' => 'pending',
+                    'sort_order' => 1,
+                ]);
+                $revisionAdded++;
+            }
+
             $tasks = $plan->tasks()
                 ->whereIn('status', ['pending', 'in_progress', 'missed'])
                 ->with(['target.topic.chapter', 'target.subTopic.topic.chapter'])
@@ -774,10 +828,22 @@ class AdaptiveStudyPlanService
                 ->map(fn ($rows) => (float) $rows->avg(fn ($attempt) => (float) ($attempt->score ?? 0)))
                 ->all();
 
+            $revisionPriorityByTopic = collect($revisionInsights['recommendations'] ?? [])
+                ->filter(fn ($row) => !empty($row['due']))
+                ->keyBy('topic_id');
+
             $taskRows = $tasks->all();
-            usort($taskRows, function ($a, $b) use ($masteryByTopic, $mockCourseScores) {
+            usort($taskRows, function ($a, $b) use ($masteryByTopic, $mockCourseScores, $revisionPriorityByTopic) {
                 $topicIdA = $a->target?->topic_id ?? $a->target?->subTopic?->topic_id;
                 $topicIdB = $b->target?->topic_id ?? $b->target?->subTopic?->topic_id;
+                $revisionDueA = $topicIdA && isset($revisionPriorityByTopic[$topicIdA]) ? 1 : 0;
+                $revisionDueB = $topicIdB && isset($revisionPriorityByTopic[$topicIdB]) ? 1 : 0;
+                if ($revisionDueA !== $revisionDueB) return $revisionDueB <=> $revisionDueA;
+                if ($revisionDueA && $revisionDueB) {
+                    $accuracyA = (float) $revisionPriorityByTopic[$topicIdA]['latest_accuracy'];
+                    $accuracyB = (float) $revisionPriorityByTopic[$topicIdB]['latest_accuracy'];
+                    if (abs($accuracyA - $accuracyB) > 0.0001) return $accuracyA <=> $accuracyB;
+                }
                 $masteryA = $topicIdA && isset($masteryByTopic[$topicIdA])
                     ? (float) $masteryByTopic[$topicIdA]->mastery_score
                     : 100;
