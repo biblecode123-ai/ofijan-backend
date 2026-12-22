@@ -164,5 +164,5 @@ jobs:
             tests/Feature/StudyQuizApiTest.php \
             tests/Feature/StudyPlanTaskGeneratorTest.php \
             tests/Feature/StudyPlanApiTest.php \
-            tests/Feature/StudyPlanOwnershipAuthorizationTest.php \\
+            tests/Feature/StudyPlanOwnershipAuthorizationTest.php \
             tests/Feature/StudentAnalyticsServiceTest.php
