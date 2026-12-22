@@ -47,8 +47,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('premium:auto-renew')->everyFourHours();
 
         // --- STUDY PLAN NOTIFICATIONS ---
-        $schedule->command('studyplan:reminders')->everyFifteenMinutes();
-        $schedule->command('studyplan:missed-tasks')->hourly();
+        $schedule->command('studyplan:reminders')->everyFifteenMinutes()->withoutOverlapping(10);
+        $schedule->command('studyplan:missed-tasks')->hourly()->withoutOverlapping(30);
 
         // --- TELEGRAM DAILY DEPARTMENT QUIZ (Workflow A) ---
         // Runs every minute; each department is due from its send_time for a
