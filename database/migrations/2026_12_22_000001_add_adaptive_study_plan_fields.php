@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::table('study_plan_tasks', function (Blueprint $table) {
             if (! Schema::hasColumn('study_plan_tasks', 'task_type')) {
-                $table->string('task_type', 24)->nullable()->after('description')->index();
+                $table->string('task_type', 24)->nullable()->after('description');
             }
             if (! Schema::hasColumn('study_plan_tasks', 'blueprint_weight')) {
                 $table->decimal('blueprint_weight', 7, 4)->nullable()->after('planned_minutes');
@@ -37,7 +37,6 @@ return new class extends Migration
                 $table->dropColumn('blueprint_weight');
             }
             if (Schema::hasColumn('study_plan_tasks', 'task_type')) {
-                $table->dropIndex(['task_type']);
                 $table->dropColumn('task_type');
             }
         });
