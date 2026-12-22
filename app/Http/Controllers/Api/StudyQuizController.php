@@ -110,7 +110,7 @@ class StudyQuizController extends Controller
         $validated = $request->validate([
             'answers' => ['required', 'array', 'min:1'],
             'answers.*.question_id' => ['required', 'integer', 'distinct'],
-            'answers.*.selected_option_id' => ['nullable', 'integer'],
+            'answers.*.selected_option_id' => ['required', 'integer'],
         ]);
 
         return DB::transaction(function () use ($validated, $quizId) {
