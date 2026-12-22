@@ -48,24 +48,7 @@ class StudyQuizController extends Controller
                 '(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id AND question_options.is_correct = 1) = 1'
             );
 
-        if ($target->sub_topic_id) {
-            $query->where('sub_topic_id', $target->sub_topic_id);
-        } elseif ($target->topic_id) {
-            $query->where(function ($questions) use ($target) {
-                $questions->where('topic_id', $target->topic_id)
-                    ->orWhereHas('subTopic', fn ($subTopics) => $subTopics->where('topic_id', $target->topic_id));
-            });
-        } elseif ($target->chapter_id) {
-            $query->where(function ($questions) use ($target) {
-                $questions->whereHas('topic', fn ($topics) => $topics->where('chapter_id', $target->chapter_id))
-                    ->orWhereHas('subTopic.topic', fn ($topics) => $topics->where('chapter_id', $target->chapter_id));
-            });
-        } elseif ($target->course_id) {
-            $query->where(function ($questions) use ($target) {
-                $questions->whereHas('topic.chapter', fn ($chapters) => $chapters->where('course_id', $target->course_id))
-                    ->orWhereHas('subTopic.topic.chapter', fn ($chapters) => $chapters->where('course_id', $target->course_id));
-            });
-        } else {
+        if (!$this->applyTargetScope($query, $target)) {
             return response()->json(['message' => 'The task target is not linked to a question-bearing curriculum unit.'], 422);
         }
 
@@ -136,8 +119,44 @@ class StudyQuizController extends Controller
             $expectedIds = collect($quiz->question_ids ?? [])->map(fn ($id) => (int) $id)->unique()->values();
             $answerRows = collect($validated['answers']);
             $submittedIds = $answerRows->pluck('question_id')->map(fn ($id) => (int) $id)->unique()->values();
+            $isLegacyQuiz = $expectedIds->isEmpty();
 
-            if ($expectedIds->isEmpty() || $submittedIds->count() !== $expectedIds->count()
+            if ($isLegacyQuiz) {
+                // Older pending quizzes predate question_ids persistence. Keep
+                // them submit-able only when all submitted questions still
+                // belong to this task's approved single-answer curriculum set.
+                $legacyTask = StudyPlanTask::with('target')->find($quiz->study_plan_task_id);
+                if ($submittedIds->count() !== (int) $quiz->size || !$legacyTask?->target) {
+                    return response()->json([
+                        'message' => 'This older quiz cannot be verified. Start a new topic practice check.',
+                    ], 409);
+                }
+
+                $legacyQuery = Question::query()
+                    ->whereIn('id', $submittedIds)
+                    ->where('approved', true)
+                    ->whereRaw(
+                        '(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id) >= 2'
+                    )
+                    ->whereRaw(
+                        '(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id AND question_options.is_correct = 1) = 1'
+                    );
+
+                if (!$this->applyTargetScope($legacyQuery, $legacyTask->target)) {
+                    return response()->json(['message' => 'The older quiz target can no longer be verified.'], 409);
+                }
+
+                $verifiedLegacyIds = $legacyQuery->pluck('id')->map(fn ($id) => (int) $id)->unique()->values();
+                if ($verifiedLegacyIds->count() !== $submittedIds->count()) {
+                    return response()->json([
+                        'message' => 'One or more questions in this older quiz are no longer valid for its topic.',
+                    ], 409);
+                }
+
+                $expectedIds = $submittedIds;
+            }
+
+            if ($submittedIds->count() !== $expectedIds->count()
                 || $expectedIds->diff($submittedIds)->isNotEmpty()
                 || $submittedIds->diff($expectedIds)->isNotEmpty()) {
                 return response()->json([
@@ -182,6 +201,13 @@ class StudyQuizController extends Controller
                     'selected_option_id' => $selectedOptionId,
                     'is_correct' => $isCorrect,
                 ];
+            }
+
+            // Persist the verified submitted question set for legacy quizzes
+            // only after every answer and option has passed validation.
+            if ($isLegacyQuiz) {
+                $quiz->question_ids = $expectedIds->all();
+                $quiz->save();
             }
 
             foreach ($validatedAnswers as $answer) {
@@ -229,6 +255,39 @@ class StudyQuizController extends Controller
                 ],
             ], 200);
         });
+    }
+
+    /**
+     * Limit a question query to the curriculum unit that owns a study task.
+     */
+    private function applyTargetScope($query, $target): bool
+    {
+        if (!$target) {
+            return false;
+        }
+
+        if ($target->sub_topic_id) {
+            $query->where('sub_topic_id', $target->sub_topic_id);
+        } elseif ($target->topic_id) {
+            $query->where(function ($questions) use ($target) {
+                $questions->where('topic_id', $target->topic_id)
+                    ->orWhereHas('subTopic', fn ($subTopics) => $subTopics->where('topic_id', $target->topic_id));
+            });
+        } elseif ($target->chapter_id) {
+            $query->where(function ($questions) use ($target) {
+                $questions->whereHas('topic', fn ($topics) => $topics->where('chapter_id', $target->chapter_id))
+                    ->orWhereHas('subTopic.topic', fn ($topics) => $topics->where('chapter_id', $target->chapter_id));
+            });
+        } elseif ($target->course_id) {
+            $query->where(function ($questions) use ($target) {
+                $questions->whereHas('topic.chapter', fn ($chapters) => $chapters->where('course_id', $target->course_id))
+                    ->orWhereHas('subTopic.topic.chapter', fn ($chapters) => $chapters->where('course_id', $target->course_id));
+            });
+        } else {
+            return false;
+        }
+
+        return true;
     }
 
     /**
