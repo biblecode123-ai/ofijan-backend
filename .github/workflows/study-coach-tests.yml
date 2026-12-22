@@ -19,6 +19,8 @@ on:
       - "app/Models/StudyPlanNotificationPreference.php"
       - "app/Console/Kernel.php"
       - "app/Http/Controllers/Api/StudyPlanController.php"
+      - "app/Http/Controllers/Api/StudyPlanAvailabilityController.php"
+      - "app/Http/Controllers/Api/StudyPlanTargetController.php"
       - "app/Http/Controllers/Api/StudyPlanNotificationController.php"
       - "app/Http/Controllers/Api/StudyPlanNotificationPreferenceController.php"
       - "routes/api/v1/study-plan.php"
@@ -133,6 +135,8 @@ jobs:
           php -l app/Services/StudyPlan/MissedTaskService.php
           php -l app/Console/Kernel.php
           php -l app/Http/Controllers/Api/StudyPlanController.php
+          php -l app/Http/Controllers/Api/StudyPlanTargetController.php
+          php -l app/Http/Controllers/Api/StudyPlanAvailabilityController.php
           php -l app/Http/Controllers/Api/StudyPlanNotificationController.php
           php -l app/Http/Controllers/Api/StudyPlanNotificationPreferenceController.php
           php -l app/Models/StudyPlanNotificationPreference.php
