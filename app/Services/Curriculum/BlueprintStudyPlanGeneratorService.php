@@ -96,50 +96,81 @@ class BlueprintStudyPlanGeneratorService
     public function generateForExitExam(StudyPlan $studyPlan): Collection
     {
         $blueprint = Blueprint::where('department_id', $studyPlan->department_id)
+            ->where('is_active', true)
+            ->orderByDesc('id')
             ->first();
 
-        // Load all courses for the department
-        $courses = Course::whereHas('departments', fn($q) => $q->where('departments.id', $studyPlan->department_id))
-            ->where('is_active', true)
-            ->get();
-
-        if ($courses->isEmpty()) {
-            return collect();
+        if (!$blueprint) {
+            $blueprint = Blueprint::where('department_id', $studyPlan->department_id)
+                ->orderByDesc('id')
+                ->first();
         }
 
-        // Create study plan targets for each course
-        $targets = $courses->map(fn (Course $course) => [
-            'target_type' => 'course',
-            'course_id'   => $course->id,
-        ]);
-        $studyPlan->targets()->createMany($targets->toArray());
+        $courses = Course::whereHas('departments', fn ($query) =>
+                $query->where('departments.id', $studyPlan->department_id)
+            )
+            ->where('is_active', true)
+            ->with(['chapters' => function ($query) {
+                $query->where('is_active', true)->orderBy('order_index');
+            }, 'chapters.topics' => function ($query) {
+                $query->where('is_active', true)->orderBy('order_index');
+            }])
+            ->orderBy('name')
+            ->get();
 
-        // Reload targets with relationships
-        $studyPlan->load(['targets.course', 'availabilities']);
-
-        $availabilities = $studyPlan->availabilities;
-        $planTargets    = $studyPlan->targets;
-
-        if ($availabilities->isEmpty() || $planTargets->isEmpty()) {
+        if ($courses->isEmpty() || $studyPlan->availabilities->isEmpty()) {
             return collect();
         }
 
         $slots = $this->buildSlots($studyPlan);
-
         if ($slots->isEmpty()) {
             return collect();
         }
 
-        // If blueprint exists, weight the units by blueprint area weights
-        $units = $blueprint
-            ? $this->expandTargetsWithBlueprint($planTargets, $blueprint)
-            : $this->expandTargets($planTargets);
+        $courseTargets = [];
+        foreach ($courses as $course) {
+            $target = $studyPlan->targets()
+                ->where('target_type', 'course')
+                ->where('course_id', $course->id)
+                ->first();
 
-        if ($units->isEmpty()) {
+            if (!$target) {
+                $target = $studyPlan->targets()->create([
+                    'target_type' => 'course',
+                    'course_id' => $course->id,
+                ]);
+            }
+
+            $courseTargets[$course->id] = $target;
+        }
+
+        $courseWeights = $this->getBlueprintCourseWeights($blueprint, $courses);
+        $units = $this->buildExitExamTopicUnits($studyPlan, $blueprint, $courses, $courseTargets, $courseWeights);
+
+        if (empty($units)) {
             return collect();
         }
 
-        $taskRows = $this->distributeUnitsToSlots($units, $slots, $studyPlan->id);
+        $performance = \App\Models\StudentTopicPerformance::where('student_id', $studyPlan->student_id)
+            ->whereIn('topic_id', collect($units)->pluck('topic_id')->filter()->unique()->values())
+            ->get()
+            ->keyBy('topic_id');
+
+        foreach ($units as &$unit) {
+            $record = $unit['topic_id'] ? ($performance[$unit['topic_id']] ?? null) : null;
+            $unit['mastery_score'] = $record ? (float) $record->mastery_score : null;
+            $unit['questions_attempted'] = $record ? (int) $record->total_questions : 0;
+            $weaknessBoost = ($record && $record->total_questions >= 5)
+                ? 1 + (max(0, 70 - (float) $record->mastery_score) / 100)
+                : 1;
+            $unit['selection_weight'] = max(0.0001, $unit['blueprint_weight'] * $weaknessBoost);
+        }
+        unset($unit);
+
+        $taskRows = $this->distributeWeightedUnitsToSlots($units, $slots, (int) $studyPlan->id);
+        if (empty($taskRows)) {
+            return collect();
+        }
 
         StudyPlanTask::insert($taskRows);
 
@@ -149,6 +180,480 @@ class BlueprintStudyPlanGeneratorService
             ->orderBy('sort_order')
             ->get();
     }
+
+    /**
+     * Course weights come from the active blueprint first, then the legacy
+     * theme/course blueprint records. Unmapped courses remain represented.
+     */
+    private function getBlueprintCourseWeights(?Blueprint $blueprint, Collection $courses): array
+    {
+        $weights = [];
+
+        if ($blueprint) {
+            $areas = \App\Models\BlueprintArea::where('blueprint_id', $blueprint->id)
+                ->whereNotNull('course_id')
+                ->get();
+
+            foreach ($areas as $area) {
+                $weights[$area->course_id] = ($weights[$area->course_id] ?? 0) + max(0, (float) $area->weight_percentage);
+            }
+
+            if (empty(array_filter($weights))) {
+                $legacy = \App\Models\BlueprintCourse::whereHas('theme', fn ($query) =>
+                        $query->where('blueprint_id', $blueprint->id)
+                    )
+                    ->with('theme')
+                    ->get();
+
+                foreach ($legacy as $row) {
+                    $themeShare = max(0, (float) ($row->theme?->theme_share_percentage ?? 100));
+                    $courseShare = max(0, (float) $row->weight_percentage);
+                    $weights[$row->course_id] = ($weights[$row->course_id] ?? 0) + (($themeShare * $courseShare) / 100);
+                }
+            }
+
+            if (empty(array_filter($weights))) {
+                $legacyItems = \App\Models\BlueprintItem::where('blueprint_id', $blueprint->id)->get();
+                foreach ($legacyItems as $item) {
+                    $value = $item->weight_percentage !== null
+                        ? max(0, (float) $item->weight_percentage)
+                        : max(0, (float) $item->question_count);
+                    $weights[$item->course_id] = ($weights[$item->course_id] ?? 0) + $value;
+                }
+            }
+        }
+
+        foreach ($courses as $course) {
+            if (!isset($weights[$course->id]) || $weights[$course->id] <= 0) {
+                $weights[$course->id] = 1;
+            }
+        }
+
+        return $weights;
+    }
+
+    /**
+     * Expand the approved blueprint curriculum into topic-level study units.
+     * Competency and outcome references take precedence; unmapped blueprint
+     * areas fall back to the registered course -> chapter -> topic hierarchy.
+     */
+    private function buildExitExamTopicUnits(
+        StudyPlan $studyPlan,
+        ?Blueprint $blueprint,
+        Collection $courses,
+        array $courseTargets,
+        array $courseWeights
+    ): array {
+        $areasByCourse = collect();
+        $legacyOutcomesByCourse = collect();
+        $legacyItemsByCourse = collect();
+
+        if ($blueprint) {
+            $areasByCourse = \App\Models\BlueprintArea::where('blueprint_id', $blueprint->id)
+                ->with('competencies')
+                ->get()
+                ->filter(fn ($area) => $area->course_id)
+                ->groupBy('course_id');
+
+            $legacyOutcomesByCourse = \App\Models\BlueprintOutcome::whereHas('blueprintCourse.theme', fn ($query) =>
+                    $query->where('blueprint_id', $blueprint->id)
+                )
+                ->with('blueprintCourse')
+                ->get()
+                ->groupBy(fn ($outcome) => $outcome->blueprintCourse?->course_id);
+
+            $legacyItemsByCourse = \App\Models\BlueprintItem::where('blueprint_id', $blueprint->id)
+                ->get()
+                ->groupBy('course_id');
+        }
+
+        $units = [];
+
+        foreach ($courses as $course) {
+            $candidates = [];
+            $addCandidate = function (
+                string $targetType,
+                int $targetId,
+                ?int $topicId,
+                string $title,
+                string $description,
+                float $weight
+            ) use (&$candidates) {
+                if ($targetId <= 0) {
+                    return;
+                }
+
+                $key = $targetType . ':' . $targetId;
+                if (!isset($candidates[$key])) {
+                    $candidates[$key] = [
+                        'target_type' => $targetType,
+                        'target_value' => $targetId,
+                        'topic_id' => $topicId,
+                        'course_id' => null,
+                        'course_name' => null,
+                        'title' => $title,
+                        'description' => $description,
+                        'local_weight' => 0,
+                    ];
+                }
+
+                $candidates[$key]['local_weight'] += max(0.0001, $weight);
+            };
+
+            foreach (($areasByCourse[$course->id] ?? collect()) as $area) {
+                foreach ($area->competencies as $competency) {
+                    $weight = max(1, (int) $competency->question_count);
+
+                    if ($competency->sub_topic_id) {
+                        $subTopic = \App\Models\SubTopic::with('topic')->find($competency->sub_topic_id);
+                        if ($subTopic) {
+                            $addCandidate(
+                                'sub_topic',
+                                (int) $subTopic->id,
+                                $subTopic->topic_id ? (int) $subTopic->topic_id : null,
+                                $subTopic->name ?: ($subTopic->title ?: 'Subtopic'),
+                                'Blueprint competency: ' . ($competency->name ?: ($subTopic->name ?: 'Subtopic')),
+                                $weight
+                            );
+                        }
+                    } elseif ($competency->topic_id) {
+                        $topic = Topic::find($competency->topic_id);
+                        if ($topic) {
+                            $addCandidate(
+                                'topic',
+                                (int) $topic->id,
+                                (int) $topic->id,
+                                $topic->topic_name,
+                                'Blueprint competency: ' . ($competency->name ?: $topic->topic_name),
+                                $weight
+                            );
+                        }
+                    } elseif ($competency->chapter_id) {
+                        $chapterTopics = Topic::where('chapter_id', $competency->chapter_id)
+                            ->where('is_active', true)
+                            ->orderBy('order_index')
+                            ->get();
+                        foreach ($chapterTopics as $topic) {
+                            $addCandidate(
+                                'topic',
+                                (int) $topic->id,
+                                (int) $topic->id,
+                                $topic->topic_name,
+                                'Blueprint competency: ' . ($competency->name ?: $topic->topic_name),
+                                $weight / max(1, $chapterTopics->count())
+                            );
+                        }
+                    }
+                }
+            }
+
+            foreach (($legacyOutcomesByCourse[$course->id] ?? collect()) as $outcome) {
+                $weight = max(0.0001, (float) $outcome->outcome_share_percentage);
+                if ($outcome->subtopic_id) {
+                    $subTopic = \App\Models\SubTopic::with('topic')->find($outcome->subtopic_id);
+                    if ($subTopic) {
+                        $addCandidate('sub_topic', (int) $subTopic->id, $subTopic->topic_id ? (int) $subTopic->topic_id : null,
+                            $subTopic->name ?: ($subTopic->title ?: 'Subtopic'), 'Blueprint outcome: ' . $outcome->objective_statement, $weight);
+                    }
+                } elseif ($outcome->topic_id) {
+                    $topic = Topic::find($outcome->topic_id);
+                    if ($topic) {
+                        $addCandidate('topic', (int) $topic->id, (int) $topic->id, $topic->topic_name,
+                            'Blueprint outcome: ' . $outcome->objective_statement, $weight);
+                    }
+                } elseif ($outcome->chapter_id) {
+                    $chapterTopics = Topic::where('chapter_id', $outcome->chapter_id)->where('is_active', true)->get();
+                    foreach ($chapterTopics as $topic) {
+                        $addCandidate('topic', (int) $topic->id, (int) $topic->id, $topic->topic_name,
+                            'Blueprint outcome: ' . $outcome->objective_statement, $weight / max(1, $chapterTopics->count()));
+                    }
+                }
+            }
+
+            // Legacy blueprint_items provide chapter-level question counts.
+            if (empty($candidates)) {
+                foreach (($legacyItemsByCourse[$course->id] ?? collect()) as $item) {
+                    $chapter = \App\Models\Chapter::with('topics')->find($item->chapter_id);
+                    if (!$chapter) {
+                        continue;
+                    }
+                    $chapterTopics = $chapter->topics->where('is_active', true);
+                    foreach ($chapterTopics as $topic) {
+                        $itemWeight = $item->weight_percentage !== null
+                            ? (float) $item->weight_percentage
+                            : max(1, (int) $item->question_count);
+                        $addCandidate('topic', (int) $topic->id, (int) $topic->id, $topic->topic_name,
+                            'Blueprint chapter: ' . $chapter->name, $itemWeight / max(1, $chapterTopics->count()));
+                    }
+                }
+            }
+
+            // No curriculum references in the blueprint: cover every active topic in the course.
+            if (empty($candidates)) {
+                foreach ($course->chapters as $chapter) {
+                    foreach ($chapter->topics as $topic) {
+                        $addCandidate('topic', (int) $topic->id, (int) $topic->id, $topic->topic_name,
+                            'Study topic from ' . $chapter->name . '.', 1);
+                    }
+                }
+            }
+
+            // A course with no topics still gets a scheduled chapter/course session.
+            if (empty($candidates)) {
+                if ($course->chapters->isNotEmpty()) {
+                    foreach ($course->chapters as $chapter) {
+                        $key = 'chapter:' . $chapter->id;
+                        $candidates[$key] = [
+                            'target_type' => 'chapter',
+                            'target_value' => (int) $chapter->id,
+                            'topic_id' => null,
+                            'course_id' => null,
+                            'course_name' => null,
+                            'title' => $chapter->name,
+                            'description' => 'Cover chapter ' . $chapter->name . ' in ' . $course->name . '.',
+                            'local_weight' => 1,
+                        ];
+                    }
+                } else {
+                    $candidates['course:' . $course->id] = [
+                        'target_type' => 'course',
+                        'target_value' => (int) $course->id,
+                        'topic_id' => null,
+                        'course_id' => null,
+                        'course_name' => null,
+                        'title' => $course->name,
+                        'description' => 'Cover the core content of ' . $course->name . '.',
+                        'local_weight' => 1,
+                    ];
+                }
+            }
+
+            $localTotal = array_sum(array_column($candidates, 'local_weight'));
+            $courseWeight = max(0.0001, (float) ($courseWeights[$course->id] ?? 1));
+
+            foreach ($candidates as $candidate) {
+                $candidate['course_id'] = (int) $course->id;
+                $candidate['course_name'] = $course->name;
+                $candidate['blueprint_weight'] = $localTotal > 0
+                    ? ($courseWeight / $localTotal) * ($candidate['local_weight'] / $localTotal) * 100
+                    : 0;
+                // The share across all courses is normalized once below.
+                $candidate['blueprint_weight'] = $localTotal > 0
+                    ? ($courseWeight * ($candidate['local_weight'] / $localTotal))
+                    : $courseWeight;
+                $candidate['course_weight'] = $courseWeight;
+                $candidate['local_weight'] = max(0.0001, (float) $candidate['local_weight']);
+
+                $target = $studyPlan->targets()
+                    ->where('target_type', $candidate['target_type'])
+                    ->where($candidate['target_type'] === 'course' ? 'course_id' :
+                        ($candidate['target_type'] === 'chapter' ? 'chapter_id' :
+                            ($candidate['target_type'] === 'sub_topic' ? 'sub_topic_id' : 'topic_id')),
+                        $candidate['target_value'])
+                    ->first();
+
+                if (!$target) {
+                    $targetFields = [
+                        'target_type' => $candidate['target_type'],
+                        'course_id' => null,
+                        'chapter_id' => null,
+                        'topic_id' => null,
+                        'sub_topic_id' => null,
+                    ];
+                    $column = $candidate['target_type'] === 'course' ? 'course_id' :
+                        ($candidate['target_type'] === 'chapter' ? 'chapter_id' :
+                            ($candidate['target_type'] === 'sub_topic' ? 'sub_topic_id' : 'topic_id'));
+                    $targetFields[$column] = $candidate['target_value'];
+                    $target = $studyPlan->targets()->create($targetFields);
+                }
+
+                $candidate['target_id'] = (int) $target->id;
+                $candidate['title'] = trim($candidate['title']);
+                $units[] = $candidate;
+            }
+        }
+
+        $totalCourseWeight = array_sum(array_unique(array_values($courseWeights)));
+        if ($totalCourseWeight <= 0) {
+            $totalCourseWeight = count($courses);
+        }
+
+        foreach ($units as &$unit) {
+            $unit['blueprint_weight'] = ($unit['course_weight'] / $totalCourseWeight)
+                * ($unit['local_weight'] / max(0.0001, $this->getCourseLocalWeightTotal($units, $unit['course_id']))) * 100;
+        }
+        unset($unit);
+
+        return $units;
+    }
+
+    private function getCourseLocalWeightTotal(array $units, int $courseId): float
+    {
+        $total = 0;
+        foreach ($units as $unit) {
+            if ((int) $unit['course_id'] === $courseId) {
+                $total += (float) $unit['local_weight'];
+            }
+        }
+        return $total;
+    }
+
+    /**
+     * Allocate the available sessions by blueprint weight. Every represented
+     * topic gets a first learning session when capacity permits; remaining
+     * sessions become practice and spaced-revision tasks.
+     */
+    private function distributeWeightedUnitsToSlots(array $units, Collection $slots, int $studyPlanId): array
+    {
+        $slotCount = $slots->count();
+        if ($slotCount === 0 || empty($units)) {
+            return [];
+        }
+
+        $courseGroups = collect($units)->groupBy('course_id');
+        $courseWeights = [];
+        foreach ($courseGroups as $courseId => $group) {
+            $courseWeights[$courseId] = (float) $group->first()['course_weight'];
+        }
+
+        $courseCounts = $this->allocateCounts($courseWeights, $slotCount, $courseGroups->count());
+        $unitCounts = [];
+        foreach ($courseGroups as $courseId => $group) {
+            $groupWeights = [];
+            foreach ($group as $index => $unit) {
+                $groupWeights[$index] = (float) $unit['selection_weight'];
+            }
+            $unitCounts[$courseId] = $this->allocateCounts(
+                $groupWeights,
+                $courseCounts[$courseId] ?? 0,
+                $group->count()
+            );
+        }
+
+        $entries = [];
+        $unitKeys = [];
+        foreach ($courseGroups as $courseId => $group) {
+            foreach ($group->values() as $index => $unit) {
+                $count = $unitCounts[$courseId][$index] ?? 0;
+                if ($count <= 0) {
+                    continue;
+                }
+                $unitKey = $courseId . ':' . $index;
+                $unitKeys[$unitKey] = ['unit' => $unit, 'count' => $count, 'assigned' => 0];
+                $entries[] = $unitKey;
+            }
+        }
+
+        $rows = [];
+        $now = now()->toDateTimeString();
+        $slotOrders = array_fill(0, $slotCount, 0);
+
+        for ($i = 0; $i < $slotCount; $i++) {
+            $availableKeys = array_filter($entries, fn ($key) => $unitKeys[$key]['assigned'] < $unitKeys[$key]['count']);
+            if (empty($availableKeys)) {
+                break;
+            }
+
+            usort($availableKeys, function ($a, $b) use ($unitKeys) {
+                $ratioA = $unitKeys[$a]['assigned'] / $unitKeys[$a]['count'];
+                $ratioB = $unitKeys[$b]['assigned'] / $unitKeys[$b]['count'];
+                if (abs($ratioA - $ratioB) > 0.000001) {
+                    return $ratioA <=> $ratioB;
+                }
+                return $unitKeys[$b]['unit']['selection_weight'] <=> $unitKeys[$a]['unit']['selection_weight'];
+            });
+
+            $key = reset($availableKeys);
+            $unitKeys[$key]['assigned']++;
+            $occurrence = $unitKeys[$key]['assigned'];
+            $unit = $unitKeys[$key]['unit'];
+            $slot = $slots[$i];
+            $slotOrders[$i]++;
+
+            $taskType = $occurrence === 1 ? 'learn' : ($occurrence === 2 ? 'practice' : 'revision');
+            $titlePrefix = $taskType === 'learn' ? 'Learn' : ($taskType === 'practice' ? 'Practice' : 'Revise');
+            $minutes = max(15, (int) round(Carbon::parse($slot['start_time'])->diffInMinutes(Carbon::parse($slot['end_time']))));
+
+            $rows[] = [
+                'study_plan_id' => $studyPlanId,
+                'study_plan_target_id' => $unit['target_id'],
+                'title' => $titlePrefix . ': ' . $unit['title'],
+                'description' => $this->descriptionForTaskType($taskType, $unit),
+                'task_type' => $taskType,
+                'blueprint_weight' => round((float) $unit['blueprint_weight'], 4),
+                'scheduled_date' => $slot['date'],
+                'start_time' => $slot['start_time'],
+                'end_time' => $slot['end_time'],
+                'planned_minutes' => $minutes,
+                'status' => 'pending',
+                'sort_order' => $slotOrders[$i],
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        return $rows;
+    }
+
+    private function allocateCounts(array $weights, int $total, int $minimumEach): array
+    {
+        $keys = array_keys($weights);
+        $counts = array_fill_keys($keys, 0);
+        if ($total <= 0 || empty($keys)) {
+            return $counts;
+        }
+
+        $minimumEach = min($minimumEach, count($keys), $total);
+        $remaining = $total - $minimumEach;
+        foreach (array_slice($keys, 0, $minimumEach) as $key) {
+            $counts[$key] = 1;
+        }
+
+        if ($remaining <= 0) {
+            return $counts;
+        }
+
+        $weightTotal = array_sum(array_map(fn ($key) => max(0.0001, (float) $weights[$key]), $keys));
+        $fractions = [];
+        $allocated = 0;
+        foreach ($keys as $key) {
+            $share = ($remaining * max(0.0001, (float) $weights[$key])) / $weightTotal;
+            $whole = (int) floor($share);
+            $counts[$key] += $whole;
+            $allocated += $whole;
+            $fractions[$key] = $share - $whole;
+        }
+
+        arsort($fractions);
+        $left = $remaining - $allocated;
+        foreach (array_slice(array_keys($fractions), 0, $left) as $key) {
+            $counts[$key]++;
+        }
+
+        return $counts;
+    }
+
+    private function descriptionForTaskType(string $taskType, array $unit): string
+    {
+        $course = $unit['course_name'];
+        $topic = $unit['title'];
+        $weight = round((float) $unit['blueprint_weight'], 1);
+
+        if ($taskType === 'learn') {
+            return "Study {$topic} in {$course}. This topic represents approximately {$weight}% of the mapped blueprint workload. Review the linked notes and learning objectives.";
+        }
+        if ($taskType === 'practice') {
+            return "Answer topic-specific Exit Exam questions for {$topic}. Review every incorrect answer and its explanation.";
+        }
+
+        $mastery = $unit['mastery_score'];
+        if ($mastery !== null && $unit['questions_attempted'] >= 5) {
+            return "Targeted revision for {$topic}. Your measured accuracy is {$mastery}% after {$unit['questions_attempted']} questions.";
+        }
+
+        return "Spaced revision for {$topic}. Recall the main concepts, then complete another topic-specific question set.";
+    }
+
 
     /**
      * Build a flat list of available [date, start_time, end_time] slots
