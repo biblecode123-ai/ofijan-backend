@@ -94,6 +94,7 @@ class GatReadinessServiceTest extends TestCase
         $this->assertSame(80.0, $result['accuracy']);
         $this->assertSame('strong_practice', $result['readiness']['status']);
         $this->assertSame(3, $result['readiness']['minimum_timed_attempts']);
+        $this->assertSame(100.0, $result['time_limit_adherence_percentage']);
         $this->assertCount(3, $result['sections']);
         $this->assertSame(
             ['Analytical reasoning', 'Quantitative reasoning', 'Verbal reasoning'],
