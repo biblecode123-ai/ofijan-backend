@@ -194,6 +194,64 @@ class StudyQuizApiTest extends TestCase
         ]);
     }
 
+    public function test_legacy_pending_quiz_can_be_submitted_after_curriculum_verification()
+    {
+        $student = User::factory()->create();
+        $student->assignRole('student');
+
+        $plan = StudyPlan::factory()->create(['student_id' => $student->id]);
+        $topic = Topic::factory()->create();
+        $target = StudyPlanTarget::factory()->create([
+            'study_plan_id' => $plan->id,
+            'target_type' => 'topic',
+            'course_id' => null,
+            'chapter_id' => null,
+            'topic_id' => $topic->id,
+            'sub_topic_id' => null,
+        ]);
+        $task = StudyPlanTask::factory()->create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $target->id,
+            'status' => 'pending',
+        ]);
+        $quiz = StudyQuiz::create([
+            'study_plan_task_id' => $task->id,
+            'student_id' => $student->id,
+            'size' => 1,
+            'question_ids' => null,
+            'status' => 'pending',
+        ]);
+
+        $question = Question::factory()->create([
+            'topic_id' => $topic->id,
+            'approved' => true,
+        ]);
+        $correctOption = QuestionOption::factory()->create([
+            'question_id' => $question->id,
+            'is_correct' => true,
+        ]);
+        QuestionOption::factory()->count(3)->create([
+            'question_id' => $question->id,
+            'is_correct' => false,
+        ]);
+
+        $response = $this->actingAs($student, 'sanctum')->postJson(
+            "/api/study-quizzes/{$quiz->id}/submit",
+            [
+                'answers' => [
+                    ['question_id' => $question->id, 'selected_option_id' => $correctOption->id],
+                ],
+            ]
+        );
+
+        $response->assertStatus(200)->assertJsonPath('data.score', 1);
+        $this->assertDatabaseHas('study_quizzes', [
+            'id' => $quiz->id,
+            'status' => 'completed',
+        ]);
+        $this->assertSame([$question->id], $quiz->fresh()->question_ids);
+    }
+
     public function test_rejects_questions_not_assigned_to_the_quiz()
     {
         $student = User::factory()->create();
