@@ -157,7 +157,7 @@ class BlueprintStudyPlanGeneratorService
             ->keyBy('topic_id');
 
         foreach ($units as &$unit) {
-            $record = $unit['topic_id'] ? ($performance[$unit['topic_id']] ?? null) : null;
+            $record = !empty($unit['topic_id']) ? ($performance[$unit['topic_id']] ?? null) : null;
             $unit['mastery_score'] = $record ? (float) $record->mastery_score : null;
             $unit['questions_attempted'] = $record ? (int) $record->total_questions : 0;
             $weaknessBoost = ($record && $record->total_questions >= 5)
@@ -223,9 +223,16 @@ class BlueprintStudyPlanGeneratorService
             }
         }
 
+        $knownWeights = array_filter($weights, fn ($weight) => (float) $weight > 0);
+        $fallbackWeight = count($knownWeights) > 0
+            ? array_sum($knownWeights) / count($knownWeights)
+            : 1;
+
         foreach ($courses as $course) {
             if (!isset($weights[$course->id]) || $weights[$course->id] <= 0) {
-                $weights[$course->id] = 1;
+                // A course omitted from blueprint mapping still gets a fair
+                // baseline share instead of being silently reduced to 1%.
+                $weights[$course->id] = $fallbackWeight;
             }
         }
 
@@ -434,10 +441,6 @@ class BlueprintStudyPlanGeneratorService
             foreach ($candidates as $candidate) {
                 $candidate['course_id'] = (int) $course->id;
                 $candidate['course_name'] = $course->name;
-                $candidate['blueprint_weight'] = $localTotal > 0
-                    ? ($courseWeight / $localTotal) * ($candidate['local_weight'] / $localTotal) * 100
-                    : 0;
-                // The share across all courses is normalized once below.
                 $candidate['blueprint_weight'] = $localTotal > 0
                     ? ($courseWeight * ($candidate['local_weight'] / $localTotal))
                     : $courseWeight;
