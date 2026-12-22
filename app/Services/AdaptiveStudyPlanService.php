@@ -331,7 +331,7 @@ class AdaptiveStudyPlanService
                 ->where('status', 'completed')
                 ->whereHas('task', fn ($task) => $task->where('study_plan_id', $plan->id)))
             ->with([
-                'quiz:id,student_id,study_plan_task_id,created_at',
+                'quiz:id,student_id,study_plan_task_id,created_at,updated_at',
                 'question:id,topic_id,sub_topic_id',
                 'question.topic:id,topic_name,chapter_id',
                 'question.subTopic:id,topic_id',
@@ -357,7 +357,7 @@ class AdaptiveStudyPlanService
             $topicAttempts[$topicId][$quizId] ??= [
                 'topic' => $topic,
                 'quiz_id' => $quizId,
-                'attempted_at' => $answer->quiz?->created_at ?? $answer->created_at,
+                'attempted_at' => $answer->quiz?->updated_at ?? $answer->created_at,
                 'total' => 0,
                 'correct' => 0,
             ];
