@@ -971,7 +971,9 @@ class AdaptiveStudyPlanService
                 'success' => true,
                 'message' => $unplacedTasks > 0
                     ? "{$rescheduled} sessions were rescheduled. {$unplacedTasks} sessions remain unscheduled because your saved availability does not yet have enough future time slots."
-                    : 'Your remaining study sessions have been reorganized around your available time and measured weak topics.',
+                    : ($revisionAdded > 0
+                        ? "{$rescheduled} sessions were reorganized and {$revisionAdded} evidence-based revision tasks were added."
+                        : 'Your remaining study sessions have been reorganized around your available time and measured weak topics.'),
                 'overdue_marked_missed' => (int) $overdue,
                 'revision_tasks_added' => $revisionAdded,
                 'rescheduled_tasks' => $rescheduled,
