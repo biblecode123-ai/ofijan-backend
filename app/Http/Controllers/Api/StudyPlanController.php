@@ -10,6 +10,7 @@ use App\Http\Resources\StudyPlanResource;
 use App\Http\Resources\StudyPlanTaskResource;
 use App\Models\Course;
 use App\Models\StudyPlan;
+use App\Models\StudyPlanTask;
 use App\Services\Curriculum\BlueprintStudyPlanGeneratorService;
 use App\Services\Curriculum\StudyPlanTaskGeneratorService;
 use Illuminate\Http\JsonResponse;
@@ -321,11 +322,11 @@ class StudyPlanController extends Controller
             // Exit Exam plans must retain the blueprint -> competency -> topic
             // pipeline when regenerated. The legacy generator expands course
             // targets by chapter and would discard the blueprint weighting.
-            StudyPlanTask::where('study_plan_id', $studyPlan->id)
-                ->where('status', 'pending')
-                ->delete();
-
             $tasks = DB::transaction(function () use ($studyPlan) {
+                StudyPlanTask::where('study_plan_id', $studyPlan->id)
+                    ->where('status', 'pending')
+                    ->delete();
+
                 return $this->blueprintGenerator->generateForExitExam($studyPlan->fresh());
             });
         } else {
