@@ -155,13 +155,33 @@ class AdaptiveStudyPlanService
 
         $availabilityByDay = $availabilities->groupBy('day_of_week');
         $slots = [];
+        $now = Carbon::now($timezone);
         $date = $today->copy();
         while ($date->lte($end)) {
             foreach (($availabilityByDay[$date->dayOfWeek] ?? collect()) as $availability) {
+                $slotStart = Carbon::parse($date->toDateString() . ' ' . $availability->start_time, $timezone);
+                $slotEnd = Carbon::parse($date->toDateString() . ' ' . $availability->end_time, $timezone);
+
+                // On the current local date, do not put a missed session into
+                // a time window that has already ended. A partially elapsed
+                // window may be used from the current time onward.
+                if ($date->isSameDay($now)) {
+                    if ($slotEnd->lte($now)) {
+                        continue;
+                    }
+                    if ($slotStart->lt($now)) {
+                        $slotStart = $now->copy();
+                    }
+                }
+
+                if ($slotEnd->lte($slotStart)) {
+                    continue;
+                }
+
                 $slots[] = [
                     'date' => $date->toDateString(),
-                    'start_time' => $availability->start_time,
-                    'end_time' => $availability->end_time,
+                    'start_time' => $slotStart->format('H:i:s'),
+                    'end_time' => $slotEnd->format('H:i:s'),
                 ];
             }
             $date->addDay();
