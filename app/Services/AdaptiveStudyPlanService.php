@@ -384,9 +384,14 @@ class AdaptiveStudyPlanService
             $previousAccuracy = $previousTotal > 0
                 ? round(($previous->sum('correct') / $previousTotal) * 100, 1)
                 : null;
-            $accuracyChange = $recentAccuracy !== null && $previousAccuracy !== null
-                ? round($recentAccuracy - $previousAccuracy, 1)
-                : null;
+            $accuracyChange = $recent->count() >= 3
+                && $previous->count() >= 3
+                && $recentTotal >= 10
+                && $previousTotal >= 10
+                && $recentAccuracy !== null
+                && $previousAccuracy !== null
+                    ? round($recentAccuracy - $previousAccuracy, 1)
+                    : null;
             $accuracyTrend = $accuracyChange === null
                 ? 'insufficient_evidence'
                 : ($accuracyChange >= 3 ? 'improving' : ($accuracyChange <= -3 ? 'declining' : 'stable'));
