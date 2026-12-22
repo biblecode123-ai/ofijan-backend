@@ -15,6 +15,8 @@ class StudyPlanTaskResource extends JsonResource
             'study_plan_target_id' => $this->study_plan_target_id,
             'title' => $this->title,
             'description' => $this->description,
+            'task_type' => $this->task_type,
+            'blueprint_weight' => $this->blueprint_weight,
             'scheduled_date' => $this->scheduled_date ? $this->scheduled_date->toDateString() : null,
             'start_time' => $this->start_time,
             'end_time' => $this->end_time,
