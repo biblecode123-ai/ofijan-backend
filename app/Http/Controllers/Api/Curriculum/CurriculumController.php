@@ -235,7 +235,7 @@ class CurriculumController extends Controller
     {
         $subTopics = SubTopic::where('topic_id', $topicId)
             ->withCount('questions')
-            ->orderBy('order_index')
+            ->orderBy('sort_order')
             ->orderBy('name')
             ->get();
 
