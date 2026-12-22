@@ -51,11 +51,20 @@ class StudyQuizController extends Controller
         if ($target->sub_topic_id) {
             $query->where('sub_topic_id', $target->sub_topic_id);
         } elseif ($target->topic_id) {
-            $query->where('topic_id', $target->topic_id);
+            $query->where(function ($questions) use ($target) {
+                $questions->where('topic_id', $target->topic_id)
+                    ->orWhereHas('subTopic', fn ($subTopics) => $subTopics->where('topic_id', $target->topic_id));
+            });
         } elseif ($target->chapter_id) {
-            $query->whereHas('topic', fn ($topics) => $topics->where('chapter_id', $target->chapter_id));
+            $query->where(function ($questions) use ($target) {
+                $questions->whereHas('topic', fn ($topics) => $topics->where('chapter_id', $target->chapter_id))
+                    ->orWhereHas('subTopic.topic', fn ($topics) => $topics->where('chapter_id', $target->chapter_id));
+            });
         } elseif ($target->course_id) {
-            $query->whereHas('topic.chapter', fn ($chapters) => $chapters->where('course_id', $target->course_id));
+            $query->where(function ($questions) use ($target) {
+                $questions->whereHas('topic.chapter', fn ($chapters) => $chapters->where('course_id', $target->course_id))
+                    ->orWhereHas('subTopic.topic.chapter', fn ($chapters) => $chapters->where('course_id', $target->course_id));
+            });
         } else {
             return response()->json(['message' => 'The task target is not linked to a question-bearing curriculum unit.'], 422);
         }
