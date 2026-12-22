@@ -27,30 +27,70 @@ class ManagementBusinessCoursesSeeder extends Seeder
     {
         DB::transaction(function (): void {
             $department = Department::query()
-                ->whereRaw('LOWER(TRIM(name)) = ?', ['business management'])
+                ->whereRaw(
+                    'LOWER(TRIM(name)) = ?',
+                    ['management || business administration || business management']
+                )
                 ->first();
 
             if (!$department) {
                 throw new RuntimeException(
-                    'Department "Business Management" was not found. '
-                    . 'No curriculum was seeded. Confirm the exact department name first.'
+                    'Exact department "Management || Business Administration || Business Management" '
+                    . 'was not found. No curriculum was seeded.'
                 );
             }
 
             foreach ($this->courses() as $courseData) {
                 $cleanCode = trim($courseData['code']);
-                $course = Course::query()
-                    ->where('code', $cleanCode)
-                    ->orWhere('code', str_replace(' ', '', $cleanCode))
-                    ->orWhere('code', str_replace('-', ' ', $cleanCode))
-                    ->first();
+                $codeVariants = array_values(array_unique([
+                    $cleanCode,
+                    str_replace(' ', '', $cleanCode),
+                    str_replace('-', ' ', $cleanCode),
+                ]));
+
+                // Resolve courses only inside the exact target department.
+                // Never adopt a same-named course from another department.
+                $departmentCourses = $department->courses()
+                    ->whereIn('courses.code', $codeVariants)
+                    ->get();
+
+                if ($departmentCourses->count() > 1) {
+                    throw new RuntimeException(
+                        'Multiple courses with code "' . $cleanCode
+                        . '" are linked to the target department. Resolve the duplicate before seeding.'
+                    );
+                }
+
+                $course = $departmentCourses->first();
 
                 if (!$course) {
-                    $sameName = Course::query()
-                        ->whereRaw('LOWER(TRIM(name)) = ?', [Str::lower($courseData['name'])])
+                    $sameNameInDepartment = $department->courses()
+                        ->whereRaw('LOWER(TRIM(courses.name)) = ?', [Str::lower($courseData['name'])])
                         ->get();
 
-                    $course = $sameName->first() ?: new Course();
+                    if ($sameNameInDepartment->isNotEmpty()) {
+                        throw new RuntimeException(
+                            'A course named "' . $courseData['name']
+                            . '" already exists in the target department with a different course code. '
+                            . 'Review that record before seeding.'
+                        );
+                    }
+
+                    // A code already used by another course is ambiguous. Stop
+                    // instead of attaching or modifying a course from elsewhere.
+                    $codeConflict = Course::query()
+                        ->whereIn('code', $codeVariants)
+                        ->first();
+
+                    if ($codeConflict) {
+                        throw new RuntimeException(
+                            'Course code "' . $cleanCode . '" is already used by course ID '
+                            . $codeConflict->id . ' outside the target department. '
+                            . 'Review the existing record before seeding.'
+                        );
+                    }
+
+                    $course = new Course();
                 }
 
                 $course->fill([
