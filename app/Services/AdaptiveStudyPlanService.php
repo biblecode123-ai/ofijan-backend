@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Blueprint;
 use App\Models\BlueprintArea;
 use App\Models\Course;
+use App\Models\ExamAttempt;
 use App\Models\StudentTopicPerformance;
 use App\Models\StudyPlan;
 use App\Models\StudyPlanTask;
@@ -202,6 +203,8 @@ class AdaptiveStudyPlanService
             ];
         }
 
+        $mockExamInsights = $this->mockExamInsights($plan, $courseIds, $courseWeights);
+
         return [
             'plan_id' => (int) $plan->id,
             'department_id' => (int) $plan->department_id,
@@ -213,7 +216,130 @@ class AdaptiveStudyPlanService
             'missed_sessions' => $missed,
             'blueprint_course_weights' => $courseWeights,
             'course_readiness' => $courseReadiness,
+            'mock_exam_insights' => $mockExamInsights,
             'readiness' => $readiness,
+        ];
+    }
+
+    /**
+     * Summarize completed timed test-mode attempts for this student's
+     * department. Real-exam categories and unfinished attempts are excluded.
+     * Scores are evidence from practice tests, not a pass prediction.
+     */
+    private function mockExamInsights(StudyPlan $plan, $courseIds, array $courseWeights): array
+    {
+        $attempts = ExamAttempt::query()
+            ->with(['exam.category', 'exam.course'])
+            ->where('user_id', $plan->student_id)
+            ->where('status', 'completed')
+            ->where('mode', 'test')
+            ->whereHas('exam', function ($query) use ($plan, $courseIds) {
+                $query->where(function ($scope) use ($plan, $courseIds) {
+                    $scope->where('department_id', $plan->department_id);
+                    if ($courseIds->isNotEmpty()) {
+                        $scope->orWhereIn('course_id', $courseIds->all());
+                    }
+                })->where(function ($category) {
+                    $category->whereDoesntHave('category')
+                        ->orWhereHas('category', fn ($real) => $real->where('is_real_exam', false));
+                });
+            })
+            ->orderByDesc('completed_at')
+            ->orderByDesc('end_time')
+            ->limit(12)
+            ->get()
+            ->filter(fn ($attempt) => $attempt->exam !== null)
+            ->values();
+
+        if ($attempts->isEmpty()) {
+            return [
+                'status' => 'insufficient_evidence',
+                'label' => 'No completed mock exams yet',
+                'attempt_count' => 0,
+                'average_score' => null,
+                'latest_score' => null,
+                'score_trend' => 'not_available',
+                'score_change' => null,
+                'timed_attempts' => 0,
+                'time_limit_adherence_percentage' => null,
+                'average_time_used_percentage' => null,
+                'course_performance' => [],
+                'recent_attempts' => [],
+                'reason' => 'Complete a timed practice test in Test mode to start building examination-condition evidence.',
+            ];
+        }
+
+        $scores = $attempts->map(fn ($attempt) => (float) ($attempt->score ?? 0))->values();
+        $averageScore = round((float) $scores->avg(), 1);
+        $latestScore = round((float) $scores->first(), 1);
+        $recentScores = $scores->take(3);
+        $previousScores = $scores->slice(3, 3);
+        $scoreChange = $previousScores->isNotEmpty()
+            ? round((float) $recentScores->avg() - (float) $previousScores->avg(), 1)
+            : null;
+        $scoreTrend = $scoreChange === null
+            ? 'not_available'
+            : ($scoreChange >= 3 ? 'improving' : ($scoreChange <= -3 ? 'declining' : 'stable'));
+
+        $timed = $attempts->map(function ($attempt) {
+            $durationSeconds = (int) ($attempt->exam?->getDurationSeconds() ?? 0);
+            $actualSeconds = (int) ($attempt->time_taken ?? 0);
+            if ($actualSeconds <= 0 && $attempt->start_time && $attempt->end_time) {
+                $actualSeconds = max(0, $attempt->start_time->diffInSeconds($attempt->end_time));
+            }
+            return [
+                'attempt' => $attempt,
+                'duration_seconds' => $durationSeconds,
+                'actual_seconds' => $actualSeconds,
+                'measured' => $durationSeconds > 0 && $actualSeconds > 0,
+            ];
+        });
+        $measured = $timed->filter(fn ($row) => $row['measured']);
+        $withinLimit = $measured->filter(fn ($row) => $row['actual_seconds'] <= $row['duration_seconds'])->count();
+        $adherence = $measured->isNotEmpty()
+            ? round(($withinLimit / $measured->count()) * 100, 1)
+            : null;
+        $timeUsed = $measured->isNotEmpty()
+            ? round((float) $measured->avg(fn ($row) => ($row['actual_seconds'] / $row['duration_seconds']) * 100), 1)
+            : null;
+
+        $coursePerformance = [];
+        foreach ($attempts->groupBy(fn ($attempt) => (int) ($attempt->exam?->course_id ?? 0)) as $courseId => $courseAttempts) {
+            if (!$courseId) continue;
+            $coursePerformance[$courseId] = [
+                'course_name' => $courseAttempts->first()->exam?->course?->name ?? 'Course',
+                'attempt_count' => $courseAttempts->count(),
+                'average_score' => round((float) $courseAttempts->avg(fn ($attempt) => (float) ($attempt->score ?? 0)), 1),
+                'blueprint_weight' => (float) ($courseWeights[$courseId] ?? 0),
+            ];
+        }
+
+        return [
+            'status' => $attempts->count() >= 3 ? 'measured' : 'building_evidence',
+            'label' => $attempts->count() >= 3 ? 'Timed practice evidence available' : 'Building timed practice evidence',
+            'attempt_count' => $attempts->count(),
+            'average_score' => $averageScore,
+            'latest_score' => $latestScore,
+            'score_trend' => $scoreTrend,
+            'score_change' => $scoreChange,
+            'timed_attempts' => $measured->count(),
+            'time_limit_adherence_percentage' => $adherence,
+            'average_time_used_percentage' => $timeUsed,
+            'course_performance' => $coursePerformance,
+            'recent_attempts' => $attempts->take(5)->map(function ($attempt) use ($timed) {
+                $timing = $timed->first(fn ($row) => (int) $row['attempt']->id === (int) $attempt->id);
+                return [
+                    'attempt_id' => (int) $attempt->id,
+                    'exam_title' => $attempt->exam?->exam_title ?? 'Practice test',
+                    'course_name' => $attempt->exam?->course?->name,
+                    'score' => round((float) ($attempt->score ?? 0), 1),
+                    'completed_at' => optional($attempt->completed_at ?? $attempt->end_time)->toISOString(),
+                    'time_taken_seconds' => $timing['actual_seconds'] ?? null,
+                    'time_limit_seconds' => $timing['duration_seconds'] ?? null,
+                    'within_time_limit' => $timing['measured'] ? $timing['actual_seconds'] <= $timing['duration_seconds'] : null,
+                ];
+            })->values()->all(),
+            'reason' => 'Based on completed Test-mode attempts in your department. Timing is measured only where both the exam limit and actual duration are available. This is not a guaranteed exam result.',
         ];
     }
 
