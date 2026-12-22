@@ -256,7 +256,7 @@ class AdaptiveStudyPlanService
 
             $tasks = $plan->tasks()
                 ->whereIn('status', ['pending', 'in_progress', 'missed'])
-                ->with('target')
+                ->with(['target.subTopic'])
                 ->get();
 
             $masteryByTopic = StudentTopicPerformance::where('student_id', $plan->student_id)
@@ -264,15 +264,32 @@ class AdaptiveStudyPlanService
                 ->get()
                 ->keyBy('topic_id');
 
-            $tasks = $tasks->sortBy(function ($task) use ($masteryByTopic) {
-                $topicId = $task->target?->topic_id;
-                $mastery = $topicId && isset($masteryByTopic[$topicId])
-                    ? (float) $masteryByTopic[$topicId]->mastery_score
+            $taskRows = $tasks->all();
+            usort($taskRows, function ($a, $b) use ($masteryByTopic) {
+                $topicIdA = $a->target?->topic_id ?? $a->target?->subTopic?->topic_id;
+                $topicIdB = $b->target?->topic_id ?? $b->target?->subTopic?->topic_id;
+                $masteryA = $topicIdA && isset($masteryByTopic[$topicIdA])
+                    ? (float) $masteryByTopic[$topicIdA]->mastery_score
                     : 100;
-                $weaknessOrder = $mastery < 65 ? $mastery : 100;
-                $weight = (float) ($task->blueprint_weight ?? 0);
-                return sprintf('%03d-%08.4f-%s', $weaknessOrder, -$weight, $task->scheduled_date);
-            })->values();
+                $masteryB = $topicIdB && isset($masteryByTopic[$topicIdB])
+                    ? (float) $masteryByTopic[$topicIdB]->mastery_score
+                    : 100;
+                $weaknessA = $masteryA < 65 ? $masteryA : 100;
+                $weaknessB = $masteryB < 65 ? $masteryB : 100;
+
+                if (abs($weaknessA - $weaknessB) > 0.0001) {
+                    return $weaknessA <=> $weaknessB;
+                }
+
+                $weightA = (float) ($a->blueprint_weight ?? 0);
+                $weightB = (float) ($b->blueprint_weight ?? 0);
+                if (abs($weightA - $weightB) > 0.0001) {
+                    return $weightB <=> $weightA;
+                }
+
+                return strcmp((string) $a->scheduled_date, (string) $b->scheduled_date);
+            });
+            $tasks = collect($taskRows);
 
             // Never overbook a student's saved availability. Replan at most
             // one study task per real time slot and leave overflow visible as
