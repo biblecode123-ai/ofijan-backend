@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Student\StudentExamPreferenceController;
 use App\Http\Controllers\Api\V1\Student\StudentPerformanceController;
 use App\Http\Controllers\Api\V1\Student\GatReadinessController;
+use App\Http\Controllers\Api\V1\Student\MistakeNotebookController;
 use App\Http\Controllers\Api\V1\Student\StudentTestimonialController;
 use App\Http\Controllers\Api\V1\Student\UserController;
 use App\Http\Controllers\Api\V1\Common\UserActivityLogController;
@@ -28,6 +29,7 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
 
     // Student performance
     Route::get('/student/gat-readiness', [GatReadinessController::class, 'show']);
+    Route::get('/student/mistake-notebook', [MistakeNotebookController::class, 'index']);
     Route::get('/student/performance', [StudentPerformanceController::class, 'getMyPerformance']);
     Route::get('/student/topic-performance', [StudentPerformanceController::class, 'searchMyTopicPerformance']);
     Route::get('/student/question-type-analysis', [StudentPerformanceController::class, 'getQuestionTypeAnalysis']);
