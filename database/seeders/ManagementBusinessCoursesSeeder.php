@@ -72,7 +72,10 @@ class ManagementBusinessCoursesSeeder extends Seeder
                 foreach ($courseData['chapters'] as $chapterIndex => $chapterData) {
                     $chapter = Chapter::withTrashed()
                         ->where('course_id', $course->id)
-                        ->where('order_index', $chapterIndex + 1)
+                        ->where(function ($query) use ($chapterData) {
+                            $query->where('name', $chapterData['name'])
+                                ->orWhere('title', $chapterData['name']);
+                        })
                         ->first();
 
                     if (!$chapter) {
@@ -118,7 +121,10 @@ class ManagementBusinessCoursesSeeder extends Seeder
                         foreach ($topicData['subtopics'] as $subtopicIndex => $subtopicName) {
                             $subtopic = SubTopic::withTrashed()
                                 ->where('topic_id', $topic->id)
-                                ->where('sort_order', $subtopicIndex + 1)
+                                ->where(function ($query) use ($subtopicName) {
+                                    $query->where('name', $subtopicName)
+                                        ->orWhere('title', $subtopicName);
+                                })
                                 ->first();
 
                             if (!$subtopic) {
