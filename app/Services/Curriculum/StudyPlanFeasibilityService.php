@@ -22,7 +22,8 @@ class StudyPlanFeasibilityService
     {
         $plan->loadMissing(['targets', 'availabilities']);
         $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
-        $today = Carbon::now($timezone)->startOfDay();
+        $now = Carbon::now($timezone);
+        $today = $now->copy()->startOfDay();
         $examDate = $plan->exam_date
             ? Carbon::parse($plan->exam_date->format('Y-m-d'), $timezone)->startOfDay()
             : $today->copy()->addDays(30);
@@ -63,22 +64,18 @@ class StudyPlanFeasibilityService
             self::LEARN_MINUTES + self::PRACTICE_MINUTES + self::REVISION_MINUTES
         );
 
-        $weeklyMinutes = 0;
-        foreach ($plan->availabilities as $availability) {
-            $start = Carbon::parse($availability->start_time);
-            $end = Carbon::parse($availability->end_time);
-            $minutes = $start->diffInMinutes($end);
-            if ($minutes > 0) $weeklyMinutes += $minutes;
-        }
-
         $availableMinutes = 0;
         if ($lastStudyDay->gte($today)) {
             $date = $today->copy();
             while ($date->lte($lastStudyDay)) {
                 foreach ($plan->availabilities as $availability) {
                     if ((int) $availability->day_of_week !== $date->dayOfWeek) continue;
-                    $start = Carbon::parse($availability->start_time);
-                    $end = Carbon::parse($availability->end_time);
+                    $start = Carbon::parse($date->toDateString() . ' ' . $availability->start_time, $timezone);
+                    $end = Carbon::parse($date->toDateString() . ' ' . $availability->end_time, $timezone);
+                    if ($date->isSameDay($now)) {
+                        if ($end->lte($now)) continue;
+                        if ($start->lt($now)) $start = $now->copy();
+                    }
                     $minutes = $start->diffInMinutes($end);
                     if ($minutes > 0) $availableMinutes += $minutes;
                 }
