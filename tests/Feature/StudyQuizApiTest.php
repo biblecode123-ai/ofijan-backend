@@ -101,11 +101,12 @@ class StudyQuizApiTest extends TestCase
 
         $q2 = Question::factory()->create(['approved' => true]);
         $q2Correct = QuestionOption::factory()->create(['question_id' => $q2->id, 'is_correct' => true]);
+        $q2Wrong = QuestionOption::factory()->create(['question_id' => $q2->id, 'is_correct' => false]);
         $quiz->update(['question_ids' => [$q1->id, $q2->id]]);
 
         $answers = [
             ['question_id' => $q1->id, 'selected_option_id' => $q1Correct->id], // correct
-            ['question_id' => $q2->id, 'selected_option_id' => null], // wrong
+            ['question_id' => $q2->id, 'selected_option_id' => $q2Wrong->id], // wrong
         ];
 
         $response = $this->actingAs($student, 'sanctum')->postJson("/api/study-quizzes/{$quiz->id}/submit", [
@@ -156,13 +157,13 @@ class StudyQuizApiTest extends TestCase
 
         $assigned = Question::factory()->create(['approved' => true]);
         $unassigned = Question::factory()->create(['approved' => true]);
-        $assignedOption = QuestionOption::factory()->create(['question_id' => $assigned->id, 'is_correct' => true]);
-        QuestionOption::factory()->create(['question_id' => $unassigned->id, 'is_correct' => true]);
+        QuestionOption::factory()->create(['question_id' => $assigned->id, 'is_correct' => true]);
+        $unassignedOption = QuestionOption::factory()->create(['question_id' => $unassigned->id, 'is_correct' => true]);
         $quiz->update(['question_ids' => [$assigned->id]]);
 
         $response = $this->actingAs($student, 'sanctum')->postJson("/api/study-quizzes/{$quiz->id}/submit", [
             'answers' => [
-                ['question_id' => $unassigned->id, 'selected_option_id' => null],
+                ['question_id' => $unassigned->id, 'selected_option_id' => $unassignedOption->id],
             ],
         ]);
 
