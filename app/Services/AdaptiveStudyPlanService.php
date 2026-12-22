@@ -9,6 +9,7 @@ use App\Models\ExamAttempt;
 use App\Models\StudentTopicPerformance;
 use App\Models\StudyPlan;
 use App\Models\StudyPlanTask;
+use App\Models\StudyQuizAnswer;
 use App\Models\StudyPlanTarget;
 use App\Models\Topic;
 use Carbon\Carbon;
@@ -205,6 +206,7 @@ class AdaptiveStudyPlanService
 
         $mockExamInsights = $this->mockExamInsights($plan, $courseIds, $courseWeights);
         $learningPace = $this->learningPace($plan);
+        $revisionInsights = $this->revisionInsights($plan);
 
         return [
             'plan_id' => (int) $plan->id,
@@ -219,6 +221,7 @@ class AdaptiveStudyPlanService
             'course_readiness' => $courseReadiness,
             'mock_exam_insights' => $mockExamInsights,
             'learning_pace' => $learningPace,
+            'revision_insights' => $revisionInsights,
             'readiness' => $readiness,
         ];
     }
@@ -312,6 +315,117 @@ class AdaptiveStudyPlanService
             'task_type_estimates' => $taskTypeEstimates,
             'confidence' => $count >= 8 ? 'higher' : ($count >= 3 ? 'limited' : 'not_enough_data'),
             'reason' => 'Uses heartbeat-measured active time from completed sessions. Learning, practice and revision are estimated separately only after at least three valid samples of that task type.',
+        ];
+    }
+
+    /**
+     * Recommend spaced review from dated, completed Study Coach quiz answers.
+     * This is a transparent review schedule heuristic, not a clinical or
+     * scientifically calibrated prediction of forgetting.
+     */
+    private function revisionInsights(StudyPlan $plan): array
+    {
+        $answers = StudyQuizAnswer::query()
+            ->whereHas('quiz', fn ($quiz) => $quiz
+                ->where('student_id', $plan->student_id)
+                ->where('status', 'completed')
+                ->whereHas('task', fn ($task) => $task->where('study_plan_id', $plan->id)))
+            ->with([
+                'quiz:id,student_id,study_plan_task_id,created_at',
+                'question:id,topic_id,sub_topic_id',
+                'question.topic:id,topic_name,chapter_id',
+                'question.subTopic:id,topic_id',
+                'question.subTopic.topic:id,topic_name,chapter_id',
+            ])
+            ->orderByDesc('created_at')
+            ->limit(1200)
+            ->get();
+
+        $topicAttempts = [];
+        foreach ($answers as $answer) {
+            $topic = $answer->question?->topic ?? $answer->question?->subTopic?->topic;
+            if (!$topic) continue;
+            $topicId = (int) $topic->id;
+            $quizId = (int) $answer->study_quiz_id;
+            $topicAttempts[$topicId][$quizId] ??= [
+                'topic' => $topic,
+                'quiz_id' => $quizId,
+                'attempted_at' => $answer->quiz?->created_at ?? $answer->created_at,
+                'total' => 0,
+                'correct' => 0,
+            ];
+            $topicAttempts[$topicId][$quizId]['total']++;
+            if ($answer->is_correct) $topicAttempts[$topicId][$quizId]['correct']++;
+        }
+
+        $now = Carbon::now(config('study_plan.timezone', 'Africa/Addis_Ababa'));
+        $recommendations = [];
+        $dueCount = 0;
+        foreach ($topicAttempts as $topicId => $attempts) {
+            $attempts = collect($attempts)->sortByDesc(fn ($row) => $row['attempted_at'])->values();
+            if ($attempts->isEmpty()) continue;
+            $latest = $attempts->first();
+            $latestAt = $latest['attempted_at'] ? Carbon::parse($latest['attempted_at'], $now->getTimezone()) : null;
+            $daysSince = $latestAt ? max(0, (int) $latestAt->copy()->startOfDay()->diffInDays($now->copy()->startOfDay(), false)) : null;
+            $latestAccuracy = $latest['total'] > 0 ? ($latest['correct'] / $latest['total']) * 100 : null;
+            $totalQuestions = (int) $attempts->sum('total');
+            $recent = $attempts->take(3);
+            $recentTotal = (int) $recent->sum('total');
+            $recentAccuracy = $recentTotal > 0 ? round(($recent->sum('correct') / $recentTotal) * 100, 1) : null;
+
+            // Review interval responds to the most recent observed accuracy.
+            // Weak topics get a short interval; strong topics get more spacing.
+            $intervalDays = $latestAccuracy === null ? 3 : (
+                $latestAccuracy < 60 ? 1 : (
+                    $latestAccuracy < 80 ? 3 : (
+                        $latestAccuracy < 90 ? 7 : 14
+                    )
+                )
+            );
+            $isDue = $daysSince !== null && $daysSince >= $intervalDays;
+            $confidence = $attempts->count() >= 3 && $totalQuestions >= 10
+                ? 'higher'
+                : ($totalQuestions >= 5 ? 'limited' : 'not_enough_data');
+            if ($isDue && $totalQuestions >= 5) $dueCount++;
+
+            $topic = $latest['topic'];
+            $recommendations[] = [
+                'topic_id' => (int) $topicId,
+                'topic_name' => $topic->topic_name ?? 'Curriculum topic',
+                'attempt_count' => $attempts->count(),
+                'questions_attempted' => $totalQuestions,
+                'latest_accuracy' => round((float) $latestAccuracy, 1),
+                'recent_accuracy' => $recentAccuracy,
+                'last_practiced_at' => $latestAt?->toISOString(),
+                'days_since_practice' => $daysSince,
+                'suggested_interval_days' => $intervalDays,
+                'due' => $isDue && $totalQuestions >= 5,
+                'confidence' => $confidence,
+                'reason' => $latestAccuracy < 60
+                    ? 'Recent practice accuracy is low; revisit soon.'
+                    : ($latestAccuracy < 80
+                        ? 'Revisit this topic after a short interval to strengthen recall.'
+                        : 'Use spaced review to help retain this topic.'),
+            ];
+        }
+
+        usort($recommendations, function ($a, $b) {
+            if ($a['due'] !== $b['due']) return $a['due'] ? -1 : 1;
+            if ($a['due'] && $b['due'] && $a['latest_accuracy'] !== $b['latest_accuracy']) {
+                return $a['latest_accuracy'] <=> $b['latest_accuracy'];
+            }
+            return ($b['days_since_practice'] ?? -1) <=> ($a['days_since_practice'] ?? -1);
+        });
+
+        $measured = count($recommendations);
+        return [
+            'status' => $measured >= 5 ? 'measured' : ($measured > 0 ? 'building_evidence' : 'insufficient_evidence'),
+            'label' => $dueCount > 0 ? $dueCount . ' topics ready for revision' : 'Revision schedule building',
+            'topics_with_practice_evidence' => $measured,
+            'topics_due' => $dueCount,
+            'recommendations' => array_slice($recommendations, 0, 12),
+            'method' => 'Review intervals are a transparent heuristic based on the latest completed topic quiz accuracy: 1 day below 60%, 3 days below 80%, 7 days below 90%, and 14 days at 90% or above. A topic needs at least 5 answered questions before it is marked due.',
+            'is_forgetting_prediction' => false,
         ];
     }
 
