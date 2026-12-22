@@ -13,8 +13,13 @@ class StudyQuiz extends Model
         'study_plan_task_id',
         'student_id',
         'size',
+        'question_ids',
         'score',
         'status',
+    ];
+
+    protected $casts = [
+        'question_ids' => 'array',
     ];
 
     public function task()
