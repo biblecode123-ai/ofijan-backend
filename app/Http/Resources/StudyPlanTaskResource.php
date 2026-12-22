@@ -24,7 +24,7 @@ class StudyPlanTaskResource extends JsonResource
             'sort_order' => $this->sort_order,
             'completed_at' => $this->completed_at ? $this->completed_at->toIso8601String() : null,
             'planned_minutes' => $this->planned_minutes,
-            'target' => $this->whenLoaded('target') ? new StudyPlanTargetResource($this->target) : null,
+            'target' => $this->relationLoaded('target') ? new StudyPlanTargetResource($this->target) : null,
             'created_at' => $this->created_at ? $this->created_at->toIso8601String() : null,
             'updated_at' => $this->updated_at ? $this->updated_at->toIso8601String() : null,
         ];
