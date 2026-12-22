@@ -113,6 +113,27 @@ class AdaptiveStudyPlanService
             }
         }
 
+        // Match the scheduler: every department course stays represented and
+        // the displayed blueprint workload adds to 100%, including courses
+        // that have not yet been mapped to explicit blueprint weights.
+        $knownWeights = array_filter($courseWeights, fn ($weight) => (float) $weight > 0);
+        $fallbackWeight = count($knownWeights) > 0
+            ? array_sum($knownWeights) / count($knownWeights)
+            : 1;
+
+        foreach ($courseIds as $courseId) {
+            if (!isset($courseWeights[$courseId]) || (float) $courseWeights[$courseId] <= 0) {
+                $courseWeights[$courseId] = $fallbackWeight;
+            }
+        }
+
+        $totalWeight = array_sum(array_map('floatval', $courseWeights));
+        if ($totalWeight > 0) {
+            foreach ($courseWeights as $courseId => $weight) {
+                $courseWeights[$courseId] = round(((float) $weight / $totalWeight) * 100, 2);
+            }
+        }
+
         return [
             'plan_id' => (int) $plan->id,
             'department_id' => (int) $plan->department_id,
