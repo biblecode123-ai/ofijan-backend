@@ -244,32 +244,54 @@ class AdaptiveStudyPlanService
         $now = Carbon::now($timezone);
         $date = $today->copy();
         while ($date->lte($end)) {
+            $intervals = [];
             foreach (($availabilityByDay[$date->dayOfWeek] ?? collect()) as $availability) {
                 $slotStart = Carbon::parse($date->toDateString() . ' ' . $availability->start_time, $timezone);
                 $slotEnd = Carbon::parse($date->toDateString() . ' ' . $availability->end_time, $timezone);
 
                 // On the current local date, do not put a missed session into
-                // a time window that has already ended. A partially elapsed
-                // window may be used from the current time onward.
+                // a time window that has already ended.
                 if ($date->isSameDay($now)) {
-                    if ($slotEnd->lte($now)) {
-                        continue;
-                    }
-                    if ($slotStart->lt($now)) {
-                        $slotStart = $now->copy();
-                    }
+                    if ($slotEnd->lte($now)) continue;
+                    if ($slotStart->lt($now)) $slotStart = $now->copy();
                 }
 
-                if ($slotEnd->lte($slotStart)) {
+                if ($slotEnd->gt($slotStart)) {
+                    $intervals[] = [$slotStart, $slotEnd];
+                }
+            }
+
+            // Merge overlapping windows before scheduling so duplicate or
+            // overlapping availability records cannot create double-booked time.
+            usort($intervals, fn ($a, $b) => $a[0]->getTimestamp() <=> $b[0]->getTimestamp());
+            $mergedStart = null;
+            $mergedEnd = null;
+            foreach ($intervals as [$slotStart, $slotEnd]) {
+                if ($mergedStart === null) {
+                    $mergedStart = $slotStart;
+                    $mergedEnd = $slotEnd;
                     continue;
                 }
-
+                if ($slotStart->lte($mergedEnd)) {
+                    if ($slotEnd->gt($mergedEnd)) $mergedEnd = $slotEnd;
+                    continue;
+                }
                 $slots[] = [
                     'date' => $date->toDateString(),
-                    'start_time' => $slotStart->format('H:i:s'),
-                    'end_time' => $slotEnd->format('H:i:s'),
+                    'start_time' => $mergedStart->format('H:i:s'),
+                    'end_time' => $mergedEnd->format('H:i:s'),
+                ];
+                $mergedStart = $slotStart;
+                $mergedEnd = $slotEnd;
+            }
+            if ($mergedStart !== null) {
+                $slots[] = [
+                    'date' => $date->toDateString(),
+                    'start_time' => $mergedStart->format('H:i:s'),
+                    'end_time' => $mergedEnd->format('H:i:s'),
                 ];
             }
+
             $date->addDay();
         }
 
@@ -417,11 +439,14 @@ class AdaptiveStudyPlanService
                 $start = Carbon::parse($slot['date'] . ' ' . $slot['start_time'], $timezone);
                 $end = Carbon::parse($slot['date'] . ' ' . $slot['end_time'], $timezone);
                 $slotMinutes = max(1, $start->diffInMinutes($end));
+                $plannedMinutes = max(1, (int) ($task->planned_minutes ?: $slotMinutes));
+                $scheduledMinutes = min($plannedMinutes, $slotMinutes);
+                $taskEnd = $start->copy()->addMinutes($scheduledMinutes);
 
                 $task->scheduled_date = $slot['date'];
                 $task->start_time = $start->format('H:i:s');
-                $task->end_time = $end->format('H:i:s');
-                $task->planned_minutes = $slotMinutes;
+                $task->end_time = $taskEnd->format('H:i:s');
+                $task->planned_minutes = $scheduledMinutes;
                 $task->status = 'pending';
                 $task->completed_at = null;
                 $task->sort_order = 1;
