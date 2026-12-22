@@ -89,6 +89,50 @@ class StudyPlanOwnershipAuthorizationTest extends TestCase
             ->assertForbidden();
     }
 
+
+    public function test_teacher_cannot_access_another_students_plan_targets_or_availability(): void
+    {
+        $owner = $this->userWithRole('student');
+        $teacher = $this->userWithRole('teacher');
+        $department = Department::factory()->create();
+        $course = Course::create(['code' => 'AUTH-PLAN-1', 'name' => 'Authorization Course']);
+        $department->courses()->attach($course->id);
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $owner->id,
+            'department_id' => $department->id,
+            'purpose' => 'exit_exam',
+            'status' => 'active',
+        ]);
+        $target = $plan->targets()->create([
+            'target_type' => 'course',
+            'course_id' => $course->id,
+        ]);
+        $availability = $plan->availabilities()->create([
+            'day_of_week' => 1,
+            'start_time' => '08:00:00',
+            'end_time' => '09:00:00',
+        ]);
+
+        $this->actingAs($teacher, 'sanctum')
+            ->getJson('/api/v1/study-plans/'.$plan->id.'/targets')
+            ->assertForbidden();
+
+        $this->actingAs($teacher, 'sanctum')
+            ->deleteJson('/api/v1/study-plan-targets/'.$target->id)
+            ->assertForbidden();
+
+        $this->actingAs($teacher, 'sanctum')
+            ->getJson('/api/v1/study-plans/'.$plan->id.'/availabilities')
+            ->assertForbidden();
+
+        $this->actingAs($teacher, 'sanctum')
+            ->deleteJson('/api/v1/study-plans/'.$plan->id.'/availabilities/'.$availability->id)
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('study_plan_targets', ['id' => $target->id]);
+        $this->assertDatabaseHas('study_plan_availabilities', ['id' => $availability->id]);
+    }
+
     public function test_admin_can_access_another_students_study_plan(): void
     {
         $owner = $this->userWithRole('student');
