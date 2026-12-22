@@ -48,8 +48,19 @@ class ManagementBusinessCoursesSeeder extends Seeder
                     str_replace('-', ' ', $cleanCode),
                 ]));
 
-                // Resolve courses only inside the exact target department.
-                // Never adopt a same-named course from another department.
+                // Resolve by exact department-scoped name first, then by code.
+                // Existing course records and their codes/credits/status are preserved.
+                $sameNameInDepartment = $department->courses()
+                    ->whereRaw('LOWER(TRIM(courses.name)) = ?', [Str::lower($courseData['name'])])
+                    ->get();
+
+                if ($sameNameInDepartment->count() > 1) {
+                    throw new RuntimeException(
+                        'Multiple courses named "' . $courseData['name']
+                        . '" are linked to the target department. Resolve the duplicate before seeding.'
+                    );
+                }
+
                 $departmentCourses = $department->courses()
                     ->whereIn('courses.code', $codeVariants)
                     ->get();
@@ -61,23 +72,22 @@ class ManagementBusinessCoursesSeeder extends Seeder
                     );
                 }
 
-                $course = $departmentCourses->first();
+                $courseByName = $sameNameInDepartment->first();
+                $courseByCode = $departmentCourses->first();
+
+                if ($courseByName && $courseByCode && $courseByName->id !== $courseByCode->id) {
+                    throw new RuntimeException(
+                        'The course name "' . $courseData['name']
+                        . '" and code "' . $cleanCode
+                        . '" identify different records in the target department. Resolve this conflict before seeding.'
+                    );
+                }
+
+                $course = $courseByName ?: $courseByCode;
 
                 if (!$course) {
-                    $sameNameInDepartment = $department->courses()
-                        ->whereRaw('LOWER(TRIM(courses.name)) = ?', [Str::lower($courseData['name'])])
-                        ->get();
-
-                    if ($sameNameInDepartment->isNotEmpty()) {
-                        throw new RuntimeException(
-                            'A course named "' . $courseData['name']
-                            . '" already exists in the target department with a different course code. '
-                            . 'Review that record before seeding.'
-                        );
-                    }
-
-                    // A code already used by another course is ambiguous. Stop
-                    // instead of attaching or modifying a course from elsewhere.
+                    // A requested code already used elsewhere is ambiguous.
+                    // Do not attach or modify a course from another department.
                     $codeConflict = Course::query()
                         ->whereIn('code', $codeVariants)
                         ->first();
@@ -93,13 +103,24 @@ class ManagementBusinessCoursesSeeder extends Seeder
                     $course = new Course();
                 }
 
-                $course->fill([
-                    'code' => $courseData['code'],
-                    'name' => $courseData['name'],
-                    'slug' => $course->slug ?: Str::slug($courseData['name']),
-                    'description' => $courseData['description'],
-                    'is_active' => true,
-                ]);
+                if (!$course->exists) {
+                    $course->fill([
+                        'code' => $courseData['code'],
+                        'name' => $courseData['name'],
+                        'slug' => Str::slug($courseData['name']),
+                        'description' => $courseData['description'],
+                        'is_active' => true,
+                    ]);
+                } else {
+                    // Keep the existing code, credit hours, active state, and
+                    // non-empty description; only fill missing descriptive data.
+                    $course->fill([
+                        'name' => $courseData['name'],
+                        'slug' => $course->slug ?: Str::slug($courseData['name']),
+                        'description' => $course->description ?: $courseData['description'],
+                    ]);
+                }
+
                 $course->save();
 
                 // Courses belong to departments through course_department.
