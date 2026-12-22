@@ -247,6 +247,56 @@ class StudyPlanApiTest extends TestCase
             ->assertJsonPath('data.mock_exam_insights.time_limit_adherence_percentage', 100);
     }
 
+
+    public function test_learning_pace_reports_task_type_estimates_from_active_time(): void
+    {
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $this->student->id,
+            'department_id' => $this->department->id,
+            'purpose' => 'exit_exam',
+            'status' => 'active',
+            'exam_date' => now()->addDays(30)->toDateString(),
+        ]);
+
+        foreach (['learn', 'practice', 'revision'] as $type) {
+            for ($i = 0; $i < 3; $i++) {
+                $task = StudyPlanTask::create([
+                    'study_plan_id' => $plan->id,
+                    'title' => ucfirst($type).' task '.$i,
+                    'task_type' => $type,
+                    'scheduled_date' => now()->subDays(3 - $i)->toDateString(),
+                    'start_time' => '18:00:00',
+                    'end_time' => '18:30:00',
+                    'status' => 'completed',
+                    'completed_at' => now()->subDays(3 - $i),
+                    'planned_minutes' => 30,
+                    'baseline_planned_minutes' => 30,
+                    'sort_order' => $i + 1,
+                ]);
+
+                StudySession::create([
+                    'user_id' => $this->student->id,
+                    'study_plan_task_id' => $task->id,
+                    'session_type' => $type === 'learn' ? 'note_viewed' : ($type === 'practice' ? 'practice_session' : 'revision_session'),
+                    'status' => 'completed',
+                    'started_at' => now()->subMinutes(45),
+                    'last_activity_at' => now()->subMinutes(2),
+                    'ended_at' => now(),
+                    'active_seconds' => 2700,
+                ]);
+            }
+        }
+
+        $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/study-plans/'.$plan->id.'/adaptive-summary')
+            ->assertOk()
+            ->assertJsonPath('data.learning_pace.status', 'personalized')
+            ->assertJsonPath('data.learning_pace.task_type_estimates.learn.sample_count', 3)
+            ->assertJsonPath('data.learning_pace.task_type_estimates.learn.estimated_minutes_for_similar_task', 45)
+            ->assertJsonPath('data.learning_pace.task_type_estimates.practice.estimated_minutes_for_similar_task', 45)
+            ->assertJsonPath('data.learning_pace.task_type_estimates.revision.estimated_minutes_for_similar_task', 45);
+    }
+
     public function test_adaptive_replan_handles_an_empty_task_list_without_overbooking()
     {
         $plan = StudyPlan::factory()->create([
