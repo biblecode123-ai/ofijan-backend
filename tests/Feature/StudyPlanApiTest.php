@@ -423,6 +423,16 @@ class StudyPlanApiTest extends TestCase
             'task_type' => 'revision',
             'title' => 'Spaced revision: Revision Topic',
         ]);
+
+        $this->actingAs($this->student, 'sanctum')
+            ->postJson('/api/v1/study-plans/'.$plan->id.'/replan')
+            ->assertOk()
+            ->assertJsonPath('revision_tasks_added', 0);
+
+        $this->assertSame(1, StudyPlanTask::where('study_plan_id', $plan->id)
+            ->where('study_plan_target_id', $target->id)
+            ->where('task_type', 'revision')
+            ->count());
     }
 
     public function test_adaptive_replan_handles_an_empty_task_list_without_overbooking()
