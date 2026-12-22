@@ -9,6 +9,7 @@ use App\Models\Course;
 use App\Models\Chapter;
 use App\Models\Topic;
 use App\Models\SubTopic;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
