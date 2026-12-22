@@ -473,7 +473,8 @@ class BlueprintStudyPlanGeneratorService
             }
         }
 
-        $totalCourseWeight = array_sum(array_unique(array_values($courseWeights)));
+        $departmentCourseIds = $courses->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $totalCourseWeight = collect($courseWeights)->only($departmentCourseIds)->sum();
         if ($totalCourseWeight <= 0) {
             $totalCourseWeight = count($courses);
         }
@@ -605,7 +606,9 @@ class BlueprintStudyPlanGeneratorService
 
         $minimumEach = min($minimumEach, count($keys), $total);
         $remaining = $total - $minimumEach;
-        foreach (array_slice($keys, 0, $minimumEach) as $key) {
+        $priorityKeys = $keys;
+        usort($priorityKeys, fn ($a, $b) => (float) $weights[$b] <=> (float) $weights[$a]);
+        foreach (array_slice($priorityKeys, 0, $minimumEach) as $key) {
             $counts[$key] = 1;
         }
 
