@@ -372,13 +372,14 @@ class AdaptiveStudyPlanService
             $recent = $attempts->take(3);
             $recentTotal = (int) $recent->sum('total');
             $recentAccuracy = $recentTotal > 0 ? round(($recent->sum('correct') / $recentTotal) * 100, 1) : null;
+            $intervalAccuracy = $recentAccuracy ?? $latestAccuracy;
 
-            // Review interval responds to the most recent observed accuracy.
-            // Weak topics get a short interval; strong topics get more spacing.
-            $intervalDays = $latestAccuracy === null ? 3 : (
-                $latestAccuracy < 60 ? 1 : (
-                    $latestAccuracy < 80 ? 3 : (
-                        $latestAccuracy < 90 ? 7 : 14
+            // Use the aggregate of up to three recent quizzes to reduce noise
+            // from a single very small quiz. Weak topics get shorter intervals.
+            $intervalDays = $intervalAccuracy === null ? 3 : (
+                $intervalAccuracy < 60 ? 1 : (
+                    $intervalAccuracy < 80 ? 3 : (
+                        $intervalAccuracy < 90 ? 7 : 14
                     )
                 )
             );
@@ -396,14 +397,15 @@ class AdaptiveStudyPlanService
                 'questions_attempted' => $totalQuestions,
                 'latest_accuracy' => round((float) $latestAccuracy, 1),
                 'recent_accuracy' => $recentAccuracy,
+                'interval_accuracy' => $intervalAccuracy !== null ? round((float) $intervalAccuracy, 1) : null,
                 'last_practiced_at' => $latestAt?->toISOString(),
                 'days_since_practice' => $daysSince,
                 'suggested_interval_days' => $intervalDays,
                 'due' => $isDue && $totalQuestions >= 5,
                 'confidence' => $confidence,
-                'reason' => $latestAccuracy < 60
+                'reason' => $intervalAccuracy < 60
                     ? 'Recent practice accuracy is low; revisit soon.'
-                    : ($latestAccuracy < 80
+                    : ($intervalAccuracy < 80
                         ? 'Revisit this topic after a short interval to strengthen recall.'
                         : 'Use spaced review to help retain this topic.'),
             ];
