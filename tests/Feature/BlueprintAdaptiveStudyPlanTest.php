@@ -118,6 +118,112 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertGreaterThan(0, (float) $tasks->first()->blueprint_weight);
     }
 
+    public function test_exit_exam_regeneration_keeps_completed_history_and_uses_blueprint_topics(): void
+    {
+        $student = User::factory()->create();
+        $department = Department::factory()->create();
+        $course = Course::create([
+            'code' => 'REGEN-' . uniqid(),
+            'name' => 'Regeneration Course',
+            'is_active' => true,
+        ]);
+        $department->courses()->attach($course->id);
+
+        $chapter = Chapter::create([
+            'course_id' => $course->id,
+            'name' => 'Regeneration Chapter',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+        $topic = Topic::create([
+            'chapter_id' => $chapter->id,
+            'topic_name' => 'Regeneration Topic',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+        $blueprint = Blueprint::create([
+            'department_id' => $department->id,
+            'academic_year_ec' => '2018',
+            'is_active' => true,
+        ]);
+        $area = BlueprintArea::create([
+            'blueprint_id' => $blueprint->id,
+            'course_id' => $course->id,
+            'name' => 'Course Weight',
+            'weight_percentage' => 100,
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+        BlueprintCompetency::create([
+            'blueprint_area_id' => $area->id,
+            'chapter_id' => $chapter->id,
+            'topic_id' => $topic->id,
+            'name' => 'Regeneration competency',
+            'question_count' => 10,
+            'learning_domain' => 'cognitive',
+            'order_index' => 1,
+        ]);
+
+        $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
+        $today = Carbon::now($timezone)->startOfDay();
+        Carbon::setTestNow($today->copy()->setTime(6, 0));
+
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $student->id,
+            'department_id' => $department->id,
+            'purpose' => 'exit_exam',
+            'exam_date' => $today->copy()->addDays(8)->toDateString(),
+            'status' => 'active',
+        ]);
+        $courseTarget = StudyPlanTarget::create([
+            'study_plan_id' => $plan->id,
+            'target_type' => 'course',
+            'course_id' => $course->id,
+        ]);
+
+        for ($offset = 0; $offset < 7; $offset++) {
+            $date = $today->copy()->addDays($offset);
+            StudyPlanAvailability::create([
+                'study_plan_id' => $plan->id,
+                'day_of_week' => $date->dayOfWeek,
+                'start_time' => '08:00:00',
+                'end_time' => '10:00:00',
+            ]);
+        }
+
+        $completedTask = StudyPlanTask::factory()->completed()->create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $courseTarget->id,
+            'title' => 'Previously completed course session',
+        ]);
+        $oldPendingTask = StudyPlanTask::factory()->create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $courseTarget->id,
+            'title' => 'Legacy pending course session',
+            'status' => 'pending',
+        ]);
+
+        $response = $this->actingAs($student, 'sanctum')
+            ->postJson("/api/study-plans/{$plan->id}/generate-tasks");
+
+        $response->assertStatus(200)->assertJson(['success' => true]);
+        $this->assertDatabaseHas('study_plan_tasks', [
+            'id' => $completedTask->id,
+            'status' => 'completed',
+        ]);
+        $this->assertDatabaseMissing('study_plan_tasks', ['id' => $oldPendingTask->id]);
+
+        $generatedTopicTask = StudyPlanTask::where('study_plan_id', $plan->id)
+            ->where('task_type', 'learn')
+            ->whereHas('target', fn ($query) => $query
+                ->where('target_type', 'topic')
+                ->where('topic_id', $topic->id))
+            ->first();
+
+        $this->assertNotNull($generatedTopicTask);
+        $this->assertGreaterThan(0, (float) $generatedTopicTask->blueprint_weight);
+    }
+
     public function test_replan_moves_overdue_tasks_and_adds_revision_for_weak_topics(): void
     {
         $student = User::factory()->create();
