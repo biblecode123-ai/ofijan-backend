@@ -154,6 +154,7 @@ class GatReadinessServiceTest extends TestCase
         $this->assertSame(1, $result['attempt_count']);
         $this->assertSame(1, $result['timed_attempts']);
         $this->assertSame(30, $result['questions_attempted']);
+        $this->assertSame(60.0, $result['accuracy']);
         $this->assertSame('insufficient_evidence', $result['readiness']['status']);
     }
 
