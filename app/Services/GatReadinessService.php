@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\ExamAttempt;
-use Illuminate\\Support\\Str;
+use App\Models\ExamAttempt;
+use Illuminate\Support\Str;
 
 class GatReadinessService
 {
@@ -135,7 +135,7 @@ class GatReadinessService
         $latestScore = count($scores) > 0 ? round($scores[0], 1) : null;
         $recentScores = array_slice($scores, 0, 3);
         $previousScores = array_slice($scores, 3, 3);
-        $scoreChange = count($previousScores) === 3
+        $scoreChange = count($recentScores) === 3 && count($previousScores) === 3
             ? round((array_sum($recentScores) / max(1, count($recentScores))) - (array_sum($previousScores) / 3), 1)
             : null;
         $scoreTrend = $scoreChange === null
