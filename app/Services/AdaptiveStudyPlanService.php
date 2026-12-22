@@ -336,7 +336,7 @@ class AdaptiveStudyPlanService
                     'completed_at' => optional($attempt->completed_at ?? $attempt->end_time)->toISOString(),
                     'time_taken_seconds' => $timing['actual_seconds'] ?? null,
                     'time_limit_seconds' => $timing['duration_seconds'] ?? null,
-                    'within_time_limit' => $timing['measured'] ? $timing['actual_seconds'] <= $timing['duration_seconds'] : null,
+                    'within_time_limit' => $timing && $timing['measured'] ? $timing['actual_seconds'] <= $timing['duration_seconds'] : null,
                 ];
             })->values()->all(),
             'reason' => 'Based on completed Test-mode attempts in your department. Timing is measured only where both the exam limit and actual duration are available. This is not a guaranteed exam result.',
