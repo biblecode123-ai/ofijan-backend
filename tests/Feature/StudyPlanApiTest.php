@@ -165,8 +165,24 @@ class StudyPlanApiTest extends TestCase
                         'reason',
                     ],
                     'course_readiness',
+                    'mock_exam_insights' => [
+                        'status',
+                        'label',
+                        'attempt_count',
+                        'average_score',
+                        'latest_score',
+                        'score_trend',
+                        'timed_attempts',
+                        'time_limit_adherence_percentage',
+                        'average_time_used_percentage',
+                        'course_performance',
+                        'recent_attempts',
+                        'reason',
+                    ],
                 ],
-            ]);
+            ])
+            ->assertJsonPath('data.mock_exam_insights.status', 'insufficient_evidence')
+            ->assertJsonPath('data.mock_exam_insights.attempt_count', 0);
     }
 
     public function test_adaptive_replan_handles_an_empty_task_list_without_overbooking()
