@@ -131,22 +131,25 @@ class StudyPlanTaskController extends Controller
     /**
      * Get materials for a study plan task with recommendation engine.
      */
-    public function materials($id)
+    public function materials(Request $request, $id)
     {
         $task = StudyPlanTask::with('target')->findOrFail($id);
 
-        if ($task->studyPlan->student_id !== auth()->id()) {
+        if ($task->studyPlan->student_id !== $request->user()->id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        $result = $this->studyPlanService->getTaskRecommendedMaterials($task, 10);
+        $result = $this->studyPlanService->getTaskRecommendedMaterials($task, 10, $request->user());
+        $materials = $result['materials']
+            ->map(fn ($material) => (new \\App\\Http\\Resources\\StudyTaskMaterialResource($material))->resolve($request))
+            ->values();
 
         return response()->json([
             'success' => true,
-            'data' => $result['materials'],
+            'data' => $materials,
             'task_id' => $result['task_id'],
             'target_type' => $result['target_type'],
-            'count' => $result['count'],
+            'count' => $materials->count(),
         ], 200);
     }
 
