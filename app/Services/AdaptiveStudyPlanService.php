@@ -175,7 +175,8 @@ class AdaptiveStudyPlanService
         $minimumAssessedTopics = min($topics->count(), max(5, (int) ceil($topics->count() * 0.30)));
         $minimumTimedAttempts = 3;
         $timedAttempts = (int) ($mockExamInsights['timed_attempts'] ?? 0);
-        $hasTimedEvidence = $timedAttempts >= $minimumTimedAttempts;
+        $mockAverageScore = $mockExamInsights['average_score'] ?? null;
+        $hasTimedEvidence = $timedAttempts >= $minimumTimedAttempts && $mockAverageScore !== null;
         $hasEnoughEvidence = $topics->count() > 0
             && $assessedTopics->count() >= $minimumAssessedTopics
             && $questionsAttempted >= 30
@@ -189,14 +190,17 @@ class AdaptiveStudyPlanService
             if ($assessedTopics->count() < $minimumAssessedTopics) {
                 $missingEvidence[] = 'practice across more curriculum topics';
             }
-            if (!$hasTimedEvidence) {
+            if ($timedAttempts < $minimumTimedAttempts) {
                 $missingEvidence[] = "at least {$minimumTimedAttempts} completed timed Test-mode attempts";
+            } elseif ($mockAverageScore === null) {
+                $missingEvidence[] = 'timed tests with recorded scores';
             }
 
             $readiness = [
                 'status' => 'insufficient_evidence',
                 'label' => 'Building practice evidence',
                 'score' => null,
+                'mock_average_score' => $mockAverageScore,
                 'coverage_percentage' => $coveragePercentage,
                 'assessed_topics' => $assessedTopics->count(),
                 'total_topics' => $topics->count(),
@@ -208,15 +212,18 @@ class AdaptiveStudyPlanService
                 'reason' => 'To show a practice-readiness score, complete ' . implode(', ', $missingEvidence) . '.',
             ];
         } else {
-            $status = $averageMastery < 65
+            $status = $averageMastery < 65 || $mockAverageScore < 65
                 ? 'needs_improvement'
-                : ($averageMastery >= 80 && $coveragePercentage >= 60 ? 'strong_practice' : 'developing');
+                : ($averageMastery >= 80 && $coveragePercentage >= 60 && $mockAverageScore >= 80
+                    ? 'strong_practice'
+                    : 'developing');
             $readiness = [
                 'status' => $status,
                 'label' => $status === 'strong_practice'
                     ? 'Strong practice performance'
                     : ($status === 'needs_improvement' ? 'More targeted practice needed' : 'Developing practice performance'),
                 'score' => $averageMastery,
+                'mock_average_score' => $mockAverageScore,
                 'coverage_percentage' => $coveragePercentage,
                 'assessed_topics' => $assessedTopics->count(),
                 'total_topics' => $topics->count(),
@@ -225,7 +232,7 @@ class AdaptiveStudyPlanService
                 'minimum_questions' => 30,
                 'minimum_assessed_topics' => $minimumAssessedTopics,
                 'minimum_timed_attempts' => $minimumTimedAttempts,
-                'reason' => 'This score summarizes measured topic practice, weighted by blueprint course importance, and is shown only after sufficient timed Test-mode evidence. It is not a guaranteed exam result or pass probability.',
+                'reason' => 'The practice score is blueprint-weighted topic mastery. The status also considers your timed mock-exam average. Neither is a guaranteed exam result or pass probability.',
             ];
         }
         $learningPace = $this->learningPace($plan);
