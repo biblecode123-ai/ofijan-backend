@@ -15,6 +15,8 @@ on:
       - "app/Services/Curriculum/StudyPlanFeasibilityService.php"
       - "app/Services/StudyPlan/TaskReminderService.php"
       - "app/Services/StudyPlan/MissedTaskService.php"
+      - "app/Models/StudyPlanNotificationPreference.php"
+      - "app/Console/Kernel.php"
       - "app/Http/Controllers/Api/StudyPlanController.php"
       - "app/Http/Controllers/Api/StudyPlanNotificationController.php"
       - "app/Http/Controllers/Api/StudyPlanNotificationPreferenceController.php"
@@ -42,6 +44,8 @@ on:
       - "app/Services/Curriculum/StudyPlanFeasibilityService.php"
       - "app/Services/StudyPlan/TaskReminderService.php"
       - "app/Services/StudyPlan/MissedTaskService.php"
+      - "app/Models/StudyPlanNotificationPreference.php"
+      - "app/Console/Kernel.php"
       - "app/Http/Controllers/Api/StudyPlanController.php"
       - "app/Http/Controllers/Api/StudyPlanNotificationController.php"
       - "app/Http/Controllers/Api/StudyPlanNotificationPreferenceController.php"
@@ -121,6 +125,7 @@ jobs:
           php -l app/Services/Curriculum/StudyPlanFeasibilityService.php
           php -l app/Services/StudyPlan/TaskReminderService.php
           php -l app/Services/StudyPlan/MissedTaskService.php
+          php -l app/Console/Kernel.php
           php -l app/Http/Controllers/Api/StudyPlanController.php
           php -l app/Http/Controllers/Api/StudyPlanNotificationController.php
           php -l app/Http/Controllers/Api/StudyPlanNotificationPreferenceController.php
