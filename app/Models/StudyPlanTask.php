@@ -24,6 +24,7 @@ class StudyPlanTask extends Model
         'sort_order',
         'completed_at',
         'planned_minutes',
+        'baseline_planned_minutes',
     ];
 
     protected $casts = [
@@ -31,6 +32,7 @@ class StudyPlanTask extends Model
         'sort_order' => 'integer',
         'completed_at' => 'datetime',
         'planned_minutes' => 'integer',
+        'baseline_planned_minutes' => 'integer',
         'blueprint_weight' => 'float',
     ];
 
@@ -48,6 +50,10 @@ class StudyPlanTask extends Model
     protected static function booted()
     {
         static::saving(function ($task) {
+            // Keep the original workload estimate stable across repeated replans.
+            if ($task->baseline_planned_minutes === null && $task->planned_minutes !== null) {
+                $task->baseline_planned_minutes = (int) $task->planned_minutes;
+            }
             // Validate status enum
             if ($task->status && !in_array($task->status, self::getStatusValues())) {
                 throw new \InvalidArgumentException("Invalid status value. Allowed values: " . implode(', ', self::getStatusValues()));
