@@ -139,6 +139,71 @@ class StudyQuizApiTest extends TestCase
         ]);
     }
 
+    public function test_rejects_questions_not_assigned_to_the_quiz()
+    {
+        $student = User::factory()->create();
+        $student->assignRole('student');
+
+        $plan = StudyPlan::factory()->create(['student_id' => $student->id]);
+        $task = StudyPlanTask::factory()->create(['study_plan_id' => $plan->id]);
+        $quiz = StudyQuiz::create([
+            'study_plan_task_id' => $task->id,
+            'student_id' => $student->id,
+            'size' => 1,
+            'question_ids' => [],
+            'status' => 'pending',
+        ]);
+
+        $assigned = Question::factory()->create(['approved' => true]);
+        $unassigned = Question::factory()->create(['approved' => true]);
+        $assignedOption = QuestionOption::factory()->create(['question_id' => $assigned->id, 'is_correct' => true]);
+        QuestionOption::factory()->create(['question_id' => $unassigned->id, 'is_correct' => true]);
+        $quiz->update(['question_ids' => [$assigned->id]]);
+
+        $response = $this->actingAs($student, 'sanctum')->postJson("/api/study-quizzes/{$quiz->id}/submit", [
+            'answers' => [
+                ['question_id' => $unassigned->id, 'selected_option_id' => null],
+            ],
+        ]);
+
+        $response->assertStatus(422);
+        $this->assertDatabaseCount('study_quiz_answers', 0);
+        $this->assertDatabaseHas('study_quizzes', ['id' => $quiz->id, 'status' => 'pending']);
+    }
+
+    public function test_rejects_an_option_that_belongs_to_a_different_question()
+    {
+        $student = User::factory()->create();
+        $student->assignRole('student');
+
+        $plan = StudyPlan::factory()->create(['student_id' => $student->id]);
+        $task = StudyPlanTask::factory()->create(['study_plan_id' => $plan->id]);
+        $quiz = StudyQuiz::create([
+            'study_plan_task_id' => $task->id,
+            'student_id' => $student->id,
+            'size' => 1,
+            'status' => 'pending',
+        ]);
+
+        $question = Question::factory()->create(['approved' => true]);
+        $otherQuestion = Question::factory()->create(['approved' => true]);
+        $foreignOption = QuestionOption::factory()->create([
+            'question_id' => $otherQuestion->id,
+            'is_correct' => true,
+        ]);
+        $quiz->update(['question_ids' => [$question->id]]);
+
+        $response = $this->actingAs($student, 'sanctum')->postJson("/api/study-quizzes/{$quiz->id}/submit", [
+            'answers' => [
+                ['question_id' => $question->id, 'selected_option_id' => $foreignOption->id],
+            ],
+        ]);
+
+        $response->assertStatus(422);
+        $this->assertDatabaseCount('study_quiz_answers', 0);
+        $this->assertDatabaseHas('study_quizzes', ['id' => $quiz->id, 'status' => 'pending']);
+    }
+
     public function test_can_get_quiz_result()
     {
         $student = User::factory()->create();
