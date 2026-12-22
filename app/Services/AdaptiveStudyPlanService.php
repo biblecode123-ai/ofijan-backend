@@ -718,34 +718,46 @@ class AdaptiveStudyPlanService
                 $task->save();
             }
             $rescheduled = 0;
+            $slotCursor = 0;
 
-            foreach ($scheduledTasks as $index => $task) {
-                $slotIndex = (int) floor(($index * $slotCount) / max(1, $scheduledTasks->count()));
-                $slot = $slots[$slotIndex];
-                $start = Carbon::parse($slot['date'] . ' ' . $slot['start_time'], $timezone);
-                $end = Carbon::parse($slot['date'] . ' ' . $slot['end_time'], $timezone);
-                $slotMinutes = max(1, $start->diffInMinutes($end));
-                $baselineMinutes = max(1, (int) ($task->baseline_planned_minutes ?: $task->planned_minutes ?: $slotMinutes));
+            foreach ($scheduledTasks as $task) {
+                $baselineMinutes = max(1, (int) ($task->baseline_planned_minutes ?: $task->planned_minutes ?: 30));
                 $taskType = in_array($task->task_type, ['learn', 'practice', 'revision'], true) ? $task->task_type : null;
                 $typeEstimate = $taskType ? ($paceByType[$taskType] ?? null) : null;
                 $timeRatio = ($typeEstimate && ($typeEstimate['sample_count'] ?? 0) >= 3 && is_numeric($typeEstimate['median_time_ratio'] ?? null))
                     ? max(0.75, min(1.5, (float) $typeEstimate['median_time_ratio']))
                     : 1.0;
                 $plannedMinutes = max(5, (int) round($baselineMinutes * $timeRatio));
-                // Keep the personalized duration intact. If it no longer fits
-                // the available window, do not silently shorten the learning task.
-                if ($plannedMinutes > $slotMinutes) {
+
+                // Find the next real availability window that can hold the full
+                // personalized task. Never silently compress a task to fit.
+                $slot = null;
+                $start = null;
+                $taskEnd = null;
+                while ($slotCursor < $slotCount) {
+                    $candidate = $slots[$slotCursor++];
+                    $candidateStart = Carbon::parse($candidate['date'] . ' ' . $candidate['start_time'], $timezone);
+                    $candidateEnd = Carbon::parse($candidate['date'] . ' ' . $candidate['end_time'], $timezone);
+                    $candidateMinutes = max(1, $candidateStart->diffInMinutes($candidateEnd));
+                    if ($plannedMinutes <= $candidateMinutes) {
+                        $slot = $candidate;
+                        $start = $candidateStart;
+                        $taskEnd = $candidateStart->copy()->addMinutes($plannedMinutes);
+                        break;
+                    }
+                }
+
+                if ($slot === null) {
                     $task->status = 'missed';
                     $task->save();
+                    $unplacedTasks++;
                     continue;
                 }
-                $scheduledMinutes = $plannedMinutes;
-                $taskEnd = $start->copy()->addMinutes($scheduledMinutes);
 
                 $task->scheduled_date = $slot['date'];
                 $task->start_time = $start->format('H:i:s');
                 $task->end_time = $taskEnd->format('H:i:s');
-                $task->planned_minutes = $scheduledMinutes;
+                $task->planned_minutes = $plannedMinutes;
                 $task->status = 'pending';
                 $task->completed_at = null;
                 $task->sort_order = 1;
