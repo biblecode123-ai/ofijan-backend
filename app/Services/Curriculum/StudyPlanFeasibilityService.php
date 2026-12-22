@@ -68,6 +68,7 @@ class StudyPlanFeasibilityService
         if ($lastStudyDay->gte($today)) {
             $date = $today->copy();
             while ($date->lte($lastStudyDay)) {
+                $intervals = [];
                 foreach ($plan->availabilities as $availability) {
                     if ((int) $availability->day_of_week !== $date->dayOfWeek) continue;
                     $start = Carbon::parse($date->toDateString() . ' ' . $availability->start_time, $timezone);
@@ -76,9 +77,32 @@ class StudyPlanFeasibilityService
                         if ($end->lte($now)) continue;
                         if ($start->lt($now)) $start = $now->copy();
                     }
-                    $minutes = $start->diffInMinutes($end);
-                    if ($minutes > 0) $availableMinutes += $minutes;
+                    if ($end->gt($start)) $intervals[] = [$start, $end];
                 }
+
+                // Merge overlapping availability windows so duplicated or
+                // overlapping entries never inflate the student's capacity.
+                usort($intervals, fn ($a, $b) => $a[0]->getTimestamp() <=> $b[0]->getTimestamp());
+                $mergedStart = null;
+                $mergedEnd = null;
+                foreach ($intervals as [$start, $end]) {
+                    if ($mergedStart === null) {
+                        $mergedStart = $start;
+                        $mergedEnd = $end;
+                        continue;
+                    }
+                    if ($start->lte($mergedEnd)) {
+                        if ($end->gt($mergedEnd)) $mergedEnd = $end;
+                        continue;
+                    }
+                    $availableMinutes += $mergedStart->diffInMinutes($mergedEnd);
+                    $mergedStart = $start;
+                    $mergedEnd = $end;
+                }
+                if ($mergedStart !== null) {
+                    $availableMinutes += $mergedStart->diffInMinutes($mergedEnd);
+                }
+
                 $date->addDay();
             }
         }
