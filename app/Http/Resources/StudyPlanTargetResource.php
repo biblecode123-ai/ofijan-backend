@@ -22,7 +22,7 @@ class StudyPlanTargetResource extends JsonResource
             // Include related models if loaded
             'course' => $this->whenLoaded('course'),
             'chapter' => $this->whenLoaded('chapter'),
-            'topic' => $this->whenLoaded('topic'),
+            'topic' => $this->whenLoaded('topic', fn () => $this->topic ? array_merge($this->topic->toArray(), ['name' => $this->topic->topic_name]) : null),
             'subTopic' => $this->whenLoaded('subTopic'),
         ];
     }
