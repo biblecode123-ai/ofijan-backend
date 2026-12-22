@@ -25,23 +25,21 @@ class StudyPlanResource extends JsonResource
         $completedTasks = $tasks ? $tasks->where('status', 'completed')->count() : 0;
         $progress = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100, 1) : 0;
 
-        // Calculate duration in days
-        $startDate = $this->created_at;
-        $endDate = $this->exam_date;
-        $duration = 60;
-        if ($startDate && $endDate) {
-            $duration = (int) $startDate->diffInDays($endDate);
-        }
+        // Only report a duration when the student supplied an exam date.
+        $duration = ($this->created_at && $this->exam_date)
+            ? (int) $this->created_at->diffInDays($this->exam_date)
+            : null;
 
-        // Daily study goal calculation (in minutes)
-        $dailyStudyGoal = 120;
+        // Derive the average available session length from saved availability.
+        // Do not invent a default daily study goal when no schedule exists.
+        $dailyStudyGoal = null;
         if ($availabilities && $availabilities->isNotEmpty()) {
             $totalAvailMins = 0;
             foreach ($availabilities as $avail) {
                 if (!empty($avail->start_time) && !empty($avail->end_time)) {
                     $start = Carbon::parse($avail->start_time);
                     $end = Carbon::parse($avail->end_time);
-                    $totalAvailMins += $start->diffInMinutes($end);
+                    $totalAvailMins += max(0, $start->diffInMinutes($end));
                 }
             }
             if ($totalAvailMins > 0) {
@@ -65,101 +63,88 @@ class StudyPlanResource extends JsonResource
                 }
             }
         }
-        if (empty($selectedCourses) && $department) {
-            $selectedCourses[] = $department->name . ' Core Curriculum';
-        }
-
-        // Topics statistics
+        // Topic/chapter coverage is based on real curriculum targets and
+        // completed target IDs, not total task count.
         $topicTargets = $targets ? $targets->whereIn('target_type', ['topic', 'chapter']) : collect();
-        $totalTopics = max($topicTargets->count(), $totalTasks);
-        $topicsCompleted = $completedTasks;
+        $totalTopics = $topicTargets->count();
+        $topicTargetIds = $topicTargets->pluck('id')->all();
+        $topicsCompleted = $tasks
+            ? $tasks->where('status', 'completed')->whereIn('study_plan_target_id', $topicTargetIds)
+                ->pluck('study_plan_target_id')->unique()->count()
+            : 0;
         $topicsRemaining = max(0, $totalTopics - $topicsCompleted);
 
-        // Fetch Study Sessions metrics
+        // Fetch sessions and quizzes belonging only to this plan's tasks.
         $taskIds = $tasks ? $tasks->pluck('id') : collect();
-        $studySessions = StudySession::whereIn('study_plan_task_id', $taskIds)
-            ->orWhere('user_id', $this->student_id)
-            ->get();
+        $studySessions = StudySession::whereIn('study_plan_task_id', $taskIds)->get();
 
         $totalStudyMinutes = 0;
         foreach ($studySessions as $session) {
-            if ($session->duration_seconds) {
-                $totalStudyMinutes += (int) round($session->duration_seconds / 60);
+            if ($session->actual_minutes !== null) {
+                $totalStudyMinutes += max(0, (int) $session->actual_minutes);
             } elseif ($session->started_at && $session->ended_at) {
-                $totalStudyMinutes += (int) $session->started_at->diffInMinutes($session->ended_at);
+                $totalStudyMinutes += max(0, (int) $session->started_at->diffInMinutes($session->ended_at));
+            } elseif ($session->duration_seconds) {
+                $totalStudyMinutes += max(0, (int) round($session->duration_seconds / 60));
             }
         }
-        if ($totalStudyMinutes === 0 && $completedTasks > 0) {
-            $totalStudyMinutes = $completedTasks * 60; // fallback calculation: 60 mins per completed task
-        }
 
-        // Fetch Quizzes and Accuracy
+        // Accuracy is only reported from completed quiz attempts attached to
+        // these tasks. A completed timetable session is not quiz evidence.
         $quizzes = StudyQuiz::whereIn('study_plan_task_id', $taskIds)
-            ->orWhere('student_id', $this->student_id)
+            ->where('student_id', $this->student_id)
             ->where('status', 'completed')
             ->get();
 
-        $questionsAnswered = $quizzes->sum('size');
-        $questionsCorrect = $quizzes->sum('score');
-        if ($questionsAnswered === 0 && $completedTasks > 0) {
-            $questionsAnswered = $completedTasks * 5;
-            $questionsCorrect = (int) round($questionsAnswered * 0.85);
-        }
-        $averageScore = $questionsAnswered > 0 ? round(($questionsCorrect / $questionsAnswered) * 100, 1) : 0.0;
+        $questionsAnswered = (int) $quizzes->sum('size');
+        $questionsCorrect = (int) $quizzes->sum('score');
+        $averageScore = $questionsAnswered > 0
+            ? round(($questionsCorrect / $questionsAnswered) * 100, 1)
+            : null;
 
-        // Current Streak calculation
+        // Current streak is based only on recorded sessions for this plan.
+        $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
+        $today = Carbon::now($timezone)->startOfDay();
+        $sessionDates = $studySessions
+            ->filter(fn ($session) => !empty($session->started_at))
+            ->map(fn ($session) => Carbon::parse($session->started_at, $timezone)->toDateString())
+            ->unique()
+            ->sortDesc()
+            ->values();
+
         $currentStreak = 0;
-        if ($this->student_id) {
-            $dates = StudySession::where('user_id', $this->student_id)
-                ->whereNotNull('started_at')
-                ->selectRaw('DATE(started_at) as session_date')
-                ->groupBy('session_date')
-                ->orderBy('session_date', 'desc')
-                ->pluck('session_date');
-
-            if ($dates->isNotEmpty()) {
-                $checkDate = Carbon::today();
-                foreach ($dates as $dateStr) {
-                    $d = Carbon::parse($dateStr);
-                    if ($d->isToday() || $d->isYesterday() || $d->diffInDays($checkDate) <= 1) {
-                        $currentStreak++;
-                        $checkDate = $d->copy()->subDay();
-                    } else {
+        if ($sessionDates->isNotEmpty()) {
+            $expectedDate = Carbon::parse($sessionDates->first(), $timezone)->startOfDay();
+            if ($expectedDate->lt($today->copy()->subDay())) {
+                $expectedDate = null;
+            } else {
+                foreach ($sessionDates as $sessionDate) {
+                    if (!$expectedDate || $sessionDate !== $expectedDate->toDateString()) {
                         break;
                     }
+                    $currentStreak++;
+                    $expectedDate->subDay();
                 }
             }
         }
-        if ($currentStreak === 0 && $completedTasks > 0) {
-            $currentStreak = min($completedTasks, 5);
-        }
 
-        // Institution & Department names
-        $departmentName = $department?->name ?? $student?->department?->name ?? 'General Department';
-        $institutionName = $student?->university?->name_en ?? $student?->university?->name ?? 'Addis Ababa University';
+        // Leave missing profile relations empty instead of inventing an institution.
+        $departmentName = $department?->name ?? $student?->department?->name;
+        $institutionName = $student?->university?->name_en ?? $student?->university?->name;
 
         // Last activity details
-        $lastTopicStudied = 'N/A';
-        if ($tasks && $tasks->isNotEmpty()) {
-            $latestCompletedTask = $tasks->where('status', 'completed')->sortByDesc('updated_at')->first();
-            if ($latestCompletedTask) {
-                $lastTopicStudied = $latestCompletedTask->title;
-            } elseif ($tasks->first()) {
-                $lastTopicStudied = $tasks->first()->title;
-            }
-        }
+        $latestCompletedTask = $tasks
+            ? $tasks->where('status', 'completed')->sortByDesc('updated_at')->first()
+            : null;
+        $lastTopicStudied = $latestCompletedTask?->title;
 
-        $lastQuestionAttempted = 'N/A';
-        if ($quizzes->isNotEmpty()) {
-            $latestQuiz = $quizzes->sortByDesc('created_at')->first();
-            $lastQuestionAttempted = "Quiz #{$latestQuiz->id} ({$latestQuiz->score}/{$latestQuiz->size} correct)";
-        }
+        $latestQuiz = $quizzes->sortByDesc('created_at')->first();
+        $lastQuestionAttempted = $latestQuiz
+            ? "Quiz #{$latestQuiz->id} ({$latestQuiz->score}/{$latestQuiz->size} correct)"
+            : null;
 
-        $lastLogin = $student?->updated_at ? $student->updated_at->format('Y-m-d H:i:s') : null;
-        $lastActivityLog = UserActivityLog::where('user_id', $this->student_id)->latest('created_at')->first();
-        if ($lastActivityLog) {
-            $lastLogin = $lastActivityLog->created_at->format('Y-m-d H:i:s');
-        }
+        // Profile update timestamps are not reliable login timestamps.
+        $lastLogin = null;
 
         $lastStudySession = null;
         if ($studySessions->isNotEmpty()) {
@@ -228,9 +213,7 @@ class StudyPlanResource extends JsonResource
             'total_study_minutes' => (int) $totalStudyMinutes,
             'total_study_hours' => round($totalStudyMinutes / 60, 1),
             'current_streak' => (int) $currentStreak,
-            'est_completion' => $this->exam_date 
-                ? $this->exam_date->format('Y-m-d') 
-                : ($this->created_at ? $this->created_at->addDays($duration)->format('Y-m-d') : null),
+            'est_completion' => $this->exam_date ? $this->exam_date->format('Y-m-d') : null,
             
             // Recent Activity
             'last_activity' => $this->updated_at ? $this->updated_at->format('Y-m-d H:i:s') : null,
