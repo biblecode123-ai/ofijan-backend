@@ -82,11 +82,35 @@ class AdaptiveStudyPlanService
         $courseWeights = [];
         if ($blueprint) {
             $courseWeights = BlueprintArea::where('blueprint_id', $blueprint->id)
+                ->where('is_active', true)
                 ->whereNotNull('course_id')
                 ->get()
                 ->groupBy('course_id')
                 ->map(fn ($rows) => round((float) $rows->sum('weight_percentage'), 2))
                 ->all();
+
+            if (empty(array_filter($courseWeights))) {
+                $legacyCourses = \App\Models\BlueprintCourse::whereHas('theme', fn ($query) =>
+                    $query->where('blueprint_id', $blueprint->id)
+                )->with('theme')->get();
+
+                foreach ($legacyCourses as $row) {
+                    $themeShare = max(0, (float) ($row->theme?->theme_share_percentage ?? 100));
+                    $courseShare = max(0, (float) $row->weight_percentage);
+                    $courseWeights[$row->course_id] = ($courseWeights[$row->course_id] ?? 0)
+                        + round(($themeShare * $courseShare) / 100, 2);
+                }
+            }
+
+            if (empty(array_filter($courseWeights))) {
+                $legacyItems = \App\Models\BlueprintItem::where('blueprint_id', $blueprint->id)->get();
+                foreach ($legacyItems as $item) {
+                    $weight = $item->weight_percentage !== null
+                        ? max(0, (float) $item->weight_percentage)
+                        : max(0, (float) $item->question_count);
+                    $courseWeights[$item->course_id] = ($courseWeights[$item->course_id] ?? 0) + $weight;
+                }
+            }
         }
 
         return [
