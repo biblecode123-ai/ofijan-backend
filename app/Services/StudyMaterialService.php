@@ -88,19 +88,25 @@ class StudyMaterialService
      * @param int $limit
      * @return \Illuminate\Database\Eloquent\Collection
      */
-    public function getRecommendedMaterials(StudyPlanTarget $target, int $limit = 10)
+    /**
+     * Get recommended materials for a target, restricted to what the student
+     * is allowed to discover. The same audience and department rules used by
+     * the student media endpoints apply here as well.
+     */
+    public function getRecommendedMaterials(StudyPlanTarget $target, int $limit = 10, ?User $user = null)
     {
+        $user = $user ?? auth()->user();
         $materials = collect();
-        
+
         // Priority 1: SubTopic level (most specific)
         if ($target->sub_topic_id) {
-            $subTopicMaterials = StudyMaterial::where('sub_topic_id', $target->sub_topic_id)
-                ->where('is_active', true)
+            $subTopicMaterials = $this->recommendedMaterialsQuery($user)
+                ->where('sub_topic_id', $target->sub_topic_id)
                 ->orderBy('is_recommended', 'desc')
                 ->orderBy('rating', 'desc')
                 ->limit($limit)
                 ->get();
-            
+
             $materials = $materials->concat($subTopicMaterials);
         }
 
@@ -108,15 +114,15 @@ class StudyMaterialService
         if ($target->topic_id && $materials->count() < $limit) {
             $remaining = $limit - $materials->count();
             $existingIds = $materials->pluck('id')->toArray();
-            
-            $topicMaterials = StudyMaterial::where('topic_id', $target->topic_id)
-                ->where('is_active', true)
+
+            $topicMaterials = $this->recommendedMaterialsQuery($user)
+                ->where('topic_id', $target->topic_id)
                 ->whereNotIn('id', $existingIds)
                 ->orderBy('is_recommended', 'desc')
                 ->orderBy('rating', 'desc')
                 ->limit($remaining)
                 ->get();
-            
+
             $materials = $materials->concat($topicMaterials);
         }
 
@@ -124,15 +130,15 @@ class StudyMaterialService
         if ($target->chapter_id && $materials->count() < $limit) {
             $remaining = $limit - $materials->count();
             $existingIds = $materials->pluck('id')->toArray();
-            
-            $chapterMaterials = StudyMaterial::where('chapter_id', $target->chapter_id)
-                ->where('is_active', true)
+
+            $chapterMaterials = $this->recommendedMaterialsQuery($user)
+                ->where('chapter_id', $target->chapter_id)
                 ->whereNotIn('id', $existingIds)
                 ->orderBy('is_recommended', 'desc')
                 ->orderBy('rating', 'desc')
                 ->limit($remaining)
                 ->get();
-            
+
             $materials = $materials->concat($chapterMaterials);
         }
 
@@ -140,19 +146,36 @@ class StudyMaterialService
         if ($target->course_id && $materials->count() < $limit) {
             $remaining = $limit - $materials->count();
             $existingIds = $materials->pluck('id')->toArray();
-            
-            $courseMaterials = StudyMaterial::where('course_id', $target->course_id)
-                ->where('is_active', true)
+
+            $courseMaterials = $this->recommendedMaterialsQuery($user)
+                ->where('course_id', $target->course_id)
                 ->whereNotIn('id', $existingIds)
                 ->orderBy('is_recommended', 'desc')
                 ->orderBy('rating', 'desc')
                 ->limit($remaining)
                 ->get();
-            
+
             $materials = $materials->concat($courseMaterials);
         }
 
         return $materials;
+    }
+
+    /**
+     * Start with active, published resources and apply the canonical audience
+     * and department filter before adding curriculum-specific constraints.
+     */
+    private function recommendedMaterialsQuery(?User $user)
+    {
+        $query = StudyMaterial::query()
+            ->where('is_active', true)
+            ->where(function ($status) {
+                $status->whereNull('status')->orWhere('status', 'published');
+            });
+
+        EntitlementService::applyAudienceFilter($query, $user);
+
+        return $query;
     }
 
     /**
