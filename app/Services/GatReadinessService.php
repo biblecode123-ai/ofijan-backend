@@ -7,7 +7,6 @@ use Illuminate\Support\Str;
 
 class GatReadinessService
 {
-    private const CATEGORY_SLUG = 'gat';
     private const MIN_TIMED_ATTEMPTS = 3;
     private const MIN_ANSWERED_QUESTIONS = 30;
 
@@ -22,7 +21,15 @@ class GatReadinessService
             ->where('user_id', $studentId)
             ->where('status', 'completed')
             ->where('mode', 'test')
-            ->whereHas('exam.category', fn ($query) => $query->where('slug', self::CATEGORY_SLUG))
+            ->whereHas('exam', function ($query) {
+                $gatCategoryId = (int) config('exam_categories.gat_category_id', 7);
+                $query->where('category_id', $gatCategoryId)
+                    // Legacy NGAT records were sometimes saved under Exit Exam
+                    // but assigned to a department explicitly named for GAT.
+                    // Keep those attempts visible until their category is fixed.
+                    ->orWhereHas('department', fn ($department) => $department
+                        ->whereRaw('LOWER(name) LIKE ?', ['%graduate admission test%']));
+            })
             ->with([
                 'exam:id,exam_title,category_id,total_time',
                 'exam.category:id,slug,time_limit_unit_seconds',
