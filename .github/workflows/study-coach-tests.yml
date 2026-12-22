@@ -41,6 +41,7 @@ on:
       - "app/Services/StudyMaterialService.php"
       - "app/Services/StudyPlanService.php"
       - "app/Services/AdaptiveStudyPlanService.php"
+      - "app/Models/StudyPlanTask.php"
       - "app/Services/PerformanceAggregationService.php"
       - "app/Services/Curriculum/StudyPlanFeasibilityService.php"
       - "app/Services/StudyPlan/TaskReminderService.php"
