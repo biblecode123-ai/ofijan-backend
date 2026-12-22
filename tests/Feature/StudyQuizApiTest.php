@@ -210,8 +210,10 @@ class StudyQuizApiTest extends TestCase
         $student = User::factory()->create();
         $student->assignRole('student');
 
+        $plan = StudyPlan::factory()->create(['student_id' => $student->id]);
+        $task = StudyPlanTask::factory()->create(['study_plan_id' => $plan->id]);
         $quiz = StudyQuiz::create([
-            'study_plan_task_id' => 1, // Doesn't matter for this test
+            'study_plan_task_id' => $task->id,
             'student_id' => $student->id,
             'size' => 1,
             'score' => 1,
