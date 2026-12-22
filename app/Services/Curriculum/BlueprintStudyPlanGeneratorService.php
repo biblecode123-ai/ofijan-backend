@@ -694,16 +694,36 @@ class BlueprintStudyPlanGeneratorService
 
         $slots = collect();
         $date  = $start->copy();
+        $now = Carbon::now($timezone);
 
         while ($date->lte($end)) {
             $dayOfWeek = $date->dayOfWeek;
 
             if ($availabilities->has($dayOfWeek)) {
                 foreach ($availabilities[$dayOfWeek] as $avail) {
+                    $slotStart = Carbon::parse($date->toDateString() . ' ' . $avail->start_time, $timezone);
+                    $slotEnd = Carbon::parse($date->toDateString() . ' ' . $avail->end_time, $timezone);
+
+                    // Do not schedule work in a session that has already
+                    // ended today. A partially elapsed window may be used
+                    // from the current local time onward.
+                    if ($date->isSameDay($now)) {
+                        if ($slotEnd->lte($now)) {
+                            continue;
+                        }
+                        if ($slotStart->lt($now)) {
+                            $slotStart = $now->copy();
+                        }
+                    }
+
+                    if ($slotEnd->lte($slotStart)) {
+                        continue;
+                    }
+
                     $slots->push([
-                        'date'       => $date->toDateString(),
-                        'start_time' => $avail->start_time,
-                        'end_time'   => $avail->end_time,
+                        'date' => $date->toDateString(),
+                        'start_time' => $slotStart->format('H:i:s'),
+                        'end_time' => $slotEnd->format('H:i:s'),
                     ]);
                 }
             }
