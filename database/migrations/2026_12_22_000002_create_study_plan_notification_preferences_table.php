@@ -21,8 +21,6 @@ return new class extends Migration
             $table->unsignedSmallInteger('reminder_lead_minutes')->default(15);
             $table->time('quiet_hours_start')->nullable();
             $table->time('quiet_hours_end')->nullable();
-            $table->boolean('daily_summary_enabled')->default(true);
-            $table->boolean('weekly_summary_enabled')->default(true);
             $table->timestamps();
         });
     }
