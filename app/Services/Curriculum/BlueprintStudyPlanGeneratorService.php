@@ -157,10 +157,17 @@ class BlueprintStudyPlanGeneratorService
     private function buildSlots(StudyPlan $plan): Collection
     {
         $availabilities = $plan->availabilities->groupBy('day_of_week');
-        $start          = Carbon::today();
-        $end            = $plan->exam_date
-            ? Carbon::parse($plan->exam_date)->subDay()
-            : Carbon::today()->addDays(30);
+        // Study-plan dates are calendar dates, not UTC timestamps. Use the
+        // platform's student timezone so a student in Ethiopia does not see
+        // today's sessions shifted to yesterday around local midnight.
+        $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
+        $start = Carbon::now($timezone)->startOfDay();
+        $examDate = $plan->exam_date
+            ? Carbon::parse($plan->exam_date->format('Y-m-d'), $timezone)->startOfDay()
+            : null;
+        $end = $examDate
+            ? $examDate->copy()->subDay()
+            : $start->copy()->addDays(30);
 
         if ($end->lt($start)) {
             return collect();
