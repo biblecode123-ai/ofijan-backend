@@ -314,7 +314,7 @@ class BlueprintStudyPlanGeneratorService
                     $weight = max(1, (int) $competency->question_count);
 
                     if ($competency->sub_topic_id) {
-                        $subTopic = \App\Models\SubTopic::with('topic')->find($competency->sub_topic_id);
+                        $subTopic = \App\Models\SubTopic::with('topic')->where('is_active', true)->find($competency->sub_topic_id);
                         if ($subTopic) {
                             $addCandidate(
                                 'sub_topic',
@@ -326,7 +326,7 @@ class BlueprintStudyPlanGeneratorService
                             );
                         }
                     } elseif ($competency->topic_id) {
-                        $topic = Topic::find($competency->topic_id);
+                        $topic = Topic::where('is_active', true)->find($competency->topic_id);
                         if ($topic) {
                             $addCandidate(
                                 'topic',
@@ -363,13 +363,13 @@ class BlueprintStudyPlanGeneratorService
                 foreach (($legacyOutcomesByCourse[$course->id] ?? collect()) as $outcome) {
                     $weight = max(0.0001, (float) $outcome->outcome_share_percentage);
                     if ($outcome->subtopic_id) {
-                        $subTopic = \App\Models\SubTopic::with('topic')->find($outcome->subtopic_id);
+                        $subTopic = \App\Models\SubTopic::with('topic')->where('is_active', true)->find($outcome->subtopic_id);
                         if ($subTopic) {
                             $addCandidate('sub_topic', (int) $subTopic->id, $subTopic->topic_id ? (int) $subTopic->topic_id : null,
                                 $subTopic->name ?: ($subTopic->title ?: 'Subtopic'), 'Blueprint outcome: ' . $outcome->objective_statement, $weight);
                         }
                     } elseif ($outcome->topic_id) {
-                        $topic = Topic::find($outcome->topic_id);
+                        $topic = Topic::where('is_active', true)->find($outcome->topic_id);
                         if ($topic) {
                             $addCandidate('topic', (int) $topic->id, (int) $topic->id, $topic->topic_name,
                                 'Blueprint outcome: ' . $outcome->objective_statement, $weight);
