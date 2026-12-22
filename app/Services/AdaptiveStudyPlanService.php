@@ -228,6 +228,24 @@ class AdaptiveStudyPlanService
      */
     private function mockExamInsights(StudyPlan $plan, $courseIds, array $courseWeights): array
     {
+        if ($plan->purpose !== 'exit_exam') {
+            return [
+                'status' => 'not_applicable',
+                'label' => 'Exit Exam practice analysis only',
+                'attempt_count' => 0,
+                'average_score' => null,
+                'latest_score' => null,
+                'score_trend' => 'not_available',
+                'score_change' => null,
+                'timed_attempts' => 0,
+                'time_limit_adherence_percentage' => null,
+                'average_time_used_percentage' => null,
+                'course_performance' => [],
+                'recent_attempts' => [],
+                'reason' => 'Timed mock exam analysis is currently designed for Exit Exam study plans.',
+            ];
+        }
+
         $attempts = ExamAttempt::query()
             ->with(['exam.category', 'exam.course'])
             ->where('user_id', $plan->student_id)
