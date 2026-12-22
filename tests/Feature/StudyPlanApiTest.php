@@ -404,6 +404,22 @@ class StudyPlanApiTest extends TestCase
             'is_correct' => true,
         ]);
 
+        $unfinishedQuiz = StudyQuiz::create([
+            'study_plan_task_id' => $task->id,
+            'student_id' => $this->student->id,
+            'size' => 5,
+            'score' => null,
+            'status' => 'pending',
+        ]);
+        foreach ($questions as $question) {
+            StudyQuizAnswer::create([
+                'study_quiz_id' => $unfinishedQuiz->id,
+                'question_id' => $question->id,
+                'selected_option_id' => null,
+                'is_correct' => false,
+            ]);
+        }
+
         $this->actingAs($this->student, 'sanctum')
             ->getJson('/api/v1/study-plans/'.$plan->id.'/adaptive-summary')
             ->assertOk()
