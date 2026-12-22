@@ -148,6 +148,7 @@ class StudyQuizController extends Controller
             }
 
             $score = 0;
+            $validatedAnswers = [];
             foreach ($answerRows as $answerData) {
                 $questionId = (int) $answerData['question_id'];
                 $question = $questions->get($questionId);
@@ -168,12 +169,16 @@ class StudyQuizController extends Controller
                     $score++;
                 }
 
-                StudyQuizAnswer::create([
+                $validatedAnswers[] = [
                     'study_quiz_id' => $quiz->id,
                     'question_id' => $questionId,
                     'selected_option_id' => $selectedOptionId,
                     'is_correct' => $isCorrect,
-                ]);
+                ];
+            }
+
+            foreach ($validatedAnswers as $answer) {
+                StudyQuizAnswer::create($answer);
             }
 
             $quiz->update([
