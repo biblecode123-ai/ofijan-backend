@@ -296,7 +296,12 @@ class AdaptiveStudyPlanService
             // missed until the student adds time or extends the exam window.
             $orderedTasks = $tasks->values();
             $scheduledTasks = $orderedTasks->take($slotCount)->values();
-            $unplacedTasks = max(0, $orderedTasks->count() - $scheduledTasks->count());
+            $unplacedCollection = $orderedTasks->slice($scheduledTasks->count())->values();
+            $unplacedTasks = $unplacedCollection->count();
+            foreach ($unplacedCollection as $task) {
+                $task->status = 'missed';
+                $task->save();
+            }
             $rescheduled = 0;
 
             foreach ($scheduledTasks as $index => $task) {
