@@ -41,13 +41,12 @@ class StudyQuizController extends Controller
         // question must have at least two options and exactly one correct one.
         $query = Question::query()
             ->where('approved', true)
-            ->whereHas('options')
-            ->withCount('options')
-            ->withCount([
-                'options as correct_options_count' => fn ($options) => $options->where('is_correct', true),
-            ])
-            ->having('options_count', '>=', 2)
-            ->having('correct_options_count', '=', 1);
+            ->whereRaw(
+                '(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id) >= 2'
+            )
+            ->whereRaw(
+                '(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id AND question_options.is_correct = 1) = 1'
+            );
 
         if ($target->sub_topic_id) {
             $query->where('sub_topic_id', $target->sub_topic_id);
