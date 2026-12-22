@@ -62,7 +62,7 @@ class StudyPlanTargetController extends Controller
         return response()->json(['message' => 'Study plan target deleted successfully.']);
     }
     /** Only the owner or an administrator may access a student's plan. */
-    private function canAccess(\\App\\Models\\StudyPlan $studyPlan): bool
+    private function canAccess(\App\Models\StudyPlan $studyPlan): bool
     {
         $user = auth()->user();
         return $user !== null && (
