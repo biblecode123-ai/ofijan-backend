@@ -73,7 +73,19 @@ class StudyPlanApiTest extends TestCase
 
         $response->assertStatus(201)
                  ->assertJsonPath('data.purpose', 'entrance_exam')
-                 ->assertJsonPath('data.stream', 'Natural Science');
+                 ->assertJsonPath('data.stream', 'Natural Science')
+                 ->assertJsonStructure([
+                     'feasibility' => [
+                         'status',
+                         'message',
+                         'curriculum_units_estimated',
+                         'required_minutes_estimated',
+                         'available_minutes',
+                         'usable_minutes_after_buffer',
+                         'capacity_ratio',
+                         'recommendation',
+                     ],
+                 ]);
 
         $this->assertDatabaseHas('study_plans', [
             'student_id' => $this->student->id,
