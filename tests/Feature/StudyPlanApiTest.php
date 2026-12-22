@@ -176,4 +176,32 @@ class StudyPlanApiTest extends TestCase
         $response->assertStatus(200)
                  ->assertJsonCount(3, 'data');
     }
+
+    public function test_student_can_read_and_update_study_notification_preferences()
+    {
+        $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/study-plan-notification-preferences')
+            ->assertOk()
+            ->assertJsonPath('data.reminders_enabled', true)
+            ->assertJsonPath('data.reminder_lead_minutes', 15);
+
+        $this->actingAs($this->student, 'sanctum')
+            ->putJson('/api/v1/study-plan-notification-preferences', [
+                'reminders_enabled' => false,
+                'missed_task_enabled' => true,
+                'reminder_lead_minutes' => 30,
+                'quiet_hours_start' => '22:00',
+                'quiet_hours_end' => '06:00',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.reminders_enabled', false)
+            ->assertJsonPath('data.reminder_lead_minutes', 30)
+            ->assertJsonPath('data.quiet_hours_start', '22:00:00');
+
+        $this->assertDatabaseHas('study_plan_notification_preferences', [
+            'user_id' => $this->student->id,
+            'reminders_enabled' => false,
+            'reminder_lead_minutes' => 30,
+        ]);
+    }
 }
