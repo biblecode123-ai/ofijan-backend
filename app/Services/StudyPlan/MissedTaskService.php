@@ -2,80 +2,71 @@
 
 namespace App\Services\StudyPlan;
 
-use App\Models\StudyPlanTask;
 use App\Models\StudyPlanNotification;
+use App\Models\StudyPlanNotificationPreference;
+use App\Models\StudyPlanTask;
 use Carbon\Carbon;
 
 class MissedTaskService
 {
-    /**
-     * Process missed tasks and send notifications.
-     *
-     * @return int Number of notifications sent
-     */
     public function processMissedTasks(): int
     {
-        $now = Carbon::now();
+        $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
+        $now = Carbon::now($timezone);
 
-        // Find tasks where end time has passed and status is not completed
         $tasks = StudyPlanTask::with(['studyPlan.student'])
-            ->where('status', '!=', 'completed')
+            ->whereIn('status', ['pending', 'in_progress'])
             ->where(function ($query) use ($now) {
                 $query->whereDate('scheduled_date', '<', $now->toDateString())
-                      ->orWhere(function ($q) use ($now) {
-                          $q->whereDate('scheduled_date', $now->toDateString())
+                    ->orWhere(function ($today) use ($now) {
+                        $today->whereDate('scheduled_date', $now->toDateString())
                             ->whereTime('end_time', '<', $now->toTimeString());
-                      });
+                    });
             })
             ->get();
 
         $count = 0;
         foreach ($tasks as $task) {
             $studyPlan = $task->studyPlan;
-            if (!$studyPlan || !$studyPlan->student) {
-                continue;
-            }
+            if (!$studyPlan || !$studyPlan->student) continue;
 
-            // Check if missed notification already sent
             $existingMissed = StudyPlanNotification::where('study_plan_task_id', $task->id)
                 ->where('type', 'missed')
                 ->exists();
+            if ($existingMissed) continue;
 
-            if ($existingMissed) {
-                continue;
-            }
-
-            // Update task status to missed
+            // Mark the task missed regardless of notification preferences so
+            // progress and recovery logic remain accurate.
             $task->update(['status' => 'missed']);
+            $preference = StudyPlanNotificationPreference::where('user_id', $studyPlan->student_id)->first();
 
-            // Create missed notification
-            StudyPlanNotification::create([
-                'user_id' => $studyPlan->student_id,
-                'study_plan_id' => $studyPlan->id,
-                'study_plan_task_id' => $task->id,
-                'type' => 'missed',
-                'title' => 'Missed Study Task: ' . $task->title,
-                'message' => "It looks like you missed your task '{$task->title}'. Would you like to reschedule it?",
-                'is_read' => false,
-                'data' => [
-                    'scheduled_date' => $task->scheduled_date,
-                    'end_time' => $task->end_time,
-                ],
-            ]);
+            if (!$preference || ($preference->in_app_enabled && $preference->missed_task_enabled)) {
+                StudyPlanNotification::create([
+                    'user_id' => $studyPlan->student_id,
+                    'study_plan_id' => $studyPlan->id,
+                    'study_plan_task_id' => $task->id,
+                    'type' => 'missed',
+                    'title' => 'Missed Study Task: ' . $task->title,
+                    'message' => "You missed '{$task->title}'. Your study plan may need an adjustment.",
+                    'is_read' => false,
+                    'data' => [
+                        'scheduled_date' => $task->scheduled_date?->toDateString(),
+                        'end_time' => $task->end_time,
+                        'suggested_action' => 'review_and_replan',
+                    ],
+                ]);
 
-            // Create suggestion notification to reschedule
-            StudyPlanNotification::create([
-                'user_id' => $studyPlan->student_id,
-                'study_plan_id' => $studyPlan->id,
-                'study_plan_task_id' => $task->id,
-                'type' => 'suggestion',
-                'title' => 'Reschedule Task: ' . $task->title,
-                'message' => "We suggest rescheduling your missed task '{$task->title}' to keep your study plan on track.",
-                'is_read' => false,
-                'data' => [
-                    'suggested_action' => 'reschedule',
-                ],
-            ]);
+                StudyPlanNotification::create([
+                    'user_id' => $studyPlan->student_id,
+                    'study_plan_id' => $studyPlan->id,
+                    'study_plan_task_id' => $task->id,
+                    'type' => 'suggestion',
+                    'title' => 'Review your study schedule',
+                    'message' => "Review the remaining workload and reschedule '{$task->title}' if it is still important.",
+                    'is_read' => false,
+                    'data' => ['suggested_action' => 'review_and_replan'],
+                ]);
+            }
 
             $count++;
         }
