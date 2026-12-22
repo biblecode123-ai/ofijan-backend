@@ -108,10 +108,13 @@ class StudyPlanController extends Controller
             'availabilities', 'tasks.target.course', 'tasks.target.chapter', 'tasks.target.topic', 'tasks.target.subTopic',
         ]);
 
+        $feasibility = app(\\App\\Services\\Curriculum\\StudyPlanFeasibilityService::class)->assess($studyPlan);
+
         return response()->json([
             'success' => true,
             'message' => 'Study plan created successfully',
             'data'    => new StudyPlanResource($studyPlan),
+            'feasibility' => $feasibility,
         ], 201);
     }
 
