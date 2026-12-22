@@ -75,7 +75,7 @@ class StudyPlanAvailabilityController extends Controller
         $availability = StudyPlanAvailability::findOrFail($id);
         
         $studyPlan = $availability->studyPlan;
-        if (auth()->user()->role === 'student' && $studyPlan->student_id !== auth()->id()) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
