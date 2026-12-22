@@ -8,7 +8,11 @@ use App\Models\BlueprintCompetency;
 use App\Models\Chapter;
 use App\Models\Course;
 use App\Models\Department;
+use App\Models\Question;
 use App\Models\StudentTopicPerformance;
+use App\Models\StudyQuiz;
+use App\Models\StudyQuizAnswer;
+use App\Models\SubTopic;
 use App\Models\StudyPlan;
 use App\Models\StudyPlanAvailability;
 use App\Models\StudyPlanTarget;
@@ -16,6 +20,7 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Services\AdaptiveStudyPlanService;
 use App\Services\Curriculum\BlueprintStudyPlanGeneratorService;
+use App\Services\PerformanceAggregationService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -104,6 +109,66 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertTrue($tasks->every(fn ($task) => (int) $task->study_plan_target_id === (int) $topicTarget->id));
         $this->assertSame(['learn', 'practice', 'revision'], $tasks->pluck('task_type')->unique()->sort()->values()->all());
         $this->assertGreaterThan(0, (float) $tasks->first()->blueprint_weight);
+    }
+
+    public function test_subtopic_quiz_answers_update_parent_topic_mastery(): void
+    {
+        $student = User::factory()->create();
+        $course = Course::create([
+            'code' => 'SUB-' . uniqid(),
+            'name' => 'Subtopic Evidence Course',
+            'is_active' => true,
+        ]);
+        $department = Department::factory()->create();
+        $department->courses()->attach($course->id);
+
+        $chapter = Chapter::create([
+            'course_id' => $course->id,
+            'name' => 'Subtopic Chapter',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+        $topic = Topic::create([
+            'chapter_id' => $chapter->id,
+            'topic_name' => 'Parent Topic',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+        $subTopic = SubTopic::create([
+            'topic_id' => $topic->id,
+            'name' => 'Child Subtopic',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+
+        $question = Question::factory()->create([
+            'topic_id' => null,
+            'sub_topic_id' => $subTopic->id,
+            'approved' => true,
+        ]);
+        $quiz = StudyQuiz::create([
+            'study_plan_task_id' => null,
+            'student_id' => $student->id,
+            'size' => 1,
+            'score' => 1,
+            'status' => 'completed',
+        ]);
+        StudyQuizAnswer::create([
+            'study_quiz_id' => $quiz->id,
+            'question_id' => $question->id,
+            'selected_option_id' => null,
+            'is_correct' => true,
+        ]);
+
+        app(PerformanceAggregationService::class)->updateFromQuiz($quiz);
+
+        $this->assertDatabaseHas('student_topic_performance', [
+            'student_id' => $student->id,
+            'topic_id' => $topic->id,
+            'total_questions' => 1,
+            'correct_answers' => 1,
+            'wrong_answers' => 0,
+        ]);
     }
 
     public function test_adaptive_summary_only_flags_topics_with_enough_measured_questions(): void
