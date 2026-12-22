@@ -369,12 +369,12 @@ class StudyPlanApiTest extends TestCase
             ]);
         }
 
-        foreach ([10, 7, 4] as $daysAgo) {
+        foreach ([18, 15, 12, 10, 7, 4] as $daysAgo) {
             $quiz = StudyQuiz::create([
                 'study_plan_task_id' => $task->id,
                 'student_id' => $this->student->id,
                 'size' => 5,
-                'score' => 2,
+                'score' => $daysAgo >= 12 ? 4 : 2,
                 'status' => 'completed',
             ]);
             DB::table('study_quizzes')->where('id', $quiz->id)->update([
@@ -386,7 +386,7 @@ class StudyPlanApiTest extends TestCase
                     'study_quiz_id' => $quiz->id,
                     'question_id' => $question->id,
                     'selected_option_id' => null,
-                    'is_correct' => $index < 2,
+                    'is_correct' => $index < ($daysAgo >= 12 ? 4 : 2),
                 ]);
             }
         }
@@ -398,8 +398,11 @@ class StudyPlanApiTest extends TestCase
             ->assertJsonPath('data.revision_insights.topics_with_practice_evidence', 1)
             ->assertJsonPath('data.revision_insights.topics_due', 1)
             ->assertJsonPath('data.revision_insights.recommendations.0.topic_id', $topicId)
-            ->assertJsonPath('data.revision_insights.recommendations.0.attempt_count', 3)
+            ->assertJsonPath('data.revision_insights.recommendations.0.attempt_count', 6)
             ->assertJsonPath('data.revision_insights.recommendations.0.latest_accuracy', 40)
+            ->assertJsonPath('data.revision_insights.recommendations.0.recent_accuracy', 40)
+            ->assertJsonPath('data.revision_insights.recommendations.0.accuracy_change', -40)
+            ->assertJsonPath('data.revision_insights.recommendations.0.accuracy_trend', 'declining')
             ->assertJsonPath('data.revision_insights.recommendations.0.due', true);
 
         $plan->availabilities()->create([
