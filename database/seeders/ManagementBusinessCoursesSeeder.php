@@ -38,21 +38,17 @@ class ManagementBusinessCoursesSeeder extends Seeder
             }
 
             foreach ($this->courses() as $courseData) {
+                $cleanCode = trim($courseData['code']);
                 $course = Course::query()
-                    ->where('code', $courseData['code'])
+                    ->where('code', $cleanCode)
+                    ->orWhere('code', str_replace(' ', '', $cleanCode))
+                    ->orWhere('code', str_replace('-', ' ', $cleanCode))
                     ->first();
 
                 if (!$course) {
                     $sameName = Course::query()
                         ->whereRaw('LOWER(TRIM(name)) = ?', [Str::lower($courseData['name'])])
                         ->get();
-
-                    if ($sameName->count() > 1) {
-                        throw new RuntimeException(
-                            'Multiple courses named "' . $courseData['name']
-                            . '" exist. Resolve the duplicate before seeding.'
-                        );
-                    }
 
                     $course = $sameName->first() ?: new Course();
                 }
