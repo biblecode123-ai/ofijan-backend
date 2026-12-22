@@ -191,6 +191,7 @@ class BlueprintStudyPlanGeneratorService
 
         if ($blueprint) {
             $areas = \App\Models\BlueprintArea::where('blueprint_id', $blueprint->id)
+                ->where('is_active', true)
                 ->whereNotNull('course_id')
                 ->get();
 
@@ -257,6 +258,7 @@ class BlueprintStudyPlanGeneratorService
 
         if ($blueprint) {
             $areasByCourse = \App\Models\BlueprintArea::where('blueprint_id', $blueprint->id)
+                ->where('is_active', true)
                 ->with('competencies')
                 ->get()
                 ->filter(fn ($area) => $area->course_id)
@@ -354,27 +356,33 @@ class BlueprintStudyPlanGeneratorService
                 }
             }
 
-            foreach (($legacyOutcomesByCourse[$course->id] ?? collect()) as $outcome) {
-                $weight = max(0.0001, (float) $outcome->outcome_share_percentage);
-                if ($outcome->subtopic_id) {
-                    $subTopic = \App\Models\SubTopic::with('topic')->find($outcome->subtopic_id);
-                    if ($subTopic) {
-                        $addCandidate('sub_topic', (int) $subTopic->id, $subTopic->topic_id ? (int) $subTopic->topic_id : null,
-                            $subTopic->name ?: ($subTopic->title ?: 'Subtopic'), 'Blueprint outcome: ' . $outcome->objective_statement, $weight);
-                    }
-                } elseif ($outcome->topic_id) {
-                    $topic = Topic::find($outcome->topic_id);
-                    if ($topic) {
-                        $addCandidate('topic', (int) $topic->id, (int) $topic->id, $topic->topic_name,
-                            'Blueprint outcome: ' . $outcome->objective_statement, $weight);
-                    }
-                } elseif ($outcome->chapter_id) {
-                    $chapterTopics = Topic::where('chapter_id', $outcome->chapter_id)->where('is_active', true)->get();
-                    foreach ($chapterTopics as $topic) {
-                        $addCandidate('topic', (int) $topic->id, (int) $topic->id, $topic->topic_name,
-                            'Blueprint outcome: ' . $outcome->objective_statement, $weight / max(1, $chapterTopics->count()));
+            // Use legacy outcomes only when this course has no mapped
+            // competency units. This avoids double-counting the same topic
+            // when a department has both old and new blueprint records.
+            if (empty($candidates)) {
+                foreach (($legacyOutcomesByCourse[$course->id] ?? collect()) as $outcome) {
+                    $weight = max(0.0001, (float) $outcome->outcome_share_percentage);
+                    if ($outcome->subtopic_id) {
+                        $subTopic = \App\Models\SubTopic::with('topic')->find($outcome->subtopic_id);
+                        if ($subTopic) {
+                            $addCandidate('sub_topic', (int) $subTopic->id, $subTopic->topic_id ? (int) $subTopic->topic_id : null,
+                                $subTopic->name ?: ($subTopic->title ?: 'Subtopic'), 'Blueprint outcome: ' . $outcome->objective_statement, $weight);
+                        }
+                    } elseif ($outcome->topic_id) {
+                        $topic = Topic::find($outcome->topic_id);
+                        if ($topic) {
+                            $addCandidate('topic', (int) $topic->id, (int) $topic->id, $topic->topic_name,
+                                'Blueprint outcome: ' . $outcome->objective_statement, $weight);
+                        }
+                    } elseif ($outcome->chapter_id) {
+                        $chapterTopics = Topic::where('chapter_id', $outcome->chapter_id)->where('is_active', true)->get();
+                        foreach ($chapterTopics as $topic) {
+                            $addCandidate('topic', (int) $topic->id, (int) $topic->id, $topic->topic_name,
+                                'Blueprint outcome: ' . $outcome->objective_statement, $weight / max(1, $chapterTopics->count()));
+                        }
                     }
                 }
+    
             }
 
             // Legacy blueprint_items provide chapter-level question counts.
