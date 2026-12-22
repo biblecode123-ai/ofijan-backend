@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api\\V1\\Student;
+namespace App\Http\Controllers\Api\V1\Student;
 
-use App\\Http\\Controllers\\Api\\V1\\BaseController;
-use App\\Services\\GatReadinessService;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
+use App\Http\Controllers\Api\V1\BaseController;
+use App\Services\GatReadinessService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class GatReadinessController extends BaseController
 {
