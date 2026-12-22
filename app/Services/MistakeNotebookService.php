@@ -62,6 +62,12 @@ class MistakeNotebookService
             $question = $answer?->question;
             $options = $question?->options ?? collect();
             $correctOption = $options->firstWhere('is_correct', true);
+            $selectedAnswer = $answer?->selectedOption?->option_text;
+            if (!$selectedAnswer && $answer?->selected_option) {
+                $selectedAnswer = $options->firstWhere('option_label', $answer->selected_option)?->option_text
+                    ?? $answer->selected_option;
+            }
+            $selectedAnswer = $selectedAnswer ?? $answer?->answer_text;
 
             return [
                 'question_id' => (int) $group->question_id,
@@ -71,12 +77,11 @@ class MistakeNotebookService
                 'explanation' => $question?->explanation
                     ?? ($answer?->question_snapshot['explanation'] ?? null),
                 'options' => $options->map(fn ($option) => [
+                    'option_label' => $option->option_label,
                     'option_text' => $option->option_text,
                     'is_correct' => (bool) $option->is_correct,
                 ])->values()->all(),
-                'selected_answer' => $answer?->selectedOption?->option_text
-                    ?? $answer?->selected_option
-                    ?? $answer?->answer_text,
+                'selected_answer' => $selectedAnswer,
                 'correct_answer' => $correctOption?->option_text ?? $question?->answer,
                 'topic_id' => $question?->topic_id,
                 'topic_name' => $question?->topic?->topic_name ?? $question?->topic?->name,
