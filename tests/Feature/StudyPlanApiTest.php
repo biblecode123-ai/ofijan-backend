@@ -146,6 +146,50 @@ class StudyPlanApiTest extends TestCase
         
         // Assert targets are populated from courses
         $this->assertCount(2, $response->json('data.targets'));
+
+        $planId = (int) $response->json('data.id');
+        $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/study-plans/'.$planId.'/adaptive-summary')
+            ->assertOk()
+            ->assertJsonPath('data.readiness.status', 'insufficient_evidence')
+            ->assertJsonStructure([
+                'data' => [
+                    'readiness' => [
+                        'status',
+                        'label',
+                        'score',
+                        'coverage_percentage',
+                        'assessed_topics',
+                        'total_topics',
+                        'questions_attempted',
+                        'reason',
+                    ],
+                    'course_readiness',
+                ],
+            ]);
+    }
+
+    public function test_adaptive_replan_handles_an_empty_task_list_without_overbooking()
+    {
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $this->student->id,
+            'department_id' => $this->department->id,
+            'purpose' => 'exit_exam',
+            'status' => 'active',
+            'exam_date' => now()->addDays(30)->toDateString(),
+        ]);
+        $plan->availabilities()->create([
+            'day_of_week' => now()->dayOfWeek,
+            'start_time' => '18:00:00',
+            'end_time' => '20:00:00',
+        ]);
+
+        $this->actingAs($this->student, 'sanctum')
+            ->postJson('/api/v1/study-plans/'.$plan->id.'/replan')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.rescheduled_tasks', 0)
+            ->assertJsonPath('data.unplaced_tasks', 0);
     }
 
     public function test_can_create_final_exam_with_custom_targets()
