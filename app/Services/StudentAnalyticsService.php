@@ -11,6 +11,10 @@ use Illuminate\Support\Carbon;
 
 class StudentAnalyticsService
 {
+    private const MIN_TOPIC_EVIDENCE = 5;
+    private const WEAK_MASTERY_THRESHOLD = 65;
+    private const STRONG_MASTERY_THRESHOLD = 80;
+
     /**
      * Get comprehensive analytics for a student.
      */
@@ -58,21 +62,33 @@ class StudentAnalyticsService
      */
     public function getStudySummary(int $studentId): array
     {
-        $sessions = StudySession::where('user_id', $studentId)->get();
+        $sessions = StudySession::where('user_id', $studentId)
+            ->get(['started_at', 'ended_at', 'active_seconds']);
 
         $totalSessions = $sessions->count();
-        $totalMinutes = 0;
-        foreach ($sessions as $session) {
-            if ($session->started_at && $session->ended_at) {
-                $totalMinutes += $session->started_at->diffInMinutes($session->ended_at);
+        $totalActiveSeconds = (int) $sessions->sum(function ($session) {
+            if ((int) $session->active_seconds > 0) {
+                return (int) $session->active_seconds;
             }
-        }
+
+            // Older sessions may not have active-time tracking. Use elapsed
+            // time only for completed sessions as a documented fallback.
+            if ($session->started_at && $session->ended_at) {
+                return max(0, $session->started_at->diffInSeconds($session->ended_at));
+            }
+
+            return 0;
+        });
+
+        $totalMinutes = round($totalActiveSeconds / 60, 1);
 
         return [
             'total_sessions' => $totalSessions,
-            'total_minutes' => round($totalMinutes),
-            'total_hours' => round($totalMinutes / 60, 2),
-            'avg_session_minutes' => $totalSessions > 0 ? round($totalMinutes / $totalSessions) : 0,
+            'total_minutes' => $totalMinutes,
+            'total_hours' => round($totalActiveSeconds / 3600, 2),
+            'avg_session_minutes' => $totalSessions > 0
+                ? round(($totalActiveSeconds / 60) / $totalSessions, 1)
+                : 0,
         ];
     }
 
@@ -99,9 +115,13 @@ class StudentAnalyticsService
                 : 0,
         ])->toArray();
 
-        $averageMastery = $performances->avg(fn($p) =>
-            $p->total_questions > 0 ? ($p->correct_answers / $p->total_questions) * 100 : 0
-        );
+        // Overall mastery is weighted by actual question volume. A topic
+        // with two questions must not count as much as a topic with fifty.
+        $totalQuestions = (int) $performances->sum('total_questions');
+        $totalCorrect = (int) $performances->sum('correct_answers');
+        $averageMastery = $totalQuestions > 0
+            ? ($totalCorrect / $totalQuestions) * 100
+            : 0;
 
         return [
             'average_mastery' => round($averageMastery, 2),
@@ -157,47 +177,53 @@ class StudentAnalyticsService
      */
     public function getStudyStreak(int $studentId): array
     {
-        $sessions = StudySession::where('user_id', $studentId)
+        $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
+        $dates = StudySession::where('user_id', $studentId)
             ->whereNotNull('started_at')
-            ->orderBy('started_at', 'desc')
-            ->get();
+            ->orderBy('started_at')
+            ->pluck('started_at')
+            ->map(fn ($value) => Carbon::parse($value, $timezone)->toDateString())
+            ->unique()
+            ->sort()
+            ->values();
 
-        if ($sessions->isEmpty()) {
+        if ($dates->isEmpty()) {
             return ['current_streak' => 0, 'longest_streak' => 0];
         }
 
-        $dates = $sessions->map(fn($s) => $s->started_at->toDateString())->unique()->sort()->values();
-
-        // Current streak
+        $today = Carbon::now($timezone)->startOfDay();
+        $latestDate = Carbon::parse($dates->last(), $timezone)->startOfDay();
         $currentStreak = 0;
-        $checkDate = Carbon::today();
-        foreach ($dates->reverse() as $date) {
-            if ($date === $checkDate->toDateString()) {
-                $currentStreak++;
-                $checkDate->subDay();
-            } elseif ($date === $checkDate->toDateString()) {
-                // Allow today
-                $currentStreak++;
-                $checkDate->subDay();
-            } else {
-                break;
+
+        // A streak remains current when the latest activity was today or
+        // yesterday. Requiring activity today incorrectly reset students'
+        // streaks before they had a chance to study that day.
+        if ($latestDate->greaterThanOrEqualTo($today->copy()->subDay())) {
+            $expectedDate = $latestDate->copy();
+            foreach ($dates->reverse() as $date) {
+                $activityDate = Carbon::parse($date, $timezone)->startOfDay();
+                if ($activityDate->equalTo($expectedDate)) {
+                    $currentStreak++;
+                    $expectedDate->subDay();
+                } elseif ($activityDate->lessThan($expectedDate)) {
+                    break;
+                }
             }
         }
 
-        // Longest streak
         $longestStreak = 0;
-        $streak = 1;
-        for ($i = 1; $i < $dates->count(); $i++) {
-            $prev = Carbon::parse($dates[$i - 1]);
-            $curr = Carbon::parse($dates[$i]);
-            if ($prev->diffInDays($curr) === 1) {
+        $streak = 0;
+        $previousDate = null;
+        foreach ($dates as $date) {
+            $activityDate = Carbon::parse($date, $timezone)->startOfDay();
+            if ($previousDate && $previousDate->diffInDays($activityDate) === 1) {
                 $streak++;
             } else {
-                $longestStreak = max($longestStreak, $streak);
                 $streak = 1;
             }
+            $longestStreak = max($longestStreak, $streak);
+            $previousDate = $activityDate;
         }
-        $longestStreak = max($longestStreak, $streak);
 
         return [
             'current_streak' => $currentStreak,
@@ -210,27 +236,36 @@ class StudentAnalyticsService
      */
     public function getWeeklyActivity(int $studentId): array
     {
+        $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
+        $today = Carbon::now($timezone)->startOfDay();
+        $start = $today->copy()->subDays(6);
+        $end = $today->copy()->endOfDay();
+
+        // Fetch the week's sessions once, then group them in memory. The old
+        // implementation issued two queries per day (14 queries per student).
+        $sessions = StudySession::where('user_id', $studentId)
+            ->whereBetween('started_at', [$start, $end])
+            ->get(['started_at', 'ended_at', 'active_seconds'])
+            ->groupBy(fn ($session) => Carbon::parse($session->started_at, $timezone)->toDateString());
+
         $days = [];
         for ($i = 6; $i >= 0; $i--) {
-            $date = Carbon::today()->subDays($i);
-            $daySessions = StudySession::where('user_id', $studentId)
-                ->whereDate('started_at', $date)
-                ->count();
-
-            $dayMinutes = 0;
-            StudySession::where('user_id', $studentId)
-                ->whereDate('started_at', $date)
-                ->get()
-                ->each(function ($s) use (&$dayMinutes) {
-                    if ($s->started_at && $s->ended_at) {
-                        $dayMinutes += $s->started_at->diffInMinutes($s->ended_at);
-                    }
-                });
+            $date = $today->copy()->subDays($i);
+            $daySessions = $sessions->get($date->toDateString(), collect());
+            $activeSeconds = (int) $daySessions->sum(function ($session) {
+                if ((int) $session->active_seconds > 0) {
+                    return (int) $session->active_seconds;
+                }
+                if ($session->started_at && $session->ended_at) {
+                    return max(0, $session->started_at->diffInSeconds($session->ended_at));
+                }
+                return 0;
+            });
 
             $days[] = [
                 'date' => $date->toDateString(),
-                'sessions' => $daySessions,
-                'minutes' => round($dayMinutes),
+                'sessions' => $daySessions->count(),
+                'minutes' => round($activeSeconds / 60, 1),
             ];
         }
 
