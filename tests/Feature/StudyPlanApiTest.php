@@ -5,6 +5,9 @@ namespace Tests\Feature;
 use App\Models\Course;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
+use App\Models\Question;
+use App\Models\StudyQuiz;
+use App\Models\StudyQuizAnswer;
 use App\Models\Department;
 use App\Models\StudyPlan;
 use App\Models\StudyPlanTask;
@@ -302,6 +305,96 @@ class StudyPlanApiTest extends TestCase
             ->assertJsonPath('data.learning_pace.task_type_estimates.learn.estimated_minutes_for_similar_task', 45)
             ->assertJsonPath('data.learning_pace.task_type_estimates.practice.estimated_minutes_for_similar_task', 45)
             ->assertJsonPath('data.learning_pace.task_type_estimates.revision.estimated_minutes_for_similar_task', 45);
+    }
+
+
+    public function test_revision_insights_uses_recent_topic_quiz_accuracy_and_marks_due_review(): void
+    {
+        $course = Course::create(['code' => 'REV1', 'name' => 'Revision Course']);
+        $this->department->courses()->attach([$course->id]);
+        $chapterId = DB::table('chapters')->insertGetId([
+            'course_id' => $course->id,
+            'name' => 'Revision Chapter',
+            'is_active' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $topicId = DB::table('topics')->insertGetId([
+            'chapter_id' => $chapterId,
+            'course_id' => $course->id,
+            'topic_name' => 'Revision Topic',
+            'is_active' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $this->student->id,
+            'department_id' => $this->department->id,
+            'purpose' => 'exit_exam',
+            'status' => 'active',
+            'exam_date' => now()->addDays(30)->toDateString(),
+        ]);
+        $target = $plan->targets()->create(['target_type' => 'topic', 'topic_id' => $topicId]);
+        $task = StudyPlanTask::create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $target->id,
+            'title' => 'Topic practice',
+            'task_type' => 'practice',
+            'scheduled_date' => now()->subDays(10)->toDateString(),
+            'start_time' => '18:00:00',
+            'end_time' => '18:30:00',
+            'status' => 'completed',
+            'planned_minutes' => 30,
+            'sort_order' => 1,
+        ]);
+        $exam = Exam::factory()->create([
+            'department_id' => $this->department->id,
+            'course_id' => $course->id,
+        ]);
+
+        $questions = [];
+        for ($i = 0; $i < 5; $i++) {
+            $questions[] = Question::create([
+                'exam_id' => $exam->id,
+                'topic_id' => $topicId,
+                'question_text' => 'Revision question '.$i,
+                'question_type' => 'multiple_choice',
+                'created_by' => $this->student->id,
+                'approved' => true,
+            ]);
+        }
+
+        foreach ([10, 7, 4] as $daysAgo) {
+            $quiz = StudyQuiz::create([
+                'study_plan_task_id' => $task->id,
+                'student_id' => $this->student->id,
+                'size' => 5,
+                'score' => 2,
+                'status' => 'completed',
+                'created_at' => now()->subDays($daysAgo),
+                'updated_at' => now()->subDays($daysAgo),
+            ]);
+            foreach ($questions as $index => $question) {
+                StudyQuizAnswer::create([
+                    'study_quiz_id' => $quiz->id,
+                    'question_id' => $question->id,
+                    'selected_option_id' => null,
+                    'is_correct' => $index < 2,
+                ]);
+            }
+        }
+
+        $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/study-plans/'.$plan->id.'/adaptive-summary')
+            ->assertOk()
+            ->assertJsonPath('data.revision_insights.status', 'building_evidence')
+            ->assertJsonPath('data.revision_insights.topics_with_practice_evidence', 1)
+            ->assertJsonPath('data.revision_insights.topics_due', 1)
+            ->assertJsonPath('data.revision_insights.recommendations.0.topic_id', $topicId)
+            ->assertJsonPath('data.revision_insights.recommendations.0.attempt_count', 3)
+            ->assertJsonPath('data.revision_insights.recommendations.0.latest_accuracy', 40)
+            ->assertJsonPath('data.revision_insights.recommendations.0.due', true);
     }
 
     public function test_adaptive_replan_handles_an_empty_task_list_without_overbooking()
