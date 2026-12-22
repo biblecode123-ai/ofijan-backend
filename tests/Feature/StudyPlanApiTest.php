@@ -96,6 +96,22 @@ class StudyPlanApiTest extends TestCase
         $this->assertDatabaseHas('study_plan_availabilities', [
             'day_of_week' => 1,
         ]);
+
+        $planId = (int) $response->json('data.id');
+        $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/study-plans/'.$planId.'/feasibility')
+            ->assertOk()
+            ->assertJsonStructure([
+                'success',
+                'data' => [
+                    'status',
+                    'message',
+                    'required_minutes_estimated',
+                    'available_minutes',
+                    'usable_minutes_after_buffer',
+                    'capacity_ratio',
+                ],
+            ]);
     }
 
     public function test_requires_stream_for_entrance_exam()
