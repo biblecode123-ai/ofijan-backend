@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Course;
+use App\Models\Exam;
+use App\Models\ExamAttempt;
 use App\Models\Department;
 use App\Models\StudyPlan;
 use App\Models\User;
@@ -183,6 +185,58 @@ class StudyPlanApiTest extends TestCase
             ])
             ->assertJsonPath('data.mock_exam_insights.status', 'insufficient_evidence')
             ->assertJsonPath('data.mock_exam_insights.attempt_count', 0);
+    }
+
+    public function test_adaptive_summary_uses_completed_timed_test_attempts_but_excludes_real_exams()
+    {
+        $course = Course::create(['code' => 'MOCK1', 'name' => 'Mock Course']);
+        $this->department->courses()->attach([$course->id]);
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $this->student->id,
+            'department_id' => $this->department->id,
+            'purpose' => 'exit_exam',
+            'status' => 'active',
+            'exam_date' => now()->addDays(30)->toDateString(),
+        ]);
+        $exam = Exam::factory()->create([
+            'department_id' => $this->department->id,
+            'course_id' => $course->id,
+            'total_time' => 60,
+        ]);
+
+        foreach ([50, 55, 60, 70, 75, 80] as $index => $score) {
+            $attempt = ExamAttempt::factory()->create([
+                'user_id' => $this->student->id,
+                'exam_id' => $exam->id,
+                'score' => $score,
+                'time_taken' => 3000,
+                'completed_at' => now()->subDays(6 - $index),
+            ]);
+            $attempt->forceFill(['mode' => 'test'])->save();
+        }
+
+        $realExam = Exam::factory()->create([
+            'department_id' => $this->department->id,
+            'course_id' => $course->id,
+            'total_time' => 60,
+        ]);
+        $realExam->category()->update(['is_real_exam' => true]);
+        $realAttempt = ExamAttempt::factory()->create([
+            'user_id' => $this->student->id,
+            'exam_id' => $realExam->id,
+            'score' => 99,
+            'time_taken' => 3000,
+        ]);
+        $realAttempt->forceFill(['mode' => 'test'])->save();
+
+        $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/study-plans/'.$plan->id.'/adaptive-summary')
+            ->assertOk()
+            ->assertJsonPath('data.mock_exam_insights.attempt_count', 6)
+            ->assertJsonPath('data.mock_exam_insights.average_score', 65)
+            ->assertJsonPath('data.mock_exam_insights.latest_score', 80)
+            ->assertJsonPath('data.mock_exam_insights.score_trend', 'improving')
+            ->assertJsonPath('data.mock_exam_insights.time_limit_adherence_percentage', 100);
     }
 
     public function test_adaptive_replan_handles_an_empty_task_list_without_overbooking()
