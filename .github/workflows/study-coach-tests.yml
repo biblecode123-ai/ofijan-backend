@@ -12,6 +12,14 @@ on:
       - "app/Services/StudyPlanService.php"
       - "app/Services/AdaptiveStudyPlanService.php"
       - "app/Services/PerformanceAggregationService.php"
+      - "app/Services/Curriculum/StudyPlanFeasibilityService.php"
+      - "app/Services/StudyPlan/TaskReminderService.php"
+      - "app/Services/StudyPlan/MissedTaskService.php"
+      - "app/Http/Controllers/Api/StudyPlanController.php"
+      - "app/Http/Controllers/Api/StudyPlanNotificationController.php"
+      - "app/Http/Controllers/Api/StudyPlanNotificationPreferenceController.php"
+      - "routes/api/v1/study-plan.php"
+      - "tests/Feature/StudyPlanApiTest.php"
       - "database/migrations/**"
       - "tests/Feature/BlueprintAdaptiveStudyPlanTest.php"
       - "tests/Feature/StudyMaterialApiTest.php"
@@ -102,6 +110,15 @@ jobs:
           php -l app/Services/StudyPlanService.php
           php -l app/Services/AdaptiveStudyPlanService.php
           php -l app/Services/PerformanceAggregationService.php
+          php -l app/Services/Curriculum/StudyPlanFeasibilityService.php
+          php -l app/Services/StudyPlan/TaskReminderService.php
+          php -l app/Services/StudyPlan/MissedTaskService.php
+          php -l app/Http/Controllers/Api/StudyPlanController.php
+          php -l app/Http/Controllers/Api/StudyPlanNotificationController.php
+          php -l app/Http/Controllers/Api/StudyPlanNotificationPreferenceController.php
+          php -l app/Models/StudyPlanNotificationPreference.php
+          php -l database/migrations/2026_12_22_000002_create_study_plan_notification_preferences_table.php
+          php -l tests/Feature/StudyPlanApiTest.php
           php -l tests/Feature/BlueprintAdaptiveStudyPlanTest.php
           php -l tests/Feature/StudyMaterialApiTest.php
           php -l tests/Feature/StudyQuizApiTest.php
@@ -113,4 +130,5 @@ jobs:
             tests/Feature/BlueprintAdaptiveStudyPlanTest.php \
             tests/Feature/StudyMaterialApiTest.php \
             tests/Feature/StudyQuizApiTest.php \
-            tests/Feature/StudyPlanTaskGeneratorTest.php
+            tests/Feature/StudyPlanTaskGeneratorTest.php \
+            tests/Feature/StudyPlanApiTest.php
