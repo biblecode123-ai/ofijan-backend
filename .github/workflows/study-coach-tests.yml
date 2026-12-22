@@ -1,0 +1,116 @@
+name: Study Coach backend regression tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/Http/Controllers/Api/StudyPlanTaskController.php"
+      - "app/Http/Controllers/Api/StudyQuizController.php"
+      - "app/Http/Controllers/Api/StudyPlanAdaptiveController.php"
+      - "app/Http/Resources/StudyTaskMaterialResource.php"
+      - "app/Services/StudyMaterialService.php"
+      - "app/Services/StudyPlanService.php"
+      - "app/Services/AdaptiveStudyPlanService.php"
+      - "app/Services/PerformanceAggregationService.php"
+      - "database/migrations/**"
+      - "tests/Feature/BlueprintAdaptiveStudyPlanTest.php"
+      - "tests/Feature/StudyMaterialApiTest.php"
+      - "tests/Feature/StudyQuizApiTest.php"
+      - "tests/Feature/StudyPlanTaskGeneratorTest.php"
+      - ".github/workflows/study-coach-tests.yml"
+      - "composer.json"
+      - "composer.lock"
+  push:
+    branches: [main]
+    paths:
+      - "app/Http/Controllers/Api/StudyPlanTaskController.php"
+      - "app/Http/Controllers/Api/StudyQuizController.php"
+      - "app/Http/Controllers/Api/StudyPlanAdaptiveController.php"
+      - "app/Http/Resources/StudyTaskMaterialResource.php"
+      - "app/Services/StudyMaterialService.php"
+      - "app/Services/StudyPlanService.php"
+      - "app/Services/AdaptiveStudyPlanService.php"
+      - "app/Services/PerformanceAggregationService.php"
+      - "database/migrations/**"
+      - "tests/Feature/BlueprintAdaptiveStudyPlanTest.php"
+      - "tests/Feature/StudyMaterialApiTest.php"
+      - "tests/Feature/StudyQuizApiTest.php"
+      - "tests/Feature/StudyPlanTaskGeneratorTest.php"
+      - ".github/workflows/study-coach-tests.yml"
+      - "composer.json"
+      - "composer.lock"
+
+permissions:
+  contents: read
+
+jobs:
+  study-coach-tests:
+    name: Study Coach API and adaptive scheduling tests
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: ofijan_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      APP_DEBUG: "true"
+      APP_URL: http://localhost
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: ofijan_testing
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      CACHE_DRIVER: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, mbstring, pdo, pdo_mysql, tokenizer, xml, zip
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
+
+      - name: Discover Laravel packages
+        run: php artisan package:discover --ansi
+
+      - name: Check PHP syntax for Study Coach files
+        run: |
+          php -l app/Http/Controllers/Api/StudyPlanTaskController.php
+          php -l app/Http/Controllers/Api/StudyQuizController.php
+          php -l app/Http/Controllers/Api/StudyPlanAdaptiveController.php
+          php -l app/Http/Resources/StudyTaskMaterialResource.php
+          php -l app/Services/StudyMaterialService.php
+          php -l app/Services/StudyPlanService.php
+          php -l app/Services/AdaptiveStudyPlanService.php
+          php -l app/Services/PerformanceAggregationService.php
+          php -l tests/Feature/BlueprintAdaptiveStudyPlanTest.php
+          php -l tests/Feature/StudyMaterialApiTest.php
+          php -l tests/Feature/StudyQuizApiTest.php
+          php -l tests/Feature/StudyPlanTaskGeneratorTest.php
+
+      - name: Run Study Coach regression tests
+        run: |
+          php artisan test \
+            tests/Feature/BlueprintAdaptiveStudyPlanTest.php \
+            tests/Feature/StudyMaterialApiTest.php \
+            tests/Feature/StudyQuizApiTest.php \
+            tests/Feature/StudyPlanTaskGeneratorTest.php
