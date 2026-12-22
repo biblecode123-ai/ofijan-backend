@@ -141,7 +141,7 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'student_id' => $student->id,
             'department_id' => $department->id,
             'purpose' => 'exit_exam',
-            'exam_date' => $today->copy()->addDays(8)->toDateString(),
+            'exam_date' => $today->copy()->addDays(2)->toDateString(),
             'status' => 'active',
         ]);
         $courseTarget = StudyPlanTarget::create([
@@ -149,15 +149,12 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'target_type' => 'course',
             'course_id' => $course->id,
         ]);
-        for ($offset = 0; $offset < 8; $offset++) {
-            $date = $today->copy()->addDays($offset);
-            StudyPlanAvailability::create([
-                'study_plan_id' => $plan->id,
-                'day_of_week' => $date->dayOfWeek,
-                'start_time' => '08:00:00',
-                'end_time' => '10:00:00',
-            ]);
-        }
+        StudyPlanAvailability::create([
+            'study_plan_id' => $plan->id,
+            'day_of_week' => $today->dayOfWeek,
+            'start_time' => '08:00:00',
+            'end_time' => '10:00:00',
+        ]);
 
         $overdueTask = StudyPlanTask::factory()->create([
             'study_plan_id' => $plan->id,
@@ -184,9 +181,11 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertTrue($result['success']);
         $this->assertSame(1, $result['overdue_marked_missed']);
         $this->assertSame(1, $result['revision_tasks_added']);
+        $this->assertSame(1, $result['rescheduled_tasks']);
+        $this->assertSame(1, $result['unplaced_tasks']);
         $this->assertDatabaseHas('study_plan_tasks', [
             'id' => $overdueTask->id,
-            'status' => 'pending',
+            'status' => 'missed',
         ]);
 
         $revisionTask = StudyPlanTask::where('study_plan_id', $plan->id)
