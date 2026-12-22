@@ -65,10 +65,15 @@ class StudyPlanResource extends JsonResource
         // completed target IDs, not total task count.
         $topicTargets = $targets ? $targets->whereIn('target_type', ['topic', 'sub_topic', 'chapter']) : collect();
         $totalTopics = $topicTargets->count();
-        $topicTargetIds = $topicTargets->pluck('id')->all();
+        $topicTargetIds = $topicTargets->pluck('id')->map(fn ($id) => (int) $id)->all();
         $topicsCompleted = $tasks
-            ? $tasks->where('status', 'completed')->whereIn('study_plan_target_id', $topicTargetIds)
-                ->pluck('study_plan_target_id')->unique()->count()
+            ? $tasks->groupBy('study_plan_target_id')
+                ->filter(fn ($targetTasks) => $targetTasks->isNotEmpty()
+                    && $targetTasks->every(fn ($task) => $task->status === 'completed'))
+                ->keys()
+                ->map(fn ($id) => (int) $id)
+                ->intersect($topicTargetIds)
+                ->count()
             : 0;
         $topicsRemaining = max(0, $totalTopics - $topicsCompleted);
 
