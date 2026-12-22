@@ -23,6 +23,7 @@ on:
       - "app/Http/Controllers/Api/StudyPlanNotificationPreferenceController.php"
       - "routes/api/v1/study-plan.php"
       - "tests/Feature/StudyPlanApiTest.php"
+      - "tests/Feature/StudyPlanOwnershipAuthorizationTest.php"
       - "database/migrations/**"
       - "tests/Feature/BlueprintAdaptiveStudyPlanTest.php"
       - "tests/Feature/StudyMaterialApiTest.php"
@@ -53,6 +54,7 @@ on:
       - "app/Http/Controllers/Api/StudyPlanNotificationPreferenceController.php"
       - "routes/api/v1/study-plan.php"
       - "tests/Feature/StudyPlanApiTest.php"
+      - "tests/Feature/StudyPlanOwnershipAuthorizationTest.php"
       - "database/migrations/**"
       - "tests/Feature/BlueprintAdaptiveStudyPlanTest.php"
       - "tests/Feature/StudyMaterialApiTest.php"
@@ -136,6 +138,7 @@ jobs:
           php -l app/Models/StudyPlanNotificationPreference.php
           php -l database/migrations/2026_12_22_000002_create_study_plan_notification_preferences_table.php
           php -l tests/Feature/StudyPlanApiTest.php
+          php -l tests/Feature/StudyPlanOwnershipAuthorizationTest.php
           php -l tests/Feature/BlueprintAdaptiveStudyPlanTest.php
           php -l tests/Feature/StudyMaterialApiTest.php
           php -l tests/Feature/StudyQuizApiTest.php
@@ -148,4 +151,5 @@ jobs:
             tests/Feature/StudyMaterialApiTest.php \
             tests/Feature/StudyQuizApiTest.php \
             tests/Feature/StudyPlanTaskGeneratorTest.php \
-            tests/Feature/StudyPlanApiTest.php
+            tests/Feature/StudyPlanApiTest.php \\
+            tests/Feature/StudyPlanOwnershipAuthorizationTest.php
