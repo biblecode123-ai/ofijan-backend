@@ -103,7 +103,10 @@ class StudyPlanController extends Controller
             return $studyPlan;
         });
 
-        $studyPlan->refresh()->load(['department', 'targets.course', 'targets.chapter', 'targets.topic', 'availabilities', 'tasks']);
+        $studyPlan->refresh()->load([
+            'department', 'targets.course', 'targets.chapter', 'targets.topic', 'targets.subTopic',
+            'availabilities', 'tasks.target.course', 'tasks.target.chapter', 'tasks.target.topic', 'tasks.target.subTopic',
+        ]);
 
         return response()->json([
             'success' => true,
@@ -118,7 +121,10 @@ class StudyPlanController extends Controller
     public function show($id): JsonResponse
     {
         try {
-            $studyPlan = StudyPlan::with(['department', 'student', 'targets.course', 'targets.chapter', 'targets.topic', 'availabilities', 'tasks'])
+            $studyPlan = StudyPlan::with([
+                'department', 'student', 'targets.course', 'targets.chapter', 'targets.topic', 'targets.subTopic',
+                'availabilities', 'tasks.target.course', 'tasks.target.chapter', 'tasks.target.topic', 'tasks.target.subTopic',
+            ])
                 ->findOrFail($id);
 
             $user = auth()->user();
@@ -332,6 +338,8 @@ class StudyPlanController extends Controller
         } else {
             $tasks = $this->taskGenerator->regenerate($studyPlan);
         }
+
+        $tasks->load(['target.course', 'target.chapter', 'target.topic', 'target.subTopic']);
 
         return response()->json([
             'success' => true,
