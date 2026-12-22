@@ -26,6 +26,7 @@ class MissedTaskService
             ->get();
 
         $count = 0;
+        $preferences = [];
         foreach ($tasks as $task) {
             $studyPlan = $task->studyPlan;
             if (!$studyPlan || !$studyPlan->student) continue;
@@ -38,7 +39,11 @@ class MissedTaskService
             // Mark the task missed regardless of notification preferences so
             // progress and recovery logic remain accurate.
             $task->update(['status' => 'missed']);
-            $preference = StudyPlanNotificationPreference::where('user_id', $studyPlan->student_id)->first();
+            $userId = (int) $studyPlan->student_id;
+            if (!array_key_exists($userId, $preferences)) {
+                $preferences[$userId] = StudyPlanNotificationPreference::where('user_id', $userId)->first();
+            }
+            $preference = $preferences[$userId];
 
             if (!$preference || ($preference->in_app_enabled && $preference->missed_task_enabled)) {
                 StudyPlanNotification::create([
