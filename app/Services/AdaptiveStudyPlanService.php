@@ -1,0 +1,300 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Blueprint;
+use App\Models\BlueprintArea;
+use App\Models\Course;
+use App\Models\StudentTopicPerformance;
+use App\Models\StudyPlan;
+use App\Models\StudyPlanTask;
+use App\Models\StudyPlanTarget;
+use App\Models\Topic;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+
+class AdaptiveStudyPlanService
+{
+    /**
+     * Return measured topic evidence for the student's department plan.
+     * This is deliberately not an exam-pass prediction.
+     */
+    public function summary(StudyPlan $plan): array
+    {
+        $courseIds = $plan->targets()
+            ->where('target_type', 'course')
+            ->pluck('course_id')
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($courseIds->isEmpty()) {
+            $courseIds = Course::whereHas('departments', fn ($query) =>
+                $query->where('departments.id', $plan->department_id)
+            )->pluck('courses.id');
+        }
+
+        $topics = Topic::where('is_active', true)
+            ->whereHas('chapter', fn ($query) => $query->whereIn('course_id', $courseIds))
+            ->with('chapter.course')
+            ->get();
+
+        $performances = StudentTopicPerformance::where('student_id', $plan->student_id)
+            ->whereIn('topic_id', $topics->pluck('id'))
+            ->get()
+            ->keyBy('topic_id');
+
+        $questionsAttempted = (int) $performances->sum('total_questions');
+        $assessedTopics = $performances->filter(fn ($row) => (int) $row->total_questions > 0);
+        $weakTopics = $assessedTopics
+            ->filter(fn ($row) => (int) $row->total_questions >= 5 && (float) $row->mastery_score < 65)
+            ->sortBy('mastery_score')
+            ->values()
+            ->map(function ($row) use ($topics) {
+                $topic = $topics->firstWhere('id', $row->topic_id);
+                return [
+                    'topic_id' => (int) $row->topic_id,
+                    'topic_name' => $topic?->topic_name ?? 'Curriculum topic',
+                    'chapter_name' => $topic?->chapter?->name,
+                    'course_name' => $topic?->chapter?->course?->name,
+                    'accuracy' => round((float) $row->mastery_score, 1),
+                    'questions_attempted' => (int) $row->total_questions,
+                    'correct_answers' => (int) $row->correct_answers,
+                ];
+            });
+
+        $today = Carbon::now(config('study_plan.timezone', 'Africa/Addis_Ababa'))->toDateString();
+        $missed = $plan->tasks()
+            ->where(function ($query) use ($today) {
+                $query->where('status', 'missed')
+                    ->orWhere(function ($due) use ($today) {
+                        $due->whereIn('status', ['pending', 'in_progress'])
+                            ->whereDate('scheduled_date', '<', $today);
+                    });
+            })
+            ->count();
+
+        $blueprint = Blueprint::where('department_id', $plan->department_id)
+            ->where('is_active', true)
+            ->orderByDesc('id')
+            ->first();
+
+        $courseWeights = [];
+        if ($blueprint) {
+            $courseWeights = BlueprintArea::where('blueprint_id', $blueprint->id)
+                ->whereNotNull('course_id')
+                ->get()
+                ->groupBy('course_id')
+                ->map(fn ($rows) => round((float) $rows->sum('weight_percentage'), 2))
+                ->all();
+        }
+
+        return [
+            'plan_id' => (int) $plan->id,
+            'department_id' => (int) $plan->department_id,
+            'curriculum_topics' => $topics->count(),
+            'assessed_topics' => $assessedTopics->count(),
+            'questions_attempted' => $questionsAttempted,
+            'weak_topics' => $weakTopics,
+            'weak_topic_count' => $weakTopics->count(),
+            'missed_sessions' => $missed,
+            'blueprint_course_weights' => $courseWeights,
+            'readiness' => [
+                'status' => 'insufficient_evidence',
+                'label' => 'Not estimated yet',
+                'reason' => 'A reliable Exit Exam readiness estimate requires enough blueprint-aligned practice across courses and timed mock-exam evidence.',
+            ],
+        ];
+    }
+
+    /**
+     * Reschedule unfinished sessions, mark overdue sessions as missed, and
+     * insert targeted revision sessions for sufficiently evidenced weak topics.
+     */
+    public function replan(StudyPlan $plan): array
+    {
+        $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
+        $today = Carbon::now($timezone)->startOfDay();
+        $availabilities = $plan->availabilities()->get();
+
+        if ($availabilities->isEmpty()) {
+            return ['success' => false, 'message' => 'Add at least one study day and time before replanning.'];
+        }
+
+        $end = $plan->exam_date
+            ? Carbon::parse($plan->exam_date->format('Y-m-d'), $timezone)->startOfDay()->subDay()
+            : $today->copy()->addDays(30);
+
+        if ($end->lt($today)) {
+            return ['success' => false, 'message' => 'The exam date has passed. Update the exam date before replanning.'];
+        }
+
+        $availabilityByDay = $availabilities->groupBy('day_of_week');
+        $slots = [];
+        $date = $today->copy();
+        while ($date->lte($end)) {
+            foreach (($availabilityByDay[$date->dayOfWeek] ?? collect()) as $availability) {
+                $slots[] = [
+                    'date' => $date->toDateString(),
+                    'start_time' => $availability->start_time,
+                    'end_time' => $availability->end_time,
+                ];
+            }
+            $date->addDay();
+        }
+
+        if (empty($slots)) {
+            return ['success' => false, 'message' => 'There are no available study sessions before the exam date.'];
+        }
+
+        return DB::transaction(function () use ($plan, $today, $timezone, $slots) {
+            $overdue = $plan->tasks()
+                ->whereIn('status', ['pending', 'in_progress'])
+                ->whereDate('scheduled_date', '<', $today->toDateString())
+                ->update(['status' => 'missed', 'updated_at' => now()]);
+
+            $courseIds = $plan->targets()
+                ->where('target_type', 'course')
+                ->pluck('course_id')
+                ->filter()
+                ->unique()
+                ->values();
+
+            if ($courseIds->isEmpty()) {
+                $courseIds = Course::whereHas('departments', fn ($query) =>
+                    $query->where('departments.id', $plan->department_id)
+                )->pluck('courses.id');
+            }
+
+            $topicIds = Topic::where('is_active', true)
+                ->whereHas('chapter', fn ($query) => $query->whereIn('course_id', $courseIds))
+                ->pluck('id');
+
+            $weakPerformance = StudentTopicPerformance::where('student_id', $plan->student_id)
+                ->whereIn('topic_id', $topicIds)
+                ->where('total_questions', '>=', 5)
+                ->where('mastery_score', '<', 65)
+                ->orderBy('mastery_score')
+                ->limit(12)
+                ->get();
+
+            $revisionAdded = 0;
+            foreach ($weakPerformance as $performance) {
+                $target = $plan->targets()
+                    ->where('target_type', 'topic')
+                    ->where('topic_id', $performance->topic_id)
+                    ->first();
+
+                if (!$target) {
+                    $target = $plan->targets()->create([
+                        'target_type' => 'topic',
+                        'topic_id' => $performance->topic_id,
+                    ]);
+                }
+
+                $hasOpenRevision = $plan->tasks()
+                    ->where('study_plan_target_id', $target->id)
+                    ->where('task_type', 'revision')
+                    ->whereIn('status', ['pending', 'in_progress', 'missed'])
+                    ->exists();
+
+                if ($hasOpenRevision) {
+                    continue;
+                }
+
+                $topic = Topic::with('chapter.course')->find($performance->topic_id);
+                if (!$topic) {
+                    continue;
+                }
+
+                $weight = $plan->tasks()
+                    ->whereHas('target', fn ($query) => $query->where('topic_id', $topic->id))
+                    ->max('blueprint_weight');
+
+                StudyPlanTask::create([
+                    'study_plan_id' => $plan->id,
+                    'study_plan_target_id' => $target->id,
+                    'title' => 'Targeted revision: ' . $topic->topic_name,
+                    'description' => 'Measured accuracy is ' . round((float) $performance->mastery_score, 1)
+                        . '% after ' . (int) $performance->total_questions
+                        . ' questions. Review the linked resources, then complete another topic question set.',
+                    'task_type' => 'revision',
+                    'blueprint_weight' => $weight,
+                    'scheduled_date' => $today->toDateString(),
+                    'start_time' => '08:00',
+                    'end_time' => '08:30',
+                    'planned_minutes' => 30,
+                    'status' => 'pending',
+                    'sort_order' => 1,
+                ]);
+                $revisionAdded++;
+            }
+
+            $tasks = $plan->tasks()
+                ->whereIn('status', ['pending', 'in_progress', 'missed'])
+                ->with('target')
+                ->get();
+
+            $masteryByTopic = StudentTopicPerformance::where('student_id', $plan->student_id)
+                ->whereIn('topic_id', $topicIds)
+                ->get()
+                ->keyBy('topic_id');
+
+            $tasks = $tasks->sortBy(function ($task) use ($masteryByTopic) {
+                $topicId = $task->target?->topic_id;
+                $mastery = $topicId && isset($masteryByTopic[$topicId])
+                    ? (float) $masteryByTopic[$topicId]->mastery_score
+                    : 100;
+                $weaknessOrder = $mastery < 65 ? $mastery : 100;
+                $weight = (float) ($task->blueprint_weight ?? 0);
+                return sprintf('%03d-%08.4f-%s', $weaknessOrder, -$weight, $task->scheduled_date);
+            })->values();
+
+            $groups = [];
+            $taskCount = $tasks->count();
+            $slotCount = count($slots);
+
+            foreach ($tasks as $index => $task) {
+                $slotIndex = $taskCount <= $slotCount
+                    ? (int) floor(($index * $slotCount) / max(1, $taskCount))
+                    : ($index % $slotCount);
+                $groups[$slotIndex][] = $task;
+            }
+
+            $rescheduled = 0;
+            foreach ($groups as $slotIndex => $group) {
+                $slot = $slots[$slotIndex];
+                $start = Carbon::parse($slot['date'] . ' ' . $slot['start_time'], $timezone);
+                $end = Carbon::parse($slot['date'] . ' ' . $slot['end_time'], $timezone);
+                $slotMinutes = max(1, $start->diffInMinutes($end));
+                $segmentMinutes = max(1, (int) floor($slotMinutes / count($group)));
+
+                foreach ($group as $groupIndex => $task) {
+                    $segmentStart = $start->copy()->addMinutes($segmentMinutes * $groupIndex);
+                    $segmentEnd = $groupIndex === count($group) - 1
+                        ? $end->copy()
+                        : $segmentStart->copy()->addMinutes($segmentMinutes);
+
+                    $task->scheduled_date = $slot['date'];
+                    $task->start_time = $segmentStart->format('H:i:s');
+                    $task->end_time = $segmentEnd->format('H:i:s');
+                    $task->planned_minutes = $segmentMinutes;
+                    $task->status = 'pending';
+                    $task->completed_at = null;
+                    $task->sort_order = $groupIndex + 1;
+                    $task->save();
+                    $rescheduled++;
+                }
+            }
+
+            return [
+                'success' => true,
+                'message' => 'Your remaining study sessions have been reorganized around your available time and measured weak topics.',
+                'overdue_marked_missed' => (int) $overdue,
+                'revision_tasks_added' => $revisionAdded,
+                'rescheduled_tasks' => $rescheduled,
+                'weak_topics_found' => $weakPerformance->count(),
+            ];
+        });
+    }
+}
