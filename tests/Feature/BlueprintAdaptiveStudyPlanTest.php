@@ -30,6 +30,12 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
     public function test_exit_exam_schedule_uses_blueprint_competency_topics_and_task_types(): void
     {
         $student = User::factory()->create();
@@ -137,6 +143,9 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
 
         $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
         $today = Carbon::now($timezone)->startOfDay();
+        // Freeze early morning so the test's 08:00 availability window is
+        // genuinely in the future regardless of the machine's local clock.
+        Carbon::setTestNow($today->copy()->setTime(6, 0));
         $plan = StudyPlan::factory()->create([
             'student_id' => $student->id,
             'department_id' => $department->id,
