@@ -11,6 +11,7 @@ on:
       - "app/Services/StudyMaterialService.php"
       - "app/Services/StudyPlanService.php"
       - "app/Services/AdaptiveStudyPlanService.php"
+      - "app/Models/StudyPlanTask.php"
       - "app/Services/PerformanceAggregationService.php"
       - "app/Services/Curriculum/StudyPlanFeasibilityService.php"
       - "app/Services/StudyPlan/TaskReminderService.php"
@@ -121,6 +122,8 @@ jobs:
           php -l app/Services/StudyMaterialService.php
           php -l app/Services/StudyPlanService.php
           php -l app/Services/AdaptiveStudyPlanService.php
+          php -l app/Models/StudyPlanTask.php
+          php -l database/migrations/2026_12_22_000003_add_baseline_planned_minutes_to_study_plan_tasks.php
           php -l app/Services/PerformanceAggregationService.php
           php -l app/Services/Curriculum/StudyPlanFeasibilityService.php
           php -l app/Services/StudyPlan/TaskReminderService.php
