@@ -244,41 +244,59 @@ class AdaptiveStudyPlanService
                 ->where('status', 'completed')
                 ->where('active_seconds', '>', 0)])
             ->orderByDesc('completed_at')
-            ->limit(30)
+            ->limit(60)
             ->get();
 
         $samples = $rows->map(function ($task) {
             $seconds = (int) $task->studySessions->sum('active_seconds');
-            $actualMinutes = $seconds > 0 ? $seconds / 60 : 0;
-            $plannedMinutes = (int) $task->planned_minutes;
+            $actualMinutes = $seconds / 60;
+            $plannedMinutes = (int) $task->baseline_planned_minutes ?: (int) $task->planned_minutes;
             $ratio = $plannedMinutes > 0 ? $actualMinutes / $plannedMinutes : null;
-
-            // Ignore implausible telemetry and accidental idle sessions.
             if ($ratio === null || $actualMinutes < 2 || $ratio < 0.25 || $ratio > 4) {
                 return null;
             }
-
             return [
+                'task_type' => in_array($task->task_type, ['learn', 'practice', 'revision'], true) ? $task->task_type : 'other',
                 'actual_minutes' => round($actualMinutes, 1),
                 'planned_minutes' => $plannedMinutes,
                 'ratio' => $ratio,
             ];
         })->filter()->values();
 
-        $count = $samples->count();
-        $ratios = $samples->pluck('ratio')->sort()->values();
-        $medianRatio = null;
-        if ($count > 0) {
+        $median = function ($values) {
+            $values = collect($values)->sort()->values();
+            $count = $values->count();
+            if (!$count) return null;
             $middle = intdiv($count, 2);
-            $medianRatio = $count % 2
-                ? (float) $ratios[$middle]
-                : (((float) $ratios[$middle - 1] + (float) $ratios[$middle]) / 2);
-        }
+            return $count % 2
+                ? (float) $values[$middle]
+                : (((float) $values[$middle - 1] + (float) $values[$middle]) / 2);
+        };
 
-        $status = $count < 3 ? 'insufficient_evidence' : ($count < 8 ? 'early_estimate' : 'personalized');
+        $count = $samples->count();
+        $medianRatio = $median($samples->pluck('ratio'));
         $plannedBaseline = $samples->isNotEmpty()
             ? (int) round((float) $samples->avg('planned_minutes'))
             : null;
+        $taskTypeEstimates = [];
+        foreach (['learn', 'practice', 'revision'] as $type) {
+            $typeSamples = $samples->where('task_type', $type);
+            $typeCount = $typeSamples->count();
+            $typeRatio = $median($typeSamples->pluck('ratio'));
+            $typeBaseline = $typeSamples->isNotEmpty()
+                ? (int) round((float) $typeSamples->avg('planned_minutes'))
+                : null;
+            $taskTypeEstimates[$type] = [
+                'sample_count' => $typeCount,
+                'median_time_ratio' => $typeRatio !== null ? round($typeRatio, 2) : null,
+                'estimated_minutes_for_similar_task' => $typeCount >= 3 && $typeRatio !== null && $typeBaseline !== null
+                    ? (int) max(5, round($typeBaseline * $typeRatio))
+                    : null,
+                'confidence' => $typeCount >= 8 ? 'higher' : ($typeCount >= 3 ? 'limited' : 'not_enough_data'),
+            ];
+        }
+
+        $status = $count < 3 ? 'insufficient_evidence' : ($count < 8 ? 'early_estimate' : 'personalized');
         $estimatedMinutes = $medianRatio !== null && $plannedBaseline !== null
             ? (int) max(5, round($plannedBaseline * $medianRatio))
             : null;
@@ -291,8 +309,9 @@ class AdaptiveStudyPlanService
             'average_actual_minutes' => $samples->isNotEmpty() ? round((float) $samples->avg('actual_minutes'), 1) : null,
             'average_planned_minutes' => $plannedBaseline,
             'estimated_minutes_for_similar_task' => $count >= 3 ? $estimatedMinutes : null,
+            'task_type_estimates' => $taskTypeEstimates,
             'confidence' => $count >= 8 ? 'higher' : ($count >= 3 ? 'limited' : 'not_enough_data'),
-            'reason' => 'Uses active study time recorded in completed study sessions, compared with the planned duration of those tasks. Tasks without tracked active time are excluded.',
+            'reason' => 'Uses heartbeat-measured active time from completed sessions. Learning, practice and revision are estimated separately only after at least three valid samples of that task type.',
         ];
     }
 
@@ -518,7 +537,10 @@ class AdaptiveStudyPlanService
             return ['success' => false, 'message' => 'There are no available study sessions before the exam date.'];
         }
 
-        return DB::transaction(function () use ($plan, $today, $timezone, $slots) {
+        $learningPace = $this->learningPace($plan);
+        $paceByType = $learningPace['task_type_estimates'] ?? [];
+
+        return DB::transaction(function () use ($plan, $today, $timezone, $slots, $paceByType) {
             $slotCount = count($slots);
             $overdue = $plan->tasks()
                 ->whereIn('status', ['pending', 'in_progress'])
@@ -703,8 +725,21 @@ class AdaptiveStudyPlanService
                 $start = Carbon::parse($slot['date'] . ' ' . $slot['start_time'], $timezone);
                 $end = Carbon::parse($slot['date'] . ' ' . $slot['end_time'], $timezone);
                 $slotMinutes = max(1, $start->diffInMinutes($end));
-                $plannedMinutes = max(1, (int) ($task->planned_minutes ?: $slotMinutes));
-                $scheduledMinutes = min($plannedMinutes, $slotMinutes);
+                $baselineMinutes = max(1, (int) ($task->baseline_planned_minutes ?: $task->planned_minutes ?: $slotMinutes));
+                $taskType = in_array($task->task_type, ['learn', 'practice', 'revision'], true) ? $task->task_type : null;
+                $typeEstimate = $taskType ? ($paceByType[$taskType] ?? null) : null;
+                $timeRatio = ($typeEstimate && ($typeEstimate['sample_count'] ?? 0) >= 3 && is_numeric($typeEstimate['median_time_ratio'] ?? null))
+                    ? max(0.75, min(1.5, (float) $typeEstimate['median_time_ratio']))
+                    : 1.0;
+                $plannedMinutes = max(5, (int) round($baselineMinutes * $timeRatio));
+                // Keep the personalized duration intact. If it no longer fits
+                // the available window, do not silently shorten the learning task.
+                if ($plannedMinutes > $slotMinutes) {
+                    $task->status = 'missed';
+                    $task->save();
+                    continue;
+                }
+                $scheduledMinutes = $plannedMinutes;
                 $taskEnd = $start->copy()->addMinutes($scheduledMinutes);
 
                 $task->scheduled_date = $slot['date'];
