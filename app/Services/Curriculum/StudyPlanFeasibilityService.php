@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Services\\Curriculum;
+namespace App\Services\Curriculum;
 
-use App\\Models\\Chapter;
-use App\\Models\\StudyPlan;
-use App\\Models\\Topic;
-use Carbon\\Carbon;
+use App\Models\Chapter;
+use App\Models\StudyPlan;
+use App\Models\Topic;
+use Carbon\Carbon;
 
 class StudyPlanFeasibilityService
 {
