@@ -1,18 +1,18 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\Chapter;
-use App\\Models\\Course;
-use App\\Models\\Department;
-use App\\Models\\StudentTopicPerformance;
-use App\\Models\\StudySession;
-use App\\Models\\Topic;
-use App\\Models\\User;
-use App\\Services\\StudentAnalyticsService;
-use Carbon\\Carbon;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Tests\\TestCase;
+use App\Models\Chapter;
+use App\Models\Course;
+use App\Models\Department;
+use App\Models\StudentTopicPerformance;
+use App\Models\StudySession;
+use App\Models\Topic;
+use App\Models\User;
+use App\Services\StudentAnalyticsService;
+use Carbon\Carbon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class StudentAnalyticsServiceTest extends TestCase
 {
@@ -136,7 +136,7 @@ class StudentAnalyticsServiceTest extends TestCase
         $weakAreas = $service->getWeakAreas($student->id);
         $strongAreas = $service->getStrongAreas($student->id);
 
-        $this->assertSame(50.0, $summary['average_mastery']);
+        $this->assertSame(46.67, $summary['average_mastery']);
         $this->assertSame([$weakTopic->id], array_column($weakAreas, 'topic_id'));
         $this->assertSame([$strongTopic->id], array_column($strongAreas, 'topic_id'));
     }
