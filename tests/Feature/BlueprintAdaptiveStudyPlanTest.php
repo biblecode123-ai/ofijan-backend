@@ -112,6 +112,93 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertGreaterThan(0, (float) $tasks->first()->blueprint_weight);
     }
 
+    public function test_replan_moves_overdue_tasks_and_adds_revision_for_weak_topics(): void
+    {
+        $student = User::factory()->create();
+        $department = Department::factory()->create();
+        $course = Course::create([
+            'code' => 'REPLAN-' . uniqid(),
+            'name' => 'Replanning Course',
+            'is_active' => true,
+        ]);
+        $department->courses()->attach($course->id);
+        $chapter = Chapter::create([
+            'course_id' => $course->id,
+            'name' => 'Replanning Chapter',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+        $topic = Topic::create([
+            'chapter_id' => $chapter->id,
+            'topic_name' => 'Weak Topic',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+
+        $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
+        $today = Carbon::now($timezone)->startOfDay();
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $student->id,
+            'department_id' => $department->id,
+            'purpose' => 'exit_exam',
+            'exam_date' => $today->copy()->addDays(8)->toDateString(),
+            'status' => 'active',
+        ]);
+        $courseTarget = StudyPlanTarget::create([
+            'study_plan_id' => $plan->id,
+            'target_type' => 'course',
+            'course_id' => $course->id,
+        ]);
+        for ($offset = 0; $offset < 8; $offset++) {
+            $date = $today->copy()->addDays($offset);
+            StudyPlanAvailability::create([
+                'study_plan_id' => $plan->id,
+                'day_of_week' => $date->dayOfWeek,
+                'start_time' => '08:00:00',
+                'end_time' => '10:00:00',
+            ]);
+        }
+
+        $overdueTask = StudyPlanTask::factory()->create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $courseTarget->id,
+            'title' => 'Overdue course session',
+            'task_type' => 'learn',
+            'scheduled_date' => $today->copy()->subDay()->toDateString(),
+            'start_time' => '08:00:00',
+            'end_time' => '09:00:00',
+            'planned_minutes' => 60,
+            'status' => 'pending',
+        ]);
+        StudentTopicPerformance::create([
+            'student_id' => $student->id,
+            'topic_id' => $topic->id,
+            'total_questions' => 8,
+            'correct_answers' => 3,
+            'wrong_answers' => 5,
+            'mastery_score' => 37.5,
+        ]);
+
+        $result = app(AdaptiveStudyPlanService::class)->replan($plan->fresh());
+
+        $this->assertTrue($result['success']);
+        $this->assertSame(1, $result['overdue_marked_missed']);
+        $this->assertSame(1, $result['revision_tasks_added']);
+        $this->assertDatabaseHas('study_plan_tasks', [
+            'id' => $overdueTask->id,
+            'status' => 'pending',
+        ]);
+
+        $revisionTask = StudyPlanTask::where('study_plan_id', $plan->id)
+            ->where('task_type', 'revision')
+            ->whereHas('target', fn ($query) => $query->where('topic_id', $topic->id))
+            ->first();
+
+        $this->assertNotNull($revisionTask);
+        $this->assertSame('pending', $revisionTask->status);
+        $this->assertGreaterThanOrEqual($today->toDateString(), $revisionTask->scheduled_date->toDateString());
+    }
+
     public function test_subtopic_quiz_answers_update_parent_topic_mastery(): void
     {
         $student = User::factory()->create();
