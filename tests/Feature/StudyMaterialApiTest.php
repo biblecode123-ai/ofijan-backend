@@ -127,6 +127,19 @@ class StudyMaterialApiTest extends TestCase
         ]);
 
         StudyMaterial::create([
+            'title' => 'Assigned to another student',
+            'type' => 'short_note',
+            'level' => 'course',
+            'status' => 'published',
+            'material_type' => 'pdf',
+            'file_path' => 'study_materials/assigned-note.pdf',
+            'course_id' => $this->course->id,
+            'created_by' => $this->student->id,
+            'is_active' => true,
+            'audience' => 'specific',
+        ])->syncAudienceUsers([User::factory()->create()->id]);
+
+        StudyMaterial::create([
             'title' => 'Draft note',
             'type' => 'short_note',
             'level' => 'course',
