@@ -112,7 +112,6 @@ class ManagementBusinessCoursesSeeder extends Seeder
                             'chapter_id' => $chapter->id,
                             'topic_name' => $topicName,
                             'order_index' => $topicIndex + 1,
-                            'sort_order' => $topicIndex + 1,
                             'description' => $topicData['description'] ?? null,
                             'is_active' => true,
                         ]);
