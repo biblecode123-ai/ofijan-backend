@@ -274,49 +274,41 @@ class AdaptiveStudyPlanService
                 return sprintf('%03d-%08.4f-%s', $weaknessOrder, -$weight, $task->scheduled_date);
             })->values();
 
-            $groups = [];
-            $taskCount = $tasks->count();
-            $slotCount = count($slots);
-
-            foreach ($tasks as $index => $task) {
-                $slotIndex = $taskCount <= $slotCount
-                    ? (int) floor(($index * $slotCount) / max(1, $taskCount))
-                    : ($index % $slotCount);
-                $groups[$slotIndex][] = $task;
-            }
-
+            // Never overbook a student's saved availability. Replan at most
+            // one study task per real time slot and leave overflow visible as
+            // missed until the student adds time or extends the exam window.
+            $orderedTasks = $tasks->values();
+            $scheduledTasks = $orderedTasks->take($slotCount)->values();
+            $unplacedTasks = max(0, $orderedTasks->count() - $scheduledTasks->count());
             $rescheduled = 0;
-            foreach ($groups as $slotIndex => $group) {
+
+            foreach ($scheduledTasks as $index => $task) {
+                $slotIndex = (int) floor(($index * $slotCount) / max(1, $scheduledTasks->count()));
                 $slot = $slots[$slotIndex];
                 $start = Carbon::parse($slot['date'] . ' ' . $slot['start_time'], $timezone);
                 $end = Carbon::parse($slot['date'] . ' ' . $slot['end_time'], $timezone);
                 $slotMinutes = max(1, $start->diffInMinutes($end));
-                $segmentMinutes = max(1, (int) floor($slotMinutes / count($group)));
 
-                foreach ($group as $groupIndex => $task) {
-                    $segmentStart = $start->copy()->addMinutes($segmentMinutes * $groupIndex);
-                    $segmentEnd = $groupIndex === count($group) - 1
-                        ? $end->copy()
-                        : $segmentStart->copy()->addMinutes($segmentMinutes);
-
-                    $task->scheduled_date = $slot['date'];
-                    $task->start_time = $segmentStart->format('H:i:s');
-                    $task->end_time = $segmentEnd->format('H:i:s');
-                    $task->planned_minutes = $segmentMinutes;
-                    $task->status = 'pending';
-                    $task->completed_at = null;
-                    $task->sort_order = $groupIndex + 1;
-                    $task->save();
-                    $rescheduled++;
-                }
+                $task->scheduled_date = $slot['date'];
+                $task->start_time = $start->format('H:i:s');
+                $task->end_time = $end->format('H:i:s');
+                $task->planned_minutes = $slotMinutes;
+                $task->status = 'pending';
+                $task->completed_at = null;
+                $task->sort_order = 1;
+                $task->save();
+                $rescheduled++;
             }
 
             return [
                 'success' => true,
-                'message' => 'Your remaining study sessions have been reorganized around your available time and measured weak topics.',
+                'message' => $unplacedTasks > 0
+                    ? "{$rescheduled} sessions were rescheduled. {$unplacedTasks} sessions remain unscheduled because your saved availability does not yet have enough future time slots."
+                    : 'Your remaining study sessions have been reorganized around your available time and measured weak topics.',
                 'overdue_marked_missed' => (int) $overdue,
                 'revision_tasks_added' => $revisionAdded,
                 'rescheduled_tasks' => $rescheduled,
+                'unplaced_tasks' => $unplacedTasks,
                 'weak_topics_found' => $weakPerformance->count(),
             ];
         });
