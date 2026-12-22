@@ -16,6 +16,7 @@ use App\Models\SubTopic;
 use App\Models\StudyPlan;
 use App\Models\StudyPlanAvailability;
 use App\Models\StudyPlanTarget;
+use App\Models\StudyPlanTask;
 use App\Models\Topic;
 use App\Models\User;
 use App\Services\AdaptiveStudyPlanService;
@@ -141,13 +142,19 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'is_active' => true,
         ]);
 
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $student->id,
+            'department_id' => $department->id,
+            'purpose' => 'exit_exam',
+        ]);
+        $task = StudyPlanTask::factory()->create(['study_plan_id' => $plan->id]);
         $question = Question::factory()->create([
             'topic_id' => null,
             'sub_topic_id' => $subTopic->id,
             'approved' => true,
         ]);
         $quiz = StudyQuiz::create([
-            'study_plan_task_id' => null,
+            'study_plan_task_id' => $task->id,
             'student_id' => $student->id,
             'size' => 1,
             'score' => 1,
