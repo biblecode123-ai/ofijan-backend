@@ -65,6 +65,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Study Plans — literal routes must come BEFORE the resource route
     // to prevent 'dashboard', 'statistics' etc. from matching {studyPlan}.
     Route::get('study-plans/dashboard', [StudyPlanController::class, 'dashboard']);
+    Route::get('study-plans/{studyPlan}/feasibility', [StudyPlanController::class, 'feasibility']);
     Route::get('study-plans/{studyPlan}/adaptive-summary', [\App\Http\Controllers\Api\StudyPlanAdaptiveController::class, 'summary']);
     Route::post('study-plans/{studyPlan}/replan', [\App\Http\Controllers\Api\StudyPlanAdaptiveController::class, 'replan']);
 
