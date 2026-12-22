@@ -372,6 +372,17 @@ class AdaptiveStudyPlanService
             $recent = $attempts->take(3);
             $recentTotal = (int) $recent->sum('total');
             $recentAccuracy = $recentTotal > 0 ? round(($recent->sum('correct') / $recentTotal) * 100, 1) : null;
+            $previous = $attempts->slice(3, 3);
+            $previousTotal = (int) $previous->sum('total');
+            $previousAccuracy = $previousTotal > 0
+                ? round(($previous->sum('correct') / $previousTotal) * 100, 1)
+                : null;
+            $accuracyChange = $recentAccuracy !== null && $previousAccuracy !== null
+                ? round($recentAccuracy - $previousAccuracy, 1)
+                : null;
+            $accuracyTrend = $accuracyChange === null
+                ? 'insufficient_evidence'
+                : ($accuracyChange >= 3 ? 'improving' : ($accuracyChange <= -3 ? 'declining' : 'stable'));
             $intervalAccuracy = $recentAccuracy ?? $latestAccuracy;
 
             // Use the aggregate of up to three recent quizzes to reduce noise
@@ -397,6 +408,9 @@ class AdaptiveStudyPlanService
                 'questions_attempted' => $totalQuestions,
                 'latest_accuracy' => round((float) $latestAccuracy, 1),
                 'recent_accuracy' => $recentAccuracy,
+                'previous_accuracy' => $previousAccuracy,
+                'accuracy_change' => $accuracyChange,
+                'accuracy_trend' => $accuracyTrend,
                 'interval_accuracy' => $intervalAccuracy !== null ? round((float) $intervalAccuracy, 1) : null,
                 'last_practiced_at' => $latestAt?->toISOString(),
                 'days_since_practice' => $daysSince,
