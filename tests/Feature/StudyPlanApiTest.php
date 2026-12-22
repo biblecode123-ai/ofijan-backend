@@ -359,14 +359,19 @@ class StudyPlanApiTest extends TestCase
 
         $questions = [];
         for ($i = 0; $i < 5; $i++) {
-            $questions[] = Question::create([
+            $questionId = DB::table('questions')->insertGetId([
                 'exam_id' => $exam->id,
                 'topic_id' => $topicId,
                 'question_text' => 'Revision question '.$i,
                 'question_type' => 'multiple_choice',
                 'created_by' => $this->student->id,
                 'approved' => true,
+                'order_number' => $i,
+                'points' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
+            $questions[] = (object) ['id' => $questionId];
         }
 
         foreach ([18, 15, 12, 10, 7, 4] as $daysAgo) {
