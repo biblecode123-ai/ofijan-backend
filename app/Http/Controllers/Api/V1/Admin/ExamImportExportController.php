@@ -207,6 +207,8 @@ class ExamImportExportController extends Controller
                     'category_name' => $exam->category?->name,
                     'department_id' => $exam->department_id,
                     'department_name' => $exam->department?->name,
+                    // The exam's curriculum course, so a re-import keeps the link.
+                    'course_id' => $exam->course_id,
                     'total_time' => $exam->total_time,
                     'passing_percentage' => $exam->passing_percentage,
                     'is_active' => (bool)$exam->is_active,
