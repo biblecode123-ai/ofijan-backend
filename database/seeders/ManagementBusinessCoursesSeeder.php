@@ -40,7 +40,7 @@ class ManagementBusinessCoursesSeeder extends Seeder
                 );
             }
 
-            foreach ($this->courses() as $courseData) {
+            foreach ($this->cleanCurriculum($this->courses()) as $courseData) {
                 $cleanCode = trim($courseData['code']);
                 $codeVariants = array_values(array_unique([
                     $cleanCode,
@@ -129,10 +129,7 @@ class ManagementBusinessCoursesSeeder extends Seeder
                 foreach ($courseData['chapters'] as $chapterIndex => $chapterData) {
                     $chapter = Chapter::withTrashed()
                         ->where('course_id', $course->id)
-                        ->where(function ($query) use ($chapterData) {
-                            $query->where('name', $chapterData['name'])
-                                ->orWhere('title', $chapterData['name']);
-                        })
+                        ->whereRaw('LOWER(TRIM(name)) = ?', [Str::lower($chapterData['name'])])
                         ->first();
 
                     if (!$chapter) {
@@ -144,9 +141,7 @@ class ManagementBusinessCoursesSeeder extends Seeder
                     $chapter->fill([
                         'course_id' => $course->id,
                         'name' => $chapterData['name'],
-                        'title' => $chapterData['name'],
                         'order_index' => $chapterIndex + 1,
-                        'sort_order' => $chapterIndex + 1,
                         'description' => $chapterData['description'] ?? null,
                         'is_active' => true,
                     ]);
@@ -156,7 +151,7 @@ class ManagementBusinessCoursesSeeder extends Seeder
                         $topicName = $topicData['name'];
                         $topic = Topic::withTrashed()
                             ->where('chapter_id', $chapter->id)
-                            ->where('topic_name', $topicName)
+                            ->whereRaw('LOWER(TRIM(topic_name)) = ?', [Str::lower($topicName)])
                             ->first();
 
                         if (!$topic) {
@@ -178,8 +173,8 @@ class ManagementBusinessCoursesSeeder extends Seeder
                             $subtopic = SubTopic::withTrashed()
                                 ->where('topic_id', $topic->id)
                                 ->where(function ($query) use ($subtopicName) {
-                                    $query->where('name', $subtopicName)
-                                        ->orWhere('title', $subtopicName);
+                                    $query->whereRaw('LOWER(TRIM(name)) = ?', [Str::lower($subtopicName)])
+                                        ->orWhereRaw('LOWER(TRIM(title)) = ?', [Str::lower($subtopicName)]);
                                 })
                                 ->first();
 
@@ -202,6 +197,136 @@ class ManagementBusinessCoursesSeeder extends Seeder
                 }
             }
         });
+    }
+
+    /**
+     * Normalize and validate the hand-maintained curriculum before touching the DB.
+     * Only whitespace-only differences are corrected; academic wording is preserved.
+     * Exact duplicate chapters/topics/subtopics are collapsed in first-seen order.
+     */
+    private function cleanCurriculum(array $courses): array
+    {
+        $cleanCourses = [];
+        $seenCourseKeys = [];
+
+        foreach ($courses as $course) {
+            $code = $this->cleanText((string) ($course['code'] ?? ''));
+            $name = $this->cleanText((string) ($course['name'] ?? ''));
+
+            if ($code === '' || $name === '') {
+                throw new RuntimeException('Every curriculum course must have a non-empty code and name.');
+            }
+
+            $courseKey = Str::lower($code);
+            if (isset($seenCourseKeys[$courseKey])) {
+                throw new RuntimeException('Duplicate course code in curriculum payload: ' . $code);
+            }
+            $seenCourseKeys[$courseKey] = true;
+
+            $chapters = [];
+            $seenChapterKeys = [];
+
+            foreach (($course['chapters'] ?? []) as $chapter) {
+                $chapterName = $this->cleanText((string) ($chapter['name'] ?? ''));
+                if ($chapterName === '') {
+                    throw new RuntimeException('A chapter in course "' . $name . '" has an empty name.');
+                }
+
+                $chapterKey = Str::lower($chapterName);
+                if (isset($seenChapterKeys[$chapterKey])) {
+                    continue;
+                }
+                $seenChapterKeys[$chapterKey] = true;
+
+                $topics = [];
+                $seenTopicKeys = [];
+
+                foreach (($chapter['topics'] ?? []) as $topic) {
+                    $topicName = $this->cleanText((string) ($topic['name'] ?? ''));
+                    if ($topicName === '') {
+                        throw new RuntimeException('A topic in chapter "' . $chapterName . '" has an empty name.');
+                    }
+
+                    $topicKey = Str::lower($topicName);
+                    if (isset($seenTopicKeys[$topicKey])) {
+                        continue;
+                    }
+                    $seenTopicKeys[$topicKey] = true;
+
+                    $subtopics = [];
+                    $seenSubtopicKeys = [];
+
+                    foreach (($topic['subtopics'] ?? []) as $subtopic) {
+                        $subtopicName = $this->cleanText((string) $subtopic);
+                        if ($subtopicName === '') {
+                            continue;
+                        }
+
+                        $subtopicKey = Str::lower($subtopicName);
+                        if (isset($seenSubtopicKeys[$subtopicKey])) {
+                            continue;
+                        }
+                        $seenSubtopicKeys[$subtopicKey] = true;
+                        $subtopics[] = $subtopicName;
+                    }
+
+                    if (count($subtopics) === 0) {
+                        throw new RuntimeException('Topic "' . $topicName . '" has no valid subtopics.');
+                    }
+
+                    $topics[] = [
+                        'name' => $topicName,
+                        'description' => $this->cleanOptionalText($topic['description'] ?? null),
+                        'subtopics' => $subtopics,
+                    ];
+                }
+
+                if (count($topics) === 0) {
+                    throw new RuntimeException('Chapter "' . $chapterName . '" has no valid topics.');
+                }
+
+                $chapters[] = [
+                    'name' => $chapterName,
+                    'description' => $this->cleanOptionalText($chapter['description'] ?? null),
+                    'topics' => $topics,
+                ];
+            }
+
+            if (count($chapters) === 0) {
+                throw new RuntimeException('Course "' . $name . '" has no valid chapters; refusing to seed an empty curriculum.');
+            }
+
+            $cleanCourses[] = [
+                'code' => $code,
+                'name' => $name,
+                'description' => $this->cleanOptionalText($course['description'] ?? null),
+                'chapters' => $chapters,
+            ];
+        }
+
+        if (count($cleanCourses) === 0) {
+            throw new RuntimeException('Curriculum payload is empty; nothing was seeded.');
+        }
+
+        return $cleanCourses;
+    }
+
+    private function cleanText(string $value): string
+    {
+        $trimmed = preg_replace('/[\\p{Z}\\s]+/u', ' ', trim($value));
+
+        return $trimmed === null ? trim($value) : $trimmed;
+    }
+
+    private function cleanOptionalText($value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $cleaned = $this->cleanText((string) $value);
+
+        return $cleaned === '' ? null : $cleaned;
     }
 
     private function courses(): array
