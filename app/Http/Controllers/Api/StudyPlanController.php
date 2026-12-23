@@ -132,9 +132,10 @@ class StudyPlanController extends Controller
 
             $user = auth()->user();
 
-            // Allow admins, encoders, and teachers to view any study plan
-            // Students can only view their own plans
-            if ($user && !$user->hasAnyRole(['admin', 'encoder', 'teacher']) && $studyPlan->student_id !== $user->id) {
+            // Student plans contain private preparation and performance data.
+            // Only admins may access another student's plan; all other users
+            // (including teachers and encoders) are restricted to their own.
+            if (!$user || (!$user->hasRole('admin') && (int) $studyPlan->student_id !== (int) $user->id)) {
                 return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
             }
 
@@ -183,7 +184,7 @@ class StudyPlanController extends Controller
     public function update(UpdateStudyPlanRequest $request, StudyPlan $studyPlan): JsonResponse
     {
         $user = auth()->user();
-        if ($user && !$user->hasAnyRole(['admin', 'encoder', 'teacher']) && $studyPlan->student_id !== $user->id) {
+        if (!$user || (!$user->hasRole('admin') && (int) $studyPlan->student_id !== (int) $user->id)) {
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
@@ -216,10 +217,14 @@ class StudyPlanController extends Controller
     private function canAccess(StudyPlan $studyPlan): bool
     {
         $user = auth()->user();
-        if ($user->hasAnyRole(['admin', 'encoder', 'teacher'])) {
-            return true;
+        if (!$user) {
+            return false;
         }
-        return $studyPlan->student_id === $user->id;
+
+        // Admins may manage all plans. Other roles, including teachers and
+        // encoders, may access only plans they personally own.
+        return $user->hasRole('admin')
+            || (int) $studyPlan->student_id === (int) $user->id;
     }
 
     /**

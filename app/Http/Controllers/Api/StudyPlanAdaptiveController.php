@@ -52,10 +52,9 @@ class StudyPlanAdaptiveController extends Controller
             return false;
         }
 
-        if ($user->hasAnyRole(['admin', 'encoder', 'teacher'])) {
-            return true;
-        }
-
-        return (int) $studyPlan->student_id === (int) $user->id;
+        // Student preparation data is private. Only admins may inspect or
+        // replan another student's study plan; all other users are owner-scoped.
+        return $user->hasRole('admin')
+            || (int) $studyPlan->student_id === (int) $user->id;
     }
 }

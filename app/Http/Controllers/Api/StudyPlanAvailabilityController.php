@@ -16,8 +16,7 @@ class StudyPlanAvailabilityController extends Controller
     {
         $studyPlan = StudyPlan::findOrFail($study_plan);
         
-        // Ensure the user has access to this study plan
-        if (auth()->user()->role === 'student' && $studyPlan->student_id !== auth()->id()) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -31,7 +30,7 @@ class StudyPlanAvailabilityController extends Controller
     {
         $studyPlan = StudyPlan::findOrFail($study_plan);
 
-        if (auth()->user()->role === 'student' && $studyPlan->student_id !== auth()->id()) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -59,7 +58,7 @@ class StudyPlanAvailabilityController extends Controller
         $availability = StudyPlanAvailability::findOrFail($id);
         
         $studyPlan = $availability->studyPlan;
-        if (auth()->user()->role === 'student' && $studyPlan->student_id !== auth()->id()) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -76,7 +75,7 @@ class StudyPlanAvailabilityController extends Controller
         $availability = StudyPlanAvailability::findOrFail($id);
         
         $studyPlan = $availability->studyPlan;
-        if (auth()->user()->role === 'student' && $studyPlan->student_id !== auth()->id()) {
+        if (!$this->canAccess($studyPlan)) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
@@ -84,4 +83,13 @@ class StudyPlanAvailabilityController extends Controller
 
         return response()->json(['message' => 'Study plan availability deleted successfully.']);
     }
+    /** Only the owner or an administrator may access a student's plan. */
+    private function canAccess(StudyPlan $studyPlan): bool
+    {
+        $user = auth()->user();
+        return $user !== null && (
+            $user->hasRole('admin') || (int) $studyPlan->student_id === (int) $user->id
+        );
+    }
+
 }
