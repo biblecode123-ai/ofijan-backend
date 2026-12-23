@@ -136,6 +136,8 @@ class AdaptiveStudyPlanService
             }
         }
 
+        $mockExamInsights = $this->mockExamInsights($plan, $courseIds, $courseWeights);
+
         // Build a practice-readiness signal from measured topic performance.
         // This is intentionally not an exam-pass prediction: it reports the
         // student's current evidence, coverage and weighted practice accuracy.
@@ -171,40 +173,68 @@ class AdaptiveStudyPlanService
             ? round(($assessedTopics->count() / $topics->count()) * 100, 1)
             : 0.0;
         $minimumAssessedTopics = min($topics->count(), max(5, (int) ceil($topics->count() * 0.30)));
+        $minimumTimedAttempts = 3;
+        $timedAttempts = (int) ($mockExamInsights['timed_attempts'] ?? 0);
+        $mockAverageScore = $mockExamInsights['average_score'] ?? null;
+        $hasTimedEvidence = $timedAttempts >= $minimumTimedAttempts && $mockAverageScore !== null;
         $hasEnoughEvidence = $topics->count() > 0
             && $assessedTopics->count() >= $minimumAssessedTopics
-            && $questionsAttempted >= 30;
+            && $questionsAttempted >= 30
+            && $hasTimedEvidence;
 
         if (!$hasEnoughEvidence || $averageMastery === null) {
+            $missingEvidence = [];
+            if ($questionsAttempted < 30) {
+                $missingEvidence[] = 'at least 30 blueprint-aligned practice questions';
+            }
+            if ($assessedTopics->count() < $minimumAssessedTopics) {
+                $missingEvidence[] = 'practice across more curriculum topics';
+            }
+            if ($timedAttempts < $minimumTimedAttempts) {
+                $missingEvidence[] = "at least {$minimumTimedAttempts} completed timed Test-mode attempts";
+            } elseif ($mockAverageScore === null) {
+                $missingEvidence[] = 'timed tests with recorded scores';
+            }
+
             $readiness = [
                 'status' => 'insufficient_evidence',
                 'label' => 'Building practice evidence',
                 'score' => null,
+                'mock_average_score' => $mockAverageScore,
                 'coverage_percentage' => $coveragePercentage,
                 'assessed_topics' => $assessedTopics->count(),
                 'total_topics' => $topics->count(),
                 'questions_attempted' => $questionsAttempted,
-                'reason' => 'Complete more blueprint-aligned topic practice. A readiness signal requires at least 30 questions and evidence across a meaningful portion of the curriculum.',
+                'timed_attempts' => $timedAttempts,
+                'minimum_questions' => 30,
+                'minimum_assessed_topics' => $minimumAssessedTopics,
+                'minimum_timed_attempts' => $minimumTimedAttempts,
+                'reason' => 'To show a practice-readiness score, complete ' . implode(', ', $missingEvidence) . '.',
             ];
         } else {
-            $status = $averageMastery < 65
+            $status = $averageMastery < 65 || $mockAverageScore < 65
                 ? 'needs_improvement'
-                : ($averageMastery >= 80 && $coveragePercentage >= 60 ? 'strong_practice' : 'developing');
+                : ($averageMastery >= 80 && $coveragePercentage >= 60 && $mockAverageScore >= 80
+                    ? 'strong_practice'
+                    : 'developing');
             $readiness = [
                 'status' => $status,
                 'label' => $status === 'strong_practice'
                     ? 'Strong practice performance'
                     : ($status === 'needs_improvement' ? 'More targeted practice needed' : 'Developing practice performance'),
                 'score' => $averageMastery,
+                'mock_average_score' => $mockAverageScore,
                 'coverage_percentage' => $coveragePercentage,
                 'assessed_topics' => $assessedTopics->count(),
                 'total_topics' => $topics->count(),
                 'questions_attempted' => $questionsAttempted,
-                'reason' => 'This score summarizes measured topic practice, weighted by blueprint course importance. It is not a guaranteed exam result or pass probability.',
+                'timed_attempts' => $timedAttempts,
+                'minimum_questions' => 30,
+                'minimum_assessed_topics' => $minimumAssessedTopics,
+                'minimum_timed_attempts' => $minimumTimedAttempts,
+                'reason' => 'The practice score is blueprint-weighted topic mastery. The status also considers your timed mock-exam average. Neither is a guaranteed exam result or pass probability.',
             ];
         }
-
-        $mockExamInsights = $this->mockExamInsights($plan, $courseIds, $courseWeights);
         $learningPace = $this->learningPace($plan);
         $revisionInsights = $this->revisionInsights($plan);
 
