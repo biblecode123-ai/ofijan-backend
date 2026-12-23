@@ -133,8 +133,27 @@ class ManagementBusinessCoursesSeeder extends Seeder
                         ->first();
 
                     if (!$chapter) {
-                        $chapter = new Chapter();
-                    } elseif ($chapter->trashed()) {
+                        // Reuse only an untouched generic placeholder at the same
+                        // course position. Never repurpose a meaningful chapter.
+                        $placeholderName = 'Chapter ' . ($chapterIndex + 1);
+                        $placeholderChapters = Chapter::withTrashed()
+                            ->where('course_id', $course->id)
+                            ->where('order_index', $chapterIndex + 1)
+                            ->whereRaw('LOWER(TRIM(name)) = ?', [Str::lower($placeholderName)])
+                            ->whereRaw('LOWER(TRIM(title)) = ?', [Str::lower($placeholderName)])
+                            ->get();
+
+                        if ($placeholderChapters->count() > 1) {
+                            throw new RuntimeException(
+                                'Multiple generic chapter placeholders found at position '
+                                . ($chapterIndex + 1) . ' for course ID ' . $course->id . '.'
+                            );
+                        }
+
+                        $chapter = $placeholderChapters->first() ?: new Chapter();
+                    }
+
+                    if ($chapter->trashed()) {
                         $chapter->restore();
                     }
 
@@ -145,6 +164,11 @@ class ManagementBusinessCoursesSeeder extends Seeder
                         'description' => $chapterData['description'] ?? null,
                         'is_active' => true,
                     ]);
+
+                    // Keep an existing distinct title, but replace a generic placeholder title.
+                    if (!$chapter->title || preg_match('/^Chapter\\s+\\d+$/i', trim($chapter->title))) {
+                        $chapter->title = $chapterData['name'];
+                    }
                     $chapter->save();
 
                     foreach ($chapterData['topics'] as $topicIndex => $topicData) {
@@ -155,8 +179,26 @@ class ManagementBusinessCoursesSeeder extends Seeder
                             ->first();
 
                         if (!$topic) {
-                            $topic = new Topic();
-                        } elseif ($topic->trashed()) {
+                            // Reuse only a generic placeholder in this chapter and
+                            // at this topic position.
+                            $placeholderName = 'Topic ' . ($topicIndex + 1);
+                            $placeholderTopics = Topic::withTrashed()
+                                ->where('chapter_id', $chapter->id)
+                                ->where('order_index', $topicIndex + 1)
+                                ->whereRaw('LOWER(TRIM(topic_name)) = ?', [Str::lower($placeholderName)])
+                                ->get();
+
+                            if ($placeholderTopics->count() > 1) {
+                                throw new RuntimeException(
+                                    'Multiple generic topic placeholders found at position '
+                                    . ($topicIndex + 1) . ' in chapter ID ' . $chapter->id . '.'
+                                );
+                            }
+
+                            $topic = $placeholderTopics->first() ?: new Topic();
+                        }
+
+                        if ($topic->trashed()) {
                             $topic->restore();
                         }
 
@@ -179,8 +221,27 @@ class ManagementBusinessCoursesSeeder extends Seeder
                                 ->first();
 
                             if (!$subtopic) {
-                                $subtopic = new SubTopic();
-                            } elseif ($subtopic->trashed()) {
+                                // Reuse only a generic placeholder in this topic
+                                // and at this subtopic position.
+                                $placeholderName = 'Subtopic ' . ($subtopicIndex + 1);
+                                $placeholderSubtopics = SubTopic::withTrashed()
+                                    ->where('topic_id', $topic->id)
+                                    ->where('sort_order', $subtopicIndex + 1)
+                                    ->whereRaw('LOWER(TRIM(name)) = ?', [Str::lower($placeholderName)])
+                                    ->whereRaw('LOWER(TRIM(title)) = ?', [Str::lower($placeholderName)])
+                                    ->get();
+
+                                if ($placeholderSubtopics->count() > 1) {
+                                    throw new RuntimeException(
+                                        'Multiple generic subtopic placeholders found at position '
+                                        . ($subtopicIndex + 1) . ' in topic ID ' . $topic->id . '.'
+                                    );
+                                }
+
+                                $subtopic = $placeholderSubtopics->first() ?: new SubTopic();
+                            }
+
+                            if ($subtopic->trashed()) {
                                 $subtopic->restore();
                             }
 
