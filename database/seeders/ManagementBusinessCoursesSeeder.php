@@ -487,6 +487,125 @@ class ManagementBusinessCoursesSeeder extends Seeder
                     ],
                 ],
             ],
+            [
+                'code' => 'MGMT-103',
+                'name' => 'International Marketing',
+                'description' => 'Study of international market environments, foreign market research and selection, entry strategies, and the adaptation and coordination of product, pricing, distribution and promotion decisions across national markets.',
+                'chapters' => [
+                    [
+                        'name' => 'Foundations of International Marketing',
+                        'topics' => [
+                            ['name' => 'Meaning and Scope of International Marketing', 'subtopics' => ['Definitions of international marketing', 'Nature and scope of international marketing', 'Domestic, export, international and global marketing', 'Differences between domestic and international marketing']],
+                            ['name' => 'Development and Importance of International Marketing', 'subtopics' => ['Evolution of international marketing', 'Globalization and market integration', 'Reasons for international market expansion', 'Benefits and challenges of international marketing']],
+                            ['name' => 'International Marketing Orientations', 'subtopics' => ['Ethnocentric orientation', 'Polycentric orientation', 'Regiocentric orientation', 'Geocentric orientation', 'The EPRG framework and its implications']],
+                            ['name' => 'International Marketing Management', 'subtopics' => ['International marketing management process', 'International marketing objectives', 'Role of multinational enterprises', 'Coordination of international marketing activities']],
+                        ],
+                    ],
+                    [
+                        'name' => 'International Trade and the Global Economic Environment',
+                        'topics' => [
+                            ['name' => 'Foundations of International Trade', 'subtopics' => ['Meaning and importance of international trade', 'Absolute advantage theory', 'Comparative advantage theory', 'Competitive advantage and specialization', 'International product life-cycle theory']],
+                            ['name' => 'International Economic Indicators', 'subtopics' => ['Gross domestic product and national income', 'Per capita income and purchasing power', 'Inflation, interest rates and unemployment', 'Balance of trade', 'Balance of payments']],
+                            ['name' => 'Foreign Exchange and Exchange Rates', 'subtopics' => ['Meaning of foreign exchange', 'Exchange-rate systems', 'Currency appreciation and depreciation', 'Exchange-rate risk and its marketing implications']],
+                            ['name' => 'Trade Policy and Barriers', 'subtopics' => ['Tariffs and customs duties', 'Quotas and import licensing', 'Embargoes and sanctions', 'Technical and administrative non-tariff barriers', 'Protectionism and trade liberalization']],
+                            ['name' => 'International Trade Institutions and Agreements', 'subtopics' => ['World Trade Organization and its role', 'Regional trade agreements', 'Customs unions and common markets', 'Free trade areas and economic unions', 'Implications of trade agreements for marketers']],
+                        ],
+                    ],
+                    [
+                        'name' => 'The International Marketing Environment',
+                        'topics' => [
+                            ['name' => 'Analyzing the International Environment', 'subtopics' => ['Meaning and components of the international environment', 'Environmental scanning and monitoring', 'Opportunities and threats in foreign markets']],
+                            ['name' => 'Geographic and Demographic Environment', 'subtopics' => ['Climate, natural resources and geography', 'Population size and growth', 'Age structure and household patterns', 'Urbanization and population distribution']],
+                            ['name' => 'Economic Environment', 'subtopics' => ['Market and economic development classifications', 'Income distribution and purchasing power', 'Economic infrastructure', 'Economic stability and market potential']],
+                            ['name' => 'Socio-Cultural Environment', 'subtopics' => ['Culture, values and beliefs', 'Customs, traditions and social institutions', 'Language and non-verbal communication', 'Religion and consumption patterns', 'Cultural sensitivity and adaptation']],
+                            ['name' => 'Political and Legal Environment', 'subtopics' => ['Political systems and government stability', 'Political risk and country risk', 'Legal systems and regulatory differences', 'Consumer protection and product regulation', 'Intellectual property rights']],
+                            ['name' => 'Technological and Natural Environment', 'subtopics' => ['Technology infrastructure and digital readiness', 'Innovation and technology adoption', 'Environmental sustainability requirements', 'Climate and resource-related business risks']],
+                        ],
+                    ],
+                    [
+                        'name' => 'International Marketing Research and Market Selection',
+                        'topics' => [
+                            ['name' => 'International Marketing Information and Research', 'subtopics' => ['Purpose of international marketing research', 'International marketing information systems', 'The international research process', 'Challenges of cross-country research']],
+                            ['name' => 'Sources and Methods of International Data', 'subtopics' => ['Primary and secondary data', 'Internal and external information sources', 'Qualitative and quantitative methods', 'Cross-cultural measurement and questionnaire design', 'Data comparability and reliability']],
+                            ['name' => 'International Market Screening', 'subtopics' => ['Identifying potential countries', 'Preliminary country screening', 'Assessing market size and growth', 'Evaluating competition and accessibility', 'Country risk and market attractiveness']],
+                            ['name' => 'International Segmentation and Targeting', 'subtopics' => ['Geographic and economic segmentation', 'Demographic and socio-cultural segmentation', 'Behavioural and benefit segmentation', 'Selecting international target markets', 'Global, regional and niche targeting']],
+                            ['name' => 'International Positioning', 'subtopics' => ['Developing an international value proposition', 'Global and local positioning', 'Competitive differentiation', 'Country-of-origin effects', 'International positioning maps']],
+                        ],
+                    ],
+                    [
+                        'name' => 'International Market Entry and Expansion Strategies',
+                        'topics' => [
+                            ['name' => 'Market Entry Decision Framework', 'subtopics' => ['Objectives of foreign market entry', 'Factors influencing entry-mode selection', 'Control, risk, resource commitment and return', 'Market entry sequencing and timing']],
+                            ['name' => 'Exporting and Importing', 'subtopics' => ['Direct exporting', 'Indirect exporting', 'Export intermediaries and agents', 'Importing and international sourcing', 'Advantages and limitations of trade-based entry']],
+                            ['name' => 'Contractual Entry Modes', 'subtopics' => ['Licensing agreements', 'Franchising agreements', 'Contract manufacturing', 'Management contracts and turnkey projects', 'Advantages and risks of contractual modes']],
+                            ['name' => 'Strategic Alliances and Joint Ventures', 'subtopics' => ['International strategic alliances', 'Joint venture arrangements', 'Partner selection and evaluation', 'Governance and management of partnerships', 'Common causes of alliance failure']],
+                            ['name' => 'Foreign Direct Investment', 'subtopics' => ['Meaning and forms of foreign direct investment', 'Greenfield investment', 'Wholly owned subsidiaries', 'Mergers and acquisitions', 'Benefits, costs and risks of direct investment']],
+                            ['name' => 'Digital and Alternative Market Entry', 'subtopics' => ['Cross-border e-commerce', 'Digital platforms and online marketplaces', 'Distributor and agent networks', 'Comparing and selecting entry strategies']],
+                        ],
+                    ],
+                    [
+                        'name' => 'International Product and Brand Management',
+                        'topics' => [
+                            ['name' => 'International Product Strategy', 'subtopics' => ['Product decisions in international markets', 'Consumer and industrial products across countries', 'International product life cycle', 'Product portfolio considerations']],
+                            ['name' => 'Product Standardization and Adaptation', 'subtopics' => ['Global product standardization', 'Local product adaptation', 'Factors determining standardization or adaptation', 'Product design for international markets']],
+                            ['name' => 'International Branding', 'subtopics' => ['Global and local brands', 'Brand name and identity decisions', 'Country-of-origin and brand image', 'Global brand equity', 'Co-branding and brand extensions']],
+                            ['name' => 'Packaging, Labeling and Product Compliance', 'subtopics' => ['Packaging for international transportation', 'Language and cultural requirements in labeling', 'Country-specific labeling and safety rules', 'International product quality standards']],
+                            ['name' => 'International Product Support', 'subtopics' => ['Warranties and guarantees', 'After-sales service across borders', 'Spare parts and technical support', 'Counterfeiting and intellectual property protection']],
+                        ],
+                    ],
+                    [
+                        'name' => 'International Pricing Strategies',
+                        'topics' => [
+                            ['name' => 'International Pricing Foundations', 'subtopics' => ['Meaning and objectives of international pricing', 'Factors affecting international prices', 'Pricing policies across countries', 'Price standardization and adaptation']],
+                            ['name' => 'International Pricing Methods', 'subtopics' => ['Cost-based pricing', 'Competition-based pricing', 'Customer value-based pricing', 'Market-skimming and penetration pricing']],
+                            ['name' => 'International Price Escalation and Currency Effects', 'subtopics' => ['Freight, insurance and handling costs', 'Tariffs, taxes and intermediary margins', 'Exchange-rate changes and price decisions', 'Managing currency exposure']],
+                            ['name' => 'Special International Pricing Issues', 'subtopics' => ['Transfer pricing', 'Dumping and anti-dumping measures', 'Countertrade and barter', 'Gray markets and parallel imports', 'International price coordination']],
+                            ['name' => 'International Payment and Credit Terms', 'subtopics' => ['Advance payment and open account', 'Documentary collection', 'Letters of credit', 'Managing payment and buyer credit risk']],
+                        ],
+                    ],
+                    [
+                        'name' => 'International Distribution and Logistics',
+                        'topics' => [
+                            ['name' => 'International Distribution Channels', 'subtopics' => ['Meaning and functions of distribution channels', 'Direct and indirect channels', 'Channel length and channel structure', 'International channel intermediaries']],
+                            ['name' => 'Selecting and Managing Foreign Intermediaries', 'subtopics' => ['Agents, distributors and brokers', 'Criteria for intermediary selection', 'Contracts and performance evaluation', 'Channel relationships and conflict management']],
+                            ['name' => 'International Logistics', 'subtopics' => ['International transportation modes', 'Freight forwarding and cargo handling', 'Warehousing and inventory management', 'Packaging and shipment documentation']],
+                            ['name' => 'Customs and Trade Facilitation', 'subtopics' => ['Customs procedures and clearance', 'Import and export documentation', 'Tariff classification and customs valuation', 'Incoterms and allocation of delivery responsibilities']],
+                            ['name' => 'International Supply Chain Coordination', 'subtopics' => ['International sourcing and procurement', 'Supply chain visibility and coordination', 'Logistics cost and service trade-offs', 'Supply chain disruption and risk management']],
+                        ],
+                    ],
+                    [
+                        'name' => 'International Promotion and Marketing Communication',
+                        'topics' => [
+                            ['name' => 'International Marketing Communication', 'subtopics' => ['Role of promotion in international marketing', 'Communication process across cultures', 'Integrated international marketing communication', 'Standardization and adaptation of messages']],
+                            ['name' => 'International Advertising', 'subtopics' => ['Global advertising strategy', 'Local media selection', 'Cultural and language adaptation', 'Advertising regulation and ethical issues']],
+                            ['name' => 'International Sales Promotion and Personal Selling', 'subtopics' => ['Consumer and trade sales promotion', 'Personal selling across cultures', 'International sales force management', 'Negotiation in international business']],
+                            ['name' => 'Public Relations and Publicity', 'subtopics' => ['International public relations', 'Corporate reputation across countries', 'Media relations and publicity', 'Managing international communication crises']],
+                            ['name' => 'Digital and Direct International Promotion', 'subtopics' => ['International search and social media marketing', 'Cross-border email and direct marketing', 'Global e-commerce promotion', 'Digital localization and multilingual content']],
+                            ['name' => 'Evaluating Promotional Effectiveness', 'subtopics' => ['Setting communication objectives', 'Measuring reach, engagement and response', 'Evaluating campaign performance', 'Managing cross-country campaign consistency']],
+                        ],
+                    ],
+                    [
+                        'name' => 'International Marketing Planning, Strategy and Control',
+                        'topics' => [
+                            ['name' => 'International Marketing Planning', 'subtopics' => ['Purpose and process of international marketing planning', 'Setting measurable international objectives', 'Country and market portfolio decisions', 'Developing international marketing budgets']],
+                            ['name' => 'International Situation Analysis', 'subtopics' => ['SWOT analysis for foreign markets', 'PESTEL analysis', 'Competitor and industry analysis', 'Assessing organizational resources and capabilities']],
+                            ['name' => 'Developing International Marketing Strategy', 'subtopics' => ['Global standardization strategy', 'Multidomestic adaptation strategy', 'Transnational strategy', 'Regional marketing strategy', 'Coordinating the international marketing mix']],
+                            ['name' => 'Implementation and Organization', 'subtopics' => ['Organizing international marketing activities', 'Headquarters and subsidiary relationships', 'Allocating resources across markets', 'Managing international marketing teams']],
+                            ['name' => 'International Marketing Evaluation and Control', 'subtopics' => ['International marketing performance indicators', 'Sales, market share and profitability analysis', 'Monitoring country and currency risks', 'Corrective action and continuous improvement']],
+                        ],
+                    ],
+                    [
+                        'name' => 'Emerging Issues and International Marketing Applications',
+                        'topics' => [
+                            ['name' => 'International Services Marketing', 'subtopics' => ['Characteristics of services in international markets', 'Cross-border service delivery', 'Service quality across cultures', 'International tourism, education and financial services']],
+                            ['name' => 'International E-Commerce and Digital Globalization', 'subtopics' => ['Cross-border online transactions', 'Digital platforms and global customers', 'Digital payments and trust', 'Data, privacy and digital regulation']],
+                            ['name' => 'Sustainable and Ethical International Marketing', 'subtopics' => ['Sustainable marketing across countries', 'Corporate social responsibility', 'Ethical sourcing and labour standards', 'Green marketing and environmental claims']],
+                            ['name' => 'International Marketing in Emerging Markets', 'subtopics' => ['Characteristics of emerging markets', 'Institutional and infrastructure challenges', 'Serving low-income and underserved consumers', 'Adapting business models to local conditions']],
+                            ['name' => 'Ethiopia and African Businesses in Global Markets', 'subtopics' => ['Ethiopia’s participation in international trade', 'Export opportunities for Ethiopian products and services', 'Regional African markets and the African Continental Free Trade Area', 'Challenges facing Ethiopian exporters', 'Practical cases of international market entry']],
+                        ],
+                    ],
+                ],
+            ],
         ];
     }
 }
