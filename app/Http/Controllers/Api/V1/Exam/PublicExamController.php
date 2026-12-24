@@ -487,6 +487,7 @@ class PublicExamController extends BaseController
                                     'title' => $question->group->title,
                                     'description' => $question->group->description,
                                     'passage_content' => $question->group->passage?->content,
+                                    'instructions' => $question->group->instructions->where('is_active', true)->sortBy('order_index')->pluck('content')->values()->all(),
                                 ] : null,
                                 'explanation' => $revealAnswerKey ? $question->explanation : null,
                                 'answer' => $revealAnswerKey ? $question->answer : null,
