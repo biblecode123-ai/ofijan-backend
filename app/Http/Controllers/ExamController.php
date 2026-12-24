@@ -1132,6 +1132,7 @@ class ExamController extends Controller
                                 'right_options' => collect($question->matching_data['right_options'] ?? [])
                                     ->values()->map(fn ($item, $index) => ['id' => random_int(100000, 999999), 'text' => $item['text'] ?? ''])->shuffle()->values(),
                             ];
+                        }
                     }
 
                     return $questionData;
