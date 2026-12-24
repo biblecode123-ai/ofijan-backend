@@ -158,4 +158,43 @@ class UniversityProgramsSeederTest extends TestCase
         $this->assertContains('Subspecialty', UniversityProgram::DEGREE_LEVELS);
     }
 
+
+    public function test_second_batch_university_catalogues_are_seeded_by_exact_slug(): void
+    {
+        $universities = [
+            'jimma-university' => ['Jimma University', 'Law', 'Bachelor'],
+            'dire-dawa-university' => ['Dire Dawa University', 'Software Engineering', 'Bachelor'],
+            'dilla-university' => ['Dilla University', 'Computer Science and Networking', 'Master'],
+            'debre-berhan-university' => ['Debre Berhan University', 'Doctor of Business Administration', 'Doctoral Professional'],
+            'oda-bultum-university' => ['Oda Bultum University', 'Land Administration', 'Bachelor'],
+            'salale-university' => ['Salale University', 'International Trade and Investment Law', 'Master'],
+        ];
+
+        foreach ($universities as $slug => [$name, $program, $level]) {
+            University::query()->create([
+                'name_en' => $name,
+                'slug' => $slug,
+                'institution_type' => 'Public',
+            ]);
+        }
+
+        $this->seed(UniversityProgramsSeeder::class);
+
+        foreach ($universities as $slug => [$name, $program, $level]) {
+            $university = University::query()->where('slug', $slug)->firstOrFail();
+
+            $this->assertDatabaseHas('university_programs', [
+                'university_id' => $university->id,
+                'name' => $program,
+                'degree_level' => $level,
+            ]);
+
+            $this->assertGreaterThan(
+                5,
+                UniversityProgram::query()->where('university_id', $university->id)->count(),
+                "Expected source-backed catalogue entries for {$name}."
+            );
+        }
+    }
+
 }
