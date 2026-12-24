@@ -138,7 +138,13 @@ class UniversityProgramsSeeder extends Seeder
                 'programs' => $this->amuPrograms(),
             ],
             'bahir-dar-university' => [
-                'source' => 'https://bdu.edu.et/registrar/node/154',
+                'sources' => [
+                    'https://bdu.edu.et/registrar/node/154',
+                    'https://bdu.edu.et/registrar/sites/default/files/2025-08/All%20Programs.pdf',
+                    'https://www.bdu.edu.et/cde/ug-extension',
+                    'https://www.bdu.edu.et/cde/ug-distance',
+                    'https://bdu.edu.et/cde/index.php/de/node/140',
+                ],
                 'verified_at' => '2026-12-24',
                 'programs' => $this->bahirDarPrograms(),
             ],
@@ -907,7 +913,101 @@ class UniversityProgramsSeeder extends Seeder
             }
         }
 
+        $programs = array_merge($programs, $this->bahirDarUndergraduatePrograms());
+
         return $programs;
+    }
+
+    /**
+     * Undergraduate first-degree programs and delivery modes transcribed from
+     * BDU Registrar's 2025 catalogue and current Continuing and Distance
+     * Education pages. Duplicate names across delivery modes are consolidated.
+     */
+    private function bahirDarUndergraduatePrograms(): array
+    {
+        $records = [
+            // Business and Economics: Registrar lists these under Extension
+            // and Distance; the college page confirms these are first degrees.
+            ['Accounting and Finance', 'College of Business and Economics', ['Extension', 'Distance']],
+            ['Economics', 'College of Business and Economics', ['Extension', 'Distance', 'Summer']],
+            ['Management', 'College of Business and Economics', ['Extension', 'Distance']],
+            ['Marketing Management', 'College of Business and Economics', ['Extension', 'Distance']],
+            ['Logistics and Supply Chain Management', 'College of Business and Economics', ['Extension', 'Distance']],
+            ['Tourism and Hotel Management', 'College of Business and Economics', ['Extension', 'Distance']],
+
+            // Law and humanities.
+            ['Law', 'Law', ['Extension', 'Summer']],
+            ['Governance and Developmental Studies', 'Law', ['Extension']],
+            ['English Language and Literature', 'Faculty of Humanities', ['Extension', 'Distance', 'Summer']],
+            ['Ethiopian Language and Literature- Amharic', 'Faculty of Humanities', ['Extension', 'Distance', 'Summer']],
+            ['Folklore / Culture Studies', 'Faculty of Humanities', ['Extension', 'Distance']],
+            ['Ge’ez Language and Literature', 'Faculty of Humanities', ['Extension', 'Distance']],
+            ['Journalism and Communications', 'Faculty of Humanities', ['Extension', 'Distance']],
+            ['Cinema and Theatre Arts', 'Faculty of Humanities', ['Extension']],
+
+            // Social sciences.
+            ['Civics and Ethical Studies', 'Faculty of Social Science', ['Extension', 'Distance', 'Summer']],
+            ['Geography', 'Faculty of Social Science', ['Extension', 'Distance', 'Summer']],
+            ['Sociology', 'Faculty of Social Science', ['Extension', 'Distance']],
+            ['Political Science', 'Faculty of Social Science', ['Extension', 'Distance']],
+            ['Philosophy', 'Faculty of Social Science', ['Extension', 'Distance']],
+            ['Gender and Developmental Studies', 'Faculty of Social Science', ['Extension', 'Distance']],
+            ['Social Work', 'Faculty of Social Science', ['Extension', 'Distance']],
+            ['History', 'Faculty of Humanities', ['Summer']],
+            ['Special Needs and Inclusive Education', 'College of Education', ['Summer']],
+            ['Adult Education and Community Development', 'College of Education', ['Summer']],
+
+            // Sport Academy.
+            ['Physical Education', 'Sport Academy', ['Extension']],
+            ['Sport Science', 'Sport Academy', ['Extension', 'Distance', 'Summer']],
+
+            // Engineering, computing, agriculture and textile offerings from
+            // the Registrar's 2025 Extension catalogue (page 4).
+            ['Veterinary Science', 'College of Agriculture and Environmental Science', ['Extension']],
+            ['Agricultural Economics', 'College of Agriculture and Environmental Science', ['Extension']],
+            ['Rural Development and Agricultural Extension', 'College of Agriculture and Environmental Science', ['Extension']],
+            ['Fashion Design', 'Ethiopian Institute of Textile and Fashion Technology (EiTEX)', ['Extension']],
+            ['Garment Engineering', 'Ethiopian Institute of Textile and Fashion Technology (EiTEX)', ['Extension']],
+            ['Leather Product Engineering', 'Ethiopian Institute of Textile and Fashion Technology (EiTEX)', ['Extension']],
+            ['Textile and Apparel Merchandising', 'Ethiopian Institute of Textile and Fashion Technology (EiTEX)', ['Extension']],
+            ['Textile Technology', 'Ethiopian Institute of Textile and Fashion Technology (EiTEX)', ['Summer']],
+            ['Computer Science', 'Faculty of Computing', ['Extension', 'Summer']],
+            ['Software Engineering', 'Faculty of Computing', ['Extension']],
+            ['Information Technology', 'Faculty of Computing', ['Summer']],
+            ['Material Science and Engineering', 'School of Material Science and Engineering', ['Extension']],
+            ['Civil Engineering', 'Faculty of Civil & Water Resource Engineering', ['Extension', 'Summer']],
+            ['Hydraulic and Water Resource Engineering', 'Faculty of Civil & Water Resource Engineering', ['Extension', 'Summer']],
+            ['Water Resources and Irrigation Engineering', 'Faculty of Civil & Water Resource Engineering', ['Extension']],
+            ['Electrical Engineering', 'Faculty of Electrical and Computer Engineering', ['Extension']],
+            ['Computer Engineering', 'Faculty of Electrical and Computer Engineering', ['Extension']],
+            ['Human Nutrition', 'Faculty of Chemical & Food Engineering', ['Extension']],
+            ['Mechanical Engineering', 'Faculty of Mechanical & Industrial Engineering', ['Extension', 'Summer']],
+            ['Automotive Engineering', 'Faculty of Mechanical & Industrial Engineering', ['Extension']],
+            ['Electromechanical Engineering', 'Faculty of Mechanical & Industrial Engineering', ['Extension']],
+            ['Industrial Engineering', 'Faculty of Mechanical & Industrial Engineering', ['Extension']],
+        ];
+
+        $programs = [];
+
+        foreach ($records as [$name, $college, $modes]) {
+            $key = mb_strtolower($name);
+
+            if (! isset($programs[$key])) {
+                $programs[$key] = [
+                    'name' => $name,
+                    'college' => $college,
+                    'degree_level' => 'Bachelor',
+                    'study_modes' => [],
+                ];
+            }
+
+            $programs[$key]['study_modes'] = array_values(array_unique(array_merge(
+                $programs[$key]['study_modes'],
+                $modes
+            )));
+        }
+
+        return array_values($programs);
     }
 
     /**
