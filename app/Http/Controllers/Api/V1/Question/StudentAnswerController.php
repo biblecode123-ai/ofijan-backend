@@ -115,17 +115,31 @@ class StudentAnswerController extends BaseController
         $selectedOptionId = $request->input('selected_option_id');
         $rawChoice = $request->input('selected_option') ?? $request->input('answer_text');
         $chosenOption = null;
+        $selectedOption = null;
         $questionPoints = $question->points ?? 1;
         $pointsEarned = 0;
 
         if (in_array($question->question_type, ['multiple_choice', 'mcq', 'true_false'], true)) {
-            $correctOption = $question->options->where('is_correct', true)->first();
+            $correctOptions = $question->options->where('is_correct', true)->values();
+            $correctOption = $correctOptions->first();
 
-            if ($correctOption) {
-                $correctAnswer = $correctOption->option_text;
-            }
+            if ($correctOptions->count() > 1) {
+                $correctAnswer = $correctOptions->pluck('option_text')->values()->all();
+                $submittedIds = json_decode((string) $rawChoice, true);
+                if (is_array($submittedIds)) {
+                    $submittedIds = array_values(array_unique(array_map('intval', $submittedIds)));
+                    $expectedIds = $correctOptions->pluck('id')->map(fn ($id) => (int) $id)->sort()->values()->all();
+                    sort($submittedIds);
+                    $isCorrect = $submittedIds === $expectedIds;
+                    $selectedOption = json_encode($submittedIds);
+                }
+                $selectedOptionId = null;
+            } else {
+                if ($correctOption) {
+                    $correctAnswer = $correctOption->option_text;
+                }
 
-            if ($selectedOptionId) {
+                if ($selectedOptionId) {
                 $chosenOption = $question->options->firstWhere('id', (int) $selectedOptionId);
             } elseif ($rawChoice !== null && $rawChoice !== '') {
                 $chosenOption = $question->options->first(function ($option) use ($rawChoice) {
@@ -136,12 +150,14 @@ class StudentAnswerController extends BaseController
 
             // An id/text that matches no option of THIS question grades
             // incorrect gracefully rather than erroring.
-            $isCorrect = $chosenOption !== null && (bool) $chosenOption->is_correct;
-            $selectedOptionId = $chosenOption?->id;
-            $selectedOption = $chosenOption?->option_text;
+                $isCorrect = $chosenOption !== null && (bool) $chosenOption->is_correct;
+                $selectedOptionId = $chosenOption?->id;
+                $selectedOption = $chosenOption?->option_text;
+            }
         } elseif ($question->question_type === 'blank' || $question->question_type === 'essay') {
             $correctAnswer = $question->answer;
             $studentAnswer = strtolower(trim($request->answer_text ?? ''));
+            $selectedOption = $request->answer_text;
             $correct = strtolower(trim($question->answer ?? ''));
             
             if ($question->question_type === 'essay') {
@@ -151,6 +167,7 @@ class StudentAnswerController extends BaseController
             }
         } elseif ($question->question_type === 'matching') {
             $studentAnswer = (string) ($request->answer_text ?? '');
+            $selectedOption = $studentAnswer;
             $submittedMatches = json_decode($studentAnswer, true);
             $pairs = $question->matchingPairs;
             if (is_array($submittedMatches) && $pairs->isNotEmpty()) {
