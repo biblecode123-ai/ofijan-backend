@@ -242,21 +242,9 @@ class QuestionResource extends JsonResource
 
     private function getInstructions()
     {
-        try {
-            $service = app(\App\Services\InstructionService::class);
-            if (!$service) return [];
+        $exam = $this->resource->relationLoaded('exam') ? $this->resource->exam : null;
 
-            $exam = null;
-            if ($this->exam_id) {
-                $exam = \App\Models\Exam::find($this->exam_id);
-            } elseif ($this->relationLoaded('exam')) {
-                $exam = $this->exam;
-            }
-
-            return $service->getMergedInstructions($this->resource, $exam);
-        } catch (\Throwable $e) {
-            \Log::warning('QuestionResource instructions error: ' . $e->getMessage());
-            return [];
-        }
+        return app(\App\Services\InstructionService::class)
+            ->getMergedInstructions($this->resource, $exam);
     }
 }
