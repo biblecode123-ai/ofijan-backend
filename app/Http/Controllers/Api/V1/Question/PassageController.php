@@ -7,6 +7,7 @@ use App\Http\Resources\PassageResource;
 use App\Http\Resources\QuestionResource;
 use App\Models\Passage;
 use App\Models\Question;
+use App\Services\Exam\ExamContentSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
