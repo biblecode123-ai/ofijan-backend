@@ -199,9 +199,11 @@ class RealExamAttemptController extends BaseController
             if ($q->question_type === 'matching' && $q->matchingPairs && $q->matchingPairs->isNotEmpty()) {
                 $leftItems = [];
                 $rightItems = [];
-                foreach ($q->matchingPairs as $mp) {
+                foreach ($q->matchingPairs as $pairIndex => $mp) {
                     $leftItems[] = ['id' => $mp->id, 'text' => $mp->left_item];
-                    $rightItems[] = ['id' => $mp->id, 'text' => $mp->right_item];
+                    // Right-side IDs are deliberately independent of pair IDs.
+                    // The previous shared IDs exposed the answer key to students.
+                    $rightItems[] = ['id' => -($pairIndex + 1), 'text' => $mp->right_item];
                 }
                 // Stable pseudo-random shuffle seeded by attempt ID and question ID
                 mt_srand($fresh->id + $q->id);
