@@ -21,6 +21,7 @@ on:
       - "app/Http/Controllers/TeacherExamController.php"
       - "app/Models/StudentAnswer.php"
       - "tests/Unit/Exam/ExamContentSanitizerTest.php"
+      - "tests/Unit/Exam/MatchingDisplayIdTest.php"
       - ".github/workflows/question-content-tests.yml"
 
 permissions:
@@ -61,6 +62,7 @@ jobs:
           php -l app/Http/Controllers/TeacherExamController.php
           php -l app/Models/StudentAnswer.php
           php -l tests/Unit/Exam/ExamContentSanitizerTest.php
+          php -l tests/Unit/Exam/MatchingDisplayIdTest.php
 
       - name: Run sanitizer regression tests
         run: php vendor/bin/phpunit tests/Unit/Exam/ExamContentSanitizerTest.php
