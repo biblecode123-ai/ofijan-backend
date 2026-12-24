@@ -1125,16 +1125,16 @@ class ExamController extends Controller
                         } elseif (is_array($question->matching_data)) {
                             $questionData['matching_data'] = [
                                 'left_items' => collect($question->matching_data['left_items'] ?? [])
-                                    ->values()->map(fn ($item, $index) => ['id' => $index + 1, 'text' => $item['text'] ?? ''])->values(),
+                                    ->values()->map(fn ($item, $index) => ['id' => random_int(100000, 999999), 'text' => $item['text'] ?? ''])->values(),
                                 'right_options' => collect($question->matching_data['right_options'] ?? [])
-                                    ->values()->map(fn ($item, $index) => ['id' => $index + 1, 'text' => $item['text'] ?? ''])->shuffle()->values(),
+                                    ->values()->map(fn ($item, $index) => ['id' => random_int(100000, 999999), 'text' => $item['text'] ?? ''])->shuffle()->values(),
                             ];
                         } elseif (is_array($question->matching_data)) {
                             $questionData['matching_data'] = [
                                 'left_items' => collect($question->matching_data['left_items'] ?? [])
-                                    ->values()->map(fn ($item, $index) => ['id' => $index + 1, 'text' => $item['text'] ?? ''])->values(),
+                                    ->values()->map(fn ($item, $index) => ['id' => random_int(100000, 999999), 'text' => $item['text'] ?? ''])->values(),
                                 'right_options' => collect($question->matching_data['right_options'] ?? [])
-                                    ->values()->map(fn ($item, $index) => ['id' => $index + 1, 'text' => $item['text'] ?? ''])->shuffle()->values(),
+                                    ->values()->map(fn ($item, $index) => ['id' => random_int(100000, 999999), 'text' => $item['text'] ?? ''])->shuffle()->values(),
                             ];
                         }
                     }
@@ -1379,11 +1379,11 @@ class ExamController extends Controller
                     } elseif ($pairs->isNotEmpty()) {
                         $questionData['matching_data'] = [
                             'left_items' => $pairs->values()->map(fn ($pair, $index) => [
-                                'id' => $index + 1,
+                                'id' => random_int(100000, 999999),
                                 'text' => $pair->left_item,
                             ])->values(),
                             'right_options' => $pairs->values()->map(fn ($pair, $index) => [
-                                'id' => $index + 1,
+                                'id' => random_int(100000, 999999),
                                 'text' => $pair->right_item,
                             ])->shuffle()->values(),
                         ];
