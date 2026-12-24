@@ -186,6 +186,32 @@ class StudentAnswerController extends BaseController
                 $pointsEarned = $pairs->count() > 0
                     ? (int) round(($correctCount / $pairs->count()) * $questionPoints)
                     : 0;
+            } elseif (is_array($submittedMatches) && is_array($question->matching_data)) {
+                $leftItems = $question->matching_data['left_items'] ?? [];
+                $rightOptions = collect($question->matching_data['right_options'] ?? [])
+                    ->keyBy('id');
+                $correctAnswer = [];
+                $correctCount = 0;
+                $totalItems = count($leftItems);
+                foreach ($leftItems as $leftItem) {
+                    $leftText = trim((string) ($leftItem['text'] ?? ''));
+                    $correctOptionId = $leftItem['correct_option_id'] ?? null;
+                    $rightText = $correctOptionId !== null
+                        ? ($rightOptions->get($correctOptionId)['text'] ?? null)
+                        : null;
+                    if ($leftText !== '' && $rightText !== null) {
+                        $correctAnswer[$leftText] = $rightText;
+                        $selectedText = $submittedMatches[$leftText] ?? null;
+                        if ($selectedText !== null
+                            && strtolower(trim((string) $selectedText)) === strtolower(trim((string) $rightText))) {
+                            $correctCount++;
+                        }
+                    }
+                }
+                $isCorrect = $totalItems > 0 && $correctCount === $totalItems;
+                $pointsEarned = $totalItems > 0
+                    ? (int) round(($correctCount / $totalItems) * $questionPoints)
+                    : 0;
             } else {
                 $correctAnswer = $question->answer;
                 $isCorrect = ($studentAnswer === $question->answer);
