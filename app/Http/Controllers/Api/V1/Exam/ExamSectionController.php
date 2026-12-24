@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ExamSectionResource;
 use App\Models\Exam;
 use App\Models\ExamSection;
+use App\Services\Exam\ExamContentSanitizer;
 use App\Models\User;
 use App\Services\Exam\ExamStructureService;
 use Illuminate\Http\Request;
@@ -120,6 +121,10 @@ class ExamSectionController extends Controller
             'order' => 'nullable|integer|min:0',
         ]);
 
+        foreach (['instructions', 'shared_material_content'] as $field) {
+            if (isset($validated[$field])) $validated[$field] = ExamContentSanitizer::clean($validated[$field]);
+        }
+
         $order = $validated['order'] ?? ((int) $exam->sections()->max('order') + 1);
 
         $section = $exam->sections()->create([
@@ -158,6 +163,10 @@ class ExamSectionController extends Controller
             'media_references' => 'nullable|array',
             'order' => 'sometimes|required|integer|min:0',
         ]);
+
+        foreach (['instructions', 'shared_material_content'] as $field) {
+            if (isset($validated[$field])) $validated[$field] = ExamContentSanitizer::clean($validated[$field]);
+        }
 
         $section->update($validated);
 
