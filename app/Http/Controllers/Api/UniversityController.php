@@ -80,6 +80,14 @@ class UniversityController extends BaseController
         }
 
         try {
+            if (Schema::hasTable('university_programs') && Schema::hasColumn('university_programs', 'university_id')) {
+                $query->withCount('programs');
+            }
+        } catch (\Throwable $e) {
+            // Silently skip if university programs table has issues
+        }
+
+        try {
             if (Schema::hasTable('users') && Schema::hasColumn('users', 'university_id')) {
                 $query->withCount('users');
             }
