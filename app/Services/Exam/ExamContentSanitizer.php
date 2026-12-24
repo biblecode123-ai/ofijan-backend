@@ -26,8 +26,8 @@ final class ExamContentSanitizer
 
     /** Attributes that survive sanitization. */
     private const ALLOWED_ATTRIBUTES = [
-        'href', 'title', 'alt', 'class', 'id', 'target', 'rel',
-        'colspan', 'rowspan', 'align',
+        'href', 'src', 'title', 'alt', 'class', 'id', 'target', 'rel',
+        'colspan', 'rowspan', 'align', 'width', 'height',
     ];
 
     /** Elements removed together with everything inside them. */
@@ -56,7 +56,10 @@ final class ExamContentSanitizer
 
         // 2. Parse and walk the DOM.
         if (! class_exists(\DOMDocument::class)) {
-            return trim(strip_tags($html, '<' . implode('><', self::ALLOWED_TAGS) . '>'));
+            // Without DOMDocument we cannot safely inspect attributes. Keep plain text
+            // rather than allowing active attributes (for example img onerror) to
+            // survive on otherwise permitted tags. Install ext-dom to retain rich media.
+            return trim(strip_tags($html));
         }
 
         $document = new \DOMDocument('1.0', 'UTF-8');
@@ -77,7 +80,8 @@ final class ExamContentSanitizer
         }
 
         if ($root === null) {
-            return trim(strip_tags($html, '<' . implode('><', self::ALLOWED_TAGS) . '>'));
+            // Parsing failed: fail closed instead of returning tags with untrusted attributes.
+            return trim(strip_tags($html));
         }
 
         self::sanitizeChildren($root);
