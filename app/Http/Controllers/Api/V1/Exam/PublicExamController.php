@@ -423,27 +423,27 @@ class PublicExamController extends BaseController
                         $matchingPairs = $question->matchingPairs ?? collect();
                         if ($question->question_type === 'matching' && $matchingPairs->isNotEmpty()) {
                             $matchingData = [
-                                'left_items' => $matchingPairs->values()->map(fn ($pair) => [
-                                    'id' => random_int(100000, 999999),
+                                'left_items' => $matchingPairs->values()->map(fn ($pair, $index) => [
+                                    'id' => $this->stableMatchingDisplayId($exam->id, $question->id, 'left', $index),
                                     'text' => $pair->left_item,
                                 ])->values(),
-                                'right_options' => $matchingPairs->values()->map(fn ($pair) => [
-                                    'id' => random_int(100000, 999999),
+                                'right_options' => $matchingPairs->values()->map(fn ($pair, $index) => [
+                                    'id' => $this->stableMatchingDisplayId($exam->id, $question->id, 'right', $index),
                                     'text' => $pair->right_item,
-                                ])->shuffle()->values(),
+                                ])->sortBy('id')->values(),
                             ];
                         } elseif ($question->question_type === 'matching' && is_array($question->matching_data)) {
                             $matchingData = [
                                 'left_items' => collect($question->matching_data['left_items'] ?? [])
-                                    ->values()->map(fn ($item) => [
-                                        'id' => random_int(100000, 999999),
+                                    ->values()->map(fn ($item, $index) => [
+                                        'id' => $this->stableMatchingDisplayId($exam->id, $question->id, 'left', $index),
                                         'text' => $item['text'] ?? '',
                                     ])->values(),
                                 'right_options' => collect($question->matching_data['right_options'] ?? [])
-                                    ->values()->map(fn ($item) => [
-                                        'id' => random_int(100000, 999999),
+                                    ->values()->map(fn ($item, $index) => [
+                                        'id' => $this->stableMatchingDisplayId($exam->id, $question->id, 'right', $index),
                                         'text' => $item['text'] ?? '',
-                                    ])->shuffle()->values(),
+                                    ])->sortBy('id')->values(),
                             ];
                         }
 
@@ -878,4 +878,13 @@ class PublicExamController extends BaseController
             ],
         ]);
     }
+    /**
+     * Stable, independent display IDs let saved matching answers survive refreshes
+     * without exposing the database pair ID as a right/left match.
+     */
+    private function stableMatchingDisplayId(int $examId, int $questionId, string $side, int $index): int
+    {
+        return (int) hexdec(substr(hash('sha256', $examId.':'.$questionId.':'.$side.':'.$index), 0, 8));
+    }
+
 }
