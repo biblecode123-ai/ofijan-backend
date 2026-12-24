@@ -37,6 +37,7 @@ The first research batch includes official program pages for:
 | Addis Ababa Science & Technology University | https://www.aastu.edu.et/registrar/ |
 | Haramaya University | https://www.haramaya.edu.et/freshmandirectorate/academic-program/freshman-undergraduate-academic-programs/ |
 | Arba Minch University | https://www.amu.edu.et/en/academic-programs and the university's faculty/college program pages |
+| Bahir Dar University (postgraduate batch) | https://bdu.edu.et/registrar/node/154 |
 
 The source pages have different publication dates and coverage. The Addis Ababa
 University admissions page advertises 68 undergraduate programs; the current
@@ -46,6 +47,13 @@ catalogue is a conservative subset from current faculty/college pages. Adama
 Science and Technology University is intentionally not included yet because
 the accessible university program catalogue is dated 2017; it needs a current
 registrar/admissions source before its offerings are marked active.
+
+The Bahir Dar entry transcribes postgraduate programs grouped by the college,
+institute, or school shown by the Main Registrar. It intentionally excludes
+subspecialty entries because the current `UniversityProgram` degree-level
+vocabulary has no subspecialty value. It also excludes the Doctor of Nursing
+Practice entry because the current degree-level vocabulary has no DNP/doctoral-
+professional value distinct from PhD.
 
 The catalogue is therefore a **verified first batch**, not a claim that every
 program at these institutions or every institution in Ofijan has been covered.
