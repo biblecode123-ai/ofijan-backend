@@ -18,6 +18,10 @@ class QuestionResource extends JsonResource
             'id' => $this->id,
             'question_text' => $this->question_text,
             'question_image' => $this->question_image,
+            'visualization_type' => $this->visualization_type,
+            'visualization_data' => $this->visualization_data,
+            'visualization_image_prompt' => $this->visualization_image_prompt,
+            'visualization_generated' => $this->visualization_generated,
             'question_type' => $this->question_type,
             'topic_id' => $this->topic_id,
             'sub_topic_id' => $this->sub_topic_id,
@@ -55,6 +59,9 @@ class QuestionResource extends JsonResource
                     'title' => $this->passage->title,
                     // content is included only when loaded
                     'content' => $this->passage->content,
+                    'instructions' => $this->passage->relationLoaded('instructions')
+                        ? $this->passage->instructions->where('is_active', true)->sortBy('order_index')->pluck('content')->filter()->values()
+                        : [],
                 ];
             }),
 
@@ -69,17 +76,23 @@ class QuestionResource extends JsonResource
             'difficulty_index' => $this->difficulty_index,
             'difficulty_level' => $this->difficulty_level,
 
-            'options' => $this->whenLoaded('options', function () {
-                return $this->options->map(function ($option) {
-                    return [
+            'options' => $this->whenLoaded('options', function () use ($request) {
+                return $this->options->map(function ($option) use ($request) {
+                    $data = [
                         'id' => $option->id,
                         'option_text' => $option->option_text,
-                        'is_correct' => $option->is_correct,
                     ];
+                    if ($this->shouldIncludeAnswer($request)) {
+                        $data['is_correct'] = (bool) $option->is_correct;
+                    }
+                    return $data;
                 });
             }),
 
-            'matching_pairs' => $this->whenLoaded('matchingPairs', function () {
+            'matching_pairs' => $this->whenLoaded('matchingPairs', function () use ($request) {
+                if (! $this->shouldIncludeAnswer($request)) {
+                    return [];
+                }
                 return $this->matchingPairs->map(function ($pair) {
                     return [
                         'id' => $pair->id,
@@ -157,8 +170,10 @@ class QuestionResource extends JsonResource
             'option_count' => $this->whenLoaded('options', function () {
                 return $this->options->count();
             }),
-            'correct_option_count' => $this->whenLoaded('options', function () {
-                return $this->options->where('is_correct', true)->count();
+            'correct_option_count' => $this->whenLoaded('options', function () use ($request) {
+                return $this->shouldIncludeAnswer($request)
+                    ? $this->options->where('is_correct', true)->count()
+                    : null;
             }),
             'question_type_label' => $this->getQuestionTypeLabel(),
             'approval_status' => $this->getApprovalStatus(),
@@ -218,7 +233,7 @@ class QuestionResource extends JsonResource
                                 'option_text' => $option->option_text,
                             ];
                             // Include is_correct in study mode
-                            if ($request->get('mode') === 'study') {
+                            if ($this->shouldIncludeAnswer($request) && $request->get('mode') === 'study') {
                                 $data['is_correct'] = $option->is_correct;
                             }
                             return $data;
