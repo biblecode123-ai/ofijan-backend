@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Chapter;
+use App\Models\College;
 use App\Models\Course;
 use App\Models\Department;
 use App\Models\ExamCategory;
@@ -29,10 +30,17 @@ class GATNGATCurriculumSeeder extends Seeder
                 ]
             );
 
+            // Ensure College exists
+            $college = College::first() ?? College::create([
+                'name' => 'College of Graduate Studies',
+                'code' => 'CGS',
+            ]);
+
             // Ensure Department exists
             $department = Department::firstOrCreate(
                 ['name' => 'GAT/NGAT'],
                 [
+                    'college_id' => $college->id,
                     'abbreviation' => 'GAT/NGAT',
                     'exam_category_id' => $category->id,
                     'description' => 'Comprehensive preparation curriculum for the Ethiopian Graduate Admission Test and National Graduate Admission Test.',
