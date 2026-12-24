@@ -1468,7 +1468,7 @@ class QuestionController extends BaseController
                         foreach ($questionInput['options'] as $option) {
                             QuestionOption::create([
                                 'question_id' => $question->id,
-                                'option_text' => $option['option_text'],
+                                'option_text' => $this->sanitizeRichContent($option['option_text'] ?? ''),
                                 'is_correct' => $option['is_correct'],
                             ]);
                         }
