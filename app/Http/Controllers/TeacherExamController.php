@@ -160,7 +160,7 @@ class TeacherExamController extends Controller
                         foreach ($questionData['options'] as $optionData) {
                             QuestionOption::create([
                                 'question_id' => $question->id,
-                                'option_text' => $optionData['option_text'],
+                                'option_text' => $this->sanitizeRichContent($optionData['option_text'] ?? ''),
                                 'is_correct' => $optionData['is_correct'] ?? false,
                             ]);
                         }
