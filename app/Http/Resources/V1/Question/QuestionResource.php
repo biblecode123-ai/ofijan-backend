@@ -248,6 +248,7 @@ class QuestionResource extends JsonResource
         $exam = $this->resource->relationLoaded('exam') ? $this->resource->exam : null;
 
         return app(\App\Services\InstructionService::class)
-            ->getMergedInstructions($this->resource, $exam);
+            ->getMergedInstructions($this->resource, $exam)
+            ->reject(fn ($instruction) => ($instruction['type'] ?? null) === 'passage');
     }
 }
