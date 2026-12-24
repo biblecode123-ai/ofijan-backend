@@ -963,11 +963,9 @@ class UniversityProgramsSeeder extends Seeder
             ['Physical Education', 'Sport Academy', ['Extension']],
             ['Sport Science', 'Sport Academy', ['Extension', 'Distance', 'Summer']],
 
-            // Engineering, computing, agriculture and textile offerings from
-            // the Registrar's 2025 Extension catalogue (page 4).
-            ['Veterinary Science', 'College of Agriculture and Environmental Science', ['Extension']],
-            ['Agricultural Economics', 'College of Agriculture and Environmental Science', ['Extension']],
-            ['Rural Development and Agricultural Extension', 'College of Agriculture and Environmental Science', ['Extension']],
+            // Engineering, computing and textile offerings explicitly marked
+            // First Degree + Extension in the Registrar's 2025 catalogue (page 4).
+            // Agriculture rows with blank degree/mode cells are intentionally omitted.
             ['Fashion Design', 'Ethiopian Institute of Textile and Fashion Technology (EiTEX)', ['Extension']],
             ['Garment Engineering', 'Ethiopian Institute of Textile and Fashion Technology (EiTEX)', ['Extension']],
             ['Leather Product Engineering', 'Ethiopian Institute of Textile and Fashion Technology (EiTEX)', ['Extension']],
