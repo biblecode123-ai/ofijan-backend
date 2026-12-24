@@ -264,7 +264,8 @@ class QuestionResource extends JsonResource
      */
     private function stableMatchingDisplayId(string $side, int $index): int
     {
-        return (int) hexdec(substr(hash('sha256', $this->id.':'.$side.':'.$index), 0, 8));
+        $id = (int) hexdec(substr(hash('sha256', $this->id.':'.$side.':'.$index), 0, 7)) + 1;
+        return $side === 'right' ? -$id : $id;
     }
 
 }
