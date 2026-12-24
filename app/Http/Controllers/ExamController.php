@@ -968,6 +968,10 @@ class ExamController extends Controller
                 'questions.topic',
                 'questions.course',
                 'questions.passage',
+                'questions.images',
+                'questions.matchingPairs',
+                'questions.group.instructions',
+                'questions.group.passage',
                 // Universal instruction system: per-question and passage-scoped
                 // instructions travel with the payload (answer keys do not).
                 'questions.instructions',
@@ -1019,6 +1023,16 @@ class ExamController extends Controller
                         'id' => $question->id,
                         'question_text' => $question->question_text,
                         'question_type' => $question->question_type,
+                        'question_image' => $question->question_image,
+                        'images' => $question->images->map(fn ($image) => [
+                            'id' => $image->id,
+                            'url' => asset('storage/'.$image->image_url),
+                            'alt' => $image->alt_text ?? null,
+                            'sort_order' => $image->sort_order,
+                        ])->values(),
+                        'visualization_type' => $question->visualization_type,
+                        'visualization_data' => $question->visualization_data,
+                        'multiple_correct' => $question->options->where('is_correct', true)->count() > 1,
                         'topic_id' => $question->topic_id,
                         'points' => $question->pivot->points ?? 1,
                         'order_number' => $question->pivot->order_number ?? 0,
@@ -1052,20 +1066,10 @@ class ExamController extends Controller
                         // Universal instructions: what the student should do —
                         // question-scoped first, then passage-scoped. Student-
                         // visible content; no answer-key exposure.
-                        'instructions' => $question->instructions
-                            ? $question->instructions
-                                ->where('is_active', true)
-                                ->sortBy('order_index')
-                                ->values()
-                                ->map(fn ($i) => [
-                                    'id' => $i->id,
-                                    'content' => $i->content,
-                                    'type' => $i->type,
-                                    'order_index' => $i->order_index,
-                                ])
-                                ->values()
-                                ->all()
-                            : [],
+                        'instructions' => app(\App\Services\InstructionService::class)
+                            ->getMergedInstructions($question, $exam)
+                            ->values()
+                            ->all(),
                         'passage' => $question->passage ? [
                             'id' => $question->passage->id,
                             'title' => $question->passage->title,
@@ -1085,7 +1089,40 @@ class ExamController extends Controller
                                     ->all()
                                 : [],
                         ] : null,
+                        'group' => $question->group ? [
+                            'id' => $question->group->id,
+                            'title' => $question->group->title,
+                            'description' => $question->group->description,
+                        ] : null,
                     ];
+
+                    if ($question->question_type === 'matching') {
+                        $pairs = $question->matchingPairs;
+                        if ($isAdminOrTeacher) {
+                            $questionData['matching_data'] = $question->matching_data ?: [
+                                'left_items' => $pairs->map(fn ($pair) => [
+                                    'id' => $pair->id,
+                                    'text' => $pair->left_item,
+                                    'correct_option_id' => $pair->id,
+                                ])->values(),
+                                'right_options' => $pairs->map(fn ($pair) => [
+                                    'id' => $pair->id,
+                                    'text' => $pair->right_item,
+                                ])->values(),
+                            ];
+                        } elseif ($pairs->isNotEmpty()) {
+                            $questionData['matching_data'] = [
+                                'left_items' => $pairs->values()->map(fn ($pair, $index) => [
+                                    'id' => $index + 1,
+                                    'text' => $pair->left_item,
+                                ])->values(),
+                                'right_options' => $pairs->values()->map(fn ($pair, $index) => [
+                                    'id' => $index + 1,
+                                    'text' => $pair->right_item,
+                                ])->shuffle()->values(),
+                            ];
+                        }
+                    }
 
                     return $questionData;
                 });
@@ -1138,10 +1175,10 @@ class ExamController extends Controller
                 ->values()
                 ->all();
 
-            $generalInstructions = $exam->instructions
-                ->where('type', 'exam')
-                ->where('is_active', true)
-                ->sortBy('order_index')
+            $instructionSets = app(\App\Services\InstructionService::class)
+                ->getExamInstructions($exam);
+            $generalInstructions = collect($instructionSets['global'] ?? [])
+                ->merge($instructionSets['exam'] ?? [])
                 ->pluck('content')
                 ->filter()
                 ->implode("\n");
