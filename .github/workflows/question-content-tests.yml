@@ -8,6 +8,7 @@ on:
       - "app/Http/Controllers/Api/V1/Exam/ExamSectionController.php"
       - "app/Http/Controllers/Api/V1/Exam/InstructionController.php"
       - "app/Http/Controllers/Api/V1/Exam/RealExamAttemptController.php"
+      - "app/Http/Controllers/Api/V1/Exam/PublicExamController.php"
       - "app/Http/Controllers/Api/V1/Question/PassageController.php"
       - "app/Http/Controllers/Api/V1/Question/QuestionController.php"
       - "app/Http/Controllers/TeacherExamController.php"
@@ -49,6 +50,7 @@ jobs:
           php -l app/Http/Controllers/Api/V1/Exam/ExamSectionController.php
           php -l app/Http/Controllers/Api/V1/Exam/InstructionController.php
           php -l app/Http/Controllers/Api/V1/Exam/RealExamAttemptController.php
+          php -l app/Http/Controllers/Api/V1/Exam/PublicExamController.php
           php -l app/Http/Controllers/Api/V1/Question/PassageController.php
           php -l app/Http/Controllers/Api/V1/Question/QuestionController.php
           php -l app/Http/Controllers/TeacherExamController.php
