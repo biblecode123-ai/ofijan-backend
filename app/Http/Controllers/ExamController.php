@@ -1284,7 +1284,7 @@ class ExamController extends Controller
             $position = array_flip($allowedIds);
 
             $questions = $exam->questions()
-                ->with(['options', 'topic'])
+                ->with(['options', 'topic', 'images', 'passage.instructions', 'instructions', 'group.instructions', 'matchingPairs'])
                 ->whereIn('questions.id', $allowedIds)
                 ->get()
                 ->sortBy(fn ($question) => $position[$question->id] ?? PHP_INT_MAX)
@@ -1300,6 +1300,29 @@ class ExamController extends Controller
                     'id' => $question->id,
                     'question_text' => $question->question_text,
                     'question_type' => $question->question_type,
+                    'question_image' => $question->question_image,
+                    'images' => $question->images->map(fn ($image) => [
+                        'id' => $image->id,
+                        'url' => asset('storage/'.$image->image_url),
+                        'alt' => $image->alt_text ?? null,
+                        'sort_order' => $image->sort_order,
+                    ])->values(),
+                    'visualization_type' => $question->visualization_type,
+                    'visualization_data' => $question->visualization_data,
+                    'multiple_correct' => $question->options->where('is_correct', true)->count() > 1,
+                    'instructions' => app(\App\Services\InstructionService::class)
+                        ->getMergedInstructions($question, $exam)->values()->all(),
+                    'passage' => $question->passage ? [
+                        'id' => $question->passage->id,
+                        'title' => $question->passage->title,
+                        'content' => $question->passage->content,
+                        'instructions' => $question->passage->instructions->where('is_active', true)->sortBy('order_index')->pluck('content')->values(),
+                    ] : null,
+                    'group' => $question->group ? [
+                        'id' => $question->group->id,
+                        'title' => $question->group->title,
+                        'description' => $question->group->description,
+                    ] : null,
                     'topic_id' => $question->topic_id,
                     'points' => $question->pivot->points ?? 1,
                     'order_number' => $question->pivot->order_number ?? 0,
