@@ -95,34 +95,56 @@ class QuestionResource extends JsonResource
                 });
             }),
 
-            'matching_data' => $this->when($this->question_type === 'matching' && $this->shouldIncludeAnswer($request), function () {
-                // Return matching_data for admin/encoder if it exists
-                if ($this->matching_data) {
-                    return $this->matching_data;
-                }
-                // Fallback: convert matching_pairs to matching_data format
-                if ($this->matchingPairs && $this->matchingPairs->isNotEmpty()) {
+            'matching_data' => $this->when($this->question_type === 'matching', function () use ($request) {
+                if ($this->shouldIncludeAnswer($request)) {
+                    if ($this->matching_data) {
+                        return $this->matching_data;
+                    }
+                    $pairs = $this->relationLoaded('matchingPairs')
+                        ? $this->matchingPairs
+                        : $this->matchingPairs()->get();
+                    if ($pairs->isEmpty()) {
+                        return null;
+                    }
                     $leftItems = [];
                     $rightOptions = [];
-                    $usedRightItems = [];
-
-                    foreach ($this->matchingPairs as $index => $pair) {
+                    foreach ($pairs as $index => $pair) {
                         $leftItems[] = [
                             'id' => $pair->id,
                             'text' => $pair->left_item,
-                            'correct_option_id' => $pair->id, // For legacy pairs, ID serves as reference
+                            'correct_option_id' => $pair->id,
                         ];
-                        $rightOptions[] = [
-                            'id' => $pair->id,
-                            'text' => $pair->right_item,
-                        ];
-                        $usedRightItems[] = $pair->right_item;
+                        $rightOptions[] = ['id' => $pair->id, 'text' => $pair->right_item];
                     }
+                    return ['left_items' => $leftItems, 'right_options' => $rightOptions];
+                }
 
-                    return [
-                        'left_items' => $leftItems,
-                        'right_options' => $rightOptions,
-                    ];
+                // Student payload: return the two columns without the answer
+                // mapping. Independent IDs and shuffled right options prevent
+                // clients from deriving the key from database identifiers.
+                $pairs = $this->relationLoaded('matchingPairs')
+                    ? $this->matchingPairs
+                    : $this->matchingPairs()->get();
+                if ($pairs->isNotEmpty()) {
+                    $leftItems = [];
+                    $rightOptions = [];
+                    foreach ($pairs->values() as $index => $pair) {
+                        $leftItems[] = ['id' => $index + 1, 'text' => $pair->left_item];
+                        $rightOptions[] = ['id' => $index + 1, 'text' => $pair->right_item];
+                    }
+                    $rightOptions = $rightOptions->shuffle()->values();
+                    return ['left_items' => $leftItems, 'right_options' => $rightOptions];
+                }
+
+                if (is_array($this->matching_data)) {
+                    $leftItems = collect($this->matching_data['left_items'] ?? [])
+                        ->map(fn ($item, $index) => ['id' => $index + 1, 'text' => $item['text'] ?? ''])
+                        ->values();
+                    $rightOptions = collect($this->matching_data['right_options'] ?? [])
+                        ->map(fn ($item, $index) => ['id' => $index + 1, 'text' => $item['text'] ?? ''])
+                        ->shuffle()
+                        ->values();
+                    return ['left_items' => $leftItems, 'right_options' => $rightOptions];
                 }
                 return null;
             }),
