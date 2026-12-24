@@ -445,6 +445,11 @@ class PublicExamController extends BaseController
                                 'visualization_type' => $question->visualization_type,
                                 'visualization_data' => $question->visualization_data,
                                 'passage' => $passage,
+                                'group' => $question->group ? [
+                                    'id' => $question->group->id,
+                                    'title' => $question->group->title,
+                                    'description' => $question->group->description,
+                                ] : null,
                                 'instructions' => $questionInstructions->pluck('content')->filter()->values(),
                                 'merged_instructions' => $questionInstructions,
                                 'matching_data' => $matchingData,
