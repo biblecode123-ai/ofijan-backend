@@ -119,7 +119,7 @@ class RealExamAttemptController extends BaseController
         }
 
         $fresh = $attempt->fresh();
-        $fresh->exam->load(['questions.matchingPairs', 'questions.passage', 'sections.questions', 'instructions']);
+        $fresh->exam->load(['questions.matchingPairs', 'questions.images', 'questions.passage.instructions', 'questions.instructions', 'sections.questions', 'instructions']);
 
         if (RealExamService::isExpired($fresh)) {
             RealExamService::finalizeExpired($fresh);
@@ -161,12 +161,24 @@ class RealExamAttemptController extends BaseController
                 'question_type' => $q->question_type,
                 'points'        => $q->points ?? 1,
                 'question_image'=> $q->question_image,
-                'instructions'  => $q->instructions ? $q->instructions->pluck('content')->implode("\n") : null,
+                'images' => $q->images->map(fn ($image) => [
+                    'id' => $image->id,
+                    'url' => preg_match('/^https?:\\/\\//i', (string) $image->image_url)
+                        ? $image->image_url
+                        : asset('storage/'.ltrim((string) $image->image_url, '/')),
+                    'sort_order' => $image->sort_order,
+                ])->values(),
+                'visualization_type' => $q->visualization_type,
+                'visualization_data' => $q->visualization_data,
+                'instructions'  => $q->instructions ? $q->instructions->where('is_active', true)->sortBy('order_index')->pluck('content')->filter()->implode("\n") : null,
                 'multiple_correct' => $q->question_type === 'multiple_choice' && $q->options->where('is_correct', true)->count() > 1,
                 'passage'       => $q->passage ? [
                     'id' => $q->passage->id,
                     'title' => $q->passage->title,
                     'content' => $q->passage->content,
+                    'instructions' => $q->passage->relationLoaded('instructions')
+                        ? $q->passage->instructions->where('is_active', true)->sortBy('order_index')->pluck('content')->filter()->values()
+                        : [],
                 ] : null,
                 'options'       => $q->options->map(fn ($o) => [
                     'id'          => $o->id,
