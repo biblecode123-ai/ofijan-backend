@@ -171,6 +171,10 @@ class QuestionController extends BaseController
         $validator = Validator::make($request->all(), [
             'question_text' => 'required|string',
             'question_image' => 'nullable|string',
+            'visualization_type' => 'nullable|in:chart,table,chart_table',
+            'visualization_data' => 'nullable|array',
+            'visualization_data.chart' => 'nullable|array',
+            'visualization_data.table' => 'nullable|array',
             'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
             'topic_id' => 'nullable|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
@@ -615,6 +619,10 @@ class QuestionController extends BaseController
         $validator = Validator::make($request->all(), [
             'question_text' => 'sometimes|required|string',
             'question_image' => 'nullable|string',
+            'visualization_type' => 'nullable|in:chart,table,chart_table',
+            'visualization_data' => 'nullable|array',
+            'visualization_data.chart' => 'nullable|array',
+            'visualization_data.table' => 'nullable|array',
             'question_type' => 'sometimes|required|in:multiple_choice,true_false,matching,essay,blank',
             'topic_id' => 'sometimes|nullable|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
