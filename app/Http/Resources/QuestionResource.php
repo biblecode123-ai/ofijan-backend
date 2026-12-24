@@ -240,7 +240,9 @@ class QuestionResource extends JsonResource
                         return [
                             'has_options' => $this->questionOptions->isNotEmpty(),
                             'total_options' => $this->questionOptions->count(),
-                            'correct_options' => $this->questionOptions->where('is_correct', true)->count(),
+                            'correct_options' => $this->shouldIncludeAnswer(request())
+                                ? $this->questionOptions->where('is_correct', true)->count()
+                                : null,
                         ];
                     }),
                     'creator_info' => $this->whenLoaded('creator'),
@@ -263,9 +265,9 @@ class QuestionResource extends JsonResource
                                 'id' => $option->id,
                                 'option_text' => $option->option_text,
                             ];
-                            // Include is_correct in study mode
-                            if ($request->get('mode') === 'study') {
-                                $data['is_correct'] = $option->is_correct;
+                            // Never expose answer keys through exam-prep/random routes.
+                            if ($this->shouldIncludeAnswer($request)) {
+                                $data['is_correct'] = (bool) $option->is_correct;
                             }
                             return $data;
                         });
