@@ -245,6 +245,8 @@ class UniversityProgramsSeeder extends Seeder
         ]);
 
         $collegeByProgram = [
+            'Law' => 'School of Law',
+            'Civics and Ethical Education' => 'College of Education and Language Studies',
             'Doctor of Medicine' => 'College of Health Sciences',
             'Doctor of Dental Medicine (DMD)' => 'College of Health Sciences',
             'Pharmacy' => 'College of Health Sciences',
