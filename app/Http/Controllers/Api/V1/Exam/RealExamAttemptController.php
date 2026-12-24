@@ -225,6 +225,19 @@ class RealExamAttemptController extends BaseController
                     'left_items' => $leftItems,
                     'right_options' => $rightItems,
                 ];
+            } elseif ($q->question_type === 'matching' && is_array($q->matching_data)) {
+                $qData['matching_data'] = [
+                    'left_items' => collect($q->matching_data['left_items'] ?? [])
+                        ->values()->map(fn ($item) => [
+                            'id' => random_int(100000, 999999),
+                            'text' => $item['text'] ?? '',
+                        ])->values(),
+                    'right_options' => collect($q->matching_data['right_options'] ?? [])
+                        ->values()->map(fn ($item) => [
+                            'id' => random_int(100000, 999999),
+                            'text' => $item['text'] ?? '',
+                        ])->shuffle()->values(),
+                ];
             }
 
             $questions[] = $qData;
