@@ -141,7 +141,7 @@ class QuestionResource extends JsonResource
                         $leftItems[] = ['id' => $index + 1, 'text' => $pair->left_item];
                         $rightOptions[] = ['id' => $index + 1, 'text' => $pair->right_item];
                     }
-                    $rightOptions = $rightOptions->shuffle()->values();
+                    $rightOptions = collect($rightOptions)->shuffle()->values();
                     return ['left_items' => $leftItems, 'right_options' => $rightOptions];
                 }
 
