@@ -617,7 +617,7 @@ class TeacherExamController extends Controller
             return null;
         }
 
-        if (! preg_match('/<\/?(?:p|div|span|strong|b|em|i|u|s|sub|sup|ul|ol|li|h[1-6]|blockquote|code|pre|table|thead|tbody|tfoot|tr|th|td|a|img|figure|figcaption|br)\b/i', $content)) {
+        if (! preg_match('/<\/?(?:p|div|span|strong|b|em|i|u|s|sub|sup|ul|ol|li|h[1-6]|blockquote|code|pre|mark|hr|table|thead|tbody|tfoot|tr|th|td|a|img|figure|figcaption|br)\b/i', $content)) {
             return $content;
         }
 
