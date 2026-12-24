@@ -311,7 +311,7 @@ class PublicExamController extends BaseController
             // Use pivot table for question links and ordering
             $pivotCount = \DB::table('exam_questions')->where('exam_id', $id)->count();
 
-            $query = \App\Models\Question::with(['options', 'topic', 'passage']);
+            $query = \App\Models\Question::with(['options', 'topic', 'passage.instructions', 'images', 'instructions', 'group.instructions', 'matchingPairs']);
 
             if ($pivotCount > 0) {
                 // Use pivot table for ordering and links
@@ -366,10 +366,9 @@ class PublicExamController extends BaseController
                 ->values()
                 ->all();
 
-            $generalInstructions = $exam->instructions
-                ->where('type', 'exam')
-                ->where('is_active', true)
-                ->sortBy('order_index')
+            $instructionGroups = app(\App\Services\InstructionService::class)->getExamInstructions($exam);
+            $generalInstructions = collect($instructionGroups['global'] ?? [])
+                ->concat($instructionGroups['exam'] ?? [])
                 ->pluck('content')
                 ->filter()
                 ->implode("\n");
@@ -382,7 +381,56 @@ class PublicExamController extends BaseController
                         'exam_title' => $exam->exam_title,
                         'total_time' => $exam->total_time,
                     ],
-                    'questions' => $allQuestions->map(function ($question) use ($request, $revealAnswerKey) {
+                    'questions' => $allQuestions->map(function ($question) use ($request, $revealAnswerKey, $exam) {
+                        $questionInstructions = app(\App\Services\InstructionService::class)
+                            ->getMergedInstructions($question, $exam)
+                            ->whereNotIn('type', ['global', 'exam', 'passage'])
+                            ->values();
+
+                        $questionImageUrl = $question->question_image
+                            ? (preg_match('/^https?:\\/\\//i', (string) $question->question_image)
+                                ? $question->question_image
+                                : asset('storage/'.ltrim((string) $question->question_image, '/')))
+                            : null;
+
+                        $images = $question->images->map(function ($image) {
+                            $url = preg_match('/^https?:\\/\\//i', (string) $image->image_url)
+                                ? $image->image_url
+                                : asset('storage/'.ltrim((string) $image->image_url, '/'));
+                            return [
+                                'id' => $image->id,
+                                'image_url' => $image->image_url,
+                                'url' => $url,
+                                'sort_order' => $image->sort_order,
+                            ];
+                        })->values();
+
+                        $passage = $question->passage ? [
+                            'id' => $question->passage->id,
+                            'title' => $question->passage->title,
+                            'content' => $question->passage->content,
+                            'instructions' => $question->passage->instructions
+                                ->where('is_active', true)
+                                ->sortBy('order_index')
+                                ->pluck('content')
+                                ->filter()
+                                ->values(),
+                        ] : null;
+
+                        $matchingData = null;
+                        if ($question->question_type === 'matching' && $question->matchingPairs->isNotEmpty()) {
+                            $leftItems = [];
+                            $rightOptions = [];
+                            foreach ($question->matchingPairs as $pairIndex => $pair) {
+                                $leftItems[] = ['id' => $pair->id, 'text' => $pair->left_item];
+                                // Independent right-side IDs avoid revealing the answer
+                                // through the old shared pair IDs.
+                                $rightOptions[] = ['id' => -($pairIndex + 1), 'text' => $pair->right_item];
+                            }
+                            shuffle($rightOptions);
+                            $matchingData = ['left_items' => $leftItems, 'right_options' => $rightOptions];
+                        }
+
                         return [
                             'id' => $question->id,
                             'order_number' => $question->order_number,
@@ -391,6 +439,15 @@ class PublicExamController extends BaseController
                                 'id' => $question->id,
                                 'question_text' => $question->question_text,
                                 'question_type' => $question->question_type,
+                                'question_image' => $question->question_image,
+                                'question_image_url' => $questionImageUrl,
+                                'images' => $images,
+                                'visualization_type' => $question->visualization_type,
+                                'visualization_data' => $question->visualization_data,
+                                'passage' => $passage,
+                                'instructions' => $questionInstructions->pluck('content')->filter()->values(),
+                                'merged_instructions' => $questionInstructions,
+                                'matching_data' => $matchingData,
                                 'explanation' => $revealAnswerKey ? $question->explanation : null,
                                 'answer' => $revealAnswerKey ? $question->answer : null,
                                 'topic' => $question->topic ? [
@@ -402,10 +459,8 @@ class PublicExamController extends BaseController
                                         'id' => $option->id,
                                         'option_text' => $option->option_text,
                                     ];
-                                    // Answer-key protection: is_correct is only
-                                    // revealed to study-mode requests.
                                     if ($revealAnswerKey && $request->get('mode') === 'study') {
-                                        $data['is_correct'] = (bool)$option->is_correct;
+                                        $data['is_correct'] = (bool) $option->is_correct;
                                     }
                                     return $data;
                                 }),
