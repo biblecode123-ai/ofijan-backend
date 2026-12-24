@@ -38,6 +38,16 @@ php artisan db:seed --class=UniversityProgramsSeeder
 | Oda Bultum University | Official college pages: https://obu.edu.et/?page_id=3009; https://obu.edu.et/?page_id=3015; https://obu.edu.et/?page_id=2549; https://obu.edu.et/?page_id=2642; https://obu.edu.et/?page_id=2647; https://obu.edu.et/?page_id=2636; https://obu.edu.et/?page_id=2945; https://obu.edu.et/?page_id=2627 | Programs explicitly enumerated on the accessible college/institute pages. The university-wide published total is not treated as evidence that this selected list is complete. |
 | Salale University | Official college/department pages: https://www.slu.edu.et/SLU_WEB/colleges/natural-sciences/bsc-programs.php; https://www.slu.edu.et/SLU_WEB/colleges/natural-sciences/chemistry.php; https://slu.edu.et/SLU_WEB/schools/school-of-law/; https://slu.edu.et/SLU_WEB/colleges/agricultural-and-natural-resource/background.php; https://slu.edu.et/SLU_WEB/colleges/social-science-and-humanities/history-and-heritage-management.php | Selected programs explicitly enumerated by the colleges/departments. The Academic Programs Directorate reports 43 undergraduate and 33 postgraduate programs; this seeder currently represents only the entries verified on the listed pages. |
 
+
+### AAU undergraduate study-mode coverage
+
+The AAU Registrar's live Academic Program List publishes study level and admission type. The seeder now fills modes only for the subset of the 68 admissions-directory entries that can be matched confidently to an undergraduate Registrar entry. The mapping intentionally excludes names whose current and 2024 variants publish different admission types, entries with blank admission types, and ambiguous Commerce/CoBE variants. These unmatched rows remain null until individually reconciled.
+
+- Source: https://portal.aau.edu.et/Web/ProgramList
+- The Registrar's `Regular` and `Extension` labels are retained. `Summer-In-Service` is intentionally excluded for now: the application model currently allows `Summer` but not `Summer-In-Service`, and this PR does not silently rename one delivery type to another.
+- Existing non-empty `study_modes` values are preserved as potentially administrator-maintained data; a separate reviewed reconciliation is required to change them.
+- This is partial study-mode coverage, not a claim that all 68 programs have been reconciled or that every listed program is accepting applications in the current intake.
+
 ## Known limitations and data rules
 
 1. University websites do not publish a single consistent, dated catalogue. A program appearing on a university page is evidence that the institution lists it, but not always proof that it is accepting students in the current intake.
