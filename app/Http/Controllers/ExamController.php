@@ -1122,6 +1122,20 @@ class ExamController extends Controller
                                     'text' => $pair->right_item,
                                 ])->shuffle()->values(),
                             ];
+                        } elseif (is_array($question->matching_data)) {
+                            $questionData['matching_data'] = [
+                                'left_items' => collect($question->matching_data['left_items'] ?? [])
+                                    ->values()->map(fn ($item, $index) => ['id' => $index + 1, 'text' => $item['text'] ?? ''])->values(),
+                                'right_options' => collect($question->matching_data['right_options'] ?? [])
+                                    ->values()->map(fn ($item, $index) => ['id' => $index + 1, 'text' => $item['text'] ?? ''])->shuffle()->values(),
+                            ];
+                        } elseif (is_array($question->matching_data)) {
+                            $questionData['matching_data'] = [
+                                'left_items' => collect($question->matching_data['left_items'] ?? [])
+                                    ->values()->map(fn ($item, $index) => ['id' => $index + 1, 'text' => $item['text'] ?? ''])->values(),
+                                'right_options' => collect($question->matching_data['right_options'] ?? [])
+                                    ->values()->map(fn ($item, $index) => ['id' => $index + 1, 'text' => $item['text'] ?? ''])->shuffle()->values(),
+                            ];
                         }
                     }
 
