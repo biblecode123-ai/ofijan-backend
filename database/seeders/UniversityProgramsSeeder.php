@@ -66,7 +66,11 @@ class UniversityProgramsSeeder extends Seeder
                     // Do not erase administrator-entered information with null
                     // values from a source that does not publish those details.
                     foreach (['college', 'study_modes', 'duration_years', 'description', 'admission_requirements'] as $field) {
-                        if ($values[$field] === null || ($field === 'college' && filled($existing->college))) {
+                        if (
+                            $values[$field] === null
+                            || ($field === 'college' && filled($existing->college))
+                            || ($field === 'study_modes' && filled($existing->study_modes))
+                        ) {
                             unset($values[$field]);
                         }
                     }
@@ -320,8 +324,57 @@ class UniversityProgramsSeeder extends Seeder
             'Political Science and International Relations' => 'College of Social Sciences, Arts and Humanities',
         ];
 
+        // Only populate modes where the Registrar portal has an unambiguous
+        // undergraduate entry for this exact current program. Historical/2024
+        // variants with different admission types are deliberately excluded.
+        $studyModesByProgram = [
+            'Doctor of Medicine' => ['Regular'],
+            'Doctor of Dental Medicine (DMD)' => ['Regular'],
+            'Doctor of Veterinary Medicine (DVM)' => ['Regular'],
+            'Pharmacy' => ['Regular'],
+            'Anesthesia' => ['Regular'],
+            'Medical Radiologic Technology' => ['Regular'],
+            'Medical Laboratory Sciences' => ['Regular'],
+            'Mathematics Education' => ['Regular'],
+            'Chemistry Education' => ['Regular'],
+            'Geography Education' => ['Regular'],
+            'Physics Education' => ['Regular'],
+            'Biology Education' => ['Regular'],
+            'Amharic Language and Literature Education' => ['Regular'],
+            'English Education' => ['Regular'],
+            'Afaan Oromoo and Literature Education' => ['Regular'],
+            'Civics and Ethical Education' => ['Regular'],
+            'History Education' => ['Regular'],
+            'Physical Education' => ['Regular'],
+            'Chinese Language' => ['Regular'],
+            'Amharic Language, Literature and Folklore' => ['Regular'],
+            'Broadcast and Multimedia Journalism' => ['Regular'],
+            'Ethiopian Sign Language and Interpretation' => ['Regular'],
+            'History and Heritage Studies' => ['Regular'],
+            'Sociology and Social Anthropology' => ['Regular'],
+            'Geology' => ['Regular'],
+            'Exercise and Sport Science' => ['Regular'],
+            'Music' => ['Regular'],
+            'Fine Arts' => ['Regular'],
+            'Theatre and Film Arts' => ['Regular'],
+            'Computer Science' => ['Regular', 'Extension'],
+            'Law' => ['Regular', 'Extension'],
+            'Political Science and International Relations' => ['Regular', 'Extension'],
+            'Public Relations and Strategic Communication' => ['Regular', 'Extension'],
+            'Social Work' => ['Regular', 'Extension'],
+            'Civil Engineering' => ['Regular', 'Extension'],
+            'Chemical Engineering' => ['Regular', 'Extension'],
+            'Biomedical Engineering' => ['Regular', 'Extension'],
+            'Electrical and Computer Engineering' => ['Regular', 'Extension'],
+            'Mechanical Engineering' => ['Regular', 'Extension'],
+            'Software Engineering and Computing Technology' => ['Regular', 'Extension'],
+        ];
+
         foreach ($programs as &$program) {
             $program['college'] = $collegeByProgram[$program['name']] ?? null;
+            if (isset($studyModesByProgram[$program['name']])) {
+                $program['study_modes'] = $studyModesByProgram[$program['name']];
+            }
         }
         unset($program);
 
