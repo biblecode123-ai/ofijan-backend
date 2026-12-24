@@ -343,7 +343,7 @@ class UniversityProgramsSeeder extends Seeder
                 'Master' => [
                     'Medical Microbiology', 'Parasitology and Vector Control', 'Pharmacology',
                     'Pediatric Nursing', 'Clinical Midwifery', 'Adult Health Nursing', 'Surgical Nursing',
-                    'Hematology and Immunohematology', 'Epidemiology', 'Public Health Genomics',
+                    'Hematology and Immunohematolology', 'Epidemiology', 'Public Health Genomics',
                     'Reproductive Health', 'General Public Health', 'Public Health Nutrition',
                     'Health Promotion', 'Health System and Project Management', 'Health Informatics',
                     'Water, Sanitation and Hygiene', 'Environmental Health', 'Biostatistics',
@@ -352,7 +352,7 @@ class UniversityProgramsSeeder extends Seeder
                 ],
                 'PhD' => [
                     'Public Health', 'Public Health Nutrition', 'Environmental Health', 'Reproductive Health',
-                    'Epidemiology', 'Biostatistics', 'Nursing', 'Doctor of Nursing Practice',
+                    'Epidemiology', 'Biostatistics', 'Nursing',
                 ],
                 'Specialty' => [
                     'General Surgery', 'Gynecology and Obstetrics', 'Internal Medicine',
