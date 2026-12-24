@@ -124,7 +124,7 @@ class RealExamAttemptController extends BaseController
             'questions.passage.instructions',
             'questions.instructions',
             'questions.images',
-            'questions.group',
+            'questions.group.instructions',
             'sections.questions',
             'instructions',
         ]);
@@ -177,7 +177,11 @@ class RealExamAttemptController extends BaseController
                 ])->values(),
                 'visualization_type' => $q->visualization_type,
                 'visualization_data' => $q->visualization_data,
-                'instructions'  => $q->instructions ? $q->instructions->where('is_active', true)->sortBy('order_index')->pluck('content')->filter()->implode("\n") : null,
+                'instructions'  => app(\App\Services\InstructionService::class)
+                    ->getMergedInstructions($q, $fresh->exam)
+                    ->pluck('content')
+                    ->filter()
+                    ->implode("\n"),
                 'passage'       => $q->passage ? [
                     'id' => $q->passage->id,
                     'title' => $q->passage->title,
@@ -224,10 +228,10 @@ class RealExamAttemptController extends BaseController
             $questions[] = $qData;
         }
 
-        $generalInstructions = $fresh->exam->instructions
-            ->where('type', 'exam')
-            ->where('is_active', true)
-            ->sortBy('order_index')
+        $instructionSets = app(\App\Services\InstructionService::class)
+            ->getExamInstructions($fresh->exam);
+        $generalInstructions = collect($instructionSets['global'] ?? [])
+            ->merge($instructionSets['exam'] ?? [])
             ->pluck('content')
             ->filter()
             ->implode("\n");
