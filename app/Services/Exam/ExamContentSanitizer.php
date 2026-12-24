@@ -54,6 +54,11 @@ final class ExamContentSanitizer
         $html = preg_replace('#<(' . $blocks . ')\b[^>]*>.*?</\1\s*>#is', '', $html) ?? $html;
         $html = preg_replace('#<(' . $blocks . ')\b[^>]*\/?>#is', '', $html) ?? $html;
 
+        // Plain text (including mathematical comparison operators) needs no HTML parser.
+        if (! preg_match('/<\\/?[a-z][a-z0-9]*(?:\\s[^>]*)?>/i', $html)) {
+            return trim($html);
+        }
+
         // 2. Parse and walk the DOM.
         if (! class_exists(\DOMDocument::class)) {
             // Without a DOM parser, strip all markup rather than retaining allowed tags
