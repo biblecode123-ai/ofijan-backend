@@ -115,18 +115,18 @@ class UniversityProgramsSeeder extends Seeder
                 'verified_at' => '2026-12-24',
                 'programs' => $this->aastuPrograms(),
             ],
-            'adama-science-and-technology-university' => [
-                'source' => 'https://www.astu.edu.et/index.php/24-academics',
-                'verified_at' => '2026-12-24',
-                'programs' => $this->astuPrograms(),
-            ],
             'haramaya-university' => [
                 'source' => 'https://www.haramaya.edu.et/freshmandirectorate/academic-program/freshman-undergraduate-academic-programs/',
                 'verified_at' => '2026-12-24',
                 'programs' => $this->haramayaPrograms(),
             ],
             'arba-minch-university' => [
-                'source' => 'https://www.amu.edu.et/en/programs',
+                'sources' => [
+                    'https://www.amu.edu.et/en/academic-programs',
+                    'https://www.amu.edu.et/en/fece-academic-programs',
+                    'https://www.amu.edu.et/en/cssh-home',
+                    'https://www.amu.edu.et/en/awti-faculties/faculty-of-water-supply-and-environmental-engineering',
+                ],
                 'verified_at' => '2026-12-24',
                 'programs' => $this->amuPrograms(),
             ],
@@ -236,22 +236,41 @@ class UniversityProgramsSeeder extends Seeder
 
     private function amuPrograms(): array
     {
-        return $this->rows([
-            'Meteorology and Hydrology', 'Electrical Engineering',
-            'Power Systems Engineering', 'Computer Engineering', 'Communication Engineering',
-            'Electronics Engineering', 'Control Engineering', 'Animal Sciences', 'Animal Health',
-            'Fisheries, Wetland and Wildlife Management', 'Plant Sciences',
-            'Natural Resources Management', 'Agricultural Economics',
-            'Agribusiness and Value Chain Management', 'Agricultural Extension',
-            'Rural Development and Agricultural Extension', 'Horticulture',
-            'Food Science and Technology', 'Forestry',
-            'Geography and Environmental Studies', 'History', 'Amharic',
-            'Civic and Ethical Education', 'Sociology and Anthropology',
-            'English Language and Literature', 'Economics', 'Management',
-            'Accounting and Finance', 'Tourism Management', 'Hotel Management',
-            'Finance and Development Economics', 'Logistics and Supply Chain Management',
-            'Business Administration and Information Systems', 'Marketing Management',
-        ]);
+        return [
+            ['name' => 'Meteorology and Hydrology', 'degree_level' => 'Bachelor'],
+            ['name' => 'Meteorology', 'degree_level' => 'Master'],
+            ['name' => 'Climate Change and Sustainable Development', 'degree_level' => 'Master'],
+            ['name' => 'Geoinformation and Earth Observation for Hydrology', 'degree_level' => 'Master'],
+            ['name' => 'Meteorology', 'degree_level' => 'PhD'],
+            ['name' => 'Climate Change and Sustainable Development', 'degree_level' => 'PhD'],
+            ['name' => 'Geoinformation and Earth Observation for Hydrology', 'degree_level' => 'PhD'],
+            ['name' => 'Electrical Engineering', 'degree_level' => 'Bachelor'],
+            ['name' => 'Water Supply and Environmental Engineering', 'degree_level' => 'Bachelor'],
+            ['name' => 'Water Supply and Sanitary Engineering', 'degree_level' => 'Master'],
+            ['name' => 'Water and Environmental Engineering', 'degree_level' => 'PhD'],
+            ['name' => 'Water Supply and Sanitary Engineering', 'degree_level' => 'PhD'],
+            ['name' => 'Geography and Environmental Studies', 'degree_level' => 'Bachelor'],
+            ['name' => 'History and Heritage Management', 'degree_level' => 'Bachelor'],
+            ['name' => 'Ethiopian Languages and Literature - Amharic', 'degree_level' => 'Bachelor'],
+            ['name' => 'Ethiopian Languages and Literature - Gammotho', 'degree_level' => 'Bachelor'],
+            ['name' => 'Civic and Ethical Studies', 'degree_level' => 'Bachelor'],
+            ['name' => 'Social Anthropology', 'degree_level' => 'Bachelor'],
+            ['name' => 'Sociology', 'degree_level' => 'Bachelor'],
+            ['name' => 'English Language and Literature', 'degree_level' => 'Bachelor'],
+            ['name' => 'Environment and Natural Resources Management', 'degree_level' => 'PhD'],
+            ['name' => 'Disaster Risk Management', 'degree_level' => 'PhD'],
+            ['name' => 'Teaching English Language', 'degree_level' => 'PhD'],
+            ['name' => 'Social Anthropology', 'degree_level' => 'PhD'],
+            ['name' => 'Social Anthropology', 'degree_level' => 'Master'],
+            ['name' => 'Environmental Change Management', 'degree_level' => 'Master'],
+            ['name' => 'Geoinformatics', 'degree_level' => 'Master'],
+            ['name' => 'Governance and Development Studies', 'degree_level' => 'Master'],
+            ['name' => 'Applied Linguistics in Teaching Amharic', 'degree_level' => 'Master'],
+            ['name' => 'History and Heritage Management', 'degree_level' => 'Master'],
+            ['name' => 'English Linguistics', 'degree_level' => 'Master'],
+            ['name' => 'English Literature', 'degree_level' => 'Master'],
+            ['name' => 'Teaching English as a Foreign Language', 'degree_level' => 'Master'],
+        ];
     }
 
     private function rows(array $names, ?float $duration = null): array
