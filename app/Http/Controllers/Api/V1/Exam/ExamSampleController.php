@@ -61,34 +61,103 @@ class ExamSampleController extends Controller
     {
         $total = $exam->questions()->count();
         $sample = [];
+        $generalInstructions = app(\App\Services\InstructionService::class)
+            ->getExamInstructions($exam)
+            ->pluck('content')
+            ->map(fn ($content) => \App\Services\Exam\ExamContentSanitizer::clean($content))
+            ->filter()
+            ->implode("\n");
 
         // Scan in bounded batches until enough usable questions are found. A
         // fixed limit can incorrectly hide a valid sample when early records
         // contain malformed or incomplete options.
         $exam->questions()
-            ->with(['questionOptions' => fn ($q) => $q->orderBy('option_label')->orderBy('id')])
+            ->with([
+                'questionOptions' => fn ($q) => $q->orderBy('option_label')->orderBy('id'),
+                'images',
+                'passage.instructions',
+                'matchingPairs',
+                'instructions',
+                'group.instructions',
+                'group.passage',
+            ])
             ->orderBy('questions.id')
             ->chunk(50, function ($questions) use (&$sample, $size) {
                 foreach ($questions as $question) {
-                    $text = trim(strip_tags((string) $question->question_text));
+                    $text = \App\Services\Exam\ExamContentSanitizer::clean((string) $question->question_text);
                     $options = $question->questionOptions
                         ->filter(fn ($o) => trim((string) $o->option_text) !== '')
                         ->values();
                     $correct = $options->where('is_correct', true);
                     // Single-answer questions with text only: the sample must stand on its own.
-                    if ($text === '' || $options->count() < 2 || $correct->count() !== 1) {
+                    if (trim(strip_tags($text)) === '' || $options->count() < 2 || $correct->count() !== 1) {
                         continue;
                     }
+
+                    $questionInstructions = app(\App\Services\InstructionService::class)
+                        ->getMergedInstructions($question, $exam)
+                        ->reject(fn ($instruction) => in_array($instruction['type'] ?? null, ['global', 'exam', 'passage', 'group'], true))
+                        ->map(fn ($instruction) => [
+                            'id' => $instruction['id'] ?? null,
+                            'content' => \App\Services\Exam\ExamContentSanitizer::clean($instruction['content'] ?? ''),
+                            'type' => $instruction['type'] ?? 'question',
+                            'order_index' => $instruction['order_index'] ?? 0,
+                        ])
+                        ->filter(fn ($instruction) => trim(strip_tags($instruction['content'])) !== '')
+                        ->values()
+                        ->all();
+
+                    $passage = $question->passage ? [
+                        'id' => $question->passage->id,
+                        'title' => $question->passage->title,
+                        'content' => \App\Services\Exam\ExamContentSanitizer::clean($question->passage->content),
+                        'instructions' => $question->passage->instructions
+                            ->where('is_active', true)
+                            ->sortBy('order_index')
+                            ->map(fn ($instruction) => \App\Services\Exam\ExamContentSanitizer::clean($instruction->content))
+                            ->filter()
+                            ->values()
+                            ->all(),
+                    ] : null;
+
+                    $group = $question->group ? [
+                        'id' => $question->group->id,
+                        'title' => $question->group->title,
+                        'description' => \App\Services\Exam\ExamContentSanitizer::clean($question->group->description),
+                        'passage_content' => \App\Services\Exam\ExamContentSanitizer::clean($question->group->passage?->content),
+                        'instructions' => $question->group->instructions
+                            ->where('is_active', true)
+                            ->sortBy('order_index')
+                            ->map(fn ($instruction) => \App\Services\Exam\ExamContentSanitizer::clean($instruction->content))
+                            ->filter()
+                            ->values()
+                            ->all(),
+                    ] : null;
 
                     $sample[] = [
                         'number' => count($sample) + 1,
                         'question' => $text,
+                        'question_image' => $question->question_image,
+                        'images' => $question->images->map(fn ($image) => [
+                            'id' => $image->id,
+                            'url' => preg_match('/^https?:\\/\\//i', (string) $image->image_url)
+                                ? $image->image_url
+                                : asset('storage/'.ltrim((string) $image->image_url, '/')),
+                            'alt_text' => $image->alt_text ?? null,
+                            'sort_order' => $image->sort_order ?? 0,
+                        ])->values()->all(),
+                        'visualization_type' => $question->visualization_type,
+                        'visualization_data' => $question->visualization_data,
+                        'instructions' => $questionInstructions,
+                        'passage' => $passage,
+                        'group' => $group,
                         'options' => $options->map(fn ($o) => [
                             'label' => (string) ($o->option_label ?: ''),
-                            'text' => trim(strip_tags((string) $o->option_text)),
+                            'text' => \App\Services\Exam\ExamContentSanitizer::clean((string) $o->option_text),
+                            'image_url' => $o->image_url ?? null,
                             'is_correct' => (bool) $o->is_correct,
                         ])->all(),
-                        'explanation' => trim(strip_tags((string) ($question->explanation ?? ''))) ?: null,
+                        'explanation' => \App\Services\Exam\ExamContentSanitizer::clean((string) ($question->explanation ?? '')) ?: null,
                     ];
 
                     if (count($sample) >= $size) {
@@ -107,6 +176,7 @@ class ExamSampleController extends Controller
             'exam_id' => $exam->id,
             'total_questions' => $total,
             'sample_size' => count($sample),
+            'general_instructions' => $generalInstructions !== '' ? $generalInstructions : null,
             'questions' => $sample,
         ];
     }
