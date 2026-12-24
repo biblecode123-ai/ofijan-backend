@@ -95,7 +95,7 @@ class UniversityProgramsSeeder extends Seeder
             $this->command?->warn('Dataset institutions not found by slug: '.implode(', ', $skippedUniversities));
         }
 
-        $this->command?->warn('This is the first verified catalogue batch, not yet a complete catalogue for every institution in the database.');
+        $this->command?->warn('Source coverage is institution-specific. This seeder is additive: it does not deactivate or delete older records that are absent from a source list. Review legacy records separately before presenting any institution catalogue as complete.');
     }
 
     /**
@@ -116,7 +116,10 @@ class UniversityProgramsSeeder extends Seeder
                 'programs' => $this->aastuPrograms(),
             ],
             'haramaya-university' => [
-                'source' => 'https://www.haramaya.edu.et/freshmandirectorate/academic-program/freshman-undergraduate-academic-programs/',
+                'sources' => [
+                    'https://www.haramaya.edu.et/freshmandirectorate/academic-program/freshman-undergraduate-academic-programs/',
+                    'https://www.haramaya.edu.et/postgraduate/postgraduate-program/postgraduate-academic-programs/',
+                ],
                 'verified_at' => '2026-12-24',
                 'programs' => $this->haramayaPrograms(),
             ],
@@ -125,6 +128,10 @@ class UniversityProgramsSeeder extends Seeder
                     'https://www.amu.edu.et/en/academic-programs',
                     'https://www.amu.edu.et/en/fece-academic-programs',
                     'https://www.amu.edu.et/en/cssh-home',
+                    'https://amu.edu.et/en/biology',
+                    'https://www.amu.edu.et/en/home-fmh',
+                    'https://amu.edu.et/en/awti-water-supply-and-environmental-engineering',
+                    'https://www.amu.edu.et/en/fece-academic-programs',
                     'https://www.amu.edu.et/en/awti-faculties/faculty-of-water-supply-and-environmental-engineering',
                 ],
                 'verified_at' => '2026-12-24',
@@ -140,46 +147,121 @@ class UniversityProgramsSeeder extends Seeder
 
     private function aauPrograms(): array
     {
-        $names = [
-            'Doctor of Medicine', 'Doctor of Dental Medicine (DMD)', 'Doctor of Veterinary Medicine (DVM)',
-            'Public Administration and Development Management', 'Mathematics',
-            'Logistics and Supply Chain Management', 'Marketing Management', 'Pharmacy',
-            'Construction Technology and Management', 'Management', 'Comprehensive Nursing',
-            'Educational Planning and Management', 'Information Systems',
-            'Business Administration and Information Systems', 'Law',
-            'Medical Radiologic Technology', 'Broadcast and Multimedia Journalism',
-            'Ethiopian Sign Language and Interpretation', 'Biomedical Engineering',
-            'Sociology and Social Anthropology', 'Civics and Ethical Education',
-            'Arabic Language and Communication', 'English Education',
-            'Chemical Engineering', 'Geography and Environmental Studies',
-            'Medical Laboratory Sciences', 'History and Heritage Studies',
-            'Computer Science', 'Chemistry', 'Physical Education',
-            'Software Engineering and Computing Technology', 'Psychology', 'Physics Education',
-            'Amharic Language and Literature Education', 'Architecture',
-            'Special Needs and Inclusive Education', 'Afaan Oromoo and Literature Education',
-            'Social Work', 'History Education', 'Fine Arts', 'English Language and Literature',
-            'Economics', 'Urban Planning and Design', 'Physics', 'Midwifery', 'Anesthesia',
-            'Electrical and Computer Engineering', 'Public Relations and Strategic Communication',
-            'Statistics', 'Theatre and Film Arts', 'Music',
-            'Political Science and International Relations', 'Geology', 'Veterinary Science',
-            'Chinese Language', 'Exercise and Sport Science', 'Mechanical Engineering',
-            'Biology', 'Civil Engineering', 'Biology Education', 'Accounting and Finance',
+        // Names transcribed from AAU's current admissions directory (68 entries).
+        // The two freshman streams are retained because AAU includes them in its
+        // published 68-program count; they are entry streams, not majors.
+        return $this->rows([
+            'Doctor of Medicine',
+            'Doctor of Dental Medicine (DMD)',
+            'Doctor of Veterinary Medicine (DVM)',
+            'Public Administration and Development Management',
+            'Mathematics',
+            'Logistics and Supply Chain Management',
+            'Marketing Management',
+            'Pharmacy',
+            'Construction Technology and Management',
+            'Management',
+            'Comprehensive Nursing',
+            'Mathematics Education',
+            'Educational Planning and Management',
+            'Natural Science Freshman Program',
+            'Information Systems',
+            'Business Administration and Information Systems',
+            'Social Science Freshman Program',
+            'Law',
+            'Chemistry Education',
+            'Amharic Language, Literature and Folklore',
+            'Medical Radiologic Technology',
+            'Broadcast and Multimedia Journalism',
+            'Ethiopian Sign Language and Interpretation',
+            'Biomedical Engineering',
+            'Geography Education',
+            'Sociology and Social Anthropology',
+            'Civics and Ethical Education',
+            'Arabic Language and Communication',
+            'English Education',
+            'Chemical Engineering',
+            'Geography and Environmental Studies',
+            'Medical Laboratory Sciences',
+            'History and Heritage Studies',
+            'Computer Science',
+            'Chemistry',
+            'Physical Education',
+            'Software Engineering and Computing Technology',
+            'Psychology',
+            'Physics Education',
+            'Amharic Language and Literature Education',
+            'Architecture',
+            'Special Needs and Inclusive Education',
+            'Afaan Oromoo and Literature Education',
+            'Social Work',
+            'History Education',
+            'Fine Arts',
+            'English Language and Literature',
+            'Economics',
+            'Urban Planning and Design',
+            'Physics',
+            'Midwifery',
+            'Anesthesia',
+            'Electrical and Computer Engineering',
+            'Public Relations and Strategic Communication',
+            'Statistics',
+            'Theatre and Film Arts',
+            'Music',
+            'Political Science and International Relations',
+            'Geology',
+            'Veterinary Science',
+            'Chinese Language',
+            'Exercise and Sport Science',
+            'Mechanical Engineering',
+            'Biology',
+            'Civil Engineering',
+            'Biology Education',
+            'Accounting and Finance',
             'Afan Oromo, Literature and Communication',
-        ];
-
-        return $this->rows($names);
+        ]);
     }
+
 
     private function aastuPrograms(): array
     {
-        return $this->rows([
-            'Architecture', 'Chemical Engineering', 'Civil Engineering',
-            'Electrical and Computer Engineering', 'Electromechanical Engineering',
-            'Environmental Engineering', 'Mechanical Engineering', 'Mining Engineering',
-            'Software Engineering', 'Biotechnology', 'Food Science and Applied Nutrition',
-            'Geology', 'Industrial Chemistry',
-        ]);
+        $programs = $this->rows([
+            'Architecture',
+            'Chemical Engineering',
+            'Civil Engineering',
+            'Electrical and Computer Engineering',
+            'Electromechanical Engineering',
+            'Environmental Engineering',
+            'Mechanical Engineering',
+            'Mining Engineering',
+            'Software Engineering',
+        ], 5);
+
+        // Natural and applied sciences are listed separately by the Registrar;
+        // their durations are not stated on that page, so leave them unknown.
+        $programs = array_merge($programs, $this->rows([
+            'Biotechnology',
+            'Food Science and Applied Nutrition',
+            'Geology',
+            'Industrial Chemistry',
+        ]));
+
+        // The Registrar lists these as MBA specializations, not standalone
+        // undergraduate degrees. Keep the specialization in the display name.
+        $programs[] = [
+            'name' => 'MBA - Industrial Management',
+            'college' => 'College of Social Science & Humanities',
+            'degree_level' => 'Master',
+        ];
+        $programs[] = [
+            'name' => 'MBA - Construction Management',
+            'college' => 'College of Social Science & Humanities',
+            'degree_level' => 'Master',
+        ];
+
+        return $programs;
     }
+
 
     private function astuPrograms(): array
     {
@@ -197,30 +279,37 @@ class UniversityProgramsSeeder extends Seeder
 
     private function haramayaPrograms(): array
     {
-        $fourYear = [
+        $undergraduate = [
             'Agribusiness and Value Chain Management', 'Agricultural Economics', 'Animal Sciences',
             'Environmental Sciences', 'Natural Resources Management', 'Plant Sciences',
             'Range Ecology and Biodiversity', 'Rural Development and Agricultural Extension',
             'Biology', 'Chemistry', 'Mathematics', 'Molecular Biology and Biotechnology', 'Physics',
-            'Environmental Health', 'Medical Laboratory Science', 'Midwifery', 'Nursing',
+            'Medicine', 'Clinical Pharmacy', 'Environmental Health', 'Medical Laboratory Science', 'Midwifery', 'Nursing',
             'Pediatrics and Child Health Nursing', 'Psychiatry', 'Public Health',
             'Computer Science', 'Information Science', 'Information Systems',
             'Information Technology', 'Software Engineering', 'Statistics',
-            'Veterinary Laboratory Technology', 'Sport Science',
+            'Veterinary Medicine', 'Veterinary Laboratory Technology',
+            'Agricultural Engineering', 'Civil Engineering', 'Chemical Engineering',
+            'Electrical and Computer Engineering', 'Food Science and Postharvest Technology',
+            'Food Technology and Process Engineering', 'Mechanical Engineering',
+            'Hydraulic and Water Resources Engineering', 'Water Resource and Irrigation Engineering',
+            'Water Supply and Environmental Engineering', 'Sport Science',
             'Gender and Development Studies', 'Geography and Environmental Studies', 'GIS',
             'History and Heritage Management', 'Afan Oromo, Literature and Communication',
             'Sociology', 'Tourism and Hotel Management', 'English Language and Literature',
             'Journalism and Mass Communication', 'Accounting and Finance', 'Economics',
             'Cooperatives', 'Management', 'Public Administration and Development Management',
             'Adult Education and Community Development', 'Educational Planning and Management',
-            'Special Needs and Inclusive Education',
+            'Special Needs and Inclusive Education', 'Law',
         ];
 
-        $rows = $this->rows($fourYear, 4);
+        $programs = $this->rows($undergraduate, 4);
 
+        // The official freshman directory publishes program-specific durations.
         foreach ([
             'Medicine' => 6.5,
             'Veterinary Medicine' => 6,
+            'Clinical Pharmacy' => 5,
             'Agricultural Engineering' => 5,
             'Civil Engineering' => 5,
             'Chemical Engineering' => 5,
@@ -233,56 +322,292 @@ class UniversityProgramsSeeder extends Seeder
             'Water Supply and Environmental Engineering' => 5,
             'Law' => 5,
         ] as $name => $duration) {
-            $rows[] = ['name' => $name, 'degree_level' => 'Bachelor', 'duration_years' => $duration];
+            foreach ($programs as &$program) {
+                if ($program['name'] === $name) {
+                    $program['duration_years'] = $duration;
+                }
+            }
+            unset($program);
         }
 
-        return $rows;
+        $groups = [
+            'College of Agriculture and Environmental Sciences' => [
+                'Master' => [
+                    'Agricultural Economics', 'Agribusiness and Value Chain Management',
+                    'Agriculture and Applied Economics', 'Environment and Natural Resource Economics',
+                    'Agroforestry', 'Agro-meteorology and Natural Risk Management',
+                    'Environmental Science and Management', 'Irrigation Agronomy', 'Soil Science',
+                    'Agroecology', 'Agricultural Entomology', 'Agronomy', 'Horticulture',
+                    'Integrated Pest Management', 'Plant Breeding', 'Plant Pathology',
+                    'Seed Science', 'Seed Science and Technology', 'Weed Science',
+                    'Animal Breeding and Genetics', 'Animal Nutrition', 'Animal Production',
+                    'Dairy Science and Technology', 'Dairy Sciences',
+                    'Range Ecology and Biodiversity Management',
+                    'Rural Development and Agricultural Extension',
+                    'Agricultural Communication and Innovation for Development',
+                    'Agricultural Information and Communication Management',
+                ],
+                'PhD' => [
+                    'Agricultural Economics', 'Agri-Business and Value Chain Management', 'Soil Science',
+                    'Agricultural Entomology', 'Agronomy', 'Horticulture', 'Plant Breeding',
+                    'Plant Pathology', 'Animal Breeding and Genetics', 'Animal Nutrition',
+                    'Dairy Science Technology', 'Range Ecology and Dryland Biodiversity',
+                    'Tropical Animal Production', 'Meat Science and Technology', 'Poultry Science',
+                    'Rural Development and Agricultural Extension', 'Rural Development',
+                ],
+            ],
+            'Haramaya Institute of Technology' => [
+                'Master' => [
+                    'Agricultural Machinery Engineering', 'Agricultural Mechanization Engineering',
+                    'Chemical Engineering (Environmental Engineering)', 'Chemical Engineering (Process Engineering)',
+                    'Communication System Engineering', 'Electrical Power Engineering',
+                    'Food Science and Technology', 'Postharvest Technology', 'Food Engineering',
+                    'Manufacturing Engineering', 'Engineering Hydrology', 'Hydraulic Engineering',
+                    'Irrigation and Drainage Engineering', 'Soil and Water Conservation Engineering',
+                    'Civil Engineering (Structural Engineering)',
+                ],
+                'PhD' => [
+                    'Agricultural Machinery Engineering', 'Agricultural Mechanization Engineering',
+                    'Irrigation and Drainage Engineering', 'Soil and Water Conservation Engineering',
+                ],
+            ],
+            'College of Health and Medical Sciences' => [
+                'Master' => [
+                    'Clinical Epidemiology', 'Epidemiology', 'Field Epidemiology', 'General Public Health',
+                    'Health Promotion and Behavior', 'Health Service Management', 'Public Health Nutrition',
+                    'Reproductive Health', 'Adult Health Nursing', 'Maternity and Neonatal Nursing',
+                    'Pediatric Development and Rehabilitating Nursing', 'Pediatrics and Child Health Nursing',
+                    'Clinical Midwifery', 'Integrated Clinical and Community Mental Health',
+                    'Clinical Chemistry', 'Hematology and Immunohematology',
+                    'Laboratory Leadership and Quality Assurance', 'Medical Microbiology',
+                    'Medical Parasitology', 'Tropical and Infectious Diseases', 'Climate Change and Health',
+                    'Environmental Health', 'Occupational Health and Safety',
+                    'Water Supply and Sanitation Management', 'Clinical Pharmacy', 'Pharmacology',
+                ],
+                'PhD' => [
+                    'Medical Microbiology', 'Public Health', 'Environmental Health', 'Nursing',
+                    'Tropical and Infectious Disease',
+                ],
+                'Doctoral Professional' => ['Doctor of Public Health'],
+                'Specialty' => [
+                    'Anesthesiology, Critical Care and Pain Medicine', 'Dermatology and Venereology',
+                    'Emergency and Critical Care Medicine', 'General Surgery', 'Internal Medicine',
+                    'Obstetrics and Gynecology', 'Orthopedics and Trauma Surgery',
+                    'Pediatrics and Child Health',
+                ],
+                'Subspecialty' => [
+                    'Gynecologic Oncology', 'Maternal Fetal Medicine', 'Urogynecology',
+                ],
+            ],
+            'College of Natural and Computational Sciences' => [
+                'Master' => [
+                    'Biotechnology', 'Botany', 'Genetics', 'Microbiology', 'Chemistry',
+                    'Physics', 'Mathematics', 'Mathematical Modeling',
+                ],
+                'PhD' => [
+                    'Chemistry', 'Mathematics', 'Microbiology', 'Physics',
+                ],
+            ],
+            'College of Social Sciences and Humanities' => [
+                'Master' => [
+                    'Teaching English as a Foreign Language', 'Afan Oromo Literature',
+                    'Afan Oromo Teaching', 'Applied Linguistics at Afan Oromo',
+                    'Climate Change and Disaster Risk Management', 'Geography and Environmental Studies',
+                    'Environment and Land Resource Management', 'Urban and Regional Development Planning',
+                    'GIS and Remote Sensing', 'Natural Resources Management',
+                    'Agriculture and Climate Change', 'Urban Planning and Land Administration',
+                    'History and Heritage Management', 'Peace and Development Studies',
+                    'Sociology', 'Gender and Development Studies',
+                ],
+                'PhD' => [
+                    'Teaching English as a Foreign Language', 'Language Education Policy Studies',
+                    'Peace and Development Studies', 'Climate Change and Disaster Risk Management',
+                    'Geography and Environmental Studies', 'Afaan Oromoo and Literature',
+                ],
+            ],
+            'Sport Sciences Academy' => [
+                'Master' => [
+                    'Sport Medicine', 'Sport Nutrition', 'Coaching and Therapy Science',
+                    'Exercise Physiology', 'Teaching Physical Education',
+                ],
+                'PhD' => ['Sport Sciences'],
+            ],
+            'College of Education and Behavioral Sciences' => [
+                'Master' => [
+                    'Adult Education and Community Development', 'Adult Education and Lifelong Learning',
+                    'Curriculum and Instruction', 'Curriculum Evaluation and Research',
+                    'Education and Quality Assurance', 'Educational Information and Communication Management',
+                    'Educational Leadership', 'School Leadership', 'Educational Leadership and Management',
+                    'Leadership in TVET', 'Social Psychology', 'Educational Psychology',
+                    'Special Needs and Inclusive Education', 'Development Disability',
+                ],
+                'PhD' => [
+                    'Adult and Non-Formal Education', 'Education Curriculum Studies',
+                    'Educational Leadership and Policy Studies', 'Educational Psychology',
+                    'Inclusive Education',
+                ],
+            ],
+            'College of Computing and Informatics' => [
+                'Master' => [
+                    'Artificial Intelligence', 'Computer Science', 'Data Sciences',
+                    'Information Science', 'Biostatistics', 'Statistics',
+                ],
+                'PhD' => ['Biostatistics'],
+            ],
+            'College of Veterinary Medicine' => [
+                'Master' => [
+                    'Veterinary Epidemiology', 'Veterinary Microbiology', 'Veterinary Public Health',
+                    'Farm Animal Medicine', 'Obstetrics and Gynecology', 'Veterinary Parasitology',
+                ],
+                'PhD' => ['Food Safety and Zoonosis'],
+            ],
+            'College of Law' => [
+                'Master' => ['International Business and Economic Law'],
+                'PhD' => ['Law'],
+            ],
+            'College of Business and Economics' => [
+                'Master' => [
+                    'Business Administration', 'Accounting and Finance', 'Development Economics',
+                    'Energy Economics', 'Public Policy Management',
+                ],
+                'PhD' => ['Business and Economics'],
+            ],
+        ];
+
+        foreach ($groups as $college => $levels) {
+            foreach ($levels as $level => $names) {
+                foreach ($names as $name) {
+                    $programs[] = [
+                        'name' => $name,
+                        'college' => $college,
+                        'degree_level' => $level,
+                    ];
+                }
+            }
+        }
+
+        return $programs;
     }
+
 
     private function amuPrograms(): array
     {
+        // AMU publishes its catalogue across faculty/college pages. The entries
+        // below are transcribed from those official pages; old undated lists are
+        // retained only where they identify a named program, not as proof of a
+        // current intake or delivery mode.
         return [
-            ['name' => 'Meteorology and Hydrology', 'degree_level' => 'Bachelor'],
-            ['name' => 'Meteorology', 'degree_level' => 'Master'],
-            ['name' => 'Climate Change and Sustainable Development', 'degree_level' => 'Master'],
-            ['name' => 'Geoinformation and Earth Observation for Hydrology', 'degree_level' => 'Master'],
-            ['name' => 'Meteorology', 'degree_level' => 'PhD'],
-            ['name' => 'Climate Change and Sustainable Development', 'degree_level' => 'PhD'],
-            ['name' => 'Geoinformation and Earth Observation for Hydrology', 'degree_level' => 'PhD'],
-            ['name' => 'Electrical Engineering', 'degree_level' => 'Bachelor'],
-            ['name' => 'Water Supply and Environmental Engineering', 'degree_level' => 'Bachelor'],
-            ['name' => 'Water Supply and Sanitary Engineering', 'degree_level' => 'Master'],
-            ['name' => 'Water and Environmental Engineering', 'degree_level' => 'PhD'],
-            ['name' => 'Water Supply and Sanitary Engineering', 'degree_level' => 'PhD'],
+            ['name' => 'Meteorology and Hydrology', 'degree_level' => 'Bachelor', 'college' => 'Faculty of Meteorology and Hydrology'],
+            ['name' => 'Meteorology', 'degree_level' => 'Master', 'college' => 'Faculty of Meteorology and Hydrology'],
+            ['name' => 'Climate Change and Sustainable Development', 'degree_level' => 'Master', 'college' => 'Faculty of Meteorology and Hydrology'],
+            ['name' => 'Geoinformation and Earth Observation for Hydrology', 'degree_level' => 'Master', 'college' => 'Faculty of Meteorology and Hydrology'],
+            ['name' => 'Meteorology', 'degree_level' => 'PhD', 'college' => 'Faculty of Meteorology and Hydrology'],
+            ['name' => 'Climate Change and Sustainable Development', 'degree_level' => 'PhD', 'college' => 'Faculty of Meteorology and Hydrology'],
+            ['name' => 'Geoinformation and Earth Observation for Hydrology', 'degree_level' => 'PhD', 'college' => 'Faculty of Meteorology and Hydrology'],
+            ['name' => 'Electrical Engineering', 'degree_level' => 'Bachelor', 'college' => 'Faculty of Electrical and Computer Engineering'],
+            ['name' => 'Power System Engineering', 'degree_level' => 'Master', 'college' => 'Faculty of Electrical and Computer Engineering'],
+            ['name' => 'Computer Engineering', 'degree_level' => 'Master', 'college' => 'Faculty of Electrical and Computer Engineering'],
+            ['name' => 'Control and Instrumentation Engineering', 'degree_level' => 'Master', 'college' => 'Faculty of Electrical and Computer Engineering'],
+            ['name' => 'Water Supply and Environmental Engineering', 'degree_level' => 'Bachelor', 'college' => 'Faculty of Water Supply and Environmental Engineering'],
+            ['name' => 'Water Supply and Sanitation Engineering', 'degree_level' => 'Master', 'college' => 'Faculty of Water Supply and Environmental Engineering'],
+            ['name' => 'Water and Environmental Engineering', 'degree_level' => 'PhD', 'college' => 'Faculty of Water Supply and Environmental Engineering'],
+            ['name' => 'Water Supply and Sanitary Engineering', 'degree_level' => 'PhD', 'college' => 'Faculty of Water Supply and Environmental Engineering'],
+            ['name' => 'Applied Biology', 'degree_level' => 'Bachelor', 'college' => 'Department of Biology'],
+            ['name' => 'Biology Laboratory Technology', 'degree_level' => 'Bachelor', 'college' => 'Department of Biology'],
+            ['name' => 'Biotechnology', 'degree_level' => 'Bachelor', 'college' => 'Department of Biology'],
+            ['name' => 'Aquatic Science and Aquaculture', 'degree_level' => 'Master', 'college' => 'Department of Biology'],
+            ['name' => 'Biodiversity Conservation and Management', 'degree_level' => 'Master', 'college' => 'Department of Biology'],
+            ['name' => 'Biomedical Sciences', 'degree_level' => 'Master', 'college' => 'Department of Biology'],
+            ['name' => 'Biotechnology', 'degree_level' => 'Master', 'college' => 'Department of Biology'],
+            ['name' => 'Botanical Science', 'degree_level' => 'Master', 'college' => 'Department of Biology'],
+            ['name' => 'Environmental Sciences', 'degree_level' => 'Master', 'college' => 'Department of Biology'],
+            ['name' => 'Medical Entomology and Vector Control', 'degree_level' => 'Master', 'college' => 'Department of Biology'],
+            ['name' => 'Wildlife Management', 'degree_level' => 'Master', 'college' => 'Department of Biology'],
+            ['name' => 'Zoological Science', 'degree_level' => 'Master', 'college' => 'Department of Biology'],
+            ['name' => 'Biotechnology', 'degree_level' => 'PhD', 'college' => 'Department of Biology'],
+            ['name' => 'Biodiversity Conservation and Management', 'degree_level' => 'PhD', 'college' => 'Department of Biology'],
+            ['name' => 'Infectious Disease', 'degree_level' => 'PhD', 'college' => 'Department of Biology'],
+            ['name' => 'Environmental Science', 'degree_level' => 'PhD', 'college' => 'Department of Biology'],
+            ['name' => 'Statistics', 'degree_level' => 'Bachelor', 'college' => 'Department of Statistics'],
+            ['name' => 'Civil Engineering', 'degree_level' => 'Bachelor', 'college' => 'Faculty of Civil Engineering'],
+            ['name' => 'Surveying', 'degree_level' => 'Bachelor', 'college' => 'Faculty of Civil Engineering'],
+            ['name' => 'Geotechnical Engineering', 'degree_level' => 'Master', 'college' => 'Faculty of Civil Engineering'],
+            ['name' => 'Structural Engineering', 'degree_level' => 'Master', 'college' => 'Faculty of Civil Engineering'],
+            ['name' => 'Construction Technology and Management', 'degree_level' => 'Master', 'college' => 'Faculty of Civil Engineering'],
+            ['name' => 'Road and Transport Engineering', 'degree_level' => 'Master', 'college' => 'Faculty of Civil Engineering'],
             ['name' => 'Geography and Environmental Studies', 'degree_level' => 'Bachelor'],
             ['name' => 'History and Heritage Management', 'degree_level' => 'Bachelor'],
-            ['name' => 'Ethiopian Languages and Literature - Amharic', 'degree_level' => 'Bachelor'],
-            ['name' => 'Ethiopian Languages and Literature - Gammotho', 'degree_level' => 'Bachelor'],
+            ['name' => 'Amharic Language and Literature', 'degree_level' => 'Bachelor'],
             ['name' => 'Civic and Ethical Studies', 'degree_level' => 'Bachelor'],
-            ['name' => 'Social Anthropology', 'degree_level' => 'Bachelor'],
-            ['name' => 'Sociology', 'degree_level' => 'Bachelor'],
+            ['name' => 'Sociology and Anthropology', 'degree_level' => 'Bachelor'],
             ['name' => 'English Language and Literature', 'degree_level' => 'Bachelor'],
-            ['name' => 'Environment and Natural Resources Management', 'degree_level' => 'PhD'],
-            ['name' => 'Disaster Risk Management', 'degree_level' => 'PhD'],
-            ['name' => 'Teaching English Language', 'degree_level' => 'PhD'],
-            ['name' => 'Social Anthropology', 'degree_level' => 'PhD'],
-            ['name' => 'Social Anthropology', 'degree_level' => 'Master'],
-            ['name' => 'Environmental Change Management', 'degree_level' => 'Master'],
-            ['name' => 'Geoinformatics', 'degree_level' => 'Master'],
-            ['name' => 'Governance and Development Studies', 'degree_level' => 'Master'],
-            ['name' => 'Applied Linguistics in Teaching Amharic', 'degree_level' => 'Master'],
-            ['name' => 'History and Heritage Management', 'degree_level' => 'Master'],
-            ['name' => 'English Linguistics', 'degree_level' => 'Master'],
-            ['name' => 'English Literature', 'degree_level' => 'Master'],
-            ['name' => 'Teaching English as a Foreign Language', 'degree_level' => 'Master'],
+            ['name' => 'Psychology', 'degree_level' => 'Bachelor'],
+            ['name' => 'Adult Education and Community Development', 'degree_level' => 'Bachelor'],
+            ['name' => 'Special Needs and Inclusive Education', 'degree_level' => 'Bachelor'],
+            ['name' => 'Educational Planning and Management', 'degree_level' => 'Bachelor'],
+            ['name' => 'Plant Science', 'degree_level' => 'Bachelor', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Animal Science', 'degree_level' => 'Bachelor', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Veterinary Science', 'degree_level' => 'Bachelor', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Fisheries and Other Aquatic Sciences', 'degree_level' => 'Bachelor', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Rural Development and Agricultural Extension', 'degree_level' => 'Bachelor', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Agribusiness and Value Chain Management', 'degree_level' => 'Bachelor', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Agricultural Economics', 'degree_level' => 'Bachelor', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Forestry', 'degree_level' => 'Bachelor', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Natural Resources Management', 'degree_level' => 'Bachelor', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Horticulture', 'degree_level' => 'Bachelor', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Food Science and Postharvest Technology', 'degree_level' => 'Bachelor', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Agronomy', 'degree_level' => 'Master', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Soil Science', 'degree_level' => 'Master', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Plant Breeding', 'degree_level' => 'Master', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Animal Nutrition', 'degree_level' => 'Master', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Animal Production', 'degree_level' => 'Master', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Animal Genetics and Breeding', 'degree_level' => 'Master', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Dairy Science and Technology', 'degree_level' => 'Master', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Veterinary Public Health', 'degree_level' => 'Master', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Veterinary Epidemiology', 'degree_level' => 'Master', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Veterinary Parasitology', 'degree_level' => 'Master', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Watershed Management', 'degree_level' => 'Master', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Agroforestry', 'degree_level' => 'Master', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Irrigation Agronomy', 'degree_level' => 'Master', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Postharvest Management', 'degree_level' => 'Master', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Sustainable Natural Resource Development', 'degree_level' => 'Master', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Animal Nutrition and Feed Processing', 'degree_level' => 'PhD', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Soil and Water Management', 'degree_level' => 'PhD', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Horticulture', 'degree_level' => 'PhD', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Animal Production', 'degree_level' => 'PhD', 'college' => 'College of Agricultural Sciences'],
+            ['name' => 'Economics', 'degree_level' => 'Bachelor', 'college' => 'College of Business and Economics'],
+            ['name' => 'Management', 'degree_level' => 'Bachelor', 'college' => 'College of Business and Economics'],
+            ['name' => 'Accounting and Finance', 'degree_level' => 'Bachelor', 'college' => 'College of Business and Economics'],
+            ['name' => 'Tourism Management', 'degree_level' => 'Bachelor', 'college' => 'College of Business and Economics'],
+            ['name' => 'Hotel Management', 'degree_level' => 'Bachelor', 'college' => 'College of Business and Economics'],
+            ['name' => 'Finance and Development Economics', 'degree_level' => 'Bachelor', 'college' => 'College of Business and Economics'],
+            ['name' => 'Logistics and Supply Chain Management', 'degree_level' => 'Bachelor', 'college' => 'College of Business and Economics'],
+            ['name' => 'Business Administration and Information Systems', 'degree_level' => 'Bachelor', 'college' => 'College of Business and Economics'],
+            ['name' => 'Marketing Management', 'degree_level' => 'Bachelor', 'college' => 'College of Business and Economics'],
+            ['name' => 'Cooperative Accounting and Auditing', 'degree_level' => 'Bachelor', 'college' => 'College of Business and Economics'],
+            ['name' => 'Economic Policy Analysis', 'degree_level' => 'Master', 'college' => 'College of Business and Economics'],
+            ['name' => 'Development Economics', 'degree_level' => 'Master', 'college' => 'College of Business and Economics'],
+            ['name' => 'Industrial Economics', 'degree_level' => 'Master', 'college' => 'College of Business and Economics'],
+            ['name' => 'Financial Economics', 'degree_level' => 'Master', 'college' => 'College of Business and Economics'],
+            ['name' => 'Natural Resources and Environmental Economics', 'degree_level' => 'Master', 'college' => 'College of Business and Economics'],
+            ['name' => 'Business Administration', 'degree_level' => 'Master', 'college' => 'College of Business and Economics'],
+            ['name' => 'Finance and Investment', 'degree_level' => 'Master', 'college' => 'College of Business and Economics'],
+            ['name' => 'Human Resource Management', 'degree_level' => 'Master', 'college' => 'College of Business and Economics'],
+            ['name' => 'Entrepreneurship', 'degree_level' => 'Master', 'college' => 'College of Business and Economics'],
+            ['name' => 'Project Management', 'degree_level' => 'Master', 'college' => 'College of Business and Economics'],
+            ['name' => 'Tourism and Hospitality Management', 'degree_level' => 'Master', 'college' => 'College of Business and Economics'],
+            ['name' => 'Development Economics', 'degree_level' => 'PhD', 'college' => 'College of Business and Economics'],
+            ['name' => 'Management Studies', 'degree_level' => 'PhD', 'college' => 'College of Business and Economics'],
+            ['name' => 'Accounting and Finance', 'degree_level' => 'PhD', 'college' => 'College of Business and Economics'],
+            ['name' => 'Psychology', 'degree_level' => 'Bachelor', 'college' => 'School of Pedagogical and Behavioral Sciences'],
+            ['name' => 'Adult Education and Community Development', 'degree_level' => 'Bachelor', 'college' => 'School of Pedagogical and Behavioral Sciences'],
+            ['name' => 'Educational Psychology', 'degree_level' => 'Master', 'college' => 'School of Pedagogical and Behavioral Sciences'],
+            ['name' => 'Curriculum and Inclusive Studies', 'degree_level' => 'Master', 'college' => 'School of Pedagogical and Behavioral Sciences'],
+            ['name' => 'Educational Planning and Management', 'degree_level' => 'Master', 'college' => 'School of Pedagogical and Behavioral Sciences'],
         ];
     }
 
 
-    /**
-     * Postgraduate programs published by the Bahir Dar University Main Registrar.
-     * This is a verified postgraduate batch, not the university's full catalogue.
-     */
     private function bahirDarPrograms(): array
     {
         $groups = [
@@ -354,12 +679,20 @@ class UniversityProgramsSeeder extends Seeder
                     'Public Health', 'Public Health Nutrition', 'Environmental Health', 'Reproductive Health',
                     'Epidemiology', 'Biostatistics', 'Nursing',
                 ],
+                'Doctoral Professional' => ['Doctor of Nursing Practice'],
                 'Specialty' => [
                     'General Surgery', 'Gynecology and Obstetrics', 'Internal Medicine',
                     'Orthopedics and Trauma Management', 'Pediatrics and Child Health',
                     'Dermatovenerology', 'Anesthesiology and Critical Care', 'Ophthalmology',
                     'Psychiatry', 'Radiology and Imaging',
                     'Otolaryngology-Head and Neck Surgery', 'Emergency and Critical Medicine',
+                ],
+                'Subspecialty' => [
+                    'Gynecology Oncology', 'Urologic Surgery',
+                    'Pulmonology and Critical Care Medicine',
+                    'Urogynecology and Pelvic Floor Reconstructive Surgery',
+                    'Advanced Head and Neck Surgery', 'Maternal and Fetal Medicine',
+                    'Pediatrics Otolaryngology and Facial Plastic Surgery',
                 ],
             ],
             'College of Agriculture and Environmental Sciences' => [
