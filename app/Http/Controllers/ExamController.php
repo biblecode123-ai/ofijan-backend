@@ -83,7 +83,7 @@ class ExamController extends Controller
 
         $questions = Question::where('topic_id', $topicId)
             ->where('approved', true)
-            ->with('options')
+            ->with(['options', 'images', 'passage.instructions', 'instructions', 'group.instructions'])
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
