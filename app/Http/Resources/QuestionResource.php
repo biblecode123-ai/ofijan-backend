@@ -18,6 +18,11 @@ class QuestionResource extends JsonResource
             'id' => $this->id,
             'question_text' => $this->question_text,
             'question_image' => $this->question_image,
+            'question_image_url' => $this->question_image
+                ? (preg_match('/^https?:\\/\\//i', (string) $this->question_image)
+                    ? $this->question_image
+                    : asset('storage/'.ltrim((string) $this->question_image, '/')))
+                : null,
             'visualization_type' => $this->visualization_type,
             'visualization_data' => $this->visualization_data,
             'question_type' => $this->question_type,
