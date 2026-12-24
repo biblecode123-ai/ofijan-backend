@@ -11,6 +11,7 @@ use App\Models\ExamCategory;
 use App\Models\TeacherStudent;
 use App\Services\RealExam\RealExamPasswordService;
 use App\Services\RealExam\RealExamService;
+use App\Services\Exam\ExamContentSanitizer;
 use App\Support\ExamLifecycle;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -460,6 +461,19 @@ class TeacherExamController extends Controller
             'questions.*.answer' => 'nullable|string',
             'questions.*.passage_id' => 'nullable|exists:passages,id',
         ]);
+
+        foreach ($validated['questions'] as $index => $questionData) {
+            foreach (['question_text', 'explanation', 'answer'] as $field) {
+                if (isset($questionData[$field]) && is_string($questionData[$field])) {
+                    $validated['questions'][$index][$field] = ExamContentSanitizer::clean($questionData[$field]);
+                }
+            }
+            foreach (($questionData['options'] ?? []) as $optionIndex => $optionData) {
+                if (isset($optionData['option_text']) && is_string($optionData['option_text'])) {
+                    $validated['questions'][$index]['options'][$optionIndex]['option_text'] = ExamContentSanitizer::clean($optionData['option_text']);
+                }
+            }
+        }
 
         $created = DB::transaction(function () use ($validated, $teacher, $exam) {
             $lastOrder = \DB::table('exam_questions')->where('exam_id', $exam->id)->max('order_number') ?? 0;
