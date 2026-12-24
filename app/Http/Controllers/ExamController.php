@@ -1312,7 +1312,10 @@ class ExamController extends Controller
                     'visualization_data' => $question->visualization_data,
                     'multiple_correct' => $question->options->where('is_correct', true)->count() > 1,
                     'instructions' => app(\App\Services\InstructionService::class)
-                        ->getMergedInstructions($question, $exam)->values()->all(),
+                        ->getMergedInstructions($question, $exam)
+                        ->reject(fn ($instruction) => in_array($instruction['type'] ?? null, ['global', 'exam'], true))
+                        ->values()
+                        ->all(),
                     'passage' => $question->passage ? [
                         'id' => $question->passage->id,
                         'title' => $question->passage->title,
