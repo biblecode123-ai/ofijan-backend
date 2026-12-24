@@ -36,8 +36,7 @@ class GATNGATCurriculumSeeder extends Seeder
                 throw new RuntimeException("The existing NGAT/GAT department was not found under the GAT college. Refusing to create a duplicate.");
             }
 
-            // Keep the category already assigned to the existing department (ID 57 in
-            // the inspected database); never infer or hardcode an exam-category ID.
+            // Preserve the exam category already assigned to this department.
             $category = DB::table('exam_categories')
                 ->where('id', $department->exam_category_id)
                 ->first();
@@ -929,7 +928,37 @@ class GATNGATCurriculumSeeder extends Seeder
                                     'topics' => [
                                         ['topic_name' => 'Statistical Inference', 'subtopics' => ['Population and sample relationships', 'Sampling distributions', 'Point estimation', 'Confidence intervals', 'Statistical significance']],
                                         ['topic_name' => 'Relationship Analysis', 'subtopics' => ['Correlation', 'Positive and negative relationships', 'Pearson correlation', 'Basic regression interpretation', 'Correlation versus causation']],
-                                        ['topic_name' => 'Hypothesis Testing Applications',            foreach ($curriculumData['department']['courses'] as $courseIndex => $courseInfo) {
+                                        ['topic_name' => 'Hypothesis Testing Applications', 'subtopics' => ['Basic statistical tests', 'Interpreting test results', 'Understanding p-values', 'Drawing statistical conclusions']],
+                                    ],
+                                ],
+                                [
+                                    'chapter_name' => 'Research Ethics',
+                                    'topics' => [
+                                        ['topic_name' => 'Ethical Principles', 'subtopics' => ['Informed consent', 'Voluntary participation', 'Confidentiality', 'Privacy protection', 'Avoiding harm']],
+                                        ['topic_name' => 'Academic Integrity', 'subtopics' => ['Plagiarism', 'Proper citation', 'Research misconduct', 'Data fabrication', 'Data falsification']],
+                                    ],
+                                ],
+                                [
+                                    'chapter_name' => 'Academic Reading',
+                                    'topics' => [
+                                        ['topic_name' => 'Understanding Academic Texts', 'subtopics' => ['Reading academic articles', 'Understanding abstracts', 'Identifying research objectives', 'Identifying research findings', 'Understanding academic arguments']],
+                                        ['topic_name' => 'Interpreting Research Findings', 'subtopics' => ['Interpreting results', 'Understanding tables', 'Understanding figures', 'Identifying limitations', 'Evaluating conclusions']],
+                                    ],
+                                ],
+                                [
+                                    'chapter_name' => 'Subject-Specific Aptitude',
+                                    'topics' => [
+                                        ['topic_name' => 'Foundational Subject Knowledge', 'subtopics' => ['Core concepts in the relevant academic discipline', 'Fundamental theories and principles', 'Discipline-specific terminology', 'Basic applications of subject knowledge']],
+                                        ['topic_name' => 'Subject-Based Problem Solving', 'subtopics' => ['Interpreting subject-related information', 'Applying foundational concepts', 'Analyzing discipline-specific problems', 'Evaluating subject-specific scenarios']],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ];
+
+            foreach ($curriculumData['department']['courses'] as $courseIndex => $courseInfo) {
                 $courseId = $upsertCurriculumRow(
                     'courses',
                     ['code' => $courseInfo['course_code']],
