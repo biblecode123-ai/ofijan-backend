@@ -172,6 +172,11 @@ class RealExamAttemptController extends BaseController
                 'question_type' => $q->question_type,
                 'points'        => $q->points ?? 1,
                 'question_image'=> $q->question_image,
+                'question_image_url' => $q->question_image
+                    ? (preg_match('/^https?:\\/\\//i', (string) $q->question_image)
+                        ? $q->question_image
+                        : asset('storage/'.ltrim((string) $q->question_image, '/')))
+                    : null,
                 'images'        => $q->images->map(fn ($image) => [
                     'id' => $image->id,
                     'url' => preg_match('/^https?:\\/\\//i', (string) $image->image_url)
