@@ -218,13 +218,11 @@ class RealExamAttemptController extends BaseController
                 foreach ($q->matchingPairs as $pairIndex => $mp) {
                     // Keep the visible left/right identifiers independent. Reusing
                     // the same database pair ID on both sides reveals the answer.
-                    $leftItems[] = ['id' => random_int(100000, 999999), 'text' => $mp->left_item];
-                    $rightItems[] = ['id' => random_int(100000, 999999), 'text' => $mp->right_item];
+                    $leftItems[] = ['id' => $this->stableMatchingDisplayId($fresh->id, $q->id, 'left', $pairIndex), 'text' => $mp->left_item];
+                    $rightItems[] = ['id' => $this->stableMatchingDisplayId($fresh->id, $q->id, 'right', $pairIndex), 'text' => $mp->right_item];
                 }
-                // Stable pseudo-random shuffle seeded by attempt ID and question ID
-                mt_srand($fresh->id + $q->id);
-                shuffle($rightItems);
-                mt_srand();
+                // Stable shuffle: saved matching answer keys remain valid after refresh.
+                usort($rightItems, fn ($a, $b) => $a['id'] <=> $b['id']);
 
                 $qData['matching_data'] = [
                     'left_items' => $leftItems,
@@ -233,15 +231,15 @@ class RealExamAttemptController extends BaseController
             } elseif ($q->question_type === 'matching' && is_array($q->matching_data)) {
                 $qData['matching_data'] = [
                     'left_items' => collect($q->matching_data['left_items'] ?? [])
-                        ->values()->map(fn ($item) => [
-                            'id' => random_int(100000, 999999),
+                        ->values()->map(fn ($item, $index) => [
+                            'id' => $this->stableMatchingDisplayId($fresh->id, $q->id, 'left', $index),
                             'text' => $item['text'] ?? '',
                         ])->values(),
                     'right_options' => collect($q->matching_data['right_options'] ?? [])
-                        ->values()->map(fn ($item) => [
-                            'id' => random_int(100000, 999999),
+                        ->values()->map(fn ($item, $index) => [
+                            'id' => $this->stableMatchingDisplayId($fresh->id, $q->id, 'right', $index),
                             'text' => $item['text'] ?? '',
-                        ])->shuffle()->values(),
+                        ])->sortBy('id')->values(),
                 ];
             }
 
@@ -548,4 +546,12 @@ class RealExamAttemptController extends BaseController
 
         return null;
     }
+    /**
+     * Stable, independent display IDs keep saved matching answers valid on refresh.
+     */
+    private function stableMatchingDisplayId(int $attemptId, int $questionId, string $side, int $index): int
+    {
+        return (int) hexdec(substr(hash('sha256', $attemptId.':'.$questionId.':'.$side.':'.$index), 0, 8));
+    }
+
 }
