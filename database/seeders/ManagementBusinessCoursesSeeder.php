@@ -121,10 +121,14 @@ class ManagementBusinessCoursesSeeder extends Seeder
                     ]);
                 }
 
-                $course->save();
+                $course->saveOrFail();
 
                 // Courses belong to departments through course_department.
                 $course->departments()->syncWithoutDetaching([$department->id]);
+
+                if (!$course->id || $course->id <= 0) {
+                    throw new RuntimeException('Course "' . $course->name . '" failed to save with a valid ID.');
+                }
 
                 foreach ($courseData['chapters'] as $chapterIndex => $chapterData) {
                     $chapter = Chapter::withTrashed()
@@ -169,7 +173,11 @@ class ManagementBusinessCoursesSeeder extends Seeder
                     if (!$chapter->title || preg_match('/^Chapter\\s+\\d+$/i', trim($chapter->title))) {
                         $chapter->title = $chapterData['name'];
                     }
-                    $chapter->save();
+                    $chapter->saveOrFail();
+
+                    if (!$chapter->id || $chapter->id <= 0) {
+                        throw new RuntimeException('Chapter "' . $chapterData['name'] . '" failed to save with a valid ID.');
+                    }
 
                     foreach ($chapterData['topics'] as $topicIndex => $topicData) {
                         $topicName = $topicData['name'];
@@ -209,7 +217,11 @@ class ManagementBusinessCoursesSeeder extends Seeder
                             'description' => $topicData['description'] ?? null,
                             'is_active' => true,
                         ]);
-                        $topic->save();
+                        $topic->saveOrFail();
+
+                        if (!$topic->id || $topic->id <= 0) {
+                            throw new RuntimeException('Topic "' . $topicName . '" failed to save with a valid ID.');
+                        }
 
                         foreach ($topicData['subtopics'] as $subtopicIndex => $subtopicName) {
                             $subtopic = SubTopic::withTrashed()
@@ -252,7 +264,11 @@ class ManagementBusinessCoursesSeeder extends Seeder
                                 'sort_order' => $subtopicIndex + 1,
                                 'is_active' => true,
                             ]);
-                            $subtopic->save();
+                            $subtopic->saveOrFail();
+
+                            if (!$subtopic->id || $subtopic->id <= 0) {
+                                throw new RuntimeException('Subtopic "' . $subtopicName . '" failed to save with a valid ID.');
+                            }
                         }
                     }
                 }
