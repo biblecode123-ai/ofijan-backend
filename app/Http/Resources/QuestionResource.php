@@ -331,7 +331,7 @@ class QuestionResource extends JsonResource
         if (!$user) return false;
         $role = $user->role;
         $roleSlug = is_object($role) ? ($role->slug ?? $role->name ?? '') : (string) $role;
-        return in_array(strtolower($roleSlug), ['admin', 'encoder']);
+        return in_array(strtolower($roleSlug), ['admin', 'encoder', 'teacher']);
 
         // Never include answer for any other case
         return false;
