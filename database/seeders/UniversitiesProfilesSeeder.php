@@ -72,7 +72,7 @@ class UniversitiesProfilesSeeder extends Seeder
             'address' => 'Adama General Hospital, Adama town, Oromia Region, Ethiopia',
             'official_website' => 'https://adamageneralhospital.com/',
             'email' => 'Registrar@adamageneralhospital.com',
-            'phone' => '0911491881',
+            'phone' => '0911491881 / +251 22 112 6556',
             'institution_type' => 'Private',
             'general_notes' => 'Institutional profile compiled from the official AGHMC website. The institution describes itself as a private teaching hospital and medical college. Confirm current program availability, admissions, tuition, accreditation and application deadlines with the Registrar before making an application decision. A founding year is intentionally not stated because third-party reference records are inconsistent.',
         ];
@@ -97,6 +97,18 @@ class UniversitiesProfilesSeeder extends Seeder
                     'url' => 'https://adamageneralhospital.com/contact-us/',
                     'accessed_at' => '2026-12-24',
                     'supports' => ['address', 'email', 'telephone'],
+                ],
+                [
+                    'label' => 'Official AGHMC FAQ',
+                    'url' => 'https://adamageneralhospital.com/faq/',
+                    'accessed_at' => '2026-12-24',
+                    'supports' => ['location', 'distance from Addis Ababa', 'emergency services', 'medical education'],
+                ],
+                [
+                    'label' => 'Official AGHMC Services',
+                    'url' => 'https://adamageneralhospital.com/services/',
+                    'accessed_at' => '2026-12-24',
+                    'supports' => ['clinical service lines'],
                 ],
                 [
                     'label' => 'World Higher Education Database',
