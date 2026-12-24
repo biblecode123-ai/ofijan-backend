@@ -7,6 +7,7 @@ use App\Http\Resources\PassageResource;
 use App\Http\Resources\QuestionResource;
 use App\Models\Passage;
 use App\Models\Question;
+use App\Services\Exam\ExamContentSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -54,6 +55,8 @@ class PassageController extends BaseController
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
+
+        $request->merge(['content' => ExamContentSanitizer::clean($request->input('content'))]);
 
         try {
             $result = DB::transaction(function () use ($request) {
@@ -108,6 +111,7 @@ class PassageController extends BaseController
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
+        $request->merge(['content' => ExamContentSanitizer::clean($request->input('content'))]);
         $passage->update($request->only(['title', 'content']));
         
         return $this->successResponse(new PassageResource($passage), 'Passage updated successfully');
