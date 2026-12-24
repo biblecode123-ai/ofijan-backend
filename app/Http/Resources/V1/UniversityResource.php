@@ -63,6 +63,8 @@ class UniversityResource extends JsonResource
             'website' => $this->official_website,
             'official_website' => $this->official_website,
             'general_notes' => $this->general_notes,
+            'profile_sources' => $this->profile_sources,
+            'profile_verified_at' => $this->profile_verified_at,
 
             // Structured student-life mapping derived from the existing
             // profile columns — the frontend reads one `student_life` object.
