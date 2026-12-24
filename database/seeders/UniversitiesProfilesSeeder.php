@@ -1,11 +1,11 @@
 <?php
 
-namespace Database\\Seeders;
+namespace Database\Seeders;
 
-use App\\Models\\University;
-use Illuminate\\Database\\Seeder;
-use Illuminate\\Support\\Facades\\Storage;
-use Illuminate\\Support\\Str;
+use App\Models\University;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Enriches every existing university/college directory record without
@@ -184,7 +184,7 @@ SVG;
 
     private function monogram(string $name): string
     {
-        $words = preg_split('/\\s+/', trim($name)) ?: [];
+        $words = preg_split('/\s+/', trim($name)) ?: [];
         $skip = ['of', 'and', 'the', 'college', 'university'];
         $letters = [];
 
