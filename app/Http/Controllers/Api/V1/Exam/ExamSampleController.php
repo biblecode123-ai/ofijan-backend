@@ -82,7 +82,7 @@ class ExamSampleController extends Controller
                 'group.passage',
             ])
             ->orderBy('questions.id')
-            ->chunk(50, function ($questions) use (&$sample, $size) {
+            ->chunk(50, function ($questions) use (&$sample, $size, $exam) {
                 foreach ($questions as $question) {
                     $text = \App\Services\Exam\ExamContentSanitizer::clean((string) $question->question_text);
                     $options = $question->questionOptions
