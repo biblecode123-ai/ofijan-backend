@@ -3,8 +3,8 @@
 namespace App\Services\Exam;
 
 /**
- * Allow-list sanitizer for the rich text a teacher writes into an exam:
- * general exam instructions, section instructions and shared material.
+ * Allow-list sanitizer for teacher-authored rich exam content:
+ * question stems/options/explanations, passages, instructions and shared material.
  *
  * The stored value is plain HTML (paragraphs, lists, tables, emphasis), so
  * the student clients can render it directly. Everything that can execute
