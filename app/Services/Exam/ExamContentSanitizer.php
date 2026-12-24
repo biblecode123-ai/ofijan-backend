@@ -56,7 +56,7 @@ final class ExamContentSanitizer
 
         // Plain text (including mathematical comparison operators) needs no
         // HTML parsing. This also avoids turning a less-than sign into a tag.
-        if (! preg_match('/<\s*\/?\s*[a-z][^>]*>/i', $html)) {
+        if (! preg_match('/<\\/?[a-z][a-z0-9]*(?:\\s[^>]*)?>/i', $html)) {
             return trim($html);
         }
 
