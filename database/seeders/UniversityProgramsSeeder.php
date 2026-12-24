@@ -142,6 +142,59 @@ class UniversityProgramsSeeder extends Seeder
                 'verified_at' => '2026-12-24',
                 'programs' => $this->bahirDarPrograms(),
             ],
+            'jimma-university' => [
+                'source' => 'https://ju.edu.et/?q=list-all-programmes-jimma-university',
+                'verified_at' => '2026-12-24',
+                'programs' => $this->jimmaPrograms(),
+            ],
+            'dire-dawa-university' => [
+                'source' => 'https://www.ddu.edu.et/public/uploads/attachment/attachment_20251112175336.pdf',
+                'verified_at' => '2026-12-24',
+                'programs' => $this->direDawaPrograms(),
+            ],
+            'dilla-university' => [
+                'source' => 'https://portal.du.edu.et/Web/ProgramList',
+                'verified_at' => '2026-12-24',
+                'programs' => $this->dillaPrograms(),
+            ],
+            'debre-berhan-university' => [
+                'sources' => [
+                    'https://www.dbu.edu.et/colleges/cssh/',
+                    'https://www.dbu.edu.et/colleges/canr/canr_dean_message',
+                    'https://www.dbu.edu.et/colleges/cncs/index',
+                    'https://www.dbu.edu.et/colleges/coc/',
+                    'https://www.dbu.edu.et/colleges/cobe/cobe_department_programs?deptid=32',
+                    'https://www.dbu.edu.et/img/blog/for-website0001-184324.pdf',
+                ],
+                'verified_at' => '2026-12-24',
+                'programs' => $this->debreBerhanPrograms(),
+            ],
+            'oda-bultum-university' => [
+                'sources' => [
+                    'https://obu.edu.et/?page_id=3009',
+                    'https://obu.edu.et/?page_id=3015',
+                    'https://obu.edu.et/?page_id=2549',
+                    'https://obu.edu.et/?page_id=2642',
+                    'https://obu.edu.et/?page_id=2647',
+                    'https://obu.edu.et/?page_id=2636',
+                    'https://obu.edu.et/?page_id=2945',
+                    'https://obu.edu.et/?page_id=2627',
+                ],
+                'verified_at' => '2026-12-24',
+                'programs' => $this->odaBultumPrograms(),
+            ],
+            'salale-university' => [
+                'sources' => [
+                    'https://www.slu.edu.et/SLU_WEB/colleges/natural-sciences/bsc-programs.php',
+                    'https://www.slu.edu.et/SLU_WEB/colleges/natural-sciences/chemistry.php',
+                    'https://slu.edu.et/SLU_WEB/schools/school-of-law/',
+                    'https://slu.edu.et/SLU_WEB/colleges/agricultural-and-natural-resource/background.php',
+                    'https://slu.edu.et/SLU_WEB/colleges/social-science-and-humanities/history-and-heritage-management.php',
+                    'https://www.slu.edu.et/SLU_WEB/Administration/academic-programs-directorate.php',
+                ],
+                'verified_at' => '2026-12-24',
+                'programs' => $this->salalePrograms(),
+            ],
         ];
     }
 
@@ -850,6 +903,508 @@ class UniversityProgramsSeeder extends Seeder
                         'college' => $college,
                         'degree_level' => $level,
                     ];
+                }
+            }
+        }
+
+        return $programs;
+    }
+
+    /**
+     * Jimma University programs transcribed from its consolidated official
+     * programme list and Registrar postgraduate publication. This is a
+     * source-backed selection, not a claim that every campus intake is listed.
+     */
+    private function jimmaPrograms(): array
+    {
+        $programs = [];
+        $groups = [
+            'Jimma Institute of Technology' => [
+                'Bachelor' => [
+                    'Architecture and Urban Planning', 'Biomedical Engineering', 'Chemical Engineering',
+                    'Civil Engineering', 'Computer Science', 'Electrical and Computer Engineering',
+                    'Hydraulics and Water Resources Engineering', 'Information Science',
+                    'Information Technology', 'Material Engineering', 'Mechanical Engineering',
+                    'Software Engineering',
+                ],
+            ],
+            'College of Natural Sciences' => [
+                'Bachelor' => [
+                    'Biology', 'Chemistry', 'Mathematics', 'Physics', 'Sport Science', 'Statistics',
+                    'Biology Education', 'Chemistry Education', 'Mathematics Education',
+                    'Physics Education', 'Sport Science Education',
+                ],
+                'Master' => [
+                    'Applied Mathematics', 'Botanical Science', 'Chemistry', 'Ecology',
+                    'Mathematics', 'Physics', 'Zoological Science',
+                ],
+            ],
+            'College of Social Sciences and Humanities' => [
+                'Bachelor' => [
+                    'Afan Oromo and Literature', 'Amharic Language and Literature',
+                    'English Language and Literature', 'Geography and Environmental Studies',
+                    'History and Heritage Management', 'Media and Communication Studies',
+                    'Music', 'Oromo Folklore and Literature', 'Psychology', 'Sociology',
+                ],
+                'Master' => [
+                    'Developmental Psychology', 'Social Psychology', 'Teaching English as a Foreign Language',
+                    'Geography and Environmental Studies', 'History and Heritage Management',
+                ],
+            ],
+            'College of Business and Economics' => [
+                'Bachelor' => [
+                    'Accounting and Finance', 'Banking and Finance', 'Economics', 'Management',
+                    'Hospitality and Tourism Management',
+                ],
+                'Master' => [
+                    'Logistics and Supply Chain Management', 'Project Management and Finance',
+                    'Public Management', 'Development Economics',
+                ],
+            ],
+            'College of Law and Governance' => [
+                'Bachelor' => ['Law', 'Governance and Development Studies', 'Civics'],
+                'Master' => ['Governance and Development Studies', 'Commercial and Investment Law'],
+            ],
+            'College of Education and Behavioral Sciences' => [
+                'Bachelor' => [
+                    'Psychology', 'Special Needs and Inclusive Education',
+                    'Educational Planning and Management',
+                ],
+                'Master' => [
+                    'Counseling Psychology', 'Developmental Psychology', 'Curriculum and Instruction',
+                    'Educational Leadership', 'Educational Psychology',
+                    'Early Childhood Care and Education', 'Social Psychology', 'School Leadership',
+                ],
+            ],
+            'College of Agriculture and Veterinary Medicine' => [
+                'Bachelor' => [
+                    'Animal Health', 'Animal Science', 'Plant Science', 'Agricultural Economics',
+                    'Agribusiness and Value Chain Management', 'Natural Resources Management',
+                ],
+                'Master' => [
+                    'Agricultural Economics', 'Agribusiness and Value Chain Management',
+                    'Animal Production', 'Animal Nutrition', 'Plant Science',
+                ],
+            ],
+        ];
+
+        foreach ($groups as $college => $levels) {
+            foreach ($levels as $level => $names) {
+                foreach ($names as $name) {
+                    $programs[] = ['name' => $name, 'college' => $college, 'degree_level' => $level];
+                }
+            }
+        }
+
+        return $programs;
+    }
+
+    /**
+     * Dire Dawa University Registrar Student Handbook 2025/2026.
+     * Only named degrees are included; graduate specialties remain separate
+     * only where the handbook explicitly identifies them as such.
+     */
+    private function direDawaPrograms(): array
+    {
+        $programs = [];
+        $groups = [
+            'College of Medicine and Health Sciences' => [
+                'Bachelor' => [
+                    'Psychiatry Nursing', 'Medical Laboratory', 'Medicine', 'Midwifery',
+                    'Nursing', 'Anesthesia',
+                ],
+                'Master' => ['Public Health Nutrition', 'General Public Health'],
+            ],
+            'College of Natural and Computational Sciences' => [
+                'Bachelor' => [
+                    'Sport Science', 'Statistics', 'Physics', 'Mathematics', 'Geology',
+                    'Biology', 'Chemistry',
+                ],
+                'Master' => [
+                    'Applied Mathematics', 'Medical Physics', 'Solid State Physics',
+                    'Mathematical Education', 'Differential Equations', 'Applied Physics',
+                    'Soil Science',
+                ],
+            ],
+            'College of Business and Economics' => [
+                'Bachelor' => [
+                    'Accounting and Finance', 'Banking and Finance', 'Economics',
+                    'Land and Real Property Valuation', 'Logistics and Supply Chain Management',
+                    'Management', 'Marketing Management',
+                    'Public Administration and Development Management',
+                ],
+                'Master' => [
+                    'Business Administration', 'Development Economics',
+                    'Environmental and Natural Resource Economics', 'Development Management',
+                    'Logistics and Supply Chain Management', 'Project Planning and Management',
+                    'Marketing Management', 'Accounting and Finance',
+                    'Finance and Investment Analysis', 'Governance',
+                ],
+            ],
+            'College of Social Sciences and Humanities' => [
+                'Bachelor' => [
+                    'Amharic Language and Literature', 'Civics and Ethical Studies',
+                    'English Language and Literature', 'Geography and Environmental Studies',
+                    'History and Heritage Management', 'Oromo Language and Literature',
+                    'Political Science and International Relations', 'Psychology',
+                    'Sociology and Social Anthropology', 'Somali Language and Literature',
+                    'Journalism and Communication',
+                ],
+                'Master' => [
+                    'Teaching English as a Foreign Language', 'Teaching Amharic Language',
+                    'GIS and Remote Sensing', 'Disaster Risk Management',
+                    'Urban and Regional Development Planning',
+                ],
+            ],
+            'Institute of Technology' => [
+                'Bachelor' => [
+                    'Software Engineering', 'Computer Science', 'Information Technology',
+                    'Electrical and Computer Engineering', 'Mechanical Engineering',
+                    'Industrial Engineering', 'Civil Engineering', 'Survey Engineering',
+                    'Architecture', 'Construction Technology Management', 'Chemical Engineering',
+                    'Food Process Engineering', 'Textile Engineering', 'Apparel and Fashion Design',
+                ],
+                'Master' => [
+                    'Structural Engineering', 'Geotechnical Engineering',
+                    'Transportation Engineering', 'Construction Technology',
+                    'Manufacturing Engineering', 'Production Engineering and Management',
+                    'Thermal Engineering', 'Mechanical Design Engineering',
+                    'Communication Engineering', 'Power Electronics and Electrical Drives',
+                    'Computer Science', 'Information Technology', 'Process Engineering',
+                    'Geodesy and Geomatics Engineering',
+                ],
+            ],
+            'School of Law' => ['Bachelor' => ['Law']],
+        ];
+
+        foreach ($groups as $college => $levels) {
+            foreach ($levels as $level => $names) {
+                foreach ($names as $name) {
+                    $programs[] = ['name' => $name, 'college' => $college, 'degree_level' => $level];
+                }
+            }
+        }
+
+        return $programs;
+    }
+
+    /**
+     * Dilla University's live Registrar program portal. The portal contains
+     * duplicate delivery variants, historical labels and malformed unit rows;
+     * this method normalizes clear degree names and excludes pseudo-programs.
+     */
+    private function dillaPrograms(): array
+    {
+        $programs = [];
+        $groups = [
+            'College of Agriculture and Natural Resources' => [
+                'Bachelor' => [
+                    'Natural Resource Management', 'Animal Science', 'Horticulture',
+                    'Plant Science', 'Veterinary Science', 'Land Administration and Surveying',
+                    'Water Resource and Irrigation Management', 'Agricultural Economics',
+                ],
+                'Master' => [
+                    'Animal Production', 'Agroforestry', 'Horticulture', 'Agricultural Economics',
+                    'Agronomy', 'Coffee Science', 'Natural Resources Management',
+                ],
+                'PhD' => ['Natural Resources Management for Sustainable Agriculture'],
+            ],
+            'College of Business and Economics' => [
+                'Bachelor' => [
+                    'Logistics and Transport Management', 'Management', 'Accounting and Finance',
+                    'Economics', 'Logistics and Supply Chain Management', 'Public Administration',
+                ],
+                'Master' => ['Business Administration', 'Business Administration in Finance', 'Development Economics'],
+            ],
+            'Department of Computer Science' => [
+                'Bachelor' => ['Computer Science'],
+                'Master' => ['Computer Science and Networking'],
+            ],
+            'College of Health and Medical Sciences' => [
+                'Bachelor' => [
+                    'Environmental Health', 'Medical Laboratory Science', 'Psychiatry',
+                    'Public Health', 'Midwifery', 'Anesthesia', 'Comprehensive Nursing',
+                    'Neonatal Nursing', 'Emergency and Critical Care Nursing', 'Nursing', 'Pharmacy',
+                ],
+                'Master' => [
+                    'Public Health in Environmental Health', 'Reproductive Health',
+                    'Advanced Clinical Anesthesia', 'Human Nutrition',
+                ],
+                'PhD' => ['Public Health'],
+            ],
+            'Institute of Education and Behavioral Science' => [
+                'Bachelor' => [
+                    'Community Based Inclusive Development', 'Inclusive Education and Rehabilitation',
+                ],
+                'Master' => [
+                    'Curriculum and Quality Assurance in Education', 'Early Childhood Education',
+                    'Education Management Information System',
+                ],
+            ],
+            'College of Natural and Computational Sciences' => [
+                'Bachelor' => [
+                    'Geology', 'Biology', 'Chemistry', 'Mathematics', 'Physics',
+                    'Sport Science', 'Statistics',
+                ],
+                'Master' => [
+                    'Analytical Chemistry', 'Biomedical Science', 'Biotechnology',
+                    'Botanical Science', 'Health and Fitness', 'Physics',
+                    'Mathematics', 'Sport and Exercise Psychology',
+                ],
+            ],
+            'College of Social Sciences and Humanities' => [
+                'Bachelor' => [
+                    'Amharic Language and Literature', 'English Language and Literature',
+                    'Geography and Environmental Studies', 'History and Heritage Management',
+                    'Peace and Conflict Studies', 'Teaching Oromo Language',
+                ],
+                'Master' => [
+                    'Geography and Environmental Studies', 'History and Heritage Management',
+                    'Peace and Conflict Studies', 'Teaching English as a Foreign Language',
+                    'GIS and Remote Sensing', 'Teaching Amharic',
+                ],
+                'PhD' => ['Multiculturalism and Governance'],
+            ],
+            'College of Engineering and Technology' => [
+                'Bachelor' => [
+                    'Architecture', 'Automotive Engineering', 'Food Engineering',
+                    'Water Resources Engineering', 'Civil Engineering', 'Computer Engineering',
+                    'Construction Technology and Management', 'Electrical and Computer Engineering',
+                    'Electrical Engineering', 'Hydraulics and Water Resource Engineering',
+                    'Manufacturing', 'Mechanical Engineering',
+                ],
+            ],
+            'School of Law' => ['Bachelor' => ['Law']],
+        ];
+
+        foreach ($groups as $college => $levels) {
+            foreach ($levels as $level => $names) {
+                foreach ($names as $name) {
+                    $programs[] = ['name' => $name, 'college' => $college, 'degree_level' => $level];
+                }
+            }
+        }
+
+        return $programs;
+    }
+
+    /**
+     * Debre Berhan University programs from current college pages and its
+     * published postgraduate catalogue. Degree levels are assigned only where
+     * the source identifies the qualification.
+     */
+    private function debreBerhanPrograms(): array
+    {
+        $programs = [];
+        $groups = [
+            'College of Agriculture and Natural Resource Sciences' => [
+                'Bachelor' => [
+                    'Animal Science', 'Plant Science', 'Agricultural Economics',
+                    'Biotechnology', 'Horticulture', 'Natural Resource Management',
+                ],
+                'Master' => [
+                    'Soil Science', 'Crop Protection', 'Agronomy', 'Animal Production',
+                    'Animal Nutrition', 'Dairy Science and Technology', 'Veterinary Public Health',
+                    'Soil and Water Conservation', 'GIS and Remote Sensing', 'Climate Change',
+                    'Hydrology', 'Environmental Science', 'Rural Transformation Management',
+                ],
+                'PhD' => ['Animal Production', 'Soil Science', 'GIS and Remote Sensing'],
+            ],
+            'College of Natural and Computational Sciences' => [
+                'Bachelor' => ['Chemistry', 'Biology', 'Physics', 'Mathematics', 'Sport Science'],
+                'Master' => [
+                    'Botanical Sciences', 'Zoological Sciences', 'Applied Microbiology',
+                    'Aquaculture and Fisheries Science', 'Organic Chemistry', 'Analytical Chemistry',
+                    'Inorganic Chemistry', 'Nuclear Physics', 'Solid State Physics',
+                    'Material Science and Engineering', 'Astronomy and Astrophysics',
+                    'Differential Equations', 'Mathematical Modeling', 'Sport Management',
+                ],
+                'PhD' => [
+                    'Mathematical Modeling', 'Mathematics', 'Biology',
+                    'Applied Chemistry', 'Nuclear Science and Engineering',
+                ],
+            ],
+            'College of Social Sciences and Humanities' => [
+                'Bachelor' => [
+                    'Amharic Language and Literature', 'English Language and Literature',
+                    'Geography and Environmental Studies', 'History and Heritage Management',
+                    'Psychology', 'Sociology', 'Civics and Ethical Studies',
+                    'Journalism and Communications',
+                ],
+                'Master' => [
+                    'Applied Linguistics in Teaching Amharic',
+                    'Teaching English as a Foreign Language',
+                    'Environment and Sustainable Development', 'Urban Management and Development',
+                    'Developmental Psychology', 'Special Needs and Inclusive Education',
+                    'Early Child Care and Education',
+                ],
+                'PhD' => ['History and Heritage Management'],
+            ],
+            'College of Business and Economics' => [
+                'Bachelor' => ['Management'],
+                'Master' => [
+                    'Business Administration', 'Project Management', 'Accounting and Finance',
+                    'Development Economics', 'Marketing Management',
+                    'Logistics and Supply Chain Management', 'Tourism and Hospitality Management',
+                    'Financial Economics', 'Corporate Finance and Financial Markets',
+                ],
+                'Doctoral Professional' => ['Doctor of Business Administration'],
+            ],
+            'College of Computing' => [
+                'Bachelor' => ['Software Engineering', 'Computer Science', 'Information Technology'],
+                'Master' => ['Information Systems', 'Computer Networking and Security'],
+            ],
+            'College of Health Sciences' => [
+                'Master' => [
+                    'Epidemiology', 'Reproductive and Family Health', 'General Public Health',
+                    'Health Service Management', 'Public Health Nutrition', 'Pediatrics and Child Health Nursing',
+                    'Maternity and Reproductive Health Nursing', 'Adult Health Nursing',
+                    'Pharmacology', 'Medical Physiology', 'Medical Parasitology and Vector Control',
+                    'Clinical Pharmacy', 'Social and Administrative Pharmacy',
+                ],
+                'PhD' => ['Public Health and Epidemiology'],
+            ],
+            'College of Engineering' => [
+                'Master' => [
+                    'Motor Vehicle Engineering', 'Process Engineering', 'Mechanical Design Engineering',
+                    'Manufacturing and Production System Engineering', 'Electrical Power Engineering',
+                    'Food Engineering',
+                ],
+            ],
+            'School of Law' => ['Master' => ['Business and Investment Law']],
+        ];
+
+        foreach ($groups as $college => $levels) {
+            foreach ($levels as $level => $names) {
+                foreach ($names as $name) {
+                    $programs[] = ['name' => $name, 'college' => $college, 'degree_level' => $level];
+                }
+            }
+        }
+
+        return $programs;
+    }
+
+    /**
+     * Oda Bultum University's published college-level catalogues. This is
+     * intentionally limited to colleges with explicit program lists on their
+     * official pages; no missing college is inferred from the university-wide
+     * headline total.
+     */
+    private function odaBultumPrograms(): array
+    {
+        $programs = [];
+        $groups = [
+            'Institute of Technology' => [
+                'Bachelor' => [
+                    'Civil Engineering', 'Electrical and Computer Engineering',
+                    'Food Engineering', 'Hydraulics and Water Resource Engineering',
+                    'Mechanical Engineering', 'Surveying Engineering',
+                    'Water Resource and Irrigation Engineering',
+                    'Water Supply and Environmental Engineering',
+                ],
+            ],
+            'College of Health Science' => [
+                'Bachelor' => ['Medical Laboratory Sciences', 'Midwifery', 'Nursing'],
+            ],
+            'College of Business and Economics' => [
+                'Bachelor' => ['Economics', 'Accounting and Finance', 'Management', 'Marketing Management'],
+                'Master' => ['Economics', 'Accounting and Finance', 'Management', 'Marketing Management'],
+            ],
+            'College of Agriculture' => [
+                'Bachelor' => [
+                    'Agribusiness and Value Chain Management', 'Agricultural Economics',
+                    'Animal Science', 'Food Science and Postharvest Technology',
+                    'Horticulture', 'Plant Science', 'Rural Development and Agricultural Extension',
+                ],
+                'Master' => ['Agricultural Economics', 'Agronomy', 'Animal Production', 'Crop Protection'],
+            ],
+            'College of Natural and Computational Sciences' => [
+                'Bachelor' => [
+                    'Biology', 'Chemistry', 'Computer Science', 'Mathematics',
+                    'Physics', 'Sport Science', 'Statistics',
+                ],
+            ],
+            'College of Natural Resource and Environmental Science' => [
+                'Bachelor' => [
+                    'Biodiversity and Ecotourism Management', 'Environmental Science',
+                    'Forestry', 'Natural Resource Management',
+                    'Soil Resource and Watershed Management',
+                ],
+                'Master' => [
+                    'Agroforestry', 'Soil Resource Management',
+                    'Integrated Watershed Management',
+                ],
+            ],
+            'College of Social Sciences and Humanities' => [
+                'Bachelor' => [
+                    'Afan Oromo and Literature', 'Civics and Ethical Studies',
+                    'Educational Planning and Management', 'English Language and Literature',
+                    'Geography and Environmental Studies', 'History and Heritage Management',
+                    'Oromo Folklore and Literature', 'Psychology', 'Sociology',
+                ],
+                'Master' => ['History and Culture Studies', 'Educational Psychology'],
+            ],
+            'Institute of Land Administration' => [
+                'Bachelor' => ['Land Administration', 'Geographic Information System and Remote Sensing', 'Property Valuation'],
+                'Master' => ['Geographic Information System and Remote Sensing'],
+            ],
+        ];
+
+        foreach ($groups as $college => $levels) {
+            foreach ($levels as $level => $names) {
+                foreach ($names as $name) {
+                    $programs[] = ['name' => $name, 'college' => $college, 'degree_level' => $level];
+                }
+            }
+        }
+
+        return $programs;
+    }
+
+    /**
+     * Salale University programs from official college/department pages.
+     * The university's directorate reports 43 UG and 33 PG offerings overall,
+     * but only the programs explicitly enumerated on accessible official pages
+     * are included here; the seeder does not claim complete coverage.
+     */
+    private function salalePrograms(): array
+    {
+        $programs = [];
+        $groups = [
+            'College of Natural Sciences' => [
+                'Bachelor' => [
+                    'Biology', 'Chemistry', 'Computer Science', 'Geology',
+                    'Mathematics', 'Physics', 'Sport Science', 'Statistics',
+                ],
+                'Master' => ['Analytical Chemistry', 'Organic Chemistry', 'Inorganic Chemistry', 'Physical Chemistry'],
+            ],
+            'School of Law' => [
+                'Bachelor' => ['Law'],
+                'Master' => ['Judicial Studies', 'International Trade and Investment Law'],
+            ],
+            'College of Agriculture and Natural Resources' => [
+                'Bachelor' => [
+                    'Agribusiness and Value Chain Management', 'Agricultural Economics',
+                    'Animal Science', 'Forestry', 'Veterinary Science',
+                    'Water Resources and Irrigation Management',
+                    'Rural Development and Agricultural Extension',
+                ],
+                'Master' => [
+                    'Agricultural Economics', 'Agronomy', 'Animal Production',
+                    'Natural Resource Management', 'Soil Science',
+                ],
+            ],
+            'College of Social Sciences and Humanities' => [
+                'Bachelor' => ['History and Heritage Management', 'English Language and Literature'],
+                'Master' => ['History and Heritage Management'],
+            ],
+        ];
+
+        foreach ($groups as $college => $levels) {
+            foreach ($levels as $level => $names) {
+                foreach ($names as $name) {
+                    $programs[] = ['name' => $name, 'college' => $college, 'degree_level' => $level];
                 }
             }
         }
