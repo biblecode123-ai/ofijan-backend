@@ -28,6 +28,7 @@ class UniversityProgramsSeeder extends Seeder
         $created = 0;
         $updated = 0;
         $skippedUniversities = [];
+        $processedUniversities = 0;
 
         foreach ($this->catalogue() as $slug => $entry) {
             $university = University::query()->where('slug', $slug)->first();
@@ -37,7 +38,9 @@ class UniversityProgramsSeeder extends Seeder
                 continue;
             }
 
-            foreach ($entry['programs'] as $program) {
+            $processedUniversities++;
+
+            foreach ($entry['programs'] as $order => $program) {
                 $name = trim($program['name']);
                 $level = $program['degree_level'] ?? 'Bachelor';
 
@@ -56,7 +59,7 @@ class UniversityProgramsSeeder extends Seeder
                     'description' => $program['description'] ?? null,
                     'admission_requirements' => null,
                     'is_active' => true,
-                    'sort_order' => $program['sort_order'] ?? 0,
+                    'sort_order' => $program['sort_order'] ?? $order,
                 ];
 
                 if ($existing) {
@@ -80,6 +83,7 @@ class UniversityProgramsSeeder extends Seeder
             }
         }
 
+        $this->command?->info('Institutions processed: '.$processedUniversities);
         $this->command?->info('University programs created: '.$created);
         $this->command?->info('Existing university programs updated: '.$updated);
         $this->command?->info('Existing programs were not deleted.');
