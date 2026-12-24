@@ -1096,6 +1096,7 @@ class ExamController extends Controller
                             'id' => $question->group->id,
                             'title' => $question->group->title,
                             'description' => $question->group->description,
+                            'passage_content' => $question->group->passage?->content,
                         ] : null,
                     ];
 
