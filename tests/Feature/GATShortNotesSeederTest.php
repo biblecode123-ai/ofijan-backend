@@ -124,7 +124,7 @@ class GATShortNotesSeederTest extends TestCase
     public function it_reuses_existing_curriculum_and_preserves_meaningful_content(): void
     {
         try {
-            $category = ExamCategory::firstOrCreate(['slug' => 'ngat'], ['name' => 'NGAT', 'category_name' => 'NGAT']);
+            $category = ExamCategory::firstOrCreate(['slug' => 'ngat'], ['name' => 'NGAT']);
             $department = Department::firstOrCreate(['code' => 'GAT'], ['name' => 'GAT', 'exam_category_id' => $category->id]);
             $user = User::firstOrCreate(['id' => 1], ['name' => 'Admin', 'email' => 'admin@ofijan.com', 'password' => bcrypt('secret')]);
 

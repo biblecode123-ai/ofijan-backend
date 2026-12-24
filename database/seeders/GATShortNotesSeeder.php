@@ -17,7 +17,6 @@ class GATShortNotesSeeder extends Seeder
                 ['slug' => 'ngat'],
                 [
                     'name' => 'National Graduate Admission Test (NGAT)',
-                    'category_name' => 'National Graduate Admission Test (NGAT)',
                     'description' => 'National Graduate Admission Test (GAT/NGAT) for Ethiopian universities',
                 ]
             );
