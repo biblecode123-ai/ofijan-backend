@@ -46,11 +46,13 @@ class UniversitiesProfilesSeeder extends Seeder
 
             $this->ensureFallbackBanner($university, $dirty);
             $this->ensureFallbackLogo($university, $dirty);
-            $dirty = $this->ensureBaselineDirectoryProfile($university) || $dirty;
 
+            // Apply institution-specific verified details before generic fallback copy.
             if ($this->isAdamaGeneralHospitalMedicalCollege($university)) {
                 $dirty = $this->enrichAdamaGeneralHospital($university) || $dirty;
             }
+
+            $dirty = $this->ensureBaselineDirectoryProfile($university) || $dirty;
 
             if ($dirty) {
                 $university->save();
