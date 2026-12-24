@@ -28,7 +28,19 @@ class UniversitiesProfilesSeeder extends Seeder
             $dirty = false;
 
             if (blank($university->slug) && filled($university->name_en)) {
-                $university->slug = Str::slug($university->name_en);
+                $baseSlug = Str::slug($university->name_en) ?: 'institution';
+                $candidate = $baseSlug;
+                $suffix = 1;
+
+                while (University::query()
+                    ->where('slug', $candidate)
+                    ->where('id', '!=', $university->id)
+                    ->exists()) {
+                    $candidate = $baseSlug . '-' . $university->id . '-' . $suffix;
+                    $suffix++;
+                }
+
+                $university->slug = $candidate;
                 $dirty = true;
             }
 
@@ -152,6 +164,13 @@ class UniversitiesProfilesSeeder extends Seeder
 
         if (!$disk->exists($relativePath)) {
             $name = htmlspecialchars((string) $university->name_en, ENT_QUOTES | ENT_XML1, 'UTF-8');
+            $nameLines = array_slice(explode("\\n", wordwrap((string) $university->name_en, 36, "\\n", false)), 0, 3);
+            $nameMarkup = '';
+            foreach ($nameLines as $index => $line) {
+                $safeLine = htmlspecialchars($line, ENT_QUOTES | ENT_XML1, 'UTF-8');
+                $dy = $index === 0 ? '0' : '1.05em';
+                $nameMarkup .= '<tspan x="104" dy="' . $dy . '">' . $safeLine . '</tspan>';
+            }
             $monogram = htmlspecialchars($this->monogram((string) $university->name_en), ENT_QUOTES | ENT_XML1, 'UTF-8');
             $location = htmlspecialchars(implode(', ', array_filter([
                 $university->city,
@@ -180,10 +199,10 @@ class UniversitiesProfilesSeeder extends Seeder
   <path d="M0 520C280 430 430 690 760 560s530-150 840-60v140H0Z" fill="#211958" opacity=".25"/>
   <rect x="104" y="120" width="128" height="128" rx="30" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".3"/>
   <text x="168" y="202" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#fff">{$monogram}</text>
-  <text x="104" y="350" font-family="Arial,sans-serif" font-size="54" font-weight="700" fill="#fff">{$name}</text>
-  <text x="106" y="410" font-family="Arial,sans-serif" font-size="26" fill="#eeeaff">{$location}</text>
-  <rect x="106" y="466" width="220" height="5" rx="3" fill="#f5c84c"/>
-  <text x="106" y="526" font-family="Arial,sans-serif" font-size="22" letter-spacing="4" fill="#fff" fill-opacity=".78">OFIJAN INSTITUTION PROFILE</text>
+  <text x="104" y="292" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#fff">{$nameMarkup}</text>
+  <text x="106" y="462" font-family="Arial,sans-serif" font-size="26" fill="#eeeaff">{$location}</text>
+  <rect x="106" y="510" width="220" height="5" rx="3" fill="#f5c84c"/>
+  <text x="106" y="570" font-family="Arial,sans-serif" font-size="22" letter-spacing="4" fill="#fff" fill-opacity=".78">OFIJAN INSTITUTION PROFILE</text>
 </svg>
 SVG;
 
