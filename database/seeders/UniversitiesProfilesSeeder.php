@@ -138,7 +138,6 @@ class UniversitiesProfilesSeeder extends Seeder
             'official_website' => 'https://adamageneralhospital.com/',
             'email' => 'Registrar@adamageneralhospital.com',
             'phone' => '0911491881',
-            'phone_alternative' => '+251 22 112 6556',
             'institution_type' => 'Private',
             'general_notes' => 'Institutional profile compiled from the official AGHMC website. The institution describes itself as a private teaching hospital and medical college. Additional published contact line: +251 22 112 6556. Confirm current program availability, admissions, tuition, accreditation and application deadlines with the Registrar before making an application decision. A founding year is intentionally not stated because third-party reference records are inconsistent.',
         ];
