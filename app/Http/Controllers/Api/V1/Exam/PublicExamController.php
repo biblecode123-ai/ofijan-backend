@@ -351,6 +351,8 @@ class PublicExamController extends BaseController
                 ->values();
 
             // Build sections payload using new exam_sections table
+            $allowedIdLookup = collect($allowedIds)->map(fn ($id) => (int) $id)->flip();
+
             $sections = $exam->sections
                 ->sortBy('order')
                 ->map(fn ($section) => [
@@ -363,7 +365,9 @@ class PublicExamController extends BaseController
                     'shared_material_content' => $section->shared_material_content,
                     'media_references' => $section->media_references,
                     'formatted_heading' => $section->formatted_heading,
-                    'question_ids' => $section->questions->pluck('id')->toArray(),
+                    'question_ids' => $section->questions->pluck('id')
+                        ->filter(fn ($questionId) => $allowedIdLookup->has((int) $questionId))
+                        ->values()->all(),
                 ])
                 ->values()
                 ->all();
@@ -397,7 +401,9 @@ class PublicExamController extends BaseController
                     'numbering_style' => $group->numbering_style ?? 'arabic',
                     'instructions' => $group->instructions->where('is_active', true)->sortBy('order_index')->pluck('content')->values()->all(),
                     'passage_content' => $group->passage?->content,
-                    'question_ids' => $group->questions->pluck('id')->toArray(),
+                    'question_ids' => $group->questions->pluck('id')
+                        ->filter(fn ($questionId) => $allowedIdLookup->has((int) $questionId))
+                        ->values()->all(),
                 ])
                 ->values()
                 ->all();
