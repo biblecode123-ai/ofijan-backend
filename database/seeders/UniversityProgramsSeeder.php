@@ -144,6 +144,7 @@ class UniversityProgramsSeeder extends Seeder
                     'https://www.bdu.edu.et/cde/ug-extension',
                     'https://www.bdu.edu.et/cde/ug-distance',
                     'https://bdu.edu.et/cde/index.php/de/node/140',
+                    'https://bdu.edu.et/cobe/fr/node/192?language=fr',
                 ],
                 'verified_at' => '2026-12-24',
                 'programs' => $this->bahirDarPrograms(),
@@ -928,12 +929,13 @@ class UniversityProgramsSeeder extends Seeder
         $records = [
             // Business and Economics: Registrar lists these under Extension
             // and Distance; the college page confirms these are first degrees.
-            ['Accounting and Finance', 'College of Business and Economics', ['Extension', 'Distance']],
-            ['Economics', 'College of Business and Economics', ['Extension', 'Distance', 'Summer']],
-            ['Management', 'College of Business and Economics', ['Extension', 'Distance']],
-            ['Marketing Management', 'College of Business and Economics', ['Extension', 'Distance']],
-            ['Logistics and Supply Chain Management', 'College of Business and Economics', ['Extension', 'Distance']],
-            ['Tourism and Hotel Management', 'College of Business and Economics', ['Extension', 'Distance']],
+            ['Accounting and Finance', 'College of Business and Economics', ['Regular', 'Extension', 'Summer', 'Distance']],
+            ['Economics', 'College of Business and Economics', ['Regular', 'Extension', 'Summer', 'Distance']],
+            ['Management', 'College of Business and Economics', ['Regular', 'Extension', 'Summer', 'Distance']],
+            ['Marketing Management', 'College of Business and Economics', ['Regular', 'Extension', 'Summer', 'Distance']],
+            ['Logistics and Supply Chain Management', 'College of Business and Economics', ['Regular', 'Extension', 'Summer', 'Distance']],
+            ['Tourism Management', 'College of Business and Economics', ['Regular', 'Extension', 'Summer', 'Distance']],
+            ['Hotel Management', 'College of Business and Economics', ['Regular', 'Extension', 'Summer', 'Distance']],
 
             // Law and humanities.
             ['Law', 'Law', ['Extension', 'Summer']],
