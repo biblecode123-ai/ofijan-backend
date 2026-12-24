@@ -227,12 +227,12 @@ class QuestionResource extends JsonResource
         // Check BOTH representations of role: the legacy `role` string column
         // (admin/encoder) and the newer role_id → Role relation. hasAnyRole()
         // alone only reads the relation, which is null for legacy users.
-        $legacyRole = $user->getAttribute('role');
-        if (is_string($legacyRole) && in_array($legacyRole, ['admin', 'encoder'], true)) {
+        $legacyRole = strtolower((string) $user->getAttribute('role'));
+        if (in_array($legacyRole, ['admin', 'encoder', 'teacher'], true)) {
             return true;
         }
 
-        return $user->hasAnyRole(['admin', 'encoder']);
+        return $user->hasAnyRole(['admin', 'encoder', 'teacher']);
     }
 
     private function getApprovalStatus()
