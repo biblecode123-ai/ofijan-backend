@@ -197,6 +197,11 @@ class QuestionController extends BaseController
             'approved' => 'nullable|boolean',
             'images' => 'nullable|array',
             'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
+            'images_data' => 'nullable|array|max:20',
+            'images_data.*' => 'required|string|max:7000000',
+            'images_keep' => 'nullable|array',
+            'images_keep.*' => 'string|max:1024',
+            'replace_images' => 'nullable|boolean',
             'matching_pairs' => 'nullable|array',
             'matching_pairs.*.left_item' => 'required_with:matching_pairs|string',
             'matching_pairs.*.right_item' => 'required_with:matching_pairs|string',
@@ -247,7 +252,7 @@ class QuestionController extends BaseController
 
         try {
             $result = DB::transaction(function () use ($request) {
-                $questionData = $request->except(['images', 'topic', 'matching_pairs', 'options', 'matching_data']);
+                $questionData = $request->except(['images', 'images_data', 'images_keep', 'replace_images', 'topic', 'matching_pairs', 'options', 'matching_data']);
                 if (array_key_exists('question_text', $questionData)) {
                     $questionData['question_text'] = $this->sanitizeRichContent($questionData['question_text']);
                 }
@@ -410,6 +415,8 @@ class QuestionController extends BaseController
                         }
                     }
                 }
+
+                $this->syncQuestionImagesFromData($request, $question, false);
 
                 $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'passage.instructions', 'group.instructions', 'instructions']);
 
@@ -697,7 +704,7 @@ class QuestionController extends BaseController
             }
 
             $result = DB::transaction(function () use ($request, $question) {
-                $questionData = $request->except(['matching_pairs', 'options', 'matching_data']);
+                $questionData = $request->except(['images', 'images_data', 'images_keep', 'replace_images', 'matching_pairs', 'options', 'matching_data']);
                 if (array_key_exists('question_text', $questionData)) {
                     $questionData['question_text'] = $this->sanitizeRichContent($questionData['question_text']);
                 }
@@ -773,6 +780,8 @@ class QuestionController extends BaseController
                 $revisionService->captureOriginal($question, $request->user()?->id);
 
                 $question->update($questionData);
+
+                $this->syncQuestionImagesFromData($request, $question, $request->boolean('replace_images'));
 
                 if ($request->has('matching_pairs')) {
                     $question->matchingPairs()->delete();
@@ -1646,4 +1655,61 @@ class QuestionController extends BaseController
 
         $question->options()->whereNotIn('id', $keptIds)->delete();
     }
+    /**
+     * Sync multiple teacher-authored images supplied as safe base64 data URLs.
+     * Existing storage paths are kept explicitly; new images are MIME-checked
+     * from their bytes instead of trusting the file extension in the data URL.
+     */
+    private function syncQuestionImagesFromData(Request $request, Question $question, bool $replace = false): void
+    {
+        $keep = collect($request->input('images_keep', []))
+            ->filter(fn ($path) => is_string($path) && $path !== '')
+            ->values();
+
+        if ($replace) {
+            $question->images()->get()->each(function ($image) use ($keep) {
+                if ($keep->contains($image->image_url)) {
+                    return;
+                }
+                if (! preg_match('/^https?:\\/\\//i', (string) $image->image_url)) {
+                    Storage::disk('public')->delete($image->image_url);
+                }
+                $image->delete();
+            });
+        }
+
+        $sortOrder = ((int) $question->images()->max('sort_order')) + 1;
+        foreach ((array) $request->input('images_data', []) as $dataUrl) {
+            if (! is_string($dataUrl) || ! preg_match('/^data:image\\/(png|jpe?g|gif|webp);base64,([A-Za-z0-9+\\/=\\s]+)$/i', $dataUrl, $matches)) {
+                throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                    'images_data' => ['Each image must be a PNG, JPG, GIF or WebP data URL.'],
+                ]);
+            }
+
+            $bytes = base64_decode(preg_replace('/\\s+/', '', $matches[2]), true);
+            if ($bytes === false || strlen($bytes) > 5 * 1024 * 1024) {
+                throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                    'images_data' => ['Each image must be valid and no larger than 5 MB.'],
+                ]);
+            }
+
+            $info = @getimagesizefromstring($bytes);
+            $mime = $info['mime'] ?? '';
+            $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
+            if (! isset($extensions[$mime])) {
+                throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                    'images_data' => ['The uploaded image content is not a supported image type.'],
+                ]);
+            }
+
+            $path = 'questions/'.$question->id.'/'.bin2hex(random_bytes(12)).'.'.$extensions[$mime];
+            Storage::disk('public')->put($path, $bytes);
+            QuestionImage::create([
+                'question_id' => $question->id,
+                'image_url' => $path,
+                'sort_order' => $sortOrder++,
+            ]);
+        }
+    }
+
 }
