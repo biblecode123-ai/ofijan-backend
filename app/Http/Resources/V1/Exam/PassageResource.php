@@ -13,6 +13,14 @@ class PassageResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'content' => $this->content,
+            'instructions' => $this->whenLoaded('instructions', function () {
+                return $this->instructions
+                    ->where('is_active', true)
+                    ->sortBy('order_index')
+                    ->pluck('content')
+                    ->filter()
+                    ->values();
+            }),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
 

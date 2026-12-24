@@ -53,7 +53,7 @@ class QuestionController extends BaseController
                 'topic.chapter.course',
                 'subTopic.topic.chapter.course',
                 'options', 'createdBy', 'instructions', 'passage.instructions',
-                'group.instructions', 'exam', 'matchingPairs',
+                'group.instructions', 'exam', 'matchingPairs', 'images',
             ]);
 
             // Hierarchy filters use the canonical SubTopic -> Topic -> Chapter -> Course chain.
@@ -171,6 +171,8 @@ class QuestionController extends BaseController
         $validator = Validator::make($request->all(), [
             'question_text' => 'required|string',
             'question_image' => 'nullable|string',
+            'visualization_type' => 'nullable|string|max:50',
+            'visualization_data' => 'nullable|array',
             'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
             'topic_id' => 'nullable|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
@@ -246,6 +248,12 @@ class QuestionController extends BaseController
         try {
             $result = DB::transaction(function () use ($request) {
                 $questionData = $request->except(['images', 'topic', 'matching_pairs', 'options', 'matching_data']);
+                if (array_key_exists('question_text', $questionData)) {
+                    $questionData['question_text'] = $this->sanitizeRichContent($questionData['question_text']);
+                }
+                if (array_key_exists('explanation', $questionData)) {
+                    $questionData['explanation'] = $this->sanitizeRichContent($questionData['explanation']);
+                }
 
                 // Subtopic is optional. When supplied, it is authoritative and its
                 // ancestors are derived. Otherwise retain valid classification at
@@ -383,7 +391,7 @@ class QuestionController extends BaseController
                     foreach ($request->options as $option) {
                         QuestionOption::create([
                             'question_id' => $question->id,
-                            'option_text' => $option['option_text'],
+                            'option_text' => $this->sanitizeRichContent($option['option_text'] ?? ''),
                             'is_correct' => $option['is_correct'],
                         ]);
                     }
@@ -615,6 +623,8 @@ class QuestionController extends BaseController
         $validator = Validator::make($request->all(), [
             'question_text' => 'sometimes|required|string',
             'question_image' => 'nullable|string',
+            'visualization_type' => 'nullable|string|max:50',
+            'visualization_data' => 'nullable|array',
             'question_type' => 'sometimes|required|in:multiple_choice,true_false,matching,essay,blank',
             'topic_id' => 'sometimes|nullable|exists:topics,id',
             'exam_id' => 'nullable|exists:exams,id',
@@ -688,6 +698,12 @@ class QuestionController extends BaseController
 
             $result = DB::transaction(function () use ($request, $question) {
                 $questionData = $request->except(['matching_pairs', 'options', 'matching_data']);
+                if (array_key_exists('question_text', $questionData)) {
+                    $questionData['question_text'] = $this->sanitizeRichContent($questionData['question_text']);
+                }
+                if (array_key_exists('explanation', $questionData)) {
+                    $questionData['explanation'] = $this->sanitizeRichContent($questionData['explanation']);
+                }
 
                 if ($request->exists('sub_topic_id') && $request->filled('sub_topic_id')) {
                     $subTopic = \App\Models\SubTopic::with('topic.chapter.course')->findOrFail((int) $request->input('sub_topic_id'));
@@ -1452,7 +1468,7 @@ class QuestionController extends BaseController
                         foreach ($questionInput['options'] as $option) {
                             QuestionOption::create([
                                 'question_id' => $question->id,
-                                'option_text' => $option['option_text'],
+                                'option_text' => $this->sanitizeRichContent($option['option_text'] ?? ''),
                                 'is_correct' => $option['is_correct'],
                             ]);
                         }
@@ -1580,6 +1596,23 @@ class QuestionController extends BaseController
      * linked. Options without a matching id are created, and stored options
      * that are not in the list are removed.
      */
+    /**
+     * Sanitize only authored HTML fragments. Plain text (including comparison
+     * operators and LaTeX) is preserved byte-for-byte.
+     */
+    private function sanitizeRichContent(?string $content): ?string
+    {
+        if ($content === null) {
+            return null;
+        }
+
+        if (! preg_match('/<\/?(?:p|div|span|strong|b|em|i|u|s|sub|sup|ul|ol|li|h[1-6]|blockquote|code|pre|mark|hr|table|thead|tbody|tfoot|tr|th|td|a|img|figure|figcaption|br)\b/i', $content)) {
+            return $content;
+        }
+
+        return \App\Services\Exam\ExamContentSanitizer::clean($content);
+    }
+
     private function syncQuestionOptions(Question $question, array $options): void
     {
         $existing = $question->options()->get()->keyBy('id');

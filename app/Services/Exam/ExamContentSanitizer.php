@@ -3,8 +3,8 @@
 namespace App\Services\Exam;
 
 /**
- * Allow-list sanitizer for the rich text a teacher writes into an exam:
- * general exam instructions, section instructions and shared material.
+ * Allow-list sanitizer for teacher-authored rich exam content:
+ * question stems/options/explanations, passages, instructions and shared material.
  *
  * The stored value is plain HTML (paragraphs, lists, tables, emphasis), so
  * the student clients can render it directly. Everything that can execute
@@ -26,8 +26,8 @@ final class ExamContentSanitizer
 
     /** Attributes that survive sanitization. */
     private const ALLOWED_ATTRIBUTES = [
-        'href', 'title', 'alt', 'class', 'id', 'target', 'rel',
-        'colspan', 'rowspan', 'align',
+        'href', 'src', 'title', 'alt', 'class', 'id', 'target', 'rel',
+        'colspan', 'rowspan', 'align', 'width', 'height',
     ];
 
     /** Elements removed together with everything inside them. */
@@ -54,9 +54,18 @@ final class ExamContentSanitizer
         $html = preg_replace('#<(' . $blocks . ')\b[^>]*>.*?</\1\s*>#is', '', $html) ?? $html;
         $html = preg_replace('#<(' . $blocks . ')\b[^>]*\/?>#is', '', $html) ?? $html;
 
+        // Plain text (including mathematical comparison operators) needs no
+        // HTML parsing. This also avoids turning a less-than sign into a tag.
+        if (! preg_match('/<\\/?[a-z][a-z0-9]*(?:\\s[^>]*)?>/i', $html)) {
+            return trim($html);
+        }
+
         // 2. Parse and walk the DOM.
         if (! class_exists(\DOMDocument::class)) {
-            return trim(strip_tags($html, '<' . implode('><', self::ALLOWED_TAGS) . '>'));
+            // Without DOMDocument we cannot safely inspect attributes. Keep plain text
+            // rather than allowing active attributes (for example img onerror) to
+            // survive on otherwise permitted tags. Install ext-dom to retain rich media.
+            return trim(strip_tags($html));
         }
 
         $document = new \DOMDocument('1.0', 'UTF-8');
@@ -77,7 +86,8 @@ final class ExamContentSanitizer
         }
 
         if ($root === null) {
-            return trim(strip_tags($html, '<' . implode('><', self::ALLOWED_TAGS) . '>'));
+            // Parsing failed: fail closed instead of returning tags with untrusted attributes.
+            return trim(strip_tags($html));
         }
 
         self::sanitizeChildren($root);

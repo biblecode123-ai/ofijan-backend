@@ -6,6 +6,7 @@ use App\Http\Resources\PassageResource;
 use App\Http\Resources\QuestionResource;
 use App\Models\Passage;
 use App\Models\Question;
+use App\Services\Exam\ExamContentSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -20,6 +21,7 @@ class PassageController extends Controller
         $userId = $request->user()?->id;
 
         $query = Passage::select('id', 'title', 'content', 'created_by', 'created_at', 'updated_at')
+            ->with(['instructions' => fn ($query) => $query->where('is_active', true)->orderBy('order_index')])
             ->withCount('questions')
             ->orderBy('created_at', 'desc');
 
@@ -40,7 +42,7 @@ class PassageController extends Controller
     {
         $userId = $request->user()?->id;
 
-        $query = Passage::select('id', 'title', 'created_by')->orderBy('title', 'asc');
+        $query = Passage::select('id', 'title', 'content', 'created_by')->with(['instructions' => fn ($query) => $query->where('is_active', true)->orderBy('order_index')])->orderBy('title', 'asc');
         if ($userId) {
             $query->where('created_by', $userId);
         }
@@ -71,7 +73,7 @@ class PassageController extends Controller
         return DB::transaction(function () use ($request) {
             $passage = Passage::create([
                 'title' => $request->title,
-                'content' => $request->content,
+                'content' => ExamContentSanitizer::clean($request->content),
                 'created_by' => $request->user()?->id,
             ]);
 
@@ -79,7 +81,7 @@ class PassageController extends Controller
                 Question::whereIn('id', $request->question_ids)->update(['passage_id' => $passage->id]);
             }
 
-            return new PassageResource($passage->load('questions'));
+            return new PassageResource($passage->load(['questions', 'instructions']));
         });
     }
 
@@ -88,7 +90,7 @@ class PassageController extends Controller
      */
     public function show($id)
     {
-        $passage = Passage::with(['questions.options', 'questions.topic'])->findOrFail($id);
+        $passage = Passage::with(['questions.options', 'questions.topic', 'instructions'])->findOrFail($id);
         return new PassageResource($passage);
     }
 
@@ -113,7 +115,8 @@ class PassageController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $passage->update($request->only(['title', 'content']));
+        $passage->update(['title' => $request->input('title'), 'content' => ExamContentSanitizer::clean($request->input('content'))]);
+        $passage->load('instructions');
         
         return new PassageResource($passage);
     }
@@ -150,7 +153,7 @@ class PassageController extends Controller
         // Department isolation: passage belongs to questions, which belong to topics
         // We need to check if any of these questions belong to Premium exams
         // and enforce the preview limit accordingly.
-        $allQuestions = $passage->questions()->with(['options', 'topic'])->get();
+        $allQuestions = $passage->questions()->with(['options', 'topic', 'images', 'passage.instructions', 'instructions', 'group.instructions'])->get();
 
         // Apply Premium preview logic using ExamAccessService
         // Check if any of these questions belong to Premium exams

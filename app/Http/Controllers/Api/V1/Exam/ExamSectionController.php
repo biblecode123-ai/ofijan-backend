@@ -8,6 +8,7 @@ use App\Models\Exam;
 use App\Models\ExamSection;
 use App\Models\User;
 use App\Services\Exam\ExamStructureService;
+use App\Services\Exam\ExamContentSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -120,6 +121,8 @@ class ExamSectionController extends Controller
             'order' => 'nullable|integer|min:0',
         ]);
 
+        $validated['instructions'] = ExamContentSanitizer::clean($validated['instructions'] ?? null) ?: null;
+        $validated['shared_material_content'] = ExamContentSanitizer::clean($validated['shared_material_content'] ?? null) ?: null;
         $order = $validated['order'] ?? ((int) $exam->sections()->max('order') + 1);
 
         $section = $exam->sections()->create([
@@ -159,6 +162,12 @@ class ExamSectionController extends Controller
             'order' => 'sometimes|required|integer|min:0',
         ]);
 
+        if (array_key_exists('instructions', $validated)) {
+            $validated['instructions'] = ExamContentSanitizer::clean($validated['instructions']) ?: null;
+        }
+        if (array_key_exists('shared_material_content', $validated)) {
+            $validated['shared_material_content'] = ExamContentSanitizer::clean($validated['shared_material_content']) ?: null;
+        }
         $section->update($validated);
 
         return response()->json([

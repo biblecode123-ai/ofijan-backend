@@ -83,7 +83,7 @@ class ExamController extends Controller
 
         $questions = Question::where('topic_id', $topicId)
             ->where('approved', true)
-            ->with('options')
+            ->with(['options', 'images', 'passage.instructions', 'instructions', 'group.instructions'])
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
@@ -968,6 +968,10 @@ class ExamController extends Controller
                 'questions.topic',
                 'questions.course',
                 'questions.passage',
+                'questions.images',
+                'questions.matchingPairs',
+                'questions.group.instructions',
+                'questions.group.passage',
                 // Universal instruction system: per-question and passage-scoped
                 // instructions travel with the payload (answer keys do not).
                 'questions.instructions',
@@ -1019,6 +1023,18 @@ class ExamController extends Controller
                         'id' => $question->id,
                         'question_text' => $question->question_text,
                         'question_type' => $question->question_type,
+                        'question_image' => $question->question_image,
+                        'images' => $question->images->map(fn ($image) => [
+                            'id' => $image->id,
+                            'url' => preg_match('/^https?:\\/\\//i', (string) $image->image_url)
+                            ? $image->image_url
+                            : asset('storage/'.ltrim((string) $image->image_url, '/')),
+                            'alt' => $image->alt_text ?? null,
+                            'sort_order' => $image->sort_order,
+                        ])->values(),
+                        'visualization_type' => $question->visualization_type,
+                        'visualization_data' => $question->visualization_data,
+                        'multiple_correct' => $question->options->where('is_correct', true)->count() > 1,
                         'topic_id' => $question->topic_id,
                         'points' => $question->pivot->points ?? 1,
                         'order_number' => $question->pivot->order_number ?? 0,
@@ -1052,20 +1068,11 @@ class ExamController extends Controller
                         // Universal instructions: what the student should do —
                         // question-scoped first, then passage-scoped. Student-
                         // visible content; no answer-key exposure.
-                        'instructions' => $question->instructions
-                            ? $question->instructions
-                                ->where('is_active', true)
-                                ->sortBy('order_index')
-                                ->values()
-                                ->map(fn ($i) => [
-                                    'id' => $i->id,
-                                    'content' => $i->content,
-                                    'type' => $i->type,
-                                    'order_index' => $i->order_index,
-                                ])
-                                ->values()
-                                ->all()
-                            : [],
+                        'instructions' => app(\App\Services\InstructionService::class)
+                            ->getMergedInstructions($question, $exam)
+                            ->reject(fn ($instruction) => in_array($instruction['type'] ?? null, ['global', 'exam', 'passage', 'group'], true))
+                            ->values()
+                            ->all(),
                         'passage' => $question->passage ? [
                             'id' => $question->passage->id,
                             'title' => $question->passage->title,
@@ -1085,7 +1092,47 @@ class ExamController extends Controller
                                     ->all()
                                 : [],
                         ] : null,
+                        'group' => $question->group ? [
+                            'id' => $question->group->id,
+                            'title' => $question->group->title,
+                            'description' => $question->group->description,
+                            'passage_content' => $question->group->passage?->content,
+                        ] : null,
                     ];
+
+                    if ($question->question_type === 'matching') {
+                        $pairs = $question->matchingPairs;
+                        if ($isAdminOrTeacher) {
+                            $questionData['matching_data'] = $question->matching_data ?: [
+                                'left_items' => $pairs->map(fn ($pair) => [
+                                    'id' => $pair->id,
+                                    'text' => $pair->left_item,
+                                    'correct_option_id' => $pair->id,
+                                ])->values(),
+                                'right_options' => $pairs->map(fn ($pair) => [
+                                    'id' => $pair->id,
+                                    'text' => $pair->right_item,
+                                ])->values(),
+                            ];
+                        } elseif ($pairs->isNotEmpty()) {
+                            $questionData['matching_data'] = [
+                                'left_items' => $pairs->values()->map(fn ($pair, $index) => [
+                                    'id' => random_int(100000, 999999),
+                                    'text' => $pair->left_item,
+                                ])->values(),
+                                'right_options' => $pairs->values()->map(fn ($pair, $index) => [
+                                    'id' => random_int(100000, 999999),
+                                    'text' => $pair->right_item,
+                                ])->shuffle()->values(),
+                            ];
+                        } elseif (is_array($question->matching_data)) {
+                            $questionData['matching_data'] = [
+                                'left_items' => collect($question->matching_data['left_items'] ?? [])
+                                    ->values()->map(fn ($item, $index) => ['id' => random_int(100000, 999999), 'text' => $item['text'] ?? ''])->values(),
+                                'right_options' => collect($question->matching_data['right_options'] ?? [])
+                                    ->values()->map(fn ($item, $index) => ['id' => random_int(100000, 999999), 'text' => $item['text'] ?? ''])->shuffle()->values(),
+                            ];
+                    }
 
                     return $questionData;
                 });
@@ -1138,10 +1185,10 @@ class ExamController extends Controller
                 ->values()
                 ->all();
 
-            $generalInstructions = $exam->instructions
-                ->where('type', 'exam')
-                ->where('is_active', true)
-                ->sortBy('order_index')
+            $instructionSets = app(\App\Services\InstructionService::class)
+                ->getExamInstructions($exam);
+            $generalInstructions = collect($instructionSets['global'] ?? [])
+                ->merge($instructionSets['exam'] ?? [])
                 ->pluck('content')
                 ->filter()
                 ->implode("\n");
@@ -1247,7 +1294,7 @@ class ExamController extends Controller
             $position = array_flip($allowedIds);
 
             $questions = $exam->questions()
-                ->with(['options', 'topic'])
+                ->with(['options', 'topic', 'images', 'passage.instructions', 'instructions', 'group.instructions', 'matchingPairs'])
                 ->whereIn('questions.id', $allowedIds)
                 ->get()
                 ->sortBy(fn ($question) => $position[$question->id] ?? PHP_INT_MAX)
@@ -1263,6 +1310,34 @@ class ExamController extends Controller
                     'id' => $question->id,
                     'question_text' => $question->question_text,
                     'question_type' => $question->question_type,
+                    'question_image' => $question->question_image,
+                    'images' => $question->images->map(fn ($image) => [
+                        'id' => $image->id,
+                        'url' => preg_match('/^https?:\\/\\//i', (string) $image->image_url)
+                            ? $image->image_url
+                            : asset('storage/'.ltrim((string) $image->image_url, '/')),
+                        'alt' => $image->alt_text ?? null,
+                        'sort_order' => $image->sort_order,
+                    ])->values(),
+                    'visualization_type' => $question->visualization_type,
+                    'visualization_data' => $question->visualization_data,
+                    'multiple_correct' => $question->options->where('is_correct', true)->count() > 1,
+                    'instructions' => app(\App\Services\InstructionService::class)
+                        ->getMergedInstructions($question, $exam)
+                        ->reject(fn ($instruction) => in_array($instruction['type'] ?? null, ['global', 'exam'], true))
+                        ->values()
+                        ->all(),
+                    'passage' => $question->passage ? [
+                        'id' => $question->passage->id,
+                        'title' => $question->passage->title,
+                        'content' => $question->passage->content,
+                        'instructions' => $question->passage->instructions->where('is_active', true)->sortBy('order_index')->pluck('content')->values(),
+                    ] : null,
+                    'group' => $question->group ? [
+                        'id' => $question->group->id,
+                        'title' => $question->group->title,
+                        'description' => $question->group->description,
+                    ] : null,
                     'topic_id' => $question->topic_id,
                     'points' => $question->pivot->points ?? 1,
                     'order_number' => $question->pivot->order_number ?? 0,
@@ -1283,6 +1358,34 @@ class ExamController extends Controller
                         'topic_name' => $question->topic->topic_name,
                     ] : null,
                 ];
+
+                if ($question->question_type === 'matching') {
+                    $pairs = $question->matchingPairs;
+                    if ($isAdminOrTeacher) {
+                        $questionData['matching_data'] = $question->matching_data ?: [
+                            'left_items' => $pairs->map(fn ($pair) => [
+                                'id' => $pair->id,
+                                'text' => $pair->left_item,
+                                'correct_option_id' => $pair->id,
+                            ])->values(),
+                            'right_options' => $pairs->map(fn ($pair) => [
+                                'id' => $pair->id,
+                                'text' => $pair->right_item,
+                            ])->values(),
+                        ];
+                    } elseif ($pairs->isNotEmpty()) {
+                        $questionData['matching_data'] = [
+                            'left_items' => $pairs->values()->map(fn ($pair, $index) => [
+                                'id' => random_int(100000, 999999),
+                                'text' => $pair->left_item,
+                            ])->values(),
+                            'right_options' => $pairs->values()->map(fn ($pair, $index) => [
+                                'id' => random_int(100000, 999999),
+                                'text' => $pair->right_item,
+                            ])->shuffle()->values(),
+                        ];
+                    }
+                }
 
                 // SECURITY: Only include answer/explanation for admin/teacher context
                 if ($isAdminOrTeacher) {
@@ -1306,6 +1409,10 @@ class ExamController extends Controller
                     'is_active' => $exam->is_active,
                     'is_premium' => $exam->is_premium,
                     'audience' => $exam->audience ?? 'public',
+                    'general_instructions' => (function () use ($exam) {
+                        $sets = app(\App\Services\InstructionService::class)->getExamInstructions($exam);
+                        return collect($sets['global'] ?? [])->merge($sets['exam'] ?? [])->pluck('content')->filter()->implode("\n") ?: null;
+                    })(),
                     'password' => $exam->password ? true : false,
                     'category' => $exam->category,
                     'creator' => $exam->creator,

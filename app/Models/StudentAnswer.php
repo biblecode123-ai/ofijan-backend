@@ -198,6 +198,28 @@ class StudentAnswer extends Model
                     }
                 }
 
+                // Current CMS pair questions store their canonical mapping
+                // in matching_pairs rather than questions.matching_data. Grade
+                // the submitted left-text => right-text map directly and retain
+                // partial-credit metadata for calculatePoints().
+                $storedPairs = $question->matchingPairs()->get();
+                if ($storedPairs->isNotEmpty()) {
+                    $correctCount = 0;
+                    $totalItems = $storedPairs->count();
+                    foreach ($storedPairs as $pair) {
+                        $studentRightText = $studentMatches[trim($pair->left_item)] ?? null;
+                        if ($studentRightText !== null
+                            && strtolower(trim((string) $studentRightText)) === strtolower(trim((string) $pair->right_item))) {
+                            $correctCount++;
+                        }
+                    }
+                    $this->metadata = array_merge(
+                        is_array($this->metadata) ? $this->metadata : [],
+                        ['matching_correct_count' => $correctCount, 'matching_total_items' => $totalItems]
+                    );
+                    return $correctCount === $totalItems;
+                }
+
                 // Fallback to legacy matching_pairs format
                 if (!empty($question->answer)) {
                     $correctMatches = json_decode($question->answer, true);

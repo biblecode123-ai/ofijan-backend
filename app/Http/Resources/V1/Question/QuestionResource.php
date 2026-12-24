@@ -12,7 +12,12 @@ class QuestionResource extends JsonResource
             'id' => $this->id,
             'question_text' => $this->question_text,
             'question_image' => $this->question_image,
+            'visualization_type' => $this->visualization_type,
+            'visualization_data' => $this->visualization_data,
             'question_type' => $this->question_type,
+            'multiple_correct' => $this->whenLoaded('options', function () {
+                return $this->options->where('is_correct', true)->count() > 1;
+            }),
             'topic_id' => $this->topic_id,
             'sub_topic_id' => $this->sub_topic_id,
             'course_id' => $this->course_id,
@@ -26,7 +31,7 @@ class QuestionResource extends JsonResource
             'points' => $this->points ?? 1,
             'order_number' => $this->order_number,
             'exam_id' => $this->exam_id,
-            'explanation' => $this->explanation,
+            'explanation' => $this->when($this->shouldIncludeAnswer($request), $this->explanation),
             'passage_id' => $this->passage_id,
             'group_id' => $this->group_id,
             'created_at' => $this->created_at,
@@ -46,6 +51,9 @@ class QuestionResource extends JsonResource
                     'id' => $this->passage->id,
                     'title' => $this->passage->title,
                     'content' => $this->passage->content,
+                    'instructions' => $this->passage->relationLoaded('instructions')
+                        ? $this->passage->instructions->where('is_active', true)->sortBy('order_index')->pluck('content')->filter()->values()
+                        : [],
                 ];
             }),
 
@@ -75,7 +83,12 @@ class QuestionResource extends JsonResource
                 });
             }),
 
-            'matching_pairs' => $this->whenLoaded('matchingPairs', function () {
+            'matching_pairs' => $this->whenLoaded('matchingPairs', function () use ($request) {
+                // A paired row exposes the correct mapping. Student clients
+                // receive the separately shuffled matching_data presentation.
+                if (! $this->shouldIncludeAnswer($request)) {
+                    return [];
+                }
                 return $this->matchingPairs->map(function ($pair) {
                     return [
                         'id' => $pair->id,
@@ -85,34 +98,56 @@ class QuestionResource extends JsonResource
                 });
             }),
 
-            'matching_data' => $this->when($this->question_type === 'matching' && $this->shouldIncludeAnswer($request), function () {
-                // Return matching_data for admin/encoder if it exists
-                if ($this->matching_data) {
-                    return $this->matching_data;
-                }
-                // Fallback: convert matching_pairs to matching_data format
-                if ($this->matchingPairs && $this->matchingPairs->isNotEmpty()) {
+            'matching_data' => $this->when($this->question_type === 'matching', function () use ($request) {
+                if ($this->shouldIncludeAnswer($request)) {
+                    if ($this->matching_data) {
+                        return $this->matching_data;
+                    }
+                    $pairs = $this->relationLoaded('matchingPairs')
+                        ? $this->matchingPairs
+                        : $this->matchingPairs()->get();
+                    if ($pairs->isEmpty()) {
+                        return null;
+                    }
                     $leftItems = [];
                     $rightOptions = [];
-                    $usedRightItems = [];
-
-                    foreach ($this->matchingPairs as $index => $pair) {
+                    foreach ($pairs as $index => $pair) {
                         $leftItems[] = [
                             'id' => $pair->id,
                             'text' => $pair->left_item,
-                            'correct_option_id' => $pair->id, // For legacy pairs, ID serves as reference
+                            'correct_option_id' => $pair->id,
                         ];
-                        $rightOptions[] = [
-                            'id' => $pair->id,
-                            'text' => $pair->right_item,
-                        ];
-                        $usedRightItems[] = $pair->right_item;
+                        $rightOptions[] = ['id' => $pair->id, 'text' => $pair->right_item];
                     }
+                    return ['left_items' => $leftItems, 'right_options' => $rightOptions];
+                }
 
-                    return [
-                        'left_items' => $leftItems,
-                        'right_options' => $rightOptions,
-                    ];
+                // Student payload: return the two columns without the answer
+                // mapping. Independent IDs and shuffled right options prevent
+                // clients from deriving the key from database identifiers.
+                $pairs = $this->relationLoaded('matchingPairs')
+                    ? $this->matchingPairs
+                    : $this->matchingPairs()->get();
+                if ($pairs->isNotEmpty()) {
+                    $leftItems = [];
+                    $rightOptions = [];
+                    foreach ($pairs->values() as $index => $pair) {
+                        $leftItems[] = ['id' => random_int(100000, 999999), 'text' => $pair->left_item];
+                        $rightOptions[] = ['id' => random_int(100000, 999999), 'text' => $pair->right_item];
+                    }
+                    $rightOptions = collect($rightOptions)->shuffle()->values();
+                    return ['left_items' => $leftItems, 'right_options' => $rightOptions];
+                }
+
+                if (is_array($this->matching_data)) {
+                    $leftItems = collect($this->matching_data['left_items'] ?? [])
+                        ->map(fn ($item, $index) => ['id' => random_int(100000, 999999), 'text' => $item['text'] ?? ''])
+                        ->values();
+                    $rightOptions = collect($this->matching_data['right_options'] ?? [])
+                        ->map(fn ($item, $index) => ['id' => random_int(100000, 999999), 'text' => $item['text'] ?? ''])
+                        ->shuffle()
+                        ->values();
+                    return ['left_items' => $leftItems, 'right_options' => $rightOptions];
                 }
                 return null;
             }),
@@ -130,7 +165,9 @@ class QuestionResource extends JsonResource
                 return $this->images->map(function ($image) {
                     return [
                         'id' => $image->id,
-                        'url' => asset('storage/'.$image->image_url),
+                        'url' => preg_match('/^https?:\\/\\//i', (string) $image->image_url)
+                            ? $image->image_url
+                            : asset('storage/'.ltrim((string) $image->image_url, '/')),
                         'image_url' => $image->image_url,
                         'sort_order' => $image->sort_order,
                     ];
@@ -190,12 +227,12 @@ class QuestionResource extends JsonResource
         // Check BOTH representations of role: the legacy `role` string column
         // (admin/encoder) and the newer role_id → Role relation. hasAnyRole()
         // alone only reads the relation, which is null for legacy users.
-        $legacyRole = $user->getAttribute('role');
-        if (is_string($legacyRole) && in_array($legacyRole, ['admin', 'encoder'], true)) {
+        $legacyRole = strtolower((string) $user->getAttribute('role'));
+        if (in_array($legacyRole, ['admin', 'encoder', 'teacher'], true)) {
             return true;
         }
 
-        return $user->hasAnyRole(['admin', 'encoder']);
+        return $user->hasAnyRole(['admin', 'encoder', 'teacher']);
     }
 
     private function getApprovalStatus()
@@ -210,21 +247,10 @@ class QuestionResource extends JsonResource
 
     private function getInstructions()
     {
-        try {
-            $service = app(\App\Services\InstructionService::class);
-            if (!$service) return [];
+        $exam = $this->resource->relationLoaded('exam') ? $this->resource->exam : null;
 
-            $exam = null;
-            if ($this->exam_id) {
-                $exam = \App\Models\Exam::find($this->exam_id);
-            } elseif ($this->relationLoaded('exam')) {
-                $exam = $this->exam;
-            }
-
-            return $service->getMergedInstructions($this->resource, $exam);
-        } catch (\Throwable $e) {
-            \Log::warning('QuestionResource instructions error: ' . $e->getMessage());
-            return [];
-        }
+        return app(\App\Services\InstructionService::class)
+            ->getMergedInstructions($this->resource, $exam)
+            ->reject(fn ($instruction) => ($instruction['type'] ?? null) === 'passage');
     }
 }
