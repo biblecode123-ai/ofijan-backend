@@ -12,6 +12,8 @@ class QuestionResource extends JsonResource
             'id' => $this->id,
             'question_text' => $this->question_text,
             'question_image' => $this->question_image,
+            'visualization_type' => $this->visualization_type,
+            'visualization_data' => $this->visualization_data,
             'question_type' => $this->question_type,
             'topic_id' => $this->topic_id,
             'sub_topic_id' => $this->sub_topic_id,
@@ -46,6 +48,9 @@ class QuestionResource extends JsonResource
                     'id' => $this->passage->id,
                     'title' => $this->passage->title,
                     'content' => $this->passage->content,
+                    'instructions' => $this->passage->relationLoaded('instructions')
+                        ? $this->passage->instructions->where('is_active', true)->sortBy('order_index')->pluck('content')->filter()->values()
+                        : [],
                 ];
             }),
 
