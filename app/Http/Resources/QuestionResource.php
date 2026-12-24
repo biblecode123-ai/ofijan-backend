@@ -69,17 +69,27 @@ class QuestionResource extends JsonResource
             'difficulty_index' => $this->difficulty_index,
             'difficulty_level' => $this->difficulty_level,
 
-            'options' => $this->whenLoaded('options', function () {
-                return $this->options->map(function ($option) {
-                    return [
+            'options' => $this->whenLoaded('options', function () use ($request) {
+                return $this->options->map(function ($option) use ($request) {
+                    $data = [
                         'id' => $option->id,
                         'option_text' => $option->option_text,
-                        'is_correct' => $option->is_correct,
                     ];
+                    // Correct-answer metadata is never sent to student/public clients.
+                    if ($this->shouldIncludeAnswer($request)) {
+                        $data['is_correct'] = (bool) $option->is_correct;
+                    }
+                    return $data;
                 });
             }),
 
-            'matching_pairs' => $this->whenLoaded('matchingPairs', function () {
+            'matching_pairs' => $this->whenLoaded('matchingPairs', function () use ($request) {
+                // A paired row exposes the answer mapping. Only privileged editors
+                // receive this representation; student attempts must use the
+                // shuffled, answer-key-free matching payload.
+                if (! $this->shouldIncludeAnswer($request)) {
+                    return [];
+                }
                 return $this->matchingPairs->map(function ($pair) {
                     return [
                         'id' => $pair->id,
@@ -157,8 +167,10 @@ class QuestionResource extends JsonResource
             'option_count' => $this->whenLoaded('options', function () {
                 return $this->options->count();
             }),
-            'correct_option_count' => $this->whenLoaded('options', function () {
-                return $this->options->where('is_correct', true)->count();
+            'correct_option_count' => $this->whenLoaded('options', function () use ($request) {
+                return $this->shouldIncludeAnswer($request)
+                    ? $this->options->where('is_correct', true)->count()
+                    : null;
             }),
             'question_type_label' => $this->getQuestionTypeLabel(),
             'approval_status' => $this->getApprovalStatus(),
