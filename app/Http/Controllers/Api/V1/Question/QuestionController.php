@@ -200,7 +200,7 @@ class QuestionController extends BaseController
             'approved' => 'nullable|boolean',
             'images' => 'nullable|array',
             'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
-            'images_data' => 'nullable|array',
+            'images_data' => 'nullable|array|max:20',
             'images_data.*' => 'required|string|max:7000000',
             'images_keep' => 'nullable|array',
             'images_keep.*' => 'string|max:1024',
@@ -216,7 +216,7 @@ class QuestionController extends BaseController
             'matching_data.right_options.*.text' => 'required_with:matching_data|string',
             'images' => 'nullable|array',
             'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
-            'images_data' => 'nullable|array',
+            'images_data' => 'nullable|array|max:20',
             'images_data.*' => 'required|string|max:7000000',
             'images_keep' => 'nullable|array',
             'images_keep.*' => 'string|max:1024',
@@ -1702,7 +1702,9 @@ class QuestionController extends BaseController
                 if ($keep->contains($image->image_url)) {
                     return;
                 }
-                Storage::disk('public')->delete($image->image_url);
+                if (! preg_match('/^https?:\\/\\//i', (string) $image->image_url)) {
+                    Storage::disk('public')->delete($image->image_url);
+                }
                 $image->delete();
             });
         }
