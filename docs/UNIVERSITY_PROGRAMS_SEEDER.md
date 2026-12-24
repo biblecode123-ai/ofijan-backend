@@ -44,7 +44,7 @@ php artisan db:seed --class=UniversityProgramsSeeder
 The AAU Registrar's live Academic Program List publishes study level and admission type. The seeder now fills modes only for the subset of the 68 admissions-directory entries that can be matched confidently to an undergraduate Registrar entry. The mapping intentionally excludes names whose current and 2024 variants publish different admission types, entries with blank admission types, and ambiguous Commerce/CoBE variants. These unmatched rows remain null until individually reconciled.
 
 - Source: https://portal.aau.edu.et/Web/ProgramList
-- The Registrar's labels are retained as published: `Regular`, `Extension`, and `Summer-In-Service` (where later verified).
+- The Registrar's `Regular` and `Extension` labels are retained. `Summer-In-Service` is intentionally excluded for now: the application model currently allows `Summer` but not `Summer-In-Service`, and this PR does not silently rename one delivery type to another.
 - Existing non-empty `study_modes` values are preserved as potentially administrator-maintained data; a separate reviewed reconciliation is required to change them.
 - This is partial study-mode coverage, not a claim that all 68 programs have been reconciled or that every listed program is accepting applications in the current intake.
 
