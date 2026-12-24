@@ -49,7 +49,9 @@ class InstructionController extends BaseController
             return response()->json($validator->errors(), 422);
         }
 
-        $instruction = Instruction::create($request->all());
+        $data = $validator->validated();
+        $data['content'] = ExamContentSanitizer::clean($data['content']);
+        $instruction = Instruction::create($data);
 
         return response()->json($instruction, 201);
     }
@@ -74,7 +76,11 @@ class InstructionController extends BaseController
             return response()->json($validator->errors(), 422);
         }
 
-        $instruction->update($request->all());
+        $data = $validator->validated();
+        if (array_key_exists('content', $data)) {
+            $data['content'] = ExamContentSanitizer::clean($data['content']);
+        }
+        $instruction->update($data);
 
         return response()->json($instruction);
     }
