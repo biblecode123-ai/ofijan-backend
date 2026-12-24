@@ -65,7 +65,7 @@ class StudentAnswerController extends BaseController
         }
 
         try {
-            $question = Question::with('options')->findOrFail($request->question_id);
+            $question = Question::with(['options', 'matchingPairs'])->findOrFail($request->question_id);
         } catch (\Exception $e) {
             return $this->notFoundResponse('Question not found');
         }
@@ -148,9 +148,29 @@ class StudentAnswerController extends BaseController
                 $isCorrect = ($studentAnswer === $correct);
             }
         } elseif ($question->question_type === 'matching') {
-            $correctAnswer = $question->answer;
-            $studentAnswer = $request->answer_text ?? '';
-            $isCorrect = ($studentAnswer === $question->answer);
+            $studentAnswer = (string) ($request->answer_text ?? '');
+            $submittedMatches = json_decode($studentAnswer, true);
+            $pairs = $question->matchingPairs;
+            if (is_array($submittedMatches) && $pairs->isNotEmpty()) {
+                $correctAnswer = $pairs->mapWithKeys(fn ($pair) => [
+                    trim($pair->left_item) => trim($pair->right_item),
+                ])->all();
+                $correctCount = 0;
+                foreach ($pairs as $pair) {
+                    $selectedText = $submittedMatches[trim($pair->left_item)] ?? null;
+                    if ($selectedText !== null
+                        && strtolower(trim((string) $selectedText)) === strtolower(trim((string) $pair->right_item))) {
+                        $correctCount++;
+                    }
+                }
+                $isCorrect = $correctCount === $pairs->count();
+                $pointsEarned = $pairs->count() > 0
+                    ? (int) round(($correctCount / $pairs->count()) * $questionPoints)
+                    : 0;
+            } else {
+                $correctAnswer = $question->answer;
+                $isCorrect = ($studentAnswer === $question->answer);
+            }
         }
 
         $questionPoints = $question->points ?? 1;
@@ -170,6 +190,7 @@ class StudentAnswerController extends BaseController
             // study review and the option statistics stay coherent.
             'selected_option' => $request->selected_option ?? $request->answer_text,
             'selected_option_id' => $selectedOptionId,
+            'answer_text' => $request->answer_text,
             'is_correct' => $isCorrect,
             'points' => $pointsEarned,
             'answered_at' => now(),
