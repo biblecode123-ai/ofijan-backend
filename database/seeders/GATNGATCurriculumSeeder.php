@@ -13,16 +13,8 @@ class GATNGATCurriculumSeeder extends Seeder
     public function run(): void
     {
         DB::transaction(function (): void {
-            // Resolve the existing NGAT/GAT records. Never create a duplicate category,
-            // college, department, or user as a side effect of importing curriculum.
-            $category = DB::table('exam_categories')
-                ->where('slug', 'ngatgat')
-                ->first();
-
-            if (!$category) {
-                throw new RuntimeException("The existing NGAT/GAT exam category (slug: ngatgat) was not found.");
-            }
-
+            // Reuse the already-existing GAT college and NGAT/GAT department.
+            // Do not guess category IDs or create a parallel department.
             $college = DB::table('colleges')
                 ->whereRaw('LOWER(TRIM(name)) = ?', ['gat'])
                 ->orWhereRaw('LOWER(TRIM(abbreviation)) = ?', ['gat'])
@@ -40,27 +32,32 @@ class GATNGATCurriculumSeeder extends Seeder
                 })
                 ->first();
 
-            $departmentName = $department->name ?? 'NGAT/GAT';
+            if (!$department) {
+                throw new RuntimeException("The existing NGAT/GAT department was not found under the GAT college. Refusing to create a duplicate.");
+            }
+
+            // Keep the category already assigned to the existing department (ID 57 in
+            // the inspected database); never infer or hardcode an exam-category ID.
+            $category = DB::table('exam_categories')
+                ->where('id', $department->exam_category_id)
+                ->first();
+
+            if (!$category) {
+                throw new RuntimeException("The exam category linked to the existing NGAT/GAT department was not found.");
+            }
+
             $departmentValues = [
-                'college_id' => $college->id,
-                'name' => $departmentName,
                 'abbreviation' => 'NGAT/GAT',
-                'exam_category_id' => $category->id,
                 'description' => 'Comprehensive preparation curriculum for the Ethiopian Graduate Admission Test and National Graduate Admission Test.',
                 'updated_at' => now(),
                 'deleted_at' => null,
             ];
 
-            if ($department) {
-                DB::table('departments')
-                    ->where('id', $department->id)
-                    ->update(array_intersect_key($departmentValues, array_flip(Schema::getColumnListing('departments'))));
-                $departmentId = (int) $department->id;
-            } else {
-                $departmentValues['created_at'] = now();
-                $departmentValues = array_intersect_key($departmentValues, array_flip(Schema::getColumnListing('departments')));
-                $departmentId = (int) DB::table('departments')->insertGetId($departmentValues);
-            }
+            DB::table('departments')
+                ->where('id', $department->id)
+                ->update(array_intersect_key($departmentValues, array_flip(Schema::getColumnListing('departments'))));
+
+            $departmentId = (int) $department->id;
 
             // Schema-aware idempotent upsert. Matching soft-deleted curriculum rows
             // are restored; unrelated records and all questions remain untouched.
