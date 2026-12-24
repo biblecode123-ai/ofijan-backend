@@ -115,6 +115,8 @@ class StudentAnswerController extends BaseController
         $selectedOptionId = $request->input('selected_option_id');
         $rawChoice = $request->input('selected_option') ?? $request->input('answer_text');
         $chosenOption = null;
+        $questionPoints = $question->points ?? 1;
+        $pointsEarned = 0;
 
         if (in_array($question->question_type, ['multiple_choice', 'mcq', 'true_false'], true)) {
             $correctOption = $question->options->where('is_correct', true)->first();
@@ -173,9 +175,9 @@ class StudentAnswerController extends BaseController
             }
         }
 
-        $questionPoints = $question->points ?? 1;
-        
-        if ($isCorrect === true) {
+        if ($isCorrect === true && $question->question_type !== 'matching') {
+            $pointsEarned = $questionPoints;
+        } elseif ($isCorrect === true && $question->question_type === 'matching') {
             $pointsEarned = $questionPoints;
         }
 
