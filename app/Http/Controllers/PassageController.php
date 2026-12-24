@@ -91,7 +91,7 @@ class PassageController extends Controller
      */
     public function show($id)
     {
-        $passage = Passage::with(['questions.options', 'questions.topic'])->findOrFail($id);
+        $passage = Passage::with(['instructions', 'questions.options', 'questions.topic'])->findOrFail($id);
         return new PassageResource($passage);
     }
 
