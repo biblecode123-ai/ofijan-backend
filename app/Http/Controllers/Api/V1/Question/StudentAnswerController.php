@@ -34,7 +34,7 @@ class StudentAnswerController extends BaseController
             'question_id' => 'required|exists:questions,id',
             'selected_option' => 'nullable|string|max:500',
             'selected_option_id' => 'nullable|integer',
-            'answer_text' => 'nullable|string|max:1000',
+            'answer_text' => 'nullable|string|max:10000',
         ]);
 
         if ($validator->fails()) {
