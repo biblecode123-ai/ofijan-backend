@@ -80,7 +80,12 @@ class QuestionResource extends JsonResource
                 });
             }),
 
-            'matching_pairs' => $this->whenLoaded('matchingPairs', function () {
+            'matching_pairs' => $this->whenLoaded('matchingPairs', function ($request) use ($request) {
+                // A paired row exposes the correct mapping. Student clients
+                // receive the separately shuffled matching_data presentation.
+                if (! $this->shouldIncludeAnswer($request)) {
+                    return [];
+                }
                 return $this->matchingPairs->map(function ($pair) {
                     return [
                         'id' => $pair->id,
