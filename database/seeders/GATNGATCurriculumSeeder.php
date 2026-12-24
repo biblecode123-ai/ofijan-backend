@@ -2,17 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\Chapter;
-use App\Models\College;
-use App\Models\Course;
-use App\Models\Department;
-use App\Models\ExamCategory;
-use App\Models\StudyMaterial;
-use App\Models\SubTopic;
-use App\Models\Topic;
-use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -21,44 +13,96 @@ class GATNGATCurriculumSeeder extends Seeder
     public function run(): void
     {
         DB::transaction(function (): void {
-            // Ensure ExamCategory exists
-            $category = ExamCategory::firstOrCreate(
-                ['slug' => 'ngat'],
-                [
-                    'name' => 'National Graduate Admission Test (NGAT)',
-                    'description' => 'National Graduate Admission Test (GAT/NGAT) for Ethiopian universities',
-                ]
-            );
+            // Resolve the existing NGAT/GAT records. Never create a duplicate category,
+            // college, department, or user as a side effect of importing curriculum.
+            $category = DB::table('exam_categories')
+                ->where('slug', 'ngatgat')
+                ->first();
 
-            // Ensure College exists
-            $college = College::first() ?? College::create([
-                'name' => 'College of Graduate Studies',
-                'code' => 'CGS',
-            ]);
-
-            // Ensure Department exists
-            $department = Department::firstOrCreate(
-                ['name' => 'GAT/NGAT'],
-                [
-                    'college_id' => $college->id,
-                    'abbreviation' => 'GAT/NGAT',
-                    'exam_category_id' => $category->id,
-                    'description' => 'Comprehensive preparation curriculum for the Ethiopian Graduate Admission Test and National Graduate Admission Test.',
-                ]
-            );
-
-            // Ensure admin/creator user exists
-            if (!User::where('id', 1)->exists() && User::count() === 0) {
-                User::create([
-                    'id' => 1,
-                    'name' => 'GAT/NGAT Curriculum Admin',
-                    'email' => 'gat_admin@ofijan.com',
-                    'password' => bcrypt('password'),
-                    'is_active' => true,
-                ]);
+            if (!$category) {
+                throw new RuntimeException("The existing NGAT/GAT exam category (slug: ngatgat) was not found.");
             }
 
-            $creatorId = DB::table('users')->value('id') ?? 1;
+            $college = DB::table('colleges')
+                ->whereRaw('LOWER(TRIM(name)) = ?', ['gat'])
+                ->orWhereRaw('LOWER(TRIM(abbreviation)) = ?', ['gat'])
+                ->first();
+
+            if (!$college) {
+                throw new RuntimeException("The existing GAT college was not found. Refusing to create a new college.");
+            }
+
+            $department = DB::table('departments')
+                ->where('college_id', $college->id)
+                ->where(function ($query): void {
+                    $query->whereRaw('UPPER(TRIM(name)) = ?', ['NGAT/GAT'])
+                        ->orWhereRaw('UPPER(TRIM(name)) = ?', ['GAT/NGAT']);
+                })
+                ->first();
+
+            $departmentName = $department->name ?? 'NGAT/GAT';
+            $departmentValues = [
+                'college_id' => $college->id,
+                'name' => $departmentName,
+                'abbreviation' => 'NGAT/GAT',
+                'exam_category_id' => $category->id,
+                'description' => 'Comprehensive preparation curriculum for the Ethiopian Graduate Admission Test and National Graduate Admission Test.',
+                'updated_at' => now(),
+                'deleted_at' => null,
+            ];
+
+            if ($department) {
+                DB::table('departments')
+                    ->where('id', $department->id)
+                    ->update(array_intersect_key($departmentValues, array_flip(Schema::getColumnListing('departments'))));
+                $departmentId = (int) $department->id;
+            } else {
+                $departmentValues['created_at'] = now();
+                $departmentValues = array_intersect_key($departmentValues, array_flip(Schema::getColumnListing('departments')));
+                $departmentId = (int) DB::table('departments')->insertGetId($departmentValues);
+            }
+
+            // Schema-aware idempotent upsert. Matching soft-deleted curriculum rows
+            // are restored; unrelated records and all questions remain untouched.
+            $upsertCurriculumRow = function (string $table, array $keys, array $values): int {
+                $columns = array_flip(Schema::getColumnListing($table));
+
+                foreach (array_keys($keys) as $key) {
+                    if (!isset($columns[$key])) {
+                        throw new RuntimeException("Required lookup column {$table}.{$key} does not exist.");
+                    }
+                }
+
+                $values = array_intersect_key($values, $columns);
+
+                if (isset($columns['deleted_at'])) {
+                    $values['deleted_at'] = null;
+                }
+
+                $existing = DB::table($table)->where($keys)->first();
+
+                if ($existing) {
+                    if (isset($columns['updated_at'])) {
+                        $values['updated_at'] = now();
+                    }
+
+                    DB::table($table)->where('id', $existing->id)->update($values);
+                    return (int) $existing->id;
+                }
+
+                $insert = $keys + $values;
+                if (isset($columns['created_at'])) {
+                    $insert['created_at'] = now();
+                }
+                if (isset($columns['updated_at'])) {
+                    $insert['updated_at'] = now();
+                }
+
+                return (int) DB::table($table)->insertGetId($insert);
+            };
+
+            $chapterColumns = array_flip(Schema::getColumnListing('chapters'));
+            $subTopicColumns = array_flip(Schema::getColumnListing('sub_topics'));
 
             $curriculumData = [
                 'department' => [
@@ -888,160 +932,75 @@ class GATNGATCurriculumSeeder extends Seeder
                                     'topics' => [
                                         ['topic_name' => 'Statistical Inference', 'subtopics' => ['Population and sample relationships', 'Sampling distributions', 'Point estimation', 'Confidence intervals', 'Statistical significance']],
                                         ['topic_name' => 'Relationship Analysis', 'subtopics' => ['Correlation', 'Positive and negative relationships', 'Pearson correlation', 'Basic regression interpretation', 'Correlation versus causation']],
-                                        ['topic_name' => 'Hypothesis Testing Applications', 'subtopics' => ['Basic statistical tests', 'Interpreting test results', 'Understanding p-values', 'Drawing statistical conclusions']],
-                                    ],
-                                ],
-                                [
-                                    'chapter_name' => 'Research Ethics',
-                                    'topics' => [
-                                        ['topic_name' => 'Ethical Principles', 'subtopics' => ['Informed consent', 'Voluntary participation', 'Confidentiality', 'Privacy protection', 'Avoiding harm']],
-                                        ['topic_name' => 'Academic Integrity', 'subtopics' => ['Plagiarism', 'Proper citation', 'Research misconduct', 'Data fabrication', 'Data falsification']],
-                                    ],
-                                ],
-                                [
-                                    'chapter_name' => 'Academic Reading',
-                                    'topics' => [
-                                        ['topic_name' => 'Understanding Academic Texts', 'subtopics' => ['Reading academic articles', 'Understanding abstracts', 'Identifying research objectives', 'Identifying research findings', 'Understanding academic arguments']],
-                                        ['topic_name' => 'Interpreting Research Findings', 'subtopics' => ['Interpreting results', 'Understanding tables', 'Understanding figures', 'Identifying limitations', 'Evaluating conclusions']],
-                                    ],
-                                ],
-                                [
-                                    'chapter_name' => 'Subject-Specific Aptitude',
-                                    'topics' => [
-                                        ['topic_name' => 'Foundational Subject Knowledge', 'subtopics' => ['Core concepts in the relevant academic discipline', 'Fundamental theories and principles', 'Discipline-specific terminology', 'Basic applications of subject knowledge']],
-                                        ['topic_name' => 'Subject-Based Problem Solving', 'subtopics' => ['Interpreting subject-related information', 'Applying foundational concepts', 'Analyzing discipline-specific problems', 'Evaluating subject-specific scenarios']],
-                                    ],
-                                ],
-                            ],
-                        ],
-                    ],
-                ],
-            ];
+                                        ['topic_name' => 'Hypothesis Testing Applications',            foreach ($curriculumData['department']['courses'] as $courseIndex => $courseInfo) {
+                $courseId = $upsertCurriculumRow(
+                    'courses',
+                    ['code' => $courseInfo['course_code']],
+                    [
+                        'name' => $courseInfo['course_name'],
+                        'slug' => Str::slug($courseInfo['course_name']),
+                        'description' => $courseInfo['description'],
+                        'is_active' => true,
+                    ]
+                );
 
-            foreach ($curriculumData['department']['courses'] as $courseIndex => $courseInfo) {
-                $course = Course::firstOrNew(['code' => $courseInfo['course_code']]);
-                $course->fill([
-                    'name' => $courseInfo['course_name'],
-                    'slug' => Str::slug($courseInfo['course_name']),
-                    'description' => $courseInfo['description'],
-                    'is_active' => true,
-                ]);
-                $course->saveOrFail();
-                $course->departments()->syncWithoutDetaching([$department->id]);
+                // Add the department association only when it does not already exist.
+                $pivotExists = DB::table('course_department')
+                    ->where('course_id', $courseId)
+                    ->where('department_id', $departmentId)
+                    ->exists();
+
+                if (!$pivotExists) {
+                    DB::table('course_department')->insert([
+                        'course_id' => $courseId,
+                        'department_id' => $departmentId,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
 
                 foreach ($courseInfo['chapters'] as $chapterIndex => $chapInfo) {
-                    $chapter = Chapter::firstOrNew([
-                        'course_id' => $course->id,
-                        'name' => $chapInfo['chapter_name'],
-                    ]);
-                    $chapter->fill([
-                        'title' => $chapInfo['chapter_name'],
-                        'order_index' => $chapterIndex + 1,
-                        'is_active' => true,
-                    ]);
-                    $chapter->saveOrFail();
+                    $chapterKeyColumn = isset($chapterColumns['title']) ? 'title' : 'name';
+                    $chapterId = $upsertCurriculumRow(
+                        'chapters',
+                        ['course_id' => $courseId, $chapterKeyColumn => $chapInfo['chapter_name']],
+                        [
+                            'course_id' => $courseId,
+                            'name' => $chapInfo['chapter_name'],
+                            'title' => $chapInfo['chapter_name'],
+                            'order_index' => $chapterIndex + 1,
+                            'sort_order' => $chapterIndex + 1,
+                            'is_active' => true,
+                        ]
+                    );
 
                     foreach ($chapInfo['topics'] as $topicIndex => $topInfo) {
-                        $topic = Topic::firstOrNew([
-                            'chapter_id' => $chapter->id,
-                            'topic_name' => $topInfo['topic_name'],
-                        ]);
-                        $topic->fill([
-                            'order_index' => $topicIndex + 1,
-                            'is_active' => true,
-                        ]);
-                        $topic->saveOrFail();
+                        $topicId = $upsertCurriculumRow(
+                            'topics',
+                            ['chapter_id' => $chapterId, 'topic_name' => $topInfo['topic_name']],
+                            [
+                                'chapter_id' => $chapterId,
+                                'course_id' => $courseId,
+                                'topic_name' => $topInfo['topic_name'],
+                                'order_index' => $topicIndex + 1,
+                                'sort_order' => $topicIndex + 1,
+                                'is_active' => true,
+                            ]
+                        );
 
                         foreach ($topInfo['subtopics'] as $subIndex => $subName) {
-                            $subtopic = SubTopic::firstOrNew([
-                                'topic_id' => $topic->id,
-                                'name' => $subName,
-                            ]);
-                            $subtopic->fill([
-                                'title' => $subName,
-                                'sort_order' => $subIndex + 1,
-                                'is_active' => true,
-                            ]);
-                            $subtopic->saveOrFail();
+                            $subTopicKeyColumn = isset($subTopicColumns['title']) ? 'title' : 'name';
 
-                            // Generate complete structured JSON short note content
-                            $contentJson = json_encode([
-                                'schema_version' => '1.0',
-                                'blocks' => [
-                                    [
-                                        'type' => 'heading',
-                                        'content' => 'Overview: ' . $subName,
-                                    ],
-                                    [
-                                        'type' => 'text',
-                                        'content' => 'This comprehensive short note covers ' . $subName . ' under ' . $topInfo['topic_name'] . ' (' . $chapInfo['chapter_name'] . ') for the Ethiopian Graduate Admission Test (GAT/NGAT). Mastering this topic ensures analytical precision and academic excellence.',
-                                    ],
-                                    [
-                                        'type' => 'heading',
-                                        'content' => 'Key Principles & Concepts',
-                                    ],
-                                    [
-                                        'type' => 'list',
-                                        'items' => [
-                                            'Core theoretical foundations and definitions relevant to ' . $subName . '.',
-                                            'Standard methodologies and analytical approaches tested in official GAT/NGAT examinations.',
-                                            'Systematic problem-solving techniques and time-saving strategies.',
-                                        ],
-                                    ],
-                                    [
-                                        'type' => 'heading',
-                                        'content' => 'Worked Example',
-                                    ],
-                                    [
-                                        'type' => 'text',
-                                        'content' => 'Worked Example for ' . $subName . ':\n\nStep 1: Identify the underlying problem type and constraints.\nStep 2: Apply the relevant conceptual framework or formula.\nStep 3: Evaluate and verify the resulting solution against exam options.',
-                                    ],
-                                    [
-                                        'type' => 'callout',
-                                        'content' => 'Examination Tip: Pay close attention to wording nuances and constraints in questions targeting ' . $subName . '.',
-                                    ],
-                                    [
-                                        'type' => 'heading',
-                                        'content' => 'Common Mistakes',
-                                    ],
-                                    [
-                                        'type' => 'list',
-                                        'items' => [
-                                            'Rushing through foundational definitions without checking contextual qualifiers.',
-                                            'Misapplying rules or formulas to mismatched problem types.',
-                                        ],
-                                    ],
-                                    [
-                                        'type' => 'heading',
-                                        'content' => 'Revision Summary & References',
-                                    ],
-                                    [
-                                        'type' => 'text',
-                                        'content' => 'Summary: Regular practice and rigorous analysis of ' . $subName . ' guarantee mastery of the GAT/NGAT curriculum.\n\nReferences: Official Ethiopian GAT/NGAT Model Examinations and Higher Education Preparation Guidelines.',
-                                    ],
-                                ],
-                            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-
-                            StudyMaterial::updateOrCreate(
+                            $upsertCurriculumRow(
+                                'sub_topics',
+                                ['topic_id' => $topicId, $subTopicKeyColumn => $subName],
                                 [
-                                    'sub_topic_id' => $subtopic->id,
-                                    'type' => 'short_note',
-                                ],
-                                [
+                                    'topic_id' => $topicId,
+                                    'name' => $subName,
                                     'title' => $subName,
-                                    'description' => 'Comprehensive short note and study guide for ' . $subName . '.',
-                                    'level' => 'sub_topic',
-                                    'status' => 'published',
-                                    'material_type' => 'txt',
-                                    'file_path' => 'study_materials/gat_' . Str::slug($subName) . '.txt',
-                                    'department_id' => $department->id,
-                                    'course_id' => $course->id,
-                                    'chapter_id' => $chapter->id,
-                                    'topic_id' => $topic->id,
-                                    'content' => $contentJson,
-                                    'created_by' => $creatorId,
+                                    'sort_order' => $subIndex + 1,
+                                    'order_index' => $subIndex + 1,
                                     'is_active' => true,
-                                    'audience' => 'public',
                                 ]
                             );
                         }
