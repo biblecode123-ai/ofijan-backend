@@ -12,6 +12,13 @@ class QuestionResource extends JsonResource
             'id' => $this->id,
             'question_text' => $this->question_text,
             'question_image' => $this->question_image,
+            'question_image_url' => $this->question_image
+                ? (preg_match('/^https?:\\/\\//i', (string) $this->question_image)
+                    ? $this->question_image
+                    : asset('storage/'.ltrim((string) $this->question_image, '/')))
+                : null,
+            'visualization_type' => $this->visualization_type,
+            'visualization_data' => $this->visualization_data,
             'question_type' => $this->question_type,
             'topic_id' => $this->topic_id,
             'sub_topic_id' => $this->sub_topic_id,
@@ -75,7 +82,10 @@ class QuestionResource extends JsonResource
                 });
             }),
 
-            'matching_pairs' => $this->whenLoaded('matchingPairs', function () {
+            'matching_pairs' => $this->whenLoaded('matchingPairs', function () use ($request) {
+                if (! $this->shouldIncludeAnswer($request)) {
+                    return [];
+                }
                 return $this->matchingPairs->map(function ($pair) {
                     return [
                         'id' => $pair->id,
@@ -130,7 +140,9 @@ class QuestionResource extends JsonResource
                 return $this->images->map(function ($image) {
                     return [
                         'id' => $image->id,
-                        'url' => asset('storage/'.$image->image_url),
+                        'url' => preg_match('/^https?:\\/\\//i', (string) $image->image_url)
+                            ? $image->image_url
+                            : asset('storage/'.ltrim((string) $image->image_url, '/')),
                         'image_url' => $image->image_url,
                         'sort_order' => $image->sort_order,
                     ];
