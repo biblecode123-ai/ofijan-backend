@@ -350,32 +350,9 @@ class QuestionResource extends JsonResource
      */
     private function getInstructions()
     {
-        $instructions = collect();
+        $exam = $this->resource->relationLoaded('exam') ? $this->resource->exam : null;
 
-        // 1. Question-level instructions
-        if ($this->instructions) {
-            $instructions = $instructions->concat($this->instructions);
-        }
-
-        // 2. Passage-level instructions
-        if ($this->whenLoaded('passage') && $this->passage && $this->passage->instructions) {
-            $instructions = $instructions->concat($this->passage->instructions);
-        }
-
-        // 3. Group-level instructions
-        if ($this->whenLoaded('group') && $this->group && $this->group->instructions) {
-            $instructions = $instructions->concat($this->group->instructions);
-        }
-
-        return $instructions->map(function ($instruction) {
-            return [
-                'id' => $instruction->id,
-                'content' => $instruction->content,
-                'type' => $instruction->type,
-                'order_index' => $instruction->order_index,
-                // Adding context info helps the frontend render it correctly
-                'context_type' => $instruction->context_type, 
-            ];
-        })->values();
+        return app(\App\Services\InstructionService::class)
+            ->getMergedInstructions($this->resource, $exam);
     }
 }
