@@ -18,7 +18,9 @@ class GATVerbalReasoningSeeder extends Seeder
     public function run(): void
     {
         DB::transaction(function (): void {
-            $department = Department::where('code', 'GAT')->first();
+            $department = Department::where('name', 'Graduate Admission Test (GAT)')->first()
+                ?? Department::where('abbreviation', 'GAT')->first();
+
             if (!$department) {
                 throw new RuntimeException('GAT Department not found. Run GATShortNotesSeeder first.');
             }

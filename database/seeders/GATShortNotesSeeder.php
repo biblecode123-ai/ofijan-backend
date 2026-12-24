@@ -22,9 +22,8 @@ class GATShortNotesSeeder extends Seeder
             );
 
             $department = Department::firstOrCreate(
-                ['code' => 'GAT'],
+                ['name' => 'Graduate Admission Test (GAT)'],
                 [
-                    'name' => 'Graduate Admission Test (GAT)',
                     'abbreviation' => 'GAT',
                     'exam_category_id' => $category->id,
                     'description' => 'National Graduate Admission Test preparation department covering Verbal, Quantitative, and Analytical reasoning.',
