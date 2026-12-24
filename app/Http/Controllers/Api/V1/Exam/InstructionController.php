@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Exam;
 
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\Instruction;
+use App\Services\Exam\ExamContentSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
