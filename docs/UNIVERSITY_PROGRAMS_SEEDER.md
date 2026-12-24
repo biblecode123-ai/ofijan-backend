@@ -35,14 +35,19 @@ The first research batch includes official program pages for:
 |---|---|
 | Addis Ababa University | https://admission.aau.edu.et/UndergraduateProgramsOnly |
 | Addis Ababa Science & Technology University | https://www.aastu.edu.et/registrar/ |
-| Adama Science and Technology University | https://www.astu.edu.et/index.php/24-academics |
 | Haramaya University | https://www.haramaya.edu.et/freshmandirectorate/academic-program/freshman-undergraduate-academic-programs/ |
-| Arba Minch University | https://www.amu.edu.et/en/programs |
+| Arba Minch University | https://www.amu.edu.et/en/academic-programs and the university's faculty/college program pages |
 
-The source pages have different publication dates and coverage. In particular,
-some pages list undergraduate programs only, and the Arba Minch catalogue is a
-conservative subset drawn from the university's published program pages. The
-catalogue is therefore a **verified first batch**, not a claim that every
+The source pages have different publication dates and coverage. The Addis Ababa
+University admissions page advertises 68 undergraduate programs; the current
+dataset transcribes only the programs captured in this first source review, so
+it must not be treated as the complete 68-program list yet. The Arba Minch
+catalogue is a conservative subset from current faculty/college pages. Adama
+Science and Technology University is intentionally not included yet because
+the accessible university program catalogue is dated 2017; it needs a current
+registrar/admissions source before its offerings are marked active.
+
+The catalogue is therefore a **verified first batch**, not a claim that every
 program at these institutions or every institution in Ofijan has been covered.
 
 Before describing the database as complete, research and add the remaining
