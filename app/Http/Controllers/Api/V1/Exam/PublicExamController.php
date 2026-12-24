@@ -884,7 +884,8 @@ class PublicExamController extends BaseController
      */
     private function stableMatchingDisplayId(int $examId, int $questionId, string $side, int $index): int
     {
-        return (int) hexdec(substr(hash('sha256', $examId.':'.$questionId.':'.$side.':'.$index), 0, 8));
+        $id = (int) hexdec(substr(hash('sha256', $examId.':'.$questionId.':'.$side.':'.$index), 0, 7)) + 1;
+        return $side === 'right' ? -$id : $id;
     }
 
 }
