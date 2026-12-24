@@ -11,6 +11,13 @@ on:
       - "app/Http/Controllers/Api/V1/Question/QuestionController.php"
       - "app/Http/Controllers/Api/V1/Question/StudentAnswerController.php"
       - "app/Http/Controllers/Api/V1/Exam/RealExamAttemptController.php"
+      - "app/Http/Controllers/Api/V1/Exam/ExamSectionController.php"
+      - "app/Http/Controllers/Api/V1/Exam/InstructionController.php"
+      - "app/Http/Controllers/Api/V1/Question/PassageController.php"
+      - "app/Http/Controllers/ExamController.php"
+      - "app/Http/Controllers/PassageController.php"
+      - "app/Http/Controllers/InstructionController.php"
+      - "app/Http/Controllers/TeacherExamController.php"
       - "app/Models/StudentAnswer.php"
       - "tests/Unit/Exam/ExamContentSanitizerTest.php"
       - ".github/workflows/question-content-tests.yml"
@@ -43,6 +50,13 @@ jobs:
           php -l app/Http/Controllers/Api/V1/Question/QuestionController.php
           php -l app/Http/Controllers/Api/V1/Question/StudentAnswerController.php
           php -l app/Http/Controllers/Api/V1/Exam/RealExamAttemptController.php
+          php -l app/Http/Controllers/Api/V1/Exam/ExamSectionController.php
+          php -l app/Http/Controllers/Api/V1/Exam/InstructionController.php
+          php -l app/Http/Controllers/Api/V1/Question/PassageController.php
+          php -l app/Http/Controllers/ExamController.php
+          php -l app/Http/Controllers/PassageController.php
+          php -l app/Http/Controllers/InstructionController.php
+          php -l app/Http/Controllers/TeacherExamController.php
           php -l app/Models/StudentAnswer.php
           php -l tests/Unit/Exam/ExamContentSanitizerTest.php
 
