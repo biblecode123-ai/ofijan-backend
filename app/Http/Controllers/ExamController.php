@@ -1068,7 +1068,7 @@ class ExamController extends Controller
                         // visible content; no answer-key exposure.
                         'instructions' => app(\App\Services\InstructionService::class)
                             ->getMergedInstructions($question, $exam)
-                            ->reject(fn ($instruction) => in_array($instruction['type'] ?? null, ['global', 'exam'], true))
+                            ->reject(fn ($instruction) => in_array($instruction['type'] ?? null, ['global', 'exam', 'passage'], true))
                             ->values()
                             ->all(),
                         'passage' => $question->passage ? [
