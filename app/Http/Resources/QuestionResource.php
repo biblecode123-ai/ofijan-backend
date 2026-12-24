@@ -236,11 +236,11 @@ class QuestionResource extends JsonResource
                         'requires_options' => in_array($this->question_type, ['multiple_choice', 'true_false']),
                     ],
                     'topic_info' => $this->whenLoaded('topic'),
-                    'options_info' => $this->whenLoaded('questionOptions', function () {
+                    'options_info' => $this->whenLoaded('questionOptions', function () use ($request) {
                         return [
                             'has_options' => $this->questionOptions->isNotEmpty(),
                             'total_options' => $this->questionOptions->count(),
-                            'correct_options' => $this->shouldIncludeAnswer(request())
+                            'correct_options' => $this->shouldIncludeAnswer($request)
                                 ? $this->questionOptions->where('is_correct', true)->count()
                                 : null,
                         ];
