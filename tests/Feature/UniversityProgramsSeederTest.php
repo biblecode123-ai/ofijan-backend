@@ -124,6 +124,36 @@ class UniversityProgramsSeederTest extends TestCase
             'AAU admissions page currently publishes 68 entries, including two freshman streams.'
         );
 
+        $this->assertSame(
+            66,
+            UniversityProgram::query()->where('university_id', $aau->id)->whereNotNull('college')->count(),
+            'All 66 degree programs should have a verified academic-unit mapping.'
+        );
+
+        $this->assertSame(
+            2,
+            UniversityProgram::query()->where('university_id', $aau->id)->whereNull('college')->count(),
+            'The two freshman placement streams must remain unassigned rather than being given an invented college.'
+        );
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $aau->id,
+            'name' => 'Doctor of Medicine',
+            'college' => 'College of Health Sciences',
+        ]);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $aau->id,
+            'name' => 'Accounting and Finance',
+            'college' => 'College of Business and Economics',
+        ]);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $aau->id,
+            'name' => 'Exercise and Sport Science',
+            'college' => 'College of Education and Language Studies',
+        ]);
+
         $this->assertDatabaseHas('university_programs', [
             'university_id' => $aau->id,
             'name' => 'Natural Science Freshman Program',
