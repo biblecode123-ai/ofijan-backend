@@ -181,7 +181,7 @@ class RealExamAttemptController extends BaseController
                 'visualization_data' => $q->visualization_data,
                 'instructions'  => app(\App\Services\InstructionService::class)
                     ->getMergedInstructions($q, $fresh->exam)
-                    ->reject(fn ($instruction) => in_array($instruction['type'] ?? null, ['global', 'exam'], true))
+                    ->reject(fn ($instruction) => in_array($instruction['type'] ?? null, ['global', 'exam', 'passage'], true))
                     ->pluck('content')
                     ->filter()
                     ->implode("\n"),
