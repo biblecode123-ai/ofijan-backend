@@ -1344,6 +1344,34 @@ class ExamController extends Controller
                     ] : null,
                 ];
 
+                if ($question->question_type === 'matching') {
+                    $pairs = $question->matchingPairs;
+                    if ($isAdminOrTeacher) {
+                        $questionData['matching_data'] = $question->matching_data ?: [
+                            'left_items' => $pairs->map(fn ($pair) => [
+                                'id' => $pair->id,
+                                'text' => $pair->left_item,
+                                'correct_option_id' => $pair->id,
+                            ])->values(),
+                            'right_options' => $pairs->map(fn ($pair) => [
+                                'id' => $pair->id,
+                                'text' => $pair->right_item,
+                            ])->values(),
+                        ];
+                    } elseif ($pairs->isNotEmpty()) {
+                        $questionData['matching_data'] = [
+                            'left_items' => $pairs->values()->map(fn ($pair, $index) => [
+                                'id' => $index + 1,
+                                'text' => $pair->left_item,
+                            ])->values(),
+                            'right_options' => $pairs->values()->map(fn ($pair, $index) => [
+                                'id' => $index + 1,
+                                'text' => $pair->right_item,
+                            ])->shuffle()->values(),
+                        ];
+                    }
+                }
+
                 // SECURITY: Only include answer/explanation for admin/teacher context
                 if ($isAdminOrTeacher) {
                     $questionData['answer'] = $question->answer;
@@ -1366,6 +1394,10 @@ class ExamController extends Controller
                     'is_active' => $exam->is_active,
                     'is_premium' => $exam->is_premium,
                     'audience' => $exam->audience ?? 'public',
+                    'general_instructions' => (function () use ($exam) {
+                        $sets = app(\App\Services\InstructionService::class)->getExamInstructions($exam);
+                        return collect($sets['global'] ?? [])->merge($sets['exam'] ?? [])->pluck('content')->filter()->implode("\n") ?: null;
+                    })(),
                     'password' => $exam->password ? true : false,
                     'category' => $exam->category,
                     'creator' => $exam->creator,
