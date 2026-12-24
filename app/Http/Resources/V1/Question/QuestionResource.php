@@ -137,20 +137,20 @@ class QuestionResource extends JsonResource
                     $leftItems = [];
                     $rightOptions = [];
                     foreach ($pairs->values() as $index => $pair) {
-                        $leftItems[] = ['id' => random_int(100000, 999999), 'text' => $pair->left_item];
-                        $rightOptions[] = ['id' => random_int(100000, 999999), 'text' => $pair->right_item];
+                        $leftItems[] = ['id' => $this->stableMatchingDisplayId('left', $index), 'text' => $pair->left_item];
+                        $rightOptions[] = ['id' => $this->stableMatchingDisplayId('right', $index), 'text' => $pair->right_item];
                     }
-                    $rightOptions = collect($rightOptions)->shuffle()->values();
+                    $rightOptions = collect($rightOptions)->sortBy('id')->values();
                     return ['left_items' => $leftItems, 'right_options' => $rightOptions];
                 }
 
                 if (is_array($this->matching_data)) {
                     $leftItems = collect($this->matching_data['left_items'] ?? [])
-                        ->map(fn ($item, $index) => ['id' => random_int(100000, 999999), 'text' => $item['text'] ?? ''])
+                        ->map(fn ($item, $index) => ['id' => $this->stableMatchingDisplayId('left', $index), 'text' => $item['text'] ?? ''])
                         ->values();
                     $rightOptions = collect($this->matching_data['right_options'] ?? [])
-                        ->map(fn ($item, $index) => ['id' => random_int(100000, 999999), 'text' => $item['text'] ?? ''])
-                        ->shuffle()
+                        ->map(fn ($item, $index) => ['id' => $this->stableMatchingDisplayId('right', $index), 'text' => $item['text'] ?? ''])
+                        ->sortBy('id')
                         ->values();
                     return ['left_items' => $leftItems, 'right_options' => $rightOptions];
                 }
@@ -258,4 +258,13 @@ class QuestionResource extends JsonResource
             ->getMergedInstructions($this->resource, $exam)
             ->reject(fn ($instruction) => ($instruction['type'] ?? null) === 'passage');
     }
+    /**
+     * Stable IDs keep student matching selections valid when the same question
+     * is fetched again, while independent sides prevent answer-key inference.
+     */
+    private function stableMatchingDisplayId(string $side, int $index): int
+    {
+        return (int) hexdec(substr(hash('sha256', $this->id.':'.$side.':'.$index), 0, 8));
+    }
+
 }
