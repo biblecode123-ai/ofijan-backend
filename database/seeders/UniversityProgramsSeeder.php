@@ -65,8 +65,8 @@ class UniversityProgramsSeeder extends Seeder
                 if ($existing) {
                     // Do not erase administrator-entered information with null
                     // values from a source that does not publish those details.
-                    foreach (['college', 'study_modes', 'duration_years', 'description'] as $field) {
-                        if ($values[$field] === null) {
+                    foreach (['college', 'study_modes', 'duration_years', 'description', 'admission_requirements'] as $field) {
+                        if ($values[$field] === null || ($field === 'college' && filled($existing->college))) {
                             unset($values[$field]);
                         }
                     }
@@ -106,7 +106,15 @@ class UniversityProgramsSeeder extends Seeder
     {
         return [
             'addis-ababa-university' => [
-                'source' => 'https://admission.aau.edu.et/UndergraduateProgramsOnly',
+                'sources' => [
+                    'https://admission.aau.edu.et/UndergraduateProgramsOnly',
+                    'https://portal.aau.edu.et/Web/ProgramList',
+                    'https://www.aau.edu.et/college/CSSAH/programs',
+                    'https://etd.aau.edu.et/communities/f3ac2098-dbda-4fb6-b6a7-dc32aff4384d',
+                    'https://etd.aau.edu.et/communities/d5c1aee8-3376-4872-911e-bf3d2360d647',
+                    'https://portal.aau.edu.et/Web/Announcement/List?instructionId=a5dafd43-0cf3-4d9c-8bbb-c946562368ea&studyLevel=Undergraduate',
+                    'https://www.aau.edu.et/wp-content/uploads/2023/09/Placement-of-First-Year-Students_2015_EntryV3.pdf',
+                ],
                 'verified_at' => '2026-12-24',
                 'programs' => $this->aauPrograms(),
             ],
@@ -133,6 +141,10 @@ class UniversityProgramsSeeder extends Seeder
                     'https://amu.edu.et/en/awti-water-supply-and-environmental-engineering',
                     'https://www.amu.edu.et/en/fece-academic-programs',
                     'https://www.amu.edu.et/en/awti-faculties/faculty-of-water-supply-and-environmental-engineering',
+                    'https://amu.edu.et/en/cssh-home',
+                    'https://www.amu.edu.et/en/home-dges',
+                    'https://amu.edu.et/en/about-amu',
+                    'https://www.amu.edu.et/en/academics/main-menu-schools/main-menu-schools-school-of-pedagogical-and-behavioural-sciences',
                 ],
                 'verified_at' => '2026-12-24',
                 'programs' => $this->amuPrograms(),
@@ -200,104 +212,141 @@ class UniversityProgramsSeeder extends Seeder
 
     private function aauPrograms(): array
     {
-        // Names transcribed from AAU's current admissions directory (68 entries).
-        // The two freshman streams are retained because AAU includes them in its
-        // published 68-program count; they are entry streams, not majors.
-        return $this->rows([
-            'Doctor of Medicine',
-            'Doctor of Dental Medicine (DMD)',
-            'Doctor of Veterinary Medicine (DVM)',
-            'Public Administration and Development Management',
-            'Mathematics',
-            'Logistics and Supply Chain Management',
-            'Marketing Management',
-            'Pharmacy',
-            'Construction Technology and Management',
-            'Management',
-            'Comprehensive Nursing',
-            'Mathematics Education',
-            'Educational Planning and Management',
-            'Natural Science Freshman Program',
-            'Information Systems',
-            'Business Administration and Information Systems',
-            'Social Science Freshman Program',
-            'Law',
-            'Chemistry Education',
-            'Amharic Language, Literature and Folklore',
-            'Medical Radiologic Technology',
-            'Broadcast and Multimedia Journalism',
-            'Ethiopian Sign Language and Interpretation',
-            'Biomedical Engineering',
-            'Geography Education',
-            'Sociology and Social Anthropology',
-            'Civics and Ethical Education',
-            'Arabic Language and Communication',
-            'English Education',
-            'Chemical Engineering',
-            'Geography and Environmental Studies',
-            'Medical Laboratory Sciences',
-            'History and Heritage Studies',
-            'Computer Science',
-            'Chemistry',
-            'Physical Education',
-            'Software Engineering and Computing Technology',
-            'Psychology',
-            'Physics Education',
-            'Amharic Language and Literature Education',
-            'Architecture',
-            'Special Needs and Inclusive Education',
-            'Afaan Oromoo and Literature Education',
-            'Social Work',
-            'History Education',
-            'Fine Arts',
-            'English Language and Literature',
-            'Economics',
-            'Urban Planning and Design',
-            'Physics',
-            'Midwifery',
-            'Anesthesia',
-            'Electrical and Computer Engineering',
-            'Public Relations and Strategic Communication',
-            'Statistics',
-            'Theatre and Film Arts',
-            'Music',
-            'Political Science and International Relations',
-            'Geology',
-            'Veterinary Science',
-            'Chinese Language',
-            'Exercise and Sport Science',
-            'Mechanical Engineering',
-            'Biology',
-            'Civil Engineering',
-            'Biology Education',
-            'Accounting and Finance',
+        // Names follow AAU's current 68-entry admissions directory. College
+        // values use current AAU academic-unit names and are cross-checked
+        // against Registrar program/placement pages and current college pages.
+        // Freshman streams are not degree programs and remain unassigned.
+        $programs = $this->rows([
+            'Doctor of Medicine', 'Doctor of Dental Medicine (DMD)',
+            'Doctor of Veterinary Medicine (DVM)', 'Public Administration and Development Management',
+            'Mathematics', 'Logistics and Supply Chain Management', 'Marketing Management',
+            'Pharmacy', 'Construction Technology and Management', 'Management',
+            'Comprehensive Nursing', 'Mathematics Education', 'Educational Planning and Management',
+            'Natural Science Freshman Program', 'Information Systems',
+            'Business Administration and Information Systems', 'Social Science Freshman Program',
+            'Law', 'Chemistry Education', 'Amharic Language, Literature and Folklore',
+            'Medical Radiologic Technology', 'Broadcast and Multimedia Journalism',
+            'Ethiopian Sign Language and Interpretation', 'Biomedical Engineering',
+            'Geography Education', 'Sociology and Social Anthropology', 'Civics and Ethical Education',
+            'Arabic Language and Communication', 'English Education', 'Chemical Engineering',
+            'Geography and Environmental Studies', 'Medical Laboratory Sciences',
+            'History and Heritage Studies', 'Computer Science', 'Chemistry', 'Physical Education',
+            'Software Engineering and Computing Technology', 'Psychology', 'Physics Education',
+            'Amharic Language and Literature Education', 'Architecture',
+            'Special Needs and Inclusive Education', 'Afaan Oromoo and Literature Education',
+            'Social Work', 'History Education', 'Fine Arts', 'English Language and Literature',
+            'Economics', 'Urban Planning and Design', 'Physics', 'Midwifery', 'Anesthesia',
+            'Electrical and Computer Engineering', 'Public Relations and Strategic Communication',
+            'Statistics', 'Theatre and Film Arts', 'Music',
+            'Political Science and International Relations', 'Geology', 'Veterinary Science',
+            'Chinese Language', 'Exercise and Sport Science', 'Mechanical Engineering',
+            'Biology', 'Civil Engineering', 'Biology Education', 'Accounting and Finance',
             'Afan Oromo, Literature and Communication',
         ]);
-    }
 
+        $collegeByProgram = [
+            'Law' => 'School of Law',
+            'Civics and Ethical Education' => 'College of Education and Language Studies',
+            'Doctor of Medicine' => 'College of Health Sciences',
+            'Doctor of Dental Medicine (DMD)' => 'College of Health Sciences',
+            'Pharmacy' => 'College of Health Sciences',
+            'Comprehensive Nursing' => 'College of Health Sciences',
+            'Medical Radiologic Technology' => 'College of Health Sciences',
+            'Medical Laboratory Sciences' => 'College of Health Sciences',
+            'Midwifery' => 'College of Health Sciences',
+            'Anesthesia' => 'College of Health Sciences',
+            'Doctor of Veterinary Medicine (DVM)' => 'College of Veterinary Medicine and Agriculture',
+            'Veterinary Science' => 'College of Veterinary Medicine and Agriculture',
+            'Public Administration and Development Management' => 'College of Business and Economics',
+            'Logistics and Supply Chain Management' => 'College of Business and Economics',
+            'Marketing Management' => 'College of Business and Economics',
+            'Management' => 'College of Business and Economics',
+            'Business Administration and Information Systems' => 'College of Business and Economics',
+            'Economics' => 'College of Business and Economics',
+            'Accounting and Finance' => 'College of Business and Economics',
+            'Mathematics' => 'College of Natural and Computational Sciences',
+            'Information Systems' => 'College of Natural and Computational Sciences',
+            'Computer Science' => 'College of Natural and Computational Sciences',
+            'Chemistry' => 'College of Natural and Computational Sciences',
+            'Physics' => 'College of Natural and Computational Sciences',
+            'Statistics' => 'College of Natural and Computational Sciences',
+            'Geology' => 'College of Natural and Computational Sciences',
+            'Biology' => 'College of Natural and Computational Sciences',
+            'Construction Technology and Management' => 'College of Technology and Built Environment',
+            'Biomedical Engineering' => 'College of Technology and Built Environment',
+            'Chemical Engineering' => 'College of Technology and Built Environment',
+            'Software Engineering and Computing Technology' => 'College of Technology and Built Environment',
+            'Architecture' => 'College of Technology and Built Environment',
+            'Urban Planning and Design' => 'College of Technology and Built Environment',
+            'Electrical and Computer Engineering' => 'College of Technology and Built Environment',
+            'Mechanical Engineering' => 'College of Technology and Built Environment',
+            'Civil Engineering' => 'College of Technology and Built Environment',
+            'Mathematics Education' => 'College of Education and Language Studies',
+            'Educational Planning and Management' => 'College of Education and Language Studies',
+            'Chemistry Education' => 'College of Education and Language Studies',
+            'Geography Education' => 'College of Education and Language Studies',
+            'English Education' => 'College of Education and Language Studies',
+            'Psychology' => 'College of Education and Language Studies',
+            'Physical Education' => 'College of Education and Language Studies',
+            'Physics Education' => 'College of Education and Language Studies',
+            'Amharic Language and Literature Education' => 'College of Education and Language Studies',
+            'Special Needs and Inclusive Education' => 'College of Education and Language Studies',
+            'Afaan Oromoo and Literature Education' => 'College of Education and Language Studies',
+            'History Education' => 'College of Education and Language Studies',
+            'Exercise and Sport Science' => 'College of Education and Language Studies',
+            'Biology Education' => 'College of Education and Language Studies',
+            'Amharic Language, Literature and Folklore' => 'College of Humanities, Language Studies, Journalism and Communication',
+            'Broadcast and Multimedia Journalism' => 'College of Humanities, Language Studies, Journalism and Communication',
+            'Ethiopian Sign Language and Interpretation' => 'College of Humanities, Language Studies, Journalism and Communication',
+            'Arabic Language and Communication' => 'College of Humanities, Language Studies, Journalism and Communication',
+            'English Language and Literature' => 'College of Humanities, Language Studies, Journalism and Communication',
+            'Chinese Language' => 'College of Humanities, Language Studies, Journalism and Communication',
+            'Afan Oromo, Literature and Communication' => 'College of Humanities, Language Studies, Journalism and Communication',
+            'Sociology and Social Anthropology' => 'College of Social Sciences, Arts and Humanities',
+            'Geography and Environmental Studies' => 'College of Social Sciences, Arts and Humanities',
+            'History and Heritage Studies' => 'College of Social Sciences, Arts and Humanities',
+            'Social Work' => 'College of Social Sciences, Arts and Humanities',
+            'Fine Arts' => 'College of Social Sciences, Arts and Humanities',
+            'Public Relations and Strategic Communication' => 'College of Social Sciences, Arts and Humanities',
+            'Theatre and Film Arts' => 'College of Social Sciences, Arts and Humanities',
+            'Music' => 'College of Social Sciences, Arts and Humanities',
+            'Political Science and International Relations' => 'College of Social Sciences, Arts and Humanities',
+        ];
+
+        foreach ($programs as &$program) {
+            $program['college'] = $collegeByProgram[$program['name']] ?? null;
+        }
+        unset($program);
+
+        return $programs;
+    }
 
     private function aastuPrograms(): array
     {
-        $programs = $this->rows([
-            'Architecture',
-            'Chemical Engineering',
-            'Civil Engineering',
-            'Electrical and Computer Engineering',
-            'Electromechanical Engineering',
-            'Environmental Engineering',
-            'Mechanical Engineering',
-            'Mining Engineering',
-            'Software Engineering',
-        ], 5);
+        // College assignments follow the Registrar's explicit program groups.
+        $programs = [];
+        $groups = [
+            'College of Engineering' => [
+                'Architecture', 'Chemical Engineering', 'Civil Engineering',
+                'Electrical and Computer Engineering', 'Electromechanical Engineering',
+                'Environmental Engineering', 'Mechanical Engineering', 'Mining Engineering',
+                'Software Engineering',
+            ],
+            'College of Natural and Applied Sciences' => [
+                'Biotechnology', 'Food Science and Applied Nutrition', 'Geology', 'Industrial Chemistry',
+            ],
+        ];
 
-        // Natural and applied sciences are listed separately by the Registrar;
-        // their durations are not stated on that page, so leave them unknown.
-        $programs = array_merge($programs, $this->rows([
-            'Biotechnology',
-            'Food Science and Applied Nutrition',
-            'Geology',
-            'Industrial Chemistry',
-        ]));
+        foreach ($groups as $college => $names) {
+            foreach ($names as $name) {
+                $programs[] = [
+                    'name' => $name,
+                    'college' => $college,
+                    'degree_level' => 'Bachelor',
+                    'duration_years' => $college === 'College of Engineering' ? 5 : null,
+                ];
+            }
+        }
 
         // The Registrar lists these as MBA specializations, not standalone
         // undergraduate degrees. Keep the specialization in the display name.
@@ -357,6 +406,77 @@ class UniversityProgramsSeeder extends Seeder
         ];
 
         $programs = $this->rows($undergraduate, 4);
+
+        // The current freshman directory explicitly groups these undergraduate
+        // programs by college/institute. Keep the source's institutional names.
+        $undergraduateColleges = [
+            'Agribusiness and Value Chain Management' => 'College of Agriculture and Environmental Sciences',
+            'Agricultural Economics' => 'College of Agriculture and Environmental Sciences',
+            'Animal Sciences' => 'College of Agriculture and Environmental Sciences',
+            'Environmental Sciences' => 'College of Agriculture and Environmental Sciences',
+            'Natural Resources Management' => 'College of Agriculture and Environmental Sciences',
+            'Plant Sciences' => 'College of Agriculture and Environmental Sciences',
+            'Range Ecology and Biodiversity' => 'College of Agriculture and Environmental Sciences',
+            'Rural Development and Agricultural Extension' => 'College of Agriculture and Environmental Sciences',
+            'Biology' => 'College of Natural and Computational Sciences',
+            'Chemistry' => 'College of Natural and Computational Sciences',
+            'Mathematics' => 'College of Natural and Computational Sciences',
+            'Molecular Biology and Biotechnology' => 'College of Natural and Computational Sciences',
+            'Physics' => 'College of Natural and Computational Sciences',
+            'Medicine' => 'College of Health and Medical Sciences',
+            'Clinical Pharmacy' => 'College of Health and Medical Sciences',
+            'Environmental Health' => 'College of Health and Medical Sciences',
+            'Medical Laboratory Science' => 'College of Health and Medical Sciences',
+            'Midwifery' => 'College of Health and Medical Sciences',
+            'Nursing' => 'College of Health and Medical Sciences',
+            'Pediatrics and Child Health Nursing' => 'College of Health and Medical Sciences',
+            'Psychiatry' => 'College of Health and Medical Sciences',
+            'Public Health' => 'College of Health and Medical Sciences',
+            'Computer Science' => 'College of Computing and Informatics',
+            'Information Science' => 'College of Computing and Informatics',
+            'Information Systems' => 'College of Computing and Informatics',
+            'Information Technology' => 'College of Computing and Informatics',
+            'Software Engineering' => 'College of Computing and Informatics',
+            'Statistics' => 'College of Computing and Informatics',
+            'Veterinary Medicine' => 'College of Veterinary Medicine',
+            'Veterinary Laboratory Technology' => 'College of Veterinary Medicine',
+            'Agricultural Engineering' => 'Haramaya Institute of Technology',
+            'Civil Engineering' => 'Haramaya Institute of Technology',
+            'Chemical Engineering' => 'Haramaya Institute of Technology',
+            'Electrical and Computer Engineering' => 'Haramaya Institute of Technology',
+            'Food Science and Postharvest Technology' => 'Haramaya Institute of Technology',
+            'Food Technology and Process Engineering' => 'Haramaya Institute of Technology',
+            'Mechanical Engineering' => 'Haramaya Institute of Technology',
+            'Hydraulic and Water Resources Engineering' => 'Haramaya Institute of Technology',
+            'Water Resource and Irrigation Engineering' => 'Haramaya Institute of Technology',
+            'Water Supply and Environmental Engineering' => 'Haramaya Institute of Technology',
+            'Sport Science' => 'Sport Science Academy',
+            'Gender and Development Studies' => 'College of Social Sciences and Humanities',
+            'Geography and Environmental Studies' => 'College of Social Sciences and Humanities',
+            'GIS' => 'College of Social Sciences and Humanities',
+            'History and Heritage Management' => 'College of Social Sciences and Humanities',
+            'Afan Oromo, Literature and Communication' => 'College of Social Sciences and Humanities',
+            'Sociology' => 'College of Social Sciences and Humanities',
+            'Tourism and Hotel Management' => 'College of Social Sciences and Humanities',
+            'English Language and Literature' => 'College of Social Sciences and Humanities',
+            'Journalism and Mass Communication' => 'College of Social Sciences and Humanities',
+            'Accounting and Finance' => 'College of Business and Economics',
+            'Economics' => 'College of Business and Economics',
+            'Cooperatives' => 'College of Business and Economics',
+            'Management' => 'College of Business and Economics',
+            'Public Administration and Development Management' => 'College of Business and Economics',
+            'Adult Education and Community Development' => 'College of Education and Behavioral Sciences',
+            'Educational Planning and Management' => 'College of Education and Behavioral Sciences',
+            'Special Needs and Inclusive Education' => 'College of Education and Behavioral Sciences',
+            'Law' => 'College of Law',
+        ];
+
+        foreach ($programs as &$program) {
+            if (isset($undergraduateColleges[$program['name']])) {
+                $program['college'] = $undergraduateColleges[$program['name']];
+            }
+        }
+        unset($program);
 
         // The official freshman directory publishes program-specific durations.
         foreach ([
@@ -582,22 +702,38 @@ class UniversityProgramsSeeder extends Seeder
             ['name' => 'Infectious Disease', 'degree_level' => 'PhD', 'college' => 'Department of Biology'],
             ['name' => 'Environmental Science', 'degree_level' => 'PhD', 'college' => 'Department of Biology'],
             ['name' => 'Statistics', 'degree_level' => 'Bachelor', 'college' => 'Department of Statistics'],
+            ['name' => 'Ethiopian Languages and Literature - Amharic', 'degree_level' => 'Bachelor', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Ethiopian Languages and Literature - Gammotho', 'degree_level' => 'Bachelor', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Social Anthropology', 'degree_level' => 'Bachelor', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Sociology', 'degree_level' => 'Bachelor', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Applied Linguistics in Teaching Amharic', 'degree_level' => 'Master', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'English Linguistics', 'degree_level' => 'Master', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'English Literature', 'degree_level' => 'Master', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Environmental Change Management', 'degree_level' => 'Master', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Geoinformatics', 'degree_level' => 'Master', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Governance and Development Studies', 'degree_level' => 'Master', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'History and Heritage Management', 'degree_level' => 'Master', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Social Anthropology', 'degree_level' => 'Master', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Teaching English as a Foreign Language', 'degree_level' => 'Master', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Water Supply and Sanitary Engineering', 'degree_level' => 'Master', 'college' => 'Faculty of Water Supply and Environmental Engineering'],
+            ['name' => 'Disaster Risk Management', 'degree_level' => 'PhD', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Environment and Natural Resources Management', 'degree_level' => 'PhD', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Social Anthropology', 'degree_level' => 'PhD', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Teaching English Language', 'degree_level' => 'PhD', 'college' => 'College of Social Sciences and Humanities'],
             ['name' => 'Civil Engineering', 'degree_level' => 'Bachelor', 'college' => 'Faculty of Civil Engineering'],
             ['name' => 'Surveying', 'degree_level' => 'Bachelor', 'college' => 'Faculty of Civil Engineering'],
             ['name' => 'Geotechnical Engineering', 'degree_level' => 'Master', 'college' => 'Faculty of Civil Engineering'],
             ['name' => 'Structural Engineering', 'degree_level' => 'Master', 'college' => 'Faculty of Civil Engineering'],
             ['name' => 'Construction Technology and Management', 'degree_level' => 'Master', 'college' => 'Faculty of Civil Engineering'],
             ['name' => 'Road and Transport Engineering', 'degree_level' => 'Master', 'college' => 'Faculty of Civil Engineering'],
-            ['name' => 'Geography and Environmental Studies', 'degree_level' => 'Bachelor'],
-            ['name' => 'History and Heritage Management', 'degree_level' => 'Bachelor'],
-            ['name' => 'Amharic Language and Literature', 'degree_level' => 'Bachelor'],
-            ['name' => 'Civic and Ethical Studies', 'degree_level' => 'Bachelor'],
-            ['name' => 'Sociology and Anthropology', 'degree_level' => 'Bachelor'],
-            ['name' => 'English Language and Literature', 'degree_level' => 'Bachelor'],
-            ['name' => 'Psychology', 'degree_level' => 'Bachelor'],
-            ['name' => 'Adult Education and Community Development', 'degree_level' => 'Bachelor'],
-            ['name' => 'Special Needs and Inclusive Education', 'degree_level' => 'Bachelor'],
-            ['name' => 'Educational Planning and Management', 'degree_level' => 'Bachelor'],
+            ['name' => 'Geography and Environmental Studies', 'degree_level' => 'Bachelor', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'History and Heritage Management', 'degree_level' => 'Bachelor', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Amharic Language and Literature', 'degree_level' => 'Bachelor', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Civic and Ethical Studies', 'degree_level' => 'Bachelor', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Sociology and Anthropology', 'degree_level' => 'Bachelor', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'English Language and Literature', 'degree_level' => 'Bachelor', 'college' => 'College of Social Sciences and Humanities'],
+            ['name' => 'Special Needs and Inclusive Education', 'degree_level' => 'Bachelor', 'college' => 'School of Pedagogical and Behavioral Sciences'],
+            ['name' => 'Educational Planning and Management', 'degree_level' => 'Bachelor', 'college' => 'School of Pedagogical and Behavioral Sciences'],
             ['name' => 'Plant Science', 'degree_level' => 'Bachelor', 'college' => 'College of Agricultural Sciences'],
             ['name' => 'Animal Science', 'degree_level' => 'Bachelor', 'college' => 'College of Agricultural Sciences'],
             ['name' => 'Veterinary Science', 'degree_level' => 'Bachelor', 'college' => 'College of Agricultural Sciences'],

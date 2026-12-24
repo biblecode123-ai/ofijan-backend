@@ -124,6 +124,36 @@ class UniversityProgramsSeederTest extends TestCase
             'AAU admissions page currently publishes 68 entries, including two freshman streams.'
         );
 
+        $this->assertSame(
+            66,
+            UniversityProgram::query()->where('university_id', $aau->id)->whereNotNull('college')->count(),
+            'All 66 degree programs should have a verified academic-unit mapping.'
+        );
+
+        $this->assertSame(
+            2,
+            UniversityProgram::query()->where('university_id', $aau->id)->whereNull('college')->count(),
+            'The two freshman placement streams must remain unassigned rather than being given an invented college.'
+        );
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $aau->id,
+            'name' => 'Doctor of Medicine',
+            'college' => 'College of Health Sciences',
+        ]);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $aau->id,
+            'name' => 'Accounting and Finance',
+            'college' => 'College of Business and Economics',
+        ]);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $aau->id,
+            'name' => 'Exercise and Sport Science',
+            'college' => 'College of Education and Language Studies',
+        ]);
+
         $this->assertDatabaseHas('university_programs', [
             'university_id' => $aau->id,
             'name' => 'Natural Science Freshman Program',
@@ -195,6 +225,102 @@ class UniversityProgramsSeederTest extends TestCase
                 "Expected source-backed catalogue entries for {$name}."
             );
         }
+    }
+
+
+    public function test_verified_college_mappings_fill_blanks_and_preserve_existing_manual_values(): void
+    {
+        $aastu = University::query()->create([
+            'name_en' => 'Addis Ababa Science and Technology University',
+            'slug' => 'addis-ababa-science-technology-university',
+            'institution_type' => 'Public',
+        ]);
+        $haramaya = University::query()->create([
+            'name_en' => 'Haramaya University',
+            'slug' => 'haramaya-university',
+            'institution_type' => 'Public',
+        ]);
+        $amu = University::query()->create([
+            'name_en' => 'Arba Minch University',
+            'slug' => 'arba-minch-university',
+            'institution_type' => 'Public',
+        ]);
+
+        $blankCollegeProgram = UniversityProgram::query()->create([
+            'university_id' => $aastu->id,
+            'name' => 'Architecture',
+            'degree_level' => 'Bachelor',
+            'college' => null,
+            'is_active' => false,
+            'sort_order' => 777,
+        ]);
+        $manualCollegeProgram = UniversityProgram::query()->create([
+            'university_id' => $aastu->id,
+            'name' => 'Software Engineering',
+            'degree_level' => 'Bachelor',
+            'college' => 'Manually maintained college label',
+        ]);
+
+        $this->seed(UniversityProgramsSeeder::class);
+
+        $this->assertDatabaseHas('university_programs', [
+            'id' => $blankCollegeProgram->id,
+            'college' => 'College of Engineering',
+            'is_active' => 0,
+            'sort_order' => 777,
+        ]);
+        $this->assertDatabaseHas('university_programs', [
+            'id' => $manualCollegeProgram->id,
+            'college' => 'Manually maintained college label',
+        ]);
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $aastu->id,
+            'name' => 'Biotechnology',
+            'college' => 'College of Natural and Applied Sciences',
+            'degree_level' => 'Bachelor',
+        ]);
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $haramaya->id,
+            'name' => 'Agribusiness and Value Chain Management',
+            'college' => 'College of Agriculture and Environmental Sciences',
+            'degree_level' => 'Bachelor',
+        ]);
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $amu->id,
+            'name' => 'Ethiopian Languages and Literature - Gammotho',
+            'college' => 'College of Social Sciences and Humanities',
+            'degree_level' => 'Bachelor',
+        ]);
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $amu->id,
+            'name' => 'Special Needs and Inclusive Education',
+            'college' => 'School of Pedagogical and Behavioral Sciences',
+            'degree_level' => 'Bachelor',
+        ]);
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $amu->id,
+            'name' => 'Educational Planning and Management',
+            'college' => 'School of Pedagogical and Behavioral Sciences',
+            'degree_level' => 'Bachelor',
+        ]);
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $amu->id,
+            'name' => 'Geoinformatics',
+            'college' => 'College of Social Sciences and Humanities',
+            'degree_level' => 'Master',
+        ]);
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $amu->id,
+            'name' => 'Water Supply and Sanitary Engineering',
+            'college' => 'Faculty of Water Supply and Environmental Engineering',
+            'degree_level' => 'Master',
+        ]);
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $amu->id,
+            'name' => 'Disaster Risk Management',
+            'college' => 'College of Social Sciences and Humanities',
+            'degree_level' => 'PhD',
+        ]);
     }
 
 }
