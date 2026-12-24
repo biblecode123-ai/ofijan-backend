@@ -39,6 +39,18 @@ class UniversityProgramsSeederTest extends TestCase
 
         $this->assertDatabaseHas('university_programs', [
             'university_id' => $university->id,
+            'name' => 'Doctor of Nursing Practice',
+            'degree_level' => 'Doctoral Professional',
+        ]);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $university->id,
+            'name' => 'Urologic Surgery',
+            'degree_level' => 'Subspecialty',
+        ]);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $university->id,
             'name' => 'General Surgery',
             'college' => 'College of Medicine and Health Sciences',
             'degree_level' => 'Specialty',
@@ -84,4 +96,66 @@ class UniversityProgramsSeederTest extends TestCase
             'Running the seeder twice must not create duplicate programs.'
         );
     }
+    public function test_aau_68_entry_admissions_list_and_aastu_mba_pathways_are_seeded(): void
+    {
+        $aau = University::query()->create([
+            'name_en' => 'Addis Ababa University',
+            'slug' => 'addis-ababa-university',
+            'institution_type' => 'Public',
+        ]);
+
+        $aastu = University::query()->create([
+            'name_en' => 'Addis Ababa Science and Technology University',
+            'slug' => 'addis-ababa-science-technology-university',
+            'institution_type' => 'Public',
+        ]);
+
+        $haramaya = University::query()->create([
+            'name_en' => 'Haramaya University',
+            'slug' => 'haramaya-university',
+            'institution_type' => 'Public',
+        ]);
+
+        $this->seed(UniversityProgramsSeeder::class);
+
+        $this->assertSame(
+            68,
+            UniversityProgram::query()->where('university_id', $aau->id)->count(),
+            'AAU admissions page currently publishes 68 entries, including two freshman streams.'
+        );
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $aau->id,
+            'name' => 'Natural Science Freshman Program',
+            'degree_level' => 'Bachelor',
+        ]);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $aastu->id,
+            'name' => 'MBA - Industrial Management',
+            'degree_level' => 'Master',
+        ]);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $aastu->id,
+            'name' => 'MBA - Construction Management',
+            'degree_level' => 'Master',
+        ]);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $haramaya->id,
+            'name' => 'Artificial Intelligence',
+            'degree_level' => 'Master',
+        ]);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $haramaya->id,
+            'name' => 'Doctor of Public Health',
+            'degree_level' => 'Doctoral Professional',
+        ]);
+
+        $this->assertContains('Doctoral Professional', UniversityProgram::DEGREE_LEVELS);
+        $this->assertContains('Subspecialty', UniversityProgram::DEGREE_LEVELS);
+    }
+
 }
