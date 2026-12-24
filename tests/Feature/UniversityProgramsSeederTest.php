@@ -263,6 +263,18 @@ class UniversityProgramsSeederTest extends TestCase
         ]);
         $this->assertDatabaseHas('university_programs', [
             'university_id' => $amu->id,
+            'name' => 'Special Needs and Inclusive Education',
+            'college' => 'School of Pedagogical and Behavioral Sciences',
+            'degree_level' => 'Bachelor',
+        ]);
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $amu->id,
+            'name' => 'Educational Planning and Management',
+            'college' => 'School of Pedagogical and Behavioral Sciences',
+            'degree_level' => 'Bachelor',
+        ]);
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $amu->id,
             'name' => 'Geoinformatics',
             'college' => 'College of Social Sciences and Humanities',
             'degree_level' => 'Master',
