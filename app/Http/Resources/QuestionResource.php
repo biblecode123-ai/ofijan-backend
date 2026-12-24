@@ -146,7 +146,9 @@ class QuestionResource extends JsonResource
                 return $this->images->map(function ($image) {
                     return [
                         'id' => $image->id,
-                        'url' => asset('storage/'.$image->image_url),
+                        'url' => preg_match('/^https?:\\/\\//i', (string) $image->image_url)
+                            ? $image->image_url
+                            : asset('storage/'.ltrim((string) $image->image_url, '/')),
                         'image_url' => $image->image_url,
                         'sort_order' => $image->sort_order,
                     ];
