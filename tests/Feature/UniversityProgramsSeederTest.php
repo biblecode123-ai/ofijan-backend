@@ -243,6 +243,18 @@ class UniversityProgramsSeederTest extends TestCase
 
         $this->assertDatabaseHas('university_programs', [
             'university_id' => $university->id,
+            'name' => 'Tourism Management',
+            'degree_level' => 'Bachelor',
+        ]);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $university->id,
+            'name' => 'Hotel Management',
+            'degree_level' => 'Bachelor',
+        ]);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $university->id,
             'name' => 'Law',
             'degree_level' => 'Bachelor',
             'college' => 'Law',
