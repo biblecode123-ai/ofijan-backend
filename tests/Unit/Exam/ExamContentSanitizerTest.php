@@ -35,6 +35,13 @@ class ExamContentSanitizerTest extends TestCase
         $this->assertStringNotContainsString('src=', strtolower($clean));
     }
 
+    public function test_plain_text_and_math_comparison_symbols_are_preserved(): void
+    {
+        $content = 'If x < y, then y > x.';
+
+        $this->assertSame($content, ExamContentSanitizer::clean($content));
+    }
+
     public function test_event_attributes_do_not_survive_on_allowed_tags(): void
     {
         if (! class_exists(\DOMDocument::class)) {
