@@ -43,12 +43,16 @@ class University extends Model
         'general_notes',
         'is_published',
         'established_year',
+        'profile_sources',
+        'profile_verified_at',
     ];
 
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'deleted_at' => 'datetime',
+        'profile_sources' => 'array',
+        'profile_verified_at' => 'datetime',
     ];
 
     protected static function booted(): void
