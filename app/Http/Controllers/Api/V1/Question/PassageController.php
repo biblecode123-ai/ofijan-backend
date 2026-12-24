@@ -21,6 +21,7 @@ class PassageController extends BaseController
     public function index(): JsonResponse
     {
         $passages = Passage::select('id', 'title', 'content', 'created_at', 'updated_at')
+            ->with('instructions')
             ->withCount('questions')
             ->orderBy('created_at', 'desc')
             ->paginate(15); // eager:ok
@@ -34,6 +35,7 @@ class PassageController extends BaseController
     public function listAll(): JsonResponse
     {
         $passages = Passage::select('id', 'title', 'content')
+            ->with('instructions')
             ->withCount('questions')
             ->orderBy('title', 'asc')
             ->get();
@@ -84,7 +86,7 @@ class PassageController extends BaseController
     public function show($id): JsonResponse
     {
         try {
-            $passage = Passage::with(['questions.options', 'questions.topic'])->findOrFail($id);
+            $passage = Passage::with(['instructions', 'questions.options', 'questions.topic'])->findOrFail($id);
             return $this->successResponse(new PassageResource($passage), 'Passage retrieved successfully');
         } catch (\Exception $e) {
             return $this->notFoundResponse('Passage not found');
