@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\QuestionGroup;
+use App\Services\Exam\ExamContentSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -32,6 +33,9 @@ class QuestionGroupController extends Controller
             return response()->json($validator->errors(), 422);
         }
 
+        if ($request->has('description')) {
+            $request->merge(['description' => ExamContentSanitizer::clean($request->input('description'))]);
+        }
         $group = QuestionGroup::create($request->all());
 
         return response()->json($group, 201);
@@ -55,6 +59,9 @@ class QuestionGroupController extends Controller
             return response()->json($validator->errors(), 422);
         }
 
+        if ($request->has('description')) {
+            $request->merge(['description' => ExamContentSanitizer::clean($request->input('description'))]);
+        }
         $questionGroup->update($request->all());
 
         return response()->json($questionGroup);
