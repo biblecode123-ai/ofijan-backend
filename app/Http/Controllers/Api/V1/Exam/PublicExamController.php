@@ -369,6 +369,7 @@ class PublicExamController extends BaseController
                         ->filter(fn ($questionId) => $allowedIdLookup->has((int) $questionId))
                         ->values()->all(),
                 ])
+                ->filter(fn ($section) => ! empty($section['question_ids']))
                 ->values()
                 ->all();
 
@@ -405,6 +406,7 @@ class PublicExamController extends BaseController
                         ->filter(fn ($questionId) => $allowedIdLookup->has((int) $questionId))
                         ->values()->all(),
                 ])
+                ->filter(fn ($group) => ! empty($group['question_ids']))
                 ->values()
                 ->all();
 
