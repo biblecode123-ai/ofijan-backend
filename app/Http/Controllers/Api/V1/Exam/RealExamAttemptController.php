@@ -175,7 +175,7 @@ class RealExamAttemptController extends BaseController
                 ])->values(),
                 'visualization_type' => $q->visualization_type,
                 'visualization_data' => $q->visualization_data,
-                'instructions'  => app(\\App\\Services\\InstructionService::class)
+                'instructions'  => app(\App\Services\InstructionService::class)
                     ->getMergedInstructions($q, $fresh->exam)
                     ->whereNotIn('type', ['global', 'exam', 'passage'])
                     ->pluck('content')
@@ -217,7 +217,7 @@ class RealExamAttemptController extends BaseController
             $questions[] = $qData;
         }
 
-        $instructionGroups = app(\\App\\Services\\InstructionService::class)->getExamInstructions($fresh->exam);
+        $instructionGroups = app(\App\Services\InstructionService::class)->getExamInstructions($fresh->exam);
         $generalInstructions = collect($instructionGroups['global'] ?? [])
             ->concat($instructionGroups['exam'] ?? [])
             ->pluck('content')
