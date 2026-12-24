@@ -35,6 +35,18 @@ class ExamContentSanitizerTest extends TestCase
         $this->assertStringNotContainsString('src=', strtolower($clean));
     }
 
+    public function test_safe_table_markup_survives_sanitization(): void
+    {
+        if (! class_exists(\DOMDocument::class)) {
+            $this->markTestSkipped('The DOM extension is required to preserve rich tables safely.');
+        }
+
+        $clean = ExamContentSanitizer::clean('<table><tr><th>Year</th><td>2026</td></tr></table>');
+
+        $this->assertStringContainsString('<table', $clean);
+        $this->assertStringContainsString('2026', $clean);
+    }
+
     public function test_plain_text_and_math_comparison_symbols_are_preserved(): void
     {
         $content = 'If x < y, then y > x.';
