@@ -22,18 +22,18 @@ class GATShortNotesSeeder extends Seeder
             );
 
             $department = Department::firstOrCreate(
-                ['name' => 'Graduate Admission Test (GAT)'],
+                ['name' => 'GAT/NGAT'],
                 [
-                    'abbreviation' => 'GAT',
+                    'abbreviation' => 'GAT/NGAT',
                     'exam_category_id' => $category->id,
-                    'description' => 'National Graduate Admission Test preparation department covering Verbal, Quantitative, and Analytical reasoning.',
+                    'description' => 'Comprehensive preparation curriculum for the Ethiopian Graduate Admission Test and National Graduate Admission Test.',
                 ]
             );
 
             if (!User::where('id', 1)->exists() && User::count() === 0) {
                 User::create([
                     'id' => 1,
-                    'name' => 'GAT Curriculum Admin',
+                    'name' => 'GAT/NGAT Curriculum Admin',
                     'email' => 'gat_admin@ofijan.com',
                     'password' => bcrypt('password'),
                     'is_active' => true,
@@ -41,9 +41,7 @@ class GATShortNotesSeeder extends Seeder
             }
 
             $this->call([
-                GATVerbalReasoningSeeder::class,
-                GATQuantitativeReasoningSeeder::class,
-                GATAnalyticalReasoningSeeder::class,
+                GATNGATCurriculumSeeder::class,
             ]);
         });
     }
