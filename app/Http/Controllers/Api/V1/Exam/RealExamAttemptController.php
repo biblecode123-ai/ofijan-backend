@@ -120,6 +120,8 @@ class RealExamAttemptController extends BaseController
 
         $fresh = $attempt->fresh();
         $fresh->exam->load([
+            'questions.options',
+            'questions.topic',
             'questions.matchingPairs',
             'questions.passage.instructions',
             'questions.instructions',
