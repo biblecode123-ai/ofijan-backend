@@ -189,6 +189,59 @@ class UniversityProgramsSeederTest extends TestCase
     }
 
 
+
+    public function test_aau_only_seeds_registrar_verified_undergraduate_study_modes_and_preserves_existing_modes(): void
+    {
+        $aau = University::query()->create([
+            'name_en' => 'Addis Ababa University',
+            'slug' => 'addis-ababa-university',
+            'institution_type' => 'Public',
+        ]);
+
+        $manualModeProgram = UniversityProgram::query()->create([
+            'university_id' => $aau->id,
+            'name' => 'Computer Science',
+            'degree_level' => 'Bachelor',
+            'study_modes' => ['Distance'],
+        ]);
+
+        $this->seed(UniversityProgramsSeeder::class);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $aau->id,
+            'name' => 'Doctor of Medicine',
+            'degree_level' => 'Bachelor',
+            'study_modes' => json_encode(['Regular']),
+        ]);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $aau->id,
+            'name' => 'Computer Science',
+            'degree_level' => 'Bachelor',
+            'study_modes' => json_encode(['Distance']),
+        ]);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $aau->id,
+            'name' => 'Civil Engineering',
+            'degree_level' => 'Bachelor',
+            'study_modes' => json_encode(['Regular', 'Extension']),
+        ]);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $aau->id,
+            'name' => 'Natural Science Freshman Program',
+            'degree_level' => 'Bachelor',
+            'study_modes' => null,
+        ]);
+
+        $this->assertSame(
+            27,
+            UniversityProgram::query()->where('university_id', $aau->id)->whereNotNull('study_modes')->count(),
+            'Only the explicitly mapped Registrar-verified AAU programs should receive study modes.'
+        );
+    }
+
     public function test_second_batch_university_catalogues_are_seeded_by_exact_slug(): void
     {
         $universities = [
