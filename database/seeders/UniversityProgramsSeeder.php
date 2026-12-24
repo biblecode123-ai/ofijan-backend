@@ -235,11 +235,16 @@ class UniversityProgramsSeeder extends Seeder
             'Mechanical Engineering',
             'Mining Engineering',
             'Software Engineering',
+        ], 5);
+
+        // Natural and applied sciences are listed separately by the Registrar;
+        // their durations are not stated on that page, so leave them unknown.
+        $programs = array_merge($programs, $this->rows([
             'Biotechnology',
             'Food Science and Applied Nutrition',
             'Geology',
             'Industrial Chemistry',
-        ], 5);
+        ]));
 
         // The Registrar lists these as MBA specializations, not standalone
         // undergraduate degrees. Keep the specialization in the display name.
