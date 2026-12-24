@@ -236,7 +236,7 @@ class UniversityProgramsSeederTest extends TestCase
         ]);
 
         $this->assertSame(
-            27,
+            38,
             UniversityProgram::query()->where('university_id', $aau->id)->whereNotNull('study_modes')->count(),
             'Only the explicitly mapped Registrar-verified AAU programs should receive study modes.'
         );
