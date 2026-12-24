@@ -130,6 +130,11 @@ class UniversityProgramsSeeder extends Seeder
                 'verified_at' => '2026-12-24',
                 'programs' => $this->amuPrograms(),
             ],
+            'bahir-dar-university' => [
+                'source' => 'https://bdu.edu.et/registrar/node/154',
+                'verified_at' => '2026-12-24',
+                'programs' => $this->bahirDarPrograms(),
+            ],
         ];
     }
 
@@ -271,6 +276,252 @@ class UniversityProgramsSeeder extends Seeder
             ['name' => 'English Literature', 'degree_level' => 'Master'],
             ['name' => 'Teaching English as a Foreign Language', 'degree_level' => 'Master'],
         ];
+    }
+
+
+    /**
+     * Postgraduate programs published by the Bahir Dar University Main Registrar.
+     * This is a verified postgraduate batch, not the university's full catalogue.
+     */
+    private function bahirDarPrograms(): array
+    {
+        $groups = [
+            'Bahir Dar Institute of Technology' => [
+                'Master' => [
+                    'Hydraulic Engineering', 'Engineering Hydrology', 'Water Supply and Sanitary Engineering',
+                    'Irrigation Engineering and Management', 'Construction Technology and Management',
+                    'Structural Engineering', 'Geotechnical Engineering', 'Road and Transport Engineering',
+                    'Materials Science and Engineering', 'Sustainable Energy Engineering', 'Automotive Engineering',
+                    'Electromechanical Engineering', 'Production Engineering and Management',
+                    'Agricultural Mechanization Engineering', 'Mechanical Design', 'Thermal Engineering',
+                    'Manufacturing Engineering', 'Power System Engineering', 'Energy Informatics',
+                    'Control System Engineering', 'Computer System Engineering (AI and Data Science)',
+                    'Computer System Engineering (Networking and Cyber Security)', 'Communication System Engineering',
+                    'Biomedical Engineering', 'Space Science Engineering', 'Optics and Optical Communication',
+                    'Electric Mobility Engineering', 'Microelectronics Engineering', 'Process Engineering',
+                    'Environmental Engineering', 'Food Technology', 'Food Safety and Quality', 'Sugar Technology',
+                    'Applied Human Nutrition', 'Polymer Science and Engineering', 'Nuclear Engineering',
+                    'Postharvest Management and Engineering', 'Software Engineering', 'Computer Science',
+                    'Information Technology', 'Artificial Intelligence and Data Science',
+                    'Industrial Biotechnology', 'Industrial Management',
+                ],
+                'PhD' => [
+                    'Hydraulic Engineering', 'Hydrology and Water Resources Management',
+                    'Water Supply and Sanitary Engineering', 'Irrigation Engineering and Management',
+                    'Construction Engineering and Management', 'Structural Engineering', 'Geotechnical Engineering',
+                    'Road and Transport Engineering', 'Sustainable Energy Engineering',
+                    'Agricultural Mechanization Engineering', 'Agricultural Machinery Engineering',
+                    'Mechanical Design', 'Thermal Engineering', 'Manufacturing Engineering',
+                    'Power System Engineering', 'Control System Engineering',
+                    'Computer System Engineering (Networking and Cyber Security)',
+                    'Communication System Engineering', 'Postharvest Engineering and Management',
+                    'Food Engineering', 'Biochemical Engineering', 'Process Engineering and Design',
+                    'Environmental and Biological Engineering', 'Industrial and Environmental Biotechnology',
+                    'Nano Science and Engineering', 'Polymer Science and Engineering',
+                    'Computer (Communication and Network Systems)',
+                    'Computer Science (Artificial Intelligence and Robotics)',
+                    'Computer Science (Cyber Security)', 'Computer Science (Data Science)',
+                    'Civil Engineering (Structural Engineering)',
+                    'Computer Engineering (Intelligent and Adaptive Systems)',
+                ],
+            ],
+            'Ethiopian Institute of Textile and Fashion Technology' => [
+                'Master' => [
+                    'Textile Chemistry', 'Textile Manufacturing', 'Fashion Technology',
+                    'Leather Products Design and Engineering', 'Fashion Design',
+                    'Fiber Science and Technology', 'Textile Technology',
+                    'Textile Material Science and Engineering', 'Fashion Marketing',
+                ],
+                'PhD' => [
+                    'Textile Technology', 'Fiber and Polymer Science', 'Smart and Functional Textiles',
+                    'Textile Chemical Processing', 'Textile Design and Manufacturing',
+                    'Textile Material Science and Engineering', 'Leather Technology',
+                    'Footwear Design and Engineering',
+                ],
+            ],
+            'College of Medicine and Health Sciences' => [
+                'Master' => [
+                    'Medical Microbiology', 'Parasitology and Vector Control', 'Pharmacology',
+                    'Pediatric Nursing', 'Clinical Midwifery', 'Adult Health Nursing', 'Surgical Nursing',
+                    'Hematology and Immunohematology', 'Epidemiology', 'Public Health Genomics',
+                    'Reproductive Health', 'General Public Health', 'Public Health Nutrition',
+                    'Health Promotion', 'Health System and Project Management', 'Health Informatics',
+                    'Water, Sanitation and Hygiene', 'Environmental Health', 'Biostatistics',
+                    'Integrated Clinical and Community Mental Health',
+                    'Emergency Medicine and Critical Care Nursing',
+                ],
+                'PhD' => [
+                    'Public Health', 'Public Health Nutrition', 'Environmental Health', 'Reproductive Health',
+                    'Epidemiology', 'Biostatistics', 'Nursing', 'Doctor of Nursing Practice',
+                ],
+                'Specialty' => [
+                    'General Surgery', 'Gynecology and Obstetrics', 'Internal Medicine',
+                    'Orthopedics and Trauma Management', 'Pediatrics and Child Health',
+                    'Dermatovenerology', 'Anesthesiology and Critical Care', 'Ophthalmology',
+                    'Psychiatry', 'Radiology and Imaging',
+                    'Otolaryngology-Head and Neck Surgery', 'Emergency and Critical Medicine',
+                ],
+            ],
+            'College of Agriculture and Environmental Sciences' => [
+                'Master' => [
+                    'Agronomy', 'Agricultural Economics', 'Fisheries and Aquaculture',
+                    'Aquatic and Wetland Ecosystems Management', 'Animal Genetics and Breeding',
+                    'Feeds and Animal Nutrition', 'Apiculture', 'Animal Production', 'Plant Breeding',
+                    'Plant Protection', 'Horticulture', 'Land Resources Management',
+                    'Rural Development Management', 'Agricultural Extension and Innovation',
+                    'Seed Science and Technology', 'Wildlife Conservation and Ecotourism Management',
+                    'Soil Science', 'Soil Conservation and Watershed Management',
+                    'Environment and Natural Resource Economics', 'Agroforestry',
+                    'Agricultural Entomology', 'Plant Pathology',
+                    'Plant Quarantine and Agricultural Pesticides',
+                ],
+                'PhD' => [
+                    'Agronomy', 'Animal Production', 'Apiculture', 'Fisheries and Aquaculture',
+                    'Soil Science', 'Animal Genetics and Breeding', 'Animal Nutrition',
+                    'Aquatic and Wetland Ecosystems Management', 'Horticulture', 'Rural Development',
+                    'Plant Pathology', 'Plant Breeding and Genetics', 'Agricultural Economics',
+                ],
+            ],
+            'College of Science' => [
+                'Master' => [
+                    'Mathematics', 'Biology (Botanical Science)', 'Biology (Applied Microbiology)',
+                    'Biology (Biomedical Science)', 'Biology (Applied Genetics)',
+                    'Biology (Zoological Science)', 'Ecological and Systematic Zoology',
+                    'Chemistry', 'Physics', 'Statistics', 'Industrial Quality Control and Management',
+                ],
+                'PhD' => [
+                    'Mathematics', 'Physics', 'Plant Biology', 'Applied Microbiology',
+                    'Biomedical Sciences', 'Statistics', 'Chemistry', 'Wildlife Ecology and Conservation',
+                    'Entomology',
+                ],
+            ],
+            'College of Education' => [
+                'Master' => [
+                    'Curriculum and Instruction', 'Adult Education and Community Development',
+                    'International and Comparative Education', 'Educational Planning and Management',
+                    'Educational Psychology', 'Educational Leadership', 'School Leadership',
+                    'Social Psychology', 'Educational Measurement and Evaluation',
+                    'Counseling Psychology', 'Early Childhood Care and Education',
+                    'Special Needs and Inclusive Education', 'Applied Developmental Psychology',
+                    'Educational Sciences: Teaching of Mathematics',
+                    'Educational Sciences: Teaching of Science Subjects',
+                    'Teaching English as a Foreign Language', 'Teaching Amharic', 'Clinical Psychology',
+                ],
+                'PhD' => [
+                    'Curriculum and Instruction', 'Educational Policy and Leadership',
+                    'Educational Psychology', 'Teaching Amharic',
+                    'Teaching English as a Foreign Language (TEFL)', 'Mathematics Education',
+                    'Science Education',
+                ],
+            ],
+            'College of Business and Economics' => [
+                'Master' => [
+                    'Accounting and Auditing', 'Business Administration',
+                    'Public Management and Governance', 'Economics',
+                    'Development Economics', 'Logistics and Supply Chain Management',
+                    'Marketing Management', 'Banking and Financial Markets',
+                    'Tourism Business Administration',
+                ],
+                'PhD' => [
+                    'Economics', 'Accounting and Finance', 'Management Studies',
+                    'Marketing Management', 'Logistics and Supply Chain Management',
+                ],
+            ],
+            'Faculty of Social Science' => [
+                'Master' => [
+                    'Geography and Environmental Studies', 'Population Studies',
+                    'Geo-information Science', 'Social Anthropology', 'Environmental Management',
+                    'Social Work', 'History', 'Heritage and Museum Studies', 'Political Science',
+                    'Peace and Conflict Studies', 'Gender and Development Studies', 'Sociology',
+                    'Urban and Regional Development Planning',
+                ],
+                'PhD' => [
+                    'Geography and Environmental Studies', 'History',
+                    'Political Science and International Studies', 'Social Anthropology',
+                    'Geospatial Analytics and Remote Sensing', 'Social Work and Social Development',
+                ],
+            ],
+            'Faculty of Humanities' => [
+                'Master' => [
+                    'Literature', 'Amharic Literature', 'Folklore and Cultural Studies',
+                    'Media and Communication', 'Applied Linguistics and Communication',
+                    'Ge’ez Language and Literature',
+                ],
+                'PhD' => [
+                    'Literature', 'Amharic Literature', 'Media and Communication',
+                    'Folklore', 'Ge’ez',
+                ],
+            ],
+            'Institute of Disasters Risk Management and Food Security' => [
+                'Master' => [
+                    'Disaster Risk Management and Sustainable Development',
+                    'Livelihood and Food Security',
+                    'Disaster Risk Management and Food Systems Resilience',
+                ],
+                'PhD' => ['Disaster Risk Science'],
+            ],
+            'Institute of Land Administration' => [
+                'Master' => [
+                    'Land Administration and Management', 'Real Property Valuation',
+                    'Real Property Law', 'Geomatics',
+                    'Land Use Planning and Development Management',
+                ],
+                'PhD' => ['Land Policy and Governance', 'Urban Planning and Development'],
+            ],
+            'School of Law' => [
+                'Master' => [
+                    'Criminal Justice and Human Rights', 'Environment and Land Law',
+                    'Business and Corporate Law', 'Construction Law and Dispute Resolution',
+                    'Governance and Development',
+                ],
+                'PhD' => ['Law'],
+            ],
+            'School of Earth Sciences' => [
+                'Master' => ['Petrology', 'Hydrogeology', 'Economic Geology', 'Geophysics'],
+                'PhD' => ['Earth Sciences (Hydrogeology)'],
+            ],
+            'Sport Academy' => [
+                'Master' => [
+                    'Sport Science (Athletics Coaching)', 'Sport Science (Basketball Coaching)',
+                    'Sport Science (Football Coaching)', 'Sport Science (Handball Coaching)',
+                    'Sport Science (Volleyball Coaching)', 'Sport Management',
+                    'Teaching Physical Education', 'Exercise Physiology',
+                ],
+                'PhD' => [
+                    'Sport Science (Coaching Athletics)', 'Sport Science (Coaching Volleyball)',
+                    'Sport Science (Coaching Football)',
+                ],
+            ],
+            'Institute of Biotechnology' => [
+                'Master' => [
+                    'Agricultural Biotechnology', 'Medical Biotechnology',
+                    'Environmental Biotechnology', 'Bioinformatics and Database Management',
+                ],
+                'PhD' => ['Biotechnology'],
+            ],
+            'School of Veterinary Medicine' => [
+                'Master' => [
+                    'Veterinary Epidemiology and Economics', 'Veterinary Microbiology',
+                    'Veterinary Public Health',
+                ],
+            ],
+        ];
+
+        $programs = [];
+
+        foreach ($groups as $college => $levels) {
+            foreach ($levels as $level => $names) {
+                foreach ($names as $name) {
+                    $programs[] = [
+                        'name' => $name,
+                        'college' => $college,
+                        'degree_level' => $level,
+                    ];
+                }
+            }
+        }
+
+        return $programs;
     }
 
     private function rows(array $names, ?float $duration = null): array
