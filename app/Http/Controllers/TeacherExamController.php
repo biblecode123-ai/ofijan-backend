@@ -139,10 +139,10 @@ class TeacherExamController extends Controller
             if (!empty($validated['questions'])) {
                 foreach ($validated['questions'] as $index => $questionData) {
                     $question = Question::create([
-                        'question_text' => $questionData['question_text'],
+                        'question_text' => $this->sanitizeRichContent($questionData['question_text']),
                         'question_type' => $questionData['question_type'],
                         'topic_id' => $questionData['topic_id'] ?? null,
-                        'explanation' => $questionData['explanation'] ?? null,
+                        'explanation' => isset($questionData['explanation']) ? $this->sanitizeRichContent($questionData['explanation']) : null,
                         'answer' => $questionData['answer'] ?? null,
                         'points' => $questionData['points'] ?? 1,
                         'created_by' => $teacher->id,
@@ -608,4 +608,21 @@ class TeacherExamController extends Controller
 
         return response()->json($questions);
     }
+    /**
+     * Sanitize authored HTML while preserving plain text and LaTeX comparisons.
+     */
+    private function sanitizeRichContent(?string $content): ?string
+    {
+        if ($content === null) {
+            return null;
+        }
+
+        if (! preg_match('/<\/?(?:p|div|span|strong|b|em|i|u|s|sub|sup|ul|ol|li|h[1-6]|blockquote|code|pre|table|thead|tbody|tfoot|tr|th|td|a|img|figure|figcaption|br)\b/i', $content)) {
+            return $content;
+        }
+
+        return \App\Services\Exam\ExamContentSanitizer::clean($content);
+    }
+
+
 }
