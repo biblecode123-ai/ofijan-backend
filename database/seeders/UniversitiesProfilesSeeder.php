@@ -45,6 +45,7 @@ class UniversitiesProfilesSeeder extends Seeder
             }
 
             $this->ensureFallbackBanner($university, $dirty);
+            $dirty = $this->ensureBaselineDirectoryProfile($university) || $dirty;
 
             if ($this->isAdamaGeneralHospitalMedicalCollege($university)) {
                 $dirty = $this->enrichAdamaGeneralHospital($university) || $dirty;
@@ -57,6 +58,57 @@ class UniversitiesProfilesSeeder extends Seeder
 
         $this->command?->info('University profiles processed: ' . $universities->count());
         $this->command?->info('Existing institution records and official media were preserved.');
+    }
+
+    /**
+     * Fill safe, useful directory copy for every existing record. This is
+     * deliberately not presented as institution-verified academic detail.
+     * Institution-specific facts are added only from cited official sources.
+     */
+    private function ensureBaselineDirectoryProfile(University $university): bool
+    {
+        if (blank($university->name_en)) {
+            return false;
+        }
+
+        $changed = false;
+        $name = trim((string) $university->name_en);
+        $city = trim((string) ($university->city ?? ''));
+        $region = trim((string) ($university->region ?? ''));
+        $type = ucfirst(strtolower((string) ($university->institution_type ?? 'Higher education')));
+        $location = implode(', ', array_filter([$city, $region, 'Ethiopia']));
+
+        if (blank($university->description)) {
+            $university->description = $name . ' is listed in the Ofijan higher-education directory as a ' .
+                strtolower($type) . ' institution' .
+                ($location !== '' ? ' in ' . $location : ' in Ethiopia') .
+                '. This page brings together the institution details currently available in the directory, including its location, contact channels, campus information and academic programs where those records have been supplied. Program availability, admission requirements, tuition fees, application dates and accreditation status can change; applicants should confirm these details directly with the institution before applying.';
+            $changed = true;
+        }
+
+        if (blank($university->general_notes)) {
+            $university->general_notes = 'Directory completeness note: this profile is generated from the institution record currently held by Ofijan. Fields not independently verified from an official institutional source are intentionally not guessed. Contact the institution to confirm current programs, admission requirements, tuition, application deadlines and accreditation.';
+            $changed = true;
+        }
+
+        if (blank($university->profile_sources)) {
+            $university->profile_sources = [
+                [
+                    'label' => 'Ethiopian Ministry of Education — university directory',
+                    'url' => 'https://moe.gov.et/about/sector-institutions/universities',
+                    'supports' => ['national university directory reference'],
+                    'note' => 'Directory-level reference only; it does not verify every profile field.',
+                ],
+                [
+                    'label' => 'Ofijan institution record',
+                    'url' => 'https://ofijan.com/student/universities/' . ($university->slug ?: ''),
+                    'supports' => ['institution record maintained by Ofijan'],
+                ],
+            ];
+            $changed = true;
+        }
+
+        return $changed;
     }
 
     private function isAdamaGeneralHospitalMedicalCollege(University $university): bool
