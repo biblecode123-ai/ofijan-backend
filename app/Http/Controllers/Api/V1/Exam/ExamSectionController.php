@@ -8,6 +8,7 @@ use App\Models\Exam;
 use App\Models\ExamSection;
 use App\Models\User;
 use App\Services\Exam\ExamStructureService;
+use App\Services\Exam\ExamContentSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
