@@ -37,7 +37,7 @@ class QuestionResource extends JsonResource
             'points' => $this->points ?? 1,
             'order_number' => $this->order_number,
             'exam_id' => $this->exam_id,
-            'explanation' => $this->explanation,
+            'explanation' => $this->when($this->shouldIncludeAnswer($request), $this->explanation),
             'passage_id' => $this->passage_id,
             'group_id' => $this->group_id,
             'created_at' => $this->created_at,
