@@ -49,6 +49,7 @@ class UniversityResource extends JsonResource
             'longitude' => $this->longitude,
             'email' => $this->email,
             'phone' => $this->phone,
+            'phone_alternative' => $this->phone_alternative,
             'institution_type' => $this->institution_type,
             'generation' => $this->generation,
             'distance_from_addis' => $this->distance_from_aa_km,
