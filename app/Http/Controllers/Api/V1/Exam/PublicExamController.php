@@ -234,7 +234,14 @@ class PublicExamController extends BaseController
         try {
             $user = $request->user();
 
-            $exam = Exam::with(['category', 'sections.questions', 'instructions'])->find($id);
+            $exam = Exam::with([
+                'category',
+                'sections.questions',
+                'instructions',
+                'questionGroups.instructions',
+                'questionGroups.passage',
+                'questionGroups.questions',
+            ])->find($id);
 
             if (! $exam) {
                 return response()->json([
@@ -311,7 +318,16 @@ class PublicExamController extends BaseController
             // Use pivot table for question links and ordering
             $pivotCount = \DB::table('exam_questions')->where('exam_id', $id)->count();
 
-            $query = \App\Models\Question::with(['options', 'topic', 'passage']);
+            $query = \App\Models\Question::with([
+                'options',
+                'topic',
+                'passage.instructions',
+                'images',
+                'matchingPairs',
+                'instructions',
+                'group.instructions',
+                'group.passage',
+            ]);
 
             if ($pivotCount > 0) {
                 // Use pivot table for ordering and links
@@ -366,13 +382,25 @@ class PublicExamController extends BaseController
                 ->values()
                 ->all();
 
-            $generalInstructions = $exam->instructions
-                ->where('type', 'exam')
-                ->where('is_active', true)
-                ->sortBy('order_index')
+            $generalInstructions = app(\App\Services\InstructionService::class)
+                ->getExamInstructions($exam)
                 ->pluck('content')
                 ->filter()
                 ->implode("\n");
+
+            $questionGroups = $exam->questionGroups
+                ->sortBy('order_index')
+                ->map(fn ($group) => [
+                    'id' => $group->id,
+                    'title' => $group->title,
+                    'heading_style' => $group->heading_style ?? 'section',
+                    'numbering_style' => $group->numbering_style ?? 'arabic',
+                    'instructions' => $group->instructions->where('is_active', true)->sortBy('order_index')->pluck('content')->values()->all(),
+                    'passage_content' => $group->passage?->content,
+                    'question_ids' => $group->questions->pluck('id')->toArray(),
+                ])
+                ->values()
+                ->all();
 
             return response()->json([
                 'success' => true,
@@ -382,7 +410,41 @@ class PublicExamController extends BaseController
                         'exam_title' => $exam->exam_title,
                         'total_time' => $exam->total_time,
                     ],
-                    'questions' => $allQuestions->map(function ($question) use ($request, $revealAnswerKey) {
+                    'questions' => $allQuestions->map(function ($question) use ($request, $revealAnswerKey, $exam) {
+                        $matchingData = null;
+                        $matchingPairs = $question->matchingPairs ?? collect();
+                        if ($question->question_type === 'matching' && $matchingPairs->isNotEmpty()) {
+                            $matchingData = [
+                                'left_items' => $matchingPairs->values()->map(fn ($pair) => [
+                                    'id' => random_int(100000, 999999),
+                                    'text' => $pair->left_item,
+                                ])->values(),
+                                'right_options' => $matchingPairs->values()->map(fn ($pair) => [
+                                    'id' => random_int(100000, 999999),
+                                    'text' => $pair->right_item,
+                                ])->shuffle()->values(),
+                            ];
+                        } elseif ($question->question_type === 'matching' && is_array($question->matching_data)) {
+                            $matchingData = [
+                                'left_items' => collect($question->matching_data['left_items'] ?? [])
+                                    ->values()->map(fn ($item) => [
+                                        'id' => random_int(100000, 999999),
+                                        'text' => $item['text'] ?? '',
+                                    ])->values(),
+                                'right_options' => collect($question->matching_data['right_options'] ?? [])
+                                    ->values()->map(fn ($item) => [
+                                        'id' => random_int(100000, 999999),
+                                        'text' => $item['text'] ?? '',
+                                    ])->shuffle()->values(),
+                            ];
+                        }
+
+                        $questionInstructions = app(\App\Services\InstructionService::class)
+                            ->getMergedInstructions($question, $exam)
+                            ->reject(fn ($instruction) => in_array($instruction['type'] ?? null, ['global', 'exam', 'passage'], true))
+                            ->values()
+                            ->all();
+
                         return [
                             'id' => $question->id,
                             'order_number' => $question->order_number,
@@ -391,6 +453,33 @@ class PublicExamController extends BaseController
                                 'id' => $question->id,
                                 'question_text' => $question->question_text,
                                 'question_type' => $question->question_type,
+                                'question_image' => $question->question_image,
+                                'images' => $question->images->map(fn ($image) => [
+                                    'id' => $image->id,
+                                    'url' => preg_match('/^https?:\\/\\//i', (string) $image->image_url)
+                                        ? $image->image_url
+                                        : asset('storage/'.ltrim((string) $image->image_url, '/')),
+                                    'alt_text' => $image->alt_text ?? null,
+                                    'sort_order' => $image->sort_order ?? 0,
+                                ])->values(),
+                                'visualization_type' => $question->visualization_type,
+                                'visualization_data' => $question->visualization_data,
+                                'multiple_correct' => $question->options->where('is_correct', true)->count() > 1,
+                                'matching_data' => $matchingData,
+                                'instructions' => $questionInstructions,
+                                'passage' => $question->passage ? [
+                                    'id' => $question->passage->id,
+                                    'title' => $question->passage->title,
+                                    'content' => $question->passage->content,
+                                    'instructions' => $question->passage->instructions
+                                        ->where('is_active', true)->sortBy('order_index')->pluck('content')->values()->all(),
+                                ] : null,
+                                'group' => $question->group ? [
+                                    'id' => $question->group->id,
+                                    'title' => $question->group->title,
+                                    'description' => $question->group->description,
+                                    'passage_content' => $question->group->passage?->content,
+                                ] : null,
                                 'explanation' => $revealAnswerKey ? $question->explanation : null,
                                 'answer' => $revealAnswerKey ? $question->answer : null,
                                 'topic' => $question->topic ? [
@@ -403,16 +492,17 @@ class PublicExamController extends BaseController
                                         'option_text' => $option->option_text,
                                     ];
                                     // Answer-key protection: is_correct is only
-                                    // revealed to study-mode requests.
+                                    // revealed to an authenticated active study attempt.
                                     if ($revealAnswerKey && $request->get('mode') === 'study') {
-                                        $data['is_correct'] = (bool)$option->is_correct;
+                                        $data['is_correct'] = (bool) $option->is_correct;
                                     }
                                     return $data;
-                                }),
+                                })->values(),
                             ],
                         ];
                     }),
                     'sections' => $sections,
+                    'question_groups' => $questionGroups,
                     'general_instructions' => $generalInstructions !== '' ? $generalInstructions : null,
                     'independent_question_ids' => $independentQuestionIds,
                     'limit_info' => ExamAccessService::limitInfo($decision, $allowedIds, $totalQuestions),
