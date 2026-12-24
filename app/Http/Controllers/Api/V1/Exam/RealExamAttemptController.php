@@ -207,8 +207,8 @@ class RealExamAttemptController extends BaseController
                 foreach ($q->matchingPairs as $pairIndex => $mp) {
                     // Keep the visible left/right identifiers independent. Reusing
                     // the same database pair ID on both sides reveals the answer.
-                    $leftItems[] = ['id' => $mp->id, 'text' => $mp->left_item];
-                    $rightItems[] = ['id' => $pairIndex + 1, 'text' => $mp->right_item];
+                    $leftItems[] = ['id' => random_int(100000, 999999), 'text' => $mp->left_item];
+                    $rightItems[] = ['id' => random_int(100000, 999999), 'text' => $mp->right_item];
                 }
                 // Stable pseudo-random shuffle seeded by attempt ID and question ID
                 mt_srand($fresh->id + $q->id);
