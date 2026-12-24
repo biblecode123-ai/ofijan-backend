@@ -462,6 +462,11 @@ class PublicExamController extends BaseController
                                 'question_text' => $question->question_text,
                                 'question_type' => $question->question_type,
                                 'question_image' => $question->question_image,
+                                'question_image_url' => $question->question_image
+                                    ? (preg_match('/^https?:\\/\\//i', (string) $question->question_image)
+                                        ? $question->question_image
+                                        : asset('storage/'.ltrim((string) $question->question_image, '/')))
+                                    : null,
                                 'images' => $question->images->map(fn ($image) => [
                                     'id' => $image->id,
                                     'url' => preg_match('/^https?:\\/\\//i', (string) $image->image_url)
