@@ -71,6 +71,9 @@ class UniversityProgramsSeeder extends Seeder
                         }
                     }
 
+                    // Preserve CMS moderation and manual display ordering.
+                    unset($values['is_active'], $values['sort_order']);
+
                     $existing->fill($values)->save();
                     $updated++;
                 } else {
