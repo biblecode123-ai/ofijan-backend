@@ -182,6 +182,11 @@ class RealExamAttemptController extends BaseController
                     ->filter()
                     ->values(),
                 'multiple_correct' => $q->question_type === 'multiple_choice' && $q->options->where('is_correct', true)->count() > 1,
+                'group' => $q->group ? [
+                    'id' => $q->group->id,
+                    'title' => $q->group->title,
+                    'description' => $q->group->description,
+                ] : null,
                 'passage'       => $q->passage ? [
                     'id' => $q->passage->id,
                     'title' => $q->passage->title,
