@@ -1,6 +1,6 @@
 # University programs seeder
 
-The source-backed starter catalogue is maintained in
+The source-backed catalogue is maintained in
 `database/seeders/UniversityProgramsSeeder.php`.
 
 Run it after the university and university-program migrations have been applied:
@@ -11,55 +11,43 @@ php artisan db:seed --class=UniversityProgramsSeeder
 
 ## Safety behavior
 
-- Matches existing institutions by their exact database slug.
-- Does not create new university records.
-- Matches a program by university, case-insensitive program name, and degree level.
-- Creates missing programs and updates verified non-empty descriptive fields.
-- Preserves existing program IDs.
-- Preserves CMS `is_active` status and `sort_order` for existing programs.
-- Does not delete programs missing from the source catalogue.
-- Does not invent campus assignments, admission requirements, or study modes.
-- Reports catalogue slugs that are not present in the database.
+- Matches institutions by exact database slug; it does not create institutions.
+- Matches a program by university, case-insensitive name, and degree level.
+- Creates missing records and updates verified non-empty descriptive fields.
+- Preserves existing program IDs, CMS moderation (`is_active`) and manual `sort_order`.
+- Does not delete or deactivate any program omitted from a source list.
+- Leaves unknown duration, study mode, admission requirements and campus unfilled.
+- Treats specialty, subspecialty and professional doctorate as separate degree-level values.
 
-This seeder is deliberately **not** implemented through
-`UniversityImportService::syncPrograms()`: that service replaces a submitted
-list and deletes programs omitted from that list. That behavior is useful for
-an explicit CMS replacement operation but is unsafe for an additive research
-seeder.
+**Important production limitation:** this remains an additive seeder. It will not remove the previously imported incorrect records. Do not describe the existing 464 rows as corrected merely because this revised seeder has run. A separate reviewed reconciliation is required to identify and retire inaccurate legacy rows safely.
 
-## Source coverage
+## Official sources reviewed
 
-The first research batch includes official program pages for:
+| Institution | Official source(s) | Scope represented in this seeder |
+|---|---|---|
+| Addis Ababa University | https://admission.aau.edu.et/UndergraduateProgramsOnly | The admissions directory's 68 published undergraduate entries, including the two freshman entry streams exactly as counted by AAU. The streams are not majors and should be displayed as entry streams in the UI. |
+| Addis Ababa Science & Technology University | https://www.aastu.edu.et/registrar/ and https://www.aastu.edu.et/college-of-engineering/ | The Registrar's 13 undergraduate programs and two MBA specializations. The MBA specializations are represented as named MBA pathways, not separate undergraduate degrees. |
+| Haramaya University | https://www.haramaya.edu.et/freshmandirectorate/academic-program/freshman-undergraduate-academic-programs/ and https://www.haramaya.edu.et/postgraduate/postgraduate-program/postgraduate-academic-programs/ | Undergraduate directory plus the postgraduate directory's master's, PhD, DrPH, specialty and subspecialty entries. |
+| Arba Minch University | https://www.amu.edu.et/en/academic-programs; https://www.amu.edu.et/en/fece-academic-programs; https://amu.edu.et/en/biology; https://www.amu.edu.et/en/home-fmh; https://amu.edu.et/en/awti-water-supply-and-environmental-engineering; https://www.amu.edu.et/en/college-of-agriculture-home; https://www.amu.edu.et/en/about-college-of-business-and-economics; https://www.amu.edu.et/en/academics/main-menu-schools/sawla-campus | Programs transcribed from multiple faculty, college and campus pages. AMU's pages are distributed and some are old/undated; the dataset is not a certified complete current intake list. |
+| Bahir Dar University | https://bdu.edu.et/registrar/node/154 | Registrar's published postgraduate catalogue, including Master's, PhD, Specialty, Subspecialty and Doctor of Nursing Practice. This is not a complete undergraduate catalogue. |
 
-| Institution | Source |
-|---|---|
-| Addis Ababa University | https://admission.aau.edu.et/UndergraduateProgramsOnly |
-| Addis Ababa Science & Technology University | https://www.aastu.edu.et/registrar/ |
-| Haramaya University | https://www.haramaya.edu.et/freshmandirectorate/academic-program/freshman-undergraduate-academic-programs/ |
-| Arba Minch University | https://www.amu.edu.et/en/academic-programs and the university's faculty/college program pages |
-| Bahir Dar University (postgraduate batch) | https://bdu.edu.et/registrar/node/154 |
+## Known limitations and data rules
 
-The source pages have different publication dates and coverage. The Addis Ababa
-University admissions page advertises 68 undergraduate programs; the current
-dataset transcribes only the programs captured in this first source review, so
-it must not be treated as the complete 68-program list yet. The Arba Minch
-catalogue is a conservative subset from current faculty/college pages. Adama
-Science and Technology University is intentionally not included yet because
-the accessible university program catalogue is dated 2017; it needs a current
-registrar/admissions source before its offerings are marked active.
+1. University websites do not publish a single consistent, dated catalogue. A program appearing on a university page is evidence that the institution lists it, but not always proof that it is accepting students in the current intake.
+2. The AAU page labels 68 entries as programs. Two are freshman streams; keep that distinction visible in the application rather than presenting them as named majors.
+3. AASTU's Registrar lists Industrial Management and Construction Management under its MBA. These are specializations, not independent bachelor's programs.
+4. AMU's program information is spread across college/faculty pages with mixed publication dates. Its catalogue needs Registrar confirmation before it can be marked complete/current.
+5. BDU's cited Registrar page is explicitly a postgraduate catalogue. Undergraduate programs must be researched from the relevant current colleges and Registrar sources before BDU can be called complete.
+6. Duration is populated only where the official source explicitly states it. No delivery mode, campus, admission requirement or current-intake status is inferred.
+7. A specialization/stream should not be split into a separate program unless the university presents it as a separately named offering. Where the current data model requires a distinction, the degree-level values `Doctoral Professional` and `Subspecialty` are supported explicitly.
 
-The Bahir Dar entry transcribes postgraduate programs grouped by the college,
-institute, or school shown by the Main Registrar. It intentionally excludes
-subspecialty entries because the current `UniversityProgram` degree-level
-vocabulary has no subspecialty value. It also excludes the Doctor of Nursing
-Practice entry because the current degree-level vocabulary has no DNP/doctoral-
-professional value distinct from PhD.
+## Required next step before production cleanup
 
-The catalogue is therefore a **verified first batch**, not a claim that every
-program at these institutions or every institution in Ofijan has been covered.
+The current seeder is intentionally non-destructive. Before cleaning production data, prepare a per-university reconciliation file containing:
+- exact source program name and degree level;
+- source URL and date reviewed;
+- institution unit (college/institute/school);
+- whether the source confirms a current intake;
+- exact legacy rows to retain, rename, deactivate or merge.
 
-Before describing the database as complete, research and add the remaining
-institutions from the live `universities` table, verify current offerings with
-each institution, and reconcile the result with its Registrar/Admissions
-office. Do not infer postgraduate programs, delivery modes, durations, or
-campuses from the name of a department.
+Review that file before applying any destructive or deactivation operation. Never delete records merely because they are absent from an incomplete university webpage.
