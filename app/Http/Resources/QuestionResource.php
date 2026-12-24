@@ -138,8 +138,8 @@ class QuestionResource extends JsonResource
                     $leftItems = [];
                     $rightOptions = [];
                     foreach ($pairs->values() as $index => $pair) {
-                        $leftItems[] = ['id' => $index + 1, 'text' => $pair->left_item];
-                        $rightOptions[] = ['id' => $index + 1, 'text' => $pair->right_item];
+                        $leftItems[] = ['id' => random_int(100000, 999999), 'text' => $pair->left_item];
+                        $rightOptions[] = ['id' => random_int(100000, 999999), 'text' => $pair->right_item];
                     }
                     $rightOptions = collect($rightOptions)->shuffle()->values();
                     return ['left_items' => $leftItems, 'right_options' => $rightOptions];
@@ -147,10 +147,10 @@ class QuestionResource extends JsonResource
 
                 if (is_array($this->matching_data)) {
                     $leftItems = collect($this->matching_data['left_items'] ?? [])
-                        ->map(fn ($item, $index) => ['id' => $index + 1, 'text' => $item['text'] ?? ''])
+                        ->map(fn ($item, $index) => ['id' => random_int(100000, 999999), 'text' => $item['text'] ?? ''])
                         ->values();
                     $rightOptions = collect($this->matching_data['right_options'] ?? [])
-                        ->map(fn ($item, $index) => ['id' => $index + 1, 'text' => $item['text'] ?? ''])
+                        ->map(fn ($item, $index) => ['id' => random_int(100000, 999999), 'text' => $item['text'] ?? ''])
                         ->shuffle()
                         ->values();
                     return ['left_items' => $leftItems, 'right_options' => $rightOptions];
