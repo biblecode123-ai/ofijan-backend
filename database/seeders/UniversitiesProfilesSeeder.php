@@ -45,6 +45,7 @@ class UniversitiesProfilesSeeder extends Seeder
             }
 
             $this->ensureFallbackBanner($university, $dirty);
+            $this->ensureFallbackLogo($university, $dirty);
             $dirty = $this->ensureBaselineDirectoryProfile($university) || $dirty;
 
             if ($this->isAdamaGeneralHospitalMedicalCollege($university)) {
@@ -263,6 +264,52 @@ SVG;
         }
 
         $university->cover_image = $disk->url($relativePath);
+        $dirty = true;
+    }
+
+    /**
+     * Create a branded monogram logo only when the institution has no logo.
+     * This is an Ofijan placeholder, never represented as an official logo.
+     */
+    private function ensureFallbackLogo(University $university, bool &$dirty): void
+    {
+        if (filled($university->logo) || blank($university->name_en)) {
+            return;
+        }
+
+        $slug = Str::slug($university->slug ?: $university->name_en);
+        if ($slug === '') {
+            $slug = 'institution-' . $university->id;
+        }
+
+        $relativePath = 'universities/logos/' . $slug . '.svg';
+        $disk = Storage::disk('public');
+
+        if (!$disk->exists($relativePath)) {
+            $monogram = htmlspecialchars($this->monogram((string) $university->name_en), ENT_QUOTES | ENT_XML1, 'UTF-8');
+            $name = htmlspecialchars((string) $university->name_en, ENT_QUOTES | ENT_XML1, 'UTF-8');
+
+            $svg = <<<SVG
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">{$name} — Ofijan placeholder mark</title>
+  <desc id="desc">Illustrative Ofijan monogram placeholder. This is not the institution's official logo.</desc>
+  <defs>
+    <linearGradient id="logo-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#30256f"/>
+      <stop offset="1" stop-color="#776bd1"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="488" height="488" rx="112" fill="url(#logo-bg)"/>
+  <circle cx="256" cy="256" r="174" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3"/>
+  <text x="256" y="286" text-anchor="middle" dominant-baseline="middle" font-family="Arial,sans-serif" font-size="112" font-weight="700" fill="#fff">{$monogram}</text>
+  <path d="M176 390h160" stroke="#f5c84c" stroke-width="10" stroke-linecap="round"/>
+</svg>
+SVG;
+
+            $disk->put($relativePath, $svg);
+        }
+
+        $university->logo = $disk->url($relativePath);
         $dirty = true;
     }
 
