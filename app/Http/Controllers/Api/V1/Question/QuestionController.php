@@ -15,6 +15,7 @@ use App\Models\Topic;
 use App\Services\AIAutoFillService;
 use App\Services\QuestionImprovementService;
 use App\Services\ImageService;
+use App\Services\Exam\ExamContentSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -225,6 +226,8 @@ class QuestionController extends BaseController
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
+
+        $this->sanitizeQuestionContent($request);
 
         // Block exact duplicates within the destination department.
         // Near matches are returned by the check endpoint as review warnings.
@@ -659,6 +662,8 @@ class QuestionController extends BaseController
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
+
+        $this->sanitizeQuestionContent($request);
 
         try {
             $question = Question::findOrFail($id);
@@ -1621,4 +1626,50 @@ class QuestionController extends BaseController
 
         $question->options()->whereNotIn('id', $keptIds)->delete();
     }
+    /**
+     * Sanitize teacher-authored rich text before it reaches the database.
+     * Plain text and LaTeX delimiters are preserved by the sanitizer.
+     */
+    private function sanitizeQuestionContent(Request $request): void
+    {
+        foreach (['question_text', 'answer', 'explanation'] as $field) {
+            if ($request->has($field) && is_string($request->input($field))) {
+                $request->merge([$field => ExamContentSanitizer::clean($request->input($field))]);
+            }
+        }
+
+        foreach (['options', 'matching_pairs'] as $field) {
+            $items = $request->input($field);
+            if (! is_array($items)) {
+                continue;
+            }
+            foreach ($items as $index => $item) {
+                if (! is_array($item)) {
+                    continue;
+                }
+                foreach (['option_text', 'left_item', 'right_item'] as $textField) {
+                    if (isset($item[$textField]) && is_string($item[$textField])) {
+                        $items[$index][$textField] = ExamContentSanitizer::clean($item[$textField]);
+                    }
+                }
+            }
+            $request->merge([$field => $items]);
+        }
+
+        $matchingData = $request->input('matching_data');
+        if (is_array($matchingData)) {
+            foreach (['left_items', 'right_options'] as $column) {
+                if (! is_array($matchingData[$column] ?? null)) {
+                    continue;
+                }
+                foreach ($matchingData[$column] as $index => $item) {
+                    if (isset($item['text']) && is_string($item['text'])) {
+                        $matchingData[$column][$index]['text'] = ExamContentSanitizer::clean($item['text']);
+                    }
+                }
+            }
+            $request->merge(['matching_data' => $matchingData]);
+        }
+    }
+
 }
