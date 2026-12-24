@@ -1118,7 +1118,7 @@ class ExamController extends Controller
                                     'text' => $pair->left_item,
                                 ])->values(),
                                 'right_options' => $pairs->values()->map(fn ($pair, $index) => [
-                                    'id' => $index + 1,
+                                    'id' => random_int(100000, 999999),
                                     'text' => $pair->right_item,
                                 ])->shuffle()->values(),
                             ];
