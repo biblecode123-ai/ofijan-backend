@@ -20,6 +20,7 @@ class PassageController extends BaseController
     public function index(): JsonResponse
     {
         $passages = Passage::select('id', 'title', 'content', 'created_at', 'updated_at')
+            ->with(['instructions' => fn ($query) => $query->where('is_active', true)->orderBy('order_index')])
             ->withCount('questions')
             ->orderBy('created_at', 'desc')
             ->paginate(15); // eager:ok
@@ -33,6 +34,7 @@ class PassageController extends BaseController
     public function listAll(): JsonResponse
     {
         $passages = Passage::select('id', 'title', 'content')
+            ->with(['instructions' => fn ($query) => $query->where('is_active', true)->orderBy('order_index')])
             ->withCount('questions')
             ->orderBy('title', 'asc')
             ->get();
@@ -59,14 +61,14 @@ class PassageController extends BaseController
             $result = DB::transaction(function () use ($request) {
                 $passage = Passage::create([
                     'title' => $request->title,
-                    'content' => $request->content,
+                    'content' => ExamContentSanitizer::clean($request->content),
                 ]);
 
                 if ($request->has('question_ids')) {
                     Question::whereIn('id', $request->question_ids)->update(['passage_id' => $passage->id]);
                 }
 
-                return new PassageResource($passage->load('questions'));
+                return new PassageResource($passage->load(['questions', 'instructions']));
             });
 
             return $this->createdResponse($result, 'Passage created successfully');
@@ -81,7 +83,7 @@ class PassageController extends BaseController
     public function show($id): JsonResponse
     {
         try {
-            $passage = Passage::with(['questions.options', 'questions.topic'])->findOrFail($id);
+            $passage = Passage::with(['questions.options', 'questions.topic', 'instructions'])->findOrFail($id);
             return $this->successResponse(new PassageResource($passage), 'Passage retrieved successfully');
         } catch (\Exception $e) {
             return $this->notFoundResponse('Passage not found');
@@ -108,7 +110,11 @@ class PassageController extends BaseController
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
-        $passage->update($request->only(['title', 'content']));
+        $passage->update([
+            'title' => $request->input('title'),
+            'content' => ExamContentSanitizer::clean($request->input('content')),
+        ]);
+        $passage->load('instructions');
         
         return $this->successResponse(new PassageResource($passage), 'Passage updated successfully');
     }
