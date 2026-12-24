@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Exam;
 
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\Instruction;
+use App\Services\Exam\ExamContentSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -49,6 +50,7 @@ class InstructionController extends BaseController
             return response()->json($validator->errors(), 422);
         }
 
+        $request->merge(['content' => ExamContentSanitizer::clean($request->input('content'))]);
         $instruction = Instruction::create($request->all());
 
         return response()->json($instruction, 201);
@@ -74,6 +76,9 @@ class InstructionController extends BaseController
             return response()->json($validator->errors(), 422);
         }
 
+        if ($request->has('content')) {
+            $request->merge(['content' => ExamContentSanitizer::clean($request->input('content'))]);
+        }
         $instruction->update($request->all());
 
         return response()->json($instruction);
