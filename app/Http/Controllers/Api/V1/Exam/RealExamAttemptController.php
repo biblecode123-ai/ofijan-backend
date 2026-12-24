@@ -119,7 +119,7 @@ class RealExamAttemptController extends BaseController
         }
 
         $fresh = $attempt->fresh();
-        $fresh->exam->load(['questions.matchingPairs', 'questions.images', 'questions.passage.instructions', 'questions.instructions', 'sections.questions', 'instructions']);
+        $fresh->exam->load(['questions.matchingPairs', 'questions.images', 'questions.passage.instructions', 'questions.group.instructions', 'questions.instructions', 'sections.questions', 'instructions']);
 
         if (RealExamService::isExpired($fresh)) {
             RealExamService::finalizeExpired($fresh);
@@ -175,7 +175,12 @@ class RealExamAttemptController extends BaseController
                 ])->values(),
                 'visualization_type' => $q->visualization_type,
                 'visualization_data' => $q->visualization_data,
-                'instructions'  => $q->instructions ? $q->instructions->where('is_active', true)->sortBy('order_index')->pluck('content')->filter()->implode("\n") : null,
+                'instructions'  => app(\\App\\Services\\InstructionService::class)
+                    ->getMergedInstructions($q, $fresh->exam)
+                    ->whereNotIn('type', ['global', 'exam', 'passage'])
+                    ->pluck('content')
+                    ->filter()
+                    ->values(),
                 'multiple_correct' => $q->question_type === 'multiple_choice' && $q->options->where('is_correct', true)->count() > 1,
                 'passage'       => $q->passage ? [
                     'id' => $q->passage->id,
@@ -212,10 +217,9 @@ class RealExamAttemptController extends BaseController
             $questions[] = $qData;
         }
 
-        $generalInstructions = $fresh->exam->instructions
-            ->where('type', 'exam')
-            ->where('is_active', true)
-            ->sortBy('order_index')
+        $instructionGroups = app(\\App\\Services\\InstructionService::class)->getExamInstructions($fresh->exam);
+        $generalInstructions = collect($instructionGroups['global'] ?? [])
+            ->concat($instructionGroups['exam'] ?? [])
             ->pluck('content')
             ->filter()
             ->implode("\n");
