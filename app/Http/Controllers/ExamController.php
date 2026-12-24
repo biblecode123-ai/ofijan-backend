@@ -1026,7 +1026,9 @@ class ExamController extends Controller
                         'question_image' => $question->question_image,
                         'images' => $question->images->map(fn ($image) => [
                             'id' => $image->id,
-                            'url' => asset('storage/'.$image->image_url),
+                            'url' => preg_match('/^https?:\\/\\//i', (string) $image->image_url)
+                            ? $image->image_url
+                            : asset('storage/'.ltrim((string) $image->image_url, '/')),
                             'alt' => $image->alt_text ?? null,
                             'sort_order' => $image->sort_order,
                         ])->values(),
@@ -1318,7 +1320,9 @@ class ExamController extends Controller
                     'question_image' => $question->question_image,
                     'images' => $question->images->map(fn ($image) => [
                         'id' => $image->id,
-                        'url' => asset('storage/'.$image->image_url),
+                        'url' => preg_match('/^https?:\\/\\//i', (string) $image->image_url)
+                            ? $image->image_url
+                            : asset('storage/'.ltrim((string) $image->image_url, '/')),
                         'alt' => $image->alt_text ?? null,
                         'sort_order' => $image->sort_order,
                     ])->values(),
