@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class UniversityProgram extends Model
 {
-    public const DEGREE_LEVELS = ['Certificate', 'Diploma', 'Bachelor', 'Master', 'PhD', 'Specialty'];
+    public const DEGREE_LEVELS = ['Certificate', 'Diploma', 'Bachelor', 'Master', 'PhD', 'Doctoral Professional', 'Specialty', 'Subspecialty'];
 
     public const STUDY_MODES = ['Regular', 'Extension', 'Weekend', 'Summer', 'Distance', 'Online'];
 
