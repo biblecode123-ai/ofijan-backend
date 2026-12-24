@@ -1705,14 +1705,14 @@ class QuestionController extends BaseController
         $sortOrder = ((int) $question->images()->max('sort_order')) + 1;
         foreach ((array) $request->input('images_data', []) as $dataUrl) {
             if (! is_string($dataUrl) || ! preg_match('/^data:image\\/(png|jpe?g|gif|webp);base64,([A-Za-z0-9+\\/=\\s]+)$/i', $dataUrl, $matches)) {
-                throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                throw \Illuminate\\Validation\\ValidationException::withMessages([
                     'images_data' => ['Each image must be a PNG, JPG, GIF or WebP data URL.'],
                 ]);
             }
 
             $bytes = base64_decode(preg_replace('/\\s+/', '', $matches[2]), true);
             if ($bytes === false || strlen($bytes) > 5 * 1024 * 1024) {
-                throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                throw \Illuminate\\Validation\\ValidationException::withMessages([
                     'images_data' => ['Each image must be valid and no larger than 5 MB.'],
                 ]);
             }
@@ -1721,7 +1721,7 @@ class QuestionController extends BaseController
             $mime = $info['mime'] ?? '';
             $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
             if (! isset($extensions[$mime])) {
-                throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                throw \Illuminate\\Validation\\ValidationException::withMessages([
                     'images_data' => ['The uploaded image content is not a supported image type.'],
                 ]);
             }
