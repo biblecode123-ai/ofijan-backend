@@ -197,4 +197,76 @@ class UniversityProgramsSeederTest extends TestCase
         }
     }
 
+
+    public function test_bahir_dar_undergraduate_programs_and_verified_study_modes_are_seeded(): void
+    {
+        $university = University::query()->create([
+            'name_en' => 'Bahir Dar University',
+            'slug' => 'bahir-dar-university',
+            'institution_type' => 'Public',
+        ]);
+
+        $this->seed(UniversityProgramsSeeder::class);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $university->id,
+            'name' => 'Accounting and Finance',
+            'degree_level' => 'Bachelor',
+            'college' => 'College of Business and Economics',
+        ]);
+
+        $businessProgram = UniversityProgram::query()
+            ->where('university_id', $university->id)
+            ->where('name', 'Accounting and Finance')
+            ->where('degree_level', 'Bachelor')
+            ->firstOrFail();
+
+        $this->assertEqualsCanonicalizing(
+            ['Regular', 'Extension', 'Summer', 'Distance'],
+            $businessProgram->study_modes
+        );
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $university->id,
+            'name' => 'Computer Science',
+            'degree_level' => 'Bachelor',
+            'college' => 'Faculty of Computing',
+        ]);
+
+        $computerScience = UniversityProgram::query()
+            ->where('university_id', $university->id)
+            ->where('name', 'Computer Science')
+            ->where('degree_level', 'Bachelor')
+            ->firstOrFail();
+
+        $this->assertEqualsCanonicalizing(['Extension', 'Summer'], $computerScience->study_modes);
+
+        $this->assertDatabaseHas('university_programs', [
+            'university_id' => $university->id,
+            'name' => 'Law',
+            'degree_level' => 'Bachelor',
+            'college' => 'Law',
+        ]);
+
+        $this->assertSame(
+            1,
+            UniversityProgram::query()
+                ->where('university_id', $university->id)
+                ->where('name', 'Accounting and Finance')
+                ->where('degree_level', 'Bachelor')
+                ->count(),
+            'A program offered in multiple modes must be represented once, with multiple study_modes.'
+        );
+
+        $this->assertGreaterThan(
+            30,
+            UniversityProgram::query()
+                ->where('university_id', $university->id)
+                ->where('degree_level', 'Bachelor')
+                ->count(),
+            'Expected the source-backed undergraduate catalogue, not only postgraduate entries.'
+        );
+    }
+
+
 }
