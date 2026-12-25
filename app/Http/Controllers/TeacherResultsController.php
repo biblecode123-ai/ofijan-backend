@@ -33,7 +33,7 @@ class TeacherResultsController extends Controller
             ->whereIn('user_id', $assignedStudentIds);
 
         $attempts = (clone $completedQuery)
-            ->with(['student:id,name,email,avatar', 'user:id,name,email,avatar'])
+            ->with(['user:id,name,email,avatar'])
             ->orderBy('score', 'desc')
             ->paginate(10);
 
