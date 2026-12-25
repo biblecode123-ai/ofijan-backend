@@ -11,6 +11,8 @@ use App\Models\User;
 use App\Models\UserActivityLog;
 use App\Notifications\Auth\VerifyEmail as VerifyEmailNotification;
 use App\Services\TelegramService;
+use App\Services\ReferralService;
+use App\Services\Affiliate\AttributionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,7 +28,7 @@ class AuthController extends BaseController
      * SECURITY: Uses RegisterRequest for input validation and sanitization.
      * Creates a Sanctum token for immediate authentication.
      */
-    public function register(RegisterRequest $request, TelegramService $telegramService): JsonResponse
+    public function register(RegisterRequest $request, TelegramService $telegramService, ReferralService $referralService, AttributionService $attributionService): JsonResponse
     {
         $validated = $request->validated();
         $studentRole = Role::where('slug', 'student')->first();
@@ -42,6 +44,29 @@ class AuthController extends BaseController
                 'telegram_username' => $request->telegram_username ?? null,
                 'phone_number' => $request->phone_number ?? null,
             ]);
+
+            // Apply acquisition attribution only after a genuinely new account
+            // has been created. Attribution failures must not block signup.
+            $referralCode = $request->input('referral_code');
+            $referralCode = is_string($referralCode) && strlen($referralCode) <= 100
+                ? trim($referralCode)
+                : null;
+            $visitorId = $request->input('visitor_id');
+            $visitorId = is_string($visitorId) && preg_match('/^[0-9a-f-]{36}$/i', $visitorId)
+                ? $visitorId
+                : null;
+
+            try {
+                if ($referralCode !== null && $referralCode !== '') {
+                    $referralService->processReferral($user, $referralCode);
+                }
+                $attributionService->attributeUser($user, $referralCode, $visitorId);
+            } catch (\\Throwable $e) {
+                \\Log::warning('Registration attribution failed without blocking signup', [
+                    'user_id' => $user->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
 
             // Load the role relationship so UserResource returns the correct slug
             $user->load('role');
