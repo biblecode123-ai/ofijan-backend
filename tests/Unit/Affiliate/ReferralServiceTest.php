@@ -73,4 +73,19 @@ class ReferralServiceTest extends TestCase
 
         $this->assertEquals(1, $link->fresh()->click_count);
     }
+
+    /** @test */
+    public function it_generates_a_frontend_registration_link_that_carries_the_referral_code()
+    {
+        config(['app.frontend_url' => 'https://ofijan.com/']);
+        $user = \\App\\Models\\User::factory()->create([
+            'referral_code' => 'STUDENT123',
+        ]);
+
+        $this->assertSame(
+            'https://ofijan.com/register?ref=STUDENT123',
+            $user->referral_link
+        );
+    }
+
 }
