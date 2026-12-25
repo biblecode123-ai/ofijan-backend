@@ -1,19 +1,19 @@
 <?php
 
-namespace Tests\\Unit\\Affiliate;
+namespace Tests\Unit\Affiliate;
 
-use App\\Models\\Affiliate\\AffiliatePromoter;
-use App\\Models\\Affiliate\\AffiliateReferralLink;
-use App\\Models\\Affiliate\\AffiliateUserAttribution;
-use App\\Models\\User;
-use App\\Services\\Affiliate\\AttributionService;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Tests\\TestCase;
+use App\Models\Affiliate\AffiliatePromoter;
+use App\Models\Affiliate\AffiliateReferralLink;
+use App\Models\Affiliate\AffiliateUserAttribution;
+use App\Models\User;
+use App\Services\Affiliate\AttributionService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class AttributionServiceTest extends TestCase
 {
-    use RefreshDatabase, \\Tests\\Traits\\SkipsOnSqliteForeignKeys {
-        \\Tests\\Traits\\SkipsOnSqliteForeignKeys::refreshDatabase insteadof RefreshDatabase;
+    use RefreshDatabase, \Tests\Traits\SkipsOnSqliteForeignKeys {
+        \Tests\Traits\SkipsOnSqliteForeignKeys::refreshDatabase insteadof RefreshDatabase;
     }
 
     public function test_a_promoter_cannot_receive_credit_for_their_own_link(): void
