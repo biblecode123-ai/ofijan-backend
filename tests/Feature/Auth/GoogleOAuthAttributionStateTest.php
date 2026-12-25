@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use Illuminate\Support\Facades\Crypt;
 use Tests\TestCase;
 
 class GoogleOAuthAttributionStateTest extends TestCase
