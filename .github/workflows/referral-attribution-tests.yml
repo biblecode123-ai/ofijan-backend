@@ -1,0 +1,135 @@
+name: Referral and affiliate attribution regression tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/Http/Controllers/Api/V1/Auth/**"
+      - "app/Http/Controllers/Api/V1/ReferralController.php"
+      - "app/Http/Controllers/Api/V1/Affiliate/**"
+      - "app/Services/ReferralService.php"
+      - "app/Services/Affiliate/**"
+      - "app/Models/User.php"
+      - "app/Models/Affiliate/**"
+      - "routes/api/v1/referrals.php"
+      - "routes/api/v1/affiliate.php"
+      - "routes/web.php"
+      - "tests/Feature/MyReferralStatsApiTest.php"
+      - "tests/Feature/ReferralManagementApiTest.php"
+      - "tests/Feature/ReferralLegacyLinkRedirectTest.php"
+      - "tests/Feature/Affiliate/**"
+      - "tests/Feature/Auth/GoogleOAuthAttributionStateTest.php"
+      - "tests/Unit/Affiliate/**"
+      - "tests/Unit/Services/ReferralRewardIdempotencyTest.php"
+      - ".github/workflows/referral-attribution-tests.yml"
+      - "composer.json"
+      - "composer.lock"
+  push:
+    branches: [main]
+    paths:
+      - "app/Http/Controllers/Api/V1/Auth/**"
+      - "app/Http/Controllers/Api/V1/ReferralController.php"
+      - "app/Http/Controllers/Api/V1/Affiliate/**"
+      - "app/Services/ReferralService.php"
+      - "app/Services/Affiliate/**"
+      - "app/Models/User.php"
+      - "app/Models/Affiliate/**"
+      - "routes/api/v1/referrals.php"
+      - "routes/api/v1/affiliate.php"
+      - "routes/web.php"
+      - "tests/Feature/MyReferralStatsApiTest.php"
+      - "tests/Feature/ReferralManagementApiTest.php"
+      - "tests/Feature/ReferralLegacyLinkRedirectTest.php"
+      - "tests/Feature/Affiliate/**"
+      - "tests/Feature/Auth/GoogleOAuthAttributionStateTest.php"
+      - "tests/Unit/Affiliate/**"
+      - "tests/Unit/Services/ReferralRewardIdempotencyTest.php"
+      - ".github/workflows/referral-attribution-tests.yml"
+      - "composer.json"
+      - "composer.lock"
+
+permissions:
+  contents: read
+
+jobs:
+  referral-attribution:
+    name: Referral registration, attribution and reward tests
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: ofijan_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      APP_DEBUG: "true"
+      APP_URL: http://localhost
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: ofijan_testing
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      CACHE_DRIVER: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, mbstring, pdo, pdo_mysql, tokenizer, xml, zip
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
+
+      - name: Discover Laravel packages
+        run: php artisan package:discover --ansi
+
+      - name: Check PHP syntax
+        run: |
+          php -l app/Models/User.php
+          php -l app/Http/Controllers/Api/V1/ReferralController.php
+          php -l app/Http/Controllers/Api/V1/Auth/AuthController.php
+          php -l app/Http/Controllers/Api/V1/Auth/TelegramAuthController.php
+          php -l app/Http/Controllers/Api/V1/Auth/GoogleAuthController.php
+          php -l app/Services/ReferralService.php
+          php -l app/Services/Affiliate/AttributionService.php
+          php -l app/Services/Affiliate/TrackingService.php
+          php -l app/Services/Affiliate/FraudDetectionService.php
+          php -l routes/api/v1/referrals.php
+          php -l routes/api/v1/affiliate.php
+          php -l tests/Feature/MyReferralStatsApiTest.php
+          php -l tests/Feature/ReferralManagementApiTest.php
+          php -l tests/Feature/ReferralLegacyLinkRedirectTest.php
+          php -l tests/Feature/Auth/GoogleOAuthAttributionStateTest.php
+          php -l tests/Unit/Affiliate/ReferralServiceTest.php
+          php -l tests/Unit/Affiliate/AttributionServiceTest.php
+          php -l tests/Unit/Services/ReferralRewardIdempotencyTest.php
+
+      - name: Run referral and affiliate regression tests
+        run: |
+          php artisan test \
+            tests/Feature/MyReferralStatsApiTest.php \
+            tests/Feature/ReferralManagementApiTest.php \
+            tests/Feature/ReferralLegacyLinkRedirectTest.php \
+            tests/Feature/Affiliate/TrackingApiTest.php \
+            tests/Feature/Affiliate/AffiliateRegistrationWorkflowTest.php \
+            tests/Feature/Auth/GoogleOAuthAttributionStateTest.php \
+            tests/Unit/Affiliate/ReferralServiceTest.php \
+            tests/Unit/Affiliate/AttributionServiceTest.php \
+            tests/Unit/Services/ReferralRewardIdempotencyTest.php
