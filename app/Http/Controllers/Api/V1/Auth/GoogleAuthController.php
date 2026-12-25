@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use App\Services\ReferralService;
+use App\Services\Affiliate\AttributionService;
 
 class GoogleAuthController extends BaseController
 {
@@ -151,7 +153,7 @@ class GoogleAuthController extends BaseController
      * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\JsonResponse
      */
-    public function handleGoogleMobile(Request $request): JsonResponse
+    public function handleGoogleMobile(Request $request, ReferralService $referralService, AttributionService $attributionService): JsonResponse
     {
         // SECURITY: The client now sends a Google-issued ID token. Identity
         // claims (google_id, email, name, avatar) are read ONLY from the
@@ -247,6 +249,29 @@ class GoogleAuthController extends BaseController
             'password' => Hash::make(Str::random(24)),
             'role_id' => $studentRole ? $studentRole->id : null,
         ]);
+
+        // Attribute only newly created Google accounts. Existing Google
+        // logins and account-linking paths above are not conversions.
+        $referralCode = $request->input('referral_code');
+        $referralCode = is_string($referralCode) && strlen($referralCode) <= 100
+            ? trim($referralCode)
+            : null;
+        $visitorId = $request->input('visitor_id');
+        $visitorId = is_string($visitorId) && preg_match('/^[0-9a-f-]{36}$/i', $visitorId)
+            ? $visitorId
+            : null;
+
+        try {
+            if ($referralCode !== null && $referralCode !== '') {
+                $referralService->processReferral($user, $referralCode);
+            }
+            $attributionService->attributeUser($user, $referralCode, $visitorId);
+        } catch (\\Throwable $e) {
+            \\Log::warning('google_mobile_register.attribution_failed', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         Auth::login($user);
         $token = $user->createToken('auth-token')->plainTextToken;
