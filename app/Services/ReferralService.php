@@ -102,31 +102,33 @@ class ReferralService
      */
     public function awardActiveReferralPoints(User $user): void
     {
-        if (!$user->referred_by) {
-            return;
-        }
+        DB::transaction(function () use ($user) {
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->first();
+            if (!$lockedUser || !$lockedUser->referred_by) {
+                return;
+            }
 
-        $referrer = $user->referrer;
-        if (!$referrer) {
-            return;
-        }
+            $referrer = User::whereKey($lockedUser->referred_by)->lockForUpdate()->first();
+            if (!$referrer) {
+                return;
+            }
 
-        // Check if we've already awarded active points for this user
-        $alreadyAwarded = \App\Models\PointsLedger::where('user_id', $referrer->id)
-            ->where('source_type', 'referral_active')
-            ->where('source_id', $user->id)
-            ->exists();
+            $alreadyAwarded = \App\Models\PointsLedger::where('user_id', $referrer->id)
+                ->where('source_type', 'referral_active')
+                ->where('source_id', $lockedUser->id)
+                ->exists();
 
-        if ($alreadyAwarded) {
-            return;
-        }
+            if ($alreadyAwarded) {
+                return;
+            }
 
-        $this->pointService->awardPoints(
-            $referrer,
-            'referral_active',
-            $user->id,
-            ['referred_user_id' => $user->id, 'referred_user_email' => $user->email]
-        );
+            $this->pointService->awardPoints(
+                $referrer,
+                'referral_active',
+                $lockedUser->id,
+                ['referred_user_id' => $lockedUser->id, 'referred_user_email' => $lockedUser->email]
+            );
+        });
     }
 
     /**
