@@ -35,6 +35,9 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI'),
+        // Shared with the frontend/API subdomains to bind OAuth state to
+        // the browser that initiated the flow.
+        'state_cookie_domain' => env('GOOGLE_OAUTH_STATE_COOKIE_DOMAIN', '.ofijan.com'),
     ],
 
 
