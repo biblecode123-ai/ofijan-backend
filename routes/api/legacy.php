@@ -621,13 +621,13 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 
                 // Activity logs (create/read)
                 Route::post('/activities/log', [UserActivityLogController::class, 'store']);
-                Route::get('/activities/recent', [UserActivityLogController::class, 'getRecent']);
+                Route::get('/activities/recent', [UserActivityLogController::class, 'getRecent'])->middleware('roles:admin');
                 // Alias for backward compatibility with frontend
-                Route::get('/user-activity-logs/recent', [UserActivityLogController::class, 'getRecent']);
-                Route::get('/user-activity-logs', [UserActivityLogController::class, 'index']);
-                Route::get('/activities', [UserActivityLogController::class, 'index']);
-                Route::get('/activities/student/{studentId}', [UserActivityLogController::class, 'getStudentLogs']);
-                Route::get('/activities/type/{type}', [UserActivityLogController::class, 'getByType']);
+                Route::get('/user-activity-logs/recent', [UserActivityLogController::class, 'getRecent'])->middleware('roles:admin');
+                Route::get('/user-activity-logs', [UserActivityLogController::class, 'index'])->middleware('roles:admin');
+                Route::get('/activities', [UserActivityLogController::class, 'index'])->middleware('roles:admin');
+                Route::get('/activities/student/{studentId}', [UserActivityLogController::class, 'getStudentLogs'])->middleware('roles:admin');
+                Route::get('/activities/type/{type}', [UserActivityLogController::class, 'getByType'])->middleware('roles:admin');
 
                 // User profile (current authenticated user)
                 Route::get('/user', [AuthController::class, 'profile']);
