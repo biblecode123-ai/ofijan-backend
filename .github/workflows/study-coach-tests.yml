@@ -40,6 +40,7 @@ on:
       - "tests/Feature/StudyPlanTaskGeneratorTest.php"
       - ".github/workflows/study-coach-tests.yml"
       - "routes/api/legacy.php"
+      - "database/migrations/2026_12_25_000001_add_soft_deletes_to_teacher_students_table.php"
       - "routes/api/v1/auth.php"
       - "app/Http/Controllers/ExamAttemptController.php"
       - "app/Http/Controllers/StudentAnswerController.php"
@@ -94,6 +95,7 @@ on:
       - "tests/Feature/StudyPlanTaskGeneratorTest.php"
       - ".github/workflows/study-coach-tests.yml"
       - "routes/api/legacy.php"
+      - "database/migrations/2026_12_25_000001_add_soft_deletes_to_teacher_students_table.php"
       - "routes/api/v1/auth.php"
       - "app/Http/Controllers/ExamAttemptController.php"
       - "app/Http/Controllers/StudentAnswerController.php"
@@ -198,6 +200,7 @@ jobs:
           php -l tests/Feature/StudyQuizApiTest.php
           php -l tests/Feature/StudyPlanTaskGeneratorTest.php
           php -l routes/api/legacy.php
+          php -l database/migrations/2026_12_25_000001_add_soft_deletes_to_teacher_students_table.php
           php -l routes/api/v1/auth.php
           php -l app/Http/Controllers/ExamAttemptController.php
           php -l app/Http/Controllers/StudentAnswerController.php
