@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+// Authenticated student self-service referral details.
+Route::middleware('auth:sanctum')->get('referrals/me', [ReferralController::class, 'myStats']);
+
 Route::middleware(['auth:sanctum', 'role:admin'])->prefix('referrals')->group(function () {
     // Overview dashboard
     Route::get('overview', [ReferralController::class, 'overview']);
