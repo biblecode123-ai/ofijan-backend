@@ -27,6 +27,7 @@ class TeacherResultsController extends Controller
         // and linked to this teacher.
         $teacherStudentIds = DB::table('teacher_students')
             ->where('teacher_id', $teacher->id)
+            ->whereNull('deleted_at')
             ->pluck('student_id');
         $assignedStudentIds = ExamStudent::where('exam_id', $examId)
             ->where('is_active', true)
@@ -232,6 +233,7 @@ class TeacherResultsController extends Controller
 
         $teacherStudentIds = DB::table('teacher_students')
             ->where('teacher_id', $teacher->id)
+            ->whereNull('deleted_at')
             ->pluck('student_id');
         $assignedStudentIds = ExamStudent::where('exam_id', $examId)
             ->where('is_active', true)
@@ -268,6 +270,7 @@ class TeacherResultsController extends Controller
         $activeExams = Exam::where('created_by', $teacher->id)->where('is_active', true)->count();
         $assignedStudentIds = DB::table('teacher_students')
             ->where('teacher_id', $teacher->id)
+            ->whereNull('deleted_at')
             ->pluck('student_id');
         $totalStudents = $assignedStudentIds->count();
 
