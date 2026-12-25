@@ -6,7 +6,6 @@ use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamStudent;
 use App\Models\StudentAnswer;
-use App\Models\TeacherStudent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -258,17 +257,19 @@ class TeacherResultsController extends Controller
 
         $totalExams = Exam::where('created_by', $teacher->id)->count();
         $activeExams = Exam::where('created_by', $teacher->id)->where('is_active', true)->count();
-        $totalStudents = TeacherStudent::where('teacher_id', $teacher->id)->count();
+        $assignedStudentIds = DB::table('teacher_students')
+            ->where('teacher_id', $teacher->id)
+            ->pluck('student_id');
+        $totalStudents = $assignedStudentIds->count();
 
         $examIds = Exam::where('created_by', $teacher->id)->pluck('id');
 
-        $totalAttempts = ExamAttempt::whereIn('exam_id', $examIds)
-            ->where('status', 'completed')
-            ->count();
+        $completedAttempts = ExamAttempt::whereIn('exam_id', $examIds)
+            ->whereIn('user_id', $assignedStudentIds)
+            ->where('status', 'completed');
 
-        $avgScore = ExamAttempt::whereIn('exam_id', $examIds)
-            ->where('status', 'completed')
-            ->avg('score') ?? 0;
+        $totalAttempts = (clone $completedAttempts)->count();
+        $avgScore = (clone $completedAttempts)->avg('score') ?? 0;
 
         return response()->json([
             'total_exams' => $totalExams,
