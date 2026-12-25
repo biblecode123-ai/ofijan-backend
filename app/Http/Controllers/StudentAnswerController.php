@@ -223,17 +223,20 @@ class StudentAnswerController extends Controller
 
         if (! $user->hasRole('admin')) {
             if ($user->hasRole('teacher')) {
-                $examDepartmentId = $studentAnswer->attempt?->exam?->department_id;
-                $teachesExamDepartment = $examDepartmentId
-                    && DB::table('teacher_students')
-                        ->join('users as assigned_students', 'teacher_students.student_id', '=', 'assigned_students.id')
-                        ->where('teacher_students.teacher_id', $user->id)
-                        ->whereNull('teacher_students.deleted_at')
-                        ->where('assigned_students.department_id', $examDepartmentId)
-                        ->exists();
+                $attempt = $studentAnswer->attempt;
+                $teacherOwnsStudent = $attempt && DB::table('teacher_students')
+                    ->where('teacher_id', $user->id)
+                    ->where('student_id', $attempt->user_id)
+                    ->whereNull('deleted_at')
+                    ->exists();
+                $studentIsAssignedToExam = $attempt && DB::table('exam_students')
+                    ->where('exam_id', $attempt->exam_id)
+                    ->where('student_id', $attempt->user_id)
+                    ->where('is_active', true)
+                    ->exists();
 
-                if (! $teachesExamDepartment) {
-                    return response()->json(['message' => 'You may only access answers for departments of students assigned to you.'], 403);
+                if (! $teacherOwnsStudent || ! $studentIsAssignedToExam) {
+                    return response()->json(['message' => 'You may only access answers for students assigned to you and to this exam.'], 403);
                 }
             } elseif ((int) $studentAnswer->attempt?->user_id !== (int) $user->id) {
                 return response()->json(['message' => 'Unauthorized'], 403);
