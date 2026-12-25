@@ -60,6 +60,9 @@ class Exam extends Model
 
     protected $fillable = [
         'exam_title',
+        'seo_title',
+        'seo_description',
+        'seo_slug',
         'academic_year',
         'description',
         'category_id',
