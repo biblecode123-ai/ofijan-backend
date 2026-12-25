@@ -34,11 +34,11 @@ class ReferralController extends BaseController
     {
         $now = Carbon::now();
 
-        // Total points issued (sum of all positive ledger entries)
+        // Points issued specifically for successful referrals.
         $totalPointsIssued = (int) PointsLedger::whereIn('source_type', ['referral_register', 'referral_active'])
             ->where('points', '>', 0)->sum('points');
 
-        // Active users engaged — users who earned points in last 30 days
+        // Referred students who earned any positive points in the last 30 days.
         $activeUsersEngaged = PointsLedger::whereIn('user_id', User::whereNotNull('referred_by')->select('id'))
             ->where('points', '>', 0)
             ->where('created_at', '>=', $now->copy()->subDays(30))
@@ -48,7 +48,7 @@ class ReferralController extends BaseController
         // Referral registrations — distinct users referred via referral system
         $referralRegistrations = User::whereNotNull('referred_by')->count();
 
-        // Premium conversions — count of premium users
+        // Current Premium users who originally joined through a referral.
         $premiumConversions = User::whereNotNull('referred_by')->where('is_premium', true)->count();
 
         // Growth stats
@@ -79,7 +79,7 @@ class ReferralController extends BaseController
             ->where('created_at', '>=', $now->copy()->subDays(30))
             ->count();
 
-        // Top referrers (users by points earned)
+        // Top referrers ranked only by referral reward points.
         $topReferrers = User::select('users.id', 'users.name', DB::raw('COALESCE(SUM(ledger.points), 0) as total_points'))
             ->join('points_ledger as ledger', 'users.id', '=', 'ledger.user_id')
             ->whereIn('ledger.source_type', ['referral_register', 'referral_active'])
@@ -133,7 +133,7 @@ class ReferralController extends BaseController
 
     /**
      * GET /referrals/leaderboard
-     * Top users by points, filterable by period.
+     * Top referrers ranked by referral reward points, filterable by period.
      */
     public function leaderboard(Request $request): JsonResponse
     {
