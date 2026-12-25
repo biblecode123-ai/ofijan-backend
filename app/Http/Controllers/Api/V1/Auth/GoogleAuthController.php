@@ -49,6 +49,18 @@ class GoogleAuthController extends BaseController
         return redirect($url);
     }
     /**
+     * Clear the short-lived browser-bound OAuth state cookie after callback.
+     */
+    private function clearGoogleOAuthStateCookie($response)
+    {
+        return $response->withCookie(cookie()->forget(
+            'ofijan_google_oauth_state',
+            '/',
+            config('services.google.state_cookie_domain')
+        ));
+    }
+
+    /**
      * Redirect the user to Google for authentication.
      *
      * @return \Illuminate\Http\JsonResponse
@@ -73,9 +85,21 @@ class GoogleAuthController extends BaseController
         $url = ($parts['scheme'] ?? 'https').'://'.($parts['host'] ?? '').(isset($parts['port']) ? ':'.$parts['port'] : '')
             .($parts['path'] ?? '').'?'.http_build_query($query);
 
-        return $this->successResponse([
+        $response = $this->successResponse([
             'url' => $url,
         ], 'Google redirect URL generated successfully.');
+
+        return $response->withCookie(cookie(
+            'ofijan_google_oauth_state',
+            $state,
+            10,
+            '/',
+            config('services.google.state_cookie_domain'),
+            app()->environment('production'),
+            true,
+            false,
+            'lax'
+        ));
     }
 
     /**
@@ -88,20 +112,32 @@ class GoogleAuthController extends BaseController
     public function handleGoogleCallback(ReferralService $referralService, AttributionService $attributionService)
     {
         $state = request()->query('state');
-        if (!is_string($state) || strlen($state) !== 64) {
-            return $this->frontendRedirect('login', ['error' => 'google_auth_state_invalid']);
+        $browserState = request()->cookie('ofijan_google_oauth_state');
+        if (
+            !is_string($state) ||
+            strlen($state) !== 64 ||
+            !is_string($browserState) ||
+            !hash_equals($browserState, $state)
+        ) {
+            return $this->clearGoogleOAuthStateCookie(
+                $this->frontendRedirect('login', ['error' => 'google_auth_state_invalid'])
+            );
         }
 
         $cacheKey = 'google_oauth_context:'.$state;
         $acquisition = Cache::pull($cacheKey);
         if (!is_array($acquisition)) {
-            return $this->frontendRedirect('login', ['error' => 'google_auth_state_expired']);
+            return $this->clearGoogleOAuthStateCookie(
+                $this->frontendRedirect('login', ['error' => 'google_auth_state_expired'])
+            );
         }
 
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
         } catch (\Exception $e) {
-            return $this->frontendRedirect('login', ['error' => 'google_auth_failed']);
+            return $this->clearGoogleOAuthStateCookie(
+                $this->frontendRedirect('login', ['error' => 'google_auth_failed'])
+            );
         }
 
         $user = User::where('google_id', $googleUser->id)->first();
@@ -118,14 +154,18 @@ class GoogleAuthController extends BaseController
                 'user_agent' => request()->userAgent(),
             ]);
 
-            return $this->frontendRedirect('auth/success', ['token' => $token]);
+            return $this->clearGoogleOAuthStateCookie(
+                $this->frontendRedirect('auth/success', ['token' => $token])
+            );
         }
 
         $existingUser = User::where('email', $googleUser->email)->first();
 
         if ($existingUser) {
             if ($existingUser->google_id !== null) {
-                return $this->frontendRedirect('login', ['error' => 'email_already_linked']);
+                return $this->clearGoogleOAuthStateCookie(
+                    $this->frontendRedirect('login', ['error' => 'email_already_linked'])
+                );
             }
 
             $existingUser->update([
@@ -145,7 +185,9 @@ class GoogleAuthController extends BaseController
                 'user_agent' => request()->userAgent(),
             ]);
 
-            return $this->frontendRedirect('auth/success', ['token' => $token]);
+            return $this->clearGoogleOAuthStateCookie(
+                $this->frontendRedirect('auth/success', ['token' => $token])
+            );
         }
 
         // Fetch student role id for foreign key
@@ -188,7 +230,9 @@ class GoogleAuthController extends BaseController
             'user_agent' => request()->userAgent(),
         ]);
 
-        return $this->frontendRedirect('auth/success', ['token' => $token]);
+        return $this->clearGoogleOAuthStateCookie(
+            $this->frontendRedirect('auth/success', ['token' => $token])
+        );
     }
 
     /**
