@@ -106,6 +106,7 @@ class TeacherResultsController extends Controller
         $isTeacherStudent = DB::table('teacher_students')
             ->where('teacher_id', $teacher->id)
             ->where('student_id', $studentId)
+            ->whereNull('deleted_at')
             ->exists();
         $isAssignedToExam = ExamStudent::where('exam_id', $examId)
             ->where('student_id', $studentId)
@@ -172,6 +173,7 @@ class TeacherResultsController extends Controller
         $isTeacherStudent = DB::table('teacher_students')
             ->where('teacher_id', $teacher->id)
             ->where('student_id', $studentId)
+            ->whereNull('deleted_at')
             ->exists();
 
         if (!$isTeacherStudent) {
