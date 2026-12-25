@@ -1,12 +1,12 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\PointsLedger;
-use App\\Models\\User;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Tests\\TestCase;
-use Tests\\Traits\\SkipsOnSqliteForeignKeys;
+use App\Models\PointsLedger;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+use Tests\Traits\SkipsOnSqliteForeignKeys;
 
 class ReferralManagementApiTest extends TestCase
 {
