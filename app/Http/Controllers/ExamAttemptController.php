@@ -77,8 +77,15 @@ class ExamAttemptController extends Controller
         if (! $user->hasRole('admin')) {
             if ($user->hasRole('teacher')) {
                 $examDepartmentId = $attempt->exam?->department_id;
-                if (! $user->department_id || (int) $examDepartmentId !== (int) $user->department_id) {
-                    abort(403, 'You may only access attempts for exams in your department.');
+                $teachesExamDepartment = $examDepartmentId
+                    && $user->teacherStudents()
+                        ->whereHas('student', function ($studentQuery) use ($examDepartmentId) {
+                            $studentQuery->where('department_id', $examDepartmentId);
+                        })
+                        ->exists();
+
+                if (! $teachesExamDepartment) {
+                    abort(403, 'You may only access attempts for departments of students assigned to you.');
                 }
             } elseif ((int) $attempt->user_id !== (int) $user->id) {
                 abort(403, 'Unauthorized access to this exam attempt.');
@@ -701,14 +708,16 @@ class ExamAttemptController extends Controller
         }
 
         if ($user->hasRole('teacher')) {
-            if (! $user->department_id) {
-                $query->whereRaw('1 = 0');
+            // Teachers are linked to the students they registered. Their
+            // permitted departments are derived from those students, not
+            // from users.department_id (which is not the teacher assignment).
+            $departmentIds = $user->teacherStudents()
+                ->join('users as assigned_students', 'teacher_students.student_id', '=', 'assigned_students.id')
+                ->whereNotNull('assigned_students.department_id')
+                ->select('assigned_students.department_id');
 
-                return;
-            }
-
-            $query->whereHas('exam', function ($examQuery) use ($user) {
-                $examQuery->where('department_id', $user->department_id);
+            $query->whereHas('exam', function ($examQuery) use ($departmentIds) {
+                $examQuery->whereIn('department_id', $departmentIds);
             });
 
             return;
