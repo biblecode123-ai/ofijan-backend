@@ -83,6 +83,17 @@ class AttributionService
             return null;
         }
 
+        // Never attribute a student's own promoter link back to themselves.
+        // The traditional referral service also detects self-referrals, but
+        // affiliate attribution must enforce this independently.
+        if ((int) $promoter->user_id === (int) $user->id) {
+            Log::warning('Blocked self-attribution attempt', [
+                'user_id' => $user->id,
+                'promoter_id' => $promoter->id,
+            ]);
+            return null;
+        }
+
         // Create permanent attribution
         try {
             $attribution = DB::transaction(function () use ($user, $promoter, $link, $attributionModel, $visitorId) {
@@ -101,7 +112,7 @@ class AttributionService
                     'promoter_id' => $promoter->id,
                     'referral_link_id' => $link?->id,
                     'attribution_model' => $attributionModel,
-                    'source' => $referralCode ? 'referral_link' : 'visitor_tracking',
+                    'source' => $link ? 'referral_link' : 'visitor_tracking',
                     'campaign' => $link?->utm_campaign,
                     'medium' => $link?->utm_medium,
                     'attribution_data' => [
