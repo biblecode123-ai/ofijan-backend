@@ -38,6 +38,12 @@ class LegacyAdminStudentDataAuthorizationTest extends TestCase
             ['/api/study-analytics/student/123'],
             ['/api/admin/study/plans'],
             ['/api/admin/study/students/123/insights'],
+            ['/api/activities/recent'],
+            ['/api/user-activity-logs/recent'],
+            ['/api/user-activity-logs'],
+            ['/api/activities'],
+            ['/api/activities/student/123'],
+            ['/api/activities/type/login'],
         ];
     }
 
