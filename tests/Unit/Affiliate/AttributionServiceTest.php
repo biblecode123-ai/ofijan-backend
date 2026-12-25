@@ -4,7 +4,6 @@ namespace Tests\Unit\Affiliate;
 
 use App\Models\Affiliate\AffiliatePromoter;
 use App\Models\Affiliate\AffiliateReferralLink;
-use App\Models\Affiliate\AffiliateUserAttribution;
 use App\Models\User;
 use App\Services\Affiliate\AttributionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
