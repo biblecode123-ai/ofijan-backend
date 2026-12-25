@@ -214,7 +214,7 @@ class TelegramAuthController extends BaseController
                 $referralService->processReferral($user, $referralCode);
             }
             $attributionService->attributeUser($user, $referralCode, $visitorId);
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             Log::warning('telegram_register.attribution_failed', [
                 'user_id' => $user->id,
                 'error' => $e->getMessage(),
