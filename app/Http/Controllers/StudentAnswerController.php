@@ -223,8 +223,15 @@ class StudentAnswerController extends Controller
         if (! $user->hasRole('admin')) {
             if ($user->hasRole('teacher')) {
                 $examDepartmentId = $studentAnswer->attempt?->exam?->department_id;
-                if (! $user->department_id || (int) $examDepartmentId !== (int) $user->department_id) {
-                    return response()->json(['message' => 'You may only access answers for exams in your department.'], 403);
+                $teachesExamDepartment = $examDepartmentId
+                    && $user->teacherStudents()
+                        ->whereHas('student', function ($studentQuery) use ($examDepartmentId) {
+                            $studentQuery->where('department_id', $examDepartmentId);
+                        })
+                        ->exists();
+
+                if (! $teachesExamDepartment) {
+                    return response()->json(['message' => 'You may only access answers for departments of students assigned to you.'], 403);
                 }
             } elseif ((int) $studentAnswer->attempt?->user_id !== (int) $user->id) {
                 return response()->json(['message' => 'Unauthorized'], 403);
