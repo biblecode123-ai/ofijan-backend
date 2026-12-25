@@ -49,6 +49,31 @@ class LegacyAdminStudentDataAuthorizationTest extends TestCase
         ];
     }
 
+    public static function staffOnlyRoutes(): array
+    {
+        return [
+            ['/api/admin/exams/123'],
+        ];
+    }
+
+    /**
+     * @dataProvider staffOnlyRoutes
+     */
+    public function test_staff_only_legacy_routes_reject_guests(string $uri): void
+    {
+        $this->getJson($uri)->assertUnauthorized();
+    }
+
+    /**
+     * @dataProvider staffOnlyRoutes
+     */
+    public function test_staff_only_legacy_routes_reject_students(string $uri): void
+    {
+        $this->actingAsRole('student');
+
+        $this->getJson($uri)->assertForbidden();
+    }
+
     /**
      * @dataProvider adminOnlyRoutes
      */
