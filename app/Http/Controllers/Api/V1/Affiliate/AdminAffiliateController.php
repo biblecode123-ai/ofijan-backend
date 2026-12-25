@@ -455,9 +455,11 @@ class AdminAffiliateController extends BaseController
     public function attributions(Request $request): JsonResponse
     {
         $perPage = $request->input('per_page', 15);
-        $attributions = \App\Models\Affiliate\AffiliateUserAttribution::with(['user', 'promoter.user'])
-            ->orderBy('attributed_at', 'desc')
-            ->paginate($perPage);
+        $query = \App\Models\Affiliate\AffiliateUserAttribution::with(['user', 'promoter.user']);
+        if ($request->filled('promoter_id')) {
+            $query->where('promoter_id', $request->input('promoter_id'));
+        }
+        $attributions = $query->orderBy('attributed_at', 'desc')->paginate($perPage);
         return $this->paginatedResponse($attributions);
     }
 
@@ -484,6 +486,9 @@ class AdminAffiliateController extends BaseController
         }
         if ($request->filled('type')) {
             $query->where('type', $request->type);
+        }
+        if ($request->filled('promoter_id')) {
+            $query->where('promoter_id', $request->input('promoter_id'));
         }
 
         return $this->paginatedResponse($query->orderBy('created_at', 'desc')->paginate($perPage));
