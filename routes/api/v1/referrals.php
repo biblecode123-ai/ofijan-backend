@@ -20,6 +20,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('referrals')->group(fu
     // Overview dashboard
     Route::get('overview', [ReferralController::class, 'overview']);
 
+    // Referred-student records and reward status
+    Route::get('management', [ReferralController::class, 'management']);
+
     // Leaderboard
     Route::get('leaderboard', [ReferralController::class, 'leaderboard']);
 
