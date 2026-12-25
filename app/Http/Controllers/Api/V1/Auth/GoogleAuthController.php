@@ -93,14 +93,13 @@ class GoogleAuthController extends BaseController
         }
 
         $cacheKey = 'google_oauth_context:'.$state;
-        $acquisition = Cache::get($cacheKey);
+        $acquisition = Cache::pull($cacheKey);
         if (!is_array($acquisition)) {
             return $this->frontendRedirect('login', ['error' => 'google_auth_state_expired']);
         }
 
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
-            Cache::forget($cacheKey);
         } catch (\Exception $e) {
             return $this->frontendRedirect('login', ['error' => 'google_auth_failed']);
         }
