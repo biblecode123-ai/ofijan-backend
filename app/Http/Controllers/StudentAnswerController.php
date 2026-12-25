@@ -12,6 +12,7 @@ use App\Services\AIAutoFillService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class StudentAnswerController extends Controller
 {
@@ -224,10 +225,10 @@ class StudentAnswerController extends Controller
             if ($user->hasRole('teacher')) {
                 $examDepartmentId = $studentAnswer->attempt?->exam?->department_id;
                 $teachesExamDepartment = $examDepartmentId
-                    && $user->teacherStudents()
-                        ->whereHas('student', function ($studentQuery) use ($examDepartmentId) {
-                            $studentQuery->where('department_id', $examDepartmentId);
-                        })
+                    && DB::table('teacher_students')
+                        ->join('users as assigned_students', 'teacher_students.student_id', '=', 'assigned_students.id')
+                        ->where('teacher_students.teacher_id', $user->id)
+                        ->where('assigned_students.department_id', $examDepartmentId)
                         ->exists();
 
                 if (! $teachesExamDepartment) {
