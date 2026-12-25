@@ -31,8 +31,11 @@ class AttributionService
         $promoter = null;
         $link = null;
         $attributionModel = $this->settings->get('attribution_model', 'first_click');
+        if (!in_array($attributionModel, ['first_click', 'last_click'], true)) {
+            $attributionModel = 'first_click';
+        }
 
-        // Strategy 1: Direct referral code from URL
+        // An explicit active affiliate code is the strongest signal.
         if ($referralCode) {
             $link = AffiliateReferralLink::where('code', $referralCode)
                 ->where('is_active', true)
@@ -41,33 +44,38 @@ class AttributionService
 
             if ($link && $link->promoter && $link->promoter->status === 'active') {
                 $promoter = $link->promoter;
+            } else {
+                $link = null;
             }
         }
 
-        // Strategy 2: Visitor tracking (if no direct referral code)
+        // Otherwise apply the configured model consistently to the visitor's
+        // recorded clicks. first_click uses the earliest click; last_click uses
+        // the most recent. The visitor record is a first-touch fallback only.
         if (!$promoter && $visitorId) {
-            $visitor = AffiliateVisitor::where('visitor_id', $visitorId)
+            $clickQuery = \App\Models\Affiliate\AffiliateClick::where('visitor_id', $visitorId)
                 ->whereNotNull('promoter_id')
-                ->latest('first_visit_at')
-                ->first();
+                ->with(['promoter', 'referralLink']);
 
-            if ($visitor && $visitor->promoter) {
-                $promoter = $visitor->promoter;
-                $link = $visitor->referralLink;
-            }
-        }
-
-        // Strategy 3: Check recent clicks (last click attribution)
-        if (!$promoter && $visitorId) {
-            $click = \App\Models\Affiliate\AffiliateClick::where('visitor_id', $visitorId)
-                ->whereNotNull('promoter_id')
-                ->latest('clicked_at')
-                ->first();
+            $click = $attributionModel === 'last_click'
+                ? $clickQuery->latest('clicked_at')->first()
+                : $clickQuery->oldest('clicked_at')->first();
 
             if ($click && $click->promoter && $click->promoter->status === 'active') {
                 $promoter = $click->promoter;
                 $link = $click->referralLink;
-                $attributionModel = 'last_click';
+            }
+        }
+
+        if (!$promoter && $visitorId) {
+            $visitor = AffiliateVisitor::where('visitor_id', $visitorId)
+                ->whereNotNull('promoter_id')
+                ->with(['promoter', 'referralLink'])
+                ->first();
+
+            if ($visitor && $visitor->promoter && $visitor->promoter->status === 'active') {
+                $promoter = $visitor->promoter;
+                $link = $visitor->referralLink;
             }
         }
 
