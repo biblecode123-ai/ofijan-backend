@@ -78,7 +78,7 @@ class ReferralServiceTest extends TestCase
     public function it_generates_a_frontend_registration_link_that_carries_the_referral_code()
     {
         config(['app.frontend_url' => 'https://ofijan.com/']);
-        $user = \\App\\Models\\User::factory()->create([
+        $user = \App\Models\User::factory()->create([
             'referral_code' => 'STUDENT123',
         ]);
 
