@@ -142,6 +142,65 @@ class ReferralController extends BaseController
     }
 
     /**
+     * GET /referrals/management
+     * Auditable list of students registered with a referral code.
+     */
+    public function management(Request $request): JsonResponse
+    {
+        $perPage = min(max((int) $request->input('per_page', 20), 1), 100);
+
+        $rewardTotals = PointsLedger::query()
+            ->select('source_id')
+            ->selectRaw('SUM(points) as points_awarded')
+            ->selectRaw('MIN(created_at) as completed_at')
+            ->whereIn('source_type', ['referral_register', 'referral_active'])
+            ->where('points', '>', 0)
+            ->whereNotNull('source_id')
+            ->groupBy('source_id');
+
+        $query = DB::table('users as referred')
+            ->join('users as referrer', 'referrer.id', '=', 'referred.referred_by')
+            ->leftJoinSub($rewardTotals, 'reward_totals', function ($join) {
+                $join->on('reward_totals.source_id', '=', 'referred.id');
+            })
+            ->select([
+                'referred.id as id',
+                'referrer.id as referrer_id',
+                'referrer.name as referrer_name',
+                'referrer.email as referrer_email',
+                'referred.id as referred_user_id',
+                'referred.name as referred_name',
+                'referred.email as referred_email',
+                'referrer.referral_code',
+                'referred.created_at',
+                'reward_totals.completed_at',
+            ])
+            ->selectRaw('COALESCE(reward_totals.points_awarded, 0) as points_awarded')
+            ->selectRaw("CASE WHEN reward_totals.source_id IS NULL THEN 'pending' ELSE 'completed' END as status");
+
+        $status = $request->input('status');
+        if ($status === 'completed') {
+            $query->whereNotNull('reward_totals.source_id');
+        } elseif ($status === 'pending') {
+            $query->whereNull('reward_totals.source_id');
+        }
+
+        $paginator = $query->orderByDesc('referred.created_at')->paginate($perPage);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Referral management records retrieved.',
+            'data' => [
+                'data' => $paginator->items(),
+                'current_page' => $paginator->currentPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'last_page' => $paginator->lastPage(),
+            ],
+        ]);
+    }
+
+    /**
      * GET /referrals/leaderboard
      * Top referrers ranked by referral reward points, filterable by period.
      */
