@@ -23,9 +23,14 @@ class TeacherResultsController extends Controller
             ->with(['questions'])
             ->firstOrFail();
 
-        // Results are limited to students actively assigned to this exam.
+        // Results are limited to students actively assigned to this exam
+        // and linked to this teacher.
+        $teacherStudentIds = DB::table('teacher_students')
+            ->where('teacher_id', $teacher->id)
+            ->pluck('student_id');
         $assignedStudentIds = ExamStudent::where('exam_id', $examId)
             ->where('is_active', true)
+            ->whereIn('student_id', $teacherStudentIds)
             ->pluck('student_id');
 
         $completedQuery = ExamAttempt::where('exam_id', $examId)
@@ -37,9 +42,7 @@ class TeacherResultsController extends Controller
             ->orderBy('score', 'desc')
             ->paginate(10);
 
-        $totalAssigned = ExamStudent::where('exam_id', $examId)
-            ->where('is_active', true)
-            ->count();
+        $totalAssigned = $assignedStudentIds->count();
 
         $totalCompleted = $attempts->total();
         $avgScore = (clone $completedQuery)->avg('score') ?? 0;
@@ -225,8 +228,12 @@ class TeacherResultsController extends Controller
             ->where('created_by', $teacher->id)
             ->firstOrFail();
 
+        $teacherStudentIds = DB::table('teacher_students')
+            ->where('teacher_id', $teacher->id)
+            ->pluck('student_id');
         $assignedStudentIds = ExamStudent::where('exam_id', $examId)
             ->where('is_active', true)
+            ->whereIn('student_id', $teacherStudentIds)
             ->pluck('student_id');
 
         $completedStudentIds = ExamAttempt::where('exam_id', $examId)
