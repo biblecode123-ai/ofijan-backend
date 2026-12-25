@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Route;
 | Module: Referral System, Points Ledger, Premium Control
 | Prefix: /api/v1
 |
-| All routes are admin-only since these are management endpoints
-| for the admin referrals dashboard.
+| Student self-service referral details require authentication.
+| Administrative reporting and management routes require admin access.
 |
 */
 
