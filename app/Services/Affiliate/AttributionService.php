@@ -77,7 +77,7 @@ class AttributionService
 
         // Create permanent attribution
         try {
-            $attribution = DB::transaction(function () use ($user, $promoter, $link, $attributionModel) {
+            $attribution = DB::transaction(function () use ($user, $promoter, $link, $attributionModel, $visitorId) {
                 // Update visitor record if exists
                 if ($visitorId ?? null) {
                     AffiliateVisitor::where('visitor_id', $visitorId)
