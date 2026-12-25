@@ -35,10 +35,12 @@ class ReferralController extends BaseController
         $now = Carbon::now();
 
         // Total points issued (sum of all positive ledger entries)
-        $totalPointsIssued = (int) PointsLedger::where('points', '>', 0)->sum('points');
+        $totalPointsIssued = (int) PointsLedger::whereIn('source_type', ['referral_register', 'referral_active'])
+            ->where('points', '>', 0)->sum('points');
 
         // Active users engaged — users who earned points in last 30 days
-        $activeUsersEngaged = PointsLedger::where('points', '>', 0)
+        $activeUsersEngaged = PointsLedger::whereIn('user_id', User::whereNotNull('referred_by')->select('id'))
+            ->where('points', '>', 0)
             ->where('created_at', '>=', $now->copy()->subDays(30))
             ->distinct('user_id')
             ->count('user_id');
@@ -47,13 +49,15 @@ class ReferralController extends BaseController
         $referralRegistrations = User::whereNotNull('referred_by')->count();
 
         // Premium conversions — count of premium users
-        $premiumConversions = User::where('is_premium', true)->count();
+        $premiumConversions = User::whereNotNull('referred_by')->where('is_premium', true)->count();
 
         // Growth stats
-        $yesterdayPoints = (int) PointsLedger::where('points', '>', 0)
+        $yesterdayPoints = (int) PointsLedger::whereIn('source_type', ['referral_register', 'referral_active'])
+            ->where('points', '>', 0)
             ->whereDate('created_at', $now->copy()->subDay())
             ->sum('points');
-        $todayPoints = (int) PointsLedger::where('points', '>', 0)
+        $todayPoints = (int) PointsLedger::whereIn('source_type', ['referral_register', 'referral_active'])
+            ->where('points', '>', 0)
             ->whereDate('created_at', $now)
             ->sum('points');
         $pointsGrowthRate = $yesterdayPoints > 0
@@ -78,6 +82,7 @@ class ReferralController extends BaseController
         // Top referrers (users by points earned)
         $topReferrers = User::select('users.id', 'users.name', DB::raw('COALESCE(SUM(ledger.points), 0) as total_points'))
             ->join('points_ledger as ledger', 'users.id', '=', 'ledger.user_id')
+            ->whereIn('ledger.source_type', ['referral_register', 'referral_active'])
             ->where('ledger.points', '>', 0)
             ->groupBy('users.id', 'users.name')
             ->orderByDesc('total_points')
@@ -95,6 +100,7 @@ class ReferralController extends BaseController
 
         // Recent activity
         $recentActivity = PointsLedger::with('user')
+            ->whereIn('source_type', ['referral_register', 'referral_active'])
             ->where('points', '>', 0)
             ->orderByDesc('created_at')
             ->limit(10)
@@ -136,6 +142,7 @@ class ReferralController extends BaseController
 
         $query = User::select('users.id', 'users.name', 'users.email', DB::raw('COALESCE(SUM(ledger.points), 0) as total_points'))
             ->join('points_ledger as ledger', 'users.id', '=', 'ledger.user_id')
+            ->whereIn('ledger.source_type', ['referral_register', 'referral_active'])
             ->where('ledger.points', '>', 0);
 
         // Apply period filter
@@ -420,11 +427,12 @@ class ReferralController extends BaseController
     protected function getActionDescription(PointsLedger $entry): string
     {
         return match ($entry->source_type) {
-            'referral' => 'Referral bonus for new user signup',
-            'premium_conversion' => 'Premium conversion bonus',
-            'learning' => "Learning session ({$entry->points} min)",
-            'social_share' => 'Social media share reward',
-            'social_follow' => 'Social media follow reward',
+            'referral_register' => 'Referral bonus for new student registration',
+            'referral_active' => 'Referral bonus for an active referred student',
+            'session_time' => 'Learning session points',
+            'quiz_completion' => 'Quiz completion points',
+            'chapter_completion' => 'Chapter completion points',
+            'social_action' => 'Social engagement reward',
             'premium_unlock' => 'Points redeemed for premium unlock',
             'admin_adjustment' => 'Manual adjustment by admin',
             'expiry' => 'Points expired',
