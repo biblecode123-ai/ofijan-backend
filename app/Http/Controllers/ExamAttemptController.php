@@ -78,10 +78,10 @@ class ExamAttemptController extends Controller
             if ($user->hasRole('teacher')) {
                 $examDepartmentId = $attempt->exam?->department_id;
                 $teachesExamDepartment = $examDepartmentId
-                    && $user->teacherStudents()
-                        ->whereHas('student', function ($studentQuery) use ($examDepartmentId) {
-                            $studentQuery->where('department_id', $examDepartmentId);
-                        })
+                    && DB::table('teacher_students')
+                        ->join('users as assigned_students', 'teacher_students.student_id', '=', 'assigned_students.id')
+                        ->where('teacher_students.teacher_id', $user->id)
+                        ->where('assigned_students.department_id', $examDepartmentId)
                         ->exists();
 
                 if (! $teachesExamDepartment) {
@@ -597,10 +597,10 @@ class ExamAttemptController extends Controller
         if ($user && $user->hasRole('teacher')) {
             $examDepartmentId = Exam::whereKey($examId)->value('department_id');
             $teachesExamDepartment = $examDepartmentId
-                && $user->teacherStudents()
-                    ->whereHas('student', function ($studentQuery) use ($examDepartmentId) {
-                        $studentQuery->where('department_id', $examDepartmentId);
-                    })
+                && DB::table('teacher_students')
+                    ->join('users as assigned_students', 'teacher_students.student_id', '=', 'assigned_students.id')
+                    ->where('teacher_students.teacher_id', $user->id)
+                    ->where('assigned_students.department_id', $examDepartmentId)
                     ->exists();
 
             if (! $teachesExamDepartment) {
@@ -718,8 +718,9 @@ class ExamAttemptController extends Controller
             // Teachers are linked to the students they registered. Their
             // permitted departments are derived from those students, not
             // from users.department_id (which is not the teacher assignment).
-            $departmentIds = $user->teacherStudents()
+            $departmentIds = DB::table('teacher_students')
                 ->join('users as assigned_students', 'teacher_students.student_id', '=', 'assigned_students.id')
+                ->where('teacher_students.teacher_id', $user->id)
                 ->whereNotNull('assigned_students.department_id')
                 ->select('assigned_students.department_id');
 
