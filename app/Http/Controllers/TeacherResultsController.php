@@ -273,7 +273,14 @@ class TeacherResultsController extends Controller
 
         $completedAttempts = ExamAttempt::whereIn('exam_id', $examIds)
             ->whereIn('user_id', $assignedStudentIds)
-            ->where('status', 'completed');
+            ->where('status', 'completed')
+            ->whereExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('exam_students')
+                    ->whereColumn('exam_students.exam_id', 'exam_attempts.exam_id')
+                    ->whereColumn('exam_students.student_id', 'exam_attempts.user_id')
+                    ->where('exam_students.is_active', true);
+            });
 
         $totalAttempts = (clone $completedAttempts)->count();
         $avgScore = (clone $completedAttempts)->avg('score') ?? 0;
