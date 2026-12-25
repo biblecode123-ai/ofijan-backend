@@ -58,25 +58,43 @@ class ReferralService
             return false;
         }
 
-        DB::beginTransaction();
-        try {
-            // Link user to referrer
-            $user->update(['referred_by' => $referrer->id]);
+        return DB::transaction(function () use ($user, $referrer) {
+            // Serialize retries for the same student so the registration
+            // reward cannot be issued twice by repeated processing.
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->first();
+            if (!$lockedUser) {
+                return false;
+            }
 
-            // Award points to referrer for new registration
-            $this->pointService->awardPoints(
-                $referrer,
-                'referral_register',
-                $user->id,
-                ['referred_user_id' => $user->id, 'referred_user_email' => $user->email]
-            );
+            $lockedReferrer = User::whereKey($referrer->id)->lockForUpdate()->first();
+            if (!$lockedReferrer || (int) $lockedUser->id === (int) $lockedReferrer->id) {
+                return false;
+            }
 
-            DB::commit();
-            return true;
-        } catch (\Exception $e) {
-            DB::rollBack();
-            throw $e;
-        }
+            if ($lockedUser->referred_by && (int) $lockedUser->referred_by !== (int) $lockedReferrer->id) {
+                return false;
+            }
+
+            $alreadyAwarded = \App\Models\PointsLedger::where('user_id', $lockedReferrer->id)
+                ->where('source_type', 'referral_register')
+                ->where('source_id', $lockedUser->id)
+                ->exists();
+
+            if (!$lockedUser->referred_by) {
+                $lockedUser->update(['referred_by' => $lockedReferrer->id]);
+            }
+
+            if (!$alreadyAwarded) {
+                $this->pointService->awardPoints(
+                    $lockedReferrer,
+                    'referral_register',
+                    $lockedUser->id,
+                    ['referred_user_id' => $lockedUser->id, 'referred_user_email' => $lockedUser->email]
+                );
+            }
+
+            return !$alreadyAwarded;
+        });
     }
 
     /**
