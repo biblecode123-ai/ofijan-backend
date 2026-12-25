@@ -52,7 +52,7 @@ class AttributionService
         // A supplied code that is not an active affiliate link may be a
         // traditional student-to-student referral code. Do not silently replace
         // that explicit source with an older affiliate click from this browser.
-        if ($referralCode && !$link) {
+        if ($referralCode && (!$link || !$promoter)) {
             return null;
         }
 
