@@ -24,8 +24,8 @@ class ExamAttemptDepartmentAuthorizationTest extends TestCase
     {
         parent::setUp();
 
-        $teacherRole = Role::firstOrCreate(['slug' => 'teacher'], ['name' => 'Teacher']);
-        $studentRole = Role::firstOrCreate(['slug' => 'student'], ['name' => 'Student']);
+        $teacherRole = Role::firstOrCreate(['slug' => 'teacher'], ['name' => 'Teacher', 'description' => 'Teacher']);
+        $studentRole = Role::firstOrCreate(['slug' => 'student'], ['name' => 'Student', 'description' => 'Student']);
 
         $this->teacher = User::factory()->create(['role_id' => $teacherRole->id]);
         $this->assignedDepartment = Department::factory()->create();
