@@ -164,8 +164,8 @@ class GoogleAuthController extends BaseController
                 $referralService->processReferral($user, $referralCode);
             }
             $attributionService->attributeUser($user, $referralCode, $visitorId);
-        } catch (\\Throwable $e) {
-            \\Log::warning('google_web_register.attribution_failed', [
+        } catch (\Throwable $e) {
+            \Log::warning('google_web_register.attribution_failed', [
                 'user_id' => $user->id,
                 'error' => $e->getMessage(),
             ]);
