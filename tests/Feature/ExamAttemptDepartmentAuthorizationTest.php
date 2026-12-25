@@ -44,12 +44,13 @@ class ExamAttemptDepartmentAuthorizationTest extends TestCase
         ]);
     }
 
-    private function attemptForStudent(User $student, Department $department, bool $assignToExam = true): ExamAttempt
+    private function attemptForStudent(User $student, Department $department, bool $assignToExam = true, ?int $createdBy = null): ExamAttempt
     {
         $category = ExamCategory::factory()->create();
         $exam = Exam::factory()->create([
             'category_id' => $category->id,
             'department_id' => $department->id,
+            'created_by' => $createdBy ?? $this->teacher->id,
         ]);
 
         if ($assignToExam) {
@@ -118,6 +119,18 @@ class ExamAttemptDepartmentAuthorizationTest extends TestCase
         $this->actingAs($this->teacher, 'sanctum')
             ->getJson('/api/exam-attempts/'.$attempt->id)
             ->assertOk();
+    }
+
+    public function test_teacher_cannot_open_an_attempt_for_another_teachers_exam(): void
+    {
+        $otherTeacher = User::factory()->create([
+            'role_id' => Role::where('slug', 'teacher')->value('id'),
+        ]);
+        $attempt = $this->attemptForStudent($this->assignedStudent, $this->assignedDepartment, true, $otherTeacher->id);
+
+        $this->actingAs($this->teacher, 'sanctum')
+            ->getJson('/api/exam-attempts/'.$attempt->id)
+            ->assertForbidden();
     }
 
 }
