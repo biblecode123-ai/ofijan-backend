@@ -49,7 +49,9 @@ class ReferralController extends BaseController
         $referralRegistrations = User::whereNotNull('referred_by')->count();
 
         // Current Premium users who originally joined through a referral.
-        $premiumConversions = User::whereNotNull('referred_by')->where('is_premium', true)->count();
+        // Current premium status among referred students; this is a stock metric,
+        // not a count of premium purchase events in a time period.
+        $referredPremiumUsers = User::whereNotNull('referred_by')->where('is_premium', true)->count();
 
         // Growth stats
         $yesterdayPoints = (int) PointsLedger::whereIn('source_type', ['referral_register', 'referral_active'])
@@ -62,7 +64,7 @@ class ReferralController extends BaseController
             ->sum('points');
         $pointsGrowthRate = $yesterdayPoints > 0
             ? round((($todayPoints - $yesterdayPoints) / $yesterdayPoints) * 100, 1)
-            : 0;
+            : null;
 
         // Daily growth — new referrals today
         $dailyGrowth = User::whereNotNull('referred_by')
@@ -79,24 +81,28 @@ class ReferralController extends BaseController
             ->where('created_at', '>=', $now->copy()->subDays(30))
             ->count();
 
-        // Top referrers ranked only by referral reward points.
-        $topReferrers = User::select('users.id', 'users.name', DB::raw('COALESCE(SUM(ledger.points), 0) as total_points'))
-            ->join('points_ledger as ledger', 'users.id', '=', 'ledger.user_id')
-            ->whereIn('ledger.source_type', ['referral_register', 'referral_active'])
-            ->where('ledger.points', '>', 0)
-            ->groupBy('users.id', 'users.name')
-            ->orderByDesc('total_points')
+        // Rank referrers by actual referred-student count, not reward points.
+        // Points remain a secondary display metric.
+        $topReferrers = User::query()
+            ->select('users.id', 'users.name')
+            ->withCount('referrals')
+            ->addSelect([
+                'total_points' => PointsLedger::selectRaw('COALESCE(SUM(points), 0)')
+                    ->whereColumn('user_id', 'users.id')
+                    ->whereIn('source_type', ['referral_register', 'referral_active'])
+                    ->where('points', '>', 0),
+            ])
+            ->whereHas('referrals')
+            ->orderByDesc('referrals_count')
+            ->orderBy('users.id')
             ->limit(10)
             ->get()
-            ->map(function ($user) {
-                $referralCount = User::where('referred_by', $user->id)->count();
-                return [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'referrals' => $referralCount,
-                    'points' => (int) $user->total_points,
-                ];
-            });
+            ->map(fn ($user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'referrals' => (int) $user->referrals_count,
+                'points' => (int) $user->total_points,
+            ]);
 
         // Recent activity
         $recentActivity = PointsLedger::with('user')
@@ -119,7 +125,9 @@ class ReferralController extends BaseController
             'total_points_issued' => $totalPointsIssued,
             'active_users_engaged' => $activeUsersEngaged,
             'referral_registrations' => $referralRegistrations,
-            'premium_conversions' => $premiumConversions,
+            'referred_premium_users' => $referredPremiumUsers,
+            // Deprecated compatibility alias; use referred_premium_users.
+            'premium_conversions' => $referredPremiumUsers,
             'growth_stats' => [
                 'daily_growth' => $dailyGrowth,
                 'weekly_growth' => $weeklyGrowth,
