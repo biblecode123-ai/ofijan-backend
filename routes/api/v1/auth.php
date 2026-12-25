@@ -34,7 +34,8 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword'])
 // ---------- GOOGLE OAUTH ----------
 Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
-Route::post('/auth/google/mobile', [GoogleAuthController::class, 'handleGoogleMobile']);
+Route::post('/auth/google/mobile', [GoogleAuthController::class, 'handleGoogleMobile'])
+    ->middleware('throttle:5,1');
 
 // ---------- TELEGRAM LOGIN (v1 only; see AUTH_AUDIT.md F-9) ----------
 Route::post('/auth/telegram', [TelegramAuthController::class, 'login'])
