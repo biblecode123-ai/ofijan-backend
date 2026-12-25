@@ -69,10 +69,20 @@ class ExamAttemptController extends Controller
     {
         $attempt = ExamAttempt::with(['user', 'exam', 'exam.category', 'studentAnswers'])->findOrFail($id);
 
-        // SECURITY: Authorize access to prevent IDOR
+        // Enforce owner access for students and department boundaries for teachers.
         $user = auth()->user();
-        if ($user && $user->role()?->first()?->slug === 'student' && $attempt->user_id !== $user->id) {
-            abort(403, 'Unauthorized access to this exam attempt.');
+        if (! $user) {
+            abort(401, 'Authentication required.');
+        }
+        if (! $user->hasRole('admin')) {
+            if ($user->hasRole('teacher')) {
+                $examDepartmentId = $attempt->exam?->department_id;
+                if (! $user->department_id || (int) $examDepartmentId !== (int) $user->department_id) {
+                    abort(403, 'You may only access attempts for exams in your department.');
+                }
+            } elseif ((int) $attempt->user_id !== (int) $user->id) {
+                abort(403, 'Unauthorized access to this exam attempt.');
+            }
         }
 
         return new ExamAttemptResource($attempt);
@@ -576,6 +586,14 @@ class ExamAttemptController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $user = auth()->user();
+        if ($user && $user->hasRole('teacher')) {
+            $examDepartmentId = Exam::whereKey($examId)->value('department_id');
+            if (! $user->department_id || (int) $examDepartmentId !== (int) $user->department_id) {
+                abort(403, 'You may only view analytics for exams in your department.');
+            }
+        }
+
         $statistics = QuestionStat::where('exam_id', $examId)
             ->with(['question:id,question_text,question_type'])
             ->paginate(10);
@@ -638,11 +656,14 @@ class ExamAttemptController extends Controller
     public function getByDayOfWeek()
     {
         try {
-            $data = ExamAttempt::select(
+            $query = ExamAttempt::query()
+                ->where('created_at', '>=', now()->subDays(30));
+            $this->limitToOwnAttemptsUnlessStaff($query);
+
+            $data = $query->select(
                 DB::raw('DAYNAME(created_at) as day'),
                 DB::raw('COUNT(*) as count')
             )
-                ->where('created_at', '>=', now()->subDays(30))
                 ->groupBy('day')
                 ->orderBy(DB::raw('DAYOFWEEK(created_at)'))
                 ->get();
@@ -661,7 +682,8 @@ class ExamAttemptController extends Controller
     }
 
     /**
-     * Students may only list their own attempts. Admins and teachers see all.
+     * Admins may list all attempts. Teachers are limited to their department.
+     * Students are limited to their own attempts.
      *
      * @param  \Illuminate\Database\Eloquent\Builder  $query
      */
@@ -673,9 +695,25 @@ class ExamAttemptController extends Controller
 
             return;
         }
-        if ($user->hasRole('admin') || $user->hasRole('teacher')) {
+
+        if ($user->hasRole('admin')) {
             return;
         }
+
+        if ($user->hasRole('teacher')) {
+            if (! $user->department_id) {
+                $query->whereRaw('1 = 0');
+
+                return;
+            }
+
+            $query->whereHas('exam', function ($examQuery) use ($user) {
+                $examQuery->where('department_id', $user->department_id);
+            });
+
+            return;
+        }
+
         $query->where('user_id', $user->id);
     }
 }
