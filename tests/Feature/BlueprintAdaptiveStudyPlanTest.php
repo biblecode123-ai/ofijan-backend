@@ -437,5 +437,8 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertSame(1, $summary['weak_topic_count']);
         $this->assertSame($topic->id, $summary['weak_topics'][0]['topic_id']);
         $this->assertSame('insufficient_evidence', $summary['readiness']['status']);
+        $this->assertFalse($summary['readiness']['evidence_sufficient']);
+        $this->assertSame(30, $summary['readiness']['minimum_questions_required']);
+        $this->assertSame(1, $summary['readiness']['minimum_assessed_topics_required']);
     }
 }

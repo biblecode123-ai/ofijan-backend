@@ -171,9 +171,10 @@ class AdaptiveStudyPlanService
             ? round(($assessedTopics->count() / $topics->count()) * 100, 1)
             : 0.0;
         $minimumAssessedTopics = min($topics->count(), max(5, (int) ceil($topics->count() * 0.30)));
+        $minimumQuestions = 30;
         $hasEnoughEvidence = $topics->count() > 0
             && $assessedTopics->count() >= $minimumAssessedTopics
-            && $questionsAttempted >= 30;
+            && $questionsAttempted >= $minimumQuestions;
 
         if (!$hasEnoughEvidence || $averageMastery === null) {
             $readiness = [
@@ -184,6 +185,9 @@ class AdaptiveStudyPlanService
                 'assessed_topics' => $assessedTopics->count(),
                 'total_topics' => $topics->count(),
                 'questions_attempted' => $questionsAttempted,
+                'evidence_sufficient' => false,
+                'minimum_questions_required' => $minimumQuestions,
+                'minimum_assessed_topics_required' => $minimumAssessedTopics,
                 'reason' => 'Complete more blueprint-aligned topic practice. A readiness signal requires at least 30 questions and evidence across a meaningful portion of the curriculum.',
             ];
         } else {
@@ -200,6 +204,9 @@ class AdaptiveStudyPlanService
                 'assessed_topics' => $assessedTopics->count(),
                 'total_topics' => $topics->count(),
                 'questions_attempted' => $questionsAttempted,
+                'evidence_sufficient' => true,
+                'minimum_questions_required' => $minimumQuestions,
+                'minimum_assessed_topics_required' => $minimumAssessedTopics,
                 'reason' => 'This score summarizes measured topic practice, weighted by blueprint course importance. It is not a guaranteed exam result or pass probability.',
             ];
         }
