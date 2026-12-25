@@ -1,8 +1,8 @@
 <?php
 
-namespace Tests\\Feature\\Auth;
+namespace Tests\Feature\Auth;
 
-use Tests\\TestCase;
+use Tests\TestCase;
 
 class GoogleOAuthAttributionStateTest extends TestCase
 {
