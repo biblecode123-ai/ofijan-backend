@@ -81,14 +81,15 @@ class ExamAttemptController extends Controller
                     ->where('student_id', $attempt->user_id)
                     ->whereNull('deleted_at')
                     ->exists();
+                $teacherOwnsExam = (int) $attempt->exam?->created_by === (int) $user->id;
                 $studentIsAssignedToExam = DB::table('exam_students')
                     ->where('exam_id', $attempt->exam_id)
                     ->where('student_id', $attempt->user_id)
                     ->where('is_active', true)
                     ->exists();
 
-                if (! $teacherOwnsStudent || ! $studentIsAssignedToExam) {
-                    abort(403, 'You may only access attempts for students assigned to you and to this exam.');
+                if (! $teacherOwnsStudent || ! $teacherOwnsExam || ! $studentIsAssignedToExam) {
+                    abort(403, 'You may only access attempts for your own exams and students assigned to that exam.');
                 }
             } elseif ((int) $attempt->user_id !== (int) $user->id) {
                 abort(403, 'Unauthorized access to this exam attempt.');
@@ -729,6 +730,9 @@ class ExamAttemptController extends Controller
                 ->pluck('student_id');
 
             $query->whereIn('user_id', $teacherStudentIds)
+                ->whereHas('exam', function ($examQuery) use ($user) {
+                    $examQuery->where('created_by', $user->id);
+                })
                 ->whereExists(function ($assignmentQuery) {
                     $assignmentQuery->select(DB::raw(1))
                         ->from('exam_students')
