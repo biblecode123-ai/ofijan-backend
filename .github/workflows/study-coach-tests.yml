@@ -44,6 +44,7 @@ on:
       - "app/Http/Controllers/ExamAttemptController.php"
       - "app/Http/Controllers/StudentAnswerController.php"
       - "app/Http/Controllers/UserActivityLogController.php"
+      - "app/Http/Controllers/TeacherResultsController.php"
       - "app/Http/Controllers/Api/StudyAdminController.php"
       - "app/Http/Controllers/Api/StudentAnalyticsController.php"
       - "app/Http/Controllers/Api/MasteryController.php"
@@ -51,6 +52,7 @@ on:
       - "tests/Feature/LegacyAdminStudentDataAuthorizationTest.php"
       - "tests/Feature/ExamAttemptDepartmentAuthorizationTest.php"
       - "tests/Feature/StudentActivityLogOwnershipTest.php"
+      - "tests/Feature/TeacherResultsAssignmentAuthorizationTest.php"
       - "composer.json"
       - "composer.lock"
   push:
@@ -96,6 +98,7 @@ on:
       - "app/Http/Controllers/ExamAttemptController.php"
       - "app/Http/Controllers/StudentAnswerController.php"
       - "app/Http/Controllers/UserActivityLogController.php"
+      - "app/Http/Controllers/TeacherResultsController.php"
       - "app/Http/Controllers/Api/StudyAdminController.php"
       - "app/Http/Controllers/Api/StudentAnalyticsController.php"
       - "app/Http/Controllers/Api/MasteryController.php"
@@ -103,6 +106,7 @@ on:
       - "tests/Feature/LegacyAdminStudentDataAuthorizationTest.php"
       - "tests/Feature/ExamAttemptDepartmentAuthorizationTest.php"
       - "tests/Feature/StudentActivityLogOwnershipTest.php"
+      - "tests/Feature/TeacherResultsAssignmentAuthorizationTest.php"
       - "composer.json"
       - "composer.lock"
 
@@ -198,6 +202,7 @@ jobs:
           php -l app/Http/Controllers/ExamAttemptController.php
           php -l app/Http/Controllers/StudentAnswerController.php
           php -l app/Http/Controllers/UserActivityLogController.php
+          php -l app/Http/Controllers/TeacherResultsController.php
           php -l app/Http/Controllers/Api/StudyAdminController.php
           php -l app/Http/Controllers/Api/StudentAnalyticsController.php
           php -l app/Http/Controllers/Api/MasteryController.php
@@ -205,6 +210,7 @@ jobs:
           php -l tests/Feature/LegacyAdminStudentDataAuthorizationTest.php
           php -l tests/Feature/ExamAttemptDepartmentAuthorizationTest.php
           php -l tests/Feature/StudentActivityLogOwnershipTest.php
+          php -l tests/Feature/TeacherResultsAssignmentAuthorizationTest.php
 
       - name: Run Study Coach regression tests
         run: |
@@ -219,4 +225,5 @@ jobs:
             tests/Feature/GatReadinessServiceTest.php \
             tests/Feature/LegacyAdminStudentDataAuthorizationTest.php \
             tests/Feature/ExamAttemptDepartmentAuthorizationTest.php \
-            tests/Feature/StudentActivityLogOwnershipTest.php
+            tests/Feature/StudentActivityLogOwnershipTest.php \
+            tests/Feature/TeacherResultsAssignmentAuthorizationTest.php
