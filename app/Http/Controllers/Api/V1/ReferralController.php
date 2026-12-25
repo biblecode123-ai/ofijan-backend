@@ -132,6 +132,8 @@ class ReferralController extends BaseController
                 'daily_growth' => $dailyGrowth,
                 'weekly_growth' => $weeklyGrowth,
                 'monthly_growth' => $monthlyGrowth,
+                'today_points' => $todayPoints,
+                'yesterday_points' => $yesterdayPoints,
                 'points_growth_rate' => $pointsGrowthRate,
             ],
             'top_referrers' => $topReferrers,
