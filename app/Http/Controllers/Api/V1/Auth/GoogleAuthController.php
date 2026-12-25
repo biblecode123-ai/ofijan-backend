@@ -88,12 +88,19 @@ class GoogleAuthController extends BaseController
     public function handleGoogleCallback(ReferralService $referralService, AttributionService $attributionService)
     {
         $state = request()->query('state');
-        $acquisition = is_string($state) && strlen($state) === 64
-            ? Cache::pull('google_oauth_context:'.$state, [])
-            : [];
+        if (!is_string($state) || strlen($state) !== 64) {
+            return $this->frontendRedirect('login', ['error' => 'google_auth_state_invalid']);
+        }
+
+        $cacheKey = 'google_oauth_context:'.$state;
+        $acquisition = Cache::get($cacheKey);
+        if (!is_array($acquisition)) {
+            return $this->frontendRedirect('login', ['error' => 'google_auth_state_expired']);
+        }
 
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
+            Cache::forget($cacheKey);
         } catch (\Exception $e) {
             return $this->frontendRedirect('login', ['error' => 'google_auth_failed']);
         }
