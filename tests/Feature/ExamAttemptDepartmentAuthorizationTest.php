@@ -6,6 +6,7 @@ use App\Models\Department;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamCategory;
+use App\Models\ExamStudent;
 use App\Models\Role;
 use App\Models\TeacherStudent;
 use App\Models\User;
@@ -17,6 +18,7 @@ class ExamAttemptDepartmentAuthorizationTest extends TestCase
     use RefreshDatabase;
 
     private User $teacher;
+    private User $assignedStudent;
     private Department $assignedDepartment;
     private Department $otherDepartment;
 
@@ -31,30 +33,33 @@ class ExamAttemptDepartmentAuthorizationTest extends TestCase
         $this->assignedDepartment = Department::factory()->create();
         $this->otherDepartment = Department::factory()->create();
 
-        $assignedStudent = User::factory()->create([
+        $this->assignedStudent = User::factory()->create([
             'role_id' => $studentRole->id,
             'department_id' => $this->assignedDepartment->id,
         ]);
 
         TeacherStudent::create([
             'teacher_id' => $this->teacher->id,
-            'student_id' => $assignedStudent->id,
+            'student_id' => $this->assignedStudent->id,
         ]);
     }
 
-    private function attemptForDepartment(Department $department): ExamAttempt
+    private function attemptForStudent(User $student, Department $department, bool $assignToExam = true): ExamAttempt
     {
         $category = ExamCategory::factory()->create();
-
         $exam = Exam::factory()->create([
             'category_id' => $category->id,
             'department_id' => $department->id,
         ]);
 
-        $student = User::factory()->create([
-            'role_id' => Role::where('slug', 'student')->value('id'),
-            'department_id' => $department->id,
-        ]);
+        if ($assignToExam) {
+            ExamStudent::create([
+                'exam_id' => $exam->id,
+                'student_id' => $student->id,
+                'assigned_by' => $this->teacher->id,
+                'is_active' => true,
+            ]);
+        }
 
         return ExamAttempt::factory()->create([
             'user_id' => $student->id,
@@ -62,10 +67,17 @@ class ExamAttemptDepartmentAuthorizationTest extends TestCase
         ]);
     }
 
-    public function test_teacher_attempt_listing_is_limited_to_departments_of_assigned_students(): void
+    public function test_teacher_attempt_listing_contains_only_their_students_with_active_exam_assignments(): void
     {
-        $assignedAttempt = $this->attemptForDepartment($this->assignedDepartment);
-        $otherAttempt = $this->attemptForDepartment($this->otherDepartment);
+        $assignedAttempt = $this->attemptForStudent($this->assignedStudent, $this->assignedDepartment);
+
+        $otherStudent = User::factory()->create([
+            'role_id' => Role::where('slug', 'student')->value('id'),
+            'department_id' => $this->otherDepartment->id,
+        ]);
+        // Even an active exam assignment is insufficient if the student is
+        // not linked to this teacher.
+        $otherAttempt = $this->attemptForStudent($otherStudent, $this->otherDepartment);
 
         $response = $this->actingAs($this->teacher, 'sanctum')
             ->getJson('/api/exam-attempts');
@@ -77,21 +89,35 @@ class ExamAttemptDepartmentAuthorizationTest extends TestCase
         $this->assertNotContains($otherAttempt->id, $ids);
     }
 
-    public function test_teacher_cannot_open_an_attempt_from_an_unassigned_department(): void
+    public function test_teacher_cannot_open_an_attempt_for_a_student_not_linked_to_them(): void
     {
-        $foreignAttempt = $this->attemptForDepartment($this->otherDepartment);
+        $otherStudent = User::factory()->create([
+            'role_id' => Role::where('slug', 'student')->value('id'),
+            'department_id' => $this->otherDepartment->id,
+        ]);
+        $foreignAttempt = $this->attemptForStudent($otherStudent, $this->otherDepartment);
 
         $this->actingAs($this->teacher, 'sanctum')
             ->getJson('/api/exam-attempts/'.$foreignAttempt->id)
             ->assertForbidden();
     }
 
-    public function test_teacher_can_open_an_attempt_from_a_department_of_an_assigned_student(): void
+    public function test_teacher_cannot_open_an_attempt_without_an_active_exam_assignment(): void
     {
-        $assignedAttempt = $this->attemptForDepartment($this->assignedDepartment);
+        $attempt = $this->attemptForStudent($this->assignedStudent, $this->assignedDepartment, false);
 
         $this->actingAs($this->teacher, 'sanctum')
-            ->getJson('/api/exam-attempts/'.$assignedAttempt->id)
+            ->getJson('/api/exam-attempts/'.$attempt->id)
+            ->assertForbidden();
+    }
+
+    public function test_teacher_can_open_an_attempt_for_their_student_when_assigned_to_the_exam(): void
+    {
+        $attempt = $this->attemptForStudent($this->assignedStudent, $this->assignedDepartment);
+
+        $this->actingAs($this->teacher, 'sanctum')
+            ->getJson('/api/exam-attempts/'.$attempt->id)
             ->assertOk();
     }
+
 }
