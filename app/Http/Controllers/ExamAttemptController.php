@@ -81,6 +81,7 @@ class ExamAttemptController extends Controller
                     && DB::table('teacher_students')
                         ->join('users as assigned_students', 'teacher_students.student_id', '=', 'assigned_students.id')
                         ->where('teacher_students.teacher_id', $user->id)
+                        ->whereNull('teacher_students.deleted_at')
                         ->where('assigned_students.department_id', $examDepartmentId)
                         ->exists();
 
@@ -600,6 +601,7 @@ class ExamAttemptController extends Controller
                 && DB::table('teacher_students')
                     ->join('users as assigned_students', 'teacher_students.student_id', '=', 'assigned_students.id')
                     ->where('teacher_students.teacher_id', $user->id)
+                        ->whereNull('teacher_students.deleted_at')
                     ->where('assigned_students.department_id', $examDepartmentId)
                     ->exists();
 
@@ -721,6 +723,7 @@ class ExamAttemptController extends Controller
             $departmentIds = DB::table('teacher_students')
                 ->join('users as assigned_students', 'teacher_students.student_id', '=', 'assigned_students.id')
                 ->where('teacher_students.teacher_id', $user->id)
+                        ->whereNull('teacher_students.deleted_at')
                 ->whereNotNull('assigned_students.department_id')
                 ->select('assigned_students.department_id');
 
