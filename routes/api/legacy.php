@@ -288,7 +288,7 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
     Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
     Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destroy']);
 });
-        Route::get('/admin/exams/{id}', [ExamController::class, 'show']);
+        Route::get('/admin/exams/{id}', [ExamController::class, 'show'])->middleware(['auth:sanctum', 'roles:admin,encoder,teacher']);
         Route::apiResource('exams', ExamController::class)->only(['show']);
 
 
@@ -522,7 +522,8 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 Route::get('subscription-payments/my', [\App\Http\Controllers\Api\SubscriptionPaymentController::class, 'myPayments']);
                 
                 // Admin Subscription Payments
-                Route::prefix('admin')->group(function () {
+                // Subscription payment review exposes financial and student records.
+                Route::prefix('admin')->middleware('roles:admin')->group(function () {
                     Route::get('subscription-payments', [\App\Http\Controllers\Api\AdminSubscriptionPaymentController::class, 'index']);
                     Route::get('subscription-payments/{id}', [\App\Http\Controllers\Api\AdminSubscriptionPaymentController::class, 'show']);
                     Route::post('subscription-payments/{id}/approve', [\App\Http\Controllers\Api\AdminSubscriptionPaymentController::class, 'approve']);
