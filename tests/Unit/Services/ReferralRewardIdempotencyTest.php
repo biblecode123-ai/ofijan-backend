@@ -53,7 +53,7 @@ class ReferralRewardIdempotencyTest extends TestCase
         $referrer = User::factory()->create();
         $referred = User::factory()->create(['referred_by' => $referrer->id]);
 
-        $points = \\Mockery::mock(PointService::class);
+        $points = \Mockery::mock(PointService::class);
         $points->shouldReceive('awardPoints')
             ->once()
             ->andReturnUsing(function (User $user, string $sourceType, ?int $sourceId, array $meta): int {
