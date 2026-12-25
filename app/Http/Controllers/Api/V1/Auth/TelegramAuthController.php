@@ -7,6 +7,8 @@ use App\Models\TelegramAccount;
 use App\Models\User;
 use App\Models\UserActivityLog;
 use App\Services\Auth\TelegramVerificationService;
+use App\Services\ReferralService;
+use App\Services\Affiliate\AttributionService;
 use App\Http\Resources\UserResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -121,7 +123,7 @@ class TelegramAuthController extends BaseController
      * linked to an account, registration is rejected — one Ofijan account
      * per Telegram identity, never a duplicate.
      */
-    public function register(Request $request): JsonResponse
+    public function register(Request $request, ReferralService $referralService, AttributionService $attributionService): JsonResponse
     {
         $verification = $this->verifyPayload($request);
         if ($verification === null) {
@@ -194,6 +196,29 @@ class TelegramAuthController extends BaseController
             ]);
 
             return $this->errorResponse('Could not create your account. Please try again.', 500);
+        }
+
+        // Attribute only this newly created Telegram account. A known
+        // Telegram identity exits above and never receives a second conversion.
+        $referralCode = $request->input('referral_code');
+        $referralCode = is_string($referralCode) && strlen($referralCode) <= 100
+            ? trim($referralCode)
+            : null;
+        $visitorId = $request->input('visitor_id');
+        $visitorId = is_string($visitorId) && preg_match('/^[0-9a-f-]{36}$/i', $visitorId)
+            ? $visitorId
+            : null;
+
+        try {
+            if ($referralCode !== null && $referralCode !== '') {
+                $referralService->processReferral($user, $referralCode);
+            }
+            $attributionService->attributeUser($user, $referralCode, $visitorId);
+        } catch (\\Throwable $e) {
+            Log::warning('telegram_register.attribution_failed', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
         }
 
         $token = $this->issueStudentToken($user);
