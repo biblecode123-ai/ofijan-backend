@@ -288,7 +288,7 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
     Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
     Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destroy']);
 });
-        Route::get('/admin/exams/{id}', [ExamController::class, 'show'])->middleware(['auth:sanctum', 'roles:admin,encoder,teacher']);
+        Route::get('/admin/exams/{id}', [ExamController::class, 'show'])->middleware(['auth:sanctum', 'roles:admin,encoder']);
         Route::apiResource('exams', ExamController::class)->only(['show']);
 
 
