@@ -6,6 +6,7 @@ use App\Models\Affiliate\AffiliateClick;
 use App\Models\Affiliate\AffiliateReferralLink;
 use App\Models\Affiliate\AffiliateVisitor;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class TrackingService
 {
@@ -118,10 +119,10 @@ class TrackingService
      */
     protected function generateVisitorId(array $data): string
     {
-        $components = [
-            $data['ip'] ?? request()->ip(),
-            $data['user_agent'] ?? request()->userAgent(),
-        ];
-        return md5(implode('|', array_filter($components)));
+        // Never fingerprint visitors from IP + user-agent: shared campus
+        // networks can merge unrelated students into one visitor profile.
+        // Frontends should send their persistent first-party UUID; this
+        // one-request fallback avoids false cross-student attribution.
+        return (string) Str::uuid();
     }
 }
