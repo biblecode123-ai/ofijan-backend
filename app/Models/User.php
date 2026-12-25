@@ -681,7 +681,11 @@ public function hasLinkedTelegram(): bool
     public function getReferralLinkAttribute(): string
     {
         $code = $this->referral_code ?? $this->generateReferralCode();
-        $frontendUrl = rtrim((string) config('app.frontend_url', 'https://ofijan.com'), '/');
+        $frontendUrl = trim((string) config('app.frontend_url'));
+        if ($frontendUrl === '') {
+            $frontendUrl = 'https://ofijan.com';
+        }
+        $frontendUrl = rtrim($frontendUrl, '/');
 
         // Student referral links must land on the public frontend registration
         // page. The old url() target pointed at the Laravel API host and a
