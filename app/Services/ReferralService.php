@@ -148,7 +148,7 @@ class ReferralService
         return [
             'total_referrals' => $totalReferrals,
             'active_referrals' => $activeReferrals,
-            'points_from_referrals' => $pointsFromReferrals,
+            'points_from_referrals' => (int) $pointsFromReferrals,
             'referral_code' => $user->referral_code,
             'referral_link' => $user->referral_link,
         ];
