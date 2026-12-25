@@ -49,6 +49,13 @@ class AttributionService
             }
         }
 
+        // A supplied code that is not an active affiliate link may be a
+        // traditional student-to-student referral code. Do not silently replace
+        // that explicit source with an older affiliate click from this browser.
+        if ($referralCode && !$link) {
+            return null;
+        }
+
         // Otherwise apply the configured model consistently to the visitor's
         // recorded clicks. first_click uses the earliest click; last_click uses
         // the most recent. The visitor record is a first-touch fallback only.
