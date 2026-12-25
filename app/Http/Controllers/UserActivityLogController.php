@@ -67,13 +67,11 @@ class UserActivityLogController extends Controller
 
         $validator = Validator::make($request->all(), [
             // Kept optional for old clients, but never trusted for ownership.
-            'student_id' => 'nullable|exists:users,id',
+            'student_id' => 'nullable|integer|min:1',
             'activity_type' => 'required|in:login,logout,exam_started,exam_completed,exam_abandoned,question_answered,scholarship_viewed,scholarship_clicked,ad_clicked,telegram_quiz_answered,login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit,registration',
             'activity_description' => 'nullable|string|max:500',
             'description' => 'nullable|string|max:500',
             'reference_id' => 'nullable|integer',
-            'ip_address' => 'nullable|ip',
-            'user_agent' => 'nullable|string|max:500',
             'session_id' => 'nullable|string|max:255',
             'duration_seconds' => 'nullable|integer|min:0',
             'metadata' => 'nullable|array',
