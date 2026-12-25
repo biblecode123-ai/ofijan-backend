@@ -30,7 +30,7 @@ class ReferralController extends BaseController
      * GET /referrals/me
      * Referral code, share link, and rewards for the authenticated student.
      */
-    public function myStats(Request $request, \\App\\Services\\ReferralService $referralService): JsonResponse
+    public function myStats(Request $request, \App\Services\ReferralService $referralService): JsonResponse
     {
         $user = $request->user();
         if (!$user) {
