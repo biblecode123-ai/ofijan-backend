@@ -27,6 +27,25 @@ class ReferralController extends BaseController
     ) {}
 
     /**
+     * GET /referrals/me
+     * Referral code, share link, and rewards for the authenticated student.
+     */
+    public function myStats(Request $request, \\App\\Services\\ReferralService $referralService): JsonResponse
+    {
+        $user = $request->user();
+        if (!$user) {
+            return $this->unauthorizedResponse('User not authenticated');
+        }
+
+        $referralService->generateReferralCode($user);
+
+        return $this->successResponse(
+            $referralService->getReferralStats($user),
+            'Your referral details were retrieved.'
+        );
+    }
+
+    /**
      * GET /referrals/overview
      * Aggregate stats for the referrals dashboard.
      */
