@@ -229,14 +229,15 @@ class StudentAnswerController extends Controller
                     ->where('student_id', $attempt->user_id)
                     ->whereNull('deleted_at')
                     ->exists();
+                $teacherOwnsExam = $attempt && (int) $attempt->exam?->created_by === (int) $user->id;
                 $studentIsAssignedToExam = $attempt && DB::table('exam_students')
                     ->where('exam_id', $attempt->exam_id)
                     ->where('student_id', $attempt->user_id)
                     ->where('is_active', true)
                     ->exists();
 
-                if (! $teacherOwnsStudent || ! $studentIsAssignedToExam) {
-                    return response()->json(['message' => 'You may only access answers for students assigned to you and to this exam.'], 403);
+                if (! $teacherOwnsStudent || ! $teacherOwnsExam || ! $studentIsAssignedToExam) {
+                    return response()->json(['message' => 'You may only access answers for your own exams and students assigned to that exam.'], 403);
                 }
             } elseif ((int) $studentAnswer->attempt?->user_id !== (int) $user->id) {
                 return response()->json(['message' => 'Unauthorized'], 403);
