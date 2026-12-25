@@ -76,17 +76,19 @@ class ExamAttemptController extends Controller
         }
         if (! $user->hasRole('admin')) {
             if ($user->hasRole('teacher')) {
-                $examDepartmentId = $attempt->exam?->department_id;
-                $teachesExamDepartment = $examDepartmentId
-                    && DB::table('teacher_students')
-                        ->join('users as assigned_students', 'teacher_students.student_id', '=', 'assigned_students.id')
-                        ->where('teacher_students.teacher_id', $user->id)
-                        ->whereNull('teacher_students.deleted_at')
-                        ->where('assigned_students.department_id', $examDepartmentId)
-                        ->exists();
+                $teacherOwnsStudent = DB::table('teacher_students')
+                    ->where('teacher_id', $user->id)
+                    ->where('student_id', $attempt->user_id)
+                    ->whereNull('deleted_at')
+                    ->exists();
+                $studentIsAssignedToExam = DB::table('exam_students')
+                    ->where('exam_id', $attempt->exam_id)
+                    ->where('student_id', $attempt->user_id)
+                    ->where('is_active', true)
+                    ->exists();
 
-                if (! $teachesExamDepartment) {
-                    abort(403, 'You may only access attempts for departments of students assigned to you.');
+                if (! $teacherOwnsStudent || ! $studentIsAssignedToExam) {
+                    abort(403, 'You may only access attempts for students assigned to you and to this exam.');
                 }
             } elseif ((int) $attempt->user_id !== (int) $user->id) {
                 abort(403, 'Unauthorized access to this exam attempt.');
@@ -596,17 +598,18 @@ class ExamAttemptController extends Controller
 
         $user = auth()->user();
         if ($user && $user->hasRole('teacher')) {
-            $examDepartmentId = Exam::whereKey($examId)->value('department_id');
-            $teachesExamDepartment = $examDepartmentId
-                && DB::table('teacher_students')
-                    ->join('users as assigned_students', 'teacher_students.student_id', '=', 'assigned_students.id')
-                    ->where('teacher_students.teacher_id', $user->id)
-                        ->whereNull('teacher_students.deleted_at')
-                    ->where('assigned_students.department_id', $examDepartmentId)
-                    ->exists();
+            $exam = Exam::whereKey($examId)->firstOrFail();
+            $teacherOwnsExam = (int) $exam->created_by === (int) $user->id;
+            $hasAssignedStudents = DB::table('exam_students')
+                ->join('teacher_students', 'teacher_students.student_id', '=', 'exam_students.student_id')
+                ->where('teacher_students.teacher_id', $user->id)
+                ->whereNull('teacher_students.deleted_at')
+                ->where('exam_students.exam_id', $examId)
+                ->where('exam_students.is_active', true)
+                ->exists();
 
-            if (! $teachesExamDepartment) {
-                abort(403, 'You may only view analytics for departments of students assigned to you.');
+            if (! $teacherOwnsExam || ! $hasAssignedStudents) {
+                abort(403, 'You may only view analytics for your own exams assigned to your students.');
             }
         }
 
@@ -717,19 +720,22 @@ class ExamAttemptController extends Controller
         }
 
         if ($user->hasRole('teacher')) {
-            // Teachers are linked to the students they registered. Their
-            // permitted departments are derived from those students, not
-            // from users.department_id (which is not the teacher assignment).
-            $departmentIds = DB::table('teacher_students')
-                ->join('users as assigned_students', 'teacher_students.student_id', '=', 'assigned_students.id')
-                ->where('teacher_students.teacher_id', $user->id)
-                        ->whereNull('teacher_students.deleted_at')
-                ->whereNotNull('assigned_students.department_id')
-                ->select('assigned_students.department_id');
+            // A teacher may inspect only attempts by their own registered
+            // students and only when that student is actively assigned to
+            // the specific exam.
+            $teacherStudentIds = DB::table('teacher_students')
+                ->where('teacher_id', $user->id)
+                ->whereNull('deleted_at')
+                ->pluck('student_id');
 
-            $query->whereHas('exam', function ($examQuery) use ($departmentIds) {
-                $examQuery->whereIn('department_id', $departmentIds);
-            });
+            $query->whereIn('user_id', $teacherStudentIds)
+                ->whereExists(function ($assignmentQuery) {
+                    $assignmentQuery->select(DB::raw(1))
+                        ->from('exam_students')
+                        ->whereColumn('exam_students.exam_id', 'exam_attempts.exam_id')
+                        ->whereColumn('exam_students.student_id', 'exam_attempts.user_id')
+                        ->where('exam_students.is_active', true);
+                });
 
             return;
         }
