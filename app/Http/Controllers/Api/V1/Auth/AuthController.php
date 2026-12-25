@@ -61,8 +61,8 @@ class AuthController extends BaseController
                     $referralService->processReferral($user, $referralCode);
                 }
                 $attributionService->attributeUser($user, $referralCode, $visitorId);
-            } catch (\\Throwable $e) {
-                \\Log::warning('Registration attribution failed without blocking signup', [
+            } catch (\Throwable $e) {
+                \Log::warning('Registration attribution failed without blocking signup', [
                     'user_id' => $user->id,
                     'error' => $e->getMessage(),
                 ]);
