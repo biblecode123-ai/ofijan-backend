@@ -175,7 +175,7 @@ class ReferralController extends BaseController
                 'referred.created_at',
                 'reward_totals.completed_at',
             ])
-            ->selectRaw('COALESCE(reward_totals.points_awarded, 0) as points_awarded')
+            ->selectRaw('CAST(COALESCE(reward_totals.points_awarded, 0) AS INTEGER) as points_awarded')
             ->selectRaw("CASE WHEN reward_totals.source_id IS NULL THEN 'pending' ELSE 'completed' END as status");
 
         $status = $request->input('status');
