@@ -48,4 +48,38 @@ class ReferralRewardIdempotencyTest extends TestCase
                 ->count()
         );
     }
+    public function test_reprocessing_active_referral_does_not_award_points_twice(): void
+    {
+        $referrer = User::factory()->create();
+        $referred = User::factory()->create(['referred_by' => $referrer->id]);
+
+        $points = \\Mockery::mock(PointService::class);
+        $points->shouldReceive('awardPoints')
+            ->once()
+            ->andReturnUsing(function (User $user, string $sourceType, ?int $sourceId, array $meta): int {
+                PointsLedger::create([
+                    'user_id' => $user->id,
+                    'points' => 20,
+                    'source_type' => $sourceType,
+                    'source_id' => $sourceId,
+                    'meta' => $meta,
+                ]);
+
+                return 20;
+            });
+
+        $service = new ReferralService($points, app(FraudDetectionService::class));
+
+        $service->awardActiveReferralPoints($referred);
+        $service->awardActiveReferralPoints($referred);
+
+        $this->assertSame(
+            1,
+            PointsLedger::where('user_id', $referrer->id)
+                ->where('source_type', 'referral_active')
+                ->where('source_id', $referred->id)
+                ->count()
+        );
+    }
+
 }
