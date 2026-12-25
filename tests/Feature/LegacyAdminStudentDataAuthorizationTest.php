@@ -75,6 +75,16 @@ class LegacyAdminStudentDataAuthorizationTest extends TestCase
     }
 
     /**
+     * @dataProvider staffOnlyRoutes
+     */
+    public function test_staff_only_legacy_routes_reject_teachers(string $uri): void
+    {
+        $this->actingAsRole('teacher');
+
+        $this->getJson($uri)->assertForbidden();
+    }
+
+    /**
      * @dataProvider adminOnlyRoutes
      */
     public function test_sensitive_legacy_routes_reject_guests(string $uri): void
