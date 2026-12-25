@@ -596,8 +596,15 @@ class ExamAttemptController extends Controller
         $user = auth()->user();
         if ($user && $user->hasRole('teacher')) {
             $examDepartmentId = Exam::whereKey($examId)->value('department_id');
-            if (! $user->department_id || (int) $examDepartmentId !== (int) $user->department_id) {
-                abort(403, 'You may only view analytics for exams in your department.');
+            $teachesExamDepartment = $examDepartmentId
+                && $user->teacherStudents()
+                    ->whereHas('student', function ($studentQuery) use ($examDepartmentId) {
+                        $studentQuery->where('department_id', $examDepartmentId);
+                    })
+                    ->exists();
+
+            if (! $teachesExamDepartment) {
+                abort(403, 'You may only view analytics for departments of students assigned to you.');
             }
         }
 
