@@ -37,7 +37,7 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
         // Shared with the frontend/API subdomains to bind OAuth state to
         // the browser that initiated the flow.
-        'state_cookie_domain' => env('GOOGLE_OAUTH_STATE_COOKIE_DOMAIN', '.ofijan.com'),
+        'state_cookie_domain' => env('GOOGLE_OAUTH_STATE_COOKIE_DOMAIN', env('APP_ENV') === 'production' ? '.ofijan.com' : null),
     ],
 
 
