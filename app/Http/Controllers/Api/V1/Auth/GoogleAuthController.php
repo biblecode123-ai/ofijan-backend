@@ -9,6 +9,7 @@ use App\Models\UserActivityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -52,9 +53,25 @@ class GoogleAuthController extends BaseController
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function redirectToGoogle(): JsonResponse
+    public function redirectToGoogle(Request $request): JsonResponse
     {
+        // Carry only bounded acquisition context through OAuth using an opaque,
+        // short-lived server-side state token. Never trust client-supplied state.
+        $referralCode = $request->query('referral_code');
+        $visitorId = $request->query('visitor_id');
+        $state = Str::random(64);
+
+        Cache::put('google_oauth_context:'.$state, [
+            'referral_code' => is_string($referralCode) && strlen($referralCode) <= 100 ? trim($referralCode) : null,
+            'visitor_id' => is_string($visitorId) && preg_match('/^[0-9a-f-]{36}$/i', $visitorId) ? $visitorId : null,
+        ], now()->addMinutes(10));
+
         $url = Socialite::driver('google')->stateless()->redirect()->getTargetUrl();
+        $parts = parse_url($url);
+        parse_str($parts['query'] ?? '', $query);
+        $query['state'] = $state;
+        $url = ($parts['scheme'] ?? 'https').'://'.($parts['host'] ?? '').(isset($parts['port']) ? ':'.$parts['port'] : '')
+            .($parts['path'] ?? '').'?'.http_build_query($query);
 
         return $this->successResponse([
             'url' => $url,
@@ -68,8 +85,13 @@ class GoogleAuthController extends BaseController
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function handleGoogleCallback()
+    public function handleGoogleCallback(ReferralService $referralService, AttributionService $attributionService)
     {
+        $state = request()->query('state');
+        $acquisition = is_string($state) && strlen($state) === 64
+            ? Cache::pull('google_oauth_context:'.$state, [])
+            : [];
+
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
         } catch (\Exception $e) {
@@ -132,6 +154,22 @@ class GoogleAuthController extends BaseController
             'password' => Hash::make(Str::random(24)),
             'role_id' => $studentRole ? $studentRole->id : null,
         ]);
+
+        // Attribute only newly created Google accounts, never returning logins
+        // or account-linking paths above.
+        try {
+            $referralCode = $acquisition['referral_code'] ?? null;
+            $visitorId = $acquisition['visitor_id'] ?? null;
+            if ($referralCode) {
+                $referralService->processReferral($user, $referralCode);
+            }
+            $attributionService->attributeUser($user, $referralCode, $visitorId);
+        } catch (\\Throwable $e) {
+            \\Log::warning('google_web_register.attribution_failed', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         Auth::login($user);
         $token = $user->createToken('auth-token')->plainTextToken;
