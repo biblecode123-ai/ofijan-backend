@@ -50,4 +50,31 @@ class TrackingApiTest extends TestCase
 
         $response->assertStatus(422);
     }
+    /** @test */
+    public function it_preserves_the_first_party_visitor_id_for_signup_attribution(): void
+    {
+        $promoter = AffiliatePromoter::factory()->create();
+        AffiliateReferralLink::factory()->create([
+            'promoter_id' => $promoter->id,
+            'code' => 'VISITOR123',
+        ]);
+
+        $visitorId = '8f8b7f4a-9d62-4e0d-a9c2-7b3e4d9f1234';
+
+        $this->postJson('/api/v1/affiliate/track-click', [
+            'code' => 'VISITOR123',
+            'visitor_id' => $visitorId,
+            'landing_page' => '/register',
+        ])->assertOk();
+
+        $this->assertDatabaseHas('affiliate_clicks', [
+            'visitor_id' => $visitorId,
+        ]);
+
+        $this->assertDatabaseHas('affiliate_visitors', [
+            'visitor_id' => $visitorId,
+            'promoter_id' => $promoter->id,
+        ]);
+    }
+
 }
