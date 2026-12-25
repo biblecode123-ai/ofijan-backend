@@ -100,36 +100,47 @@ jobs:
       - name: Discover Laravel packages
         run: php artisan package:discover --ansi
 
-      - name: Check PHP syntax
-        run: |
-          php -l app/Models/User.php
-          php -l app/Http/Controllers/Api/V1/ReferralController.php
-          php -l app/Http/Controllers/Api/V1/Auth/AuthController.php
-          php -l app/Http/Controllers/Api/V1/Auth/TelegramAuthController.php
-          php -l app/Http/Controllers/Api/V1/Auth/GoogleAuthController.php
-          php -l app/Services/ReferralService.php
-          php -l app/Services/Affiliate/AttributionService.php
-          php -l app/Services/Affiliate/TrackingService.php
-          php -l app/Services/Affiliate/FraudDetectionService.php
-          php -l routes/api/v1/referrals.php
-          php -l routes/api/v1/affiliate.php
-          php -l tests/Feature/MyReferralStatsApiTest.php
-          php -l tests/Feature/ReferralManagementApiTest.php
-          php -l tests/Feature/ReferralLegacyLinkRedirectTest.php
-          php -l tests/Feature/Auth/GoogleOAuthAttributionStateTest.php
-          php -l tests/Unit/Affiliate/ReferralServiceTest.php
-          php -l tests/Unit/Affiliate/AttributionServiceTest.php
-          php -l tests/Unit/Services/ReferralRewardIdempotencyTest.php
-
       - name: Run referral and affiliate regression tests
+        shell: bash
         run: |
-          php artisan test \
-            tests/Feature/MyReferralStatsApiTest.php \
-            tests/Feature/ReferralManagementApiTest.php \
-            tests/Feature/ReferralLegacyLinkRedirectTest.php \
-            tests/Feature/Affiliate/TrackingApiTest.php \
-            tests/Feature/Affiliate/AffiliateRegistrationWorkflowTest.php \
-            tests/Feature/Auth/GoogleOAuthAttributionStateTest.php \
-            tests/Unit/Affiliate/ReferralServiceTest.php \
-            tests/Unit/Affiliate/AttributionServiceTest.php \
-            tests/Unit/Services/ReferralRewardIdempotencyTest.php
+          set -o pipefail
+          {
+            echo "=== PHP syntax ==="
+            php -l app/Models/User.php
+            php -l app/Http/Controllers/Api/V1/ReferralController.php
+            php -l app/Http/Controllers/Api/V1/Auth/AuthController.php
+            php -l app/Http/Controllers/Api/V1/Auth/TelegramAuthController.php
+            php -l app/Http/Controllers/Api/V1/Auth/GoogleAuthController.php
+            php -l app/Services/ReferralService.php
+            php -l app/Services/Affiliate/AttributionService.php
+            php -l app/Services/Affiliate/TrackingService.php
+            php -l app/Services/Affiliate/FraudDetectionService.php
+            php -l routes/api/v1/referrals.php
+            php -l routes/api/v1/affiliate.php
+            php -l tests/Feature/MyReferralStatsApiTest.php
+            php -l tests/Feature/ReferralManagementApiTest.php
+            php -l tests/Feature/ReferralLegacyLinkRedirectTest.php
+            php -l tests/Feature/Auth/GoogleOAuthAttributionStateTest.php
+            php -l tests/Unit/Affiliate/ReferralServiceTest.php
+            php -l tests/Unit/Affiliate/AttributionServiceTest.php
+            php -l tests/Unit/Services/ReferralRewardIdempotencyTest.php
+            echo "=== Laravel regression tests ==="
+            php artisan test \
+              tests/Feature/MyReferralStatsApiTest.php \
+              tests/Feature/ReferralManagementApiTest.php \
+              tests/Feature/ReferralLegacyLinkRedirectTest.php \
+              tests/Feature/Affiliate/TrackingApiTest.php \
+              tests/Feature/Affiliate/AffiliateRegistrationWorkflowTest.php \
+              tests/Feature/Auth/GoogleOAuthAttributionStateTest.php \
+              tests/Unit/Affiliate/ReferralServiceTest.php \
+              tests/Unit/Affiliate/AttributionServiceTest.php \
+              tests/Unit/Services/ReferralRewardIdempotencyTest.php
+          } 2>&1 | tee referral-attribution-test-output.txt
+
+      - name: Upload referral test output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: referral-attribution-test-output
+          path: referral-attribution-test-output.txt
+          if-no-files-found: warn
