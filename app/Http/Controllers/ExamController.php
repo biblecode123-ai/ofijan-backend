@@ -257,6 +257,9 @@ class ExamController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'exam_title' => 'required|string|max:255',
+            'seo_title' => 'nullable|string|max:255',
+            'seo_description' => 'nullable|string|max:320',
+            'seo_slug' => 'nullable|string|max:255|alpha_dash|unique:exams,seo_slug',
             'academic_year' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'password' => 'nullable|string|max:255',
@@ -576,6 +579,9 @@ class ExamController extends Controller
 
         $validator = Validator::make($request->all(), [
             'exam_title' => 'sometimes|required|string|max:255',
+            'seo_title' => 'sometimes|nullable|string|max:255',
+            'seo_description' => 'sometimes|nullable|string|max:320',
+            'seo_slug' => 'sometimes|nullable|string|max:255|alpha_dash|unique:exams,seo_slug,' . $exam->id,
             'academic_year' => 'sometimes|nullable|string|max:255',
             'description' => 'nullable|string',
             'password' => 'sometimes|nullable|string|max:255',
