@@ -53,6 +53,22 @@ $spaBaseUrl = function (): string {
     return '';
 };
 
+// Backward-compatible redirect for referral links shared before the
+// frontend registration URL was corrected.
+Route::get('/referral/register', function (Request $request) {
+    $frontendUrl = trim((string) config('app.frontend_url'));
+    if ($frontendUrl === '') {
+        $frontendUrl = 'https://ofijan.com';
+    }
+
+    $code = $request->query('code');
+    $query = is_string($code) && $code !== '' && strlen($code) <= 100
+        ? '?ref='.rawurlencode(trim($code))
+        : '';
+
+    return redirect()->away(rtrim($frontendUrl, '/').'/register'.$query, 301);
+});
+
 Route::get('/', function () use ($spaBaseUrl) {
     $spaUrl = $spaBaseUrl();
 
