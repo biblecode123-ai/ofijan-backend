@@ -194,7 +194,7 @@ class ReferralController extends BaseController
                 'referred.created_at',
                 'reward_totals.completed_at',
             ])
-            ->selectRaw('CAST(COALESCE(reward_totals.points_awarded, 0) AS INTEGER) as points_awarded')
+            ->selectRaw('COALESCE(reward_totals.points_awarded, 0) as points_awarded')
             ->selectRaw("CASE WHEN reward_totals.source_id IS NULL THEN 'pending' ELSE 'completed' END as status");
 
         $status = $request->input('status');
@@ -205,12 +205,16 @@ class ReferralController extends BaseController
         }
 
         $paginator = $query->orderByDesc('referred.created_at')->paginate($perPage);
+        $rows = collect($paginator->items())->map(function ($row) {
+            $row->points_awarded = (int) $row->points_awarded;
+            return $row;
+        })->all();
 
         return response()->json([
             'success' => true,
             'message' => 'Referral management records retrieved.',
             'data' => [
-                'data' => $paginator->items(),
+                'data' => $rows,
                 'current_page' => $paginator->currentPage(),
                 'per_page' => $paginator->perPage(),
                 'total' => $paginator->total(),
