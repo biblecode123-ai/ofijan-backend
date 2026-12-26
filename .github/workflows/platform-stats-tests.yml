@@ -1,0 +1,82 @@
+name: Platform stats regression tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/Services/PlatformStatsService.php"
+      - "tests/Feature/PlatformStatsServiceTest.php"
+      - "tests/Feature/PlatformStatsEndpointTest.php"
+      - ".github/workflows/platform-stats-tests.yml"
+      - "composer.json"
+      - "composer.lock"
+  push:
+    branches: [main]
+    paths:
+      - "app/Services/PlatformStatsService.php"
+      - "tests/Feature/PlatformStatsServiceTest.php"
+      - "tests/Feature/PlatformStatsEndpointTest.php"
+      - ".github/workflows/platform-stats-tests.yml"
+      - "composer.json"
+      - "composer.lock"
+
+permissions:
+  contents: read
+
+jobs:
+  platform-stats:
+    name: Platform stats inventory and API contract
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: ofijan_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      APP_DEBUG: "true"
+      APP_URL: http://localhost
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: ofijan_testing
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      CACHE_DRIVER: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, mbstring, pdo, pdo_mysql, tokenizer, xml, zip
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
+
+      - name: Discover Laravel packages
+        run: php artisan package:discover --ansi
+
+      - name: Check PHP syntax
+        run: |
+          php -l app/Services/PlatformStatsService.php
+          php -l tests/Feature/PlatformStatsServiceTest.php
+          php -l tests/Feature/PlatformStatsEndpointTest.php
+
+      - name: Run platform stats regression tests
+        run: php artisan test tests/Feature/PlatformStatsServiceTest.php tests/Feature/PlatformStatsEndpointTest.php
