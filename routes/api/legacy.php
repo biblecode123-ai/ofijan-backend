@@ -296,7 +296,8 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 Route::apiResource('exam-attempts', ExamAttemptController::class)->only(['index', 'show']);
                 Route::apiResource('student-answers', StudentAnswerController::class)->only(['show']);
 
-                Route::get('/exams/{id}/question-analytics', [ExamAttemptController::class, 'getQuestionAnalytics']);
+                // Question-level performance analytics can reveal assessment intelligence; staff only.
+                Route::get('/exams/{id}/question-analytics', [ExamAttemptController::class, 'getQuestionAnalytics'])->middleware('role:admin,teacher');
 
                 // ==============================================================
                 // CURRICULUM SYSTEM (read ΓÇö admin, student, teacher)
