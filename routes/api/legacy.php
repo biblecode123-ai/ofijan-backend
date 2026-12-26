@@ -13,7 +13,7 @@ use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\MilestoneController;
 use App\Http\Controllers\PaymentAccountController;
 use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\PlatformStatsController;
+use App\Http\Controllers\Api\V1\Common\PlatformStatsController as CanonicalPlatformStatsController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\PublicExamController;
 use App\Http\Controllers\QuestionController;
@@ -69,7 +69,7 @@ Route::get('/general/info', [UserController::class, 'generalInfo']);
 Route::get('/homepage', [HomepageController::class, 'index']);
 
 // ---------- PLATFORM STATS (Public) ----------
-Route::get('/platform-stats', [PlatformStatsController::class, 'index']);
+Route::get('/platform-stats', [CanonicalPlatformStatsController::class, 'index']);
 
 // ---------- ACADEMIC DATA (Public) ----------
 Route::get('/dept-list', function () {
