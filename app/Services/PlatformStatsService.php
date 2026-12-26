@@ -70,9 +70,14 @@ class PlatformStatsService
                 'total_categories' => $totalCategories,
                 'total_students' => $totalStudents,
                 'total_departments' => Department::query()->count(),
-                'exit_exam_departments' => Department::query()
-                    ->where('exam_category_id', self::EXIT_EXAM_CATEGORY_ID)
-                    ->count(),
+                'exit_exam_departments' => (int) DB::table('departments as d')
+                    ->join('exams as e', 'e.department_id', '=', 'd.id')
+                    ->where('d.exam_category_id', self::EXIT_EXAM_CATEGORY_ID)
+                    ->whereNull('d.deleted_at')
+                    ->whereNull('e.deleted_at')
+                    ->where('e.is_active', true)
+                    ->distinct()
+                    ->count('d.id'),
                 'exit_exam_questions' => $exitExamQuestions,
                 // Backward-compatible API field: this count is a department record, not exam cards.
                 'gat_providers' => Department::query()
