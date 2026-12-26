@@ -89,6 +89,7 @@ class PlatformStatsService
 
         return DB::table('exams as e')
             ->join('exam_categories as ec', 'ec.id', '=', 'e.category_id')
+            ->select('e.id', 'e.department_id', 'e.category_id', 'ec.id as visible_category_id')
             ->whereNull('e.deleted_at')
             ->where('e.is_active', true)
             ->whereNull('ec.deleted_at')
