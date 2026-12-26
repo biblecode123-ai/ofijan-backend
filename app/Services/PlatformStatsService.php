@@ -30,7 +30,7 @@ class PlatformStatsService
      *   total_departments: int,
      *   exit_exam_departments: int,
      *   exit_exam_questions: int,
-     *   gat_providers: int,
+     *   gat_departments: int,
      *   gat_questions: int
      * }
      */
@@ -76,7 +76,7 @@ class PlatformStatsService
                 'exit_exam_questions' => $exitExamQuestions,
                 // A provider is a department/provider record in the NGAT category,
                 // not the number of premium exam cards published for that category.
-                'gat_providers' => Department::query()
+                'gat_departments' => Department::query()
                     ->where('exam_category_id', self::GAT_CATEGORY_ID)
                     ->count(),
                 'gat_questions' => $gatQuestions,
@@ -89,6 +89,12 @@ class PlatformStatsService
         return (int) DB::table('exam_questions')
             ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
             ->join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
+            ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
+            ->where('questions.approved', true)
+            ->where(function ($query) {
+                $query->whereNull('exam_categories.is_real_exam')
+                    ->orWhere('exam_categories.is_real_exam', false);
+            })
             ->whereNull('exams.deleted_at')
             ->where('exams.is_active', true)
             ->whereNotIn('exam_categories.slug', self::HIDDEN_CATEGORY_SLUGS)
@@ -100,6 +106,8 @@ class PlatformStatsService
     {
         return (int) DB::table('exam_questions')
             ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+            ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
+            ->where('questions.approved', true)
             ->whereNull('exams.deleted_at')
             ->where('exams.is_active', true)
             ->where('exams.category_id', $categoryId)
