@@ -3,8 +3,6 @@
 namespace App\Services;
 
 use App\Models\Department;
-use App\Models\Exam;
-use App\Models\ExamCategory;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -36,86 +34,98 @@ class PlatformStatsService
      */
     public function getStats(): array
     {
-        return Cache::remember('api_platform_stats_v2', 300, function () {
-            $visibleExams = Exam::query()
-                ->whereNull('deleted_at')
-                ->where('is_active', true)
-                ->whereHas('category', function ($q) {
-                    $q->whereNotIn('slug', self::HIDDEN_CATEGORY_SLUGS);
-                });
-
-            $totalExams = (clone $visibleExams)->count();
-
-            $totalCategories = ExamCategory::query()
-                ->whereNotIn('slug', self::HIDDEN_CATEGORY_SLUGS)
-                ->whereHas('exams', function ($q) {
-                    $q->whereNull('deleted_at')->where('is_active', true);
-                })
-                ->count();
-
-            $totalQuestions = $this->countQuestionsForVisibleExams();
-            $exitExamQuestions = $this->countQuestionsForCategory(self::EXIT_EXAM_CATEGORY_ID);
-            $gatQuestions = $this->countQuestionsForCategory(self::GAT_CATEGORY_ID);
-
-            $totalStudents = User::query()
-                ->where('is_active', true)
-                ->whereHas('role', function ($q) {
-                    $q->where('slug', 'student');
-                })
-                ->count();
+        return Cache::remember('api_platform_stats_v3', 300, function () {
+            $visibleExams = $this->visibleExamQuery();
 
             return [
-                'total_exams' => $totalExams,
-                'total_questions' => $totalQuestions,
-                'total_categories' => $totalCategories,
-                'total_students' => $totalStudents,
+                'total_exams' => (int) (clone $visibleExams)
+                    ->distinct()
+                    ->count('e.id'),
+                'total_questions' => $this->countQuestionsForVisibleExams(),
+                'total_categories' => (int) (clone $visibleExams)
+                    ->distinct()
+                    ->count('ec.id'),
+                'total_students' => User::query()
+                    ->where('is_active', true)
+                    ->whereHas('role', function ($q) {
+                        $q->where('slug', 'student');
+                    })
+                    ->count(),
                 'total_departments' => Department::query()->count(),
                 'exit_exam_departments' => (int) DB::table('departments as d')
-                    ->join('exams as e', 'e.department_id', '=', 'd.id')
+                    ->joinSub($this->visibleExamQuery(), 'visible_exams', function ($join) {
+                        $join->on('visible_exams.department_id', '=', 'd.id');
+                    })
                     ->where('d.exam_category_id', self::EXIT_EXAM_CATEGORY_ID)
                     ->whereNull('d.deleted_at')
-                    ->whereNull('e.deleted_at')
-                    ->where('e.is_active', true)
                     ->distinct()
                     ->count('d.id'),
-                'exit_exam_questions' => $exitExamQuestions,
-                // Backward-compatible API field: this count is a department record, not exam cards.
-                'gat_providers' => Department::query()
-                    ->where('exam_category_id', self::GAT_CATEGORY_ID)
-                    ->count(),
-                'gat_questions' => $gatQuestions,
+                'exit_exam_questions' => $this->countQuestionsForCategory(self::EXIT_EXAM_CATEGORY_ID),
+                // Backward-compatible API field: count departments with visible GAT exams.
+                'gat_providers' => (int) DB::table('departments as d')
+                    ->joinSub($this->visibleExamQuery(), 'visible_exams', function ($join) {
+                        $join->on('visible_exams.department_id', '=', 'd.id');
+                    })
+                    ->where('d.exam_category_id', self::GAT_CATEGORY_ID)
+                    ->whereNull('d.deleted_at')
+                    ->distinct()
+                    ->count('d.id'),
+                'gat_questions' => $this->countQuestionsForCategory(self::GAT_CATEGORY_ID),
             ];
         });
     }
 
+    /**
+     * Exams that belong in public platform inventory counts.
+     *
+     * Public and premium exam-bank content is included. Tutorial-only and
+     * individually assigned exams are excluded because they are not part of
+     * the general platform catalogue. Question approval is intentionally not
+     * used as a visibility rule: the student question API does not enforce it.
+     */
+    private function visibleExamQuery()
+    {
+        $now = now();
+
+        return DB::table('exams as e')
+            ->join('exam_categories as ec', 'ec.id', '=', 'e.category_id')
+            ->whereNull('e.deleted_at')
+            ->where('e.is_active', true)
+            ->whereNull('ec.deleted_at')
+            ->where('ec.is_active', true)
+            ->where('ec.status', 'active')
+            ->whereNotIn('ec.slug', self::HIDDEN_CATEGORY_SLUGS)
+            ->where(function ($query) {
+                $query->whereNull('ec.is_real_exam')
+                    ->orWhere('ec.is_real_exam', false);
+            })
+            ->whereIn('e.audience', ['public', 'premium'])
+            ->where(function ($query) use ($now) {
+                $query->whereNull('e.active_from')
+                    ->orWhere('e.active_from', '<=', $now);
+            })
+            ->where(function ($query) use ($now) {
+                $query->whereNull('e.active_until')
+                    ->orWhere('e.active_until', '>=', $now);
+            });
+    }
+
     private function countQuestionsForVisibleExams(): int
     {
-        return (int) DB::table('exam_questions')
-            ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
-            ->join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
-            ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
-            ->where('questions.approved', true)
-            ->where(function ($query) {
-                $query->whereNull('exam_categories.is_real_exam')
-                    ->orWhere('exam_categories.is_real_exam', false);
-            })
-            ->whereNull('exams.deleted_at')
-            ->where('exams.is_active', true)
-            ->whereNotIn('exam_categories.slug', self::HIDDEN_CATEGORY_SLUGS)
+        return (int) $this->visibleExamQuery()
+            ->join('exam_questions as eq', 'eq.exam_id', '=', 'e.id')
+            ->join('questions as q', 'q.id', '=', 'eq.question_id')
             ->distinct()
-            ->count('exam_questions.question_id');
+            ->count('q.id');
     }
 
     private function countQuestionsForCategory(int $categoryId): int
     {
-        return (int) DB::table('exam_questions')
-            ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
-            ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
-            ->where('questions.approved', true)
-            ->whereNull('exams.deleted_at')
-            ->where('exams.is_active', true)
-            ->where('exams.category_id', $categoryId)
+        return (int) $this->visibleExamQuery()
+            ->where('e.category_id', $categoryId)
+            ->join('exam_questions as eq', 'eq.exam_id', '=', 'e.id')
+            ->join('questions as q', 'q.id', '=', 'eq.question_id')
             ->distinct()
-            ->count('exam_questions.question_id');
+            ->count('q.id');
     }
 }
