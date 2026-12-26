@@ -93,21 +93,25 @@ class PastPaperController extends BaseController
         $user = $request->user() ?? auth('sanctum')->user();
         $unlocked = $this->canViewPremium($user, $set);
 
-        $questions = $set->questions()->with('images')->get()->map(function (PastPaperQuestion $q) use ($unlocked) {
-            $visible = $q->is_free || $unlocked;
-            return [
-                'number' => $q->number,
-                'is_free' => $q->is_free,
-                'locked' => ! $visible,
-                'text' => $q->is_free ? $q->question_text : null,
-                'options' => $q->is_free ? ($q->options ?? []) : null,
-                'images' => $visible ? $q->images->map(fn (PastPaperImage $img) => [
-                    'url' => $this->imageUrl($img, $q->is_free),
-                    'width' => $img->width,
-                    'height' => $img->height,
-                ])->values() : [],
-            ];
-        })->values();
+        // Never send Premium question numbers or empty locked placeholders to
+        // free students. The Premium count remains in the set summary, but the
+        // individual question sequence is returned only after entitlement passes.
+        $questions = $set->questions()->with('images')->get()
+            ->filter(fn (PastPaperQuestion $q) => $q->is_free || $unlocked)
+            ->map(function (PastPaperQuestion $q) use ($unlocked) {
+                return [
+                    'number' => $q->number,
+                    'is_free' => $q->is_free,
+                    'locked' => false,
+                    'text' => $q->is_free ? $q->question_text : null,
+                    'options' => $q->is_free ? ($q->options ?? []) : null,
+                    'images' => $q->images->map(fn (PastPaperImage $img) => [
+                        'url' => $this->imageUrl($img, $q->is_free),
+                        'width' => $img->width,
+                        'height' => $img->height,
+                    ])->values(),
+                ];
+            })->values();
 
         return $this->successResponse(array_merge($this->setSummary($set), [
             'access' => [
