@@ -42,12 +42,12 @@ class MergeWaterResourcesDepartment extends Command
 
     public function handle(): int
     {
-        $rollback = $this->option('rollback');
-        if (is_string($rollback) && $rollback !== '') {
-            return $this->rollbackFrom($rollback);
-        }
-
         try {
+            $rollback = $this->option('rollback');
+            if (is_string($rollback) && $rollback !== '') {
+                return $this->rollbackFrom($rollback);
+            }
+
             $source = $this->validateDepartments();
             $plan = $this->buildPlan();
             $this->displayPlan($plan);
