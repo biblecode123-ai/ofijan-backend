@@ -24,7 +24,10 @@ class PlatformStatsService
      *   total_categories: int,
      *   total_students: int,
  *   total_departments: int,
- *   exit_exam_departments: int
+ *   exit_exam_departments: int,
+ *   exit_exam_questions: int,
+ *   gat_providers: int,
+ *   gat_questions: int
      * }
      */
     public function getStats(): array
@@ -45,6 +48,17 @@ class PlatformStatsService
                 })
                 ->count();
 
+            $countQuestionsForCategories = function (array $slugs): int {
+                return (int) DB::table('exam_questions')
+                    ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+                    ->join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
+                    ->whereNull('exams.deleted_at')
+                    ->where('exams.is_active', true)
+                    ->whereIn('exam_categories.slug', $slugs)
+                    ->distinct()
+                    ->count('exam_questions.question_id');
+            };
+
             $totalQuestions = (int) DB::table('exam_questions')
                 ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
                 ->join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
@@ -53,6 +67,9 @@ class PlatformStatsService
                 ->whereNotIn('exam_categories.slug', self::HIDDEN_CATEGORY_SLUGS)
                 ->distinct()
                 ->count('exam_questions.question_id');
+
+            $exitExamQuestions = $countQuestionsForCategories(['exit-exam']);
+            $gatQuestions = $countQuestionsForCategories(['ngatgat', 'ngat']);
 
             $totalStudents = User::query()
                 ->where('is_active', true)
@@ -75,6 +92,15 @@ class PlatformStatsService
                 })
                 ->count();
 
+            $gatProviders = Department::query()
+                ->whereHas('examCategory', function ($q) {
+                    $q->whereIn('slug', ['ngatgat', 'ngat']);
+                })
+                ->whereHas('exams', function ($q) {
+                    $q->where('is_active', true);
+                })
+                ->count();
+
             return [
                 'total_exams' => $totalExams,
                 'total_questions' => $totalQuestions,
@@ -82,6 +108,9 @@ class PlatformStatsService
                 'total_students' => $totalStudents,
                 'total_departments' => $totalDepartments,
                 'exit_exam_departments' => $exitExamDepartments,
+                'exit_exam_questions' => $exitExamQuestions,
+                'gat_providers' => $gatProviders,
+                'gat_questions' => $gatQuestions,
             ];
         });
     }
