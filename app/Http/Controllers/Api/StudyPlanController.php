@@ -170,7 +170,7 @@ class StudyPlanController extends Controller
             return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
         }
 
-        $assessment = app(\\App\\Services\\Curriculum\\StudyPlanFeasibilityService::class)->assess($studyPlan);
+        $assessment = app(\App\Services\Curriculum\StudyPlanFeasibilityService::class)->assess($studyPlan);
 
         return response()->json([
             'success' => true,
