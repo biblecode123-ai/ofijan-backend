@@ -32,11 +32,9 @@ Route::get('/health', function () {
                 'database' => $dbHealth['connected'] ? 'connected' : 'disconnected',
             ],
         ];
-        if ($dbHealth['connected']) {
-            $response['database']['tables_count'] = $dbHealth['tables_count'] ?? null;
-            $response['database']['version'] = $dbHealth['metrics']['version'] ?? null;
-            $response['database']['uptime'] = $dbHealth['metrics']['uptime'] ?? null;
-        }
+        // Public health checks reveal availability only. Infrastructure
+        // fingerprints (database version, table count, uptime) belong in
+        // authenticated operational monitoring, not an unauthenticated API.
         $statusCode = $dbHealth['connected'] ? 200 : 503;
         return response()->json($response, $statusCode);
     } catch (\Exception $e) {
