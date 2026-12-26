@@ -74,8 +74,7 @@ class PlatformStatsService
                     ->where('exam_category_id', self::EXIT_EXAM_CATEGORY_ID)
                     ->count(),
                 'exit_exam_questions' => $exitExamQuestions,
-                // A provider is a department/provider record in the NGAT category,
-                // not the number of premium exam cards published for that category.
+                // Count the single NGAT/GAT department record, not exam cards.
                 'gat_departments' => Department::query()
                     ->where('exam_category_id', self::GAT_CATEGORY_ID)
                     ->count(),
