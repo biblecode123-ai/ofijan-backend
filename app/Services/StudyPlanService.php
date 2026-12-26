@@ -303,9 +303,13 @@ class StudyPlanService
             ->limit(5)
             ->get();
 
-        $unreadNotifications = \App\Models\StudyPlanNotification::where('user_id', $userId)
-            ->where('is_read', false)
-            ->count();
+        // Notifications are an optional dashboard enhancement. A partially
+        // migrated installation must still be able to load a student's plans.
+        $unreadNotifications = \Illuminate\Support\Facades\Schema::hasTable('study_plan_notifications')
+            ? \App\Models\StudyPlanNotification::where('user_id', $userId)
+                ->where('is_read', false)
+                ->count()
+            : 0;
 
         return [
             'active_study_plans' => $activePlans->count(),
