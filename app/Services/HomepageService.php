@@ -64,9 +64,17 @@ class HomepageService
         $exams = Exam::query()
             ->with(['category:id,name,slug'])
             ->withCount('questions')
-            ->has('category')
+            ->whereHas('category', function ($query) {
+                $query->whereNotIn('slug', ['realexam', 'real-exam']);
+            })
             ->whereNull('deleted_at')
             ->where('is_active', true)
+            ->where(function ($query) {
+                $query->whereNull('audience')->orWhereIn('audience', ['public', 'premium']);
+            })
+            ->where(function ($query) {
+                $query->whereNull('password')->orWhere('password', '');
+            })
             ->withCount(['examAttempts as attempts_count' => function ($query) {
                 $query->where('status', 'completed')
                     ->whereNull('deleted_at');
@@ -188,7 +196,8 @@ class HomepageService
                 'total_questions' => $exam->questions_count,
                 'total_questions_count' => $exam->questions_count,
                 'has_gaming_mode' => $exam->category && $exam->category->slug === 'quiz',
-                'is_premium' => false,
+                'is_premium' => (bool) $exam->is_premium,
+                'audience' => $exam->audience ?? 'public',
                 'created_at' => $exam->created_at,
             ];
         })->values()->all();
