@@ -19,6 +19,8 @@ class ExamCategoryResource extends JsonResource
             'name'        => $this->name,
             'slug'        => $this->slug,
             'description' => $this->description,
+            'time_limit_minutes' => $this->time_limit_minutes,
+            'time_limit_unit_seconds' => (bool) $this->time_limit_unit_seconds,
             'created_at'  => $this->created_at,
             'updated_at'  => $this->updated_at,
             
