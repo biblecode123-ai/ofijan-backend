@@ -30,7 +30,7 @@ class PlatformStatsService
      *   total_departments: int,
      *   exit_exam_departments: int,
      *   exit_exam_questions: int,
-     *   gat_departments: int,
+     *   gat_providers: int,
      *   gat_questions: int
      * }
      */
@@ -74,8 +74,8 @@ class PlatformStatsService
                     ->where('exam_category_id', self::EXIT_EXAM_CATEGORY_ID)
                     ->count(),
                 'exit_exam_questions' => $exitExamQuestions,
-                // Count the single NGAT/GAT department record, not exam cards.
-                'gat_departments' => Department::query()
+                // Backward-compatible API field: this count is a department record, not exam cards.
+                'gat_providers' => Department::query()
                     ->where('exam_category_id', self::GAT_CATEGORY_ID)
                     ->count(),
                 'gat_questions' => $gatQuestions,
