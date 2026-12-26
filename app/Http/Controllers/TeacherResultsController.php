@@ -6,7 +6,6 @@ use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamStudent;
 use App\Models\StudentAnswer;
-use App\Models\TeacherStudent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -24,16 +23,27 @@ class TeacherResultsController extends Controller
             ->with(['questions'])
             ->firstOrFail();
 
-        $completedQuery = ExamAttempt::where('exam_id', $examId)->where('status', 'completed');
+        // Results are limited to students actively assigned to this exam
+        // and linked to this teacher.
+        $teacherStudentIds = DB::table('teacher_students')
+            ->where('teacher_id', $teacher->id)
+            ->whereNull('deleted_at')
+            ->pluck('student_id');
+        $assignedStudentIds = ExamStudent::where('exam_id', $examId)
+            ->where('is_active', true)
+            ->whereIn('student_id', $teacherStudentIds)
+            ->pluck('student_id');
+
+        $completedQuery = ExamAttempt::where('exam_id', $examId)
+            ->where('status', 'completed')
+            ->whereIn('user_id', $assignedStudentIds);
 
         $attempts = (clone $completedQuery)
-            ->with(['student:id,name,email,avatar', 'user:id,name,email,avatar'])
+            ->with(['user:id,name,email,avatar'])
             ->orderBy('score', 'desc')
             ->paginate(10);
 
-        $totalAssigned = ExamStudent::where('exam_id', $examId)
-            ->where('is_active', true)
-            ->count();
+        $totalAssigned = $assignedStudentIds->count();
 
         $totalCompleted = $attempts->total();
         $avgScore = (clone $completedQuery)->avg('score') ?? 0;
@@ -94,6 +104,20 @@ class TeacherResultsController extends Controller
             ->where('created_by', $teacher->id)
             ->firstOrFail();
 
+        $isTeacherStudent = DB::table('teacher_students')
+            ->where('teacher_id', $teacher->id)
+            ->where('student_id', $studentId)
+            ->whereNull('deleted_at')
+            ->exists();
+        $isAssignedToExam = ExamStudent::where('exam_id', $examId)
+            ->where('student_id', $studentId)
+            ->where('is_active', true)
+            ->exists();
+
+        if (! $isTeacherStudent || ! $isAssignedToExam) {
+            return response()->json(['message' => 'Student is not assigned to this teacher and exam.'], 404);
+        }
+
         $attempt = ExamAttempt::where('exam_id', $examId)
             ->where('user_id', $studentId)
             ->where('status', 'completed')
@@ -147,15 +171,20 @@ class TeacherResultsController extends Controller
         $teacher = $request->user();
 
         // Verify student belongs to this teacher
-        $isTeacherStudent = TeacherStudent::where('teacher_id', $teacher->id)
+        $isTeacherStudent = DB::table('teacher_students')
+            ->where('teacher_id', $teacher->id)
             ->where('student_id', $studentId)
+            ->whereNull('deleted_at')
             ->exists();
 
         if (!$isTeacherStudent) {
             return response()->json(['message' => 'Student not in your list'], 404);
         }
 
-        $examIds = Exam::where('created_by', $teacher->id)->pluck('id');
+        $examIds = ExamStudent::where('student_id', $studentId)
+            ->where('is_active', true)
+            ->whereIn('exam_id', Exam::where('created_by', $teacher->id)->select('id'))
+            ->pluck('exam_id');
 
         $attempts = ExamAttempt::where('user_id', $studentId)
             ->whereIn('exam_id', $examIds)
@@ -202,8 +231,13 @@ class TeacherResultsController extends Controller
             ->where('created_by', $teacher->id)
             ->firstOrFail();
 
+        $teacherStudentIds = DB::table('teacher_students')
+            ->where('teacher_id', $teacher->id)
+            ->whereNull('deleted_at')
+            ->pluck('student_id');
         $assignedStudentIds = ExamStudent::where('exam_id', $examId)
             ->where('is_active', true)
+            ->whereIn('student_id', $teacherStudentIds)
             ->pluck('student_id');
 
         $completedStudentIds = ExamAttempt::where('exam_id', $examId)
@@ -234,17 +268,27 @@ class TeacherResultsController extends Controller
 
         $totalExams = Exam::where('created_by', $teacher->id)->count();
         $activeExams = Exam::where('created_by', $teacher->id)->where('is_active', true)->count();
-        $totalStudents = TeacherStudent::where('teacher_id', $teacher->id)->count();
+        $assignedStudentIds = DB::table('teacher_students')
+            ->where('teacher_id', $teacher->id)
+            ->whereNull('deleted_at')
+            ->pluck('student_id');
+        $totalStudents = $assignedStudentIds->count();
 
         $examIds = Exam::where('created_by', $teacher->id)->pluck('id');
 
-        $totalAttempts = ExamAttempt::whereIn('exam_id', $examIds)
+        $completedAttempts = ExamAttempt::whereIn('exam_id', $examIds)
+            ->whereIn('user_id', $assignedStudentIds)
             ->where('status', 'completed')
-            ->count();
+            ->whereExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('exam_students')
+                    ->whereColumn('exam_students.exam_id', 'exam_attempts.exam_id')
+                    ->whereColumn('exam_students.student_id', 'exam_attempts.user_id')
+                    ->where('exam_students.is_active', true);
+            });
 
-        $avgScore = ExamAttempt::whereIn('exam_id', $examIds)
-            ->where('status', 'completed')
-            ->avg('score') ?? 0;
+        $totalAttempts = (clone $completedAttempts)->count();
+        $avgScore = (clone $completedAttempts)->avg('score') ?? 0;
 
         return response()->json([
             'total_exams' => $totalExams,

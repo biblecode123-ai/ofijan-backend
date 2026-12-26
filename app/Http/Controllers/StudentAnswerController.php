@@ -12,6 +12,7 @@ use App\Services\AIAutoFillService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class StudentAnswerController extends Controller
 {
@@ -211,12 +212,36 @@ class StudentAnswerController extends Controller
      */
     public function show($id)
     {
-        $studentAnswer = StudentAnswer::with(['user', 'question', 'attempt'])->findOrFail($id);
+        $studentAnswer = StudentAnswer::with(['user', 'question', 'attempt.exam'])->findOrFail($id);
 
-        // SECURITY: Authorize access to prevent IDOR
+        // Students may read only their own answer. Teachers may read answers
+        // only for exams assigned to their department; admins may read all.
         $user = auth()->user();
-        if ($user && $user->role()?->first()?->slug === 'student' && $studentAnswer->attempt->user_id !== $user->id) {
-            return response()->json(['message' => 'Unauthorized'], 403);
+        if (! $user) {
+            return response()->json(['message' => 'Authentication required'], 401);
+        }
+
+        if (! $user->hasRole('admin')) {
+            if ($user->hasRole('teacher')) {
+                $attempt = $studentAnswer->attempt;
+                $teacherOwnsStudent = $attempt && DB::table('teacher_students')
+                    ->where('teacher_id', $user->id)
+                    ->where('student_id', $attempt->user_id)
+                    ->whereNull('deleted_at')
+                    ->exists();
+                $teacherOwnsExam = $attempt && (int) $attempt->exam?->created_by === (int) $user->id;
+                $studentIsAssignedToExam = $attempt && DB::table('exam_students')
+                    ->where('exam_id', $attempt->exam_id)
+                    ->where('student_id', $attempt->user_id)
+                    ->where('is_active', true)
+                    ->exists();
+
+                if (! $teacherOwnsStudent || ! $teacherOwnsExam || ! $studentIsAssignedToExam) {
+                    return response()->json(['message' => 'You may only access answers for your own exams and students assigned to that exam.'], 403);
+                }
+            } elseif ((int) $studentAnswer->attempt?->user_id !== (int) $user->id) {
+                return response()->json(['message' => 'Unauthorized'], 403);
+            }
         }
 
         return new StudentAnswerResource($studentAnswer);

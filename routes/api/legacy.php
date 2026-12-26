@@ -49,41 +49,8 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\NotificationController;
 
-// SECURITY: Debug routes only accessible when APP_DEBUG is true
-if (config('app.debug')) {
-    Route::get('/debug/sanitize-db', function () {
-    $tables = [
-        'exams' => ['created_at', 'updated_at'],
-        'questions' => ['created_at', 'updated_at'],
-        'topics' => ['created_at', 'updated_at'],
-        'passages' => ['created_at', 'updated_at'],
-        'exam_categories' => ['created_at', 'updated_at'],
-        'departments' => ['created_at', 'updated_at'],
-        'colleges' => ['created_at', 'updated_at'],
-        'users' => ['created_at', 'updated_at', 'premium_expires_at'],
-        'exam_attempts' => ['created_at', 'updated_at', 'start_time', 'end_time'],
-        'student_answers' => ['created_at', 'updated_at'],
-        'question_options' => ['created_at', 'updated_at'],
-        'scholarships' => ['created_at', 'updated_at', 'deadline'],
-        'subscription_payments' => ['created_at', 'updated_at'],
-        'subscriptions' => ['created_at', 'updated_at', 'start_date', 'end_date'],
-    ];
-
-    $results = [];
-    foreach ($tables as $table => $columns) {
-        if (!\Illuminate\Support\Facades\Schema::hasTable($table)) continue;
-        foreach ($columns as $column) {
-            if (!\Illuminate\Support\Facades\Schema::hasColumn($table, $column)) continue;
-            $count = \Illuminate\Support\Facades\DB::table($table)
-                ->where($column, '0000-00-00 00:00:00')
-                ->orWhere($column, '0000-00-00')
-                ->update([$column => now()]);
-            if ($count > 0) $results[$table.'.'.$column] = $count;
-        }
-    }
-    return response()->json(['success' => true, 'sanitized' => $results]);
-    });
-}
+// The legacy GET /debug/sanitize-db route was removed: it mutated production
+// data timestamps and was exposed whenever APP_DEBUG was enabled.
 
 
 /* |-------------------------------------------------------------------------- | API ROUTES - ORGANIZED BY ACCESS LEVEL |-------------------------------------------------------------------------- | | This file organizes API endpoints by their access permissions: | 1. PUBLIC - No authentication required | 2. AUTHENTICATED - All logged in users | 3. STUDENT - Student role only | 4. ENCODER - Encoder role only | 5. ADMIN - Admin role only | 6. MULTI-ROLE - Accessible by multiple roles | | SECURITY: Rate limiting applied to sensitive endpoints | Middleware: ['sanctum', 'auth:api'] for stateful + token auth | */
@@ -288,7 +255,7 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
     Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
     Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destroy']);
 });
-        Route::get('/admin/exams/{id}', [ExamController::class, 'show']);
+        Route::get('/admin/exams/{id}', [ExamController::class, 'show'])->middleware(['auth:sanctum', 'roles:admin,encoder']);
         Route::apiResource('exams', ExamController::class)->only(['show']);
 
 
@@ -307,13 +274,14 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                     ->middleware('roles:admin,teacher'); // answer keys — never for students
 
                 // Reports and analytics
-                Route::get('/reports/performance', [AdminController::class, 'getDashboardStats']);
+                Route::get('/reports/performance', [AdminController::class, 'getDashboardStats'])->middleware('role:admin');
 
                 // Student Performance & Challenge
                 Route::get('/student/performance', [StudentPerformanceController::class, 'getPerformanceOverview']);
                 Route::get('/student/performance/topics', [StudentPerformanceController::class, 'getPerformanceTopics']);
                 Route::get('/performance/me', [StudentPerformanceController::class, 'getMyPerformance']);
-                Route::get('/performance/student/{studentId}', [StudentPerformanceController::class, 'getStudentPerformance']);
+                // Until teacher-to-department ownership is enforced, cross-student performance lookup is admin-only.
+                Route::get('/performance/student/{studentId}', [StudentPerformanceController::class, 'getStudentPerformance'])->middleware('role:admin');
                 Route::get('/performance/challenge', [StudentPerformanceController::class, 'getMyChallengeQuestions']);
                 Route::get('/performance/topics/search', [StudentPerformanceController::class, 'searchMyTopicPerformance']);
                 Route::get('/performance/question-types', [StudentPerformanceController::class, 'getQuestionTypeAnalysis']);
@@ -321,13 +289,15 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 // Exam Attempts
                 Route::get('/exam-attempts/by-day-of-week', [ExamAttemptController::class, 'getByDayOfWeek']);
                 Route::get('/exam-attempts/exam/{examId}', [ExamAttemptController::class, 'examAttempts']);
-                Route::get('/exam-attempts/{id}/events', [ExamAttemptController::class, 'getEvents']);
+                // Exam-integrity timelines contain sensitive student and assessment data.
+                Route::get('/exam-attempts/{id}/events', [ExamAttemptController::class, 'getEvents'])->middleware('role:admin');
 
                 // View exam attempts (admin) / own attempts (student via secure route)
                 Route::apiResource('exam-attempts', ExamAttemptController::class)->only(['index', 'show']);
                 Route::apiResource('student-answers', StudentAnswerController::class)->only(['show']);
 
-                Route::get('/exams/{id}/question-analytics', [ExamAttemptController::class, 'getQuestionAnalytics']);
+                // Question-level performance analytics can reveal assessment intelligence; staff only.
+                Route::get('/exams/{id}/question-analytics', [ExamAttemptController::class, 'getQuestionAnalytics'])->middleware('role:admin,teacher');
 
                 // ==============================================================
                 // CURRICULUM SYSTEM (read ΓÇö admin, student, teacher)
@@ -520,7 +490,8 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 Route::get('subscription-payments/my', [\App\Http\Controllers\Api\SubscriptionPaymentController::class, 'myPayments']);
                 
                 // Admin Subscription Payments
-                Route::prefix('admin')->group(function () {
+                // Subscription payment review exposes financial and student records.
+                Route::prefix('admin')->middleware('role:admin')->group(function () {
                     Route::get('subscription-payments', [\App\Http\Controllers\Api\AdminSubscriptionPaymentController::class, 'index']);
                     Route::get('subscription-payments/{id}', [\App\Http\Controllers\Api\AdminSubscriptionPaymentController::class, 'show']);
                     Route::post('subscription-payments/{id}/approve', [\App\Http\Controllers\Api\AdminSubscriptionPaymentController::class, 'approve']);
@@ -537,14 +508,14 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 Route::get('study-mastery/profile', [\App\Http\Controllers\Api\MasteryController::class, 'profile']);
                 Route::get('study-mastery/by-course', [\App\Http\Controllers\Api\MasteryController::class, 'byCourse']);
                 Route::get('study-mastery/by-topic', [\App\Http\Controllers\Api\MasteryController::class, 'byTopic']);
-                Route::get('study-mastery/student/{studentId}', [\App\Http\Controllers\Api\MasteryController::class, 'studentMastery']);
+                Route::get('study-mastery/student/{studentId}', [\App\Http\Controllers\Api\MasteryController::class, 'studentMastery'])->middleware('role:admin');
 
                 // AI Learning Profile
                 Route::post('study-profile/build', [\App\Http\Controllers\Api\LearningProfileController::class, 'build']);
                 Route::get('study-profile', [\App\Http\Controllers\Api\LearningProfileController::class, 'index']);
                 Route::get('study-profile/knowledge-map', [\App\Http\Controllers\Api\LearningProfileController::class, 'knowledgeMap']);
                 Route::get('study-profile/priorities', [\App\Http\Controllers\Api\LearningProfileController::class, 'priorities']);
-                Route::get('study-profile/student/{studentId}', [\App\Http\Controllers\Api\LearningProfileController::class, 'studentProfile']);
+                Route::get('study-profile/student/{studentId}', [\App\Http\Controllers\Api\LearningProfileController::class, 'studentProfile'])->middleware('role:admin');
 
                 // Adaptive Learning Engine
                 Route::post('study-adaptive/process-quiz/{quizId}', [\App\Http\Controllers\Api\AdaptiveLearningController::class, 'processQuiz']);
@@ -569,7 +540,7 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 Route::get('study-analytics/streak', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'streak']);
                 Route::get('study-analytics/weekly', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'weeklyActivity']);
                 Route::get('study-analytics/trend', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'improvementTrend']);
-                Route::get('study-analytics/student/{studentId}', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'forStudent']);
+                Route::get('study-analytics/student/{studentId}', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'forStudent'])->middleware('role:admin');
 
 
                 // AI Learning Engine
@@ -583,7 +554,8 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 Route::delete('study-learning/{analysisId}', [\App\Http\Controllers\Api\AILearningEngineController::class, 'destroy']);
 
                 // Admin Study Companion endpoints
-                Route::prefix('admin/study')->group(function () {
+                // These endpoints enumerate and expose student study records; restrict the entire group to admins.
+                Route::prefix('admin/study')->middleware('role:admin')->group(function () {
                     Route::get('plans', [\App\Http\Controllers\Api\StudyAdminController::class, 'plans']);
                     Route::get('plans/{id}', [\App\Http\Controllers\Api\StudyAdminController::class, 'planDetail']);
                     Route::delete('plans/{id}', [\App\Http\Controllers\Api\StudyPlanController::class, 'destroy']);
@@ -618,13 +590,13 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 
                 // Activity logs (create/read)
                 Route::post('/activities/log', [UserActivityLogController::class, 'store']);
-                Route::get('/activities/recent', [UserActivityLogController::class, 'getRecent']);
+                Route::get('/activities/recent', [UserActivityLogController::class, 'getRecent'])->middleware('role:admin');
                 // Alias for backward compatibility with frontend
-                Route::get('/user-activity-logs/recent', [UserActivityLogController::class, 'getRecent']);
-                Route::get('/user-activity-logs', [UserActivityLogController::class, 'index']);
-                Route::get('/activities', [UserActivityLogController::class, 'index']);
-                Route::get('/activities/student/{studentId}', [UserActivityLogController::class, 'getStudentLogs']);
-                Route::get('/activities/type/{type}', [UserActivityLogController::class, 'getByType']);
+                Route::get('/user-activity-logs/recent', [UserActivityLogController::class, 'getRecent'])->middleware('role:admin');
+                Route::get('/user-activity-logs', [UserActivityLogController::class, 'index'])->middleware('role:admin');
+                Route::get('/activities', [UserActivityLogController::class, 'index'])->middleware('role:admin');
+                Route::get('/activities/student/{studentId}', [UserActivityLogController::class, 'getStudentLogs'])->middleware('role:admin');
+                Route::get('/activities/type/{type}', [UserActivityLogController::class, 'getByType'])->middleware('role:admin');
 
                 // User profile (current authenticated user)
                 Route::get('/user', [AuthController::class, 'profile']);

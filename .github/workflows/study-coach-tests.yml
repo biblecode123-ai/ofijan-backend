@@ -39,6 +39,21 @@ on:
       - "tests/Feature/StudyQuizApiTest.php"
       - "tests/Feature/StudyPlanTaskGeneratorTest.php"
       - ".github/workflows/study-coach-tests.yml"
+      - "routes/api/legacy.php"
+      - "database/migrations/2026_12_25_000002_add_soft_deletes_to_teacher_students_table.php"
+      - "routes/api/v1/auth.php"
+      - "app/Http/Controllers/ExamAttemptController.php"
+      - "app/Http/Controllers/StudentAnswerController.php"
+      - "app/Http/Controllers/UserActivityLogController.php"
+      - "app/Http/Controllers/TeacherResultsController.php"
+      - "app/Http/Controllers/Api/StudyAdminController.php"
+      - "app/Http/Controllers/Api/StudentAnalyticsController.php"
+      - "app/Http/Controllers/Api/MasteryController.php"
+      - "app/Http/Controllers/Api/LearningProfileController.php"
+      - "tests/Feature/LegacyAdminStudentDataAuthorizationTest.php"
+      - "tests/Feature/ExamAttemptDepartmentAuthorizationTest.php"
+      - "tests/Feature/StudentActivityLogOwnershipTest.php"
+      - "tests/Feature/TeacherResultsAssignmentAuthorizationTest.php"
       - "composer.json"
       - "composer.lock"
   push:
@@ -79,6 +94,21 @@ on:
       - "tests/Feature/StudyQuizApiTest.php"
       - "tests/Feature/StudyPlanTaskGeneratorTest.php"
       - ".github/workflows/study-coach-tests.yml"
+      - "routes/api/legacy.php"
+      - "database/migrations/2026_12_25_000002_add_soft_deletes_to_teacher_students_table.php"
+      - "routes/api/v1/auth.php"
+      - "app/Http/Controllers/ExamAttemptController.php"
+      - "app/Http/Controllers/StudentAnswerController.php"
+      - "app/Http/Controllers/UserActivityLogController.php"
+      - "app/Http/Controllers/TeacherResultsController.php"
+      - "app/Http/Controllers/Api/StudyAdminController.php"
+      - "app/Http/Controllers/Api/StudentAnalyticsController.php"
+      - "app/Http/Controllers/Api/MasteryController.php"
+      - "app/Http/Controllers/Api/LearningProfileController.php"
+      - "tests/Feature/LegacyAdminStudentDataAuthorizationTest.php"
+      - "tests/Feature/ExamAttemptDepartmentAuthorizationTest.php"
+      - "tests/Feature/StudentActivityLogOwnershipTest.php"
+      - "tests/Feature/TeacherResultsAssignmentAuthorizationTest.php"
       - "composer.json"
       - "composer.lock"
 
@@ -169,6 +199,21 @@ jobs:
           php -l tests/Feature/StudyMaterialApiTest.php
           php -l tests/Feature/StudyQuizApiTest.php
           php -l tests/Feature/StudyPlanTaskGeneratorTest.php
+          php -l routes/api/legacy.php
+          php -l database/migrations/2026_12_25_000002_add_soft_deletes_to_teacher_students_table.php
+          php -l routes/api/v1/auth.php
+          php -l app/Http/Controllers/ExamAttemptController.php
+          php -l app/Http/Controllers/StudentAnswerController.php
+          php -l app/Http/Controllers/UserActivityLogController.php
+          php -l app/Http/Controllers/TeacherResultsController.php
+          php -l app/Http/Controllers/Api/StudyAdminController.php
+          php -l app/Http/Controllers/Api/StudentAnalyticsController.php
+          php -l app/Http/Controllers/Api/MasteryController.php
+          php -l app/Http/Controllers/Api/LearningProfileController.php
+          php -l tests/Feature/LegacyAdminStudentDataAuthorizationTest.php
+          php -l tests/Feature/ExamAttemptDepartmentAuthorizationTest.php
+          php -l tests/Feature/StudentActivityLogOwnershipTest.php
+          php -l tests/Feature/TeacherResultsAssignmentAuthorizationTest.php
 
       - name: Run Study Coach regression tests
         run: |
@@ -180,4 +225,8 @@ jobs:
             tests/Feature/StudyPlanApiTest.php \
             tests/Feature/StudyPlanOwnershipAuthorizationTest.php \
             tests/Feature/StudentAnalyticsServiceTest.php \
-            tests/Feature/GatReadinessServiceTest.php
+            tests/Feature/GatReadinessServiceTest.php \
+            tests/Feature/LegacyAdminStudentDataAuthorizationTest.php \
+            tests/Feature/ExamAttemptDepartmentAuthorizationTest.php \
+            tests/Feature/StudentActivityLogOwnershipTest.php \
+            tests/Feature/TeacherResultsAssignmentAuthorizationTest.php

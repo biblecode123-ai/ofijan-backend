@@ -58,16 +58,20 @@ class UserActivityLogController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function store(Request $request)
     {
+        $user = $request->user();
+        if (! $user) {
+            return response()->json(['message' => 'Authentication required'], 401);
+        }
+
         $validator = Validator::make($request->all(), [
-            'student_id' => 'required|exists:users,id',
+            // Kept optional for old clients, but never trusted for ownership.
+            'student_id' => 'nullable|integer|min:1',
             'activity_type' => 'required|in:login,logout,exam_started,exam_completed,exam_abandoned,question_answered,scholarship_viewed,scholarship_clicked,ad_clicked,telegram_quiz_answered,login,logout,exam_start,exam_submit,quiz_start,quiz_submit,profile_update,scholarship_view,exam_view,question_view,feedback_submit,registration',
             'activity_description' => 'nullable|string|max:500',
             'description' => 'nullable|string|max:500',
             'reference_id' => 'nullable|integer',
-            'ip_address' => 'nullable|ip',
-            'user_agent' => 'nullable|string|max:500',
             'session_id' => 'nullable|string|max:255',
             'duration_seconds' => 'nullable|integer|min:0',
             'metadata' => 'nullable|array',
@@ -77,7 +81,14 @@ class UserActivityLogController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $activityLog = UserActivityLog::create($request->all());
+        $payload = $validator->validated();
+        unset($payload['student_id'], $payload['ip_address'], $payload['user_agent']);
+        $payload['user_id'] = $user->id;
+        $payload['ip_address'] = $request->ip();
+        $payload['user_agent'] = $request->userAgent();
+
+        $activityLog = UserActivityLog::create($payload);
+
         return new UserActivityLogResource($activityLog);
     }
 
