@@ -19,6 +19,9 @@ class ExamResource extends JsonResource
         return [
             'id' => $this->id,
             'exam_title' => $this->exam_title,
+            'seo_title' => $this->seo_title,
+            'seo_description' => $this->seo_description,
+            'seo_slug' => $this->seo_slug,
             'has_password' => ($this->password !== null && $this->password !== '')
                 || ($this->exam_password_hash !== null && $this->exam_password_hash !== ''),
             'is_active' => $this->is_active ?? true,
