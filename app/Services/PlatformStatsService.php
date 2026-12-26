@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Department;
 use App\Models\Exam;
 use App\Models\ExamCategory;
 use App\Models\User;
@@ -9,10 +10,14 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Platform-wide counters shown on the public homepage hero stats.
+ * One canonical set of public platform counters for the homepage and API.
  */
 class PlatformStatsService
 {
+    /** Backend exam_categories IDs shared with the frontend category contract. */
+    private const EXIT_EXAM_CATEGORY_ID = 5;
+    private const GAT_CATEGORY_ID = 7;
+
     /** @var list<string> */
     private const HIDDEN_CATEGORY_SLUGS = ['realexam', 'real-exam'];
 
@@ -21,19 +26,25 @@ class PlatformStatsService
      *   total_exams: int,
      *   total_questions: int,
      *   total_categories: int,
-     *   total_students: int
+     *   total_students: int,
+     *   total_departments: int,
+     *   exit_exam_departments: int,
+     *   exit_exam_questions: int,
+     *   gat_providers: int,
+     *   gat_questions: int
      * }
      */
     public function getStats(): array
     {
-        return Cache::remember('api_platform_stats', 300, function () {
-            $totalExams = Exam::query()
+        return Cache::remember('api_platform_stats_v2', 300, function () {
+            $visibleExams = Exam::query()
                 ->whereNull('deleted_at')
                 ->where('is_active', true)
                 ->whereHas('category', function ($q) {
                     $q->whereNotIn('slug', self::HIDDEN_CATEGORY_SLUGS);
-                })
-                ->count();
+                });
+
+            $totalExams = (clone $visibleExams)->count();
 
             $totalCategories = ExamCategory::query()
                 ->whereNotIn('slug', self::HIDDEN_CATEGORY_SLUGS)
@@ -42,14 +53,9 @@ class PlatformStatsService
                 })
                 ->count();
 
-            $totalQuestions = (int) DB::table('exam_questions')
-                ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
-                ->join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
-                ->whereNull('exams.deleted_at')
-                ->where('exams.is_active', true)
-                ->whereNotIn('exam_categories.slug', self::HIDDEN_CATEGORY_SLUGS)
-                ->distinct()
-                ->count('exam_questions.question_id');
+            $totalQuestions = $this->countQuestionsForVisibleExams();
+            $exitExamQuestions = $this->countQuestionsForCategory(self::EXIT_EXAM_CATEGORY_ID);
+            $gatQuestions = $this->countQuestionsForCategory(self::GAT_CATEGORY_ID);
 
             $totalStudents = User::query()
                 ->where('is_active', true)
@@ -63,7 +69,41 @@ class PlatformStatsService
                 'total_questions' => $totalQuestions,
                 'total_categories' => $totalCategories,
                 'total_students' => $totalStudents,
+                'total_departments' => Department::query()->count(),
+                'exit_exam_departments' => Department::query()
+                    ->where('exam_category_id', self::EXIT_EXAM_CATEGORY_ID)
+                    ->count(),
+                'exit_exam_questions' => $exitExamQuestions,
+                // A provider is a department/provider record in the NGAT category,
+                // not the number of premium exam cards published for that category.
+                'gat_providers' => Department::query()
+                    ->where('exam_category_id', self::GAT_CATEGORY_ID)
+                    ->count(),
+                'gat_questions' => $gatQuestions,
             ];
         });
+    }
+
+    private function countQuestionsForVisibleExams(): int
+    {
+        return (int) DB::table('exam_questions')
+            ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+            ->join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
+            ->whereNull('exams.deleted_at')
+            ->where('exams.is_active', true)
+            ->whereNotIn('exam_categories.slug', self::HIDDEN_CATEGORY_SLUGS)
+            ->distinct()
+            ->count('exam_questions.question_id');
+    }
+
+    private function countQuestionsForCategory(int $categoryId): int
+    {
+        return (int) DB::table('exam_questions')
+            ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+            ->whereNull('exams.deleted_at')
+            ->where('exams.is_active', true)
+            ->where('exams.category_id', $categoryId)
+            ->distinct()
+            ->count('exam_questions.question_id');
     }
 }
