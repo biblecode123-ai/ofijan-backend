@@ -62,7 +62,7 @@ class HomepageService
         // on HAVING against a withCount alias (fragile across MySQL modes).
         // A few hundred active exams max — negligible cost.
         $exams = Exam::query()
-            ->with(['category:id,name,slug'])
+            ->with(['category:id,name,slug,time_limit_minutes,time_limit_unit_seconds'])
             ->withCount('questions')
             ->whereHas('category', function ($query) {
                 $query->whereNotIn('slug', ['realexam', 'real-exam']);
@@ -99,6 +99,8 @@ class HomepageService
                     'name' => $exam->category->name,
                     'category_name' => $exam->category->name,
                     'slug' => $exam->category->slug,
+                    'time_limit_minutes' => $exam->category->time_limit_minutes,
+                    'time_limit_unit_seconds' => (bool) $exam->category->time_limit_unit_seconds,
                 ] : null,
                 'category_name' => $exam->category?->name,
                 'attempt_count' => $exam->attempts_count,
@@ -160,7 +162,7 @@ class HomepageService
     private function getPublicExams(): array
     {
         $exams = Exam::query()
-            ->with(['category:id,name,slug'])
+            ->with(['category:id,name,slug,time_limit_minutes,time_limit_unit_seconds'])
             ->withCount('questions')
             ->whereHas('category', function ($query) {
                 $query->whereNotIn('slug', ['realexam', 'real-exam']);
@@ -190,6 +192,8 @@ class HomepageService
                     'name' => $exam->category->name,
                     'category_name' => $exam->category->name,
                     'slug' => $exam->category->slug,
+                    'time_limit_minutes' => $exam->category->time_limit_minutes,
+                    'time_limit_unit_seconds' => (bool) $exam->category->time_limit_unit_seconds,
                 ] : null,
                 'category_name' => $exam->category?->name,
                 'question_count' => $exam->questions_count,
