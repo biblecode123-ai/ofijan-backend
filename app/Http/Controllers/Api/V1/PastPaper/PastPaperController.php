@@ -43,7 +43,7 @@ class PastPaperController extends BaseController
                     DB::raw('COALESCE(MAX(past_paper_sets.department_label), departments.name) as department_name'),
                     DB::raw('COUNT(*) as sets'),
                     DB::raw('SUM(past_paper_sets.question_count) as questions'),
-                    DB::raw('SUM(LEAST(past_paper_sets.free_count, past_paper_sets.question_count)) as free_questions'),
+                    DB::raw('SUM(LEAST(10, past_paper_sets.free_count, past_paper_sets.question_count)) as free_questions'),
                     DB::raw('MIN(past_paper_sets.year_ec) as first_year_ec'),
                     DB::raw('MAX(past_paper_sets.year_ec) as last_year_ec'),
                 ])
@@ -96,17 +96,19 @@ class PastPaperController extends BaseController
         // Never send Premium question numbers or empty locked placeholders to
         // free students. The Premium count remains in the set summary, but the
         // individual question sequence is returned only after entitlement passes.
+        $freeLimit = min(10, (int) $set->free_count, (int) $set->question_count);
         $questions = $set->questions()->with('images')->get()
-            ->filter(fn (PastPaperQuestion $q) => $q->is_free || $unlocked)
-            ->map(function (PastPaperQuestion $q) use ($unlocked) {
+            ->filter(fn (PastPaperQuestion $q) => $q->number <= $freeLimit || $unlocked)
+            ->map(function (PastPaperQuestion $q) use ($freeLimit) {
+                $isFree = $q->number <= $freeLimit;
                 return [
                     'number' => $q->number,
-                    'is_free' => $q->is_free,
+                    'is_free' => $isFree,
                     'locked' => false,
-                    'text' => $q->is_free ? $q->question_text : null,
-                    'options' => $q->is_free ? ($q->options ?? []) : null,
+                    'text' => $isFree ? $q->question_text : null,
+                    'options' => $isFree ? ($q->options ?? []) : null,
                     'images' => $q->images->map(fn (PastPaperImage $img) => [
-                        'url' => $this->imageUrl($img, $q->is_free),
+                        'url' => $this->imageUrl($img, $isFree),
                         'width' => $img->width,
                         'height' => $img->height,
                     ])->values(),
@@ -162,7 +164,7 @@ class PastPaperController extends BaseController
 
     private function setSummary(PastPaperSet $s): array
     {
-        $free = min($s->free_count, $s->question_count);
+        $free = min(10, $s->free_count, $s->question_count);
         return [
             'id' => $s->id,
             'slug' => $s->slug,
