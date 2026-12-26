@@ -1,17 +1,17 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api\\V1\\Admin;
+namespace App\Http\Controllers\Api\V1\Admin;
 
-use App\\Http\\Controllers\\Api\\V1\\BaseController;
-use App\\Models\\PastPaperImage;
-use App\\Models\\PastPaperQuestion;
-use App\\Models\\PastPaperSet;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Cache;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Storage;
-use Illuminate\\Support\\Str;
+use App\Http\Controllers\Api\V1\BaseController;
+use App\Models\PastPaperImage;
+use App\Models\PastPaperQuestion;
+use App\Models\PastPaperSet;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class PastPaperAdminController extends BaseController
 {
