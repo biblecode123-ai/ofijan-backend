@@ -3,31 +3,31 @@
 namespace App\Http\Controllers\Api\V1\Common;
 
 use App\Http\Controllers\Api\V1\BaseController;
-use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\StudentTestimonial;
-use App\Models\User;
+use App\Services\PlatformStatsService;
 use Illuminate\Http\JsonResponse;
 
 class PlatformStatsController extends BaseController
 {
+    public function __construct(private PlatformStatsService $platformStats)
+    {
+    }
+
     public function index(): JsonResponse
     {
-        $activeStudents = User::count();
-
+        $stats = $this->platformStats->getStats();
         $avgScore = ExamAttempt::whereNotNull('score')->avg('score');
-        $successRate = $avgScore ? round($avgScore, 1) . '%' : '95%';
-
-        $examsAvailable = Exam::where('is_active', true)->count();
-
         $avgRating = StudentTestimonial::where('is_approved', true)->avg('rating');
-        $studentRating = $avgRating ? number_format($avgRating, 1) : '4.9';
 
         return response()->json([
-            'active_students' => $activeStudents,
-            'success_rate' => $successRate,
-            'exams_available' => $examsAvailable,
-            'student_rating' => $studentRating,
-        ]);
+            ...$stats,
+            // Keep legacy field names for existing consumers, but never invent
+            // a success rate or rating when the underlying data is absent.
+            'active_students' => $stats['total_students'],
+            'exams_available' => $stats['total_exams'],
+            'success_rate' => $avgScore !== null ? round((float) $avgScore, 1) . '%' : null,
+            'student_rating' => $avgRating !== null ? number_format((float) $avgRating, 1) : null,
+        ])->header('Cache-Control', 'public, max-age=60, s-maxage=60, stale-while-revalidate=300');
     }
 }
