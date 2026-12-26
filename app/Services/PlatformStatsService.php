@@ -70,12 +70,16 @@ class PlatformStatsService
                 'total_categories' => $totalCategories,
                 'total_students' => $totalStudents,
                 'total_departments' => Department::query()->count(),
-                'exit_exam_departments' => Department::query()
-                    ->where('exam_category_id', self::EXIT_EXAM_CATEGORY_ID)
-                    ->count(),
+                'exit_exam_departments' => (int) DB::table('departments as d')
+                    ->join('exams as e', 'e.department_id', '=', 'd.id')
+                    ->where('d.exam_category_id', self::EXIT_EXAM_CATEGORY_ID)
+                    ->whereNull('d.deleted_at')
+                    ->whereNull('e.deleted_at')
+                    ->where('e.is_active', true)
+                    ->distinct()
+                    ->count('d.id'),
                 'exit_exam_questions' => $exitExamQuestions,
-                // A provider is a department/provider record in the NGAT category,
-                // not the number of premium exam cards published for that category.
+                // Backward-compatible API field: this count is a department record, not exam cards.
                 'gat_providers' => Department::query()
                     ->where('exam_category_id', self::GAT_CATEGORY_ID)
                     ->count(),
@@ -89,6 +93,12 @@ class PlatformStatsService
         return (int) DB::table('exam_questions')
             ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
             ->join('exam_categories', 'exams.category_id', '=', 'exam_categories.id')
+            ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
+            ->where('questions.approved', true)
+            ->where(function ($query) {
+                $query->whereNull('exam_categories.is_real_exam')
+                    ->orWhere('exam_categories.is_real_exam', false);
+            })
             ->whereNull('exams.deleted_at')
             ->where('exams.is_active', true)
             ->whereNotIn('exam_categories.slug', self::HIDDEN_CATEGORY_SLUGS)
@@ -100,6 +110,8 @@ class PlatformStatsService
     {
         return (int) DB::table('exam_questions')
             ->join('exams', 'exam_questions.exam_id', '=', 'exams.id')
+            ->join('questions', 'exam_questions.question_id', '=', 'questions.id')
+            ->where('questions.approved', true)
             ->whereNull('exams.deleted_at')
             ->where('exams.is_active', true)
             ->where('exams.category_id', $categoryId)
