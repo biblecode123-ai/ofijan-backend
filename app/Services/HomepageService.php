@@ -96,7 +96,8 @@ class HomepageService
                 'attempt_count' => $exam->attempts_count,
                 'question_count' => $exam->questions_count,
                 'total_questions' => $exam->questions_count,
-                'is_premium' => false,
+                'is_premium' => (bool) $exam->is_premium,
+                'audience' => $exam->audience ?? 'public',
             ];
         })->values()->all();
     }
@@ -153,8 +154,18 @@ class HomepageService
         $exams = Exam::query()
             ->with(['category:id,name,slug'])
             ->withCount('questions')
-            ->has('category')
+            ->whereHas('category', function ($query) {
+                $query->whereNotIn('slug', ['realexam', 'real-exam']);
+            })
             ->whereNull('deleted_at')
+            ->where('is_active', true)
+            // Only guest-visible audiences belong in the public homepage feed.
+            ->where(function ($query) {
+                $query->whereNull('audience')->orWhereIn('audience', ['public', 'premium']);
+            })
+            ->where(function ($query) {
+                $query->whereNull('password')->orWhere('password', '');
+            })
             ->orderByDesc('created_at')
             ->limit(100)
             ->get();
