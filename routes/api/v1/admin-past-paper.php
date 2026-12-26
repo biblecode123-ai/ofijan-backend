@@ -1,7 +1,7 @@
 <?php
 
-use App\\Http\\Controllers\\Api\\V1\\Admin\\PastPaperAdminController;
-use Illuminate\\Support\\Facades\\Route;
+use App\Http\Controllers\Api\V1\Admin\PastPaperAdminController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin/past-papers')->middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::get('/', [PastPaperAdminController::class, 'index']);
