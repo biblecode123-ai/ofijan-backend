@@ -116,8 +116,14 @@ class PlatformStatsServiceTest extends TestCase
         $tutorialExam = $this->exam($activeCategory, 'tutorial');
         $this->attach($tutorialExam, $this->question(true));
 
+        $assignedExam = $this->exam($activeCategory, 'specific');
+        $this->attach($assignedExam, $this->question(true));
+
         $inactiveExam = $this->exam($activeCategory, 'public', ['is_active' => 0]);
         $this->attach($inactiveExam, $this->question(true));
+
+        $scheduledExam = $this->exam($activeCategory, 'public', ['active_from' => now()->addDay()]);
+        $this->attach($scheduledExam, $this->question(true));
 
         $hiddenCategory = $this->category('realexam', ['is_real_exam' => 1]);
         $hiddenExam = $this->exam($hiddenCategory, 'public');
