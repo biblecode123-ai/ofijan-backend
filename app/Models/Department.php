@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Support\DepartmentName;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -18,6 +19,15 @@ class Department extends Model
         'exam_category_id',
         'description',
     ];
+
+    /**
+     * Stored names always use the corrected spelling and title case, so the
+     * public slug built from the name stays consistent for new CMS entries.
+     */
+    public function setNameAttribute($value): void
+    {
+        $this->attributes['name'] = DepartmentName::normalize(is_string($value) ? $value : null);
+    }
 
     public function college()
     {
