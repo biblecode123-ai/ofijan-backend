@@ -132,6 +132,6 @@ class PlatformStatsServiceTest extends TestCase
         $this->assertSame(2, $stats['total_exams']);
         $this->assertSame(2, $stats['total_questions']);
         $this->assertSame(1, $stats['total_categories']);
-        $this->assertNotSame($orphanQuestion, $unapprovedQuestion);
+        $this->assertSame(3, DB::table('questions')->count());
     }
 }
