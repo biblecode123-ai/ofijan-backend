@@ -49,41 +49,8 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\NotificationController;
 
-// SECURITY: Debug routes only accessible when APP_DEBUG is true
-if (config('app.debug')) {
-    Route::get('/debug/sanitize-db', function () {
-    $tables = [
-        'exams' => ['created_at', 'updated_at'],
-        'questions' => ['created_at', 'updated_at'],
-        'topics' => ['created_at', 'updated_at'],
-        'passages' => ['created_at', 'updated_at'],
-        'exam_categories' => ['created_at', 'updated_at'],
-        'departments' => ['created_at', 'updated_at'],
-        'colleges' => ['created_at', 'updated_at'],
-        'users' => ['created_at', 'updated_at', 'premium_expires_at'],
-        'exam_attempts' => ['created_at', 'updated_at', 'start_time', 'end_time'],
-        'student_answers' => ['created_at', 'updated_at'],
-        'question_options' => ['created_at', 'updated_at'],
-        'scholarships' => ['created_at', 'updated_at', 'deadline'],
-        'subscription_payments' => ['created_at', 'updated_at'],
-        'subscriptions' => ['created_at', 'updated_at', 'start_date', 'end_date'],
-    ];
-
-    $results = [];
-    foreach ($tables as $table => $columns) {
-        if (!\Illuminate\Support\Facades\Schema::hasTable($table)) continue;
-        foreach ($columns as $column) {
-            if (!\Illuminate\Support\Facades\Schema::hasColumn($table, $column)) continue;
-            $count = \Illuminate\Support\Facades\DB::table($table)
-                ->where($column, '0000-00-00 00:00:00')
-                ->orWhere($column, '0000-00-00')
-                ->update([$column => now()]);
-            if ($count > 0) $results[$table.'.'.$column] = $count;
-        }
-    }
-    return response()->json(['success' => true, 'sanitized' => $results]);
-    });
-}
+// The legacy GET /debug/sanitize-db route was removed: it mutated production
+// data timestamps and was exposed whenever APP_DEBUG was enabled.
 
 
 /* |-------------------------------------------------------------------------- | API ROUTES - ORGANIZED BY ACCESS LEVEL |-------------------------------------------------------------------------- | | This file organizes API endpoints by their access permissions: | 1. PUBLIC - No authentication required | 2. AUTHENTICATED - All logged in users | 3. STUDENT - Student role only | 4. ENCODER - Encoder role only | 5. ADMIN - Admin role only | 6. MULTI-ROLE - Accessible by multiple roles | | SECURITY: Rate limiting applied to sensitive endpoints | Middleware: ['sanctum', 'auth:api'] for stateful + token auth | */
