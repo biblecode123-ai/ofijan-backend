@@ -65,6 +65,21 @@ class StudyPlanApiTest extends TestCase
         $this->department = Department::factory()->create();
     }
 
+    public function test_student_can_load_dashboard_and_empty_study_plan_list(): void
+    {
+        $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/study-plans/dashboard')
+            ->assertOk()
+            ->assertJsonPath('data.active_study_plans', 0)
+            ->assertJsonPath('data.today_tasks', 0)
+            ->assertJsonPath('data.unread_notifications', 0);
+
+        $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/study-plans')
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+    }
+
     public function test_can_create_entrance_exam_study_plan_with_stream()
     {
         $payload = [

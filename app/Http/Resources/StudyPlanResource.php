@@ -77,9 +77,12 @@ class StudyPlanResource extends JsonResource
             : 0;
         $topicsRemaining = max(0, $totalTopics - $topicsCompleted);
 
-        // Fetch sessions and quizzes belonging only to this plan's tasks.
+        // Fetch sessions and quizzes only when this resource actually has
+        // tasks. Empty plan lists should not query analytics tables at all.
         $taskIds = $tasks ? $tasks->pluck('id') : collect();
-        $studySessions = StudySession::whereIn('study_plan_task_id', $taskIds)->get();
+        $studySessions = $taskIds->isNotEmpty()
+            ? StudySession::whereIn('study_plan_task_id', $taskIds)->get()
+            : collect();
 
         $totalStudyMinutes = 0;
         foreach ($studySessions as $session) {
@@ -94,10 +97,12 @@ class StudyPlanResource extends JsonResource
 
         // Accuracy is only reported from completed quiz attempts attached to
         // these tasks. A completed timetable session is not quiz evidence.
-        $quizzes = StudyQuiz::whereIn('study_plan_task_id', $taskIds)
-            ->where('student_id', $this->student_id)
-            ->where('status', 'completed')
-            ->get();
+        $quizzes = $taskIds->isNotEmpty()
+            ? StudyQuiz::whereIn('study_plan_task_id', $taskIds)
+                ->where('student_id', $this->student_id)
+                ->where('status', 'completed')
+                ->get()
+            : collect();
 
         $questionsAnswered = (int) $quizzes->sum('size');
         $questionsCorrect = (int) $quizzes->sum('score');
