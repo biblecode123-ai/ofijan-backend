@@ -159,6 +159,8 @@ class PublicExamController extends BaseController
                         'id' => $exam->category->id,
                         'category_name' => $exam->category->name,
                         'slug' => $exam->category->slug,
+                        'time_limit_minutes' => $exam->category->time_limit_minutes,
+                        'time_limit_unit_seconds' => (bool) $exam->category->time_limit_unit_seconds,
                     ] : null,
                     'department' => $exam->department ? [
                         'id' => $exam->department->id,
@@ -218,6 +220,8 @@ class PublicExamController extends BaseController
                 'id' => $exam->category->id,
                 'category_name' => $exam->category->name,
                 'slug' => $exam->category->slug,
+                        'time_limit_minutes' => $exam->category->time_limit_minutes,
+                        'time_limit_unit_seconds' => (bool) $exam->category->time_limit_unit_seconds,
             ] : null,
             'questions_count' => $exam->total_questions_count,
             'created_at' => $exam->created_at,
@@ -815,7 +819,7 @@ class PublicExamController extends BaseController
                 'department_id', 'course_id', 'is_active', 'is_premium', 'audience', 'created_at',
             ])
             ->with(['category' => function($query) {
-                $query->select(['id', 'name', 'slug']);
+                $query->select(['id', 'name', 'slug', 'time_limit_minutes', 'time_limit_unit_seconds']);
             }])
             ->with(['department' => function($query) {
                 $query->select(['id', 'name']);
@@ -856,6 +860,8 @@ class PublicExamController extends BaseController
                         'id' => $exam->category->id,
                         'name' => $exam->category->name,
                         'slug' => $exam->category->slug,
+                        'time_limit_minutes' => $exam->category->time_limit_minutes,
+                        'time_limit_unit_seconds' => (bool) $exam->category->time_limit_unit_seconds,
                     ] : null,
                     'department' => $exam->department ? [
                         'id' => $exam->department->id,
