@@ -23,11 +23,11 @@ class PlatformStatsService
      *   total_questions: int,
      *   total_categories: int,
      *   total_students: int,
- *   total_departments: int,
- *   exit_exam_departments: int,
- *   exit_exam_questions: int,
- *   gat_providers: int,
- *   gat_questions: int
+     *   total_departments: int,
+     *   exit_exam_departments: int,
+     *   exit_exam_questions: int,
+     *   gat_providers: int,
+     *   gat_questions: int
      * }
      */
     public function getStats(): array
