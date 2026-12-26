@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Department;
 use App\Models\Exam;
 use App\Models\ExamCategory;
 use App\Models\User;
@@ -21,12 +22,14 @@ class PlatformStatsService
      *   total_exams: int,
      *   total_questions: int,
      *   total_categories: int,
-     *   total_students: int
+     *   total_students: int,
+ *   total_departments: int,
+ *   exit_exam_departments: int
      * }
      */
     public function getStats(): array
     {
-        return Cache::remember('api_platform_stats', 300, function () {
+        return Cache::remember('api_platform_stats_v2', 300, function () {
             $totalExams = Exam::query()
                 ->whereNull('deleted_at')
                 ->where('is_active', true)
@@ -58,11 +61,27 @@ class PlatformStatsService
                 })
                 ->count();
 
+            $totalDepartments = Department::query()->count();
+
+            // Count departments that actually have active Exit Exam practice,
+            // matching the public department directory rather than every
+            // department merely assigned to the category.
+            $exitExamDepartments = Department::query()
+                ->whereHas('examCategory', function ($q) {
+                    $q->where('slug', 'exit-exam');
+                })
+                ->whereHas('exams', function ($q) {
+                    $q->where('is_active', true);
+                })
+                ->count();
+
             return [
                 'total_exams' => $totalExams,
                 'total_questions' => $totalQuestions,
                 'total_categories' => $totalCategories,
                 'total_students' => $totalStudents,
+                'total_departments' => $totalDepartments,
+                'exit_exam_departments' => $exitExamDepartments,
             ];
         });
     }
