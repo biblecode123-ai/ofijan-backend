@@ -1268,7 +1268,7 @@ class StudentLearningInsightsService
 
         return collect($groups['topic'])
             ->filter(fn ($row) => $row['attempted_questions'] >= self::MIN_SAMPLE && $row['accuracy_percentage'] < 80)
-            ->sortBy('accuracy_percentage')
+            ->sortBy([['accuracy_percentage', 'asc'], ['coverage_percentage', 'asc']])
             ->take(3)
             ->map(fn ($row) => [
                 'topic_id' => $row['id'],
