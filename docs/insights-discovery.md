@@ -504,3 +504,14 @@ The uploaded 100-insight CSV contains 42 rows explicitly marked Phase 2. The fea
 The remaining scope limitation is architectural rather than a missing Phase 2 insight: the proposed nine read endpoints are consolidated into one `GET /api/v1/student/learning-insights` response, so independent pagination/drill-down APIs are not yet present. The Phase 2 list views are bounded in the response (top five topics, latest five mock tests, top seven study-plan tasks, and limited revision display).
 
 Mock classification is explicit: completed `exam_attempts` in `exam_modes.name = 'test'` and `exam_categories.is_real_exam = false`. If Ofijan intends a different source to represent mock quizzes, this definition should be confirmed before merge.
+
+
+## 13. Phase 2 coverage and release gates — 2026-12-27
+
+- The CSV inventory contains 42 Phase 2 rows; each is represented in the backend service response and student Learning Insights UI, including the completed mock-test course/Bloom breakdown. The implementation mapping is recorded in `docs/insights-phase2-design.md`.
+- Frontend GitHub Actions run `52167204194` completed successfully: 519 unit tests, targeted ESLint for the new panel, and Next.js production build; TypeScript passed and all 97 static pages generated.
+- Production dependency audit found 11 advisories in the frontend dependency tree (2 moderate, 8 high, 1 critical). The critical advisory affects the lockfile's Next.js 16.3.8. A non-forced `npm audit fix` candidate is being tested on the feature branch; no forced/breaking update or production dependency change has been made.
+- The full dependency tree initially reported 21 advisories (9 moderate, 10 high, 2 critical). Production-only audit is the relevant release gate; the remaining transitive critters/css-selector chain may require a separate decision if non-breaking fixes cannot resolve it.
+- Backend Actions run `52167342043` failed before either PHP syntax or feature-test jobs exposed steps/logs. Backend runtime tests, PHP syntax checks, and the new mock/timezone regression tests remain unverified.
+- Vercel preview deployment creation is temporarily blocked by the 24-hour API deployment quota. The earlier READY preview predates the latest cohort/mock UI changes.
+- No production deployment, production data operation, migration, merge, or rebase has occurred.
