@@ -393,7 +393,7 @@ The following student-facing paths were hardened:
 - Existing blueprint, curriculum mapping, study-plan and note structures remain reused; no duplicate tables were added for them.
 - Question-quality summary now reports missing difficulty, missing Bloom level and questions in subtopics with fewer than 10 questions. It returns the exact underfilled subtopic names/counts; the CMS dashboard shows these and exposes drilldowns with the academic tags.
 
-### Tests added, not yet executed
+### Tests added and verification status
 
 Backend:
 - Student question payload tests for public study mode, legacy by-exam, full exam and public sample routes.
@@ -424,4 +424,4 @@ Not yet completed:
 - Review the final diffs against the intended feature branches and confirm no unintended default-branch changes.
 - API capture/security contract is documented in `docs/api/student-insights-capture.md`; verify it against route tests and final API responses.
 
-No Phase 2 insight calculations, Phase 3 note workflows, production data changes, deployment, or merge have been performed. The three feature branches are each one commit behind their respective default branch and have not been rebased/merged. No Vercel preview was found for the latest inspected frontend feature-branch commit. Phase 1 is still in progress and must not be marked complete until the tests/builds above pass.
+No Phase 2 insight calculations, Phase 3 note workflows, production data changes, production deployment, or merge have been performed. The three feature branches are each one commit behind their respective default branch and have not been rebased/merged. A Vercel preview build for frontend commit `70b4c9f` compiled but failed TypeScript checks in the study finish-response type and homepage sample contract. Both reported errors were corrected in frontend commit `067c17d`; Vercel had not produced a newer preview for that commit at the last check. Backend/CMS tests and frontend unit tests/lint have not been run; no GitHub Actions runs were returned. Phase 1 is still in progress and must not be marked complete until a clean frontend build and the required tests pass.
