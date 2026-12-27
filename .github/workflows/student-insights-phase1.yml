@@ -16,8 +16,6 @@ on:
       - "tests/Feature/ExamContentProtectionTest.php"
       - "tests/Feature/ExamQuestionPayloadTest.php"
       - "tests/Feature/StudentAnswerSubmitContractTest.php"
-      - "tests/Feature/ExamContentProtectionTest.php"
-      - "tests/Feature/ExamQuestionPayloadTest.php"
       - "tests/Feature/Quiz/**"
       - "tests/Feature/Question/QuestionQualitySummaryTest.php"
       - ".github/workflows/student-insights-phase1.yml"
