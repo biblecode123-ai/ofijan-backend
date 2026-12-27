@@ -276,3 +276,91 @@ Key risks:
 ## 11. Stop point
 
 This document completes the current discovery work only to the extent stated above. **No application code, migrations, API contracts, CMS screens, student screens, production data or deployments were changed.** No tests/builds were run. Wait for explicit approval before Phase 1 or any additional implementation.
+
+
+## 12. Uploaded 100-insight backlog — inspected 2026-12-27
+
+The attached `Ofijan 100 student insights - Insights.csv` was read in full. It contains exactly 100 insight rows:
+
+| Phase | Rows | Scope |
+|---|---:|---|
+| Phase 1 | 30 | Core mastery, coverage, Bloom, easy-question performance, mistakes, weekly trend, study-plan progress, next actions and readiness |
+| Phase 2 | 42 | Deeper mastery, coverage, Bloom/difficulty, mistake resolution, progress, habits, comparison and readiness refinements |
+| Phase 3 | 28 | Advanced Bloom/difficulty, time analysis, deeper comparison and readiness/pacing |
+
+### Phase 1 backlog — build these 30 rows first
+
+| CSV # | Insight | CSV calculation (subject to the task's overriding rules) |
+|---:|---|---|
+| 1 | Overall mastery | Correct ÷ answered |
+| 2 | Course mastery | % correct by course |
+| 3 | Chapter mastery | % correct by chapter |
+| 4 | Topic mastery | % correct by topic |
+| 5 | Subtopic mastery | % correct by subtopic (10+ answers) |
+| 7 | Weakest topics | Bottom 5 by % correct |
+| 11 | Question bank coverage | Attempted ÷ available |
+| 12 | Course coverage | Attempted ÷ available by course |
+| 14 | Untouched topics | Topics with 0 attempts |
+| 16 | Too little data | Topics under 10 answers |
+| 19 | Exam areas not covered | High weight, low coverage |
+| 21 | Bloom score | % correct by Bloom level |
+| 23 | Weakest Bloom level | Lowest level score |
+| 26 | Remember vs Apply gap | Remember % minus Apply % |
+| 31 | Easy score | % correct on easy |
+| 34 | Easy questions missed | Wrong answers on easy |
+| 41 | Wrong question list | All wrong answers |
+| 42 | Repeated misses | Wrong 2+ times |
+| 47 | Missed but common | Wrong for me, 70%+ others correct |
+| 50 | Revision list | Wrong and not yet fixed |
+| 51 | Weekly trend | % correct by week |
+| 61 | Plan completion | Done tasks ÷ all tasks |
+| 62 | Ahead or behind | Done minus due, in days |
+| 63 | Daily target | Remaining work ÷ days left |
+| 65 | Missed tasks | Past due, not done |
+| 88 | Hard mainly for me | My score far below average |
+| 91 | Today's top 3 topics | Low mastery × high weight |
+| 92 | Practice set | Weak topics at my level |
+| 95 | Course readiness | Mastery shown with coverage |
+| 96 | Exam readiness score | Course mastery × blueprint weight |
+
+**Precedence:** the user's task specification in the project brief overrides conflicting CSV formulas and thresholds. In particular, mastery uses the latest attempt per question; the minimum evidence gate is 10 different questions; difficulty uses first attempts and at least 30 students; peer averages require at least 20 students; readiness and priority use the specified blueprint formulas; coverage is always displayed with readiness. CSV rows are a backlog, not permission to weaken those rules.
+
+Rows marked Phase 2 and Phase 3 are documented as later backlog only. Do not implement them in Phase 1 without explicit approval.
+
+## 13. Expanded answer-key exposure audit — confirmed exceptions
+
+The route and serializer inspection found that the earlier blanket statement that active exam question payloads are answer-key-free is not universally true.
+
+| Route / code path | Current behaviour found | Conflict with this project requirement |
+|---|---|---|
+| `GET /api/v1/exams/public/{id}/questions?mode=study` and its legacy mirror | `PublicExamController::getQuestions()` sets `$revealAnswerKey` when the authenticated user has an active study-mode attempt. The payload includes `answer`, `explanation`, option `is_correct`, and matching answer data before that question is submitted. | **Confirmed conflict.** Project rule says never send the answer key before submission. |
+| `GET /api/v1/exams/{id}/sample-questions` | `ExamSampleController::buildSample()` intentionally includes `is_correct` and explanation in up to five public sample questions. | **Confirmed conflict** if the new rule applies to every browser-visible question, including marketing/SEO samples. |
+| `GET /api/v1/departments/{id}/sample-questions` | `DepartmentSampleController` intentionally returns up to ten premium sample questions including their answers via the same sample builder. | **Confirmed conflict** under a universal no-pre-submission-key rule. |
+| Standalone quiz start/resume | `StandaloneQuizService::questionPayload()` intentionally excludes correctness, accepted answers, correct order and correct pairs. | No pre-submission answer key found in this serializer. |
+| Standalone quiz submitted result | `resultPayload()` returns answer keys only when the quiz's `show_correct_answers` setting is enabled. | Post-submission path; consistent with the rule if result access is ownership-checked. |
+| Exam question bank / `QuestionResource` | V1 question-bank routes and the legacy `/questions` routes are staff-role protected; `QuestionResource::shouldIncludeAnswer()` limits answer fields to admin/encoder/teacher. | Intended staff-only exception; confirm staff role policy remains enforced. |
+| Direct `StudentAnswerController::submitAnswer()` in study mode | The response includes correctness, correct answer and explanation after the student submits that answer. | Post-submission feedback; consistent with the rule. |
+
+Relevant files:
+- `routes/api/v1/exam.php`
+- `routes/api/v1/standalone-quiz.php`
+- `routes/api/legacy.php`
+- `app/Http/Controllers/Api/V1/Exam/PublicExamController.php`
+- `app/Http/Controllers/Api/V1/Exam/ExamSampleController.php`
+- `app/Http/Controllers/Api/V1/Exam/DepartmentSampleController.php`
+- `app/Services/StandaloneQuiz/StandaloneQuizService.php`
+- `app/Http/Resources/QuestionResource.php`
+- `app/Http/Resources/ExamQuestionResource.php`
+- `app/Http/Controllers/Api/V1/Question/StudentAnswerController.php`
+
+### Decision required before implementation
+
+The new rule conflicts with existing product behaviour in three places: active study-mode question delivery and the two public sample endpoints. No code was changed. Before Phase 1, confirm that the new requirement is universal and therefore supersedes those existing behaviours. If yes, the future implementation must remove answer-key fields from those pre-submission responses while preserving explanations/answers only after submission. Public samples can still show question text/options, but not the correct option until a student submits.
+
+The public sample endpoints appear intentionally designed for SEO/content preview. This is a product trade-off, not a reason to silently weaken the requested security rule.
+
+## 14. Updated discovery stop point
+
+The CSV backlog is now incorporated, and the answer-key audit has identified concrete exceptions. Still not executed: local schema replay, automated tests, lint, frontend builds, or exhaustive inspection of every non-quiz controller that might serialize question resources. No production database was accessed and no application implementation was changed.
+
+**Stop before Phase 1.** Await confirmation on the answer-key behaviour above and approval of the discovery document.
