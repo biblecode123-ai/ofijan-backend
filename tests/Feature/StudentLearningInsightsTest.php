@@ -120,4 +120,53 @@ class StudentLearningInsightsTest extends TestCase
             ->assertJsonPath('data.mastery.by_topic.0.mastery_status', 'strong');
     }
 
+
+    public function test_revision_date_uses_addis_local_date_for_utc_answer_timestamp(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-27 01:00:00', 'Africa/Addis_Ababa'));
+
+        try {
+            $student = User::factory()->student()->create();
+            $creator = User::factory()->admin()->create();
+            $exam = Exam::factory()->create(['created_by' => $creator->id]);
+            $topic = Topic::factory()->create(['topic_name' => 'Timezone boundary']);
+
+            $questionId = (int) DB::table('questions')->insertGetId([
+                'exam_id' => $exam->id,
+                'topic_id' => $topic->id,
+                'question_text' => 'Timezone boundary question',
+                'question_type' => 'multiple_choice',
+                'created_by' => $creator->id,
+                'approved' => true,
+                'points' => 1,
+                'created_at' => '2026-12-26 21:30:00',
+                'updated_at' => '2026-12-26 21:30:00',
+            ]);
+
+            $attempt = ExamAttempt::factory()->create([
+                'user_id' => $student->id,
+                'exam_id' => $exam->id,
+            ]);
+
+            DB::table('student_answers')->insert([
+                'attempt_id' => $attempt->id,
+                'question_id' => $questionId,
+                'is_correct' => true,
+                'answered_at' => '2026-12-26 21:30:00',
+                'first_answered_at' => '2026-12-26 21:30:00',
+                'time_taken_seconds' => 20,
+                'created_at' => '2026-12-26 21:30:00',
+                'updated_at' => '2026-12-26 21:30:00',
+            ]);
+
+            $this->actingAs($student, 'sanctum')
+                ->getJson('/api/v1/student/learning-insights')
+                ->assertOk()
+                ->assertJsonPath('data.timezone', 'Africa/Addis_Ababa')
+                ->assertJsonPath('data.revision.topics.0.next_revision_date', '2026-12-28');
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
 }
