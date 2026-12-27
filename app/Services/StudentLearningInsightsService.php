@@ -38,7 +38,7 @@ class StudentLearningInsightsService
         $mistakes = $this->buildMistakeInsights($events, $eventsByQuestion, $labels);
         $progress = $this->buildProgressInsights($events, $eventsByQuestion, $latestByQuestion, $labels);
         $habitsAndTime = $this->buildHabitsAndTime($studentId, $events, $labels);
-        $plan = $this->buildStudyPlanInsights($studentId, $habitsAndTime['active_dates']);
+        $plan = $this->buildStudyPlanInsights($studentId, $habitsAndTime['active_dates'], $groups, $readiness);
         $blueprint = $this->blueprintWeights($departmentId ? (int) $departmentId : null, $labels['course']);
         $readiness = $this->buildReadiness($blueprint, $groups['course']);
 
@@ -617,7 +617,7 @@ class StudentLearningInsightsService
         ];
     }
 
-    private function buildStudyPlanInsights(int $studentId, array $activeDates): array
+    private function buildStudyPlanInsights(int $studentId, array $activeDates, array $groups, array $readiness): array
     {
         $plan = DB::table('study_plans')
             ->where('student_id', $studentId)
@@ -625,10 +625,28 @@ class StudentLearningInsightsService
             ->orderByDesc('created_at')
             ->first();
         if (!$plan) {
-            return ['status' => 'no_active_plan'];
+            return ['status' => 'no_active_plan', 'plan_reorder' => [], 'last_week_plan' => []];
         }
 
-        $tasks = DB::table('study_plan_tasks')->where('study_plan_id', $plan->id)->get();
+        $tasks = DB::table('study_plan_tasks as task')
+            ->leftJoin('study_plan_targets as target', 'target.id', '=', 'task.study_plan_target_id')
+            ->leftJoin('courses as target_course', 'target_course.id', '=', 'target.course_id')
+            ->leftJoin('chapters as target_chapter', 'target_chapter.id', '=', 'target.chapter_id')
+            ->leftJoin('topics as target_topic', 'target_topic.id', '=', 'target.topic_id')
+            ->leftJoin('sub_topics as target_subtopic', 'target_subtopic.id', '=', 'target.sub_topic_id')
+            ->leftJoin('topics as subtopic_parent', 'subtopic_parent.id', '=', 'target_subtopic.topic_id')
+            ->select([
+                'task.*',
+                'target.target_type',
+                'target.course_id as target_course_id',
+                'target.chapter_id as target_chapter_id',
+                'target.topic_id as target_topic_id',
+                'target.sub_topic_id as target_sub_topic_id',
+                DB::raw('COALESCE(target_course.id, target_chapter.course_id, target_topic.course_id, subtopic_parent.course_id) as resolved_course_id'),
+            ])
+            ->where('task.study_plan_id', $plan->id)
+            ->get();
+
         $total = $tasks->count();
         $completed = $tasks->where('status', 'completed')->count();
         $remaining = max(0, $total - $completed);
@@ -648,10 +666,66 @@ class StudentLearningInsightsService
         })->count();
         $dailyPace = $recentCompleted / 7;
         $finishDays = $recentActiveDays >= 7 && $dailyPace > 0 ? (int) ceil($remaining / $dailyPace) : null;
+        $finishDate = $finishDays !== null ? $today->copy()->addDays($finishDays)->toDateString() : null;
 
         $dueThroughToday = $tasks->filter(fn ($task) => $task->scheduled_date && Carbon::parse($task->scheduled_date, self::TIMEZONE)->lte($today))->count();
         $completedThroughToday = $tasks->filter(fn ($task) => $task->status === 'completed' && $task->completed_at
             && Carbon::parse($task->completed_at, self::TIMEZONE)->lte($today->copy()->endOfDay()))->count();
+
+        $groupMaps = [
+            'course' => collect($groups['course'])->keyBy('id'),
+            'chapter' => collect($groups['chapter'])->keyBy('id'),
+            'topic' => collect($groups['topic'])->keyBy('id'),
+            'sub_topic' => collect($groups['subtopic'])->keyBy('id'),
+        ];
+        $courseWeights = collect($readiness['course_breakdown'] ?? [])->keyBy('course_id');
+        $reorder = [];
+
+        foreach ($tasks as $task) {
+            if ($task->status === 'completed') {
+                continue;
+            }
+            $targetType = (string) ($task->target_type ?? '');
+            $targetId = match ($targetType) {
+                'course' => $task->target_course_id,
+                'chapter' => $task->target_chapter_id,
+                'topic' => $task->target_topic_id,
+                'sub_topic' => $task->target_sub_topic_id,
+                default => null,
+            };
+            $stat = $targetId && isset($groupMaps[$targetType])
+                ? $groupMaps[$targetType]->get((int) $targetId)
+                : null;
+            $mastery = $stat && $stat['attempted_questions'] > 0 ? (float) $stat['accuracy_percentage'] : 0.0;
+            $courseWeight = $task->resolved_course_id ? $courseWeights->get((int) $task->resolved_course_id) : null;
+            $taskWeight = $courseWeight['weight_percentage'] ?? ($task->blueprint_weight ? (float) $task->blueprint_weight : 1.0);
+            $weightSource = $courseWeight ? 'validated_department_blueprint' : ($task->blueprint_weight ? 'stored_task_blueprint_weight' : 'equal_weight_fallback');
+            $priorityScore = (1 - ($mastery / 100)) * (float) $taskWeight;
+            $isOverdue = $task->scheduled_date
+                && Carbon::parse($task->scheduled_date, self::TIMEZONE)->lt($today)
+                && $task->status !== 'completed';
+
+            $reorder[] = [
+                'task_id' => (int) $task->id,
+                'title' => $task->title,
+                'status' => $task->status,
+                'target_type' => $targetType ?: null,
+                'target_id' => $targetId ? (int) $targetId : null,
+                'mastery_percentage' => round($mastery, 1),
+                'coverage_percentage' => $stat['coverage_percentage'] ?? null,
+                'weight' => round((float) $taskWeight, 2),
+                'weight_source' => $weightSource,
+                'priority_score' => round($priorityScore, 3),
+                'scheduled_date' => $task->scheduled_date,
+                'overdue' => (bool) $isOverdue,
+            ];
+        }
+
+        $orderedTasks = collect($reorder)->sortBy([
+            ['overdue', 'desc'],
+            ['priority_score', 'desc'],
+            ['scheduled_date', 'asc'],
+        ])->values()->all();
 
         return [
             'status' => 'active',
@@ -665,70 +739,10 @@ class StudentLearningInsightsService
             'days_until_exam' => $daysLeft,
             'daily_target_tasks' => $dailyTarget,
             'estimated_finish_in_days' => $finishDays,
+            'estimated_finish_date' => $finishDate,
             'finish_estimate_status' => $finishDays === null ? 'insufficient_recent_activity' : 'estimate',
-        ];
-    }
-
-    private function blueprintWeights(?int $departmentId, array $courseLabels): array
-    {
-        if (!$departmentId) {
-            return ['status' => 'unavailable', 'reason' => 'The student profile has no department assigned.', 'weights' => []];
-        }
-
-        $blueprint = DB::table('blueprints')
-            ->where('department_id', $departmentId)
-            ->where('is_active', true)
-            ->orderByDesc('published_date')
-            ->orderByDesc('id')
-            ->first();
-
-        if (!$blueprint) {
-            return ['status' => 'unavailable', 'reason' => 'No active department blueprint was found.', 'weights' => []];
-        }
-
-        $themes = DB::table('blueprint_themes')->where('blueprint_id', $blueprint->id)->get();
-        if ($themes->isEmpty()) {
-            return ['status' => 'invalid', 'reason' => 'The active blueprint has no themes to validate.', 'weights' => []];
-        }
-
-        $themeTotal = (float) $themes->sum(fn ($theme) => (float) $theme->theme_share_percentage);
-        if (abs($themeTotal - 100) > 0.1) {
-            return ['status' => 'invalid', 'reason' => 'Theme shares do not sum to 100%; weighted readiness is suppressed.', 'weights' => []];
-        }
-
-        $weights = [];
-        foreach ($themes as $theme) {
-            $courses = DB::table('blueprint_courses')->where('blueprint_theme_id', $theme->id)->get();
-            if ($courses->isEmpty()) {
-                return ['status' => 'invalid', 'reason' => 'A blueprint theme has no course weights; weighted readiness is suppressed.', 'weights' => []];
-            }
-            $courseTotal = (float) $courses->sum(fn ($course) => (float) $course->weight_percentage);
-            if (abs($courseTotal - 100) > 0.1) {
-                return ['status' => 'invalid', 'reason' => 'Course weights within a blueprint theme do not sum to 100%; weighted readiness is suppressed.', 'weights' => []];
-            }
-
-            foreach ($courses as $course) {
-                $courseId = (int) $course->course_id;
-                $effective = ((float) $theme->theme_share_percentage * (float) $course->weight_percentage) / 100;
-                $weights[$courseId] ??= [
-                    'course_id' => $courseId,
-                    'course_name' => $courseLabels[$courseId] ?? 'Unnamed',
-                    'weight_percentage' => 0.0,
-                ];
-                $weights[$courseId]['weight_percentage'] += $effective;
-            }
-        }
-
-        $effectiveTotal = array_sum(array_column($weights, 'weight_percentage'));
-        if (abs($effectiveTotal - 100) > 0.1) {
-            return ['status' => 'invalid', 'reason' => 'Effective course weights do not sum to 100%; weighted readiness is suppressed.', 'weights' => []];
-        }
-
-        return [
-            'status' => 'available',
-            'blueprint_id' => (int) $blueprint->id,
-            'weights' => array_values($weights),
-            'total_weight_percentage' => round($effectiveTotal, 2),
+            'plan_reorder' => $orderedTasks,
+            'last_week_plan' => array_slice($orderedTasks, 0, 7),
         ];
     }
 
