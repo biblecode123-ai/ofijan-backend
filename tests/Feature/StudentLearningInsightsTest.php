@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\Topic;
+use App\Models\ExamCategory;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
