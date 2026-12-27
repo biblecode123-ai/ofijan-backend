@@ -224,42 +224,40 @@ class HomepageService
      */
     public function getPublicDepartments(): array
     {
-        return Cache::remember('homepage_public_departments_v1', 60, function () {
-            return $this->buildPublicDepartments();
+        // Cache stable department details separately. Attach the current shared
+        // exam-count map on every request so homepage cards, platform stats and
+        // the Exit Exam hub cannot drift on different cache expiry times.
+        $departments = Cache::remember('homepage_public_department_records_v1', 3600, function () {
+            return Department::query()
+                ->with(['college:id,name'])
+                ->orderBy('name')
+                ->get()
+                ->map(function (Department $dept) {
+                    return [
+                        'id' => $dept->id,
+                        'name' => $dept->name,
+                        'college_id' => $dept->college_id,
+                        'college' => $dept->college ? ['id' => $dept->college->id, 'name' => $dept->college->name] : null,
+                        'exam_category_id' => $dept->exam_category_id,
+                        'category_id' => $dept->exam_category_id,
+                    ];
+                })
+                ->values()
+                ->all();
         });
+
+        $visibleExamCounts = $this->platformStats->getVisibleExamCountsByDepartment();
+
+        return array_map(static function (array $department) use ($visibleExamCounts): array {
+            $department['exams_count'] = $visibleExamCounts[(int) $department['id']] ?? 0;
+
+            return $department;
+        }, $departments);
     }
 
     /** @return array<int, array<string, mixed>> */
     private function getDepartments(): array
     {
         return $this->getPublicDepartments();
-    }
-
-    /** @return array<int, array<string, mixed>> */
-    private function buildPublicDepartments(): array
-    {
-        // The department directory feeds the homepage, Exit Exam hub and
-        // dynamic department URLs. Its counts must match the public inventory
-        // rules used by PlatformStatsService; a broad withCount('exams') also
-        // counted inactive, scheduled, expired and assigned-only exams.
-        $visibleExamCounts = $this->platformStats->getVisibleExamCountsByDepartment();
-
-        return Department::query()
-            ->with(['college:id,name'])
-            ->orderBy('name')
-            ->get()
-            ->map(function (Department $dept) use ($visibleExamCounts) {
-                return [
-                    'id' => $dept->id,
-                    'name' => $dept->name,
-                    'college_id' => $dept->college_id,
-                    'college' => $dept->college ? ['id' => $dept->college->id, 'name' => $dept->college->name] : null,
-                    'exam_category_id' => $dept->exam_category_id,
-                    'category_id' => $dept->exam_category_id,
-                    'exams_count' => $visibleExamCounts[$dept->id] ?? 0,
-                ];
-            })
-            ->values()
-            ->all();
     }
 }
