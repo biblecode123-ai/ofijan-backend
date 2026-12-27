@@ -59,7 +59,7 @@ class PlatformStatsServiceTest extends TestCase
         ], $overrides));
     }
 
-    private function exam(int $categoryId, string $audience = 'public', array $overrides = []): int
+    private function exam(int $categoryId, ?string $audience = 'public', array $overrides = []): int
     {
         return (int) DB::table('exams')->insertGetId(array_merge([
             'exam_title' => 'Platform stats exam ' . uniqid(),
@@ -96,6 +96,34 @@ class PlatformStatsServiceTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+    }
+
+    public function test_public_department_counts_match_visible_platform_exam_inventory(): void
+    {
+        $category = $this->category('department-inventory-active');
+        $departmentId = (int) DB::table('departments')->insertGetId([
+            'name' => 'Inventory Test Department',
+            'exam_category_id' => $category,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->exam($category, 'public', ['department_id' => $departmentId]);
+        $this->exam($category, 'premium', ['department_id' => $departmentId]);
+        // Legacy NULL audience is public in the guest exam feed.
+        $this->exam($category, null, ['department_id' => $departmentId]);
+        $this->exam($category, 'tutorial', ['department_id' => $departmentId]);
+        $this->exam($category, 'specific', ['department_id' => $departmentId]);
+        $this->exam($category, 'public', ['department_id' => $departmentId, 'is_active' => 0]);
+        $this->exam($category, 'public', ['department_id' => $departmentId, 'active_from' => now()->addDay()]);
+        $this->exam($category, 'public', ['department_id' => $departmentId, 'active_until' => now()->subDay()]);
+
+        $directory = app(HomepageService::class)->getPublicDepartments();
+        $row = collect($directory)->firstWhere('id', $departmentId);
+
+        $this->assertNotNull($row);
+        $this->assertSame(3, $row['exams_count']);
+        $this->assertSame(3, app(PlatformStatsService::class)->getVisibleExamCountsByDepartment()[$departmentId]);
     }
 
     public function test_question_inventory_counts_real_linked_records_without_approval_filter_and_excludes_ineligible_exams(): void
