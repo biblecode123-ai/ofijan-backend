@@ -154,10 +154,14 @@ class QuestionQualitySummaryService
         }
 
         $scoped = $this->scope($filters)->select('q.id');
-        $pairs = DB::table('questions as q')
-            ->joinSub(clone $scoped, 'scoped_questions', 'scoped_questions.id', '=', 'q.id')
-            ->whereNotNull('q.sub_topic_id')
-            ->selectRaw('q.id as question_id, q.sub_topic_id as sub_topic_id');
+        $pairs = null;
+
+        if ($this->has('sub_topic_id')) {
+            $pairs = DB::table('questions as q')
+                ->joinSub(clone $scoped, 'scoped_questions', 'scoped_questions.id', '=', 'q.id')
+                ->whereNotNull('q.sub_topic_id')
+                ->selectRaw('q.id as question_id, q.sub_topic_id as sub_topic_id');
+        }
 
         if ($this->mappingsAvailable()) {
             $mapped = DB::table('question_curriculum_mappings as m')
@@ -168,7 +172,11 @@ class QuestionQualitySummaryService
             if ($this->hasColumn('question_curriculum_mappings', 'deleted_at')) {
                 $mapped->whereNull('m.deleted_at');
             }
-            $pairs->union($mapped);
+            $pairs = $pairs ? $pairs->union($mapped) : $mapped;
+        }
+
+        if (! $pairs) {
+            return [];
         }
 
         return DB::query()
