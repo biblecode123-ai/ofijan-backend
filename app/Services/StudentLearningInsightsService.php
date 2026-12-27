@@ -371,27 +371,33 @@ class StudentLearningInsightsService
         $notRetried = 0;
         $repeated = 0;
         $hotspots = [];
-        foreach ($eventsByQuestion as $questionId => $rows) {
+
+        foreach ($eventsByQuestion as $rows) {
             $ordered = $rows->sortBy([['event_at', 'asc'], ['id', 'asc']])->values();
             $wrongCount = $ordered->filter(fn ($row) => !(bool) $row->is_correct)->count();
             $latest = $ordered->last();
             $hadWrong = false;
-            $hadCorrect = false;
+            $hadCorrectAfterWrong = false;
+            $forgottenThisQuestion = false;
+
             foreach ($ordered as $row) {
                 if ((bool) $row->is_correct) {
                     if ($hadWrong) {
-                        $hadCorrect = true;
+                        $hadCorrectAfterWrong = true;
                     }
+                } elseif ($hadCorrectAfterWrong) {
+                    $forgottenThisQuestion = true;
+                    break;
                 } else {
-                    if ($hadCorrect) {
-                        $forgotten++;
-                        break;
-                    }
                     $hadWrong = true;
                 }
             }
+
             if ($hadWrong && (bool) $latest->is_correct) {
                 $fixed++;
+            }
+            if ($forgottenThisQuestion) {
+                $forgotten++;
             }
             if (!(bool) $latest->is_correct && $ordered->count() === 1) {
                 $notRetried++;
@@ -399,14 +405,15 @@ class StudentLearningInsightsService
             if (!(bool) $latest->is_correct && $wrongCount >= 2) {
                 $repeated++;
             }
-            if (!(bool) $latest->is_correct && $latest->topic_id) {
-                $topicId = (int) $latest->topic_id;
+
+            $topicId = $latest->topic_id ? (int) $latest->topic_id : null;
+            if ($topicId && $wrongCount > 0) {
                 $hotspots[$topicId] ??= [
                     'topic_id' => $topicId,
                     'topic_name' => $labels['topic'][$topicId] ?? 'Unnamed',
-                    'latest_wrong_questions' => 0,
+                    'wrong_answer_events' => 0,
                 ];
-                $hotspots[$topicId]['latest_wrong_questions']++;
+                $hotspots[$topicId]['wrong_answer_events'] += $wrongCount;
             }
         }
 
@@ -416,7 +423,10 @@ class StudentLearningInsightsService
             'not_retried_questions' => $notRetried,
             'repeated_miss_questions' => $repeated,
             'mistake_hotspots' => collect($hotspots)->sortByDesc('wrong_answer_events')->take(10)->values()->all(),
-            'latest_wrong_question_count' => $eventsByQuestion->filter(fn ($rows) => !(bool) $rows->sortByDesc('event_at')->first()->is_correct)->count(),
+            'latest_wrong_question_count' => $eventsByQuestion->filter(function ($rows) {
+                $latest = $rows->sortBy([['event_at', 'desc'], ['id', 'desc']])->first();
+                return $latest && !(bool) $latest->is_correct;
+            })->count(),
         ];
     }
 
@@ -456,7 +466,7 @@ class StudentLearningInsightsService
         })->count();
 
         $weeklyCounts = $events->groupBy(fn ($row) => Carbon::parse($row->event_at, self::TIMEZONE)->startOfWeek()->toDateString())
-            ->map(fn ($rows) => $rows->pluck('question_id')->unique()->count())
+            ->map(fn ($rows) => $rows->count())
             ->sortKeys();
 
         return [
@@ -467,7 +477,7 @@ class StudentLearningInsightsService
             'most_improved_topics' => $topicChanges->sortByDesc('change_percentage_points')->take(5)->values()->all(),
             'declining_topics' => $topicChanges->sortBy('change_percentage_points')->take(5)->values()->all(),
             'not_revised_in_14_days_questions' => $notRevised,
-            'questions_per_week' => $weeklyCounts->map(fn ($count, $week) => ['week_start' => $week, 'distinct_questions' => $count])->values()->all(),
+            'questions_per_week' => $weeklyCounts->map(fn ($count, $week) => ['week_start' => $week, 'answer_events' => $count])->values()->all(),
         ];
     }
 
@@ -492,10 +502,21 @@ class StudentLearningInsightsService
         return $result;
     }
 
-    private function buildHabitsAndTime($events, array $labels): array
+    private function buildHabitsAndTime(int $studentId, $events, array $labels): array
     {
         $today = Carbon::now(self::TIMEZONE)->startOfDay();
-        $activeDates = $events->map(fn ($row) => Carbon::parse($row->event_at, self::TIMEZONE)->toDateString())->unique()->sort()->values();
+        $answerDates = $events->map(fn ($row) => Carbon::parse($row->event_at, self::TIMEZONE)->toDateString());
+        $analyticsDates = DB::table('user_daily_analytics')
+            ->where('user_id', $studentId)
+            ->where(function ($query) {
+                $query->where('active_study_seconds', '>', 0)
+                    ->orWhere('reading_sessions_count', '>', 0)
+                    ->orWhere('short_notes_completed', '>', 0);
+            })
+            ->pluck('date')
+            ->map(fn ($date) => Carbon::parse($date, self::TIMEZONE)->toDateString());
+        $activeDates = $answerDates->concat($analyticsDates)->unique()->sort()->values();
+
         $activeSet = array_fill_keys($activeDates->all(), true);
         $streak = 0;
         $cursor = $today->copy();
@@ -510,27 +531,41 @@ class StudentLearningInsightsService
         $last30 = $activeDates->filter(fn ($date) => Carbon::parse($date, self::TIMEZONE)->gte($today->copy()->subDays(29)))->count();
 
         $timed = $events->filter(fn ($row) => (int) ($row->time_taken_seconds ?? 0) > 0);
-        $times = $timed->pluck('time_taken_seconds')->map(fn ($v) => (int) $v)->sort()->values();
+        $times = $timed->pluck('time_taken_seconds')->map(fn ($value) => (int) $value)->sort()->values();
         $median = null;
         if ($times->count()) {
             $middle = (int) floor(($times->count() - 1) / 2);
             $median = $times->count() % 2 ? $times[$middle] : ($times[$middle] + $times[$middle + 1]) / 2;
         }
-        $slowCorrect = $median !== null ? $timed->filter(fn ($row) => (bool) $row->is_correct && $row->time_taken_seconds > $median)->count() : 0;
-        $fastWrong = $median !== null ? $timed->filter(fn ($row) => !(bool) $row->is_correct && $row->time_taken_seconds < $median)->count() : 0;
-        $likelyGuess = $timed->filter(fn ($row) => (int) $row->time_taken_seconds <= 3)->count();
+        $timingSampleReady = $timed->count() >= self::MIN_SAMPLE;
+        $slowCorrect = $timingSampleReady && $median !== null
+            ? $timed->filter(fn ($row) => (bool) $row->is_correct && $row->time_taken_seconds > $median)->count()
+            : null;
+        $fastWrong = $timingSampleReady && $median !== null
+            ? $timed->filter(fn ($row) => !(bool) $row->is_correct && $row->time_taken_seconds < $median)->count()
+            : null;
+        $likelyGuess = $timingSampleReady
+            ? $timed->filter(fn ($row) => (int) $row->time_taken_seconds <= 3)->count()
+            : null;
+
         $courseSeconds = [];
         foreach ($timed as $row) {
             if (!$row->course_id) {
                 continue;
             }
             $courseId = (int) $row->course_id;
-            $courseSeconds[$courseId] ??= ['course_id' => $courseId, 'course_name' => $labels['course'][$courseId] ?? 'Unnamed', 'seconds' => 0];
+            $courseSeconds[$courseId] ??= [
+                'course_id' => $courseId,
+                'course_name' => $labels['course'][$courseId] ?? 'Unnamed',
+                'seconds' => 0,
+            ];
             $courseSeconds[$courseId]['seconds'] += (int) $row->time_taken_seconds;
         }
         $totalSeconds = $timed->sum(fn ($row) => (int) $row->time_taken_seconds);
         foreach ($courseSeconds as &$row) {
-            $row['time_share_percentage'] = $totalSeconds > 0 ? round(($row['seconds'] / $totalSeconds) * 100, 1) : null;
+            $row['time_share_percentage'] = $totalSeconds > 0
+                ? round(($row['seconds'] / $totalSeconds) * 100, 1)
+                : null;
         }
         unset($row);
 
@@ -547,6 +582,7 @@ class StudentLearningInsightsService
                 'fast_but_wrong_count' => $fastWrong,
                 'likely_guess_heuristic_count' => $likelyGuess,
                 'likely_guess_threshold_seconds' => 3,
+                'timing_sample_status' => $timingSampleReady ? 'sufficient_data' : 'insufficient_data',
                 'time_by_course' => collect($courseSeconds)->sortByDesc('seconds')->values()->all(),
             ],
         ];
