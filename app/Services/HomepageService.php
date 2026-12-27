@@ -238,12 +238,17 @@ class HomepageService
     /** @return array<int, array<string, mixed>> */
     private function buildPublicDepartments(): array
     {
+        // The department directory feeds the homepage, Exit Exam hub and
+        // dynamic department URLs. Its counts must match the public inventory
+        // rules used by PlatformStatsService; a broad withCount('exams') also
+        // counted inactive, scheduled, expired and assigned-only exams.
+        $visibleExamCounts = $this->platformStats->getVisibleExamCountsByDepartment();
+
         return Department::query()
             ->with(['college:id,name'])
-            ->withCount('exams')
             ->orderBy('name')
             ->get()
-            ->map(function (Department $dept) {
+            ->map(function (Department $dept) use ($visibleExamCounts) {
                 return [
                     'id' => $dept->id,
                     'name' => $dept->name,
@@ -251,7 +256,7 @@ class HomepageService
                     'college' => $dept->college ? ['id' => $dept->college->id, 'name' => $dept->college->name] : null,
                     'exam_category_id' => $dept->exam_category_id,
                     'category_id' => $dept->exam_category_id,
-                    'exams_count' => $dept->exams_count,
+                    'exams_count' => $visibleExamCounts[$dept->id] ?? 0,
                 ];
             })
             ->values()
