@@ -108,3 +108,10 @@ A focused feature test file covers unauthenticated access, student-role access, 
 - Current response is consolidated at `GET /api/v1/student/learning-insights`; proposed sub-endpoints in the design document are not implemented.
 - Known exclusions/gaps: standalone quiz answer rows without verified canonical mappings, hard-for-everyone cohort list, peer plan-pace comparison, mock-exam breakdown, and paginated drill-down APIs.
 - Backend CI currently fails before a job exposes any steps/logs; runtime tests remain unverified. Frontend Vercel preview for the current Learning Insights UI is READY, but frontend lint/unit tests remain unverified.
+
+
+### Cohort thresholds added
+
+- `comparisons.hard_for_everyone`: aggregate count of questions with a first graded exam correct rate below 40%, requiring at least 20 distinct student respondents per question. It returns no question text, student IDs, or answer rows.
+- `study_plan.peer_plan_pace`: compares the authenticated student's active-plan completion with the same-department average across latest active plans, only when at least 20 students have non-empty plans. Below the threshold, the metric is suppressed without exposing the cohort size.
+- Department-scoped published question IDs are represented as SQL subqueries for cohort calculations to avoid materializing very large question-ID lists.
