@@ -439,9 +439,9 @@ The user authorized continuing into Phase 2. Implementation remains isolated on 
 - Read-only aggregation reuses approved canonical questions, exam-based `student_answers`, `study_quiz_answers`, curriculum tags, `user_daily_analytics`, and existing study plans/tasks.
 - Coverage is scoped to the student's department when the profile has a department; otherwise the response explicitly identifies the all-departments scope.
 - Mastery uses the latest graded answer per distinct canonical question; topic/subtopic classifications require 10 distinct questions.
-- Response includes mastery, coverage, Bloom, difficulty, mistake lifecycle, progress, study-plan progress, activity streaks, timing, and unweighted next-action candidates.
+- Response includes mastery, coverage, Bloom, tagged and empirical difficulty, mistake lifecycle, progress, spaced revision dates, peer comparisons, validated blueprint-weighted readiness, study-plan progress/reordering/peer pace, activity streaks, timing, and next actions.
 - Standalone quiz answers are excluded until their separate question IDs have verified canonical curriculum mappings.
-- Peer comparisons and blueprint-weighted readiness are suppressed rather than guessed; mock-exam breakdown and weighted readiness are not yet implemented.
+- Peer comparisons and blueprint-weighted readiness are shown only when their cohort/blueprint validation thresholds are met. Mock-exam course/Bloom breakdown remains unimplemented.
 
 ### Frontend
 - Added a Learning Insights tab to the student performance page and a mobile-responsive panel for mastery, coverage, Bloom/difficulty, mistakes, progress, plan completion, and next actions.
@@ -470,7 +470,7 @@ Additional Phase 2 work on the feature branch:
 
 Current verification:
 - The backend GitHub Actions run for the Phase 2 feature branch completed with failure but returned no job steps or logs. The rerun also completed without steps/logs. This does not verify the PHP tests or establish a code-level test failure.
-- The latest frontend Vercel preview was still building when checked; compilation and TypeScript had completed, while static generation was still underway. Final READY status is not yet confirmed.
+- An earlier frontend Vercel preview reached READY with compilation, TypeScript, and 97/97 static pages. It predates the latest cohort UI additions. New Vercel deployment creation is temporarily blocked by the account's 24-hour API deployment quota.
 - The three repositories' default branches already contain earlier merged PR snapshots, but the latest Phase 2 work remains ahead on `feature/student-insights`. Compare showed backend 64 commits ahead/1 behind, frontend 43 ahead/1 behind, CMS 3 ahead/1 behind. Do not merge or rebase this divergent feature branch without an explicit decision.
 - No production deployment, production data read/write, or migration was performed.
 
@@ -481,7 +481,17 @@ Current verification:
 - Added hard-question cohort count (minimum 20 students/question, below 40% correct) and same-department study-plan pace comparison (minimum 20 students with active plans). Only aggregate metrics are returned; no peer IDs or answer rows are exposed.
 - Changed department-scoped cohort filters to SQL subqueries rather than large materialized ID lists.
 - Corrected the frontend to render the hard-question aggregate shape and study-plan peer pace.
-- Added frontend GitHub Actions workflow to run unit tests, ESLint, and Next.js build. It is running; final result pending.
+- Added frontend GitHub Actions workflow using Node 22. The unit tests passed 519/519 and targeted ESLint passed for the new panel; the latest Next.js build rerun is pending. The earlier whole-repository lint attempt found 808 baseline issues, so the workflow now scopes lint to the new panel.
 - Vercel preview at commit `6d3802ad31bf70a551cd17796eefffa2b559104b` reached READY. Build logs show Next.js compilation, TypeScript completion, and static generation 97/97. The preview does not include the latest follow-on commit yet.
 - Backend GitHub Actions continues to fail before exposing steps/logs. The cause is unknown from the available run details; PHP tests remain unverified.
 - The latest feature branches remain divergent from default branches. No rebase, merge, production deployment, or production database operation was performed.
+
+
+## 11. Latest verification snapshot — 2026-12-27
+
+- Frontend: 519 unit tests passed; targeted ESLint for `LearningInsightsPanel.tsx` passed. The first build exposed panel response-type mistakes; those were corrected, and the latest build workflow is running again.
+- Whole-repository ESLint is not clean: the earlier run reported 1,068 total problems (808 errors, 260 warnings) across existing code, including many unrelated files. Phase 2 does not silently claim this full-repository lint passed.
+- Backend: the latest Actions run failed before either the standalone PHP syntax job or database-backed test job recorded a step. No runner/job logs were exposed, so backend syntax and feature tests remain unverified.
+- Frontend npm installation reported 21 dependency advisories (9 moderate, 10 high, 2 critical) across the dependency tree. Production-vs-development impact has not yet been triaged; no dependency upgrades were applied.
+- The current Vercel preview is an earlier Phase 2 snapshot, not the latest cohort additions. Vercel rejected another deployment because the account exceeded its 24-hour API deployment quota.
+- Latest Phase 2 code remains on `feature/student-insights`; no merge/rebase, production deployment, production database read/write, or migration was performed.
