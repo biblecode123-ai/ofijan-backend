@@ -42,6 +42,7 @@ class StudentLearningInsightsService
         $mistakes = $this->buildMistakeInsights($events, $eventsByQuestion, $labels);
         $progress = $this->buildProgressInsights($events, $eventsByQuestion, $latestByQuestion, $labels);
         $revision = $this->buildRevisionInsights($eventsByQuestion, $labels);
+        $mockExams = $this->buildMockExamInsights($studentId, $departmentId ? (int) $departmentId : null, $labels);
         $comparisons = $this->buildPeerComparisons($studentId, $departmentId ? (int) $departmentId : null, $universityId ? (int) $universityId : null, $questions, $labels);
         $habitsAndTime = $this->buildHabitsAndTime($studentId, $events, $labels);
         $blueprint = $this->blueprintWeights($departmentId ? (int) $departmentId : null, $labels['course']);
@@ -983,6 +984,175 @@ class StudentLearningInsightsService
             'student_completion_percentage' => round($currentCompletion, 1),
             'difference_percentage_points' => round($currentCompletion - $average, 1),
             'method' => 'Latest active plan per student in the same department; only aggregate completion percentages are returned.',
+        ];
+    }
+
+    private function buildMockExamInsights(int $studentId, ?int $departmentId, array $labels): array
+    {
+        $attempts = DB::table('exam_attempts as ea')
+            ->join('exams as exam', 'exam.id', '=', 'ea.exam_id')
+            ->join('exam_categories as category', 'category.id', '=', 'exam.category_id')
+            ->join('exam_modes as mode', 'mode.id', '=', 'ea.exam_mode_id')
+            ->where('ea.user_id', $studentId)
+            ->where('ea.status', 'completed')
+            ->where('mode.name', 'test')
+            ->where('category.is_real_exam', false)
+            ->whereNull('ea.deleted_at')
+            ->whereNull('exam.deleted_at')
+            ->orderByRaw('COALESCE(ea.completed_at, ea.end_time, ea.updated_at) DESC')
+            ->limit(5)
+            ->select([
+                'ea.id',
+                'exam.exam_title',
+                'ea.total_questions',
+                'ea.time_taken',
+                'ea.completed_at',
+                'ea.end_time',
+                'ea.updated_at',
+            ])
+            ->get();
+
+        if ($attempts->isEmpty()) {
+            return [
+                'status' => 'no_completed_mock_tests',
+                'attempts_count' => 0,
+                'attempts' => [],
+                'mode' => 'test',
+                'note' => 'Only completed test-mode attempts from non-real-exam categories are included.',
+            ];
+        }
+
+        $attemptIds = $attempts->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $questionScope = $this->publishedQuestionIdsQuery($departmentId);
+
+        $overallRows = DB::table('student_answers as sa')
+            ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
+            ->join('questions as q', 'q.id', '=', 'sa.question_id')
+            ->whereIn('ea.id', $attemptIds)
+            ->whereIn('sa.question_id', $questionScope)
+            ->whereNotNull('sa.is_correct')
+            ->whereNull('sa.deleted_at')
+            ->where('q.approved', true)
+            ->groupBy('ea.id')
+            ->select([
+                'ea.id as attempt_id',
+                DB::raw('COUNT(DISTINCT sa.question_id) as attempted_questions'),
+                DB::raw('SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct_questions'),
+            ])
+            ->get()
+            ->keyBy('attempt_id');
+
+        $breakdownRows = DB::table('student_answers as sa')
+            ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
+            ->join('questions as q', 'q.id', '=', 'sa.question_id')
+            ->whereIn('ea.id', $attemptIds)
+            ->whereIn('sa.question_id', $this->publishedQuestionIdsQuery($departmentId))
+            ->whereNotNull('sa.is_correct')
+            ->whereNull('sa.deleted_at')
+            ->where('q.approved', true)
+            ->groupBy('ea.id', 'q.course_id', 'q.bloom_level')
+            ->select([
+                'ea.id as attempt_id',
+                'q.course_id',
+                'q.bloom_level',
+                DB::raw('COUNT(DISTINCT sa.question_id) as attempted_questions'),
+                DB::raw('SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct_questions'),
+            ])
+            ->get();
+
+        $byAttempt = [];
+        foreach ($breakdownRows as $row) {
+            $attemptId = (int) $row->attempt_id;
+            $attempted = (int) $row->attempted_questions;
+            $correct = (int) $row->correct_questions;
+            $bloomLevel = $this->normalizeBloom($row->bloom_level);
+
+            if ($row->course_id) {
+                $courseId = (int) $row->course_id;
+                $byAttempt[$attemptId]['by_course'][$courseId] ??= [
+                    'course_id' => $courseId,
+                    'course_name' => $labels['course'][$courseId] ?? 'Unnamed',
+                    'attempted_questions' => 0,
+                    'correct_questions' => 0,
+                ];
+                $byAttempt[$attemptId]['by_course'][$courseId]['attempted_questions'] += $attempted;
+                $byAttempt[$attemptId]['by_course'][$courseId]['correct_questions'] += $correct;
+            }
+
+            if ($bloomLevel) {
+                $byAttempt[$attemptId]['by_bloom_level'][$bloomLevel] ??= [
+                    'level' => $bloomLevel,
+                    'attempted_questions' => 0,
+                    'correct_questions' => 0,
+                ];
+                $byAttempt[$attemptId]['by_bloom_level'][$bloomLevel]['attempted_questions'] += $attempted;
+                $byAttempt[$attemptId]['by_bloom_level'][$bloomLevel]['correct_questions'] += $correct;
+
+                if ($row->course_id) {
+                    $courseId = (int) $row->course_id;
+                    $byAttempt[$attemptId]['by_course_and_bloom'][$courseId] ??= [
+                        'course_id' => $courseId,
+                        'course_name' => $labels['course'][$courseId] ?? 'Unnamed',
+                        'levels' => [],
+                    ];
+                    $byAttempt[$attemptId]['by_course_and_bloom'][$courseId]['levels'][$bloomLevel] ??= [
+                        'level' => $bloomLevel,
+                        'attempted_questions' => 0,
+                        'correct_questions' => 0,
+                    ];
+                    $byAttempt[$attemptId]['by_course_and_bloom'][$courseId]['levels'][$bloomLevel]['attempted_questions'] += $attempted;
+                    $byAttempt[$attemptId]['by_course_and_bloom'][$courseId]['levels'][$bloomLevel]['correct_questions'] += $correct;
+                }
+            }
+        }
+
+        $results = [];
+        foreach ($attempts as $attempt) {
+            $attemptId = (int) $attempt->id;
+            $overall = $overallRows->get($attemptId);
+            $attempted = (int) ($overall->attempted_questions ?? 0);
+            $correct = (int) ($overall->correct_questions ?? 0);
+            $details = $byAttempt[$attemptId] ?? ['by_course' => [], 'by_bloom_level' => [], 'by_course_and_bloom' => []];
+
+            foreach ($details['by_course'] ?? [] as &$course) {
+                $course['accuracy_percentage'] = $this->percentage($course['correct_questions'], $course['attempted_questions']);
+            }
+            unset($course);
+            foreach ($details['by_bloom_level'] ?? [] as &$level) {
+                $level['accuracy_percentage'] = $this->percentage($level['correct_questions'], $level['attempted_questions']);
+            }
+            unset($level);
+            foreach ($details['by_course_and_bloom'] ?? [] as &$course) {
+                foreach ($course['levels'] as &$level) {
+                    $level['accuracy_percentage'] = $this->percentage($level['correct_questions'], $level['attempted_questions']);
+                }
+                unset($level);
+                $course['levels'] = array_values($course['levels']);
+            }
+            unset($course);
+
+            $completedAt = $attempt->completed_at ?: ($attempt->end_time ?: $attempt->updated_at);
+            $results[] = [
+                'attempt_id' => $attemptId,
+                'exam_title' => $attempt->exam_title,
+                'completed_date' => $completedAt ? $this->localTimestamp($completedAt)->toDateString() : null,
+                'attempted_questions' => $attempted,
+                'total_questions' => $attempt->total_questions ? (int) $attempt->total_questions : null,
+                'correct_questions' => $correct,
+                'accuracy_percentage' => $this->percentage($correct, $attempted),
+                'time_taken_seconds' => $attempt->time_taken ? (int) $attempt->time_taken : null,
+                'by_course' => array_values($details['by_course'] ?? []),
+                'by_bloom_level' => array_values($details['by_bloom_level'] ?? []),
+                'by_course_and_bloom' => array_values($details['by_course_and_bloom'] ?? []),
+            ];
+        }
+
+        return [
+            'status' => 'available',
+            'attempts_count' => count($results),
+            'attempts' => $results,
+            'mode' => 'test',
+            'note' => 'Only completed test-mode attempts from non-real-exam categories are included.',
         ];
     }
 
