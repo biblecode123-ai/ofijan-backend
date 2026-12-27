@@ -243,6 +243,7 @@ class ExamQuestionPayloadTest extends TestCase
         foreach ([
             "/api/exams/question/by-exam/{$examId}",
             "/api/v1/exams/{$examId}/full",
+            "/api/v1/exams/public/{$examId}/questions?mode=study",
         ] as $url) {
             $body = $this->getJson($url)->assertOk()->getContent();
             foreach (['is_correct', '"answer"', 'explanation', 'PRIVATE ANSWER MUST NOT LEAK', 'PRIVATE EXPLANATION MUST NOT LEAK', 'multiple_correct'] as $leak) {
