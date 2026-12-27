@@ -197,8 +197,7 @@ class PracticeController extends BaseController
                         'slug' => 'practice',
                     ],
                 ],
-                'questions' => $questions->map(function ($question, $index) use ($examModeName) {
-                    $revealKey = $examModeName === 'study';
+                'questions' => $questions->map(function ($question, $index) {
 
                     return [
                         'id' => $question->id,
@@ -208,10 +207,7 @@ class PracticeController extends BaseController
                             'id' => $question->id,
                             'question_text' => $question->question_text,
                             'question_type' => $question->question_type,
-                            // Study-mode attempts get the key for instant feedback;
-                            // test-mode attempts never see it pre-submission.
-                            'explanation' => $revealKey ? $question->explanation : null,
-                            'answer' => null,
+                            // Answer and explanation are returned only after submission.
                             'topic' => $question->topic ? [
                                 'id' => $question->topic->id,
                                 'topic_name' => $question->topic->topic_name,
@@ -221,14 +217,11 @@ class PracticeController extends BaseController
                                 'title' => $question->passage->title,
                                 'content' => $question->passage->content,
                             ] : null,
-                            'options' => $question->options->map(function ($option) use ($revealKey) {
+                            'options' => $question->options->map(function ($option) {
                                 $data = [
                                     'id' => $option->id,
                                     'option_text' => $option->option_text,
                                 ];
-                                if ($revealKey) {
-                                    $data['is_correct'] = (bool) $option->is_correct;
-                                }
                                 return $data;
                             }),
                         ],
