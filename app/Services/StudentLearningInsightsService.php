@@ -33,12 +33,14 @@ class StudentLearningInsightsService
 
         $labels = $this->curriculumLabels();
         $groups = $this->buildCurriculumGroups($questions, $latestByQuestion, $labels);
-        $bloom = $this->buildBloomInsights($latestByQuestion);
+        $bloom = $this->buildBloomInsights($latestByQuestion, $labels);
         $difficulty = $this->buildDifficultyInsights($latestByQuestion);
         $mistakes = $this->buildMistakeInsights($events, $eventsByQuestion, $labels);
         $progress = $this->buildProgressInsights($events, $eventsByQuestion, $latestByQuestion, $labels);
         $habitsAndTime = $this->buildHabitsAndTime($studentId, $events, $labels);
         $plan = $this->buildStudyPlanInsights($studentId, $habitsAndTime['active_dates']);
+        $blueprint = $this->blueprintWeights($departmentId ? (int) $departmentId : null, $labels['course']);
+        $readiness = $this->buildReadiness($blueprint, $groups['course'], $questions);
 
         $taggedQuestionCount = $questions->filter(fn ($q) => $q->course_id || $q->chapter_id || $q->topic_id || $q->sub_topic_id)->count();
         $timedEventCount = $events->filter(fn ($event) => (int) ($event->time_taken_seconds ?? 0) > 0)->count();
@@ -59,10 +61,10 @@ class StudentLearningInsightsService
                 'scope' => $departmentId ? 'student_department' : 'all_departments_no_department_profile',
                 'study_quiz_data_included' => true,
                 'standalone_quiz_data_included' => false,
-                'suppressed_metrics' => [
-                    'peer_comparisons' => 'Requires a verified cohort aggregate with at least 20 eligible students.',
-                    'blueprint_weighted_readiness' => 'Requires a valid active department blueprint and verified course-weight normalization.',
-                ],
+                'suppressed_metrics' => array_filter([
+                    'peer_comparisons' => 'Requires a verified de-identified cohort aggregate with at least 20 eligible students.',
+                    'blueprint_weighted_readiness' => $readiness['status'] === 'available' ? null : ($readiness['reason'] ?? 'Blueprint weights are unavailable.'),
+                ]),
             ],
             'mastery' => [
                 'by_course' => $groups['course'],
@@ -86,6 +88,7 @@ class StudentLearningInsightsService
             'difficulty' => $difficulty,
             'mistakes' => $mistakes,
             'progress' => $progress,
+            'readiness' => $readiness,
             'study_plan' => $plan,
             'habits' => [
                 'current_streak_days' => $habitsAndTime['current_streak_days'],
@@ -93,7 +96,7 @@ class StudentLearningInsightsService
                 'active_days_last_30_days' => $habitsAndTime['active_days_last_30_days'],
             ],
             'time' => $habitsAndTime['time'],
-            'next_actions' => $this->buildNextActions($groups),
+            'next_actions' => $this->buildNextActions($groups, $readiness),
         ];
     }
 
@@ -281,9 +284,10 @@ class StudentLearningInsightsService
         return $groups;
     }
 
-    private function buildBloomInsights($latestByQuestion): array
+    private function buildBloomInsights($latestByQuestion, array $labels): array
     {
         $levels = [];
+        $byCourse = [];
         foreach ($latestByQuestion as $answer) {
             $level = $this->normalizeBloom($answer->bloom_level);
             if (!$level) {
@@ -292,12 +296,36 @@ class StudentLearningInsightsService
             $levels[$level] ??= ['level' => $level, 'attempted_questions' => 0, 'correct' => 0];
             $levels[$level]['attempted_questions']++;
             $levels[$level]['correct'] += (bool) $answer->is_correct ? 1 : 0;
+
+            if ($answer->course_id) {
+                $courseId = (int) $answer->course_id;
+                $byCourse[$courseId] ??= [
+                    'course_id' => $courseId,
+                    'course_name' => $labels['course'][$courseId] ?? 'Unnamed',
+                    'levels' => [],
+                ];
+                $byCourse[$courseId]['levels'][$level] ??= ['level' => $level, 'attempted_questions' => 0, 'correct' => 0];
+                $byCourse[$courseId]['levels'][$level]['attempted_questions']++;
+                $byCourse[$courseId]['levels'][$level]['correct'] += (bool) $answer->is_correct ? 1 : 0;
+            }
         }
+
         foreach ($levels as &$row) {
             $row['accuracy_percentage'] = $this->percentage($row['correct'], $row['attempted_questions']);
             $row['sample_status'] = $row['attempted_questions'] >= self::MIN_SAMPLE ? 'sufficient_data' : 'insufficient_data';
         }
         unset($row);
+
+        foreach ($byCourse as &$course) {
+            foreach ($course['levels'] as &$row) {
+                $row['accuracy_percentage'] = $this->percentage($row['correct'], $row['attempted_questions']);
+                $row['sample_status'] = $row['attempted_questions'] >= self::MIN_SAMPLE ? 'sufficient_data' : 'insufficient_data';
+            }
+            unset($row);
+            $course['levels'] = array_values($course['levels']);
+        }
+        unset($course);
+
         $ordered = collect($levels)->sortBy(fn ($row) => array_search($row['level'], self::BLOOM_ORDER, true))->values();
         $eligible = $ordered->filter(fn ($row) => $row['attempted_questions'] >= self::MIN_SAMPLE);
         $strongest = $eligible->sortByDesc('accuracy_percentage')->first();
@@ -314,6 +342,7 @@ class StudentLearningInsightsService
 
         return [
             'by_level' => $ordered->all(),
+            'by_course' => collect($byCourse)->sortBy('course_name')->values()->all(),
             'strongest_level' => $strongest,
             'weakest_level' => $weakest,
             'memorizer_pattern' => $remember && $analyze && $remember['accuracy_percentage'] >= 80 && $analyze['accuracy_percentage'] < 50,
@@ -639,8 +668,144 @@ class StudentLearningInsightsService
         ];
     }
 
-    private function buildNextActions(array $groups): array
+    private function blueprintWeights(?int $departmentId, array $courseLabels): array
     {
+        if (!$departmentId) {
+            return ['status' => 'unavailable', 'reason' => 'The student profile has no department assigned.', 'weights' => []];
+        }
+
+        $blueprint = DB::table('blueprints')
+            ->where('department_id', $departmentId)
+            ->where('is_active', true)
+            ->orderByDesc('published_date')
+            ->orderByDesc('id')
+            ->first();
+
+        if (!$blueprint) {
+            return ['status' => 'unavailable', 'reason' => 'No active department blueprint was found.', 'weights' => []];
+        }
+
+        $themes = DB::table('blueprint_themes')->where('blueprint_id', $blueprint->id)->get();
+        if ($themes->isEmpty()) {
+            return ['status' => 'invalid', 'reason' => 'The active blueprint has no themes to validate.', 'weights' => []];
+        }
+
+        $themeTotal = (float) $themes->sum(fn ($theme) => (float) $theme->theme_share_percentage);
+        if (abs($themeTotal - 100) > 0.1) {
+            return ['status' => 'invalid', 'reason' => 'Theme shares do not sum to 100%; weighted readiness is suppressed.', 'weights' => []];
+        }
+
+        $weights = [];
+        foreach ($themes as $theme) {
+            $courses = DB::table('blueprint_courses')->where('blueprint_theme_id', $theme->id)->get();
+            if ($courses->isEmpty()) {
+                return ['status' => 'invalid', 'reason' => 'A blueprint theme has no course weights; weighted readiness is suppressed.', 'weights' => []];
+            }
+            $courseTotal = (float) $courses->sum(fn ($course) => (float) $course->weight_percentage);
+            if (abs($courseTotal - 100) > 0.1) {
+                return ['status' => 'invalid', 'reason' => 'Course weights within a blueprint theme do not sum to 100%; weighted readiness is suppressed.', 'weights' => []];
+            }
+
+            foreach ($courses as $course) {
+                $courseId = (int) $course->course_id;
+                $effective = ((float) $theme->theme_share_percentage * (float) $course->weight_percentage) / 100;
+                $weights[$courseId] ??= [
+                    'course_id' => $courseId,
+                    'course_name' => $courseLabels[$courseId] ?? 'Unnamed',
+                    'weight_percentage' => 0.0,
+                ];
+                $weights[$courseId]['weight_percentage'] += $effective;
+            }
+        }
+
+        $effectiveTotal = array_sum(array_column($weights, 'weight_percentage'));
+        if (abs($effectiveTotal - 100) > 0.1) {
+            return ['status' => 'invalid', 'reason' => 'Effective course weights do not sum to 100%; weighted readiness is suppressed.', 'weights' => []];
+        }
+
+        return [
+            'status' => 'available',
+            'blueprint_id' => (int) $blueprint->id,
+            'weights' => array_values($weights),
+            'total_weight_percentage' => round($effectiveTotal, 2),
+        ];
+    }
+
+    private function buildReadiness(array $blueprint, array $courseGroups, $questions): array
+    {
+        if ($blueprint['status'] !== 'available') {
+            return ['status' => 'unavailable', 'reason' => $blueprint['reason'] ?? 'Blueprint weights are unavailable.'];
+        }
+
+        $coursesById = collect($courseGroups)->keyBy('id');
+        $availableQuestions = $questions->count();
+        $attemptedQuestions = 0;
+        $weightedReadiness = 0.0;
+        $courseBreakdown = [];
+        $scoreGains = [];
+
+        foreach ($blueprint['weights'] as $weight) {
+            $course = $coursesById->get($weight['course_id']);
+            if (!$course || (int) $course['available_questions'] === 0) {
+                return [
+                    'status' => 'unavailable',
+                    'reason' => 'A weighted blueprint course has no published questions in the student question bank; weights were not redistributed.',
+                ];
+            }
+
+            $attempted = (int) $course['attempted_questions'];
+            $available = (int) $course['available_questions'];
+            $mastery = $attempted > 0 ? (float) $course['accuracy_percentage'] : 0.0;
+            $weightPercentage = (float) $weight['weight_percentage'];
+            $weightedReadiness += ($mastery * $weightPercentage) / 100;
+            $attemptedQuestions += $attempted;
+
+            $row = [
+                'course_id' => $weight['course_id'],
+                'course_name' => $weight['course_name'],
+                'weight_percentage' => round($weightPercentage, 2),
+                'mastery_percentage' => round($mastery, 1),
+                'coverage_percentage' => $this->percentage($attempted, $available),
+                'attempted_questions' => $attempted,
+                'available_questions' => $available,
+                'sample_status' => $attempted >= self::MIN_SAMPLE ? 'sufficient_data' : 'insufficient_data',
+            ];
+            $courseBreakdown[] = $row;
+            $scoreGains[] = [
+                'course_id' => $weight['course_id'],
+                'course_name' => $weight['course_name'],
+                'weight_percentage' => round($weightPercentage, 2),
+                'mastery_percentage' => round($mastery, 1),
+                'coverage_percentage' => $row['coverage_percentage'],
+                'potential_gain_points' => round((1 - ($mastery / 100)) * $weightPercentage, 2),
+            ];
+        }
+
+        return [
+            'status' => 'available',
+            'blueprint_id' => $blueprint['blueprint_id'],
+            'readiness_percentage' => round($weightedReadiness, 1),
+            'coverage' => $this->coverage($attemptedQuestions, $availableQuestions),
+            'course_breakdown' => $courseBreakdown,
+            'biggest_score_gains' => collect($scoreGains)->sortByDesc('potential_gain_points')->take(5)->values()->all(),
+            'interpretation' => 'Weighted mastery estimate, not a pass probability.',
+        ];
+    }
+
+    private function buildNextActions(array $groups, array $readiness): array
+    {
+        if ($readiness['status'] === 'available' && !empty($readiness['biggest_score_gains'])) {
+            return collect($readiness['biggest_score_gains'])->take(3)->map(fn ($row) => [
+                'course_id' => $row['course_id'],
+                'course_name' => $row['course_name'],
+                'mastery_percentage' => $row['mastery_percentage'],
+                'coverage_percentage' => $row['coverage_percentage'],
+                'weight_percentage' => $row['weight_percentage'],
+                'potential_gain_points' => $row['potential_gain_points'],
+                'reason' => 'High blueprint-weighted mastery gap; use the course coverage and sample size to guide revision.',
+            ])->values()->all();
+        }
+
         return collect($groups['topic'])
             ->filter(fn ($row) => $row['attempted_questions'] >= self::MIN_SAMPLE && $row['accuracy_percentage'] < 80)
             ->sortBy('accuracy_percentage')
@@ -650,7 +815,7 @@ class StudentLearningInsightsService
                 'topic_name' => $row['name'],
                 'mastery_percentage' => $row['accuracy_percentage'],
                 'coverage_percentage' => $row['coverage_percentage'],
-                'reason' => 'Low latest-attempt mastery; blueprint weighting is not yet verified for prioritization.',
+                'reason' => 'Low latest-attempt mastery; blueprint weighting is not available for prioritization.',
             ])->values()->all();
     }
 
