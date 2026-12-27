@@ -1040,7 +1040,7 @@ class ExamController extends Controller
                         ])->values(),
                         'visualization_type' => $question->visualization_type,
                         'visualization_data' => $question->visualization_data,
-                        'multiple_correct' => $question->options->where('is_correct', true)->count() > 1,
+                        'multiple_correct' => $isAdminOrTeacher ? $question->options->where('is_correct', true)->count() > 1 : null,
                         'topic_id' => $question->topic_id,
                         'points' => $question->pivot->points ?? 1,
                         'order_number' => $question->pivot->order_number ?? 0,
