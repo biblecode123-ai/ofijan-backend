@@ -155,7 +155,7 @@ class GoogleAuthController extends BaseController
             ]);
 
             return $this->clearGoogleOAuthStateCookie(
-                $this->frontendRedirect('auth/success', ['token' => $token])
+                $this->frontendRedirect('auth/success', ['token' => $token, 'auth_action' => 'login'])
             );
         }
 
@@ -186,7 +186,7 @@ class GoogleAuthController extends BaseController
             ]);
 
             return $this->clearGoogleOAuthStateCookie(
-                $this->frontendRedirect('auth/success', ['token' => $token])
+                $this->frontendRedirect('auth/success', ['token' => $token, 'auth_action' => 'login'])
             );
         }
 
@@ -231,7 +231,7 @@ class GoogleAuthController extends BaseController
         ]);
 
         return $this->clearGoogleOAuthStateCookie(
-            $this->frontendRedirect('auth/success', ['token' => $token])
+            $this->frontendRedirect('auth/success', ['token' => $token, 'auth_action' => 'sign_up'])
         );
     }
 
