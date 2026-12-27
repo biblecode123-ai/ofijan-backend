@@ -31,12 +31,14 @@ class StudentLearningInsightsService
         $latestByQuestion = $eventsByQuestion->map(fn ($rows) => $rows->sortBy([
             ['event_at', 'desc'],
             ['id', 'desc'],
+            ['source_order', 'desc'],
         ])->first());
 
         $labels = $this->curriculumLabels();
         $groups = $this->buildCurriculumGroups($questions, $latestByQuestion, $labels);
         $bloom = $this->buildBloomInsights($latestByQuestion, $labels);
         $difficulty = $this->buildDifficultyInsights($latestByQuestion);
+        $difficulty['empirical_student_accuracy'] = $this->buildEmpiricalDifficultyInsights($questions);
         $mistakes = $this->buildMistakeInsights($events, $eventsByQuestion, $labels);
         $progress = $this->buildProgressInsights($events, $eventsByQuestion, $latestByQuestion, $labels);
         $revision = $this->buildRevisionInsights($eventsByQuestion, $labels);
@@ -398,6 +400,77 @@ class StudentLearningInsightsService
             'by_level' => $ordered->all(),
             'comfort_level' => $comfort['level'] ?? null,
             'recommended_next_difficulty' => $next,
+        ];
+    }
+
+    private function buildEmpiricalDifficultyInsights($questions): array
+    {
+        $questionIds = $questions->pluck('id')->map(fn ($id) => (int) $id)->all();
+        if (!$questionIds) {
+            return [
+                'status' => 'no_available_questions',
+                'minimum_students_per_question' => 30,
+                'questions_with_sufficient_data' => 0,
+                'by_level' => [],
+            ];
+        }
+
+        $firstAnswers = DB::table('student_answers as sa')
+            ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
+            ->join('users as student', 'student.id', '=', 'ea.user_id')
+            ->join('roles as student_role', 'student_role.id', '=', 'student.role_id')
+            ->where('student_role.slug', 'student')
+            ->whereNotNull('sa.is_correct')
+            ->whereNull('sa.deleted_at')
+            ->whereNull('ea.deleted_at')
+            ->whereIn('sa.question_id', $questionIds)
+            ->select([
+                'ea.user_id',
+                'sa.question_id',
+                DB::raw('MIN(sa.id) as first_answer_id'),
+            ])
+            ->groupBy('ea.user_id', 'sa.question_id');
+
+        $questionRates = DB::table('student_answers as first_answer')
+            ->joinSub($firstAnswers, 'first_answers', function ($join) {
+                $join->on('first_answer.id', '=', 'first_answers.first_answer_id');
+            })
+            ->groupBy('first_answers.question_id')
+            ->select([
+                'first_answers.question_id',
+                DB::raw('COUNT(DISTINCT first_answers.user_id) as student_count'),
+                DB::raw('SUM(CASE WHEN first_answer.is_correct = 1 THEN 1 ELSE 0 END) as correct_count'),
+            ])
+            ->havingRaw('COUNT(DISTINCT first_answers.user_id) >= 30')
+            ->get();
+
+        $levels = [
+            'easy' => ['level' => 'easy', 'questions' => 0, 'average_correct_rate' => null],
+            'medium' => ['level' => 'medium', 'questions' => 0, 'average_correct_rate' => null],
+            'hard' => ['level' => 'hard', 'questions' => 0, 'average_correct_rate' => null],
+        ];
+        $ratesByLevel = ['easy' => [], 'medium' => [], 'hard' => []];
+
+        foreach ($questionRates as $row) {
+            $rate = ((int) $row->correct_count / (int) $row->student_count) * 100;
+            $level = $rate >= 80 ? 'easy' : ($rate >= 50 ? 'medium' : 'hard');
+            $levels[$level]['questions']++;
+            $ratesByLevel[$level][] = $rate;
+        }
+
+        foreach ($levels as $level => &$row) {
+            $row['average_correct_rate'] = count($ratesByLevel[$level]) > 0
+                ? round(array_sum($ratesByLevel[$level]) / count($ratesByLevel[$level]), 1)
+                : null;
+        }
+        unset($row);
+
+        return [
+            'status' => $questionRates->isEmpty() ? 'insufficient_cohort_data' : 'available',
+            'minimum_students_per_question' => 30,
+            'questions_with_sufficient_data' => $questionRates->count(),
+            'by_level' => array_values($levels),
+            'method' => 'First graded exam answer per student and question; study quiz answers are excluded from this cohort metric.',
         ];
     }
 
