@@ -147,9 +147,9 @@ class StandaloneQuizService
         ))->all();
     }
 
-    public function saveAnswer(StandaloneQuizAttempt $attempt, int $questionId, array $selectedOptionIds, ?string $answerText = null, array $pairs = []): void
+    public function saveAnswer(StandaloneQuizAttempt $attempt, int $questionId, array $selectedOptionIds, ?string $answerText = null, array $pairs = [], ?int $timeTakenSeconds = null): void
     {
-        DB::transaction(function () use ($attempt, $questionId, $selectedOptionIds, $answerText, $pairs) {
+        DB::transaction(function () use ($attempt, $questionId, $selectedOptionIds, $answerText, $pairs, $timeTakenSeconds) {
             $lockedAttempt = StandaloneQuizAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
             if ($lockedAttempt->status !== 'in_progress') {
                 throw ValidationException::withMessages(['attempt' => 'This attempt is no longer accepting answers.']);
@@ -168,13 +168,28 @@ class StandaloneQuizService
                 throw ValidationException::withMessages(['selected_option_ids' => 'One or more selected options do not belong to this question.']);
             }
 
+            $existing = StandaloneQuizAnswer::where('attempt_id', $lockedAttempt->id)
+                ->where('question_id', $question->id)
+                ->first();
+            $normalizedText = $question->question_type === 'fill_blank' ? $this->cleanText($answerText) : null;
+            $normalizedSelected = in_array($question->question_type, ['fill_blank', 'matching'], true) ? [] : $selected;
+            $normalizedPairs = $question->question_type === 'matching' ? $this->cleanPairs($question, $pairs) : null;
+            $changed = $existing && (
+                (array) ($existing->selected_option_ids ?? []) !== $normalizedSelected
+                || (string) ($existing->answer_text ?? '') !== (string) ($normalizedText ?? '')
+                || (array) ($existing->answer_pairs ?? []) !== (array) ($normalizedPairs ?? [])
+            );
+            $now = now();
             $values = [
-                'selected_option_ids' => in_array($question->question_type, ['fill_blank', 'matching'], true) ? [] : $selected,
-                'answer_text' => $question->question_type === 'fill_blank' ? $this->cleanText($answerText) : null,
-                'answered_at' => now(),
+                'selected_option_ids' => $normalizedSelected,
+                'answer_text' => $normalizedText,
+                'answered_at' => $now,
+                'first_answered_at' => $existing?->first_answered_at ?? $existing?->answered_at ?? $now,
+                'answer_change_count' => (int) ($existing?->answer_change_count ?? 0) + ($changed ? 1 : 0),
+                'time_taken_seconds' => $timeTakenSeconds ?? $existing?->time_taken_seconds,
             ];
             if (StandaloneQuizContent::proSupported()) {
-                $values['answer_pairs'] = $question->question_type === 'matching' ? $this->cleanPairs($question, $pairs) : null;
+                $values['answer_pairs'] = $normalizedPairs;
             }
             StandaloneQuizAnswer::updateOrCreate(
                 ['attempt_id' => $lockedAttempt->id, 'question_id' => $question->id],
@@ -271,18 +286,35 @@ class StandaloneQuizService
                 $score += $points;
                 if ($isCorrect) $correctCount++;
 
+                $existingAnswer = StandaloneQuizAnswer::where('attempt_id', $attempt->id)
+                    ->where('question_id', $question->id)
+                    ->first();
+                $normalizedPairs = $question->question_type === 'matching' ? $pairs : null;
+                $normalizedText = $question->question_type === 'fill_blank' ? $answerText : null;
+                $normalizedSelected = in_array($question->question_type, ['fill_blank', 'matching'], true) ? [] : $selected;
+                $changed = $existingAnswer && (
+                    (array) ($existingAnswer->selected_option_ids ?? []) !== $normalizedSelected
+                    || (string) ($existingAnswer->answer_text ?? '') !== (string) ($normalizedText ?? '')
+                    || (array) ($existingAnswer->answer_pairs ?? []) !== (array) ($normalizedPairs ?? [])
+                );
+                $now = now();
                 $row = [
                     'attempt_id' => $attempt->id,
                     'question_id' => $question->id,
-                    'selected_option_ids' => $selected,
-                    'answer_text' => $answerText,
+                    'selected_option_ids' => $normalizedSelected,
+                    'answer_text' => $normalizedText,
                     'is_correct' => $isCorrect,
                     'points_awarded' => $points,
-                    'answered_at' => now(),
-                    'created_at' => now(),
-                    'updated_at' => now(),
+                    'answered_at' => $now,
+                    'first_answered_at' => $existingAnswer?->first_answered_at ?? $existingAnswer?->answered_at ?? $now,
+                    'answer_change_count' => (int) ($existingAnswer?->answer_change_count ?? 0) + ($changed ? 1 : 0),
+                    'time_taken_seconds' => array_key_exists('time_taken_seconds', $answer)
+                        ? max(0, (int) $answer['time_taken_seconds'])
+                        : $existingAnswer?->time_taken_seconds,
+                    'created_at' => $now,
+                    'updated_at' => $now,
                 ];
-                if (StandaloneQuizContent::proSupported()) $row['answer_pairs'] = $pairs;
+                if (StandaloneQuizContent::proSupported()) $row['answer_pairs'] = $normalizedPairs;
                 $answerRows[] = $row;
             }
 

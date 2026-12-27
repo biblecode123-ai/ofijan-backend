@@ -1040,7 +1040,6 @@ class ExamController extends Controller
                         ])->values(),
                         'visualization_type' => $question->visualization_type,
                         'visualization_data' => $question->visualization_data,
-                        'multiple_correct' => $question->options->where('is_correct', true)->count() > 1,
                         'topic_id' => $question->topic_id,
                         'points' => $question->pivot->points ?? 1,
                         'order_number' => $question->pivot->order_number ?? 0,
@@ -1105,6 +1104,10 @@ class ExamController extends Controller
                             'passage_content' => $question->group->passage?->content,
                         ] : null,
                     ];
+
+                    if ($isAdminOrTeacher) {
+                        $questionData['multiple_correct'] = $question->options->where('is_correct', true)->count() > 1;
+                    }
 
                     if ($question->question_type === 'matching') {
                         $pairs = $question->matchingPairs;
@@ -1328,7 +1331,6 @@ class ExamController extends Controller
                     ])->values(),
                     'visualization_type' => $question->visualization_type,
                     'visualization_data' => $question->visualization_data,
-                    'multiple_correct' => $question->options->where('is_correct', true)->count() > 1,
                     'instructions' => app(\App\Services\InstructionService::class)
                         ->getMergedInstructions($question, $exam)
                         ->reject(fn ($instruction) => in_array($instruction['type'] ?? null, ['global', 'exam'], true))
@@ -1365,6 +1367,10 @@ class ExamController extends Controller
                         'topic_name' => $question->topic->topic_name,
                     ] : null,
                 ];
+
+                if ($isAdminOrTeacher) {
+                    $questionData['multiple_correct'] = $question->options->where('is_correct', true)->count() > 1;
+                }
 
                 if ($question->question_type === 'matching') {
                     $pairs = $question->matchingPairs;

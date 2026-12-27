@@ -102,7 +102,7 @@ class DepartmentSampleController extends Controller
         $version = $exam->updated_at?->format('YmdHis.u') ?? 'unknown';
 
         return Cache::remember(
-            "{$prefix}:{$exam->id}:{$version}",
+            "{$prefix}:v2:{$exam->id}:{$version}",
             self::CACHE_SECONDS,
             fn () => ExamSampleController::buildSample($exam, $size)
         );

@@ -45,11 +45,8 @@ class QuestionController extends Controller
                 return response()->json(['message' => 'Exam not found'], 404);
             }
 
-            // ── ACCESS: this endpoint carries full solution data (answer,
-            // explanation, is_correct), so it obeys the same gate as every
-            // other question payload: other departments are refused and only
-            // the questions this requester may open are returned — locked
-            // ones can never leak their keys.
+            // Question delivery is keyless. Correctness and explanations are
+            // returned only from submission/result endpoints after the student responds.
             $decision = \App\Services\Exam\ExamAccessService::decide($request, $exam);
 
             if (! $decision->allowed) {
@@ -75,16 +72,13 @@ class QuestionController extends Controller
                         'question_text' => $question->question_text,
                         'question_type' => $question->question_type,
                         'topic_id' => $question->topic_id,
-                        'answer' => $question->answer,
                         'points' => $question->pivot->points ?? 1,
                         'order_number' => $question->pivot->order_number ?? 0,
                         'exam_id' => $exam->id,
-                        'explanation' => $question->explanation,
                         'options' => $question->options ? $question->options->map(function ($option) {
                             return [
                                 'id' => $option->id,
                                 'option_text' => $option->option_text,
-                                'is_correct' => $option->is_correct,
                             ];
                         }) : [],
                         'topic' => $question->topic ? [

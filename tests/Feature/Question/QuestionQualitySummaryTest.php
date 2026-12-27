@@ -89,6 +89,67 @@ class QuestionQualitySummaryTest extends TestCase
         $this->assertSame(4, $s['verification']['unverified_answer']);
     }
 
+    public function test_missing_difficulty_and_bloom_tags_are_counted_and_drillable(): void
+    {
+        DB::table('questions')->where('id', $this->q['noanswer'])->update([
+            'difficulty' => null,
+            'bloom_level' => null,
+        ]);
+
+        $summary = $this->summary(['department_id' => 7]);
+        $this->assertGreaterThanOrEqual(1, $summary['completeness']['missing_difficulty']);
+        $this->assertGreaterThanOrEqual(1, $summary['completeness']['missing_bloom_level']);
+
+        $missingBloom = app(QuestionQualitySummaryService::class)->questions(
+            ['department_id' => 7],
+            'missing_bloom_level',
+            1,
+            25
+        );
+        $this->assertContains($this->q['noanswer'], array_column($missingBloom['data'], 'id'));
+        $row = collect($missingBloom['data'])->firstWhere('id', $this->q['noanswer']);
+        $this->assertNull($row['bloom_level']);
+        $this->assertNull($row['difficulty']);
+    }
+
+    public function test_subtopics_with_fewer_than_ten_questions_are_flagged(): void
+    {
+        $ids = [];
+        for ($i = 1; $i <= 9; $i++) {
+            $ids[] = DB::table('questions')->insertGetId([
+                'question_text' => "Underfilled subtopic question {$i}",
+                'question_type' => 'essay',
+                'course_id' => 1,
+                'chapter_id' => 2,
+                'topic_id' => 4,
+                'sub_topic_id' => 5,
+            ]);
+        }
+
+        $summary = $this->summary(['department_id' => 7]);
+        $this->assertSame(9, $summary['completeness']['underfilled_subtopic']);
+        $drilldown = app(QuestionQualitySummaryService::class)->questions(
+            ['department_id' => 7],
+            'underfilled_subtopic',
+            1,
+            25
+        );
+        $this->assertSame(9, $drilldown['total']);
+        $this->assertEqualsCanonicalizing($ids, array_column($drilldown['data'], 'id'));
+
+        DB::table('questions')->insert([
+            'question_text' => 'Tenth question completes the subtopic',
+            'question_type' => 'essay',
+            'course_id' => 1,
+            'chapter_id' => 2,
+            'topic_id' => 4,
+            'sub_topic_id' => 5,
+        ]);
+
+        $complete = $this->summary(['department_id' => 7]);
+        $this->assertSame(0, $complete['completeness']['underfilled_subtopic']);
+    }
+
     public function test_global_summary_includes_every_department(): void
     {
         $this->assertSame(6, $this->summary()['total']);

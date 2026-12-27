@@ -3,6 +3,7 @@
 namespace Tests\Feature\Quiz;
 
 use App\Models\Role;
+use App\Models\StandaloneQuizAnswer;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
@@ -180,6 +181,62 @@ class StandaloneQuizProEditorTest extends QuizTestCase
         $rows = collect($result['answers'])->keyBy('question_type');
         $this->assertSame($orderIds, $rows['ordering']['correct_order']);
         $this->assertCount(3, $rows['matching']['correct_pairs']);
+    }
+
+    public function test_answer_timing_and_change_metadata_are_idempotent_and_preserve_first_answer_time(): void
+    {
+        $quiz = $this->createQuiz();
+        $start = $this->startAsStudent($quiz);
+        $attemptId = $start['attempt']['id'];
+        $ordering = $quiz['questions'][0];
+        $questionId = $ordering['id'];
+        $firstSelection = array_column($ordering['options'], 'id');
+        $changedSelection = array_reverse($firstSelection);
+        $endpoint = "/api/v1/standalone-quizzes/attempts/{$attemptId}/answers";
+
+        $this->postJson($endpoint, [
+            'question_id' => $questionId,
+            'selected_option_ids' => $firstSelection,
+            'time_taken_seconds' => 17,
+        ])->assertOk();
+
+        $first = StandaloneQuizAnswer::where('attempt_id', $attemptId)->where('question_id', $questionId)->firstOrFail();
+        $firstAnsweredAt = $first->first_answered_at?->toISOString();
+        $this->assertSame(17, $first->time_taken_seconds);
+        $this->assertSame(0, $first->answer_change_count);
+        $this->assertNotNull($firstAnsweredAt);
+
+        // A network retry with the same answer must not count as a change.
+        $this->postJson($endpoint, [
+            'question_id' => $questionId,
+            'selected_option_ids' => $firstSelection,
+            'time_taken_seconds' => 17,
+        ])->assertOk();
+
+        $retried = StandaloneQuizAnswer::where('attempt_id', $attemptId)->where('question_id', $questionId)->firstOrFail();
+        $this->assertSame(0, $retried->answer_change_count);
+        $this->assertSame($firstAnsweredAt, $retried->first_answered_at?->toISOString());
+
+        // A genuine answer change increments the counter but preserves the first timestamp.
+        $this->postJson($endpoint, [
+            'question_id' => $questionId,
+            'selected_option_ids' => $changedSelection,
+            'time_taken_seconds' => 22,
+        ])->assertOk();
+
+        $changed = StandaloneQuizAnswer::where('attempt_id', $attemptId)->where('question_id', $questionId)->firstOrFail();
+        $this->assertSame(1, $changed->answer_change_count);
+        $this->assertSame($firstAnsweredAt, $changed->first_answered_at?->toISOString());
+        $this->assertSame(22, $changed->time_taken_seconds);
+
+        $this->postJson("/api/v1/standalone-quizzes/attempts/{$attemptId}/submit", ['answers' => [
+            ['question_id' => $questionId, 'selected_option_ids' => $changedSelection, 'time_taken_seconds' => 22],
+        ]])->assertOk();
+
+        $submitted = StandaloneQuizAnswer::where('attempt_id', $attemptId)->where('question_id', $questionId)->firstOrFail();
+        $this->assertSame(1, $submitted->answer_change_count);
+        $this->assertSame($firstAnsweredAt, $submitted->first_answered_at?->toISOString());
+        $this->assertSame(22, $submitted->time_taken_seconds);
     }
 
     public function test_one_item_out_of_place_scores_nothing(): void

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\ExamQuestion;
+use App\Http\Controllers\Api\V1\Exam\ExamSampleController;
 use App\Models\Exam;
 use App\Models\Instruction;
 use App\Models\Passage;
@@ -213,6 +214,43 @@ class ExamQuestionPayloadTest extends TestCase
         $this->assertSame('Active instruction.', $instructions[0]['content']);
     }
 
+    public function test_public_exam_sample_never_exposes_answer_keys_or_explanations(): void
+    {
+        [, $examId] = $this->makeExamWithQuestion('publicsample', [
+            'explanation' => 'PRIVATE EXPLANATION MUST NOT LEAK',
+            'answer' => 'PRIVATE ANSWER MUST NOT LEAK',
+        ]);
+
+        $payload = ExamSampleController::buildSample(Exam::findOrFail($examId), 5);
+        $body = json_encode($payload);
+
+        $this->assertIsArray($payload);
+        $this->assertStringNotContainsString('is_correct', $body);
+        $this->assertStringNotContainsString('explanation', $body);
+        $this->assertStringNotContainsString('PRIVATE EXPLANATION MUST NOT LEAK', $body);
+        $this->assertStringNotContainsString('PRIVATE ANSWER MUST NOT LEAK', $body);
+    }
+
+    public function test_legacy_by_exam_and_full_exam_payloads_are_keyless_for_students(): void
+    {
+        [$student, $examId] = $this->makeExamWithQuestion('legacy-security', [
+            'answer' => 'PRIVATE ANSWER MUST NOT LEAK',
+            'explanation' => 'PRIVATE EXPLANATION MUST NOT LEAK',
+        ]);
+
+        $this->actingAs($student, 'sanctum');
+
+        foreach ([
+            "/api/exams/question/by-exam/{$examId}",
+            "/api/v1/exams/{$examId}/full",
+        ] as $url) {
+            $body = $this->getJson($url)->assertOk()->getContent();
+            foreach (['is_correct', '"answer"', 'explanation', 'PRIVATE ANSWER MUST NOT LEAK', 'PRIVATE EXPLANATION MUST NOT LEAK', 'multiple_correct'] as $leak) {
+                $this->assertStringNotContainsString($leak, $body, "Student payload {$url} must not contain {$leak}");
+            }
+        }
+    }
+
     public function test_student_payload_never_exposes_answer_keys(): void
     {
         [$student, $examId, $questionId] = $this->makeExamWithQuestion('sec');
@@ -222,7 +260,8 @@ class ExamQuestionPayloadTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        $this->assertStringNotContainsString('is_correct', $body);
-        $this->assertStringNotContainsString('"answer"', $body);
+        foreach (['is_correct', '"answer"', 'explanation', 'correct_answer', 'multiple_correct'] as $leak) {
+            $this->assertStringNotContainsString($leak, $body, "Student question payload must not contain {$leak}");
+        }
     }
 }

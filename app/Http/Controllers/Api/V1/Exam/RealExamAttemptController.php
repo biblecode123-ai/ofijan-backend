@@ -205,7 +205,6 @@ class RealExamAttemptController extends BaseController
                     'description' => $q->group->description,
                     'passage_content' => $q->group->passage?->content,
                 ] : null,
-                'multiple_correct' => $q->question_type === 'multiple_choice' && $q->options->where('is_correct', true)->count() > 1,
                 'options'       => $q->options->map(fn ($o) => [
                     'id'          => $o->id,
                     'option_text' => $o->option_text,

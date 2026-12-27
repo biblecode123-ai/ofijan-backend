@@ -115,6 +115,7 @@ class StudentStandaloneQuizController extends Controller
     {
         $data = $request->validate([
             'question_id' => 'required|integer',
+            'time_taken_seconds' => 'nullable|integer|min:0|max:86400',
             'selected_option_ids' => 'nullable|array',
             'selected_option_ids.*' => 'integer',
             // Typed answer for fill-in-the-blank questions.
@@ -127,7 +128,7 @@ class StudentStandaloneQuizController extends Controller
 
         $attempt = StandaloneQuizAttempt::with('quiz')->findOrFail($attemptId);
         abort_unless((int) $attempt->user_id === (int) $request->user()->id, 403);
-        $this->service->saveAnswer($attempt, (int) $data['question_id'], $data['selected_option_ids'] ?? [], $data['answer_text'] ?? null, $data['pairs'] ?? []);
+        $this->service->saveAnswer($attempt, (int) $data['question_id'], $data['selected_option_ids'] ?? [], $data['answer_text'] ?? null, $data['pairs'] ?? [], $data['time_taken_seconds'] ?? null);
 
         return response()->json(['success' => true, 'saved' => true]);
     }
@@ -137,6 +138,7 @@ class StudentStandaloneQuizController extends Controller
         $request->validate([
             'answers' => 'present|array',
             'answers.*.question_id' => 'required|integer',
+            'answers.*.time_taken_seconds' => 'nullable|integer|min:0|max:86400',
             'answers.*.selected_option_ids' => 'nullable|array',
             'answers.*.selected_option_ids.*' => 'integer',
             'answers.*.answer_text' => 'nullable|string|max:500',
@@ -288,7 +290,7 @@ class StudentStandaloneQuizController extends Controller
 
     private function savedAnswerColumns(): array
     {
-        $columns = ['question_id', 'selected_option_ids', 'answer_text'];
+        $columns = ['question_id', 'selected_option_ids', 'answer_text', 'time_taken_seconds', 'first_answered_at', 'answer_change_count'];
         if (\App\Services\StandaloneQuiz\StandaloneQuizContent::proSupported()) $columns[] = 'answer_pairs';
 
         return $columns;
