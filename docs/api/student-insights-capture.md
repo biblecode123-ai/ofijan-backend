@@ -115,3 +115,8 @@ A focused feature test file covers unauthenticated access, student-role access, 
 - `comparisons.hard_for_everyone`: aggregate count of questions with a first graded exam correct rate below 40%, requiring at least 20 distinct student respondents per question. It returns no question text, student IDs, or answer rows.
 - `study_plan.peer_plan_pace`: compares the authenticated student's active-plan completion with the same-department average across latest active plans, only when at least 20 students have non-empty plans. Below the threshold, the metric is suppressed without exposing the cohort size.
 - Department-scoped published question IDs are represented as SQL subqueries for cohort calculations to avoid materializing very large question-ID lists.
+
+
+### Timezone handling
+
+Laravel stores database timestamps in UTC (`config/app.php`). Timestamp-derived activity dates, revision dates, and completion dates are converted from UTC to `Africa/Addis_Ababa` before local calendar calculations. Date-only fields such as scheduled dates and exam dates are interpreted directly in the local timezone. A regression test covers a UTC timestamp that falls on the next calendar day in Addis Ababa.
