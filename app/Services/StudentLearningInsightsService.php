@@ -19,7 +19,9 @@ class StudentLearningInsightsService
 
     public function getInsights(int $studentId): array
     {
-        $departmentId = DB::table('users')->where('id', $studentId)->value('department_id');
+        $studentProfile = DB::table('users')->where('id', $studentId)->first(['department_id', 'university_id']);
+        $departmentId = $studentProfile->department_id ?? null;
+        $universityId = $studentProfile->university_id ?? null;
         $questions = $this->publishedQuestions($departmentId ? (int) $departmentId : null);
         $events = $this->gradedAnswerEvents($studentId);
         $questionById = $questions->keyBy('id');
@@ -38,6 +40,7 @@ class StudentLearningInsightsService
         $mistakes = $this->buildMistakeInsights($events, $eventsByQuestion, $labels);
         $progress = $this->buildProgressInsights($events, $eventsByQuestion, $latestByQuestion, $labels);
         $revision = $this->buildRevisionInsights($eventsByQuestion, $labels);
+        $comparisons = $this->buildPeerComparisons($studentId, $departmentId ? (int) $departmentId : null, $universityId ? (int) $universityId : null, $questions, $labels);
         $habitsAndTime = $this->buildHabitsAndTime($studentId, $events, $labels);
         $plan = $this->buildStudyPlanInsights($studentId, $habitsAndTime['active_dates'], $groups, $readiness);
         $blueprint = $this->blueprintWeights($departmentId ? (int) $departmentId : null, $labels['course']);
@@ -63,7 +66,7 @@ class StudentLearningInsightsService
                 'study_quiz_data_included' => true,
                 'standalone_quiz_data_included' => false,
                 'suppressed_metrics' => array_filter([
-                    'peer_comparisons' => 'Requires a verified de-identified cohort aggregate with at least 20 eligible students.',
+                    'peer_comparisons' => $comparisons['status'] === 'available' ? null : ($comparisons['reason'] ?? 'Fewer than 20 eligible students are available for comparison.'),
                     'blueprint_weighted_readiness' => $readiness['status'] === 'available' ? null : ($readiness['reason'] ?? 'Blueprint weights are unavailable.'),
                 ]),
             ],
@@ -90,6 +93,7 @@ class StudentLearningInsightsService
             'mistakes' => $mistakes,
             'progress' => $progress,
             'revision' => $revision,
+            'comparisons' => $comparisons,
             'readiness' => $readiness,
             'study_plan' => $plan,
             'habits' => [
@@ -510,6 +514,134 @@ class StudentLearningInsightsService
             'not_revised_in_14_days_questions' => $notRevised,
             'questions_per_week' => $weeklyCounts->map(fn ($count, $week) => ['week_start' => $week, 'answer_events' => $count])->values()->all(),
         ];
+    }
+
+    private function buildPeerComparisons(int $studentId, ?int $departmentId, ?int $universityId, $questions, array $labels): array
+    {
+        $questionIds = $questions->pluck('id')->map(fn ($id) => (int) $id)->all();
+        if (!$questionIds) {
+            return ['status' => 'suppressed', 'reason' => 'No eligible published questions exist for this comparison cohort.'];
+        }
+
+        // MAX(answer id) is the deterministic latest-answer proxy for this
+        // append-per-attempt table; answer IDs are monotonically assigned.
+        $latest = DB::table('student_answers as sa')
+            ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
+            ->whereNotNull('ea.user_id')
+            ->whereNotNull('sa.is_correct')
+            ->whereNull('sa.deleted_at')
+            ->whereNull('ea.deleted_at')
+            ->whereIn('sa.question_id', $questionIds)
+            ->select('ea.user_id', 'sa.question_id', DB::raw('MAX(sa.id) as latest_answer_id'))
+            ->groupBy('ea.user_id', 'sa.question_id');
+
+        $studentScores = DB::table('student_answers as latest_answer')
+            ->joinSub($latest, 'latest', function ($join) {
+                $join->on('latest_answer.id', '=', 'latest.latest_answer_id');
+            })
+            ->join('users as peer', 'peer.id', '=', 'latest.user_id')
+            ->join('roles as peer_role', 'peer_role.id', '=', 'peer.role_id')
+            ->where('peer_role.slug', 'student')
+            ->groupBy('peer.id', 'peer.department_id', 'peer.university_id')
+            ->select([
+                'peer.id as user_id',
+                'peer.department_id',
+                'peer.university_id',
+                DB::raw('COUNT(*) as questions_count'),
+                DB::raw('SUM(CASE WHEN latest_answer.is_correct = 1 THEN 1 ELSE 0 END) as correct_count'),
+            ])
+            ->havingRaw('COUNT(*) >= ?', [self::MIN_SAMPLE])
+            ->get()
+            ->map(function ($row) {
+                $row->accuracy = $row->questions_count > 0
+                    ? ((int) $row->correct_count / (int) $row->questions_count) * 100
+                    : null;
+                return $row;
+            });
+
+        $myScore = $studentScores->firstWhere('user_id', $studentId);
+        if (!$myScore) {
+            return [
+                'status' => 'suppressed',
+                'reason' => 'You need at least 10 distinct graded exam questions before peer comparisons can be calculated.',
+                'minimum_eligible_students' => 20,
+            ];
+        }
+
+        $globalCohort = $studentScores;
+        $departmentCohort = $departmentId
+            ? $studentScores->where('department_id', $departmentId)->values()
+            : collect();
+        $universityCohort = ($departmentId && $universityId)
+            ? $studentScores->where('department_id', $departmentId)->where('university_id', $universityId)->values()
+            : collect();
+
+        $result = [
+            'status' => 'available',
+            'comparison_source' => 'latest graded exam answer per canonical question; study quiz answers are excluded from cohort comparisons',
+            'minimum_eligible_students' => 20,
+            'overall_percentile' => $globalCohort->count() >= 20
+                ? [
+                    'value' => round(($globalCohort->filter(fn ($row) => $row->accuracy <= $myScore->accuracy)->count() / $globalCohort->count()) * 100, 1),
+                    'cohort_size' => $globalCohort->count(),
+                    'student_accuracy' => round($myScore->accuracy, 1),
+                ]
+                : ['status' => 'suppressed', 'reason' => 'Fewer than 20 eligible students in the same published question bank.'],
+            'department_average' => $departmentCohort->count() >= 20
+                ? [
+                    'accuracy_percentage' => round($departmentCohort->avg('accuracy'), 1),
+                    'cohort_size' => $departmentCohort->count(),
+                    'student_accuracy' => round($myScore->accuracy, 1),
+                ]
+                : ['status' => 'suppressed', 'reason' => 'Fewer than 20 eligible students in this department.'],
+            'university_average' => $universityCohort->count() >= 20
+                ? [
+                    'accuracy_percentage' => round($universityCohort->avg('accuracy'), 1),
+                    'cohort_size' => $universityCohort->count(),
+                    'student_accuracy' => round($myScore->accuracy, 1),
+                ]
+                : ['status' => 'suppressed', 'reason' => 'Fewer than 20 eligible students in this university and department.'],
+            'hard_for_everyone' => [],
+        ];
+
+        $hardRows = DB::table('student_answers as latest_answer')
+            ->joinSub($latest, 'latest', function ($join) {
+                $join->on('latest_answer.id', '=', 'latest.latest_answer_id');
+            })
+            ->join('questions as q', 'q.id', '=', 'latest.question_id')
+            ->join('users as peer', 'peer.id', '=', 'latest.user_id')
+            ->join('roles as peer_role', 'peer_role.id', '=', 'peer.role_id')
+            ->where('peer_role.slug', 'student')
+            ->whereNotNull('q.topic_id')
+            ->groupBy('q.id', 'q.topic_id')
+            ->select([
+                'q.id as question_id',
+                'q.topic_id',
+                DB::raw('COUNT(*) as student_count'),
+                DB::raw('SUM(CASE WHEN latest_answer.is_correct = 1 THEN 1 ELSE 0 END) as correct_count'),
+            ])
+            ->havingRaw('COUNT(*) >= 20')
+            ->havingRaw('(SUM(CASE WHEN latest_answer.is_correct = 1 THEN 1 ELSE 0 END) / COUNT(*)) < 0.4')
+            ->get();
+
+        $result['hard_for_everyone'] = $hardRows
+            ->groupBy('topic_id')
+            ->map(function ($rows, $topicId) use ($labels) {
+                $rates = $rows->map(fn ($row) => ((int) $row->correct_count / (int) $row->student_count) * 100);
+                return [
+                    'topic_id' => (int) $topicId,
+                    'topic_name' => $labels['topic'][(int) $topicId] ?? 'Unnamed',
+                    'hard_question_count' => $rows->count(),
+                    'average_correct_percentage' => round($rates->avg(), 1),
+                    'minimum_students_per_question' => (int) $rows->min('student_count'),
+                ];
+            })
+            ->sortBy('average_correct_percentage')
+            ->take(10)
+            ->values()
+            ->all();
+
+        return $result;
     }
 
     private function buildRevisionInsights($eventsByQuestion, array $labels): array
