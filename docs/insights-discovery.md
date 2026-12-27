@@ -406,6 +406,7 @@ Frontend:
 - Fail-closed test for legacy mirror-answer helpers.
 - Quiz Hub payload and resume timing tests.
 - Quiz Hub now queues the latest answer per question in attempt-scoped local storage, retries on reconnect, and ignores stale request completions so a newer edit is not discarded. A pure-helper test covers the stale-retry race.
+- The dedicated student exam study page and public study mode use the same attempt-scoped, per-question queue pattern; they retry after reconnect and only mark an answer submitted after server confirmation. Timed-test final submission still uses the existing local autosave and explicit retry flow.
 
 ### Scope and deployment note
 
@@ -417,7 +418,7 @@ Not yet completed:
 - Run the backend PHPUnit suite, CMS Vitest/lint/build, and frontend tests/lint/build.
 - Verify all route-level security tests against a migrated test database and review any fixture/route failures.
 - Finish the full student-facing endpoint/serializer audit, including any remaining legacy question delivery paths.
-- Extend offline answer queue/retry behavior to standard exam study/test flows; Quiz Hub's attempt-scoped queue and duplicate-safe replay are implemented.
+- Manually verify offline/reconnect behavior in Quiz Hub and both standard study-mode entry points; timed-test final submission retains local autosave/manual retry and needs QA.
 - Validate the underfilled-subtopic metric against production-like fixture data without accessing production.
 - Review the final diffs against the intended feature branches and confirm no unintended default-branch changes.
 - Update API documentation with the new timing fields and keyless sample response contracts.
