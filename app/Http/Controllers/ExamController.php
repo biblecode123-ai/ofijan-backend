@@ -1047,13 +1047,13 @@ class ExamController extends Controller
                         'points' => $question->pivot->points ?? 1,
                         'order_number' => $question->pivot->order_number ?? 0,
                         'exam_id' => $exam->id,
-                        'options' => $question->options ? $question->options->map(function ($option) use ($isAdminOrTeacher) {
+                        'options' => $question->options ? $question->options->map(function ($option) use ($isStaffContentRequest) {
                             $optionData = [
                                 'id' => $option->id,
                                 'option_text' => $option->option_text,
                             ];
                             // SECURITY: Only include is_correct for admin/teacher context
-                            if ($isAdminOrTeacher) {
+                            if ($isStaffContentRequest) {
                                 $optionData['is_correct'] = $option->is_correct;
                             }
                             return $optionData;
@@ -1108,13 +1108,13 @@ class ExamController extends Controller
                         ] : null,
                     ];
 
-                    if ($isAdminOrTeacher) {
+                    if ($isStaffContentRequest) {
                         $questionData['multiple_correct'] = $question->options->where('is_correct', true)->count() > 1;
                     }
 
                     if ($question->question_type === 'matching') {
                         $pairs = $question->matchingPairs;
-                        if ($isAdminOrTeacher) {
+                        if ($isStaffContentRequest) {
                             $questionData['matching_data'] = $question->matching_data ?: [
                                 'left_items' => $pairs->map(fn ($pair) => [
                                     'id' => $pair->id,
@@ -1316,9 +1316,9 @@ class ExamController extends Controller
             // SECURITY: Determine if this request is from admin/teacher context
             // (via header or role check). Student-facing responses must NEVER
             // include answer keys, correct options, or explanations.
-            $isAdminOrTeacher = \Auth::check() && in_array(\Auth::user()->role ?? '', ['admin', 'teacher', 'encoder']);
+            $isStaffContentRequest = \Auth::check() && in_array(\Auth::user()->role ?? '', ['admin', 'teacher', 'encoder']);
 
-            $questionsArray = $questions->isEmpty() ? [] : $questions->map(function ($question) use ($exam, $isAdminOrTeacher) {
+            $questionsArray = $questions->isEmpty() ? [] : $questions->map(function ($question) use ($exam, $isStaffContentRequest) {
                 $questionData = [
                     'id' => $question->id,
                     'question_text' => $question->question_text,
@@ -1354,13 +1354,13 @@ class ExamController extends Controller
                     'points' => $question->pivot->points ?? 1,
                     'order_number' => $question->pivot->order_number ?? 0,
                     'exam_id' => $exam->id,
-                    'options' => $question->options ? $question->options->map(function ($option) use ($isAdminOrTeacher) {
+                    'options' => $question->options ? $question->options->map(function ($option) use ($isStaffContentRequest) {
                         $optionData = [
                             'id' => $option->id,
                             'option_text' => $option->option_text,
                         ];
                         // SECURITY: Only include is_correct for admin/teacher context
-                        if ($isAdminOrTeacher) {
+                        if ($isStaffContentRequest) {
                             $optionData['is_correct'] = $option->is_correct;
                         }
                         return $optionData;
@@ -1371,13 +1371,13 @@ class ExamController extends Controller
                     ] : null,
                 ];
 
-                if ($isAdminOrTeacher) {
+                if ($isStaffContentRequest) {
                     $questionData['multiple_correct'] = $question->options->where('is_correct', true)->count() > 1;
                 }
 
                 if ($question->question_type === 'matching') {
                     $pairs = $question->matchingPairs;
-                    if ($isAdminOrTeacher) {
+                    if ($isStaffContentRequest) {
                         $questionData['matching_data'] = $question->matching_data ?: [
                             'left_items' => $pairs->map(fn ($pair) => [
                                 'id' => $pair->id,
@@ -1404,7 +1404,7 @@ class ExamController extends Controller
                 }
 
                 // SECURITY: Only include answer/explanation for admin/teacher context
-                if ($isAdminOrTeacher) {
+                if ($isStaffContentRequest) {
                     $questionData['answer'] = $question->answer;
                     $questionData['explanation'] = $question->explanation;
                 }
