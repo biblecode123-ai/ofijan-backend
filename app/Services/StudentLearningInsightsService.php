@@ -1,0 +1,619 @@
+<?php
+
+namespace App\Services;
+
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Read-only learning insights built from canonical exam answers and existing
+ * curriculum/study-plan records. This service deliberately does not mutate
+ * mastery profiles or the legacy performance API.
+ */
+class StudentLearningInsightsService
+{
+    private const TIMEZONE = 'Africa/Addis_Ababa';
+    private const MIN_SAMPLE = 10;
+    private const BLOOM_ORDER = ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'];
+    private const DIFFICULTY_ORDER = ['easy', 'medium', 'hard'];
+
+    public function getInsights(int $studentId): array
+    {
+        $questions = $this->publishedQuestions();
+        $events = $this->gradedAnswerEvents($studentId);
+        $questionById = $questions->keyBy('id');
+        $events = $events->filter(fn ($event) => $questionById->has((int) $event->question_id))->values();
+
+        $eventsByQuestion = $events->groupBy('question_id');
+        $latestByQuestion = $eventsByQuestion->map(fn ($rows) => $rows->sortBy([
+            ['event_at', 'desc'],
+            ['id', 'desc'],
+        ])->first());
+
+        $labels = $this->curriculumLabels();
+        $groups = $this->buildCurriculumGroups($questions, $latestByQuestion, $labels);
+        $bloom = $this->buildBloomInsights($latestByQuestion);
+        $difficulty = $this->buildDifficultyInsights($latestByQuestion);
+        $mistakes = $this->buildMistakeInsights($events, $eventsByQuestion, $labels);
+        $progress = $this->buildProgressInsights($events, $eventsByQuestion, $latestByQuestion, $labels);
+        $habitsAndTime = $this->buildHabitsAndTime($events, $labels);
+        $plan = $this->buildStudyPlanInsights($studentId, $habitsAndTime['active_dates']);
+
+        $taggedQuestionCount = $questions->filter(fn ($q) => $q->course_id || $q->chapter_id || $q->topic_id || $q->sub_topic_id)->count();
+        $timedEventCount = $events->filter(fn ($event) => (int) ($event->time_taken_seconds ?? 0) > 0)->count();
+
+        return [
+            'calculated_at' => Carbon::now(self::TIMEZONE)->toIso8601String(),
+            'timezone' => self::TIMEZONE,
+            'period' => 'all_time_for_mastery; rolling_90_days_for_activity',
+            'data_quality' => [
+                'graded_answer_events' => $events->count(),
+                'distinct_questions_attempted' => $latestByQuestion->count(),
+                'published_questions_available' => $questions->count(),
+                'curriculum_tag_coverage_percentage' => $questions->count() > 0
+                    ? round(($taggedQuestionCount / $questions->count()) * 100, 1) : null,
+                'timing_coverage_percentage' => $events->count() > 0
+                    ? round(($timedEventCount / $events->count()) * 100, 1) : null,
+                'standalone_quiz_data_included' => false,
+                'suppressed_metrics' => [
+                    'peer_comparisons' => 'Requires a verified cohort aggregate with at least 20 eligible students.',
+                    'blueprint_weighted_readiness' => 'Requires a valid active department blueprint and verified course-weight normalization.',
+                ],
+            ],
+            'mastery' => [
+                'by_course' => $groups['course'],
+                'by_chapter' => $groups['chapter'],
+                'by_topic' => $groups['topic'],
+                'by_subtopic' => $groups['subtopic'],
+                'strongest_topics' => $groups['strongest_topics'],
+                'weakest_topics' => $groups['weakest_topics'],
+                'mastered_topics' => $groups['mastered_topics'],
+                'near_mastery_topics' => $groups['near_mastery_topics'],
+                'hidden_weak_subtopics' => $groups['hidden_weak_subtopics'],
+            ],
+            'coverage' => [
+                'question_bank' => $this->coverage(count($latestByQuestion), $questions->count()),
+                'by_course' => $groups['course_coverage'],
+                'by_chapter' => $groups['chapter_coverage'],
+                'untouched_topics' => $groups['untouched_topics'],
+                'untouched_subtopics' => $groups['untouched_subtopics'],
+            ],
+            'bloom' => $bloom,
+            'difficulty' => $difficulty,
+            'mistakes' => $mistakes,
+            'progress' => $progress,
+            'study_plan' => $plan,
+            'habits' => [
+                'current_streak_days' => $habitsAndTime['current_streak_days'],
+                'active_days_last_7_days' => $habitsAndTime['active_days_last_7_days'],
+                'active_days_last_30_days' => $habitsAndTime['active_days_last_30_days'],
+            ],
+            'time' => $habitsAndTime['time'],
+            'next_actions' => $this->buildNextActions($groups),
+        ];
+    }
+
+    private function publishedQuestions()
+    {
+        return DB::table('questions')
+            ->where('approved', true)
+            ->select([
+                'id', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id',
+                'bloom_level', 'difficulty', 'difficulty_level',
+            ])
+            ->get();
+    }
+
+    private function gradedAnswerEvents(int $studentId)
+    {
+        return DB::table('student_answers as sa')
+            ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
+            ->join('questions as q', 'q.id', '=', 'sa.question_id')
+            ->where('ea.user_id', $studentId)
+            ->whereNotNull('sa.is_correct')
+            ->whereNull('sa.deleted_at')
+            ->where('q.approved', true)
+            ->select([
+                'sa.id',
+                'sa.question_id',
+                'sa.is_correct',
+                'sa.time_taken_seconds',
+                'sa.answer_change_count',
+                'sa.initial_selected_option_id',
+                'sa.selected_option_id',
+                'sa.first_answered_at',
+                'sa.answered_at',
+                'ea.start_time',
+                'ea.created_at as attempt_created_at',
+                'q.course_id',
+                'q.chapter_id',
+                'q.topic_id',
+                'q.sub_topic_id',
+                'q.bloom_level',
+                'q.difficulty',
+                'q.difficulty_level',
+                DB::raw('COALESCE(sa.answered_at, sa.first_answered_at, ea.start_time, ea.created_at) as event_at'),
+            ])
+            ->orderBy('event_at')
+            ->orderBy('sa.id')
+            ->get();
+    }
+
+    private function curriculumLabels(): array
+    {
+        return [
+            'course' => DB::table('courses')->pluck('name', 'id')->all(),
+            'chapter' => DB::table('chapters')->pluck('name', 'id')->all(),
+            'topic' => DB::table('topics')->pluck('topic_name', 'id')->all(),
+            'subtopic' => DB::table('sub_topics')->pluck('name', 'id')->all(),
+        ];
+    }
+
+    private function buildCurriculumGroups($questions, $latestByQuestion, array $labels): array
+    {
+        $dimensions = [
+            'course' => ['id' => 'course_id', 'parent' => null],
+            'chapter' => ['id' => 'chapter_id', 'parent' => null],
+            'topic' => ['id' => 'topic_id', 'parent' => null],
+            'subtopic' => ['id' => 'sub_topic_id', 'parent' => 'topic_id'],
+        ];
+        $groups = [];
+
+        foreach ($dimensions as $dimension => $config) {
+            $groups[$dimension] = [];
+            foreach ($questions as $question) {
+                $id = $question->{$config['id']};
+                if (!$id) {
+                    continue;
+                }
+                $key = (int) $id;
+                if (!isset($groups[$dimension][$key])) {
+                    $groups[$dimension][$key] = [
+                        'id' => $key,
+                        'name' => $labels[$dimension][$key] ?? 'Unnamed',
+                        'available_questions' => 0,
+                        'attempted_questions' => 0,
+                        'correct_latest' => 0,
+                    ];
+                    if ($config['parent']) {
+                        $groups[$dimension][$key]['topic_id'] = $question->{$config['parent']} ? (int) $question->{$config['parent']} : null;
+                    }
+                }
+                $groups[$dimension][$key]['available_questions']++;
+                $latest = $latestByQuestion->get((int) $question->id);
+                if ($latest) {
+                    $groups[$dimension][$key]['attempted_questions']++;
+                    if ((bool) $latest->is_correct) {
+                        $groups[$dimension][$key]['correct_latest']++;
+                    }
+                }
+            }
+
+            foreach ($groups[$dimension] as &$group) {
+                $attempted = $group['attempted_questions'];
+                $group['accuracy_percentage'] = $attempted > 0 ? round(($group['correct_latest'] / $attempted) * 100, 1) : null;
+                $group['coverage_percentage'] = $this->percentage($attempted, $group['available_questions']);
+                $group['sample_status'] = $attempted >= self::MIN_SAMPLE ? 'sufficient_data' : 'insufficient_data';
+                $group['mastery_status'] = $attempted < self::MIN_SAMPLE
+                    ? 'insufficient_data'
+                    : ($group['accuracy_percentage'] < 50 ? 'weak' : ($group['accuracy_percentage'] < 80 ? 'improving' : 'strong'));
+            }
+            unset($group);
+            $groups[$dimension] = array_values($groups[$dimension]);
+        }
+
+        $topics = collect($groups['topic']);
+        $subtopics = collect($groups['subtopic']);
+        $eligibleTopics = $topics->filter(fn ($row) => $row['attempted_questions'] >= self::MIN_SAMPLE);
+        $groups['strongest_topics'] = $eligibleTopics->sortByDesc('accuracy_percentage')->take(5)->values()->all();
+        $groups['weakest_topics'] = $eligibleTopics->sortBy('accuracy_percentage')->take(5)->values()->all();
+        $groups['mastered_topics'] = $eligibleTopics->filter(fn ($row) => $row['accuracy_percentage'] >= 80)->values()->all();
+        $groups['near_mastery_topics'] = $eligibleTopics->filter(fn ($row) => $row['accuracy_percentage'] >= 70 && $row['accuracy_percentage'] < 80)->values()->all();
+
+        $topicById = $topics->keyBy('id');
+        $groups['hidden_weak_subtopics'] = $subtopics->filter(function ($subtopic) use ($topicById) {
+            $parent = $topicById->get($subtopic['topic_id']);
+            return $parent
+                && $parent['attempted_questions'] >= self::MIN_SAMPLE
+                && $parent['accuracy_percentage'] >= 70
+                && $subtopic['attempted_questions'] >= self::MIN_SAMPLE
+                && $subtopic['accuracy_percentage'] < 50;
+        })->values()->all();
+
+        $groups['course_coverage'] = $groups['course'];
+        $groups['chapter_coverage'] = $groups['chapter'];
+        $groups['untouched_topics'] = $topics->filter(fn ($row) => $row['attempted_questions'] === 0 && $row['available_questions'] > 0)->values()->all();
+        $groups['untouched_subtopics'] = $subtopics->filter(fn ($row) => $row['attempted_questions'] === 0 && $row['available_questions'] > 0)->values()->all();
+
+        return $groups;
+    }
+
+    private function buildBloomInsights($latestByQuestion): array
+    {
+        $levels = [];
+        foreach ($latestByQuestion as $answer) {
+            $level = $this->normalizeBloom($answer->bloom_level);
+            if (!$level) {
+                continue;
+            }
+            $levels[$level] ??= ['level' => $level, 'attempted_questions' => 0, 'correct' => 0];
+            $levels[$level]['attempted_questions']++;
+            $levels[$level]['correct'] += (bool) $answer->is_correct ? 1 : 0;
+        }
+        foreach ($levels as &$row) {
+            $row['accuracy_percentage'] = $this->percentage($row['correct'], $row['attempted_questions']);
+            $row['sample_status'] = $row['attempted_questions'] >= self::MIN_SAMPLE ? 'sufficient_data' : 'insufficient_data';
+        }
+        unset($row);
+        $ordered = collect($levels)->sortBy(fn ($row) => array_search($row['level'], self::BLOOM_ORDER, true))->values();
+        $eligible = $ordered->filter(fn ($row) => $row['attempted_questions'] >= self::MIN_SAMPLE);
+        $strongest = $eligible->sortByDesc('accuracy_percentage')->first();
+        $weakest = $eligible->sortBy('accuracy_percentage')->first();
+        $remember = $eligible->firstWhere('level', 'remember');
+        $analyze = $eligible->firstWhere('level', 'analyze');
+        $masteredLevels = $eligible->filter(fn ($row) => $row['accuracy_percentage'] >= 70);
+        $highestMastered = $masteredLevels->last();
+        $nextLevel = null;
+        if ($highestMastered) {
+            $index = array_search($highestMastered['level'], self::BLOOM_ORDER, true);
+            $nextLevel = self::BLOOM_ORDER[$index + 1] ?? null;
+        }
+
+        return [
+            'by_level' => $ordered->all(),
+            'strongest_level' => $strongest,
+            'weakest_level' => $weakest,
+            'memorizer_pattern' => $remember && $analyze && $remember['accuracy_percentage'] >= 80 && $analyze['accuracy_percentage'] < 50,
+            'highest_level_mastered' => $highestMastered['level'] ?? null,
+            'next_level_to_practice' => $nextLevel,
+        ];
+    }
+
+    private function buildDifficultyInsights($latestByQuestion): array
+    {
+        $levels = [];
+        foreach ($latestByQuestion as $answer) {
+            $level = $this->normalizeDifficulty($answer->difficulty ?: $answer->difficulty_level);
+            if (!$level) {
+                continue;
+            }
+            $levels[$level] ??= ['level' => $level, 'attempted_questions' => 0, 'correct' => 0];
+            $levels[$level]['attempted_questions']++;
+            $levels[$level]['correct'] += (bool) $answer->is_correct ? 1 : 0;
+        }
+        foreach ($levels as &$row) {
+            $row['accuracy_percentage'] = $this->percentage($row['correct'], $row['attempted_questions']);
+            $row['sample_status'] = $row['attempted_questions'] >= self::MIN_SAMPLE ? 'sufficient_data' : 'insufficient_data';
+        }
+        unset($row);
+        $ordered = collect($levels)->sortBy(fn ($row) => array_search($row['level'], self::DIFFICULTY_ORDER, true))->values();
+        $eligible = $ordered->filter(fn ($row) => $row['attempted_questions'] >= self::MIN_SAMPLE);
+        $comfort = $eligible->filter(fn ($row) => $row['accuracy_percentage'] >= 70)->last();
+        $next = null;
+        if ($comfort) {
+            $index = array_search($comfort['level'], self::DIFFICULTY_ORDER, true);
+            if ($comfort['accuracy_percentage'] >= 80) {
+                $next = self::DIFFICULTY_ORDER[$index + 1] ?? $comfort['level'];
+            } else {
+                $next = $comfort['level'];
+            }
+        } else {
+            $lowest = $eligible->first();
+            if ($lowest && $lowest['accuracy_percentage'] < 50) {
+                $index = array_search($lowest['level'], self::DIFFICULTY_ORDER, true);
+                $next = self::DIFFICULTY_ORDER[max(0, $index - 1)] ?? null;
+            }
+        }
+
+        return [
+            'by_level' => $ordered->all(),
+            'comfort_level' => $comfort['level'] ?? null,
+            'recommended_next_difficulty' => $next,
+        ];
+    }
+
+    private function buildMistakeInsights($events, $eventsByQuestion, array $labels): array
+    {
+        $fixed = 0;
+        $forgotten = 0;
+        $notRetried = 0;
+        $repeated = 0;
+        $hotspots = [];
+        foreach ($eventsByQuestion as $questionId => $rows) {
+            $ordered = $rows->sortBy([['event_at', 'asc'], ['id', 'asc']])->values();
+            $wrongCount = $ordered->filter(fn ($row) => !(bool) $row->is_correct)->count();
+            $latest = $ordered->last();
+            $hadWrong = false;
+            $hadCorrect = false;
+            foreach ($ordered as $row) {
+                if ((bool) $row->is_correct) {
+                    if ($hadWrong) {
+                        $hadCorrect = true;
+                    }
+                } else {
+                    if ($hadCorrect) {
+                        $forgotten++;
+                        break;
+                    }
+                    $hadWrong = true;
+                }
+            }
+            if ($hadWrong && (bool) $latest->is_correct) {
+                $fixed++;
+            }
+            if (!(bool) $latest->is_correct && $ordered->count() === 1) {
+                $notRetried++;
+            }
+            if (!(bool) $latest->is_correct && $wrongCount >= 2) {
+                $repeated++;
+            }
+            if (!(bool) $latest->is_correct && $latest->topic_id) {
+                $topicId = (int) $latest->topic_id;
+                $hotspots[$topicId] ??= [
+                    'topic_id' => $topicId,
+                    'topic_name' => $labels['topic'][$topicId] ?? 'Unnamed',
+                    'latest_wrong_questions' => 0,
+                ];
+                $hotspots[$topicId]['latest_wrong_questions']++;
+            }
+        }
+
+        return [
+            'fixed_mistake_questions' => $fixed,
+            'forgotten_questions' => $forgotten,
+            'not_retried_questions' => $notRetried,
+            'repeated_miss_questions' => $repeated,
+            'mistake_hotspots' => collect($hotspots)->sortByDesc('latest_wrong_questions')->take(10)->values()->all(),
+            'latest_wrong_question_count' => $eventsByQuestion->filter(fn ($rows) => !(bool) $rows->sortByDesc('event_at')->first()->is_correct)->count(),
+        ];
+    }
+
+    private function buildProgressInsights($events, $eventsByQuestion, $latestByQuestion, array $labels): array
+    {
+        $weekly = $this->accuracyTrend($events, 'week');
+        $monthly = $this->accuracyTrend($events, 'month');
+        $firstLatest = [];
+        foreach ($eventsByQuestion as $questionId => $rows) {
+            $ordered = $rows->sortBy([['event_at', 'asc'], ['id', 'asc']])->values();
+            $firstLatest[$questionId] = ['first' => $ordered->first(), 'latest' => $ordered->last()];
+        }
+        $firstCorrect = collect($firstLatest)->filter(fn ($r) => (bool) $r['first']->is_correct)->count();
+        $latestCorrect = $latestByQuestion->filter(fn ($r) => (bool) $r->is_correct)->count();
+        $topicChanges = [];
+        foreach ($firstLatest as $pair) {
+            $topicId = $pair['latest']->topic_id;
+            if (!$topicId) {
+                continue;
+            }
+            $topicId = (int) $topicId;
+            $topicChanges[$topicId] ??= ['topic_id' => $topicId, 'topic_name' => $labels['topic'][$topicId] ?? 'Unnamed', 'first_correct' => 0, 'latest_correct' => 0, 'questions' => 0];
+            $topicChanges[$topicId]['questions']++;
+            $topicChanges[$topicId]['first_correct'] += (bool) $pair['first']->is_correct ? 1 : 0;
+            $topicChanges[$topicId]['latest_correct'] += (bool) $pair['latest']->is_correct ? 1 : 0;
+        }
+        $topicChanges = collect($topicChanges)->map(function ($row) {
+            $row['first_accuracy'] = $this->percentage($row['first_correct'], $row['questions']);
+            $row['latest_accuracy'] = $this->percentage($row['latest_correct'], $row['questions']);
+            $row['change_percentage_points'] = round($row['latest_accuracy'] - $row['first_accuracy'], 1);
+            return $row;
+        })->filter(fn ($row) => $row['questions'] >= self::MIN_SAMPLE)->values();
+
+        $now = Carbon::now(self::TIMEZONE);
+        $notRevised = $latestByQuestion->filter(function ($row) use ($now) {
+            return $row->event_at && Carbon::parse($row->event_at, self::TIMEZONE)->lt($now->copy()->subDays(14));
+        })->count();
+
+        $weeklyCounts = $events->groupBy(fn ($row) => Carbon::parse($row->event_at, self::TIMEZONE)->startOfWeek()->toDateString())
+            ->map(fn ($rows) => $rows->pluck('question_id')->unique()->count())
+            ->sortKeys();
+
+        return [
+            'weekly_accuracy' => $weekly,
+            'monthly_accuracy' => $monthly,
+            'since_first_attempt_change_percentage_points' => $firstLatest
+                ? round((($latestCorrect / count($firstLatest)) - ($firstCorrect / count($firstLatest))) * 100, 1) : null,
+            'most_improved_topics' => $topicChanges->sortByDesc('change_percentage_points')->take(5)->values()->all(),
+            'declining_topics' => $topicChanges->sortBy('change_percentage_points')->take(5)->values()->all(),
+            'not_revised_in_14_days_questions' => $notRevised,
+            'questions_per_week' => $weeklyCounts->map(fn ($count, $week) => ['week_start' => $week, 'distinct_questions' => $count])->values()->all(),
+        ];
+    }
+
+    private function accuracyTrend($events, string $period): array
+    {
+        $buckets = [];
+        foreach ($events as $event) {
+            $date = Carbon::parse($event->event_at, self::TIMEZONE);
+            $key = $period === 'week' ? $date->copy()->startOfWeek()->toDateString() : $date->copy()->startOfMonth()->toDateString();
+            $buckets[$key][$event->question_id] = $event;
+        }
+        ksort($buckets);
+        $result = [];
+        foreach ($buckets as $key => $questions) {
+            $correct = collect($questions)->filter(fn ($row) => (bool) $row->is_correct)->count();
+            $result[] = [
+                'period_start' => $key,
+                'distinct_questions' => count($questions),
+                'accuracy_percentage' => $this->percentage($correct, count($questions)),
+            ];
+        }
+        return $result;
+    }
+
+    private function buildHabitsAndTime($events, array $labels): array
+    {
+        $today = Carbon::now(self::TIMEZONE)->startOfDay();
+        $activeDates = $events->map(fn ($row) => Carbon::parse($row->event_at, self::TIMEZONE)->toDateString())->unique()->sort()->values();
+        $activeSet = array_fill_keys($activeDates->all(), true);
+        $streak = 0;
+        $cursor = $today->copy();
+        if (!isset($activeSet[$cursor->toDateString()])) {
+            $cursor->subDay();
+        }
+        while (isset($activeSet[$cursor->toDateString()])) {
+            $streak++;
+            $cursor->subDay();
+        }
+        $last7 = $activeDates->filter(fn ($date) => Carbon::parse($date, self::TIMEZONE)->gte($today->copy()->subDays(6)))->count();
+        $last30 = $activeDates->filter(fn ($date) => Carbon::parse($date, self::TIMEZONE)->gte($today->copy()->subDays(29)))->count();
+
+        $timed = $events->filter(fn ($row) => (int) ($row->time_taken_seconds ?? 0) > 0);
+        $times = $timed->pluck('time_taken_seconds')->map(fn ($v) => (int) $v)->sort()->values();
+        $median = null;
+        if ($times->count()) {
+            $middle = (int) floor(($times->count() - 1) / 2);
+            $median = $times->count() % 2 ? $times[$middle] : ($times[$middle] + $times[$middle + 1]) / 2;
+        }
+        $slowCorrect = $median !== null ? $timed->filter(fn ($row) => (bool) $row->is_correct && $row->time_taken_seconds > $median)->count() : 0;
+        $fastWrong = $median !== null ? $timed->filter(fn ($row) => !(bool) $row->is_correct && $row->time_taken_seconds < $median)->count() : 0;
+        $likelyGuess = $timed->filter(fn ($row) => (int) $row->time_taken_seconds <= 3)->count();
+        $courseSeconds = [];
+        foreach ($timed as $row) {
+            if (!$row->course_id) {
+                continue;
+            }
+            $courseId = (int) $row->course_id;
+            $courseSeconds[$courseId] ??= ['course_id' => $courseId, 'course_name' => $labels['course'][$courseId] ?? 'Unnamed', 'seconds' => 0];
+            $courseSeconds[$courseId]['seconds'] += (int) $row->time_taken_seconds;
+        }
+        $totalSeconds = $timed->sum(fn ($row) => (int) $row->time_taken_seconds);
+        foreach ($courseSeconds as &$row) {
+            $row['time_share_percentage'] = $totalSeconds > 0 ? round(($row['seconds'] / $totalSeconds) * 100, 1) : null;
+        }
+        unset($row);
+
+        return [
+            'active_dates' => $activeDates->all(),
+            'current_streak_days' => $streak,
+            'active_days_last_7_days' => $last7,
+            'active_days_last_30_days' => $last30,
+            'time' => [
+                'timed_answer_events' => $timed->count(),
+                'average_seconds_per_question' => $timed->count() > 0 ? round($totalSeconds / $timed->count(), 1) : null,
+                'median_seconds_per_question' => $median !== null ? round($median, 1) : null,
+                'slow_but_correct_count' => $slowCorrect,
+                'fast_but_wrong_count' => $fastWrong,
+                'likely_guess_heuristic_count' => $likelyGuess,
+                'likely_guess_threshold_seconds' => 3,
+                'time_by_course' => collect($courseSeconds)->sortByDesc('seconds')->values()->all(),
+            ],
+        ];
+    }
+
+    private function buildStudyPlanInsights(int $studentId, array $activeDates): array
+    {
+        $plan = DB::table('study_plans')
+            ->where('student_id', $studentId)
+            ->where('status', 'active')
+            ->orderByDesc('created_at')
+            ->first();
+        if (!$plan) {
+            return ['status' => 'no_active_plan'];
+        }
+
+        $tasks = DB::table('study_plan_tasks')->where('study_plan_id', $plan->id)->get();
+        $total = $tasks->count();
+        $completed = $tasks->where('status', 'completed')->count();
+        $remaining = max(0, $total - $completed);
+        $today = Carbon::now(self::TIMEZONE)->startOfDay();
+        $overdue = $tasks->filter(function ($task) use ($today) {
+            return $task->scheduled_date
+                && Carbon::parse($task->scheduled_date, self::TIMEZONE)->lt($today)
+                && $task->status !== 'completed';
+        })->count();
+        $examDate = $plan->exam_date ? Carbon::parse($plan->exam_date, self::TIMEZONE)->startOfDay() : null;
+        $daysLeft = $examDate && $examDate->gte($today) ? max(1, $today->diffInDays($examDate)) : null;
+        $dailyTarget = $daysLeft ? (int) ceil($remaining / $daysLeft) : null;
+        $recentActiveDays = collect($activeDates)->filter(fn ($date) => Carbon::parse($date, self::TIMEZONE)->gte($today->copy()->subDays(29)))->count();
+        $recentCompleted = $tasks->filter(function ($task) use ($today) {
+            return $task->status === 'completed' && $task->completed_at
+                && Carbon::parse($task->completed_at, self::TIMEZONE)->gte($today->copy()->subDays(6));
+        })->count();
+        $dailyPace = $recentCompleted / 7;
+        $finishDays = $recentActiveDays >= 7 && $dailyPace > 0 ? (int) ceil($remaining / $dailyPace) : null;
+
+        $dueThroughToday = $tasks->filter(fn ($task) => $task->scheduled_date && Carbon::parse($task->scheduled_date, self::TIMEZONE)->lte($today))->count();
+        $completedThroughToday = $tasks->filter(fn ($task) => $task->status === 'completed' && $task->completed_at
+            && Carbon::parse($task->completed_at, self::TIMEZONE)->lte($today->copy()->endOfDay()))->count();
+
+        return [
+            'status' => 'active',
+            'plan_id' => (int) $plan->id,
+            'completion_percentage' => $total > 0 ? round(($completed / $total) * 100, 1) : null,
+            'completed_tasks' => $completed,
+            'total_tasks' => $total,
+            'remaining_tasks' => $remaining,
+            'overdue_tasks' => $overdue,
+            'tasks_ahead_or_behind_due_count' => $completedThroughToday - $dueThroughToday,
+            'days_until_exam' => $daysLeft,
+            'daily_target_tasks' => $dailyTarget,
+            'estimated_finish_in_days' => $finishDays,
+            'finish_estimate_status' => $finishDays === null ? 'insufficient_recent_activity' : 'estimate',
+        ];
+    }
+
+    private function buildNextActions(array $groups): array
+    {
+        return collect($groups['topic'])
+            ->filter(fn ($row) => $row['attempted_questions'] >= self::MIN_SAMPLE && $row['accuracy_percentage'] < 80)
+            ->sortBy('accuracy_percentage')
+            ->take(3)
+            ->map(fn ($row) => [
+                'topic_id' => $row['id'],
+                'topic_name' => $row['name'],
+                'mastery_percentage' => $row['accuracy_percentage'],
+                'coverage_percentage' => $row['coverage_percentage'],
+                'reason' => 'Low latest-attempt mastery; blueprint weighting is not yet verified for prioritization.',
+            ])->values()->all();
+    }
+
+    private function coverage(int $attempted, int $available): array
+    {
+        return [
+            'attempted_questions' => $attempted,
+            'available_questions' => $available,
+            'coverage_percentage' => $this->percentage($attempted, $available),
+            'status' => $available > 0 ? 'available' : 'no_available_questions',
+        ];
+    }
+
+    private function percentage(int|float $numerator, int|float $denominator): ?float
+    {
+        return $denominator > 0 ? round(($numerator / $denominator) * 100, 1) : null;
+    }
+
+    private function normalizeBloom(?string $value): ?string
+    {
+        $value = strtolower(trim((string) $value));
+        $map = [
+            'remembering' => 'remember',
+            'knowledge' => 'remember',
+            'comprehension' => 'understand',
+            'understanding' => 'understand',
+            'application' => 'apply',
+            'analysis' => 'analyze',
+            'evaluation' => 'evaluate',
+            'creation' => 'create',
+            'synthesis' => 'create',
+        ];
+        $value = $map[$value] ?? $value;
+        return in_array($value, self::BLOOM_ORDER, true) ? $value : null;
+    }
+
+    private function normalizeDifficulty(?string $value): ?string
+    {
+        $value = strtolower(trim((string) $value));
+        $map = [
+            'very easy' => 'easy',
+            'very_easy' => 'easy',
+            'easy' => 'easy',
+            'medium' => 'medium',
+            'moderate' => 'medium',
+            'hard' => 'hard',
+            'difficult' => 'hard',
+            'very hard' => 'hard',
+            'very_hard' => 'hard',
+        ];
+        return $map[$value] ?? null;
+    }
+}
