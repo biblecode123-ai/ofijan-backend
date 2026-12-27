@@ -101,8 +101,15 @@ class PlatformStatsServiceTest extends TestCase
     public function test_public_department_counts_match_visible_platform_exam_inventory(): void
     {
         $category = $this->category('department-inventory-active');
+        $collegeId = (int) DB::table('colleges')->insertGetId([
+            'name' => 'Inventory Test College',
+            'abbreviation' => 'ITC',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
         $departmentId = (int) DB::table('departments')->insertGetId([
             'name' => 'Inventory Test Department',
+            'college_id' => $collegeId,
             'exam_category_id' => $category,
             'created_at' => now(),
             'updated_at' => now(),
