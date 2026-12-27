@@ -170,4 +170,67 @@ class StudentLearningInsightsTest extends TestCase
         }
     }
 
+
+    public function test_mock_breakdown_uses_only_completed_test_mode_non_real_exam_attempts(): void
+    {
+        $student = User::factory()->student()->create();
+        $creator = User::factory()->admin()->create();
+        $category = ExamCategory::factory()->create(['is_real_exam' => false, 'name' => 'Mock Tests']);
+        $modeId = (int) DB::table('exam_modes')->insertGetId([
+            'name' => 'test',
+            'description' => 'Timed mock test mode',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $courseId = (int) DB::table('courses')->insertGetId([
+            'code' => 'MOCK-101',
+            'name' => 'Mock Course',
+            'slug' => 'mock-course',
+            'is_active' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $exam = Exam::factory()->create([
+            'created_by' => $creator->id,
+            'category_id' => $category->id,
+            'course_id' => $courseId,
+        ]);
+        $attempt = ExamAttempt::factory()->create([
+            'user_id' => $student->id,
+            'exam_id' => $exam->id,
+            'exam_mode_id' => $modeId,
+            'status' => 'completed',
+            'total_questions' => 1,
+            'completed_at' => now(),
+        ]);
+        $questionId = (int) DB::table('questions')->insertGetId([
+            'exam_id' => $exam->id,
+            'course_id' => $courseId,
+            'question_text' => 'Mock breakdown question',
+            'question_type' => 'multiple_choice',
+            'bloom_level' => 'remember',
+            'created_by' => $creator->id,
+            'approved' => true,
+            'points' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('student_answers')->insert([
+            'attempt_id' => $attempt->id,
+            'question_id' => $questionId,
+            'is_correct' => true,
+            'answered_at' => now(),
+            'first_answered_at' => now(),
+            'time_taken_seconds' => 30,
+        ]);
+
+        $this->actingAs($student, 'sanctum')
+            ->getJson('/api/v1/student/learning-insights')
+            ->assertOk()
+            ->assertJsonPath('data.mock_exams.status', 'available')
+            ->assertJsonPath('data.mock_exams.attempts_count', 1)
+            ->assertJsonPath('data.mock_exams.attempts.0.by_course.0.course_name', 'Mock Course')
+            ->assertJsonPath('data.mock_exams.attempts.0.by_bloom_level.0.level', 'remember');
+    }
+
 }
