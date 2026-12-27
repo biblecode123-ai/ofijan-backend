@@ -89,6 +89,29 @@ class QuestionQualitySummaryTest extends TestCase
         $this->assertSame(4, $s['verification']['unverified_answer']);
     }
 
+    public function test_missing_difficulty_and_bloom_tags_are_counted_and_drillable(): void
+    {
+        DB::table('questions')->where('id', $this->q['noanswer'])->update([
+            'difficulty' => null,
+            'bloom_level' => null,
+        ]);
+
+        $summary = $this->summary(['department_id' => 7]);
+        $this->assertGreaterThanOrEqual(1, $summary['completeness']['missing_difficulty']);
+        $this->assertGreaterThanOrEqual(1, $summary['completeness']['missing_bloom_level']);
+
+        $missingBloom = app(QuestionQualitySummaryService::class)->questions(
+            ['department_id' => 7],
+            'missing_bloom_level',
+            1,
+            25
+        );
+        $this->assertContains($this->q['noanswer'], array_column($missingBloom['data'], 'id'));
+        $row = collect($missingBloom['data'])->firstWhere('id', $this->q['noanswer']);
+        $this->assertNull($row['bloom_level']);
+        $this->assertNull($row['difficulty']);
+    }
+
     public function test_global_summary_includes_every_department(): void
     {
         $this->assertSame(6, $this->summary()['total']);
