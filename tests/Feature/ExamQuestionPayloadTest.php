@@ -240,7 +240,8 @@ class ExamQuestionPayloadTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        $this->assertStringNotContainsString('is_correct', $body);
-        $this->assertStringNotContainsString('"answer"', $body);
+        foreach (['is_correct', '"answer"', 'explanation', 'correct_answer', 'multiple_correct'] as $leak) {
+            $this->assertStringNotContainsString($leak, $body, "Student question payload must not contain {$leak}");
+        }
     }
 }
