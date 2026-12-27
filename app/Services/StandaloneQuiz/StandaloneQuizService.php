@@ -184,10 +184,16 @@ class StandaloneQuizService
                 'selected_option_ids' => $normalizedSelected,
                 'answer_text' => $normalizedText,
                 'answered_at' => $now,
-                'first_answered_at' => $existing?->first_answered_at ?? $existing?->answered_at ?? $now,
-                'answer_change_count' => (int) ($existing?->answer_change_count ?? 0) + ($changed ? 1 : 0),
-                'time_taken_seconds' => $timeTakenSeconds ?? $existing?->time_taken_seconds,
             ];
+            if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'first_answered_at')) {
+                $values['first_answered_at'] = $existing?->first_answered_at ?? $existing?->answered_at ?? $now;
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'answer_change_count')) {
+                $values['answer_change_count'] = (int) ($existing?->answer_change_count ?? 0) + ($changed ? 1 : 0);
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'time_taken_seconds')) {
+                $values['time_taken_seconds'] = $timeTakenSeconds ?? $existing?->time_taken_seconds;
+            }
             if (StandaloneQuizContent::proSupported()) {
                 $values['answer_pairs'] = $normalizedPairs;
             }
@@ -306,14 +312,20 @@ class StandaloneQuizService
                     'is_correct' => $isCorrect,
                     'points_awarded' => $points,
                     'answered_at' => $now,
-                    'first_answered_at' => $existingAnswer?->first_answered_at ?? $existingAnswer?->answered_at ?? $now,
-                    'answer_change_count' => (int) ($existingAnswer?->answer_change_count ?? 0) + ($changed ? 1 : 0),
-                    'time_taken_seconds' => array_key_exists('time_taken_seconds', $answer)
-                        ? max(0, (int) $answer['time_taken_seconds'])
-                        : $existingAnswer?->time_taken_seconds,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
+                if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'first_answered_at')) {
+                    $row['first_answered_at'] = $existingAnswer?->first_answered_at ?? $existingAnswer?->answered_at ?? $now;
+                }
+                if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'answer_change_count')) {
+                    $row['answer_change_count'] = (int) ($existingAnswer?->answer_change_count ?? 0) + ($changed ? 1 : 0);
+                }
+                if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'time_taken_seconds')) {
+                    $row['time_taken_seconds'] = array_key_exists('time_taken_seconds', $answer)
+                        ? max(0, (int) $answer['time_taken_seconds'])
+                        : $existingAnswer?->time_taken_seconds;
+                }
                 if (StandaloneQuizContent::proSupported()) $row['answer_pairs'] = $normalizedPairs;
                 $answerRows[] = $row;
             }
