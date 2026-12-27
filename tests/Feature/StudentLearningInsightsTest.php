@@ -86,6 +86,8 @@ class StudentLearningInsightsTest extends TestCase
                 'answered_at' => now()->subMinutes(10),
                 'first_answered_at' => now()->subMinutes(10),
                 'time_taken_seconds' => 20,
+                'created_at' => now()->subMinutes(10),
+                'updated_at' => now()->subMinutes(10),
             ]);
         }
 
@@ -100,6 +102,8 @@ class StudentLearningInsightsTest extends TestCase
             'answered_at' => now(),
             'first_answered_at' => now(),
             'time_taken_seconds' => 25,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         $response = $this->actingAs($student, 'sanctum')
