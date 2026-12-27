@@ -1063,6 +1063,7 @@ class StudentLearningInsightsService
         $byAttempt = [];
         foreach ($breakdownRows as $row) {
             $attemptId = (int) $row->attempt_id;
+            $byAttempt[$attemptId] ??= ['by_course' => [], 'by_bloom_level' => [], 'by_course_and_bloom' => []];
             $attempted = (int) $row->attempted_questions;
             $correct = (int) $row->correct_questions;
             $bloomLevel = $this->normalizeBloom($row->bloom_level);
@@ -1114,15 +1115,15 @@ class StudentLearningInsightsService
             $correct = (int) ($overall->correct_questions ?? 0);
             $details = $byAttempt[$attemptId] ?? ['by_course' => [], 'by_bloom_level' => [], 'by_course_and_bloom' => []];
 
-            foreach ($details['by_course'] ?? [] as &$course) {
+            foreach ($details['by_course'] as &$course) {
                 $course['accuracy_percentage'] = $this->percentage($course['correct_questions'], $course['attempted_questions']);
             }
             unset($course);
-            foreach ($details['by_bloom_level'] ?? [] as &$level) {
+            foreach ($details['by_bloom_level'] as &$level) {
                 $level['accuracy_percentage'] = $this->percentage($level['correct_questions'], $level['attempted_questions']);
             }
             unset($level);
-            foreach ($details['by_course_and_bloom'] ?? [] as &$course) {
+            foreach ($details['by_course_and_bloom'] as &$course) {
                 foreach ($course['levels'] as &$level) {
                     $level['accuracy_percentage'] = $this->percentage($level['correct_questions'], $level['attempted_questions']);
                 }
@@ -1141,9 +1142,9 @@ class StudentLearningInsightsService
                 'correct_questions' => $correct,
                 'accuracy_percentage' => $this->percentage($correct, $attempted),
                 'time_taken_seconds' => $attempt->time_taken ? (int) $attempt->time_taken : null,
-                'by_course' => array_values($details['by_course'] ?? []),
-                'by_bloom_level' => array_values($details['by_bloom_level'] ?? []),
-                'by_course_and_bloom' => array_values($details['by_course_and_bloom'] ?? []),
+                'by_course' => array_values($details['by_course']),
+                'by_bloom_level' => array_values($details['by_bloom_level']),
+                'by_course_and_bloom' => array_values($details['by_course_and_bloom']),
             ];
         }
 
