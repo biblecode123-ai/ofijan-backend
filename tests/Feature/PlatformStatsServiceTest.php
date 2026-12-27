@@ -100,7 +100,7 @@ class PlatformStatsServiceTest extends TestCase
 
     public function test_public_department_counts_match_visible_platform_exam_inventory(): void
     {
-        $category = $this->category('department-inventory-active');
+        $category = $this->category('department-inventory-active', ['id' => 5]);
         $collegeId = (int) DB::table('colleges')->insertGetId([
             'name' => 'Inventory Test College',
             'abbreviation' => 'ITC',
@@ -131,6 +131,7 @@ class PlatformStatsServiceTest extends TestCase
         $this->assertNotNull($row);
         $this->assertSame(3, $row['exams_count']);
         $this->assertSame(3, app(PlatformStatsService::class)->getVisibleExamCountsByDepartment()[$departmentId]);
+        $this->assertSame(1, app(PlatformStatsService::class)->getStats()['exit_exam_departments']);
     }
 
     public function test_question_inventory_counts_real_linked_records_without_approval_filter_and_excludes_ineligible_exams(): void
