@@ -73,4 +73,4 @@ The question drilldown supports `missing_difficulty`, `missing_bloom_level`, and
 - No new generic `quiz_sessions`, `question_attempts`, `blueprint_weights`, or duplicate note tables were introduced in this capture work.
 - Existing exam/standalone attempt and answer tables remain the source of truth.
 - Apply migrations in the normal controlled release sequence; do not deploy application code to production as part of this branch work.
-- Run backend feature tests and frontend tests/lint/build before merge. These checks have not yet been executed for this implementation.
+- Run backend feature tests, CMS tests/lint/build, and frontend tests/lint/build before merge. A Vercel preview build at frontend commit `70b4c9f` compiled but failed TypeScript checks for the finish response type and homepage sample contract; both were corrected in `067c17d`, but a newer preview build was not available at the last check. Backend/CMS tests and frontend unit tests/lint remain unrun.
