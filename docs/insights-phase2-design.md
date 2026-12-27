@@ -1,0 +1,127 @@
+# Student Learning Insights — Phase 2 Design
+
+**Status:** Phase 2 design and implementation contract  
+**Date:** 2026-12-27  
+**Branch:** `feature/student-insights`  
+**Scope:** Insight calculations and student-facing read APIs. No production data, migrations, merge, or deployment.
+
+## 1. Phase 2 outcome
+
+Turn captured answer, timing, curriculum, blueprint, and study-plan data into reliable explanations and next actions for the student. Phase 2 does not replace the existing performance/mastery APIs. It introduces a clearly versioned learning-insights contract and reuses existing source tables.
+
+The 100-insight CSV is the feature inventory. Phase 2 includes the rows explicitly marked Phase 2. Phase 1 rows remain dependencies; Phase 3 rows are not pulled forward.
+
+## 2. Source-of-truth mapping
+
+| Insight input | Existing source | Rule |
+|---|---|---|
+| Student identity | authenticated Sanctum user | Never accept a student_id from a student request. |
+| Exam answers | `student_answers` joined to `exam_attempts` | Keep attempt history; exclude deleted answers and ungraded/unanswered rows. |
+| Curriculum | `questions`, `question_curriculum_mappings`, courses/chapters/topics/`sub_topics` | Use approved canonical mappings; do not double-count the same question within one curriculum node. |
+| Bloom and difficulty | `questions.bloom_level`, `questions.difficulty` / `difficulty_level` | Normalize known values; unknown/unset values are reported as unclassified, never silently assigned. |
+| Blueprint | active published `blueprints` and their theme/course weights | Use the active blueprint for the student's department. Do not invent weights or silently renormalize an invalid blueprint. |
+| Study plan | `study_plans`, `study_plan_targets`, `study_plan_tasks` | Use the student's own active plan. Do not create a second goals/plans table. |
+| Study activity/time | captured answer timing and existing daily/session analytics | Use only measured time. Do not infer time from page views or session duration when it is absent. |
+| Peer comparison | de-identified completed answer aggregates | Suppress peer comparisons until at least 20 eligible students contribute to the comparison group. |
+
+Standalone quiz questions are not automatically included in curriculum mastery: their separate question IDs do not guarantee a canonical question/curriculum mapping. Include them only after a verified mapping exists. Do not fabricate historical per-question attempts from aggregate scores.
+
+## 3. Calculation contract
+
+### 3.1 Mastery and coverage
+
+- Mastery is based on the **latest graded attempt for each distinct canonical question**, not every retry counted as a separate question.
+- A topic/subtopic is classifiable only after 10 distinct graded questions. Below 10, return `insufficient_data` and the observed sample size.
+- Mastery bands: below 50% = `weak`; 50% to below 80% = `improving`; 80% or higher = `strong`.
+- A topic is `mastered` at 80% or higher with at least 10 distinct graded questions. `near_mastery` is 70% to below 80% with at least 10.
+- Hidden weakness: a topic at 70% or higher with a subtopic below 50%; each subtopic must independently have at least 10 distinct graded questions before it is labelled weak.
+- Coverage = distinct attempted published questions / distinct available published questions in the same scope. Return numerator and denominator alongside the percentage. A zero denominator returns null percentage and `no_available_questions`, never divide by zero.
+- Untouched subtopics are published subtopics with eligible published questions and zero distinct attempted questions.
+- Chapter coverage uses the same numerator/denominator rule at chapter scope.
+- Strongest/weakest lists are ordered by mastery, then sample size; do not label an under-sampled topic as strongest or weakest.
+
+### 3.2 Bloom and difficulty
+
+- Bloom accuracy uses latest graded attempt per distinct question and excludes unknown Bloom labels from level comparisons.
+- Strongest Bloom level requires at least 10 distinct questions at that level.
+- Memorizer pattern is a descriptive flag only when Remember is at least 80%, Analyze is below 50%, and both levels have at least 10 distinct questions. It is not a diagnosis.
+- Next Bloom level is the next ordered level above the highest level with at least 70% mastery and 10 distinct questions; if no valid next level exists, return null.
+- Difficulty insights use normalized Easy/Medium/Hard labels only. Do not mix the old all-attempt `QuestionStat` difficulty index with student mastery.
+- Comfort level is the highest difficulty with at least 70% accuracy and 10 distinct questions.
+- Next difficulty: move up only when current level is at least 80% with 10 distinct questions; move down only below 50% with 10; otherwise keep the current level.
+- Difficulty recommendations are advisory and must not hide content or change access entitlements.
+
+### 3.3 Mistakes and progress
+
+- Mistake history uses attempt-level answer rows. A mistake is fixed only when a later graded attempt on the same canonical question is correct; a forgotten answer is a later incorrect attempt after an earlier correct attempt.
+- Not retried means the latest graded answer is incorrect and there is no later graded attempt for that question.
+- Repeated miss means at least two distinct graded attempts are incorrect and no later correct attempt has fixed the question.
+- Mistake hotspots are ordered by wrong latest-answer count, with attempted sample size visible.
+- Monthly trends compare calendar-month accuracy on latest-per-question observations in the selected period; do not imply causal improvement.
+- Since-first, most-improved, and declining-topic comparisons require at least 10 distinct graded questions in both comparison windows. Otherwise return insufficient data.
+- Not-revised-recently uses the last graded attempt timestamp and a 14-day threshold.
+- Questions-per-week counts distinct graded answer events, not page opens or unsubmitted selections.
+
+### 3.4 Study plan and habits
+
+- Plan completion = completed tasks / all non-cancelled tasks. Empty plans return null, not 0%.
+- Ahead/behind compares completed tasks with tasks due through the current local date in the Africa/Addis_Ababa timezone.
+- Daily target = remaining non-cancelled tasks / calendar days remaining until exam date. If no future exam date exists, return null.
+- Finish date is an estimate from remaining work divided by the student's recent completed-task pace; require at least 7 days of activity and label it an estimate.
+- Streak and active days use recorded activity dates in Africa/Addis_Ababa. Do not infer activity from an unsubmitted open quiz.
+- Time balance uses captured question time by course. If timing is missing, exclude it and return timing coverage.
+- Slow-but-correct / fast-but-wrong use the student's own median response time as the baseline and require at least 10 timed questions. Do not call a fast wrong answer a guess; the `likely_guess` label is a heuristic and must show its threshold and sample size.
+
+### 3.5 Peer and readiness metrics
+
+- Percentile, department average, hard-for-everyone, and pace-vs-peers are de-identified. Suppress when fewer than 20 eligible students contribute; never return peer IDs or individual answer histories.
+- Department average uses the student's current department and the same question/period cohort. University comparison is not part of Phase 2 unless the university cohort independently reaches 20.
+- Hard-for-everyone requires at least 20 eligible students and a question-level correct rate below 40%; display as a cohort observation, not proof that a question is unfair.
+- Plan pace vs peers compares completion percentage for comparable active plans; suppress under 20 students.
+- Biggest score gains uses `(1 - mastery) × blueprint course weight`; missing mastery is 0 only for a course with a valid published blueprint weight and eligible published questions. Always show coverage beside readiness.
+- Mock breakdown is limited to completed mock attempts with a valid course/Bloom mapping.
+- Last-week plan is a prioritized list of weak, high-weight and overdue targets. It must not promise an exam pass probability.
+- Invalid or missing blueprint weights produce `blueprint_unavailable`; do not silently redistribute weights.
+
+## 4. API shape
+
+Add student-only read endpoints under `auth:sanctum` and `role:student`:
+
+- `GET /api/v1/student/learning-insights/overview`
+- `GET /api/v1/student/learning-insights/mastery`
+- `GET /api/v1/student/learning-insights/coverage`
+- `GET /api/v1/student/learning-insights/bloom`
+- `GET /api/v1/student/learning-insights/difficulty`
+- `GET /api/v1/student/learning-insights/mistakes`
+- `GET /api/v1/student/learning-insights/progress`
+- `GET /api/v1/student/learning-insights/plan`
+- `GET /api/v1/student/learning-insights/next-actions`
+
+All responses include `calculated_at`, `period`, and `data_quality` metadata (eligible answer count, distinct question count, timing coverage, curriculum-tag coverage, and any suppressed metrics). Paginated lists use bounded `per_page` (maximum 50). Student ID is always derived from the authenticated user. Admin/teacher access remains on a separate, explicitly authorized route and is not added by this phase.
+
+## 5. Performance and consistency
+
+- Reuse query builders and aggregate in SQL where practical; avoid per-topic/per-question N+1 queries.
+- Cache only derived student-owned results with a short TTL and explicit invalidation/version key. Do not cache answer keys or peer-identifiable data.
+- All dates and week/month boundaries use `Africa/Addis_Ababa`.
+- Use deterministic ordering and explicit null states for insufficient data.
+- Never call readiness a pass probability.
+- Keep the legacy `StudentPerformanceService` and `MasteryEngineService` contracts unchanged until consumers are migrated and regression-tested.
+
+## 6. Implementation sequence
+
+1. Build a read-only data-access layer for canonical graded answers and published question-bank denominators.
+2. Implement mastery/coverage and Bloom/difficulty aggregations with unit/feature tests.
+3. Implement mistake lifecycle and progress comparisons from attempt history.
+4. Implement study-plan and habit calculations from existing records.
+5. Implement peer aggregates with k-anonymity threshold 20.
+6. Expose student-only APIs; add frontend sections after the API contract is stable.
+7. Update CMS only for blueprint/data-quality visibility needed to explain suppressed metrics; do not add duplicate content workflows.
+
+## 7. Explicit exclusions
+
+- No new `quiz_sessions`, `question_attempts`, `blueprint_weights`, `short_notes`, `note_events`, `student_goals`, or `question_reports` tables unless a later schema audit proves an unavoidable gap.
+- No migration/backfill that invents per-question history.
+- No production reads/writes, production migration, deployment, or merge.
+- Phase 3 features are not included.
+- Phase 2 is not complete until tests, API ownership/security checks, performance checks, and frontend/CMS regression checks pass.
