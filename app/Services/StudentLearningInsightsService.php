@@ -544,7 +544,7 @@ class StudentLearningInsightsService
         $monthly = $this->accuracyTrend($events, 'month');
         $firstLatest = [];
         foreach ($eventsByQuestion as $questionId => $rows) {
-            $ordered = $rows->sortBy([['event_at', 'asc'], ['id', 'asc']])->values();
+            $ordered = $rows->sortBy([['event_at', 'asc'], ['id', 'asc'], ['source_order', 'asc']])->values();
             $firstLatest[$questionId] = ['first' => $ordered->first(), 'latest' => $ordered->last()];
         }
         $firstCorrect = collect($firstLatest)->filter(fn ($r) => (bool) $r['first']->is_correct)->count();
