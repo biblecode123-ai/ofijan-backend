@@ -290,7 +290,12 @@ class StudentStandaloneQuizController extends Controller
 
     private function savedAnswerColumns(): array
     {
-        $columns = ['question_id', 'selected_option_ids', 'answer_text', 'time_taken_seconds', 'first_answered_at', 'answer_change_count'];
+        $columns = ['question_id', 'selected_option_ids', 'answer_text'];
+        foreach (['time_taken_seconds', 'first_answered_at', 'answer_change_count'] as $optional) {
+            if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', $optional)) {
+                $columns[] = $optional;
+            }
+        }
         if (\App\Services\StandaloneQuiz\StandaloneQuizContent::proSupported()) $columns[] = 'answer_pairs';
 
         return $columns;
