@@ -142,7 +142,7 @@ The implemented API is currently consolidated into one read-only endpoint rather
 ### Remaining gaps against the full Phase 2 inventory
 
 - The hard-question cohort count and same-department active-plan pace comparison have now been added with a minimum cohort of 20; both return aggregate values only.
-- Mock-exam course/Bloom breakdown is not implemented.
+- Mock-exam course/Bloom breakdown is implemented for the latest five completed `test`-mode attempts in non-real-exam categories, using approved canonical question mappings.
 - The consolidated endpoint currently returns all sections together; pagination/drill-down endpoints are not implemented.
 - Backend tests and CI are not verified: the latest GitHub Actions job failed before exposing any job steps or logs. A failure without runner logs cannot be interpreted as a passing test or as a code-level test failure.
 - Frontend preview build is in progress for the latest UI commit; lint and unit tests remain unverified.
@@ -163,3 +163,8 @@ The implemented API is currently consolidated into one read-only endpoint rather
 - Unknown/unset Bloom and assigned-difficulty labels are counted and exposed as unclassified rather than silently omitted.
 - UTC database timestamps are converted to `Africa/Addis_Ababa` before local-day, streak, revision, and completion calculations. Date-only schedule/exam fields are interpreted directly in the local timezone.
 - The timing UI displays the number of timed answers supporting behavioural indicators.
+
+
+### Mock-attempt classification
+
+The existing exam schema has no separate `mock` enum. For this insight, a mock attempt is conservatively defined as a completed `exam_attempts` record whose `exam_modes.name = 'test'` and whose `exam_categories.is_real_exam = false`. Real-exam mode/category attempts are excluded. Only approved canonical questions in the student's question-bank scope contribute to course/Bloom breakdowns. The API returns the latest five completed attempts.
