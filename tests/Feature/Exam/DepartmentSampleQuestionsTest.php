@@ -122,6 +122,24 @@ class DepartmentSampleQuestionsTest extends TestCase
         $this->getJson($this->url())->assertNotFound()->assertJsonMissingPath('data');
     }
 
+    public function test_holding_back_a_free_exam_does_not_open_premium_questions(): void
+    {
+        $this->exam();
+        $free = $this->exam(['is_premium' => false]);
+        config(['exam_samples.withheld_exam_ids' => [$free->id]]);
+
+        $this->getJson($this->url())->assertNotFound()->assertJsonMissingPath('data');
+    }
+
+    public function test_a_withheld_premium_exam_is_skipped(): void
+    {
+        $wrong = $this->exam();
+        $next = $this->exam();
+        config(['exam_samples.withheld_exam_ids' => [$wrong->id]]);
+
+        $this->getJson($this->url())->assertOk()->assertJsonPath('data.exam_id', $next->id);
+    }
+
     public function test_free_exam_without_usable_questions_does_not_block_the_premium_sample(): void
     {
         $this->exam(['is_premium' => false], 0);

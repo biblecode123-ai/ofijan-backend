@@ -86,6 +86,17 @@ class ExamSampleQuestionsTest extends TestCase
         return $exam;
     }
 
+    public function test_a_withheld_exam_has_no_public_sample(): void
+    {
+        $exam = $this->exam();
+        $this->getJson("/api/v1/exams/{$exam->id}/sample-questions")->assertOk();
+
+        config(['exam_samples.withheld_exam_ids' => [$exam->id]]);
+        $this->getJson("/api/v1/exams/{$exam->id}/sample-questions")
+            ->assertNotFound()
+            ->assertExactJson(['message' => 'No public sample for this exam.']);
+    }
+
     private function question(Exam $exam, string $text, array $options, ?string $explanation = null): Question
     {
         $q = Question::create([

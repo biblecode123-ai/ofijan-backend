@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Cache;
  * free exams (Dec 21, 2026). Limits that keep the exposure to exactly that:
  *  - a department with any free exam that has a usable sample gets 404 here
  *    (its page uses the free exams' samples instead);
+ *  - holding back a free exam's wrong sample (config/exam_samples.php) does
+ *    not open premium questions in its place;
  *  - only one premium exam per department is ever sampled, chosen stably
  *    (lowest id among eligible exams), so repeated calls can't collect more;
  *  - the exam must be one a guest can already see as a premium preview:
@@ -87,6 +89,7 @@ class DepartmentSampleController extends Controller
         $audience = $exam->audience ?? 'public';
 
         return (bool) $exam->is_active
+            && ! ExamSampleController::isWithheld($exam)
             && ((bool) $exam->is_premium || $audience === 'premium')
             && in_array($audience, ['public', 'premium', null, ''], true)
             && trim((string) ($exam->password ?? '')) === ''
