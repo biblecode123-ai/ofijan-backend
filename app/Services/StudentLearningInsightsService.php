@@ -675,8 +675,9 @@ class StudentLearningInsightsService
         if (!$myScore) {
             return [
                 'status' => 'suppressed',
-                'reason' => 'You need at least 10 distinct graded exam questions before peer comparisons can be calculated.',
+                'reason' => 'You need at least 10 distinct graded exam questions before your personal peer comparison can be calculated.',
                 'minimum_eligible_students' => 20,
+                'hard_for_everyone' => $this->buildHardForEveryone($departmentId),
             ];
         }
 
