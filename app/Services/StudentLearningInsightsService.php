@@ -386,19 +386,16 @@ class StudentLearningInsightsService
         $ordered = collect($levels)->sortBy(fn ($row) => array_search($row['level'], self::DIFFICULTY_ORDER, true))->values();
         $eligible = $ordered->filter(fn ($row) => $row['attempted_questions'] >= self::MIN_SAMPLE);
         $comfort = $eligible->filter(fn ($row) => $row['accuracy_percentage'] >= 70)->last();
+        $current = $eligible->last();
         $next = null;
-        if ($comfort) {
-            $index = array_search($comfort['level'], self::DIFFICULTY_ORDER, true);
-            if ($comfort['accuracy_percentage'] >= 80) {
+        if ($current) {
+            $index = array_search($current['level'], self::DIFFICULTY_ORDER, true);
+            if ($current['accuracy_percentage'] >= 80) {
                 $next = self::DIFFICULTY_ORDER[$index + 1] ?? null;
+            } elseif ($current['accuracy_percentage'] < 50) {
+                $next = self::DIFFICULTY_ORDER[max(0, $index - 1)] ?? $current['level'];
             } else {
-                $next = $comfort['level'];
-            }
-        } else {
-            $lowest = $eligible->first();
-            if ($lowest && $lowest['accuracy_percentage'] < 50) {
-                $index = array_search($lowest['level'], self::DIFFICULTY_ORDER, true);
-                $next = self::DIFFICULTY_ORDER[max(0, $index - 1)] ?? null;
+                $next = $current['level'];
             }
         }
 
