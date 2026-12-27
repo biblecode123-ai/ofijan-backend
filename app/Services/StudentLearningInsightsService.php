@@ -141,6 +141,7 @@ class StudentLearningInsightsService
             ->where('q.approved', true)
             ->select([
                 'sa.id',
+                DB::raw('0 as source_order'),
                 'sa.question_id',
                 'sa.is_correct',
                 'sa.time_taken_seconds',
@@ -171,7 +172,7 @@ class StudentLearningInsightsService
             ->whereNotNull('sqa.is_correct')
             ->where('q.approved', true)
             ->select([
-                'sqa.id', 'sqa.question_id', 'sqa.is_correct',
+                'sqa.id', DB::raw('1 as source_order'), 'sqa.question_id', 'sqa.is_correct',
                 DB::raw('NULL as time_taken_seconds'),
                 DB::raw('0 as answer_change_count'),
                 DB::raw('NULL as initial_selected_option_id'),
@@ -187,7 +188,7 @@ class StudentLearningInsightsService
             ->get();
 
         return $examEvents->concat($studyQuizEvents)
-            ->sortBy([['event_at', 'asc'], ['id', 'asc']])
+            ->sortBy([['event_at', 'asc'], ['id', 'asc'], ['source_order', 'asc']])
             ->values();
     }
 
@@ -373,7 +374,7 @@ class StudentLearningInsightsService
         $hotspots = [];
 
         foreach ($eventsByQuestion as $rows) {
-            $ordered = $rows->sortBy([['event_at', 'asc'], ['id', 'asc']])->values();
+            $ordered = $rows->sortBy([['event_at', 'asc'], ['id', 'asc'], ['source_order', 'asc']])->values();
             $wrongCount = $ordered->filter(fn ($row) => !(bool) $row->is_correct)->count();
             $latest = $ordered->last();
             $hadWrong = false;
@@ -422,7 +423,7 @@ class StudentLearningInsightsService
             'repeated_miss_questions' => $repeated,
             'mistake_hotspots' => collect($hotspots)->sortByDesc('wrong_answer_events')->take(10)->values()->all(),
             'latest_wrong_question_count' => $eventsByQuestion->filter(function ($rows) {
-                $latest = $rows->sortBy([['event_at', 'desc'], ['id', 'desc']])->first();
+                $latest = $rows->sortBy([['event_at', 'desc'], ['id', 'desc'], ['source_order', 'desc']])->first();
                 return $latest && !(bool) $latest->is_correct;
             })->count(),
         ];
