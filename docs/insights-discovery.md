@@ -473,3 +473,15 @@ Current verification:
 - The latest frontend Vercel preview was still building when checked; compilation and TypeScript had completed, while static generation was still underway. Final READY status is not yet confirmed.
 - The three repositories' default branches already contain earlier merged PR snapshots, but the latest Phase 2 work remains ahead on `feature/student-insights`. Compare showed backend 64 commits ahead/1 behind, frontend 43 ahead/1 behind, CMS 3 ahead/1 behind. Do not merge or rebase this divergent feature branch without an explicit decision.
 - No production deployment, production data read/write, or migration was performed.
+
+
+## 10. Phase 2 follow-on work — 2026-12-27
+
+- Added empirical difficulty classification from first graded exam answers per student/question (minimum 30 students/question; Easy ≥80% correct, Medium 50–<80%, Hard <50%).
+- Added hard-question cohort count (minimum 20 students/question, below 40% correct) and same-department study-plan pace comparison (minimum 20 students with active plans). Only aggregate metrics are returned; no peer IDs or answer rows are exposed.
+- Changed department-scoped cohort filters to SQL subqueries rather than large materialized ID lists.
+- Corrected the frontend to render the hard-question aggregate shape and study-plan peer pace.
+- Added frontend GitHub Actions workflow to run unit tests, ESLint, and Next.js build. It is running; final result pending.
+- Vercel preview at commit `6d3802ad31bf70a551cd17796eefffa2b559104b` reached READY. Build logs show Next.js compilation, TypeScript completion, and static generation 97/97. The preview does not include the latest follow-on commit yet.
+- Backend GitHub Actions continues to fail before exposing steps/logs. The cause is unknown from the available run details; PHP tests remain unverified.
+- The latest feature branches remain divergent from default branches. No rebase, merge, production deployment, or production database operation was performed.
