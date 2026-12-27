@@ -13,7 +13,7 @@ Student-facing question delivery is keyless until the student submits the releva
 - Answer explanations.
 - Answer-derived multiple-correct metadata.
 
-After submission, existing authenticated submission/result endpoints may return correctness and explanation, subject to attempt ownership and quiz settings. Staff authoring/review endpoints remain separately role-gated.
+After submission, existing authenticated submission/result endpoints may return correctness and explanation, subject to attempt ownership and quiz settings. Staff authoring/review endpoints remain separately role-gated. The standard student `/exams/{id}/questions` route stays keyless even when an admin/teacher calls it; only the staff-role-protected `/content/exams/{id}/questions` CMS route can return authoring answer fields.
 
 Keyless student delivery includes the public study-mode question endpoint, the legacy by-exam question endpoint, student full-exam payloads, public exam/department samples, standalone quiz start/resume, and Study Quiz generation. Public sample pages and their JSON-LD show question text and choices only.
 
@@ -73,4 +73,4 @@ The question drilldown supports `missing_difficulty`, `missing_bloom_level`, and
 - No new generic `quiz_sessions`, `question_attempts`, `blueprint_weights`, or duplicate note tables were introduced in this capture work.
 - Existing exam/standalone attempt and answer tables remain the source of truth.
 - Apply migrations in the normal controlled release sequence; do not deploy application code to production as part of this branch work.
-- Run backend feature tests, CMS tests/lint/build, and frontend tests/lint/build before merge. A Vercel preview deployment at frontend commit `067c17d` completed successfully, including TypeScript and static generation. Backend regression tests are not yet verified: the new GitHub Actions job failed before runner assignment and exposed no test logs. CMS tests/lint/build and frontend unit tests/lint remain unrun.
+- Run backend feature tests, CMS tests/lint/build, and frontend tests/lint/build before merge. A Vercel preview deployment at frontend commit `067c17d` completed successfully, including TypeScript and static generation. Backend and CMS regression workflows were added, but both jobs failed before runner assignment (`runner_id=0`, no steps or test logs), so no tests actually executed. Frontend unit tests/lint remain unrun.
