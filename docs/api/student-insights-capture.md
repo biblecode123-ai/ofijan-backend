@@ -1,6 +1,6 @@
 # Student Insights — Capture and Security API Notes
 
-Status: Phase 1 implementation in progress  
+Status: Phase 1 capture changes and Phase 2 insights API implemented on feature branch; verification pending  
 Updated: 2026-12-27  
 Branch: `feature/student-insights`
 
@@ -74,3 +74,26 @@ The question drilldown supports `missing_difficulty`, `missing_bloom_level`, and
 - Existing exam/standalone attempt and answer tables remain the source of truth.
 - Apply migrations in the normal controlled release sequence; do not deploy application code to production as part of this branch work.
 - Run backend feature tests, CMS tests/lint/build, and frontend tests/lint/build before merge. A Vercel preview deployment at frontend commit `067c17d` completed successfully, including TypeScript and static generation. Backend and CMS regression workflows were added, but both jobs failed before runner assignment (`runner_id=0`, no steps or test logs), so no tests actually executed. Frontend unit tests/lint remain unrun.
+
+
+## Phase 2 learning insights
+
+### Read endpoint
+
+`GET /api/v1/student/learning-insights`
+
+- Student-only: `auth:sanctum` plus `role:student`.
+- The service derives the student ID from the authenticated user; the request accepts no student ID.
+- Read-only; no new tables or write-side side effects.
+- Uses graded `student_answers` history and `study_quiz_answers` linked to canonical `questions`.
+- Standalone quiz answers are excluded because standalone question IDs do not yet have a verified canonical curriculum mapping.
+- The available question denominator is scoped to the student's department when a department profile exists; otherwise it is explicitly marked as all-departments.
+- Mastery uses the latest graded answer per distinct question. Topic/subtopic classifications require at least 10 distinct questions.
+- Coverage returns attempted and available counts; a zero denominator returns a null percentage.
+- Date calculations use `Africa/Addis_Ababa`.
+- Peer comparisons and blueprint-weighted readiness are explicitly suppressed until cohort and blueprint validation requirements are met.
+- The endpoint returns mastery, coverage, Bloom, difficulty, mistake lifecycle, progress trends, study-plan progress, habits, timing, and unweighted next-action candidates.
+
+### Verification status
+
+A focused feature test file covers unauthenticated access, student-role access, non-student rejection, and the empty-data/no-division-by-zero case. The Phase 1 workflow was expanded to run these checks and syntax validation for the Phase 2 service/controller/route. No test result should be described as passing until GitHub Actions assigns a runner and completes the job. Frontend preview build is pending for the Phase 2 commit.
