@@ -15,6 +15,7 @@ on:
     branches: [main]
     paths:
       - "app/Services/PlatformStatsService.php"
+      - "app/Services/HomepageService.php"
       - "tests/Feature/PlatformStatsServiceTest.php"
       - "tests/Feature/PlatformStatsEndpointTest.php"
       - ".github/workflows/platform-stats-tests.yml"
