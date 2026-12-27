@@ -14,7 +14,7 @@ use Tests\TestCase;
 
 /**
  * GET /api/v1/exams/{id}/sample-questions: the first few questions of a FREE
- * exam, with answer and explanation, for guests and search engines.
+ * exam, with question text and choices only, for guests and search engines.
  *
  *  - free (active, public, not premium, no password, not a real exam): up to 5;
  *  - every other exam: 404, nothing leaked;
@@ -112,7 +112,7 @@ class ExamSampleQuestionsTest extends TestCase
         return $q;
     }
 
-    public function test_free_exam_returns_five_questions_with_answers(): void
+    public function test_free_exam_returns_five_keyless_questions(): void
     {
         $exam = $this->exam();
         $res = $this->getJson("/api/v1/exams/{$exam->id}/sample-questions")->assertOk();
@@ -120,9 +120,11 @@ class ExamSampleQuestionsTest extends TestCase
             ->assertJsonPath('data.sample_size', 5)
             ->assertJsonCount(5, 'data.questions')
             ->assertJsonPath('data.questions.0.question', 'Question 1?')
-            ->assertJsonPath('data.questions.0.explanation', 'Because 1.')
-            ->assertJsonPath('data.questions.0.options.0.is_correct', true)
-            ->assertJsonPath('data.questions.0.options.1.is_correct', false);
+            ->assertJsonPath('data.questions.0.options.0.text', 'Option A')
+            ->assertJsonMissingPath('data.questions.0.explanation')
+            ->assertJsonMissingPath('data.questions.0.answer')
+            ->assertJsonMissingPath('data.questions.0.options.0.is_correct')
+            ->assertJsonMissingPath('data.questions.0.options.1.is_correct');
         $this->assertStringNotContainsString('Question 6?', $res->getContent());
     }
 
@@ -167,6 +169,24 @@ class ExamSampleQuestionsTest extends TestCase
         $res->assertJsonCount(1, 'data.questions')
             ->assertJsonPath('data.questions.0.question', 'Good one?')
             ->assertJsonPath('data.questions.0.number', 1);
+    }
+
+    public function test_old_cached_answer_key_payload_is_not_reused_after_security_version_bump(): void
+    {
+        $exam = $this->exam();
+        $version = $exam->updated_at?->format('YmdHis.u') ?? 'unknown';
+        Cache::put("exam-sample:v2:{$exam->id}:{$version}", [
+            'questions' => [[
+                'question' => 'stale cached question',
+                'explanation' => 'stale secret',
+                'options' => [['text' => 'A', 'is_correct' => true]],
+            ]],
+        ], 3600);
+
+        $res = $this->getJson("/api/v1/exams/{$exam->id}/sample-questions")->assertOk();
+        $this->assertStringNotContainsString('stale secret', $res->getContent());
+        $res->assertJsonMissingPath('data.questions.0.options.0.is_correct')
+            ->assertJsonMissingPath('data.questions.0.explanation');
     }
 
     public function test_cached_sample_is_not_served_after_exam_becomes_premium(): void
