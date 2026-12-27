@@ -275,7 +275,7 @@ Key risks:
 
 ## 11. Stop point
 
-This document completes the current discovery work only to the extent stated above. **No application code, migrations, API contracts, CMS screens, student screens, production data or deployments were changed.** No tests/builds were run. Wait for explicit approval before Phase 1 or any additional implementation.
+This was the original discovery-only stop point. The user subsequently approved the discovery architecture, confirmed the universal pre-submission answer-key prohibition, and instructed implementation to proceed on 2026-12-27. See Sections 15 and 16 for the implementation log and current verification status.
 
 
 ## 12. Uploaded 100-insight backlog — inspected 2026-12-27
@@ -353,14 +353,71 @@ Relevant files:
 - `app/Http/Resources/ExamQuestionResource.php`
 - `app/Http/Controllers/Api/V1/Question/StudentAnswerController.php`
 
-### Decision required before implementation
+### Decision — approved by the user on 2026-12-27
 
-The new rule conflicts with existing product behaviour in three places: active study-mode question delivery and the two public sample endpoints. No code was changed. Before Phase 1, confirm that the new requirement is universal and therefore supersedes those existing behaviours. If yes, the future implementation must remove answer-key fields from those pre-submission responses while preserving explanations/answers only after submission. Public samples can still show question text/options, but not the correct option until a student submits.
+The user explicitly approved universal enforcement: students must never receive correct answers, option-level `is_correct` flags, explanations, or answer-derived multiple-correct metadata before submitting the relevant question. This applies to active study mode, public SEO samples, and all student-facing question-delivery endpoints. Post-submission feedback remains allowed, subject to ownership and quiz settings. Staff authoring endpoints remain separate and role-gated.
 
-The public sample endpoints appear intentionally designed for SEO/content preview. This is a product trade-off, not a reason to silently weaken the requested security rule.
+The user also approved proceeding with Phase 1 implementation. No further product decision is required for this security rule.
 
-## 14. Updated discovery stop point
+## 14. Discovery completion and implementation authorization
 
-The CSV backlog is now incorporated, and the answer-key audit has identified concrete exceptions. Still not executed: local schema replay, automated tests, lint, frontend builds, or exhaustive inspection of every non-quiz controller that might serialize question resources. No production database was accessed and no application implementation was changed.
+Discovery is complete. The user approved the proposed architecture and the universal answer-key security rule on 2026-12-27, then instructed implementation to proceed. Phase 1 work is recorded below. This document remains the single source of truth for decisions and audit status.
 
-**Stop before Phase 1.** Await confirmation on the answer-key behaviour above and approval of the discovery document.
+## 15. Phase 1 implementation log — 2026-12-27
+
+### Security: pre-submission answer-key prohibition
+
+The following student-facing paths were hardened:
+
+- `PublicExamController::getQuestions()`: removed the active-study-mode exception. Question delivery no longer returns `answer`, `explanation`, option `is_correct`, or answer-derived multiple-correct metadata.
+- `PracticeController`: removed the study-mode pre-submission answer-key branch.
+- `QuestionController::indexByExam()`: removed answer, explanation and option correctness fields from the legacy by-exam payload.
+- `ExamController::full()` and `getWithQuestions()`: student payloads no longer include answer-derived multiple-correct metadata; answer fields remain staff-gated.
+- `QuestionResource`: answer-derived multiple-correct metadata is gated with the same staff-only answer policy.
+- `RealExamAttemptController`: removed multiple-correct metadata from student question delivery.
+- `ExamSampleController::buildSample()`: public samples now include question text and options only. The sample cache key was versioned.
+- `DepartmentSampleController`: department sample cache key was versioned and uses the keyless shared sample builder.
+- Standalone quiz start/resume and Study Quiz generation were inspected and found keyless; post-submission result feedback remains available under the existing ownership/completion checks.
+- Frontend `PublicTestMode` and student study mode no longer call mirror endpoints to hydrate answer keys. The legacy mirror helpers now fail closed.
+- Public exam and department sample components, JSON-LD and SEO copy now show keyless samples and do not claim answers are exposed in previews.
+- Post-submission answer feedback remains served by the existing submission/result endpoints.
+
+### Capture and academic-tag checks
+
+- Reused the existing `exam_attempts`, `student_answers`, `standalone_quiz_attempts` and `standalone_quiz_answers` structures. No generic `quiz_sessions` or duplicate question-attempt ledger was added.
+- Added a reversible migration for nullable per-question timing, first-answer timestamp and answer-change count on standalone quiz answers.
+- Standalone quiz answer saves remain idempotent by attempt/question; unchanged retries do not increment answer-change count. Genuine answer changes increment it while preserving the first-answer timestamp.
+- Standalone quiz API accepts optional `time_taken_seconds`; Quiz Hub sends it during saves/submission and restores it when resuming.
+- Standard exam study/test clients send per-question elapsed seconds. `StudentAnswerController::submitAnswer()` validates and persists timing, initial selected option, first-answer timestamp and answer-change count.
+- Existing blueprint, curriculum mapping, study-plan and note structures remain reused; no duplicate tables were added for them.
+- Question-quality summary now reports missing difficulty, missing Bloom level and questions in subtopics with fewer than 10 questions. It returns the exact underfilled subtopic names/counts; the CMS dashboard shows these and exposes drilldowns with the academic tags.
+
+### Tests added, not yet executed
+
+Backend:
+- Student question payload tests for public study mode, legacy by-exam, full exam and public sample routes.
+- Standalone sample payload test to assert answer/explanation fields are absent.
+- Study-mode timing/first-answer/change-count test.
+- Standalone timing/retry/change-count test.
+- Missing difficulty/Bloom and 9-versus-10 subtopic coverage tests.
+
+Frontend:
+- Fail-closed test for legacy mirror-answer helpers.
+- Quiz Hub payload and resume timing tests.
+
+### Scope and deployment note
+
+GitHub history comparison shows some initial security hardening commits are already part of the shared base history and are also present on the default branches; subsequent Phase 1 capture and quality-dashboard changes are on `feature/student-insights`. This branch history is not a substitute for a deployment. No deployment was manually triggered. At inspection time, the frontend production deployment still pointed to an older commit, no Vercel deployment existed for the inspected security commit, and no GitHub Actions runs were returned for the inspected commits. The CMS repository did not resolve to a linked Vercel project. No production database was accessed.
+
+## 16. Remaining Phase 1 verification and work
+
+Not yet completed:
+- Run the backend PHPUnit suite, CMS Vitest/lint/build, and frontend tests/lint/build.
+- Verify all route-level security tests against a migrated test database and review any fixture/route failures.
+- Finish the full student-facing endpoint/serializer audit, including any remaining legacy question delivery paths.
+- Complete offline answer queue/retry behavior and duplicate-safe replay in the frontend.
+- Validate the underfilled-subtopic metric against production-like fixture data without accessing production.
+- Review the final diffs against the intended feature branches and confirm no unintended default-branch changes.
+- Update API documentation with the new timing fields and keyless sample response contracts.
+
+No Phase 2 insight calculations, Phase 3 note workflows, production data changes, deployment, or merge have been performed. Phase 1 is still in progress and must not be marked complete until the tests/builds above pass.
