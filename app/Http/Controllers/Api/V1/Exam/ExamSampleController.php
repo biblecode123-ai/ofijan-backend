@@ -8,9 +8,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Public sample questions for free exams: the first few questions of an
- * exam, with their answer and explanation, so exam pages carry real content
- * for students and search engines.
+ * Public sample questions for free exams. Samples contain question text and
+ * choices only; answer keys and explanations are never public.
  *
  * Only exams that anyone may already take for free qualify: active, public
  * audience, not premium, no access password, not a real (proctored) exam.
@@ -38,7 +37,7 @@ class ExamSampleController extends Controller
         // setting changes never reuse a response created under older settings.
         $version = $exam->updated_at?->format('YmdHis.u') ?? 'unknown';
         $payload = Cache::remember(
-            "exam-sample:{$id}:{$version}",
+            "exam-sample:v2:{$id}:{$version}",
             self::CACHE_SECONDS,
             fn () => self::buildSample($exam, self::SAMPLE_SIZE)
         );
@@ -54,7 +53,7 @@ class ExamSampleController extends Controller
     }
 
     /**
-     * The first $size usable questions of an exam with their answers, or null
+     * The first $size usable questions of an exam without answer keys, or null
      * when the exam has none. Callers decide which exams may be sampled.
      */
     public static function buildSample(Exam $exam, int $size): ?array
@@ -86,9 +85,7 @@ class ExamSampleController extends Controller
                         'options' => $options->map(fn ($o) => [
                             'label' => (string) ($o->option_label ?: ''),
                             'text' => trim(strip_tags((string) $o->option_text)),
-                            'is_correct' => (bool) $o->is_correct,
-                        ])->all(),
-                        'explanation' => trim(strip_tags((string) ($question->explanation ?? ''))) ?: null,
+                            ])->all(),
                     ];
 
                     if (count($sample) >= $size) {
