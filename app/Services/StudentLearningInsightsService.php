@@ -37,7 +37,7 @@ class StudentLearningInsightsService
         $difficulty = $this->buildDifficultyInsights($latestByQuestion);
         $mistakes = $this->buildMistakeInsights($events, $eventsByQuestion, $labels);
         $progress = $this->buildProgressInsights($events, $eventsByQuestion, $latestByQuestion, $labels);
-        $habitsAndTime = $this->buildHabitsAndTime($events, $labels);
+        $habitsAndTime = $this->buildHabitsAndTime($studentId, $events, $labels);
         $plan = $this->buildStudyPlanInsights($studentId, $habitsAndTime['active_dates']);
 
         $taggedQuestionCount = $questions->filter(fn ($q) => $q->course_id || $q->chapter_id || $q->topic_id || $q->sub_topic_id)->count();
@@ -415,7 +415,7 @@ class StudentLearningInsightsService
             'forgotten_questions' => $forgotten,
             'not_retried_questions' => $notRetried,
             'repeated_miss_questions' => $repeated,
-            'mistake_hotspots' => collect($hotspots)->sortByDesc('latest_wrong_questions')->take(10)->values()->all(),
+            'mistake_hotspots' => collect($hotspots)->sortByDesc('wrong_answer_events')->take(10)->values()->all(),
             'latest_wrong_question_count' => $eventsByQuestion->filter(fn ($rows) => !(bool) $rows->sortByDesc('event_at')->first()->is_correct)->count(),
         ];
     }
