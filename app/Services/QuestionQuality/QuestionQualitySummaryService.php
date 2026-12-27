@@ -42,7 +42,7 @@ class QuestionQualitySummaryService
 
     public const METRICS = [
         'missing_text', 'invalid_options', 'missing_answer', 'missing_explanation', 'short_explanation', 'missing_difficulty', 'missing_bloom_level',
-        'fully_mapped', 'partially_mapped', 'unmapped', 'multiple_places', 'invalid_places', 'places_awaiting_review',
+        'fully_mapped', 'partially_mapped', 'unmapped', 'multiple_places', 'invalid_places', 'places_awaiting_review', 'underfilled_subtopic',
         'verified_answer', 'unverified_answer', 'answer_needs_correction', 'needs_academic_review',
         'review_pending', 'review_flagged', 'review_approved', 'review_rejected', 'review_skipped', 'review_invalid',
     ];
@@ -122,6 +122,7 @@ class QuestionQualitySummaryService
     /** Run $each once per question in scope, with its facts and metric flags. */
     private function walk(array $filters, callable $each): void
     {
+        $subtopicCounts = $this->subtopicCounts($filters);
         $query = $this->scope($filters)->select([
             'q.id', 'q.question_type', 'q.course_id', 'q.chapter_id', 'q.topic_id',
             $this->has('sub_topic_id') ? 'q.sub_topic_id' : DB::raw('NULL as sub_topic_id'),
@@ -132,13 +133,51 @@ class QuestionQualitySummaryService
             DB::raw('COALESCE(LENGTH(TRIM(q.explanation)), 0) as explanation_length'),
         ]);
 
-        $query->orderBy('q.id')->chunkById(self::CHUNK, function ($rows) use ($each, $filters) {
+        $query->orderBy('q.id')->chunkById(self::CHUNK, function ($rows) use ($each, $filters, $subtopicCounts) {
             $ids = $rows->pluck('id')->map(fn ($v) => (int) $v)->all();
             $facts = $this->chunkFacts($ids, $filters);
             foreach ($rows as $r) {
-                $each($this->describe($r, $facts));
+                $each($this->describe($r, $facts, $subtopicCounts));
             }
         }, 'q.id', 'id');
+    }
+
+    /**
+     * Count distinct questions per subtopic in the current scope. Direct
+     * question tags and approved curriculum mappings are combined without
+     * double-counting the same question/subtopic pair.
+     */
+    private function subtopicCounts(array $filters): array
+    {
+        if (! Schema::hasTable('sub_topics')) {
+            return [];
+        }
+
+        $scoped = $this->scope($filters)->select('q.id');
+        $pairs = DB::table('questions as q')
+            ->joinSub(clone $scoped, 'scoped_questions', 'scoped_questions.id', '=', 'q.id')
+            ->whereNotNull('q.sub_topic_id')
+            ->selectRaw('q.id as question_id, q.sub_topic_id as sub_topic_id');
+
+        if ($this->mappingsAvailable()) {
+            $mapped = DB::table('question_curriculum_mappings as m')
+                ->joinSub(clone $scoped, 'scoped_questions', 'scoped_questions.id', '=', 'm.question_id')
+                ->where('m.status', Mapping::STATUS_APPROVED)
+                ->whereNotNull('m.sub_topic_id')
+                ->selectRaw('m.question_id as question_id, m.sub_topic_id as sub_topic_id');
+            if ($this->hasColumn('question_curriculum_mappings', 'deleted_at')) {
+                $mapped->whereNull('m.deleted_at');
+            }
+            $pairs->union($mapped);
+        }
+
+        return DB::query()
+            ->fromSub($pairs, 'question_subtopics')
+            ->select('sub_topic_id', DB::raw('COUNT(DISTINCT question_id) as question_count'))
+            ->groupBy('sub_topic_id')
+            ->pluck('question_count', 'sub_topic_id')
+            ->map(fn ($count) => (int) $count)
+            ->all();
     }
 
     /** The questions the filters select, as a query on `questions q`. */
@@ -282,7 +321,7 @@ class QuestionQualitySummaryService
     }
 
     /** One question's facts and the metrics it counts towards. */
-    private function describe(object $r, array $facts): array
+    private function describe(object $r, array $facts, array $subtopicCounts = []): array
     {
         $id = (int) $r->id;
         $type = $r->question_type ?: null;
@@ -357,6 +396,22 @@ class QuestionQualitySummaryService
         $placesWaiting = $suggested > 0 || array_filter($open, fn ($i) => $i['places']) !== [];
 
         $explanation = (int) $r->explanation_length;
+        $subtopicIds = [];
+        if (! empty($r->sub_topic_id)) {
+            $subtopicIds[] = (int) $r->sub_topic_id;
+        }
+        foreach ($facts['places'][$id] ?? [] as $place) {
+            if ($place->status === Mapping::STATUS_APPROVED && ! empty($place->sub_topic_id)) {
+                $subtopicIds[] = (int) $place->sub_topic_id;
+            }
+        }
+        $underfilledSubtopic = false;
+        foreach (array_unique($subtopicIds) as $subtopicId) {
+            if (($subtopicCounts[$subtopicId] ?? 0) < 10) {
+                $underfilledSubtopic = true;
+                break;
+            }
+        }
 
         return [
             'id' => $id,
@@ -374,6 +429,7 @@ class QuestionQualitySummaryService
                 'short_explanation' => $explanation > 0 && $explanation < self::SHORT_EXPLANATION,
                 'missing_difficulty' => trim((string) ($r->difficulty ?? '')) === '',
                 'missing_bloom_level' => trim((string) ($r->bloom_level ?? '')) === '',
+                'underfilled_subtopic' => $underfilledSubtopic,
                 'fully_mapped' => $topicLevel,
                 'partially_mapped' => ! $topicLevel && $anyLevel,
                 'unmapped' => ! $topicLevel && ! $anyLevel,
@@ -532,6 +588,7 @@ class QuestionQualitySummaryService
                 'short_explanation' => 'Explanation shorter than '.self::SHORT_EXPLANATION.' characters (protected real-exam text is stored encrypted, so it is never counted as short).',
                 'missing_difficulty' => 'Question has no difficulty classification.',
                 'missing_bloom_level' => 'Question has no Bloom taxonomy level.',
+                'underfilled_subtopic' => 'Question belongs to a subtopic with fewer than 10 questions in the selected department/filter scope.',
                 'workflow' => 'Question counts can add up to more than the total when a question was in several batches.',
             ],
         ];
