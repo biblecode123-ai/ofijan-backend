@@ -1,4 +1,4 @@
-name: Student Insights Phase 1 regression tests
+name: Student Insights regression tests (Phase 1 + Phase 2)
 
 on:
   push:
@@ -9,6 +9,10 @@ on:
       - "app/Http/Controllers/Api/V1/Question/**"
       - "app/Services/StandaloneQuiz/**"
       - "app/Services/QuestionQuality/**"
+      - "app/Http/Controllers/Api/V1/Student/StudentLearningInsightsController.php"
+      - "app/Services/StudentLearningInsightsService.php"
+      - "routes/api/v1/student.php"
+      - "tests/Feature/StudentLearningInsightsTest.php"
       - "database/migrations/**"
       - "routes/api/v1/exam.php"
       - "routes/api/v1/question.php"
@@ -96,6 +100,10 @@ jobs:
           php -l app/Http/Controllers/Api/V1/Question/StudentAnswerController.php
           php -l app/Services/StandaloneQuiz/StandaloneQuizService.php
           php -l app/Services/QuestionQuality/QuestionQualitySummaryService.php
+          php -l app/Services/StudentLearningInsightsService.php
+          php -l app/Http/Controllers/Api/V1/Student/StudentLearningInsightsController.php
+          php -l routes/api/v1/student.php
+          php -l tests/Feature/StudentLearningInsightsTest.php
           php -l routes/api/v1/exam.php
           php -l routes/api/v1/question.php
           php -l tests/Feature/Exam/ExamSampleQuestionsTest.php
@@ -114,4 +122,5 @@ jobs:
             tests/Feature/ExamQuestionPayloadTest.php \
             tests/Feature/Question/QuestionQualitySummaryTest.php \
             tests/Feature/StudentAnswerSubmitContractTest.php \
+            tests/Feature/StudentLearningInsightsTest.php \
             tests/Feature/Quiz
