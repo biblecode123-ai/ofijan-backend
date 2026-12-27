@@ -116,7 +116,7 @@ class StudentLearningInsightsTest extends TestCase
             ->assertJsonPath('data.coverage.question_bank.available_questions', 10)
             ->assertJsonPath('data.mastery.by_topic.0.attempted_questions', 10)
             ->assertJsonPath('data.mastery.by_topic.0.correct_latest', 9)
-            ->assertJsonPath('data.mastery.by_topic.0.accuracy_percentage', 90.0)
+            ->assertJsonPath('data.mastery.by_topic.0.accuracy_percentage', 90)
             ->assertJsonPath('data.mastery.by_topic.0.mastery_status', 'strong');
     }
 
