@@ -76,6 +76,27 @@ class PlatformStatsService
     }
 
     /**
+     * Visible public and premium exam counts keyed by department ID.
+     * Shared with the homepage directory so SEO-facing department counts
+     * use exactly the same visibility rules as the platform totals.
+     *
+     * @return array<int, int>
+     */
+    public function getVisibleExamCountsByDepartment(): array
+    {
+        return Cache::remember('api_visible_exam_counts_by_department_v1', 300, function () {
+            return $this->visibleExamQuery()
+                ->whereNotNull('e.department_id')
+                ->select('e.department_id as department_id')
+                ->selectRaw('COUNT(DISTINCT e.id) as exams_count')
+                ->groupBy('e.department_id')
+                ->pluck('exams_count', 'department_id')
+                ->map(fn ($count) => (int) $count)
+                ->all();
+        });
+    }
+
+    /**
      * Exams that belong in public platform inventory counts.
      *
      * Public and premium exam-bank content is included. Tutorial-only and
@@ -100,7 +121,11 @@ class PlatformStatsService
                 $query->whereNull('ec.is_real_exam')
                     ->orWhere('ec.is_real_exam', false);
             })
-            ->whereIn('e.audience', ['public', 'premium'])
+            ->where(function ($query) {
+                // Legacy records with a NULL audience are guest-visible in the
+                // public exam feed and must be counted consistently.
+                $query->whereNull('e.audience')->orWhereIn('e.audience', ['public', 'premium']);
+            })
             ->where(function ($query) use ($now) {
                 $query->whereNull('e.active_from')
                     ->orWhere('e.active_from', '<=', $now);
