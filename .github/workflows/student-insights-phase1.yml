@@ -26,6 +26,10 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - "app/Http/Controllers/Api/V1/Student/StudentLearningInsightsController.php"
+      - "app/Services/StudentLearningInsightsService.php"
+      - "routes/api/v1/student.php"
+      - "tests/Feature/StudentLearningInsightsTest.php"
       - "app/Http/Controllers/Api/V1/Exam/**"
       - "app/Http/Controllers/ExamController.php"
       - "app/Http/Controllers/Api/V1/Question/**"
@@ -46,7 +50,7 @@ permissions:
   contents: read
 
 jobs:
-  phase1-regressions:
+  insights-regressions:
     runs-on: ubuntu-latest
     services:
       mariadb:
@@ -113,7 +117,7 @@ jobs:
           php -l tests/Feature/Question/QuestionQualitySummaryTest.php
           php -l tests/Feature/StudentAnswerSubmitContractTest.php
 
-      - name: Run student-insights Phase 1 regressions
+      - name: Run student-insights Phase 1 and Phase 2 regressions
         run: |
           php artisan test \
             tests/Feature/Exam/ExamSampleQuestionsTest.php \
