@@ -122,7 +122,6 @@ class ExamResource extends JsonResource
                 return [
                     'id' => $this->creator->id,
                     'name' => $this->creator->name,
-                    'email' => $this->creator->email,
                 ];
             }),
 

@@ -221,6 +221,13 @@ class DepartmentController extends BaseController
                 ->withCourseCount()
                 ->findOrFail($id);
 
+            // Say when an exam needs a password (never the password itself), so
+            // the website doesn't label it Free.
+            $department->exams->each(fn ($exam) => $exam->setAttribute(
+                'has_password',
+                trim((string) $exam->password) !== ''
+            ));
+
             // Premium eligibility (dynamic): distinct available questions,
             // configured threshold, and the eligibility flag + message the
             // frontend uses to hide/disable the upgrade option.

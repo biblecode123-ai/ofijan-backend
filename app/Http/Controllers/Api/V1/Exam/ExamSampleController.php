@@ -30,7 +30,7 @@ class ExamSampleController extends Controller
         // response without this check could keep exposing answers for an hour
         // after an exam is made premium, inactive, password-protected or private.
         $exam = Exam::with('category')->find($id);
-        if (! $exam || ! self::isFree($exam)) {
+        if (! $exam || ! self::isFree($exam) || self::isWithheld($exam)) {
             return response()->json(['message' => 'No public sample for this exam.'], 404);
         }
 
@@ -109,6 +109,12 @@ class ExamSampleController extends Controller
             'sample_size' => count($sample),
             'questions' => $sample,
         ];
+    }
+
+    /** Known to have wrong content: never shown publicly (config/exam_samples.php). */
+    public static function isWithheld(Exam $exam): bool
+    {
+        return in_array((int) $exam->id, (array) config('exam_samples.withheld_exam_ids', []), true);
     }
 
     /** Free to everyone: the same exams a guest could open and take. */

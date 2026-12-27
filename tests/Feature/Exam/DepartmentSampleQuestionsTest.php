@@ -122,6 +122,37 @@ class DepartmentSampleQuestionsTest extends TestCase
         $this->getJson($this->url())->assertNotFound()->assertJsonMissingPath('data');
     }
 
+    public function test_holding_back_a_free_exam_does_not_open_premium_questions(): void
+    {
+        $this->exam();
+        $free = $this->exam(['is_premium' => false]);
+        config(['exam_samples.withheld_exam_ids' => [$free->id]]);
+
+        $this->getJson($this->url())->assertNotFound()->assertJsonMissingPath('data');
+    }
+
+    public function test_department_says_which_exams_need_a_password_without_showing_it(): void
+    {
+        $locked = $this->exam(['is_premium' => false, 'password' => 'secret-pass'], 0);
+        $open = $this->exam(['is_premium' => false], 0);
+
+        $res = $this->getJson('/api/v1/departments/' . $this->department)->assertOk();
+        $flags = collect($res->json('data.exams'))->pluck('has_password', 'id');
+        $this->assertTrue($flags[$locked->id]);
+        $this->assertFalse($flags[$open->id]);
+        $this->assertStringNotContainsString('secret-pass', $res->getContent());
+        $this->assertStringNotContainsString($locked->fresh()->password, $res->getContent());
+    }
+
+    public function test_a_withheld_premium_exam_is_skipped(): void
+    {
+        $wrong = $this->exam();
+        $next = $this->exam();
+        config(['exam_samples.withheld_exam_ids' => [$wrong->id]]);
+
+        $this->getJson($this->url())->assertOk()->assertJsonPath('data.exam_id', $next->id);
+    }
+
     public function test_free_exam_without_usable_questions_does_not_block_the_premium_sample(): void
     {
         $this->exam(['is_premium' => false], 0);
