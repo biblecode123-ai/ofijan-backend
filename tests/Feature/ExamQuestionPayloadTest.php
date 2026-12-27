@@ -252,6 +252,34 @@ class ExamQuestionPayloadTest extends TestCase
         }
     }
 
+    public function test_staff_callers_do_not_get_answer_keys_from_student_question_route(): void
+    {
+        [, $examId] = $this->makeExamWithQuestion('staff-student-route');
+
+        $admin = User::factory()->admin()->create();
+        $body = $this->actingAs($admin, 'sanctum')
+            ->getJson("/api/v1/exams/{$examId}/questions")
+            ->assertOk()
+            ->getContent();
+
+        foreach (['is_correct', '"answer"', 'explanation', 'correct_answer', 'multiple_correct'] as $leak) {
+            $this->assertStringNotContainsString($leak, $body, "Student question route must stay keyless for staff callers: {$leak}");
+        }
+    }
+
+    public function test_staff_content_route_keeps_authoring_answer_fields(): void
+    {
+        [, $examId] = $this->makeExamWithQuestion('staff-content-route');
+
+        $admin = User::factory()->admin()->create();
+        $body = $this->actingAs($admin, 'sanctum')
+            ->getJson("/api/v1/content/exams/{$examId}/questions")
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('"is_correct":true', $body);
+    }
+
     public function test_student_payload_never_exposes_answer_keys(): void
     {
         [$student, $examId, $questionId] = $this->makeExamWithQuestion('sec');
