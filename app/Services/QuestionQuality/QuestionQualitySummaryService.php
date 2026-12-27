@@ -566,6 +566,7 @@ class QuestionQualitySummaryService
                 'missing_explanation' => $m['missing_explanation'],
                 'missing_difficulty' => $m['missing_difficulty'],
                 'missing_bloom_level' => $m['missing_bloom_level'],
+                'underfilled_subtopic' => $m['underfilled_subtopic'],
             ],
             'classification' => [
                 'fully_mapped' => $m['fully_mapped'],
