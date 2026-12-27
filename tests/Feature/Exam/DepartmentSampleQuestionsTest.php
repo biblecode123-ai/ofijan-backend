@@ -131,6 +131,19 @@ class DepartmentSampleQuestionsTest extends TestCase
         $this->getJson($this->url())->assertNotFound()->assertJsonMissingPath('data');
     }
 
+    public function test_department_says_which_exams_need_a_password_without_showing_it(): void
+    {
+        $locked = $this->exam(['is_premium' => false, 'password' => 'secret-pass'], 0);
+        $open = $this->exam(['is_premium' => false], 0);
+
+        $res = $this->getJson('/api/v1/departments/' . $this->department)->assertOk();
+        $flags = collect($res->json('data.exams'))->pluck('has_password', 'id');
+        $this->assertTrue($flags[$locked->id]);
+        $this->assertFalse($flags[$open->id]);
+        $this->assertStringNotContainsString('secret-pass', $res->getContent());
+        $this->assertStringNotContainsString($locked->fresh()->password, $res->getContent());
+    }
+
     public function test_a_withheld_premium_exam_is_skipped(): void
     {
         $wrong = $this->exam();
