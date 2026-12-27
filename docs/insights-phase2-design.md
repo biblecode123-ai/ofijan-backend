@@ -1,6 +1,6 @@
 # Student Learning Insights — Phase 2 Design
 
-**Status:** Phase 2 design and implementation contract  
+**Status:** Phase 2 implementation in progress; API and calculations still require runtime verification  
 **Date:** 2026-12-27  
 **Branch:** `feature/student-insights`  
 **Scope:** Insight calculations and student-facing read APIs. No production data, migrations, merge, or deployment.
@@ -46,7 +46,7 @@ Standalone quiz questions are not automatically included in curriculum mastery: 
 - Strongest Bloom level requires at least 10 distinct questions at that level.
 - Memorizer pattern is a descriptive flag only when Remember is at least 80%, Analyze is below 50%, and both levels have at least 10 distinct questions. It is not a diagnosis.
 - Next Bloom level is the next ordered level above the highest level with at least 70% mastery and 10 distinct questions; if no valid next level exists, return null.
-- Difficulty insights use normalized Easy/Medium/Hard labels only. Do not mix the old all-attempt `QuestionStat` difficulty index with student mastery.
+- Student-specific difficulty comfort uses normalized Easy/Medium/Hard question labels and latest-per-question accuracy. Empirical item difficulty is separate: first graded exam answer per student/question, with at least 30 distinct students per question; correct-rate bands are Easy ≥80%, Medium ≥50% and <80%, Hard <50%. Do not mix the old all-attempt `QuestionStat` difficulty index with student mastery.
 - Comfort level is the highest difficulty with at least 70% accuracy and 10 distinct questions.
 - Next difficulty: move up only when current level is at least 80% with 10 distinct questions; move down only below 50% with 10; otherwise keep the current level.
 - Difficulty recommendations are advisory and must not hide content or change access entitlements.
@@ -56,11 +56,11 @@ Standalone quiz questions are not automatically included in curriculum mastery: 
 - Mistake history uses attempt-level answer rows. A mistake is fixed only when a later graded attempt on the same canonical question is correct; a forgotten answer is a later incorrect attempt after an earlier correct attempt.
 - Not retried means the latest graded answer is incorrect and there is no later graded attempt for that question.
 - Repeated miss means at least two distinct graded attempts are incorrect and no later correct attempt has fixed the question.
-- Mistake hotspots are ordered by wrong latest-answer count, with attempted sample size visible.
+- Mistake hotspots are ordered by wrong-answer event count; this is not the same as distinct affected-question count.
 - Monthly trends compare calendar-month accuracy on latest-per-question observations in the selected period; do not imply causal improvement.
 - Since-first, most-improved, and declining-topic comparisons require at least 10 distinct graded questions in both comparison windows. Otherwise return insufficient data.
 - Not-revised-recently uses the last graded attempt timestamp and a 14-day threshold.
-- Questions-per-week counts distinct graded answer events, not page opens or unsubmitted selections.
+- Questions-per-week counts graded answer events, not page opens or unsubmitted selections.
 
 ### 3.4 Study plan and habits
 
@@ -125,3 +125,25 @@ All responses include `calculated_at`, `period`, and `data_quality` metadata (el
 - No production reads/writes, production migration, deployment, or merge.
 - Phase 3 features are not included.
 - Phase 2 is not complete until tests, API ownership/security checks, performance checks, and frontend/CMS regression checks pass.
+
+
+## 8. Implementation snapshot — 2026-12-27
+
+The implemented API is currently consolidated into one read-only endpoint rather than the nine proposed sub-endpoints above:
+
+- `GET /api/v1/student/learning-insights` (Sanctum + student role).
+- Implemented response sections: mastery/coverage, Bloom, assigned and empirical difficulty, mistakes, progress, revision dates, peer comparisons, validated blueprint readiness, study-plan progress/reordering, habits, timing and next actions.
+- Empirical item difficulty uses first graded exam answer per student/question and suppresses questions with fewer than 30 distinct students.
+- Blueprint readiness reads the existing `blueprints`, `blueprint_themes`, and `blueprint_courses` structures. Theme shares and per-theme course weights must each total 100%; invalid or missing data suppresses readiness. It is explicitly a weighted mastery estimate, not a pass probability.
+- The service excludes standalone quiz answer rows until their question IDs can be mapped to canonical curriculum questions. Study quiz rows are included only when they reference canonical approved questions.
+- The frontend has a Learning Insights tab and renders the consolidated response, including course/Bloom breakdowns, empirical difficulty, readiness, revision dates and the next seven plan tasks.
+- No new CMS Phase 2 screen was added; the existing CMS question-quality and blueprint editing/validation tools remain the source workflows.
+
+### Remaining gaps against the full Phase 2 inventory
+
+- The separate “hard for everyone” cohort indicator and peer plan-pace comparison are not implemented.
+- Mock-exam course/Bloom breakdown is not implemented.
+- The consolidated endpoint currently returns all sections together; pagination/drill-down endpoints are not implemented.
+- Backend tests and CI are not verified: the latest GitHub Actions job failed before exposing any job steps or logs. A failure without runner logs cannot be interpreted as a passing test or as a code-level test failure.
+- Frontend preview build is in progress for the latest UI commit; lint and unit tests remain unverified.
+- No production deployment, production migration, or merge of the latest Phase 2 commits has been performed.
