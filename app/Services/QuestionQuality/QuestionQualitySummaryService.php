@@ -91,9 +91,11 @@ class QuestionQualitySummaryService
 
         $data = [];
         if ($slice) {
-            $questions = Question::query()->whereIn('id', $slice)
-                ->get(['id', 'question_text', 'question_type', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id', 'difficulty', 'bloom_level'])
-                ->keyBy('id');
+            $columns = ['id', 'question_text', 'question_type', 'course_id', 'chapter_id', 'topic_id'];
+            $columns[] = $this->has('sub_topic_id') ? 'sub_topic_id' : DB::raw('NULL as sub_topic_id');
+            $columns[] = $this->has('difficulty') ? 'difficulty' : DB::raw('NULL as difficulty');
+            $columns[] = $this->has('bloom_level') ? 'bloom_level' : DB::raw('NULL as bloom_level');
+            $questions = Question::query()->whereIn('id', $slice)->get($columns)->keyBy('id');
             foreach ($slice as $id) {
                 $q = $questions[$id] ?? null;
                 if (! $q) {
@@ -126,7 +128,8 @@ class QuestionQualitySummaryService
         $query = $this->scope($filters)->select([
             'q.id', 'q.question_type', 'q.course_id', 'q.chapter_id', 'q.topic_id',
             $this->has('sub_topic_id') ? 'q.sub_topic_id' : DB::raw('NULL as sub_topic_id'),
-            'q.difficulty', 'q.bloom_level',
+            $this->has('difficulty') ? 'q.difficulty' : DB::raw('NULL as difficulty'),
+            $this->has('bloom_level') ? 'q.bloom_level' : DB::raw('NULL as bloom_level'),
             DB::raw("CASE WHEN (q.question_text IS NULL OR TRIM(q.question_text) = '')".
                 ($this->has('question_image') ? " AND (q.question_image IS NULL OR TRIM(q.question_image) = '')" : '').
                 ' THEN 0 ELSE 1 END as has_text'),
