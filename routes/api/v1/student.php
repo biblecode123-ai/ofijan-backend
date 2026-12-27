@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Student\StudentExamPreferenceController;
 use App\Http\Controllers\Api\V1\Student\StudentPerformanceController;
+use App\Http\Controllers\Api\V1\Student\StudentLearningInsightsController;
 use App\Http\Controllers\Api\V1\Student\StudentTestimonialController;
 use App\Http\Controllers\Api\V1\Student\UserController;
 use App\Http\Controllers\Api\V1\Common\UserActivityLogController;
@@ -24,6 +25,9 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
     Route::get('/student/exam-preferences/summary', [StudentExamPreferenceController::class, 'getMySummary']);
     Route::put('/student/exam-preferences', [StudentExamPreferenceController::class, 'updateMyPreference']);
     Route::delete('/student/exam-preferences', [StudentExamPreferenceController::class, 'destroyMyPreference']);
+
+    // Read-only learning insights; identity comes from the authenticated Sanctum user.
+    Route::get('/student/learning-insights', [StudentLearningInsightsController::class, 'show']);
 
     // Student performance
     Route::get('/student/performance', [StudentPerformanceController::class, 'getMyPerformance']);
