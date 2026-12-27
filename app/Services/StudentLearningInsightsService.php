@@ -377,15 +377,13 @@ class StudentLearningInsightsService
             $wrongCount = $ordered->filter(fn ($row) => !(bool) $row->is_correct)->count();
             $latest = $ordered->last();
             $hadWrong = false;
-            $hadCorrectAfterWrong = false;
+            $hadCorrect = false;
             $forgottenThisQuestion = false;
 
             foreach ($ordered as $row) {
                 if ((bool) $row->is_correct) {
-                    if ($hadWrong) {
-                        $hadCorrectAfterWrong = true;
-                    }
-                } elseif ($hadCorrectAfterWrong) {
+                    $hadCorrect = true;
+                } elseif ($hadCorrect) {
                     $forgottenThisQuestion = true;
                     break;
                 } else {
