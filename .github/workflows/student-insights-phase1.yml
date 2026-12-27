@@ -1,0 +1,105 @@
+name: Student Insights Phase 1 regression tests
+
+on:
+  push:
+    branches: [feature/student-insights]
+    paths:
+      - "app/Http/Controllers/Api/V1/Exam/**"
+      - "app/Http/Controllers/ExamController.php"
+      - "app/Http/Controllers/Api/V1/Question/**"
+      - "app/Services/StandaloneQuiz/**"
+      - "app/Services/QuestionQuality/**"
+      - "database/migrations/**"
+      - "routes/api/v1/exam.php"
+      - "routes/api/v1/question.php"
+      - "tests/Feature/Exam/**"
+      - "tests/Feature/Quiz/**"
+      - "tests/Feature/Question/QuestionQualitySummaryTest.php"
+      - ".github/workflows/student-insights-phase1.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/Http/Controllers/Api/V1/Exam/**"
+      - "app/Http/Controllers/ExamController.php"
+      - "app/Http/Controllers/Api/V1/Question/**"
+      - "app/Services/StandaloneQuiz/**"
+      - "app/Services/QuestionQuality/**"
+      - "database/migrations/**"
+      - "routes/api/v1/exam.php"
+      - "routes/api/v1/question.php"
+      - "tests/Feature/Exam/**"
+      - "tests/Feature/Quiz/**"
+      - "tests/Feature/Question/QuestionQualitySummaryTest.php"
+      - ".github/workflows/student-insights-phase1.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  phase1-regressions:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: ofijan_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      APP_DEBUG: "true"
+      APP_URL: http://localhost
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: ofijan_testing
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      CACHE_DRIVER: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, mbstring, pdo, pdo_mysql, tokenizer, xml, zip
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
+
+      - name: Discover Laravel packages
+        run: php artisan package:discover --ansi
+
+      - name: Check PHP syntax
+        run: |
+          php -l app/Http/Controllers/Api/V1/Exam/ExamSampleController.php
+          php -l app/Http/Controllers/Api/V1/Exam/DepartmentSampleController.php
+          php -l app/Http/Controllers/Api/V1/Exam/PublicExamController.php
+          php -l app/Http/Controllers/ExamController.php
+          php -l app/Http/Controllers/Api/V1/Question/StudentAnswerController.php
+          php -l app/Services/StandaloneQuiz/StandaloneQuizService.php
+          php -l app/Services/QuestionQuality/QuestionQualitySummaryService.php
+          php -l routes/api/v1/exam.php
+          php -l routes/api/v1/question.php
+          php -l tests/Feature/Exam/ExamSampleQuestionsTest.php
+          php -l tests/Feature/Exam/DepartmentSampleQuestionsTest.php
+          php -l tests/Feature/Question/QuestionQualitySummaryTest.php
+
+      - name: Run student-insights Phase 1 regressions
+        run: |
+          php artisan test \
+            tests/Feature/Exam/ExamSampleQuestionsTest.php \
+            tests/Feature/Exam/DepartmentSampleQuestionsTest.php \
+            tests/Feature/Question/QuestionQualitySummaryTest.php \
+            tests/Feature/Quiz
