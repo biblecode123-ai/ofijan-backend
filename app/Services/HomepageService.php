@@ -227,7 +227,7 @@ class HomepageService
         // Cache stable department details separately. Attach the current shared
         // exam-count map on every request so homepage cards, platform stats and
         // the Exit Exam hub cannot drift on different cache expiry times.
-        $departments = Cache::remember('homepage_public_department_records_v1', 3600, function () {
+        $departments = Cache::remember('homepage_public_department_records_v1', 60, function () {
             return Department::query()
                 ->with(['college:id,name'])
                 ->orderBy('name')
