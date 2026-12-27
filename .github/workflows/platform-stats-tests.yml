@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "app/Services/PlatformStatsService.php"
+      - "app/Services/HomepageService.php"
       - "tests/Feature/PlatformStatsServiceTest.php"
       - "tests/Feature/PlatformStatsEndpointTest.php"
       - ".github/workflows/platform-stats-tests.yml"
@@ -75,6 +76,7 @@ jobs:
       - name: Check PHP syntax
         run: |
           php -l app/Services/PlatformStatsService.php
+          php -l app/Services/HomepageService.php
           php -l tests/Feature/PlatformStatsServiceTest.php
           php -l tests/Feature/PlatformStatsEndpointTest.php
 
