@@ -303,9 +303,11 @@ class StudentLearningInsightsService
     {
         $levels = [];
         $byCourse = [];
+        $unclassified = 0;
         foreach ($latestByQuestion as $answer) {
             $level = $this->normalizeBloom($answer->bloom_level);
             if (!$level) {
+                $unclassified++;
                 continue;
             }
             $levels[$level] ??= ['level' => $level, 'attempted_questions' => 0, 'correct' => 0];
@@ -357,6 +359,7 @@ class StudentLearningInsightsService
 
         return [
             'by_level' => $ordered->all(),
+            'unclassified_questions' => $unclassified,
             'by_course' => collect($byCourse)->sortBy('course_name')->values()->all(),
             'strongest_level' => $strongest,
             'weakest_level' => $weakest,
@@ -369,9 +372,11 @@ class StudentLearningInsightsService
     private function buildDifficultyInsights($latestByQuestion): array
     {
         $levels = [];
+        $unclassified = 0;
         foreach ($latestByQuestion as $answer) {
             $level = $this->normalizeDifficulty($answer->difficulty ?: $answer->difficulty_level);
             if (!$level) {
+                $unclassified++;
                 continue;
             }
             $levels[$level] ??= ['level' => $level, 'attempted_questions' => 0, 'correct' => 0];
@@ -401,6 +406,7 @@ class StudentLearningInsightsService
 
         return [
             'by_level' => $ordered->all(),
+            'unclassified_questions' => $unclassified,
             'comfort_level' => $comfort['level'] ?? null,
             'recommended_next_difficulty' => $next,
         ];
