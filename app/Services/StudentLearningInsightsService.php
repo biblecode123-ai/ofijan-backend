@@ -594,6 +594,41 @@ class StudentLearningInsightsService
         ];
     }
 
+    private function buildHardForEveryone(?int $departmentId): array
+    {
+        $questionIds = $this->publishedQuestionIdsQuery($departmentId);
+        $firstAnswers = DB::table('student_answers as sa')
+            ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
+            ->join('users as student', 'student.id', '=', 'ea.user_id')
+            ->join('roles as student_role', 'student_role.id', '=', 'student.role_id')
+            ->where('student_role.slug', 'student')
+            ->whereNotNull('sa.is_correct')
+            ->whereNull('sa.deleted_at')
+            ->whereNull('ea.deleted_at')
+            ->whereIn('sa.question_id', $questionIds)
+            ->select('ea.user_id', 'sa.question_id', DB::raw('MIN(sa.id) as first_answer_id'))
+            ->groupBy('ea.user_id', 'sa.question_id');
+
+        $hardCount = DB::table('student_answers as first_answer')
+            ->joinSub($firstAnswers, 'first_answers', function ($join) {
+                $join->on('first_answer.id', '=', 'first_answers.first_answer_id');
+            })
+            ->groupBy('first_answers.question_id')
+            ->havingRaw('COUNT(DISTINCT first_answers.user_id) >= 20')
+            ->havingRaw('(SUM(CASE WHEN first_answer.is_correct = 1 THEN 1 ELSE 0 END) / COUNT(DISTINCT first_answers.user_id)) < 0.40')
+            ->select('first_answers.question_id')
+            ->get()
+            ->count();
+
+        return [
+            'status' => $hardCount > 0 ? 'available' : 'no_questions_meet_threshold',
+            'question_count' => $hardCount,
+            'minimum_students_per_question' => 20,
+            'correct_rate_threshold_below_percentage' => 40,
+            'method' => 'First graded exam answer per student/question; aggregate count only, no peer identities or answer histories.',
+        ];
+    }
+
     private function buildPeerComparisons(int $studentId, ?int $departmentId, ?int $universityId, $questions, array $labels): array
     {
         if ($questions->isEmpty()) {
@@ -678,7 +713,7 @@ class StudentLearningInsightsService
                     'student_accuracy' => round($myScore->accuracy, 1),
                 ]
                 : ['status' => 'suppressed', 'reason' => 'Fewer than 20 eligible students in this university and department.'],
-            'hard_for_everyone' => [],
+            'hard_for_everyone' => $this->buildHardForEveryone($departmentId),
         ];
 
         $hardRows = DB::table('student_answers as latest_answer')
@@ -898,6 +933,55 @@ class StudentLearningInsightsService
         ];
     }
 
+    private function buildPlanPeerPace(?int $departmentId, float $currentCompletion): array
+    {
+        if (!$departmentId) {
+            return ['status' => 'suppressed', 'reason' => 'A department is required for a comparable plan cohort.', 'minimum_eligible_students' => 20];
+        }
+
+        $latestActivePlans = DB::table('study_plans as candidate')
+            ->join('users as student', 'student.id', '=', 'candidate.student_id')
+            ->join('roles as student_role', 'student_role.id', '=', 'student.role_id')
+            ->where('student_role.slug', 'student')
+            ->where('candidate.department_id', $departmentId)
+            ->where('candidate.status', 'active')
+            ->select('candidate.student_id', DB::raw('MAX(candidate.id) as latest_plan_id'))
+            ->groupBy('candidate.student_id');
+
+        $cohort = DB::table('study_plans as plan')
+            ->joinSub($latestActivePlans, 'latest_plans', function ($join) {
+                $join->on('plan.id', '=', 'latest_plans.latest_plan_id');
+            })
+            ->join('study_plan_tasks as task', 'task.study_plan_id', '=', 'plan.id')
+            ->groupBy('plan.student_id')
+            ->select([
+                'plan.student_id',
+                DB::raw('COUNT(task.id) as total_tasks'),
+                DB::raw("SUM(CASE WHEN task.status = 'completed' THEN 1 ELSE 0 END) as completed_tasks"),
+            ])
+            ->havingRaw('COUNT(task.id) > 0')
+            ->get()
+            ->map(fn ($row) => ((int) $row->completed_tasks / (int) $row->total_tasks) * 100);
+
+        if ($cohort->count() < 20) {
+            return [
+                'status' => 'suppressed',
+                'reason' => 'Fewer than 20 students have an active study plan with tasks in this department.',
+                'minimum_eligible_students' => 20,
+            ];
+        }
+
+        $average = round($cohort->avg(), 1);
+        return [
+            'status' => 'available',
+            'cohort_size' => $cohort->count(),
+            'average_completion_percentage' => $average,
+            'student_completion_percentage' => round($currentCompletion, 1),
+            'difference_percentage_points' => round($currentCompletion - $average, 1),
+            'method' => 'Latest active plan per student in the same department; only aggregate completion percentages are returned.',
+        ];
+    }
+
     private function buildStudyPlanInsights(int $studentId, array $activeDates, array $groups, array $readiness): array
     {
         $plan = DB::table('study_plans')
@@ -947,6 +1031,10 @@ class StudentLearningInsightsService
         })->count();
         $dailyPace = $recentCompleted / 7;
         $finishDays = $recentActiveDays >= 7 && $dailyPace > 0 ? (int) ceil($remaining / $dailyPace) : null;
+        $completionPercentage = $total > 0 ? round(($completed / $total) * 100, 1) : null;
+        $peerPlanPace = $completionPercentage !== null
+            ? $this->buildPlanPeerPace($plan->department_id ? (int) $plan->department_id : null, $completionPercentage)
+            : ['status' => 'suppressed', 'reason' => 'The active plan has no tasks to compare.', 'minimum_eligible_students' => 20];
         $finishDate = $finishDays !== null ? $today->copy()->addDays($finishDays)->toDateString() : null;
 
         $dueThroughToday = $tasks->filter(fn ($task) => $task->scheduled_date && Carbon::parse($task->scheduled_date, self::TIMEZONE)->lte($today))->count();
@@ -1011,7 +1099,7 @@ class StudentLearningInsightsService
         return [
             'status' => 'active',
             'plan_id' => (int) $plan->id,
-            'completion_percentage' => $total > 0 ? round(($completed / $total) * 100, 1) : null,
+            'completion_percentage' => $completionPercentage,
             'completed_tasks' => $completed,
             'total_tasks' => $total,
             'remaining_tasks' => $remaining,
@@ -1022,6 +1110,7 @@ class StudentLearningInsightsService
             'estimated_finish_in_days' => $finishDays,
             'estimated_finish_date' => $finishDate,
             'finish_estimate_status' => $finishDays === null ? 'insufficient_recent_activity' : 'estimate',
+            'peer_plan_pace' => $peerPlanPace,
             'plan_reorder' => $orderedTasks,
             'last_week_plan' => array_slice($orderedTasks, 0, 7),
         ];
