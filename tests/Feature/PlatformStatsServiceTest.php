@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Services\HomepageService;
 use App\Services\PlatformStatsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -132,6 +133,11 @@ class PlatformStatsServiceTest extends TestCase
         $this->assertSame(3, $row['exams_count']);
         $this->assertSame(3, app(PlatformStatsService::class)->getVisibleExamCountsByDepartment()[$departmentId]);
         $this->assertSame(1, app(PlatformStatsService::class)->getStats()['exit_exam_departments']);
+
+        $homepageDepartment = collect(app(HomepageService::class)->getPublicDepartments())
+            ->firstWhere('id', $departmentId);
+        $this->assertNotNull($homepageDepartment);
+        $this->assertSame(3, $homepageDepartment['exams_count']);
     }
 
     public function test_question_inventory_counts_real_linked_records_without_approval_filter_and_excludes_ineligible_exams(): void
