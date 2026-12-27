@@ -495,3 +495,12 @@ Current verification:
 - Frontend npm installation reported 21 dependency advisories (9 moderate, 10 high, 2 critical) across the dependency tree. Production-vs-development impact has not yet been triaged; no dependency upgrades were applied.
 - The current Vercel preview is an earlier Phase 2 snapshot, not the latest cohort additions. Vercel rejected another deployment because the account exceeded its 24-hour API deployment quota.
 - Latest Phase 2 code remains on `feature/student-insights`; no merge/rebase, production deployment, production database read/write, or migration was performed.
+
+
+## 12. Phase 2 inventory mapping — 2026-12-27
+
+The uploaded 100-insight CSV contains 42 rows explicitly marked Phase 2. The feature branch now implements the Phase 2 rows across mastery, coverage, Bloom, difficulty, mistakes, progress, study-plan finish estimates, habits, time, comparisons, revision, plan ordering, readiness, and mock breakdown.
+
+The remaining scope limitation is architectural rather than a missing Phase 2 insight: the proposed nine read endpoints are consolidated into one `GET /api/v1/student/learning-insights` response, so independent pagination/drill-down APIs are not yet present. The Phase 2 list views are bounded in the response (top five topics, latest five mock tests, top seven study-plan tasks, and limited revision display).
+
+Mock classification is explicit: completed `exam_attempts` in `exam_modes.name = 'test'` and `exam_categories.is_real_exam = false`. If Ofijan intends a different source to represent mock quizzes, this definition should be confirmed before merge.
