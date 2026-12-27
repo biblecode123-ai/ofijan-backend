@@ -41,7 +41,7 @@ class QuestionQualitySummaryService
     private const CHUNK = 1000;
 
     public const METRICS = [
-        'missing_text', 'invalid_options', 'missing_answer', 'missing_explanation', 'short_explanation',
+        'missing_text', 'invalid_options', 'missing_answer', 'missing_explanation', 'short_explanation', 'missing_difficulty', 'missing_bloom_level',
         'fully_mapped', 'partially_mapped', 'unmapped', 'multiple_places', 'invalid_places', 'places_awaiting_review',
         'verified_answer', 'unverified_answer', 'answer_needs_correction', 'needs_academic_review',
         'review_pending', 'review_flagged', 'review_approved', 'review_rejected', 'review_skipped', 'review_invalid',
@@ -55,7 +55,7 @@ class QuestionQualitySummaryService
     /** @param array<string, mixed> $filters */
     public function summary(array $filters, bool $fresh = false): array
     {
-        $key = 'question-quality:summary:'.sha1(json_encode($this->normaliseFilters($filters)));
+        $key = 'question-quality:summary:v2:'.sha1(json_encode($this->normaliseFilters($filters)));
         if ($fresh) {
             Cache::forget($key);
         }
@@ -108,6 +108,8 @@ class QuestionQualitySummaryService
                     'chapter_id' => $q->chapter_id ? (int) $q->chapter_id : null,
                     'topic_id' => $q->topic_id ? (int) $q->topic_id : null,
                     'difficulty' => $q->difficulty,
+                    'bloom_level' => $q->bloom_level,
+                    'sub_topic_id' => $q->sub_topic_id ? (int) $q->sub_topic_id : null,
                 ];
             }
         }
@@ -123,7 +125,7 @@ class QuestionQualitySummaryService
         $query = $this->scope($filters)->select([
             'q.id', 'q.question_type', 'q.course_id', 'q.chapter_id', 'q.topic_id',
             $this->has('sub_topic_id') ? 'q.sub_topic_id' : DB::raw('NULL as sub_topic_id'),
-            'q.difficulty',
+            'q.difficulty', 'q.bloom_level',
             DB::raw("CASE WHEN (q.question_text IS NULL OR TRIM(q.question_text) = '')".
                 ($this->has('question_image') ? " AND (q.question_image IS NULL OR TRIM(q.question_image) = '')" : '').
                 ' THEN 0 ELSE 1 END as has_text'),
@@ -360,6 +362,7 @@ class QuestionQualitySummaryService
             'id' => $id,
             'type' => $type ?? 'unset',
             'difficulty' => $r->difficulty ?: 'unset',
+            'bloom_level' => $r->bloom_level ?: 'unset',
             'course_id' => $r->course_id ? (int) $r->course_id : null,
             'answer_needed' => $answerNeeded,
             'options_apply' => $optionsApply,
@@ -369,6 +372,8 @@ class QuestionQualitySummaryService
                 'missing_answer' => $answerNeeded && ! $hasAnswer,
                 'missing_explanation' => $explanation === 0,
                 'short_explanation' => $explanation > 0 && $explanation < self::SHORT_EXPLANATION,
+                'missing_difficulty' => trim((string) ($r->difficulty ?? '')) === '',
+                'missing_bloom_level' => trim((string) ($r->bloom_level ?? '')) === '',
                 'fully_mapped' => $topicLevel,
                 'partially_mapped' => ! $topicLevel && $anyLevel,
                 'unmapped' => ! $topicLevel && ! $anyLevel,
@@ -495,6 +500,8 @@ class QuestionQualitySummaryService
                 'answer_not_needed' => $total - $t['answer_needed'],
                 'with_explanation' => $total - $m['missing_explanation'],
                 'missing_explanation' => $m['missing_explanation'],
+                'missing_difficulty' => $m['missing_difficulty'],
+                'missing_bloom_level' => $m['missing_bloom_level'],
             ],
             'classification' => [
                 'fully_mapped' => $m['fully_mapped'],
@@ -523,6 +530,8 @@ class QuestionQualitySummaryService
                 'invalid_places' => 'A place whose topic, chapter or subtopic does not sit under the one above it, or no longer exists.',
                 'verified_answer' => 'An admin approved an AI review of this question.',
                 'short_explanation' => 'Explanation shorter than '.self::SHORT_EXPLANATION.' characters (protected real-exam text is stored encrypted, so it is never counted as short).',
+                'missing_difficulty' => 'Question has no difficulty classification.',
+                'missing_bloom_level' => 'Question has no Bloom taxonomy level.',
                 'workflow' => 'Question counts can add up to more than the total when a question was in several batches.',
             ],
         ];
