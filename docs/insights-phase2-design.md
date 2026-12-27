@@ -141,9 +141,16 @@ The implemented API is currently consolidated into one read-only endpoint rather
 
 ### Remaining gaps against the full Phase 2 inventory
 
-- The separate “hard for everyone” cohort indicator and peer plan-pace comparison are not implemented.
+- The hard-question cohort count and same-department active-plan pace comparison have now been added with a minimum cohort of 20; both return aggregate values only.
 - Mock-exam course/Bloom breakdown is not implemented.
 - The consolidated endpoint currently returns all sections together; pagination/drill-down endpoints are not implemented.
 - Backend tests and CI are not verified: the latest GitHub Actions job failed before exposing any job steps or logs. A failure without runner logs cannot be interpreted as a passing test or as a code-level test failure.
 - Frontend preview build is in progress for the latest UI commit; lint and unit tests remain unverified.
 - No production deployment, production migration, or merge of the latest Phase 2 commits has been performed.
+
+
+### Additional cohort calculations
+
+- Hard-question count: first graded exam answer per student/question; at least 20 distinct students and a correct rate below 40%. The student API returns an aggregate count only, never peer IDs or individual answers.
+- Study-plan pace: latest active plan per student in the same department; at least 20 students with non-empty plans. The response returns only cohort average completion and the authenticated student's difference from that average.
+- Published question-bank scoping now uses SQL subqueries for department course/pivot/canonical mapping scope rather than constructing large in-memory question-ID lists for cohort queries.
