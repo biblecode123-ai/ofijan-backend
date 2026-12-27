@@ -1018,13 +1018,16 @@ class ExamController extends Controller
                 ->sortBy(fn ($question) => $position[$question->id])
                 ->values();
 
-            // SECURITY: Determine if this request is from admin/teacher context
-            // (via header or role check). Student-facing responses must NEVER
-            // include answer keys, correct options, or explanations.
-            $isAdminOrTeacher = \Auth::check() && in_array(\Auth::user()->role ?? '', ['admin', 'teacher', 'encoder']);
+            // Answer keys are allowed only on the dedicated CMS content route,
+            // which is separately protected by auth:sanctum + staff-role middleware.
+            // The student-facing /exams/{id}/questions route stays keyless even
+            // when an admin or teacher happens to call it.
+            $isStaffContentRequest = $request->is('api/v1/content/exams/*/questions')
+                && \Auth::check()
+                && in_array(\Auth::user()->role ?? '', ['admin', 'teacher', 'encoder']);
 
             // Build the mapped question payload first, then return it.
-            $mapped = $questions->map(function ($question) use ($exam, $isAdminOrTeacher) {
+            $mapped = $questions->map(function ($question) use ($exam, $isStaffContentRequest) {
                     $questionData = [
                         'id' => $question->id,
                         'question_text' => $question->question_text,
