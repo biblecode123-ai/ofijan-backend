@@ -276,8 +276,8 @@ class StudentLearningInsightsService
         $topics = collect($groups['topic']);
         $subtopics = collect($groups['subtopic']);
         $eligibleTopics = $topics->filter(fn ($row) => $row['attempted_questions'] >= self::MIN_SAMPLE);
-        $groups['strongest_topics'] = $eligibleTopics->sortByDesc('accuracy_percentage')->take(5)->values()->all();
-        $groups['weakest_topics'] = $eligibleTopics->sortBy('accuracy_percentage')->take(5)->values()->all();
+        $groups['strongest_topics'] = $eligibleTopics->sortBy([['accuracy_percentage', 'desc'], ['attempted_questions', 'desc']])->take(5)->values()->all();
+        $groups['weakest_topics'] = $eligibleTopics->sortBy([['accuracy_percentage', 'asc'], ['attempted_questions', 'desc']])->take(5)->values()->all();
         $groups['mastered_topics'] = $eligibleTopics->filter(fn ($row) => $row['accuracy_percentage'] >= 80)->values()->all();
         $groups['near_mastery_topics'] = $eligibleTopics->filter(fn ($row) => $row['accuracy_percentage'] >= 70 && $row['accuracy_percentage'] < 80)->values()->all();
 
@@ -390,7 +390,7 @@ class StudentLearningInsightsService
         if ($comfort) {
             $index = array_search($comfort['level'], self::DIFFICULTY_ORDER, true);
             if ($comfort['accuracy_percentage'] >= 80) {
-                $next = self::DIFFICULTY_ORDER[$index + 1] ?? $comfort['level'];
+                $next = self::DIFFICULTY_ORDER[$index + 1] ?? null;
             } else {
                 $next = $comfort['level'];
             }
