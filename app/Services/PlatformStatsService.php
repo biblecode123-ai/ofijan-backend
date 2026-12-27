@@ -36,6 +36,11 @@ class PlatformStatsService
     {
         return Cache::remember('api_platform_stats_v3', 300, function () {
             $visibleExams = $this->visibleExamQuery();
+            // Reuse the exact department inventory cached for the homepage
+            // directory; this prevents the homepage and Exit Exam hub from
+            // publishing different department totals.
+            $visibleDepartmentCounts = $this->getVisibleExamCountsByDepartment();
+            $visibleDepartmentIds = array_keys($visibleDepartmentCounts);
 
             return [
                 'total_exams' => (int) (clone $visibleExams)
@@ -52,24 +57,16 @@ class PlatformStatsService
                     })
                     ->count(),
                 'total_departments' => Department::query()->count(),
-                'exit_exam_departments' => (int) DB::table('departments as d')
-                    ->joinSub($this->visibleExamQuery(), 'visible_exams', function ($join) {
-                        $join->on('visible_exams.department_id', '=', 'd.id');
-                    })
-                    ->where('d.exam_category_id', self::EXIT_EXAM_CATEGORY_ID)
-                    ->whereNull('d.deleted_at')
-                    ->distinct()
-                    ->count('d.id'),
+                'exit_exam_departments' => Department::query()
+                    ->where('exam_category_id', self::EXIT_EXAM_CATEGORY_ID)
+                    ->whereIn('id', $visibleDepartmentIds)
+                    ->count(),
                 'exit_exam_questions' => $this->countQuestionsForCategory(self::EXIT_EXAM_CATEGORY_ID),
                 // Backward-compatible API field: count departments with visible GAT exams.
-                'gat_providers' => (int) DB::table('departments as d')
-                    ->joinSub($this->visibleExamQuery(), 'visible_exams', function ($join) {
-                        $join->on('visible_exams.department_id', '=', 'd.id');
-                    })
-                    ->where('d.exam_category_id', self::GAT_CATEGORY_ID)
-                    ->whereNull('d.deleted_at')
-                    ->distinct()
-                    ->count('d.id'),
+                'gat_providers' => Department::query()
+                    ->where('exam_category_id', self::GAT_CATEGORY_ID)
+                    ->whereIn('id', $visibleDepartmentIds)
+                    ->count(),
                 'gat_questions' => $this->countQuestionsForCategory(self::GAT_CATEGORY_ID),
             ];
         });
