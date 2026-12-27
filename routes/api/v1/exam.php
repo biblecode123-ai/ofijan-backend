@@ -28,9 +28,9 @@ Route::middleware('auth:sanctum')->post('/exam-questions/batch', [ExamQuestionCo
 Route::get('/exams/public', [PublicExamController::class, 'index']);
 // Aggregate exit exam practice results by department and course (no personal data); see ExitExamInsightsController.
 Route::middleware('throttle:exam-samples')->get('/insights/exit-exam', [\App\Http\Controllers\Api\V1\Exam\ExitExamInsightsController::class, 'index']);
-// First few questions (with answer and explanation) of free exams only; see ExamSampleController.
+// First few questions (text and choices only) of free exams; answer keys stay private.
 Route::middleware('throttle:exam-samples')->get('/exams/{id}/sample-questions', [\App\Http\Controllers\Api\V1\Exam\ExamSampleController::class, 'show'])->whereNumber('id');
-// Up to 10 questions from one premium exam, only for departments with no free exam sample; see DepartmentSampleController.
+// Up to 10 keyless premium question previews when a department has no free sample.
 Route::middleware('throttle:exam-samples')->get('/departments/{id}/sample-questions', [\App\Http\Controllers\Api\V1\Exam\DepartmentSampleController::class, 'show'])->whereNumber('id');
 Route::get('/exams/public/categories', [PublicExamController::class, 'getCategories']);
 Route::get('/exams/public/category/{categoryId}', [PublicExamController::class, 'getByCategory']);
