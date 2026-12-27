@@ -322,7 +322,7 @@ class StandaloneQuizService
                     $row['answer_change_count'] = (int) ($existingAnswer?->answer_change_count ?? 0) + ($changed ? 1 : 0);
                 }
                 if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'time_taken_seconds')) {
-                    $row['time_taken_seconds'] = array_key_exists('time_taken_seconds', $answer)
+                    $row['time_taken_seconds'] = isset($answer['time_taken_seconds'])
                         ? max(0, (int) $answer['time_taken_seconds'])
                         : $existingAnswer?->time_taken_seconds;
                 }
