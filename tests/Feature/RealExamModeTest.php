@@ -295,7 +295,7 @@ class RealExamModeTest extends TestCase
             ->assertStatus(200);
 
         $body = $res->getContent();
-        foreach (['is_correct', 'explanation', 'correct_answer', '"answer"'] as $leak) {
+        foreach (['is_correct', 'explanation', 'correct_answer', 'multiple_correct', '"answer"'] as $leak) {
             $this->assertStringNotContainsString($leak, $body, "questions payload must never contain {$leak}");
         }
 
