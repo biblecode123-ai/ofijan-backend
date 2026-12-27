@@ -130,7 +130,7 @@ class ExamImportExportController extends Controller
                     // Convert multipart boolean strings before they reach the service.
                     $value = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
                     if ($value === null) {
-                        throw new \\InvalidArgumentException("{$field} must be true or false.");
+                        throw new \InvalidArgumentException("{$field} must be true or false.");
                     }
                 } elseif ($field === 'instructions' && is_string($value)) {
                     $decodedInstructions = json_decode($value, true);
