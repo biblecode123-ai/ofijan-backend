@@ -154,3 +154,12 @@ The implemented API is currently consolidated into one read-only endpoint rather
 - Hard-question count: first graded exam answer per student/question; at least 20 distinct students and a correct rate below 40%. The student API returns an aggregate count only, never peer IDs or individual answers.
 - Study-plan pace: latest active plan per student in the same department; at least 20 students with non-empty plans. The response returns only cohort average completion and the authenticated student's difference from that average.
 - Published question-bank scoping now uses SQL subqueries for department course/pivot/canonical mapping scope rather than constructing large in-memory question-ID lists for cohort queries.
+
+
+### Calculation refinements
+
+- Strongest/weakest topic lists now use accuracy first and distinct-question sample size as the deterministic tie-breaker.
+- Difficulty progression is based on the highest sampled difficulty level: move up only at 80%+, down only below 50%, otherwise keep the level; there is no level above Hard.
+- Unknown/unset Bloom and assigned-difficulty labels are counted and exposed as unclassified rather than silently omitted.
+- UTC database timestamps are converted to `Africa/Addis_Ababa` before local-day, streak, revision, and completion calculations. Date-only schedule/exam fields are interpreted directly in the local timezone.
+- The timing UI displays the number of timed answers supporting behavioural indicators.
