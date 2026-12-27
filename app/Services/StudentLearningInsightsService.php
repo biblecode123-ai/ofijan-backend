@@ -37,6 +37,7 @@ class StudentLearningInsightsService
         $difficulty = $this->buildDifficultyInsights($latestByQuestion);
         $mistakes = $this->buildMistakeInsights($events, $eventsByQuestion, $labels);
         $progress = $this->buildProgressInsights($events, $eventsByQuestion, $latestByQuestion, $labels);
+        $revision = $this->buildRevisionInsights($eventsByQuestion, $labels);
         $habitsAndTime = $this->buildHabitsAndTime($studentId, $events, $labels);
         $plan = $this->buildStudyPlanInsights($studentId, $habitsAndTime['active_dates'], $groups, $readiness);
         $blueprint = $this->blueprintWeights($departmentId ? (int) $departmentId : null, $labels['course']);
@@ -88,6 +89,7 @@ class StudentLearningInsightsService
             'difficulty' => $difficulty,
             'mistakes' => $mistakes,
             'progress' => $progress,
+            'revision' => $revision,
             'readiness' => $readiness,
             'study_plan' => $plan,
             'habits' => [
@@ -510,6 +512,58 @@ class StudentLearningInsightsService
         ];
     }
 
+    private function buildRevisionInsights($eventsByQuestion, array $labels): array
+    {
+        $intervals = [1, 3, 7, 14, 30];
+        $byTopic = [];
+        $today = Carbon::now(self::TIMEZONE)->toDateString();
+
+        foreach ($eventsByQuestion as $rows) {
+            $ordered = $rows->sortBy([['event_at', 'asc'], ['id', 'asc'], ['source_order', 'asc']])->values();
+            $latest = $ordered->last();
+            if (!$latest || !$latest->topic_id || !$latest->event_at) {
+                continue;
+            }
+
+            $successStreak = 0;
+            foreach ($ordered->reverse() as $row) {
+                if (!(bool) $row->is_correct) {
+                    break;
+                }
+                $successStreak++;
+            }
+
+            $intervalDays = $successStreak > 0
+                ? $intervals[min($successStreak - 1, count($intervals) - 1)]
+                : 0;
+            $nextRevision = $successStreak > 0
+                ? Carbon::parse($latest->event_at, self::TIMEZONE)->addDays($intervalDays)->toDateString()
+                : $today;
+            $topicId = (int) $latest->topic_id;
+
+            $byTopic[$topicId] ??= [
+                'topic_id' => $topicId,
+                'topic_name' => $labels['topic'][$topicId] ?? 'Unnamed',
+                'next_revision_date' => $nextRevision,
+                'questions_due' => 0,
+                'questions_tracked' => 0,
+            ];
+            $byTopic[$topicId]['questions_tracked']++;
+            if ($nextRevision < $byTopic[$topicId]['next_revision_date']) {
+                $byTopic[$topicId]['next_revision_date'] = $nextRevision;
+            }
+            if ($nextRevision <= $today) {
+                $byTopic[$topicId]['questions_due']++;
+            }
+        }
+
+        return [
+            'schedule_version' => 'v1_1_3_7_14_30_days',
+            'intervals_after_consecutive_successes' => $intervals,
+            'topics' => collect($byTopic)->sortBy('next_revision_date')->values()->all(),
+        ];
+    }
+
     private function accuracyTrend($events, string $period): array
     {
         $buckets = [];
@@ -591,6 +645,21 @@ class StudentLearningInsightsService
             $courseSeconds[$courseId]['seconds'] += (int) $row->time_taken_seconds;
         }
         $totalSeconds = $timed->sum(fn ($row) => (int) $row->time_taken_seconds);
+        $recentExamQuestionCounts = DB::table('exam_attempts')
+            ->where('user_id', $studentId)
+            ->where('status', 'completed')
+            ->whereNotNull('completed_at')
+            ->where('total_questions', '>', 0)
+            ->orderByDesc('completed_at')
+            ->limit(5)
+            ->pluck('total_questions')
+            ->map(fn ($value) => (int) $value);
+        $typicalExamQuestionCount = $recentExamQuestionCounts->count() > 0
+            ? $recentExamQuestionCounts->avg()
+            : null;
+        $estimatedExamSeconds = $timingSampleReady && $typicalExamQuestionCount !== null
+            ? (int) round(($totalSeconds / $timed->count()) * $typicalExamQuestionCount)
+            : null;
         foreach ($courseSeconds as &$row) {
             $row['time_share_percentage'] = $totalSeconds > 0
                 ? round(($row['seconds'] / $totalSeconds) * 100, 1)
@@ -612,6 +681,9 @@ class StudentLearningInsightsService
                 'likely_guess_heuristic_count' => $likelyGuess,
                 'likely_guess_threshold_seconds' => 3,
                 'timing_sample_status' => $timingSampleReady ? 'sufficient_data' : 'insufficient_data',
+                'estimated_exam_duration_seconds' => $estimatedExamSeconds,
+                'typical_exam_question_count' => $typicalExamQuestionCount !== null ? round($typicalExamQuestionCount, 1) : null,
+                'exam_duration_basis' => $estimatedExamSeconds !== null ? 'Average measured answer time × average question count from the last five completed attempts.' : 'Insufficient timed answers or completed exam history.',
                 'time_by_course' => collect($courseSeconds)->sortByDesc('seconds')->values()->all(),
             ],
         ];
