@@ -112,6 +112,44 @@ class QuestionQualitySummaryTest extends TestCase
         $this->assertNull($row['difficulty']);
     }
 
+    public function test_subtopics_with_fewer_than_ten_questions_are_flagged(): void
+    {
+        $ids = [];
+        for ($i = 1; $i <= 9; $i++) {
+            $ids[] = DB::table('questions')->insertGetId([
+                'question_text' => "Underfilled subtopic question {$i}",
+                'question_type' => 'essay',
+                'course_id' => 1,
+                'chapter_id' => 2,
+                'topic_id' => 4,
+                'sub_topic_id' => 5,
+            ]);
+        }
+
+        $summary = $this->summary(['department_id' => 7]);
+        $this->assertSame(9, $summary['completeness']['underfilled_subtopic']);
+        $drilldown = app(QuestionQualitySummaryService::class)->questions(
+            ['department_id' => 7],
+            'underfilled_subtopic',
+            1,
+            25
+        );
+        $this->assertSame(9, $drilldown['total']);
+        $this->assertEqualsCanonicalizing($ids, array_column($drilldown['data'], 'id'));
+
+        DB::table('questions')->insert([
+            'question_text' => 'Tenth question completes the subtopic',
+            'question_type' => 'essay',
+            'course_id' => 1,
+            'chapter_id' => 2,
+            'topic_id' => 4,
+            'sub_topic_id' => 5,
+        ]);
+
+        $complete = $this->summary(['department_id' => 7]);
+        $this->assertSame(0, $complete['completeness']['underfilled_subtopic']);
+    }
+
     public function test_global_summary_includes_every_department(): void
     {
         $this->assertSame(6, $this->summary()['total']);
