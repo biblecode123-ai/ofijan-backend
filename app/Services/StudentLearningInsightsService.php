@@ -38,12 +38,14 @@ class StudentLearningInsightsService
         $groups = $this->buildCurriculumGroups($questions, $latestByQuestion, $labels);
         $bloom = $this->buildBloomInsights($latestByQuestion, $labels);
         $difficulty = $this->buildDifficultyInsights($latestByQuestion);
-        $difficulty['empirical_student_accuracy'] = $this->buildEmpiricalDifficultyInsights($questions, $departmentId ? (int) $departmentId : null);
+        $cohortQuestionInsights = $this->buildEmpiricalDifficultyInsights($questions, $departmentId ? (int) $departmentId : null);
+        $difficulty['empirical_student_accuracy'] = $cohortQuestionInsights['empirical_student_accuracy'];
         $mistakes = $this->buildMistakeInsights($events, $eventsByQuestion, $labels);
         $progress = $this->buildProgressInsights($events, $eventsByQuestion, $latestByQuestion, $labels);
         $revision = $this->buildRevisionInsights($eventsByQuestion, $labels);
         $mockExams = $this->buildMockExamInsights($studentId, $departmentId ? (int) $departmentId : null, $labels);
         $comparisons = $this->buildPeerComparisons($studentId, $departmentId ? (int) $departmentId : null, $universityId ? (int) $universityId : null, $questions, $labels);
+        $comparisons['hard_for_everyone'] = $cohortQuestionInsights['hard_for_everyone'];
         $habitsAndTime = $this->buildHabitsAndTime($studentId, $events, $labels);
         $blueprint = $this->blueprintWeights($departmentId ? (int) $departmentId : null, $labels['course']);
         $readiness = $this->buildReadiness($blueprint, $groups['course']);
@@ -417,10 +419,18 @@ class StudentLearningInsightsService
     {
         if ($questions->isEmpty()) {
             return [
-                'status' => 'no_available_questions',
-                'minimum_students_per_question' => 30,
-                'questions_with_sufficient_data' => 0,
-                'by_level' => [],
+                'empirical_student_accuracy' => [
+                    'status' => 'no_available_questions',
+                    'minimum_students_per_question' => 30,
+                    'questions_with_sufficient_data' => 0,
+                    'by_level' => [],
+                ],
+                'hard_for_everyone' => [
+                    'status' => 'no_available_questions',
+                    'question_count' => 0,
+                    'minimum_students_per_question' => 20,
+                    'correct_rate_threshold_below_percentage' => 40,
+                ],
             ];
         }
 
@@ -440,6 +450,8 @@ class StudentLearningInsightsService
             ])
             ->groupBy('ea.user_id', 'sa.question_id');
 
+        // One cohort scan supports both thresholds: 20+ for hard-for-everyone,
+        // and 30+ for empirical item-difficulty classification.
         $questionRates = DB::table('student_answers as first_answer')
             ->joinSub($firstAnswers, 'first_answers', function ($join) {
                 $join->on('first_answer.id', '=', 'first_answers.first_answer_id');
@@ -450,7 +462,7 @@ class StudentLearningInsightsService
                 DB::raw('COUNT(DISTINCT first_answers.user_id) as student_count'),
                 DB::raw('SUM(CASE WHEN first_answer.is_correct = 1 THEN 1 ELSE 0 END) as correct_count'),
             ])
-            ->havingRaw('COUNT(DISTINCT first_answers.user_id) >= 30')
+            ->havingRaw('COUNT(DISTINCT first_answers.user_id) >= 20')
             ->get();
 
         $levels = [
@@ -459,12 +471,24 @@ class StudentLearningInsightsService
             'hard' => ['level' => 'hard', 'questions' => 0, 'average_correct_rate' => null],
         ];
         $ratesByLevel = ['easy' => [], 'medium' => [], 'hard' => []];
+        $hardForEveryoneCount = 0;
+        $empiricalQuestionCount = 0;
 
         foreach ($questionRates as $row) {
             $rate = ((int) $row->correct_count / (int) $row->student_count) * 100;
+
+            if ($rate < 40) {
+                $hardForEveryoneCount++;
+            }
+
+            if ((int) $row->student_count < 30) {
+                continue;
+            }
+
             $level = $rate >= 80 ? 'easy' : ($rate >= 50 ? 'medium' : 'hard');
             $levels[$level]['questions']++;
             $ratesByLevel[$level][] = $rate;
+            $empiricalQuestionCount++;
         }
 
         foreach ($levels as $level => &$row) {
@@ -475,11 +499,20 @@ class StudentLearningInsightsService
         unset($row);
 
         return [
-            'status' => $questionRates->isEmpty() ? 'insufficient_cohort_data' : 'available',
-            'minimum_students_per_question' => 30,
-            'questions_with_sufficient_data' => $questionRates->count(),
-            'by_level' => array_values($levels),
-            'method' => 'First graded exam answer per student and question; study quiz answers are excluded from this cohort metric.',
+            'empirical_student_accuracy' => [
+                'status' => $empiricalQuestionCount > 0 ? 'available' : 'insufficient_cohort_data',
+                'minimum_students_per_question' => 30,
+                'questions_with_sufficient_data' => $empiricalQuestionCount,
+                'by_level' => array_values($levels),
+                'method' => 'First graded exam answer per student and question; study quiz answers are excluded from this cohort metric.',
+            ],
+            'hard_for_everyone' => [
+                'status' => $hardForEveryoneCount > 0 ? 'available' : 'no_questions_meet_threshold',
+                'question_count' => $hardForEveryoneCount,
+                'minimum_students_per_question' => 20,
+                'correct_rate_threshold_below_percentage' => 40,
+                'method' => 'First graded exam answer per student/question; aggregate count only, no peer identities or answer histories.',
+            ],
         ];
     }
 
@@ -598,41 +631,6 @@ class StudentLearningInsightsService
         ];
     }
 
-    private function buildHardForEveryone(?int $departmentId): array
-    {
-        $questionIds = $this->publishedQuestionIdsQuery($departmentId);
-        $firstAnswers = DB::table('student_answers as sa')
-            ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
-            ->join('users as student', 'student.id', '=', 'ea.user_id')
-            ->join('roles as student_role', 'student_role.id', '=', 'student.role_id')
-            ->where('student_role.slug', 'student')
-            ->whereNotNull('sa.is_correct')
-            ->whereNull('sa.deleted_at')
-            ->whereNull('ea.deleted_at')
-            ->whereIn('sa.question_id', $questionIds)
-            ->select('ea.user_id', 'sa.question_id', DB::raw('MIN(sa.id) as first_answer_id'))
-            ->groupBy('ea.user_id', 'sa.question_id');
-
-        $hardCount = DB::table('student_answers as first_answer')
-            ->joinSub($firstAnswers, 'first_answers', function ($join) {
-                $join->on('first_answer.id', '=', 'first_answers.first_answer_id');
-            })
-            ->groupBy('first_answers.question_id')
-            ->havingRaw('COUNT(DISTINCT first_answers.user_id) >= 20')
-            ->havingRaw('(SUM(CASE WHEN first_answer.is_correct = 1 THEN 1 ELSE 0 END) / COUNT(DISTINCT first_answers.user_id)) < 0.40')
-            ->select('first_answers.question_id')
-            ->get()
-            ->count();
-
-        return [
-            'status' => $hardCount > 0 ? 'available' : 'no_questions_meet_threshold',
-            'question_count' => $hardCount,
-            'minimum_students_per_question' => 20,
-            'correct_rate_threshold_below_percentage' => 40,
-            'method' => 'First graded exam answer per student/question; aggregate count only, no peer identities or answer histories.',
-        ];
-    }
-
     private function buildPeerComparisons(int $studentId, ?int $departmentId, ?int $universityId, $questions, array $labels): array
     {
         if ($questions->isEmpty()) {
@@ -681,7 +679,6 @@ class StudentLearningInsightsService
                 'status' => 'suppressed',
                 'reason' => 'You need at least 10 distinct graded exam questions before your personal peer comparison can be calculated.',
                 'minimum_eligible_students' => 20,
-                'hard_for_everyone' => $this->buildHardForEveryone($departmentId),
             ];
         }
 
@@ -718,7 +715,6 @@ class StudentLearningInsightsService
                     'student_accuracy' => round($myScore->accuracy, 1),
                 ]
                 : ['status' => 'suppressed', 'reason' => 'Fewer than 20 eligible students in this university and department.'],
-            'hard_for_everyone' => $this->buildHardForEveryone($departmentId),
         ];
 
         $hardRows = DB::table('student_answers as latest_answer')
