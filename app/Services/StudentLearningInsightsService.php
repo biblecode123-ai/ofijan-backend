@@ -42,9 +42,9 @@ class StudentLearningInsightsService
         $revision = $this->buildRevisionInsights($eventsByQuestion, $labels);
         $comparisons = $this->buildPeerComparisons($studentId, $departmentId ? (int) $departmentId : null, $universityId ? (int) $universityId : null, $questions, $labels);
         $habitsAndTime = $this->buildHabitsAndTime($studentId, $events, $labels);
-        $plan = $this->buildStudyPlanInsights($studentId, $habitsAndTime['active_dates'], $groups, $readiness);
         $blueprint = $this->blueprintWeights($departmentId ? (int) $departmentId : null, $labels['course']);
         $readiness = $this->buildReadiness($blueprint, $groups['course']);
+        $plan = $this->buildStudyPlanInsights($studentId, $habitsAndTime['active_dates'], $groups, $readiness);
 
         $taggedQuestionCount = $questions->filter(fn ($q) => $q->course_id || $q->chapter_id || $q->topic_id || $q->sub_topic_id)->count();
         $timedEventCount = $events->filter(fn ($event) => (int) ($event->time_taken_seconds ?? 0) > 0)->count();
@@ -947,6 +947,76 @@ class StudentLearningInsightsService
             'finish_estimate_status' => $finishDays === null ? 'insufficient_recent_activity' : 'estimate',
             'plan_reorder' => $orderedTasks,
             'last_week_plan' => array_slice($orderedTasks, 0, 7),
+        ];
+    }
+
+    private function blueprintWeights(?int $departmentId, array $courseLabels): array
+    {
+        if (!$departmentId) {
+            return ['status' => 'unavailable', 'reason' => 'The student profile has no department assigned.', 'weights' => []];
+        }
+
+        $blueprint = DB::table('blueprints')
+            ->where('department_id', $departmentId)
+            ->where('is_active', true)
+            ->orderByDesc('published_date')
+            ->orderByDesc('id')
+            ->first();
+
+        if (!$blueprint) {
+            return ['status' => 'unavailable', 'reason' => 'No active department blueprint was found.', 'weights' => []];
+        }
+
+        $themes = DB::table('blueprint_themes')
+            ->where('blueprint_id', $blueprint->id)
+            ->get();
+
+        if ($themes->isEmpty()) {
+            return ['status' => 'invalid', 'reason' => 'The active blueprint has no themes to validate.', 'weights' => []];
+        }
+
+        $themeTotal = (float) $themes->sum(fn ($theme) => (float) $theme->theme_share_percentage);
+        if (abs($themeTotal - 100) > 0.1) {
+            return ['status' => 'invalid', 'reason' => 'Theme shares do not sum to 100%; weighted readiness is suppressed.', 'weights' => []];
+        }
+
+        $weights = [];
+        foreach ($themes as $theme) {
+            $courses = DB::table('blueprint_courses')
+                ->where('blueprint_theme_id', $theme->id)
+                ->get();
+
+            if ($courses->isEmpty()) {
+                return ['status' => 'invalid', 'reason' => 'A blueprint theme has no course weights; weighted readiness is suppressed.', 'weights' => []];
+            }
+
+            $courseTotal = (float) $courses->sum(fn ($course) => (float) $course->weight_percentage);
+            if (abs($courseTotal - 100) > 0.1) {
+                return ['status' => 'invalid', 'reason' => 'Course weights within a blueprint theme do not sum to 100%; weighted readiness is suppressed.', 'weights' => []];
+            }
+
+            foreach ($courses as $course) {
+                $courseId = (int) $course->course_id;
+                $effectiveWeight = ((float) $theme->theme_share_percentage * (float) $course->weight_percentage) / 100;
+                $weights[$courseId] ??= [
+                    'course_id' => $courseId,
+                    'course_name' => $courseLabels[$courseId] ?? 'Unnamed',
+                    'weight_percentage' => 0.0,
+                ];
+                $weights[$courseId]['weight_percentage'] += $effectiveWeight;
+            }
+        }
+
+        $effectiveTotal = array_sum(array_column($weights, 'weight_percentage'));
+        if (abs($effectiveTotal - 100) > 0.1) {
+            return ['status' => 'invalid', 'reason' => 'Effective course weights do not sum to 100%; weighted readiness is suppressed.', 'weights' => []];
+        }
+
+        return [
+            'status' => 'available',
+            'blueprint_id' => (int) $blueprint->id,
+            'weights' => array_values($weights),
+            'total_weight_percentage' => round($effectiveTotal, 2),
         ];
     }
 
