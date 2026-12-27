@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\ExamQuestion;
+use App\Http\Controllers\Api\V1\Exam\ExamSampleController;
 use App\Models\Exam;
 use App\Models\Instruction;
 use App\Models\Passage;
@@ -211,6 +212,23 @@ class ExamQuestionPayloadTest extends TestCase
 
         $this->assertCount(1, $instructions);
         $this->assertSame('Active instruction.', $instructions[0]['content']);
+    }
+
+    public function test_public_exam_sample_never_exposes_answer_keys_or_explanations(): void
+    {
+        [, $examId] = $this->makeExamWithQuestion('publicsample', [
+            'explanation' => 'PRIVATE EXPLANATION MUST NOT LEAK',
+            'answer' => 'PRIVATE ANSWER MUST NOT LEAK',
+        ]);
+
+        $payload = ExamSampleController::buildSample(Exam::findOrFail($examId), 5);
+        $body = json_encode($payload);
+
+        $this->assertIsArray($payload);
+        $this->assertStringNotContainsString('is_correct', $body);
+        $this->assertStringNotContainsString('explanation', $body);
+        $this->assertStringNotContainsString('PRIVATE EXPLANATION MUST NOT LEAK', $body);
+        $this->assertStringNotContainsString('PRIVATE ANSWER MUST NOT LEAK', $body);
     }
 
     public function test_student_payload_never_exposes_answer_keys(): void
