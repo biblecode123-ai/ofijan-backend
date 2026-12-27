@@ -120,3 +120,8 @@ A focused feature test file covers unauthenticated access, student-role access, 
 ### Timezone handling
 
 Laravel stores database timestamps in UTC (`config/app.php`). Timestamp-derived activity dates, revision dates, and completion dates are converted from UTC to `Africa/Addis_Ababa` before local calendar calculations. Date-only fields such as scheduled dates and exam dates are interpreted directly in the local timezone. A regression test covers a UTC timestamp that falls on the next calendar day in Addis Ababa.
+
+
+### Mock-test breakdown
+
+`mock_exams` includes at most the five latest completed attempts where `exam_modes.name = 'test'` and `exam_categories.is_real_exam = false`. Real-exam attempts are excluded. Course and Bloom accuracy are calculated from graded, approved canonical questions in the student's current question-bank scope. This classification follows the existing exam-mode/category model; there is no separate persisted `mock` enum.
