@@ -229,7 +229,8 @@ class Exam extends Model
 
     public function createdBy()
     {
-        return $this->belongsTo(User::class, 'created_by');
+        // Exams are sent to guests: only ever load the name, never the account.
+        return $this->belongsTo(User::class, 'created_by')->select(['users.id', 'users.name']);
     }
 
     /**
@@ -237,7 +238,8 @@ class Exam extends Model
      */
     public function creator()
     {
-        return $this->belongsTo(User::class, 'created_by');
+        // Exams are sent to guests: only ever load the name, never the account.
+        return $this->belongsTo(User::class, 'created_by')->select(['users.id', 'users.name']);
     }
 
     public function questions()

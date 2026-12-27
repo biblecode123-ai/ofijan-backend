@@ -161,8 +161,6 @@ class QuestionResource extends JsonResource
                 return [
                     'id' => $this->createdBy->id,
                     'name' => $this->createdBy->name,
-                    'email' => $this->createdBy->email,
-                    'role' => $this->createdBy->role,
                 ];
             }),
 
