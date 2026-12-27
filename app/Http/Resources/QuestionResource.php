@@ -26,8 +26,10 @@ class QuestionResource extends JsonResource
             'visualization_type' => $this->visualization_type,
             'visualization_data' => $this->visualization_data,
             'question_type' => $this->question_type,
-            'multiple_correct' => $this->whenLoaded('options', function () {
-                return $this->options->where('is_correct', true)->count() > 1;
+            'multiple_correct' => $this->when($this->shouldIncludeAnswer($request), function () {
+                return $this->whenLoaded('options', function () {
+                    return $this->options->where('is_correct', true)->count() > 1;
+                });
             }),
             'topic_id' => $this->topic_id,
             'sub_topic_id' => $this->sub_topic_id,
