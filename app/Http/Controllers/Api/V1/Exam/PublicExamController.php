@@ -255,20 +255,8 @@ class PublicExamController extends BaseController
                 ], 404);
             }
 
-            // SECURITY: Answer keys are only exposed while the authenticated
-            // user has an ACTIVE study-mode attempt for this exam (created via
-            // start?mode=study). Simply adding ?mode=study to the URL without
-            // a live study attempt still returns questions without the key.
-            $revealAnswerKey = false;
-            if ($request->get('mode') === 'study' && $user !== null) {
-                $studyModeId = \App\Models\ExamMode::where('name', 'study')->value('id');
-                $revealAnswerKey = \App\Models\ExamAttempt::where('exam_id', $exam->id)
-                    ->where('user_id', $user->id)
-                    ->whereIn('status', ['started', 'in_progress'])
-                    ->when($studyModeId, fn ($q) => $q->where('exam_mode_id', $studyModeId))
-                    ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
-                    ->exists();
-            }
+            // Security policy: question-delivery endpoints never reveal answer keys.
+            // Correctness and explanations are returned only by submission/result endpoints.
 
             if ($exam->isGaming()) {
                 if (! $user) {
@@ -422,7 +410,7 @@ class PublicExamController extends BaseController
                         'exam_title' => $exam->exam_title,
                         'total_time' => $exam->total_time,
                     ],
-                    'questions' => $allQuestions->map(function ($question) use ($request, $revealAnswerKey, $exam) {
+                    'questions' => $allQuestions->map(function ($question) use ($exam) {
                         $matchingData = null;
                         $matchingPairs = $question->matchingPairs ?? collect();
                         if ($question->question_type === 'matching' && $matchingPairs->isNotEmpty()) {
@@ -481,7 +469,7 @@ class PublicExamController extends BaseController
                                 ])->values(),
                                 'visualization_type' => $question->visualization_type,
                                 'visualization_data' => $question->visualization_data,
-                                'multiple_correct' => $question->options->where('is_correct', true)->count() > 1,
+                                // Answer-derived metadata is not exposed before submission.
                                 'matching_data' => $matchingData,
                                 'instructions' => $questionInstructions,
                                 'passage' => $question->passage ? [
@@ -497,22 +485,16 @@ class PublicExamController extends BaseController
                                     'description' => $question->group->description,
                                     'passage_content' => $question->group->passage?->content,
                                 ] : null,
-                                'explanation' => $revealAnswerKey ? $question->explanation : null,
-                                'answer' => $revealAnswerKey ? $question->answer : null,
+                                // Answer and explanation are intentionally omitted until submission.
                                 'topic' => $question->topic ? [
                                     'id' => $question->topic->id,
                                     'topic_name' => $question->topic->topic_name,
                                 ] : null,
-                                'options' => $question->options->map(function ($option) use ($request, $revealAnswerKey) {
+                                'options' => $question->options->map(function ($option) {
                                     $data = [
                                         'id' => $option->id,
                                         'option_text' => $option->option_text,
                                     ];
-                                    // Answer-key protection: is_correct is only
-                                    // revealed to an authenticated active study attempt.
-                                    if ($revealAnswerKey && $request->get('mode') === 'study') {
-                                        $data['is_correct'] = (bool) $option->is_correct;
-                                    }
                                     return $data;
                                 })->values(),
                             ],
