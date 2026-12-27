@@ -103,25 +103,55 @@ class ExamImportExportController extends Controller
         try {
             $data = $this->parseInputData($request);
 
-            // Merge any explicit form metadata fields passed alongside the file in multipart form data
-            $overrides = [];
+            // The CMS sends configuration in two supported forms:
+            // 1) JSON requests: { exam: {...}, questions: [...], config: {...} }
+            // 2) Multipart requests: config JSON plus individual form fields.
+            // Read the JSON config first, then let explicit multipart fields win.
+            $payloadConfig = $data['config'] ?? $request->input('config');
+            if (is_string($payloadConfig)) {
+                $decodedConfig = json_decode($payloadConfig, true);
+                $payloadConfig = is_array($decodedConfig) ? $decodedConfig : [];
+            }
+            $overrides = is_array($payloadConfig) ? $payloadConfig : [];
+
             $fields = [
                 'exam_title', 'description', 'category_id', 'department_id',
                 'course_id', 'academic_year', 'total_time', 'duration_minutes',
                 'passing_percentage', 'is_active', 'is_premium', 'audience', 'password', 'instructions'
             ];
             foreach ($fields as $field) {
-                if ($request->has($field) && $request->input($field) !== null && $request->input($field) !== '') {
-                    $overrides[$field] = $request->input($field);
+                if (!$request->has($field) || $request->input($field) === null || $request->input($field) === '') {
+                    continue;
                 }
+
+                $value = $request->input($field);
+                if (in_array($field, ['is_active', 'is_premium'], true)) {
+                    // PHP treats the non-empty string "false" as true.
+                    // Convert multipart boolean strings before they reach the service.
+                    $value = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+                    if ($value === null) {
+                        throw new \\InvalidArgumentException("{$field} must be true or false.");
+                    }
+                } elseif ($field === 'instructions' && is_string($value)) {
+                    $decodedInstructions = json_decode($value, true);
+                    if (json_last_error() === JSON_ERROR_NONE && is_array($decodedInstructions)) {
+                        $value = $decodedInstructions;
+                    }
+                }
+
+                $overrides[$field] = $value;
             }
 
+            $examFields = array_flip($fields);
+            $examBase = isset($data['exam']) && is_array($data['exam'])
+                ? $data['exam']
+                : array_intersect_key($data, $examFields);
+
             if (!empty($overrides)) {
-                if (isset($data['exam']) && is_array($data['exam'])) {
-                    $data['exam'] = array_merge($data['exam'], $overrides);
-                } else {
-                    $data['exam'] = $overrides;
-                }
+                // Explicit CMS settings override metadata embedded in the file.
+                $data['exam'] = array_merge($examBase, $overrides);
+            } elseif (!isset($data['exam']) && !empty($examBase)) {
+                $data['exam'] = $examBase;
             }
 
             $service = new \App\Services\ExamImportService();
