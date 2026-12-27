@@ -34,13 +34,8 @@ class PlatformStatsService
      */
     public function getStats(): array
     {
-        return Cache::remember('api_platform_stats_v3', 300, function () {
+        $stats = Cache::remember('api_platform_stats_v3', 300, function () {
             $visibleExams = $this->visibleExamQuery();
-            // Reuse the exact department inventory cached for the homepage
-            // directory; this prevents the homepage and Exit Exam hub from
-            // publishing different department totals.
-            $visibleDepartmentCounts = $this->getVisibleExamCountsByDepartment();
-            $visibleDepartmentIds = array_keys($visibleDepartmentCounts);
 
             return [
                 'total_exams' => (int) (clone $visibleExams)
@@ -57,19 +52,29 @@ class PlatformStatsService
                     })
                     ->count(),
                 'total_departments' => Department::query()->count(),
-                'exit_exam_departments' => Department::query()
-                    ->where('exam_category_id', self::EXIT_EXAM_CATEGORY_ID)
-                    ->whereIn('id', $visibleDepartmentIds)
-                    ->count(),
                 'exit_exam_questions' => $this->countQuestionsForCategory(self::EXIT_EXAM_CATEGORY_ID),
-                // Backward-compatible API field: count departments with visible GAT exams.
-                'gat_providers' => Department::query()
-                    ->where('exam_category_id', self::GAT_CATEGORY_ID)
-                    ->whereIn('id', $visibleDepartmentIds)
-                    ->count(),
                 'gat_questions' => $this->countQuestionsForCategory(self::GAT_CATEGORY_ID),
             ];
         });
+
+        // These two counts are derived outside the broader stats cache and from
+        // the same cached inventory map used by HomepageService. This prevents
+        // independently expiring cache entries from publishing conflicting
+        // Exit Exam and GAT department totals.
+        $visibleDepartmentIds = array_keys($this->getVisibleExamCountsByDepartment());
+
+        $stats['exit_exam_departments'] = Department::query()
+            ->where('exam_category_id', self::EXIT_EXAM_CATEGORY_ID)
+            ->whereIn('id', $visibleDepartmentIds)
+            ->count();
+
+        // Backward-compatible API field: count departments with visible GAT exams.
+        $stats['gat_providers'] = Department::query()
+            ->where('exam_category_id', self::GAT_CATEGORY_ID)
+            ->whereIn('id', $visibleDepartmentIds)
+            ->count();
+
+        return $stats;
     }
 
     /**
