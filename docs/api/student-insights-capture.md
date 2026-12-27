@@ -97,3 +97,14 @@ The question drilldown supports `missing_difficulty`, `missing_bloom_level`, and
 ### Verification status
 
 A focused feature test file covers unauthenticated access, student-role access, non-student rejection, and the empty-data/no-division-by-zero case. The Phase 1 workflow was expanded to run these checks and syntax validation for the Phase 2 service/controller/route. No test result should be described as passing until GitHub Actions assigns a runner and completes the job. Frontend preview build is pending for the Phase 2 commit.
+
+
+## Phase 2 calculation notes (2026-12-27)
+
+- Active blueprint readiness uses the existing `blueprints` → `blueprint_themes` → `blueprint_courses` relationships. Theme shares and each theme's course weights must each total 100% (±0.1); otherwise readiness is unavailable. No weight redistribution is performed.
+- Study-plan prioritization receives readiness only after blueprint validation has completed.
+- Empirical question difficulty uses the first graded exam answer per student/question. A question is classified only after at least 30 distinct students have answered it; student-level or identifiable cohort rows are never returned.
+- The latest graded event is ordered deterministically across exam and study-quiz sources, including ties.
+- Current response is consolidated at `GET /api/v1/student/learning-insights`; proposed sub-endpoints in the design document are not implemented.
+- Known exclusions/gaps: standalone quiz answer rows without verified canonical mappings, hard-for-everyone cohort list, peer plan-pace comparison, mock-exam breakdown, and paginated drill-down APIs.
+- Backend CI currently fails before a job exposes any steps/logs; runtime tests remain unverified. Frontend Vercel preview for the current Learning Insights UI is READY, but frontend lint/unit tests remain unverified.
