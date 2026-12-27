@@ -40,7 +40,7 @@ class StudentLearningInsightsService
         $habitsAndTime = $this->buildHabitsAndTime($studentId, $events, $labels);
         $plan = $this->buildStudyPlanInsights($studentId, $habitsAndTime['active_dates']);
         $blueprint = $this->blueprintWeights($departmentId ? (int) $departmentId : null, $labels['course']);
-        $readiness = $this->buildReadiness($blueprint, $groups['course'], $questions);
+        $readiness = $this->buildReadiness($blueprint, $groups['course']);
 
         $taggedQuestionCount = $questions->filter(fn ($q) => $q->course_id || $q->chapter_id || $q->topic_id || $q->sub_topic_id)->count();
         $timedEventCount = $events->filter(fn ($event) => (int) ($event->time_taken_seconds ?? 0) > 0)->count();
@@ -110,6 +110,7 @@ class StudentLearningInsightsService
             $mappedQuestionIds = DB::table('question_curriculum_mappings')
                 ->where('department_id', $departmentId)
                 ->where('status', 'approved')
+                ->where('role', 'primary')
                 ->distinct()
                 ->pluck('question_id')
                 ->all();
@@ -731,14 +732,14 @@ class StudentLearningInsightsService
         ];
     }
 
-    private function buildReadiness(array $blueprint, array $courseGroups, $questions): array
+    private function buildReadiness(array $blueprint, array $courseGroups): array
     {
         if ($blueprint['status'] !== 'available') {
             return ['status' => 'unavailable', 'reason' => $blueprint['reason'] ?? 'Blueprint weights are unavailable.'];
         }
 
         $coursesById = collect($courseGroups)->keyBy('id');
-        $availableQuestions = $questions->count();
+        $availableQuestions = 0;
         $attemptedQuestions = 0;
         $weightedReadiness = 0.0;
         $courseBreakdown = [];
@@ -759,6 +760,7 @@ class StudentLearningInsightsService
             $weightPercentage = (float) $weight['weight_percentage'];
             $weightedReadiness += ($mastery * $weightPercentage) / 100;
             $attemptedQuestions += $attempted;
+            $availableQuestions += $available;
 
             $row = [
                 'course_id' => $weight['course_id'],
