@@ -106,7 +106,7 @@ This flow is distinct from the standalone quiz controller. The full matrix of ev
 - **Standalone quiz start/resume:** verified safe in `StandaloneQuizService::questionPayload()`; option payloads contain IDs/text and no correctness flags or accepted answers.
 - **Standalone quiz result:** correct-answer/explanation visibility is controlled by quiz settings after submission.
 - **Exam-based active attempt:** existing exam audit documentation says active attempts return limited data and do not expose answer keys; completed result review includes question-by-question review. The exact serialization path for every exam mode and public route remains an implementation gate.
-- **Global conclusion:** answer-key absence is verified for the standalone question payload, not yet exhaustively proven for every exam/legacy endpoint. Before changing any serializer, add tests asserting no answer key is returned before submission for each supported student quiz mode.
+- **Updated implementation conclusion:** keyless delivery is implemented for public study mode, legacy by-exam, full-exam student payload, standard exam question delivery, standalone quiz start/resume, and public exam/department samples. `ExamQuestionPayloadTest` covers public study mode, legacy by-exam, full exam, and public samples. Additional route-by-route audit and execution of the feature tests remain required before Phase 1 can be marked complete.
 
 ## 5. Current difficulty calculation
 
@@ -334,8 +334,8 @@ The route and serializer inspection found that the earlier blanket statement tha
 | Route / code path | Current behaviour found | Conflict with this project requirement |
 |---|---|---|
 | `GET /api/v1/exams/public/{id}/questions?mode=study` and its legacy mirror | `PublicExamController::getQuestions()` sets `$revealAnswerKey` when the authenticated user has an active study-mode attempt. The payload includes `answer`, `explanation`, option `is_correct`, and matching answer data before that question is submitted. | **Confirmed conflict.** Project rule says never send the answer key before submission. |
-| `GET /api/v1/exams/{id}/sample-questions` | `ExamSampleController::buildSample()` intentionally includes `is_correct` and explanation in up to five public sample questions. | **Confirmed conflict** if the new rule applies to every browser-visible question, including marketing/SEO samples. |
-| `GET /api/v1/departments/{id}/sample-questions` | `DepartmentSampleController` intentionally returns up to ten premium sample questions including their answers via the same sample builder. | **Confirmed conflict** under a universal no-pre-submission-key rule. |
+| `GET /api/v1/exams/{id}/sample-questions` | `ExamSampleController::buildSample()` now returns question text and choices only. | Keyless; stale answer-bearing cache namespace invalidated by `v3`. |
+| `GET /api/v1/departments/{id}/sample-questions` | `DepartmentSampleController` uses the shared keyless sample builder. | Keyless; stale answer-bearing cache namespace invalidated by `v3`. |
 | Standalone quiz start/resume | `StandaloneQuizService::questionPayload()` intentionally excludes correctness, accepted answers, correct order and correct pairs. | No pre-submission answer key found in this serializer. |
 | Standalone quiz submitted result | `resultPayload()` returns answer keys only when the quiz's `show_correct_answers` setting is enabled. | Post-submission path; consistent with the rule if result access is ownership-checked. |
 | Exam question bank / `QuestionResource` | V1 question-bank routes and the legacy `/questions` routes are staff-role protected; `QuestionResource::shouldIncludeAnswer()` limits answer fields to admin/encoder/teacher. | Intended staff-only exception; confirm staff role policy remains enforced. |
@@ -375,11 +375,12 @@ The following student-facing paths were hardened:
 - `ExamController::full()` and `getWithQuestions()`: student payloads no longer include answer-derived multiple-correct metadata; answer fields remain staff-gated.
 - `QuestionResource`: answer-derived multiple-correct metadata is gated with the same staff-only answer policy.
 - `RealExamAttemptController`: removed multiple-correct metadata from student question delivery.
-- `ExamSampleController::buildSample()`: public samples now include question text and options only. The sample cache key was versioned.
-- `DepartmentSampleController`: department sample cache key was versioned and uses the keyless shared sample builder.
+- `ExamSampleController::buildSample()`: public samples now include question text and options only. The sample cache namespace was bumped from `v2` to `v3` to invalidate previously cached answer-bearing payloads.
+- `DepartmentSampleController`: department samples use the keyless shared sample builder; its cache namespace was bumped from `v2` to `v3` to invalidate previously cached answer-bearing payloads.
 - Standalone quiz start/resume and Study Quiz generation were inspected and found keyless; post-submission result feedback remains available under the existing ownership/completion checks.
 - Frontend `PublicTestMode` and student study mode no longer call mirror endpoints to hydrate answer keys. The legacy mirror helpers now fail closed.
 - Public exam and department sample components, JSON-LD and SEO copy now show keyless samples and do not claim answers are exposed in previews.
+- Added regression tests that assert public sample responses omit `is_correct`, answer, and explanation fields, and that stale `v2` cached payloads are not reused.
 - Post-submission answer feedback remains served by the existing submission/result endpoints.
 
 ### Capture and academic-tag checks
@@ -397,6 +398,7 @@ The following student-facing paths were hardened:
 
 Backend:
 - Student question payload tests for public study mode, legacy by-exam, full exam and public sample routes.
+- Public exam and department sample tests now explicitly reject answer-key fields and stale `v2` cache entries.
 - Standalone sample payload test to assert answer/explanation fields are absent.
 - Study-mode timing/first-answer/change-count test.
 - Standalone timing/retry/change-count test.
@@ -411,7 +413,7 @@ Frontend:
 
 ### Scope and deployment note
 
-GitHub history comparison shows some initial security hardening commits are already part of the shared base history and are also present on the default branches; subsequent Phase 1 capture and quality-dashboard changes are on `feature/student-insights`. This branch history is not a substitute for a deployment. No deployment was manually triggered. At inspection time, the frontend production deployment still pointed to an older commit, no Vercel deployment existed for the inspected security commit, and no GitHub Actions runs were returned for the inspected commits. The CMS repository did not resolve to a linked Vercel project. No production database was accessed.
+GitHub history comparison shows some initial security hardening commits are already part of the shared base history and are also present on the default branches; subsequent Phase 1 capture and quality-dashboard changes are on `feature/student-insights`. This branch history is not a substitute for a deployment. A non-production Vercel preview was manually triggered for frontend commit `067c17d` and completed successfully. Production remains unchanged. The CMS repository did not resolve to a linked Vercel project. No production database was accessed.
 
 ## 16. Remaining Phase 1 verification and work
 
@@ -424,4 +426,4 @@ Not yet completed:
 - Review the final diffs against the intended feature branches and confirm no unintended default-branch changes.
 - API capture/security contract is documented in `docs/api/student-insights-capture.md`; verify it against route tests and final API responses.
 
-No Phase 2 insight calculations, Phase 3 note workflows, production data changes, production deployment, or merge have been performed. The three feature branches are each one commit behind their respective default branch and have not been rebased/merged. Current branch heads: backend `7485941f4b74f842e7910b7f3d5c4cbafee507a0`, CMS `b22a004f0e935b8d546a20fd0caf71c71699659d`, frontend `067c17d8985214f2f226b3d74956d64238c13feb`. A Vercel preview build for frontend commit `70b4c9f` compiled but failed TypeScript checks in the study finish-response type and homepage sample contract. Both reported errors were corrected in frontend commit `067c17d`; Vercel had not produced a newer preview for that commit at the last check. Backend/CMS tests and frontend unit tests/lint have not been run; no GitHub Actions runs were returned for the latest branch heads. Phase 1 is still in progress and must not be marked complete until a clean frontend build and the required tests pass.
+No Phase 2 insight calculations, Phase 3 note workflows, production data changes, production deployment, or merge have been performed. The three feature branches are each one commit behind their respective default branch and have not been rebased/merged. Current branch heads: backend `7485941f4b74f842e7910b7f3d5c4cbafee507a0`, CMS `b22a004f0e935b8d546a20fd0caf71c71699659d`, frontend `067c17d8985214f2f226b3d74956d64238c13feb`. A Vercel preview deployment for frontend commit `067c17d8985214f2f226b3d74956d64238c13feb` completed successfully: Next.js compilation, TypeScript, and static generation (97/97 pages) passed. It is preview-only; no production alias was assigned. The build emitted non-blocking npm environment/install-script warnings, a Node deprecation warning, and a font override warning for Atkinson Hyperlegible Next. Backend CI workflow `.github/workflows/student-insights-phase1.yml` was added; its first run failed before runner assignment (`runner_id=0`, no steps/logs exposed), so this is not evidence of a code/test failure and the tests remain unverified. CMS has no Vercel project connection in the connected Vercel team; CMS tests/lint/build have not been run. Frontend unit tests/lint have not been run. Phase 1 is still in progress and must not be marked complete until a clean frontend build and the required tests pass.
