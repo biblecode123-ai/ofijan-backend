@@ -50,6 +50,22 @@ permissions:
   contents: read
 
 jobs:
+  php-syntax:
+    name: php-syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+      - name: Check changed PHP syntax
+        run: |
+          php -l app/Services/StudentLearningInsightsService.php
+          php -l app/Http/Controllers/Api/V1/Student/StudentLearningInsightsController.php
+          php -l routes/api/v1/student.php
+          php -l tests/Feature/StudentLearningInsightsTest.php
+
   insights-regressions:
     runs-on: ubuntu-latest
     services:
