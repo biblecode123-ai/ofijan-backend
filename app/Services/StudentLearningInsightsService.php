@@ -19,7 +19,8 @@ class StudentLearningInsightsService
 
     public function getInsights(int $studentId): array
     {
-        $questions = $this->publishedQuestions();
+        $departmentId = DB::table('users')->where('id', $studentId)->value('department_id');
+        $questions = $this->publishedQuestions($departmentId ? (int) $departmentId : null);
         $events = $this->gradedAnswerEvents($studentId);
         $questionById = $questions->keyBy('id');
         $events = $events->filter(fn ($event) => $questionById->has((int) $event->question_id))->values();
@@ -54,6 +55,9 @@ class StudentLearningInsightsService
                     ? round(($taggedQuestionCount / $questions->count()) * 100, 1) : null,
                 'timing_coverage_percentage' => $events->count() > 0
                     ? round(($timedEventCount / $events->count()) * 100, 1) : null,
+                'scope_department_id' => $departmentId ? (int) $departmentId : null,
+                'scope' => $departmentId ? 'student_department' : 'all_departments_no_department_profile',
+                'study_quiz_data_included' => true,
                 'standalone_quiz_data_included' => false,
                 'suppressed_metrics' => [
                     'peer_comparisons' => 'Requires a verified cohort aggregate with at least 20 eligible students.',
@@ -93,11 +97,33 @@ class StudentLearningInsightsService
         ];
     }
 
-    private function publishedQuestions()
+    private function publishedQuestions(?int $departmentId = null)
     {
-        return DB::table('questions')
-            ->where('approved', true)
-            ->select([
+        $query = DB::table('questions')->where('approved', true);
+        if ($departmentId) {
+            $courseIds = DB::table('courses')->where('department_id', $departmentId)->pluck('id')->all();
+            $pivotCourseIds = DB::table('course_department')->where('department_id', $departmentId)->pluck('course_id')->all();
+            $courseIds = array_values(array_unique(array_merge($courseIds, $pivotCourseIds)));
+            $mappedQuestionIds = DB::table('question_curriculum_mappings')
+                ->where('department_id', $departmentId)
+                ->where('status', 'approved')
+                ->distinct()
+                ->pluck('question_id')
+                ->all();
+            $query->where(function ($scope) use ($courseIds, $mappedQuestionIds) {
+                if ($courseIds) {
+                    $scope->whereIn('course_id', $courseIds);
+                }
+                if ($mappedQuestionIds) {
+                    $method = $courseIds ? 'orWhereIn' : 'whereIn';
+                    $scope->{$method}('id', $mappedQuestionIds);
+                }
+                if (!$courseIds && !$mappedQuestionIds) {
+                    $scope->whereRaw('1 = 0');
+                }
+            });
+        }
+        return $query->select([
                 'id', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id',
                 'bloom_level', 'difficulty', 'difficulty_level',
             ])
@@ -106,7 +132,7 @@ class StudentLearningInsightsService
 
     private function gradedAnswerEvents(int $studentId)
     {
-        return DB::table('student_answers as sa')
+        $examEvents = DB::table('student_answers as sa')
             ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
             ->join('questions as q', 'q.id', '=', 'sa.question_id')
             ->where('ea.user_id', $studentId)
@@ -137,6 +163,32 @@ class StudentLearningInsightsService
             ->orderBy('event_at')
             ->orderBy('sa.id')
             ->get();
+
+        $studyQuizEvents = DB::table('study_quiz_answers as sqa')
+            ->join('study_quizzes as sq', 'sq.id', '=', 'sqa.study_quiz_id')
+            ->join('questions as q', 'q.id', '=', 'sqa.question_id')
+            ->where('sq.student_id', $studentId)
+            ->whereNotNull('sqa.is_correct')
+            ->where('q.approved', true)
+            ->select([
+                'sqa.id', 'sqa.question_id', 'sqa.is_correct',
+                DB::raw('NULL as time_taken_seconds'),
+                DB::raw('0 as answer_change_count'),
+                DB::raw('NULL as initial_selected_option_id'),
+                DB::raw('NULL as selected_option_id'),
+                DB::raw('sqa.created_at as first_answered_at'),
+                DB::raw('sqa.created_at as answered_at'),
+                DB::raw('NULL as start_time'),
+                DB::raw('sqa.created_at as attempt_created_at'),
+                'q.course_id', 'q.chapter_id', 'q.topic_id', 'q.sub_topic_id',
+                'q.bloom_level', 'q.difficulty', 'q.difficulty_level',
+                DB::raw('sqa.created_at as event_at'),
+            ])
+            ->get();
+
+        return $examEvents->concat($studyQuizEvents)
+            ->sortBy([['event_at', 'asc'], ['id', 'asc']])
+            ->values();
     }
 
     private function curriculumLabels(): array
