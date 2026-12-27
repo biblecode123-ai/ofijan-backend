@@ -15,6 +15,9 @@ on:
       - "tests/Feature/Exam/**"
       - "tests/Feature/ExamContentProtectionTest.php"
       - "tests/Feature/ExamQuestionPayloadTest.php"
+      - "tests/Feature/StudentAnswerSubmitContractTest.php"
+      - "tests/Feature/ExamContentProtectionTest.php"
+      - "tests/Feature/ExamQuestionPayloadTest.php"
       - "tests/Feature/Quiz/**"
       - "tests/Feature/Question/QuestionQualitySummaryTest.php"
       - ".github/workflows/student-insights-phase1.yml"
@@ -30,6 +33,9 @@ on:
       - "routes/api/v1/exam.php"
       - "routes/api/v1/question.php"
       - "tests/Feature/Exam/**"
+      - "tests/Feature/ExamContentProtectionTest.php"
+      - "tests/Feature/ExamQuestionPayloadTest.php"
+      - "tests/Feature/StudentAnswerSubmitContractTest.php"
       - "tests/Feature/Quiz/**"
       - "tests/Feature/Question/QuestionQualitySummaryTest.php"
       - ".github/workflows/student-insights-phase1.yml"
@@ -99,6 +105,7 @@ jobs:
           php -l tests/Feature/ExamQuestionPayloadTest.php
           php -l tests/Feature/Exam/DepartmentSampleQuestionsTest.php
           php -l tests/Feature/Question/QuestionQualitySummaryTest.php
+          php -l tests/Feature/StudentAnswerSubmitContractTest.php
 
       - name: Run student-insights Phase 1 regressions
         run: |
@@ -108,4 +115,5 @@ jobs:
             tests/Feature/ExamContentProtectionTest.php \
             tests/Feature/ExamQuestionPayloadTest.php \
             tests/Feature/Question/QuestionQualitySummaryTest.php \
+            tests/Feature/StudentAnswerSubmitContractTest.php \
             tests/Feature/Quiz
