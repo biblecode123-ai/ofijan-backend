@@ -456,3 +456,20 @@ The user authorized continuing into Phase 2. Implementation remains isolated on 
 - GitHub Actions jobs are still failing before any steps are recorded (runner/job logs are absent); this is not a passing test result and does not establish a code failure. The latest run status must be checked again before declaring backend tests complete.
 - Frontend preview build is pending after the syntax correction. Frontend lint and unit tests have not been run.
 - No production data was queried or changed; no deployment or merge was performed.
+
+
+## 9. Phase 2 verification update — 2026-12-27 (continued)
+
+Additional Phase 2 work on the feature branch:
+- Validated blueprint weighting against the existing `blueprints`, `blueprint_themes`, and `blueprint_courses` schema; readiness is withheld unless theme shares and each theme's course weights sum to 100%.
+- Fixed the readiness/plan calculation order so the study-plan prioritizer receives an initialized readiness result.
+- Added empirical question difficulty based on first graded exam answer per student/question, requiring at least 30 distinct students per question; the API returns aggregate difficulty bands only.
+- Added deterministic source ordering for ties between exam and study-quiz answer events.
+- Updated the frontend to display empirical difficulty and corrected the mistake-hotspot field name.
+- Added empty-state assertions for readiness and revision results.
+
+Current verification:
+- The backend GitHub Actions run for the Phase 2 feature branch completed with failure but returned no job steps or logs. The rerun also completed without steps/logs. This does not verify the PHP tests or establish a code-level test failure.
+- The latest frontend Vercel preview was still building when checked; compilation and TypeScript had completed, while static generation was still underway. Final READY status is not yet confirmed.
+- The three repositories' default branches already contain earlier merged PR snapshots, but the latest Phase 2 work remains ahead on `feature/student-insights`. Compare showed backend 64 commits ahead/1 behind, frontend 43 ahead/1 behind, CMS 3 ahead/1 behind. Do not merge or rebase this divergent feature branch without an explicit decision.
+- No production deployment, production data read/write, or migration was performed.
