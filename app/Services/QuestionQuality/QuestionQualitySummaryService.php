@@ -417,14 +417,16 @@ class QuestionQualitySummaryService
             }
         }
         $underfilledSubtopic = false;
+        $subtopicQuestionCounts = [];
         foreach (array_unique($subtopicIds) as $subtopicId) {
-            if (($subtopicCounts[$subtopicId] ?? 0) < 10) {
+            $subtopicQuestionCounts[$subtopicId] = (int) ($subtopicCounts[$subtopicId] ?? 0);
+            if ($subtopicQuestionCounts[$subtopicId] < 10) {
                 $underfilledSubtopic = true;
-                break;
             }
         }
 
         return [
+            'subtopic_question_counts' => $subtopicQuestionCounts,
             'id' => $id,
             'type' => $type ?? 'unset',
             'difficulty' => $r->difficulty ?: 'unset',
@@ -510,6 +512,7 @@ class QuestionQualitySummaryService
             'metrics' => array_fill_keys(self::METRICS, 0),
             'by_course' => [], 'by_type' => [], 'by_difficulty' => [],
             'review_items' => [],
+            'underfilled_subtopics' => [],
         ];
     }
 
@@ -523,6 +526,11 @@ class QuestionQualitySummaryService
         }
         foreach ($row['item_statuses'] as $s) {
             $t['review_items'][$s] = ($t['review_items'][$s] ?? 0) + 1;
+        }
+        foreach ($row['subtopic_question_counts'] ?? [] as $subtopicId => $questionCount) {
+            if ($questionCount < 10) {
+                $t['underfilled_subtopics'][(int) $subtopicId] = (int) $questionCount;
+            }
         }
 
         $t['by_type'][$row['type']] = ($t['by_type'][$row['type']] ?? 0) + 1;
@@ -551,10 +559,26 @@ class QuestionQualitySummaryService
         arsort($t['by_type']);
         arsort($t['by_difficulty']);
 
+        $underfilledSubtopics = [];
+        if ($t['underfilled_subtopics'] !== []) {
+            $names = Schema::hasTable('sub_topics')
+                ? DB::table('sub_topics')->whereIn('id', array_keys($t['underfilled_subtopics']))->pluck('name', 'id')
+                : collect();
+            foreach ($t['underfilled_subtopics'] as $id => $questionCount) {
+                $underfilledSubtopics[] = [
+                    'id' => (int) $id,
+                    'name' => $names[$id] ?? "Subtopic {$id}",
+                    'question_count' => (int) $questionCount,
+                ];
+            }
+            usort($underfilledSubtopics, fn ($a, $b) => $a['question_count'] <=> $b['question_count'] ?: strcmp($a['name'], $b['name']));
+        }
+
         return [
             'filters' => $this->normaliseFilters($filters),
             'generated_at' => now()->toIso8601String(),
             'total' => $total,
+            'underfilled_subtopics' => $underfilledSubtopics,
             'completeness' => [
                 'with_text' => $total - $m['missing_text'],
                 'missing_text' => $m['missing_text'],
