@@ -92,7 +92,7 @@ class QuestionQualitySummaryService
         $data = [];
         if ($slice) {
             $questions = Question::query()->whereIn('id', $slice)
-                ->get(['id', 'question_text', 'question_type', 'course_id', 'chapter_id', 'topic_id', 'difficulty'])
+                ->get(['id', 'question_text', 'question_type', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id', 'difficulty', 'bloom_level'])
                 ->keyBy('id');
             foreach ($slice as $id) {
                 $q = $questions[$id] ?? null;
