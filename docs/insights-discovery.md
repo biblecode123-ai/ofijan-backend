@@ -1,6 +1,6 @@
 # Ofijan Student Learning Insights — Discovery
 
-**Status:** Step 0 discovery; no implementation authorized  
+**Status:** Phase 1 security/capture work and Phase 2 learning-insights API/UI are in feature branches; verification remains incomplete  
 **Discovery date:** 2026-12-27  
 **Scope:** `ofijan-backend`, `ofijan-cms`, `ofijan-new-front`  
 **Source refs inspected:** backend `main` at `7760373fe8d0927a49efc2da69ed30467bc435b0`; CMS `master` at `c17f90e191d7dce69d383fcf04046bf22d43594e`; student frontend `main` at `3f442579a8a64061cae7e54b01cfab2a8990c91e`. The requested feature branch was created at these same starting commits in all three repositories.
@@ -428,3 +428,31 @@ Not yet completed:
 - API capture/security contract is documented in `docs/api/student-insights-capture.md`; verify it against route tests and final API responses.
 
 No Phase 2 insight calculations, Phase 3 note workflows, production data changes, production deployment, or merge have been performed. The three feature branches are each one commit behind their respective default branch and have not been rebased/merged. A Vercel preview deployment for frontend commit `067c17d8985214f2f226b3d74956d64238c13feb` completed successfully: Next.js compilation, TypeScript, and static generation (97/97 pages) passed. It is preview-only; no production alias was assigned. The build emitted non-blocking npm environment/install-script warnings, a Node deprecation warning, and a font override warning for Atkinson Hyperlegible Next. Backend and CMS validation workflows were added. Both GitHub Actions jobs failed before runner assignment (`runner_id=0`, no steps/logs exposed), so this is not evidence of a code/test failure and the tests remain unverified. CMS has no Vercel project connection in the connected Vercel team. CMS tests/lint/build and frontend unit tests/lint have not been run. Phase 1 is still in progress and must not be marked complete until a clean frontend build and the required tests pass.
+
+## 8. Phase 2 implementation update (2026-12-27)
+
+The user authorized continuing into Phase 2. Implementation remains isolated on `feature/student-insights`; no merge, production migration, or deployment was performed.
+
+### Backend
+- Added `StudentLearningInsightsService` and student-only `GET /api/v1/student/learning-insights`.
+- Student identity is derived from the authenticated Sanctum user; no student ID is accepted in the request.
+- Read-only aggregation reuses approved canonical questions, exam-based `student_answers`, `study_quiz_answers`, curriculum tags, `user_daily_analytics`, and existing study plans/tasks.
+- Coverage is scoped to the student's department when the profile has a department; otherwise the response explicitly identifies the all-departments scope.
+- Mastery uses the latest graded answer per distinct canonical question; topic/subtopic classifications require 10 distinct questions.
+- Response includes mastery, coverage, Bloom, difficulty, mistake lifecycle, progress, study-plan progress, activity streaks, timing, and unweighted next-action candidates.
+- Standalone quiz answers are excluded until their separate question IDs have verified canonical curriculum mappings.
+- Peer comparisons and blueprint-weighted readiness are suppressed rather than guessed; mock-exam breakdown and weighted readiness are not yet implemented.
+
+### Frontend
+- Added a Learning Insights tab to the student performance page and a mobile-responsive panel for mastery, coverage, Bloom/difficulty, mistakes, progress, plan completion, and next actions.
+- First preview attempt failed because literal newline escape characters were inserted into two TypeScript files. Those syntax errors were corrected and a new preview build was started; final build status is pending.
+
+### CMS
+- No new CMS screens were added in Phase 2. The existing question-quality dashboard and blueprint editing/validation workflows are the current source for question tags and blueprint weights. A separate CMS feature would duplicate existing workflows until a concrete gap is demonstrated.
+
+### Verification
+- Added `StudentLearningInsightsTest` for authentication, role restriction, empty-state/zero-denominator handling, latest-answer mastery, and distinct-question coverage.
+- Expanded the backend GitHub Actions workflow to include Phase 2 service/controller/route/test syntax and feature tests.
+- GitHub Actions jobs are still failing before any steps are recorded (runner/job logs are absent); this is not a passing test result and does not establish a code failure. The latest run status must be checked again before declaring backend tests complete.
+- Frontend preview build is pending after the syntax correction. Frontend lint and unit tests have not been run.
+- No production data was queried or changed; no deployment or merge was performed.
