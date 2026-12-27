@@ -37,7 +37,7 @@ class ExamSampleController extends Controller
         // setting changes never reuse a response created under older settings.
         $version = $exam->updated_at?->format('YmdHis.u') ?? 'unknown';
         $payload = Cache::remember(
-            "exam-sample:v2:{$id}:{$version}",
+            "exam-sample:v3:{$id}:{$version}",
             self::CACHE_SECONDS,
             fn () => self::buildSample($exam, self::SAMPLE_SIZE)
         );
