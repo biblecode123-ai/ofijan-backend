@@ -38,7 +38,7 @@ class StudentLearningInsightsService
         $groups = $this->buildCurriculumGroups($questions, $latestByQuestion, $labels);
         $bloom = $this->buildBloomInsights($latestByQuestion, $labels);
         $difficulty = $this->buildDifficultyInsights($latestByQuestion);
-        $difficulty['empirical_student_accuracy'] = $this->buildEmpiricalDifficultyInsights($questions);
+        $difficulty['empirical_student_accuracy'] = $this->buildEmpiricalDifficultyInsights($questions, $departmentId ? (int) $departmentId : null);
         $mistakes = $this->buildMistakeInsights($events, $eventsByQuestion, $labels);
         $progress = $this->buildProgressInsights($events, $eventsByQuestion, $latestByQuestion, $labels);
         $revision = $this->buildRevisionInsights($eventsByQuestion, $labels);
@@ -108,34 +108,40 @@ class StudentLearningInsightsService
         ];
     }
 
-    private function publishedQuestions(?int $departmentId = null)
+    private function publishedQuestionIdsQuery(?int $departmentId = null)
     {
-        $query = DB::table('questions')->where('approved', true);
+        $query = DB::table('questions')
+            ->where('approved', true)
+            ->select('id');
+
         if ($departmentId) {
-            $courseIds = DB::table('courses')->where('department_id', $departmentId)->pluck('id')->all();
-            $pivotCourseIds = DB::table('course_department')->where('department_id', $departmentId)->pluck('course_id')->all();
-            $courseIds = array_values(array_unique(array_merge($courseIds, $pivotCourseIds)));
+            $courseIds = DB::table('courses')
+                ->where('department_id', $departmentId)
+                ->select('id');
+            $pivotCourseIds = DB::table('course_department')
+                ->where('department_id', $departmentId)
+                ->select('course_id');
             $mappedQuestionIds = DB::table('question_curriculum_mappings')
                 ->where('department_id', $departmentId)
                 ->where('status', 'approved')
                 ->where('role', 'primary')
-                ->distinct()
-                ->pluck('question_id')
-                ->all();
-            $query->where(function ($scope) use ($courseIds, $mappedQuestionIds) {
-                if ($courseIds) {
-                    $scope->whereIn('course_id', $courseIds);
-                }
-                if ($mappedQuestionIds) {
-                    $method = $courseIds ? 'orWhereIn' : 'whereIn';
-                    $scope->{$method}('id', $mappedQuestionIds);
-                }
-                if (!$courseIds && !$mappedQuestionIds) {
-                    $scope->whereRaw('1 = 0');
-                }
+                ->select('question_id');
+
+            $query->where(function ($scope) use ($courseIds, $pivotCourseIds, $mappedQuestionIds) {
+                $scope->whereIn('course_id', $courseIds)
+                    ->orWhereIn('course_id', $pivotCourseIds)
+                    ->orWhereIn('id', $mappedQuestionIds);
             });
         }
-        return $query->select([
+
+        return $query;
+    }
+
+    private function publishedQuestions(?int $departmentId = null)
+    {
+        return DB::table('questions')
+            ->whereIn('id', $this->publishedQuestionIdsQuery($departmentId))
+            ->select([
                 'id', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id',
                 'bloom_level', 'difficulty', 'difficulty_level',
             ])
@@ -403,10 +409,9 @@ class StudentLearningInsightsService
         ];
     }
 
-    private function buildEmpiricalDifficultyInsights($questions): array
+    private function buildEmpiricalDifficultyInsights($questions, ?int $departmentId): array
     {
-        $questionIds = $questions->pluck('id')->map(fn ($id) => (int) $id)->all();
-        if (!$questionIds) {
+        if ($questions->isEmpty()) {
             return [
                 'status' => 'no_available_questions',
                 'minimum_students_per_question' => 30,
@@ -423,7 +428,7 @@ class StudentLearningInsightsService
             ->whereNotNull('sa.is_correct')
             ->whereNull('sa.deleted_at')
             ->whereNull('ea.deleted_at')
-            ->whereIn('sa.question_id', $questionIds)
+            ->whereIn('sa.question_id', $this->publishedQuestionIdsQuery($departmentId))
             ->select([
                 'ea.user_id',
                 'sa.question_id',
@@ -591,8 +596,7 @@ class StudentLearningInsightsService
 
     private function buildPeerComparisons(int $studentId, ?int $departmentId, ?int $universityId, $questions, array $labels): array
     {
-        $questionIds = $questions->pluck('id')->map(fn ($id) => (int) $id)->all();
-        if (!$questionIds) {
+        if ($questions->isEmpty()) {
             return ['status' => 'suppressed', 'reason' => 'No eligible published questions exist for this comparison cohort.'];
         }
 
@@ -604,7 +608,7 @@ class StudentLearningInsightsService
             ->whereNotNull('sa.is_correct')
             ->whereNull('sa.deleted_at')
             ->whereNull('ea.deleted_at')
-            ->whereIn('sa.question_id', $questionIds)
+            ->whereIn('sa.question_id', $this->publishedQuestionIdsQuery($departmentId))
             ->select('ea.user_id', 'sa.question_id', DB::raw('MAX(sa.id) as latest_answer_id'))
             ->groupBy('ea.user_id', 'sa.question_id');
 
