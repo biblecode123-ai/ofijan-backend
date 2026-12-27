@@ -290,7 +290,7 @@ class StudentStandaloneQuizController extends Controller
 
     private function savedAnswerColumns(): array
     {
-        $columns = ['question_id', 'selected_option_ids', 'answer_text'];
+        $columns = ['question_id', 'selected_option_ids', 'answer_text', 'time_taken_seconds', 'first_answered_at', 'answer_change_count'];
         if (\App\Services\StandaloneQuiz\StandaloneQuizContent::proSupported()) $columns[] = 'answer_pairs';
 
         return $columns;
