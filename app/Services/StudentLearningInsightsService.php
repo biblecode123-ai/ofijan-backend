@@ -572,10 +572,10 @@ class StudentLearningInsightsService
 
         $now = Carbon::now(self::TIMEZONE);
         $notRevised = $latestByQuestion->filter(function ($row) use ($now) {
-            return $row->event_at && Carbon::parse($row->event_at, self::TIMEZONE)->lt($now->copy()->subDays(14));
+            return $row->event_at && $this->localTimestamp($row->event_at)->lt($now->copy()->subDays(14));
         })->count();
 
-        $weeklyCounts = $events->groupBy(fn ($row) => Carbon::parse($row->event_at, self::TIMEZONE)->startOfWeek()->toDateString())
+        $weeklyCounts = $events->groupBy(fn ($row) => $this->localTimestamp($row->event_at)->startOfWeek()->toDateString())
             ->map(fn ($rows) => $rows->count())
             ->sortKeys();
 
@@ -779,7 +779,7 @@ class StudentLearningInsightsService
                 ? $intervals[min($successStreak - 1, count($intervals) - 1)]
                 : 0;
             $nextRevision = $successStreak > 0
-                ? Carbon::parse($latest->event_at, self::TIMEZONE)->addDays($intervalDays)->toDateString()
+                ? $this->localTimestamp($latest->event_at)->addDays($intervalDays)->toDateString()
                 : $today;
             $topicId = (int) $latest->topic_id;
 
@@ -810,7 +810,7 @@ class StudentLearningInsightsService
     {
         $buckets = [];
         foreach ($events as $event) {
-            $date = Carbon::parse($event->event_at, self::TIMEZONE);
+            $date = $this->localTimestamp($event->event_at);
             $key = $period === 'week' ? $date->copy()->startOfWeek()->toDateString() : $date->copy()->startOfMonth()->toDateString();
             $buckets[$key][$event->question_id] = $event;
         }
@@ -830,7 +830,7 @@ class StudentLearningInsightsService
     private function buildHabitsAndTime(int $studentId, $events, array $labels): array
     {
         $today = Carbon::now(self::TIMEZONE)->startOfDay();
-        $answerDates = $events->map(fn ($row) => Carbon::parse($row->event_at, self::TIMEZONE)->toDateString());
+        $answerDates = $events->map(fn ($row) => $this->localTimestamp($row->event_at)->toDateString());
         $analyticsDates = DB::table('user_daily_analytics')
             ->where('user_id', $studentId)
             ->where(function ($query) {
@@ -1025,7 +1025,7 @@ class StudentLearningInsightsService
         $recentActiveDays = collect($activeDates)->filter(fn ($date) => Carbon::parse($date, self::TIMEZONE)->gte($today->copy()->subDays(29)))->count();
         $recentCompleted = $tasks->filter(function ($task) use ($today) {
             return $task->status === 'completed' && $task->completed_at
-                && Carbon::parse($task->completed_at, self::TIMEZONE)->gte($today->copy()->subDays(6));
+                && $this->localTimestamp($task->completed_at)->gte($today->copy()->subDays(6));
         })->count();
         $dailyPace = $recentCompleted / 7;
         $finishDays = $recentActiveDays >= 7 && $dailyPace > 0 ? (int) ceil($remaining / $dailyPace) : null;
@@ -1037,7 +1037,7 @@ class StudentLearningInsightsService
 
         $dueThroughToday = $tasks->filter(fn ($task) => $task->scheduled_date && Carbon::parse($task->scheduled_date, self::TIMEZONE)->lte($today))->count();
         $completedThroughToday = $tasks->filter(fn ($task) => $task->status === 'completed' && $task->completed_at
-            && Carbon::parse($task->completed_at, self::TIMEZONE)->lte($today->copy()->endOfDay()))->count();
+            && $this->localTimestamp($task->completed_at)->lte($today->copy()->endOfDay()))->count();
 
         $groupMaps = [
             'course' => collect($groups['course'])->keyBy('id'),
@@ -1281,6 +1281,15 @@ class StudentLearningInsightsService
             'coverage_percentage' => $this->percentage($attempted, $available),
             'status' => $available > 0 ? 'available' : 'no_available_questions',
         ];
+    }
+
+    /**
+     * Database timestamps are stored in UTC (config/app.php). Convert them to
+     * the student's local timezone before deriving calendar dates or streaks.
+     */
+    private function localTimestamp($value): Carbon
+    {
+        return Carbon::parse($value, 'UTC')->setTimezone(self::TIMEZONE);
     }
 
     private function percentage(int|float $numerator, int|float $denominator): ?float
