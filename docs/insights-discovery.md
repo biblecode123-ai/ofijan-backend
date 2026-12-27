@@ -386,6 +386,7 @@ The following student-facing paths were hardened:
 
 - Reused the existing `exam_attempts`, `student_answers`, `standalone_quiz_attempts` and `standalone_quiz_answers` structures. No generic `quiz_sessions` or duplicate question-attempt ledger was added.
 - Added a reversible migration for nullable per-question timing, first-answer timestamp and answer-change count on standalone quiz answers.
+- Standalone quiz reads and writes schema-check the new optional columns, so an application rollout before the additive migration does not break existing quiz delivery; timing capture becomes active once the migration is applied.
 - Standalone quiz answer saves remain idempotent by attempt/question; unchanged retries do not increment answer-change count. Genuine answer changes increment it while preserving the first-answer timestamp.
 - Standalone quiz API accepts optional `time_taken_seconds`; Quiz Hub sends it during saves/submission and restores it when resuming.
 - Standard exam study/test clients send per-question elapsed seconds. `StudentAnswerController::submitAnswer()` validates and persists timing, initial selected option, first-answer timestamp and answer-change count.
@@ -420,4 +421,4 @@ Not yet completed:
 - Review the final diffs against the intended feature branches and confirm no unintended default-branch changes.
 - Update API documentation with the new timing fields and keyless sample response contracts.
 
-No Phase 2 insight calculations, Phase 3 note workflows, production data changes, deployment, or merge have been performed. Phase 1 is still in progress and must not be marked complete until the tests/builds above pass.
+No Phase 2 insight calculations, Phase 3 note workflows, production data changes, deployment, or merge have been performed. The three feature branches are each one commit behind their respective default branch and have not been rebased/merged. No Vercel preview was found for the latest inspected frontend feature-branch commit. Phase 1 is still in progress and must not be marked complete until the tests/builds above pass.
