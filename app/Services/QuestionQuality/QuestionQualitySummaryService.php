@@ -166,7 +166,7 @@ class QuestionQualitySummaryService
                 ->selectRaw('q.id as question_id, q.sub_topic_id as sub_topic_id');
         }
 
-        if ($this->mappingsAvailable()) {
+        if ($this->mappingsAvailable() && $this->hasColumn('question_curriculum_mappings', 'sub_topic_id')) {
             $mapped = DB::table('question_curriculum_mappings as m')
                 ->joinSub(clone $scoped, 'scoped_questions', 'scoped_questions.id', '=', 'm.question_id')
                 ->where('m.status', Mapping::STATUS_APPROVED)
