@@ -404,7 +404,8 @@ Backend:
 
 Frontend:
 - Fail-closed test for legacy mirror-answer helpers.
-- Quiz Hub payload and resume timing tests.
+- Quiz Hub payload/resume timing tests and race-safe queue helper tests.
+- Student exam answer queue helper test verifies stale retry completions cannot discard newer answers.
 - Quiz Hub now queues the latest answer per question in attempt-scoped local storage, retries on reconnect, and ignores stale request completions so a newer edit is not discarded. A pure-helper test covers the stale-retry race.
 - The dedicated student exam study page and public study mode use the same attempt-scoped, per-question queue pattern; they retry after reconnect and only mark an answer submitted after server confirmation. Timed-test final submission still uses the existing local autosave and explicit retry flow.
 
@@ -421,6 +422,6 @@ Not yet completed:
 - Manually verify offline/reconnect behavior in Quiz Hub and both standard study-mode entry points; timed-test final submission retains local autosave/manual retry and needs QA.
 - Validate the underfilled-subtopic metric against production-like fixture data without accessing production.
 - Review the final diffs against the intended feature branches and confirm no unintended default-branch changes.
-- Update API documentation with the new timing fields and keyless sample response contracts.
+- API capture/security contract is documented in `docs/api/student-insights-capture.md`; verify it against route tests and final API responses.
 
 No Phase 2 insight calculations, Phase 3 note workflows, production data changes, deployment, or merge have been performed. The three feature branches are each one commit behind their respective default branch and have not been rebased/merged. No Vercel preview was found for the latest inspected frontend feature-branch commit. Phase 1 is still in progress and must not be marked complete until the tests/builds above pass.
