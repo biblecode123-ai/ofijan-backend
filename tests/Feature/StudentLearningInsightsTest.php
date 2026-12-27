@@ -39,6 +39,8 @@ class StudentLearningInsightsTest extends TestCase
             ->assertJsonPath('data.coverage.question_bank.available_questions', 0)
             ->assertJsonPath('data.coverage.question_bank.coverage_percentage', null)
             ->assertJsonPath('data.study_plan.status', 'no_active_plan')
+            ->assertJsonPath('data.readiness.status', 'unavailable')
+            ->assertJsonPath('data.revision.topics', [])
             ->assertJsonPath('data.data_quality.distinct_questions_attempted', 0);
     }
 
