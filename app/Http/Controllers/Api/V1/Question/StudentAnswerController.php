@@ -246,7 +246,7 @@ class StudentAnswerController extends BaseController
             'answer_text' => $request->answer_text,
             'is_correct' => $isCorrect,
             'points' => $pointsEarned,
-            'time_taken_seconds' => $request->input('time_taken_seconds', $existingAnswer?->time_taken_seconds),
+            'time_taken_seconds' => $request->input('time_taken_seconds') ?? $existingAnswer?->time_taken_seconds,
             'initial_selected_option_id' => $existingAnswer?->initial_selected_option_id ?? $existingAnswer?->selected_option_id ?? $selectedOptionId,
             'answer_change_count' => (int) ($existingAnswer?->answer_change_count ?? 0) + ($changed ? 1 : 0),
             'first_answered_at' => $existingAnswer?->first_answered_at ?? $existingAnswer?->answered_at ?? $now,
