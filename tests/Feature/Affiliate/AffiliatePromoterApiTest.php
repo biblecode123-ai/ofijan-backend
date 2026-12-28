@@ -22,7 +22,7 @@ class AffiliatePromoterApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->user = User::factory()->create(['role' => 'student']);
+        $this->user = User::factory()->student()->create();
         $this->promoter = AffiliatePromoter::factory()->create([
             'user_id' => $this->user->id,
         ]);
