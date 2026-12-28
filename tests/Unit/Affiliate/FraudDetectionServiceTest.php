@@ -51,6 +51,32 @@ class FraudDetectionServiceTest extends TestCase
     }
 
     /** @test */
+    public function repeated_scans_refresh_the_same_open_fraud_finding()
+    {
+        $user = User::factory()->create();
+        $promoter = AffiliatePromoter::factory()->create(['user_id' => $user->id]);
+
+        AffiliateUserAttribution::create([
+            'promoter_id' => $promoter->id,
+            'user_id' => $user->id,
+            'attribution_model' => 'first_click',
+            'attributed_at' => now(),
+        ]);
+
+        $this->fraudService->scan();
+        $this->fraudService->scan();
+
+        $this->assertSame(
+            1,
+            AffiliateFraudLog::where('promoter_id', $promoter->id)
+                ->where('user_id', $user->id)
+                ->where('type', 'self_referral')
+                ->where('status', 'open')
+                ->count()
+        );
+    }
+
+    /** @test */
     public function it_detects_duplicate_ip_attributions()
     {
         $promoter = AffiliatePromoter::factory()->create();
