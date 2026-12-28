@@ -30,6 +30,19 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The DepartmentObserver requires a real exit-exam fallback category
+        // when a test creates a department without an explicit category.
+        ExamCategory::firstOrCreate(
+            ['slug' => 'exit-exam'],
+            ['name' => 'Exit Exam', 'description' => 'National exit examination']
+        );
+        Cache::forget('department_observer_fallback_category_id');
+    }
+
     protected function tearDown(): void
     {
         Carbon::setTestNow();
