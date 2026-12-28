@@ -49,6 +49,7 @@ class RevenueCalculatorService
                     'estimated_revenue' => round($estimatedRevenue, 2),
                     'commission_rate' => $commissionRate,
                     'commission_amount' => round($commissionAmount, 2),
+                    'currency' => 'ETB',
                 ]);
 
                 // Create commission record
