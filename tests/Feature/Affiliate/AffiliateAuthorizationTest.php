@@ -200,7 +200,9 @@ class AffiliateAuthorizationTest extends TestCase
     {
         $withdrawal = AffiliateWithdrawal::create([
             'promoter_id' => $this->promoter->id,
-            'amount' => 100, 'payment_method' => 'telebirr', 'status' => 'pending',
+            'transaction_reference' => 'AUTH-WTH-001',
+            'amount' => 100, 'fee' => 0, 'net_amount' => 100,
+            'payment_method' => 'telebirr', 'status' => 'pending',
         ]);
 
         $adminActions = [
