@@ -63,8 +63,8 @@ class AffiliateRegistrationWorkflowTest extends TestCase
             ->getJson('/api/v1/affiliate/application-status');
 
         $response->assertStatus(200)
-            ->assertJsonPath('status', 'not_applied')
-            ->assertJsonPath('can_apply', true);
+            ->assertJsonPath('data.status', 'not_applied')
+            ->assertJsonPath('data.can_apply', true);
     }
 
     /** @test */
