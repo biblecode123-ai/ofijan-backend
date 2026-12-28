@@ -432,15 +432,17 @@ class AttemptOwnershipAndScoringTest extends TestCase
         $this->assertSame('completed', $attempt->status);
     }
 
-    public function test_free_tier_student_cannot_start_premium_exam(): void
+    public function test_free_tier_student_can_start_small_premium_exam_because_question_count_pricing_makes_it_free(): void
     {
         $data = $this->examWithQuestions();
         $this->premiumExam($data['exam_id']);
         $free = $this->student();
 
+        // The active question-count pricing rule makes exams below the
+        // configured threshold free, regardless of the legacy audience tag.
         $this->actingAs($free, 'sanctum')
             ->postJson('/api/v1/student/exams/' . $data['exam_id'] . '/start', ['exam_id' => $data['exam_id'], 'mode' => 'test'])
-            ->assertStatus(403)
-            ->assertJsonPath('error_code', 'INSUFFICIENT_ENTITLEMENT');
+            ->assertStatus(200)
+            ->assertJsonPath('attempt.total_questions', 3);
     }
 }
