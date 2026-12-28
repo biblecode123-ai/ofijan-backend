@@ -104,9 +104,12 @@ class AffiliatePromoterApiTest extends TestCase
         $response = $this->actingAs($this->user, 'sanctum')
             ->getJson('/api/v1/promoter/affiliate/wallet');
 
-        $response->assertStatus(200)
-            ->assertJsonPath('data.pending_balance', 150.00)
-            ->assertJsonPath('data.approved_balance', 75.00);
+        $response->assertStatus(200);
+
+        // JSON decoding may represent whole-number balances as integers (150),
+        // even when the database column is decimal (150.0). Compare as amounts.
+        $this->assertEquals(150.00, (float) $response->json('data.pending_balance'));
+        $this->assertEquals(75.00, (float) $response->json('data.approved_balance'));
     }
 
     /** @test */
