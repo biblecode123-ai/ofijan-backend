@@ -564,24 +564,30 @@ class SubscriptionPaymentService
 
     public function rejectPayment(int $paymentId, User $admin, ?string $reason = null, ?string $rejectionReason = null): SubscriptionPayment
     {
-        $payment = SubscriptionPayment::findOrFail($paymentId);
+        // Lock the payment while validating and changing its state. Without
+        // this transaction two administrators can both reject the same row
+        // and create duplicate audit/notification side effects.
+        [$payment, $oldStatus] = DB::transaction(function () use ($paymentId, $admin, $reason, $rejectionReason) {
+            $payment = SubscriptionPayment::whereKey($paymentId)->lockForUpdate()->firstOrFail();
 
-        if (strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0) {
-            throw new \Exception('Chapa payment outcomes are controlled by verified provider responses.');
-        }
+            if (strcasecmp(trim((string) $payment->payment_method), 'Chapa') === 0) {
+                throw new \DomainException('Chapa payment outcomes are controlled by verified provider responses.');
+            }
 
-        if (!$payment->isActionable()) {
-            throw new \Exception('Payment can only be rejected when status is pending or re-upload-requested.');
-        }
+            if (!$payment->isActionable()) {
+                throw new \DomainException('Payment can only be rejected when status is pending or re-upload-requested.');
+            }
 
-        $oldStatus = $payment->status;
+            $oldStatus = $payment->status;
+            $payment->update([
+                'status' => 'rejected',
+                'admin_id' => $admin->id,
+                'admin_note' => $reason,
+                'rejection_reason' => $rejectionReason,
+            ]);
 
-        $payment->update([
-            'status'           => 'rejected',
-            'admin_id'         => $admin->id,
-            'admin_note'       => $reason,
-            'rejection_reason' => $rejectionReason,
-        ]);
+            return [$payment->fresh(), $oldStatus];
+        });
 
         try {
             $payment->load('user', 'plan', 'admin');
@@ -589,22 +595,21 @@ class SubscriptionPaymentService
             Log::error('Failed to reload payment relationships (rejected): ' . $e->getMessage());
         }
 
-        // Audit log (non-critical - must never 500 a successful rejection)
+        // Audit log (non-critical - must never 500 a successful rejection).
         try {
             PaymentAuditLog::record($payment, 'rejected', $admin, 'admin', [
-                'old_status'       => $oldStatus,
-                'new_status'       => 'rejected',
-                'notes'            => $reason,
+                'old_status' => $oldStatus,
+                'new_status' => 'rejected',
+                'notes' => $reason,
                 'rejection_reason' => $rejectionReason,
-                'rejection_label'  => SubscriptionPayment::REJECTION_REASONS[$rejectionReason] ?? null,
+                'rejection_label' => SubscriptionPayment::REJECTION_REASONS[$rejectionReason] ?? null,
             ]);
         } catch (\Throwable $e) {
             Log::error('Failed to write payment audit log (rejected): ' . $e->getMessage());
         }
 
-        // Notify student
         try {
-            $payment->user->notify(new PaymentRejectedNotification($payment));
+            $payment->user?->notify(new PaymentRejectedNotification($payment));
         } catch (\Throwable $e) {
             Log::error('Failed to send payment rejected notification: ' . $e->getMessage());
         }
