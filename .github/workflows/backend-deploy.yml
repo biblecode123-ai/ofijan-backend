@@ -1,0 +1,111 @@
+name: Ofijan Backend Production Deploy
+
+on:
+  workflow_run:
+    workflows: ["Ofijan Backend CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ofijan-backend-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy verified main build to cPanel
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.head_branch == 'main' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    timeout-minutes: 15
+
+    steps:
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.CPANEL_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_SSH_KEY" || { echo "Missing CPANEL_SSH_KEY"; exit 1; }
+          test -n "$DEPLOY_KNOWN_HOSTS" || { echo "Missing DEPLOY_KNOWN_HOSTS"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Deploy application code
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USERNAME: ${{ secrets.CPANEL_USERNAME }}
+          CPANEL_PORT: ${{ secrets.CPANEL_PORT }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          set -euo pipefail
+          : "${CPANEL_HOST:?Missing CPANEL_HOST}"
+          : "${CPANEL_USERNAME:?Missing CPANEL_USERNAME}"
+          : "${DEPLOY_PATH:?Missing DEPLOY_PATH}"
+          CPANEL_PORT="${CPANEL_PORT:-22}"
+
+          ssh -p "$CPANEL_PORT" \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            "$CPANEL_USERNAME@$CPANEL_HOST" \
+            "DEPLOY_PATH='$DEPLOY_PATH' bash -s" <<'REMOTE'
+          set -euo pipefail
+
+          cd "$DEPLOY_PATH"
+          test -f artisan || { echo "artisan not found in DEPLOY_PATH"; exit 1; }
+          test -f .env || { echo "Production .env is missing; refusing deployment"; exit 1; }
+          test -d .git || { echo "Deployment path is not a Git checkout"; exit 1; }
+
+          branch="$(git branch --show-current)"
+          [ "$branch" = "main" ] || {
+            echo "Expected main branch, found: $branch"
+            exit 1
+          }
+
+          origin="$(git remote get-url origin)"
+          case "$origin" in
+            git@github.com:biblecode123-ai/ofijan-backend.git|https://github.com/biblecode123-ai/ofijan-backend.git)
+              ;;
+            *)
+              echo "Unexpected Git origin: $origin"
+              exit 1
+              ;;
+          esac
+
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "Working tree is not clean. Refusing to overwrite server changes."
+            git status --short
+            exit 1
+          fi
+
+          previous="$(git rev-parse HEAD)"
+          git fetch origin main
+          git merge --ff-only FETCH_HEAD
+
+          rollback() {
+            echo "Deployment command failed; rolling code back to $previous"
+            git reset --hard "$previous"
+            php artisan config:clear || true
+            php artisan route:clear || true
+            php artisan view:clear || true
+          }
+          trap rollback ERR
+
+          # Do not run production migrations here. The live database has a
+          # documented manual SQL release process and requires explicit review.
+          php artisan config:clear
+          php artisan route:clear
+          php artisan view:clear
+          php artisan config:cache
+
+          trap - ERR
+          echo "Deployment completed at $(git rev-parse --short HEAD)"
+          REMOTE
