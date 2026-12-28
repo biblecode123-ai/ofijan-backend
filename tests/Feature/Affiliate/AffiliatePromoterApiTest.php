@@ -31,7 +31,7 @@ class AffiliatePromoterApiTest extends TestCase
     /** @test */
     public function promoter_can_view_dashboard()
     {
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->getJson('/api/v1/promoter/affiliate/dashboard');
 
         $response->assertStatus(200);
@@ -40,7 +40,7 @@ class AffiliatePromoterApiTest extends TestCase
     /** @test */
     public function promoter_can_view_profile()
     {
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->getJson('/api/v1/promoter/affiliate/profile');
 
         $response->assertStatus(200)
@@ -50,7 +50,7 @@ class AffiliatePromoterApiTest extends TestCase
     /** @test */
     public function promoter_can_update_profile()
     {
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->putJson('/api/v1/promoter/affiliate/profile', [
                 'payment_email' => 'new@example.com',
                 'payment_phone' => '+251911223344',
@@ -64,7 +64,7 @@ class AffiliatePromoterApiTest extends TestCase
     /** @test */
     public function promoter_can_create_referral_links()
     {
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->postJson('/api/v1/promoter/affiliate/links', [
                 'campaign' => 'summer2026',
                 'utm_source' => 'facebook',
@@ -82,7 +82,7 @@ class AffiliatePromoterApiTest extends TestCase
             'promoter_id' => $this->promoter->id,
         ]);
 
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->getJson('/api/v1/promoter/affiliate/links');
 
         $response->assertStatus(200)
@@ -98,7 +98,7 @@ class AffiliatePromoterApiTest extends TestCase
             'approved_balance' => 75.00,
         ]);
 
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->getJson('/api/v1/promoter/affiliate/wallet');
 
         $response->assertStatus(200)
@@ -111,7 +111,7 @@ class AffiliatePromoterApiTest extends TestCase
     {
         $this->promoter->wallet->update(['approved_balance' => 200.00]);
 
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->postJson('/api/v1/promoter/affiliate/withdrawals', [
                 'amount' => 100.00,
                 'payment_method' => 'telebirr',
@@ -126,7 +126,7 @@ class AffiliatePromoterApiTest extends TestCase
     {
         $this->promoter->wallet->update(['approved_balance' => 50.00]);
 
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->postJson('/api/v1/promoter/affiliate/withdrawals', [
                 'amount' => 10.00,
                 'payment_method' => 'telebirr',
@@ -140,7 +140,7 @@ class AffiliatePromoterApiTest extends TestCase
     {
         $this->promoter->wallet->update(['approved_balance' => 100.00]);
 
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->postJson('/api/v1/promoter/affiliate/withdrawals', [
                 'amount' => 500.00,
                 'payment_method' => 'telebirr',
