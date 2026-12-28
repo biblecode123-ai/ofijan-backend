@@ -7,6 +7,7 @@ use App\Models\QuestionOption;
 use App\Models\StudyPlan;
 use App\Models\StudyPlanTask;
 use App\Models\StudyQuiz;
+use App\Models\SubTopic;
 use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -132,4 +133,56 @@ class StudentTopicPerformanceTest extends TestCase
                 ]
             ]);
     }
+
+    public function test_subtopic_question_updates_parent_topic_mastery(): void
+    {
+        $student = User::factory()->create();
+        $topic = Topic::factory()->create();
+        $subTopic = SubTopic::create([
+            'topic_id' => $topic->id,
+            'name' => 'Parent mastery test subtopic',
+            'is_active' => true,
+        ]);
+
+        $plan = StudyPlan::factory()->create(['student_id' => $student->id]);
+        $task = StudyPlanTask::factory()->create(['study_plan_id' => $plan->id]);
+        $question = Question::factory()->create([
+            'topic_id' => null,
+            'sub_topic_id' => $subTopic->id,
+            'approved' => true,
+        ]);
+        $correctOption = QuestionOption::factory()->create([
+            'question_id' => $question->id,
+            'is_correct' => true,
+        ]);
+        QuestionOption::factory()->create([
+            'question_id' => $question->id,
+            'is_correct' => false,
+        ]);
+        $quiz = StudyQuiz::create([
+            'study_plan_task_id' => $task->id,
+            'student_id' => $student->id,
+            'size' => 1,
+            'question_ids' => [$question->id],
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson("/api/study-quizzes/{$quiz->id}/submit", [
+                'answers' => [[
+                    'question_id' => $question->id,
+                    'selected_option_id' => $correctOption->id,
+                ]],
+            ])->assertOk();
+
+        $this->assertDatabaseHas('student_topic_performance', [
+            'student_id' => $student->id,
+            'topic_id' => $topic->id,
+            'total_questions' => 1,
+            'correct_answers' => 1,
+            'wrong_answers' => 0,
+            'mastery_score' => 100.00,
+        ]);
+    }
+
 }
