@@ -9,6 +9,7 @@ use App\Models\Affiliate\AffiliatePremiumCommission;
 use App\Models\Affiliate\AffiliateSetting;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
+use App\Services\Affiliate\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 use Tests\Traits\SkipsOnSqliteForeignKeys;
@@ -27,6 +28,8 @@ class AffiliateCommissionWalletFlowTest extends TestCase
         parent::setUp();
         $this->admin = User::factory()->admin()->create();
         $this->promoter = AffiliatePromoter::factory()->create();
+        // Wallets are created on demand; initialize one for every wallet-flow test.
+        app(WalletService::class)->getOrCreate($this->promoter->id);
 
         // Configure affiliate settings
         AffiliateSetting::create([
