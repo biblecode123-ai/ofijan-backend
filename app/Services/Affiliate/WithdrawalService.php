@@ -2,6 +2,7 @@
 
 namespace App\Services\Affiliate;
 
+use App\Models\Affiliate\AffiliateWallet;
 use App\Models\Affiliate\AffiliateWithdrawal;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
