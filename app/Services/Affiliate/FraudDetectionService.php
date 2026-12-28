@@ -194,7 +194,7 @@ class FraudDetectionService
         float $riskScore = 0,
         string $severity = 'medium'
     ): AffiliateFraudLog {
-        return AffiliateFraudLog::create([
+        $attributes = [
             'promoter_id' => $promoterId,
             'user_id' => $userId,
             'type' => $type,
@@ -203,6 +203,32 @@ class FraudDetectionService
             'evidence' => $evidence,
             'risk_score' => $riskScore,
             'status' => 'open',
-        ]);
+        ];
+
+        // Repeated scheduled scans should refresh an existing open finding,
+        // not create a new row for the same promoter/user/signal every run.
+        $existing = AffiliateFraudLog::query()
+            ->where('type', $type)
+            ->where('status', 'open')
+            ->when(
+                $promoterId === null,
+                fn ($query) => $query->whereNull('promoter_id'),
+                fn ($query) => $query->where('promoter_id', $promoterId)
+            )
+            ->when(
+                $userId === null,
+                fn ($query) => $query->whereNull('user_id'),
+                fn ($query) => $query->where('user_id', $userId)
+            )
+            ->first();
+
+        if ($existing) {
+            $existing->fill($attributes);
+            $existing->save();
+
+            return $existing;
+        }
+
+        return AffiliateFraudLog::create($attributes);
     }
 }
