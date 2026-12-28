@@ -143,16 +143,19 @@ class RevenueCalculatorServiceTest extends TestCase
     {
         $promoter1 = AffiliatePromoter::factory()->create();
         $promoter2 = AffiliatePromoter::factory()->create();
-        $user = User::factory()->create();
+        $user1 = User::factory()->create();
+        $user2 = User::factory()->create();
 
+        // The database intentionally permits only one promoter attribution per
+        // user per day (unique user_id + engagement_date), so use distinct users.
         AffiliateUserEngagement::create([
-            'promoter_id' => $promoter1->id, 'user_id' => $user->id,
+            'promoter_id' => $promoter1->id, 'user_id' => $user1->id,
             'engagement_date' => Carbon::yesterday()->format('Y-m-d'),
             'page_views' => 2000, 'study_minutes' => 60, 'sessions' => 5,
             'engagement_score' => 80,
         ]);
         AffiliateUserEngagement::create([
-            'promoter_id' => $promoter2->id, 'user_id' => $user->id,
+            'promoter_id' => $promoter2->id, 'user_id' => $user2->id,
             'engagement_date' => Carbon::yesterday()->format('Y-m-d'),
             'page_views' => 1500, 'study_minutes' => 45, 'sessions' => 3,
             'engagement_score' => 70,
