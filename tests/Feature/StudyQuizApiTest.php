@@ -77,6 +77,8 @@ class StudyQuizApiTest extends TestCase
                  ]);
 
         $this->assertCount(5, $response->json('data.questions'));
+        $generatedQuiz = StudyQuiz::findOrFail($response->json('data.quiz.id'));
+        $this->assertCount(5, $generatedQuiz->question_ids);
         $response->assertJsonMissingPath('data.questions.0.options.0.is_correct');
         $response->assertJsonMissingPath('data.questions.0.options.0.answer');
     }
