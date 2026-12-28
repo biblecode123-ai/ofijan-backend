@@ -187,6 +187,40 @@ class FraudDetectionService
     }
 
     /**
+     * Evaluate one tracked click and create a review finding when the signal is strong.
+     * Shared IP activity is a review signal only; it must never trigger an automatic ban.
+     */
+    public function evaluateAndLogClick(AffiliateClick $click): float
+    {
+        $riskScore = $this->evaluateClick($click);
+
+        if ($riskScore >= 30) {
+            $sameIpClicks = AffiliateClick::query()
+                ->where('ip_address', $click->ip_address)
+                ->where('clicked_at', '>=', now()->subHour())
+                ->count();
+
+            $this->logFraud(
+                (string) $click->promoter_id,
+                null,
+                'suspicious_click',
+                'Referral click has elevated traffic risk and requires manual review.',
+                [
+                    'click_id' => $click->id,
+                    'ip_address' => $click->ip_address,
+                    'same_ip_clicks_last_hour' => $sameIpClicks,
+                    'risk_score' => $riskScore,
+                    'manual_review_required' => true,
+                ],
+                $riskScore,
+                'medium'
+            );
+        }
+
+        return $riskScore;
+    }
+
+    /**
      * Log a fraud detection event.
      */
     protected function logFraud(
