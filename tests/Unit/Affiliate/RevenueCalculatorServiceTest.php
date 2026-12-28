@@ -24,18 +24,21 @@ class RevenueCalculatorServiceTest extends TestCase
         parent::setUp();
         $this->revenueService = app(RevenueCalculatorService::class);
 
+        // Use a real user for the settings audit foreign key.
+        $settingsCreator = User::factory()->create();
+
         // Configure settings
         AffiliateSetting::create([
             'key' => 'rpm', 'value' => '2.50', 'type' => 'float',
-            'is_active' => true, 'created_by' => 1,
+            'is_active' => true, 'created_by' => $settingsCreator->id,
         ]);
         AffiliateSetting::create([
             'key' => 'ad_commission_rate', 'value' => '50', 'type' => 'float',
-            'is_active' => true, 'created_by' => 1,
+            'is_active' => true, 'created_by' => $settingsCreator->id,
         ]);
         AffiliateSetting::create([
             'key' => 'minimum_page_views', 'value' => '100', 'type' => 'integer',
-            'is_active' => true, 'created_by' => 1,
+            'is_active' => true, 'created_by' => $settingsCreator->id,
         ]);
     }
 
