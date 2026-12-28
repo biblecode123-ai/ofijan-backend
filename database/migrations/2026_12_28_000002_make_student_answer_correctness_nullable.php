@@ -13,25 +13,14 @@ return new class extends Migration
             $table->boolean('is_correct')->nullable()->default(false)->change();
         });
 
-        // Essay responses are not automatically graded by this endpoint.
-        // Earlier MySQL configurations may have coerced their null result to
-        // false, so restore the explicit "ungraded" state for essay rows.
-        DB::table('student_answers')
-            ->whereIn('question_id', function ($query) {
-                $query->select('id')
-                    ->from('questions')
-                    ->where('question_type', 'essay');
-            })
-            ->update(['is_correct' => null]);
+        // New essay submissions can now persist null as "not yet graded".
+        // Historical rows are deliberately left untouched because some may
+        // have been manually graded and cannot safely be inferred here.
     }
 
     public function down(): void
     {
         // A rollback cannot preserve the ungraded state in a NOT NULL column.
-        DB::table('student_answers')
-            ->whereNull('is_correct')
-            ->update(['is_correct' => false]);
-
         Schema::table('student_answers', function (Blueprint $table) {
             $table->boolean('is_correct')->default(false)->nullable(false)->change();
         });
