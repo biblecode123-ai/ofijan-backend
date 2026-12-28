@@ -28,32 +28,46 @@ return new class extends Migration
         if ($hasOrphans) {
             Schema::disableForeignKeyConstraints();
 
-            $defaultTopicId = DB::table('topics')->value('id');
-            if (!$defaultTopicId) {
-                $defaultTopicId = DB::table('topics')->insertGetId([
-                    'topic_name' => 'General',
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
+            try {
+                $defaultTopicId = DB::table('topics')->value('id');
+                if (!$defaultTopicId) {
+                    $defaultTopicId = DB::table('topics')->insertGetId([
+                        'topic_name' => 'General',
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                $defaultExamId = DB::table('exams')->value('id');
+                if (!$defaultExamId) {
+                    // created_by is a users FK, not a users.role string.
+                    // Pick a real existing user rather than assuming ID 1 or
+                    // querying the obsolete users.role column.
+                    $creatorId = DB::table('users')->value('id');
+                    $categoryId = DB::table('exam_categories')->value('id');
+
+                    if (!$creatorId || !$categoryId) {
+                        throw new RuntimeException(
+                            'Cannot create the fallback exam for orphaned questions: a real user and exam category are required.'
+                        );
+                    }
+
+                    $defaultExamId = DB::table('exams')->insertGetId([
+                        'exam_title' => 'General Placement Exam',
+                        'category_id' => $categoryId,
+                        'created_by' => $creatorId,
+                        'total_time' => 60,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                DB::table('questions')->whereNull('topic_id')->update(['topic_id' => $defaultTopicId]);
+                DB::table('questions')->whereNull('exam_id')->update(['exam_id' => $defaultExamId]);
+            } finally {
+                // Never leave FK checks disabled if a guarded repair fails.
+                Schema::enableForeignKeyConstraints();
             }
-
-            $defaultExamId = DB::table('exams')->value('id');
-            if (!$defaultExamId) {
-                $defaultExamId = DB::table('exams')->insertGetId([
-                    'exam_title' => 'General Placement Exam',
-                    'category_id' => DB::table('exam_categories')->value('id') ?? 1,
-                    'created_by' => DB::table('users')->where('role', 'admin')->value('id') ?? 1,
-                    'total_time' => 60,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-            }
-
-            // Assign orphaned questions/attempts to real IDs before enforcing NOT NULL
-            DB::table('questions')->whereNull('topic_id')->update(['topic_id' => $defaultTopicId]);
-            DB::table('questions')->whereNull('exam_id')->update(['exam_id' => $defaultExamId]);
-
-            Schema::enableForeignKeyConstraints();
         }
 
         // 3. User-Exams Pivot Refinement
