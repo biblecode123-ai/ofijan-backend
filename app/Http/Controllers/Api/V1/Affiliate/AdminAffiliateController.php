@@ -595,6 +595,10 @@ class AdminAffiliateController extends BaseController
     public function withdrawals(Request $request): JsonResponse
     {
         $withdrawals = $this->withdrawalService->getAll($request->all());
+        $withdrawals->setCollection($withdrawals->getCollection()->map(
+            fn ($withdrawal) => (new WithdrawalResource($withdrawal))->resolve($request)
+        ));
+
         return $this->paginatedResponse($withdrawals);
     }
 
