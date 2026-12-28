@@ -82,38 +82,55 @@ class CommissionService
     public function createFromPremiumPayment(SubscriptionPayment $payment, string $promoterId): AffiliateCommission
     {
         $commissionRate = $this->settings->getPremiumCommissionRate();
-        $commissionAmount = $payment->amount * ($commissionRate / 100);
 
-        return DB::transaction(function () use ($payment, $promoterId, $commissionRate, $commissionAmount) {
-            $premiumCommission = AffiliatePremiumCommission::create([
-                'user_id' => $payment->user_id,
-                'subscription_payment_id' => $payment->id,
+        return DB::transaction(function () use ($payment, $promoterId, $commissionRate) {
+            // Serialize webhook/job retries for the same subscription payment.
+            $lockedPayment = SubscriptionPayment::whereKey($payment->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $premiumCommission = AffiliatePremiumCommission::firstOrCreate(
+                ['subscription_payment_id' => $lockedPayment->id],
+                [
+                    'user_id' => $lockedPayment->user_id,
+                    'promoter_id' => $promoterId,
+                    'premium_amount' => $lockedPayment->amount,
+                    'commission_rate' => $commissionRate,
+                    'commission_amount' => round($lockedPayment->amount * ($commissionRate / 100), 2),
+                    'currency' => 'ETB',
+                    'status' => 'pending',
+                ]
+            );
+
+            $commission = AffiliateCommission::firstOrCreate(
+                [
+                    'source_type' => AffiliatePremiumCommission::class,
+                    'source_id' => $premiumCommission->id,
+                ],
+                [
+                    'promoter_id' => $promoterId,
+                    'type' => 'premium',
+                    'amount' => $premiumCommission->commission_amount,
+                    'commission_rate' => $premiumCommission->commission_rate,
+                    'currency' => $premiumCommission->currency ?: 'ETB',
+                    'status' => 'pending',
+                    'description' => "Premium subscription commission for payment #{$lockedPayment->id}",
+                ]
+            );
+
+            // Only the first successful commission creation credits the wallet.
+            if ($commission->wasRecentlyCreated) {
+                $this->walletService->addPendingBalance(
+                    $promoterId,
+                    (float) $premiumCommission->commission_amount
+                );
+            }
+
+            Log::info('Premium commission processed', [
                 'promoter_id' => $promoterId,
-                'premium_amount' => $payment->amount,
-                'commission_rate' => $commissionRate,
-                'commission_amount' => round($commissionAmount, 2),
-                'status' => 'pending',
-            ]);
-
-            $commission = AffiliateCommission::create([
-                'promoter_id' => $promoterId,
-                'type' => 'premium',
-                'source_id' => $premiumCommission->id,
-                'source_type' => 'App\Models\Affiliate\AffiliatePremiumCommission',
-                'amount' => round($commissionAmount, 2),
-                'commission_rate' => $commissionRate,
-                'currency' => 'ETB',
-                'status' => 'pending',
-                'description' => "Premium subscription commission for payment #{$payment->id}",
-            ]);
-
-            // Update wallet
-            $this->walletService->addPendingBalance($promoterId, round($commissionAmount, 2));
-
-            Log::info('Premium commission created', [
-                'promoter_id' => $promoterId,
-                'payment_id' => $payment->id,
-                'amount' => $commissionAmount,
+                'payment_id' => $lockedPayment->id,
+                'amount' => $premiumCommission->commission_amount,
+                'created' => $commission->wasRecentlyCreated,
             ]);
 
             return $commission;
