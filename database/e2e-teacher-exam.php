@@ -208,7 +208,7 @@ $structure = request('PUT', $api . '/teacher/exams/' . $examId . '/structure', [
             'shared_material_type' => 'passage',
             'shared_material_content' => '<p>The quick brown fox jumps over the lazy dog.</p>',
             'media_references' => [],
-            'question_ids' => [$questionIds[0] ?? 0]],
+            'question_ids' => [$questionIds[0] ?? 0],
             'order' => 0,
         ],
         [
@@ -219,7 +219,7 @@ $structure = request('PUT', $api . '/teacher/exams/' . $examId . '/structure', [
             'shared_material_type' => 'none',
             'shared_material_content' => '',
             'media_references' => [],
-            'question_ids' => [$questionIds[1] ?? 0]],
+            'question_ids' => [$questionIds[1] ?? 0],
             'order' => 1,
         ],
     ],
