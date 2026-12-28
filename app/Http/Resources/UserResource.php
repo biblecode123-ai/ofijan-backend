@@ -19,8 +19,9 @@ class UserResource extends JsonResource
             'phone_number' => $this->phone_number,
             'gender' => $this->gender,
             'university_id' => $this->university_id,
-            'dept_id' => $this->dept_id,
-            'department_id' => $this->department_id,
+            // Department is one logical profile field; legacy dept_id and
+            // department_id must not inflate the completion percentage.
+            'department' => $this->department_id ?? $this->dept_id,
         ];
 
         $filledFields = collect($profileFields)->filter(fn($v) => !is_null($v) && $v !== '')->count();
