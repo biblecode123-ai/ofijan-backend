@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 class AffiliateService
 {
@@ -70,7 +71,7 @@ class AffiliateService
             // A promoter record is unique per user, including soft-deleted records,
             // because the database unique index also includes soft-deleted rows.
             if (AffiliatePromoter::withTrashed()->where('user_id', $user->id)->exists()) {
-                throw new \InvalidArgumentException('This user is already registered as an affiliate promoter.');
+                throw new InvalidArgumentException('This user is already registered as an affiliate promoter.');
             }
 
             $promoter = AffiliatePromoter::create([
