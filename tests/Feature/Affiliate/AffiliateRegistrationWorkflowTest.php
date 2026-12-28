@@ -21,13 +21,13 @@ class AffiliateRegistrationWorkflowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->admin = User::factory()->create(['role' => 'admin']);
-        $this->student = User::factory()->create(['role' => 'student']);
+        $this->admin = User::factory()->admin()->create();
+        $this->student = User::factory()->student()->create();
 
         // Ensure the promoter role exists
         Role::firstOrCreate(
             ['slug' => 'promoter'],
-            ['name' => 'Promoter', 'description' => 'Affiliate promoter', 'created_by' => 1]
+            ['name' => 'Promoter', 'description' => 'Affiliate promoter', 'created_by' => $this->admin->id]
         );
     }
 
