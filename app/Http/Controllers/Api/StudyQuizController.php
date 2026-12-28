@@ -102,7 +102,9 @@ class StudyQuizController extends Controller
         $validated = $request->validate([
             'answers' => ['required', 'array', 'min:1'],
             'answers.*.question_id' => ['required', 'integer', 'distinct'],
-            'answers.*.selected_option_id' => ['required', 'integer'],
+            // A blank response is a valid incorrect answer; it must not
+            // prevent the student from completing the assigned quiz.
+            'answers.*.selected_option_id' => ['nullable', 'integer'],
         ]);
 
         return DB::transaction(function () use ($validated, $quizId) {
@@ -322,8 +324,17 @@ class StudyQuizController extends Controller
             'answers.question.options'
         ])->findOrFail($quizId);
 
-        if ($quiz->student_id !== auth()->id()) {
+        if ((int) $quiz->student_id !== (int) auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        // Results are only valid while the quiz remains attached to a study
+        // task owned by the same student (including legacy quiz rows).
+        $task = StudyPlanTask::with('studyPlan')->find($quiz->study_plan_task_id);
+        if (!$task || (int) ($task->studyPlan?->student_id ?? 0) !== (int) $quiz->student_id) {
+            return response()->json([
+                'message' => 'This quiz is no longer linked to a valid study session.',
+            ], 409);
         }
 
         if ($quiz->status !== 'completed') {
