@@ -241,17 +241,12 @@ class AffiliateCommissionWalletFlowTest extends TestCase
             'commission_amount' => 1.25,
         ]);
 
-        $commission = AffiliateCommission::create([
-            'promoter_id' => $this->promoter->id,
-            'type' => 'ad',
-            'source_id' => $adRevenue->id,
-            'source_type' => 'App\Models\Affiliate\AffiliateAdRevenue',
-            'amount' => 1.25,
-            'commission_rate' => 50,
-            'currency' => 'ETB',
-            'status' => 'pending',
-            'description' => 'Ad revenue commission',
-        ]);
+        // Use the production service so creation also credits the promoter wallet.
+        $commissionService = app(\App\Services\Affiliate\CommissionService::class);
+        $commission = $commissionService->createFromAdRevenue($adRevenue);
+
+        // Retries must not credit the same ad revenue twice.
+        $commissionService->createFromAdRevenue($adRevenue);
 
         // Verify pending balance created
         $wallet = $this->promoter->wallet->fresh();
