@@ -44,11 +44,19 @@ class CommissionServiceTest extends TestCase
         ]);
         $commission->forceFill(['created_at' => now()->subDays(31)])->save();
 
+        $wallet = app(\\App\\Services\\Affiliate\\WalletService::class)->getOrCreate($this->promoter->id);
+        $wallet->update(['pending_balance' => 50, 'lifetime_earnings' => 50]);
+
         $count = $this->commissionService->releasePending();
+        $retryCount = $this->commissionService->releasePending();
 
         $this->assertEquals(1, $count);
+        $this->assertEquals(0, $retryCount);
         $this->assertEquals('approved', $commission->fresh()->status);
         $this->assertNotNull($commission->fresh()->approved_at);
+        $wallet->refresh();
+        $this->assertEquals(0, $wallet->pending_balance);
+        $this->assertEquals(50, $wallet->approved_balance);
     }
 
     /** @test */
