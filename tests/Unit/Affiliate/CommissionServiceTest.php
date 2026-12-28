@@ -22,7 +22,7 @@ class CommissionServiceTest extends TestCase
     {
         parent::setUp();
         $this->commissionService = app(CommissionService::class);
-        $this->admin = User::factory()->create(['role' => 'admin']);
+        $this->admin = User::factory()->admin()->create();
         $this->promoter = AffiliatePromoter::factory()->create();
 
         AffiliateSetting::create([
@@ -138,7 +138,7 @@ class CommissionServiceTest extends TestCase
     /** @test */
     public function reject_commission_records_notes()
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->admin()->create();
         $commission = AffiliateCommission::create([
             'promoter_id' => $this->promoter->id,
             'type' => 'ad', 'amount' => 50.00, 'commission_rate' => 50,
