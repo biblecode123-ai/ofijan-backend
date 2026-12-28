@@ -112,6 +112,8 @@ class CommissionServiceTest extends TestCase
         $settings = app(\App\Services\Affiliate\SettingsService::class);
         $settings->set('holding_days', '7', 'integer');
         $this->assertSame(7, $settings->getHoldingDays());
+        // Updating a setting must preserve its original creator.
+        $this->assertSame($this->admin->id, AffiliateSetting::where('key', 'holding_days')->value('created_by'));
 
         // Commission from 10 days ago
         $commission = AffiliateCommission::create([
@@ -330,5 +332,19 @@ class CommissionServiceTest extends TestCase
         $this->assertEquals(1.25, $wallet->pending_balance);
         $this->assertEquals(1.25, $wallet->lifetime_earnings);
     }
+
+    /** @test */
+    public function creating_a_setting_without_an_authenticated_user_uses_null_creator()
+    {
+        $setting = app(\App\Services\Affiliate\SettingsService::class)
+            ->set('system_created_setting', 'enabled', 'string');
+
+        $this->assertNull($setting->created_by);
+        $this->assertDatabaseHas('affiliate_settings', [
+            'key' => 'system_created_setting',
+            'created_by' => null,
+        ]);
+    }
+
 
 }
