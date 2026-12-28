@@ -25,6 +25,13 @@ class AudienceAccessTest extends TestCase
     {
         parent::setUp();
 
+        // DepartmentObserver requires the canonical fallback category when a
+        // department is created without an explicit exam_category_id.
+        ExamCategory::firstOrCreate(
+            ['slug' => 'exit-exam'],
+            ['name' => 'Exit Exam']
+        );
+
         // Every user in these audience-rule tests must have a department so the
         // exam-access gate decides on the correct department rule (not a
         // null-dept DEPARTMENT_MISMATCH/INSUFFICIENT_ENTITLEMENT).
