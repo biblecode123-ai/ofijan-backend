@@ -1,11 +1,11 @@
 <?php
 
-namespace Database\Factories\Affiliate;
+namespace Database\\Factories\\Affiliate;
 
-use App\Models\Affiliate\AffiliatePromoter;
-use App\Models\User;
-use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
+use App\\Models\\Affiliate\\AffiliatePromoter;
+use App\\Models\\User;
+use Illuminate\\Database\\Eloquent\\Factories\\Factory;
+use Illuminate\\Support\\Str;
 
 class AffiliatePromoterFactory extends Factory
 {
@@ -15,14 +15,18 @@ class AffiliatePromoterFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'referral_code' => 'OFJ-' . strtoupper(Str::random(6)),
+            // Keep factory attributes aligned with the production migration.
+            'promoter_code' => 'OFJ-' . strtoupper(Str::random(6)),
             'status' => 'active',
             'payment_email' => $this->faker->optional()->email(),
             'payment_phone' => $this->faker->optional()->phoneNumber(),
             'payment_method' => $this->faker->randomElement(['bank', 'cbe', 'telebirr', 'manual']),
-            'total_referrals' => 0,
-            'total_earnings' => 0,
-            'created_by' => 1,
+            'payment_details' => null,
+            'notes' => null,
+            'approved_at' => null,
+            'suspended_at' => null,
+            'approved_by' => null,
+            'created_by' => null,
         ];
     }
 
