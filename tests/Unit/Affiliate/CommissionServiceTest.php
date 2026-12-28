@@ -16,16 +16,18 @@ class CommissionServiceTest extends TestCase
 
     protected CommissionService $commissionService;
     protected AffiliatePromoter $promoter;
+    protected User $admin;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->commissionService = app(CommissionService::class);
+        $this->admin = User::factory()->create(['role' => 'admin']);
         $this->promoter = AffiliatePromoter::factory()->create();
 
         AffiliateSetting::create([
             'key' => 'holding_days', 'value' => '30', 'type' => 'integer',
-            'is_active' => true, 'created_by' => 1,
+            'is_active' => true, 'created_by' => $this->admin->id,
         ]);
     }
 
@@ -208,8 +210,8 @@ class CommissionServiceTest extends TestCase
         ]);
 
         // Approve both
-        $this->commissionService->approve($commission1->id, 1);
-        $this->commissionService->approve($commission2->id, 1);
+        $this->commissionService->approve($commission1->id, $this->admin->id);
+        $this->commissionService->approve($commission2->id, $this->admin->id);
 
         $wallet = $this->promoter->wallet->fresh();
         $this->assertEquals(0, $wallet->pending_balance);
