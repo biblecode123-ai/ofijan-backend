@@ -456,6 +456,31 @@ class RealExamAttemptController extends BaseController
             );
         }
 
+        // Prevent a valid option ID from another question being attached
+        // to this answer during an offline/batch synchronization.
+        $submittedOptions = collect($request->answers)
+            ->filter(fn ($answer) => ! empty($answer['option_id']))
+            ->mapWithKeys(fn ($answer) => [
+                (int) $answer['option_id'] => (int) $answer['question_id'],
+            ]);
+
+        if ($submittedOptions->isNotEmpty()) {
+            $optionQuestionIds = DB::table('question_options')
+                ->whereIn('id', $submittedOptions->keys())
+                ->pluck('question_id', 'id');
+
+            $mismatchedOptionIds = $submittedOptions->filter(
+                fn ($questionId, $optionId) => (int) $optionQuestionIds->get($optionId) !== (int) $questionId
+            )->keys()->values();
+
+            if ($mismatchedOptionIds->isNotEmpty()) {
+                return $this->errorResponse(
+                    'One or more selected options do not belong to their questions.',
+                    422
+                );
+            }
+        }
+
         DB::beginTransaction();
         try {
             $savedAnswers = [];
