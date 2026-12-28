@@ -18,7 +18,7 @@ class SettingsService
             return AffiliateSetting::active()
                 ->get()
                 ->mapWithKeys(fn ($setting) => [$setting->key => $setting])
-                ->toArray();
+                ->all();
         });
     }
 
