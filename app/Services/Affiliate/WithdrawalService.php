@@ -63,15 +63,20 @@ class WithdrawalService
             throw new \InvalidArgumentException("Minimum withdrawal amount is {$minimumWithdrawal}");
         }
 
-        $wallet = $this->walletService->getOrCreate($promoterId);
-
-        if ($wallet->approved_balance < $amount) {
-            throw new \InvalidArgumentException('Insufficient approved balance');
-        }
-
         return DB::transaction(function () use ($promoterId, $data, $amount) {
-            $fee = $this->calculateFee($amount, $data['payment_method'] ?? 'manual');
+            $wallet = $this->walletService->getOrCreate($promoterId);
+            $wallet = AffiliateWallet::whereKey($wallet->getKey())->lockForUpdate()->firstOrFail();
 
+            $reservedAmount = AffiliateWithdrawal::where('promoter_id', $promoterId)
+                ->whereIn('status', ['pending', 'approved'])
+                ->sum('amount');
+            $availableAmount = max(0, (float) $wallet->approved_balance - (float) $reservedAmount);
+
+            if ($availableAmount < $amount) {
+                throw new \InvalidArgumentException('Insufficient withdrawable balance');
+            }
+
+            $fee = $this->calculateFee($amount, $data['payment_method'] ?? 'manual');
             $withdrawal = AffiliateWithdrawal::create([
                 'promoter_id' => $promoterId,
                 'transaction_reference' => $this->generateTransactionRef(),
@@ -84,7 +89,6 @@ class WithdrawalService
                 'status' => 'pending',
             ]);
 
-            // Recalculate withdrawable balance
             $this->walletService->recalculateWithdrawable($promoterId);
 
             Log::info('Withdrawal requested', [
@@ -102,15 +106,25 @@ class WithdrawalService
      */
     public function approve(string $withdrawalId, int $adminId): AffiliateWithdrawal
     {
-        $withdrawal = AffiliateWithdrawal::findOrFail($withdrawalId);
+        return DB::transaction(function () use ($withdrawalId, $adminId) {
+            $withdrawal = AffiliateWithdrawal::whereKey($withdrawalId)->lockForUpdate()->firstOrFail();
 
-        $withdrawal->update([
-            'status' => 'approved',
-            'approved_by' => $adminId,
-            'approved_at' => now(),
-        ]);
+            if ($withdrawal->status === 'approved') {
+                return $withdrawal;
+            }
 
-        return $withdrawal->fresh();
+            if ($withdrawal->status !== 'pending') {
+                throw new \DomainException('Only pending withdrawals can be approved.');
+            }
+
+            $withdrawal->update([
+                'status' => 'approved',
+                'approved_by' => $adminId,
+                'approved_at' => now(),
+            ]);
+
+            return $withdrawal->fresh();
+        });
     }
 
     /**
@@ -118,26 +132,36 @@ class WithdrawalService
      */
     public function markAsPaid(string $withdrawalId, ?string $transactionRef = null): AffiliateWithdrawal
     {
-        $withdrawal = AffiliateWithdrawal::findOrFail($withdrawalId);
+        return DB::transaction(function () use ($withdrawalId, $transactionRef) {
+            $withdrawal = AffiliateWithdrawal::whereKey($withdrawalId)->lockForUpdate()->firstOrFail();
 
-        DB::transaction(function () use ($withdrawal, $transactionRef) {
+            if ($withdrawal->status === 'paid') {
+                return $withdrawal;
+            }
+
+            if ($withdrawal->status !== 'approved') {
+                throw new \DomainException('Only approved withdrawals can be marked as paid.');
+            }
+
             $withdrawal->update([
                 'status' => 'paid',
                 'paid_at' => now(),
                 'transaction_reference' => $transactionRef ?? $withdrawal->transaction_reference,
             ]);
 
-            // Move approved balance to paid
-            $this->walletService->moveApprovedToPaid($withdrawal->promoter_id, $withdrawal->amount);
+            $this->walletService->moveApprovedToPaid(
+                $withdrawal->promoter_id,
+                (float) $withdrawal->amount
+            );
+
+            Log::info('Withdrawal paid', [
+                'withdrawal_id' => $withdrawalId,
+                'promoter_id' => $withdrawal->promoter_id,
+                'amount' => $withdrawal->amount,
+            ]);
+
+            return $withdrawal->fresh();
         });
-
-        Log::info('Withdrawal paid', [
-            'withdrawal_id' => $withdrawalId,
-            'promoter_id' => $withdrawal->promoter_id,
-            'amount' => $withdrawal->amount,
-        ]);
-
-        return $withdrawal->fresh();
     }
 
     /**
@@ -145,20 +169,27 @@ class WithdrawalService
      */
     public function reject(string $withdrawalId, string $reason, int $adminId): AffiliateWithdrawal
     {
-        $withdrawal = AffiliateWithdrawal::findOrFail($withdrawalId);
+        return DB::transaction(function () use ($withdrawalId, $reason, $adminId) {
+            $withdrawal = AffiliateWithdrawal::whereKey($withdrawalId)->lockForUpdate()->firstOrFail();
 
-        DB::transaction(function () use ($withdrawal, $reason, $adminId) {
+            if ($withdrawal->status === 'rejected') {
+                return $withdrawal;
+            }
+
+            if (!in_array($withdrawal->status, ['pending', 'approved'], true)) {
+                throw new \DomainException('Only pending or approved withdrawals can be rejected.');
+            }
+
             $withdrawal->update([
                 'status' => 'rejected',
                 'admin_notes' => $reason,
                 'rejected_at' => now(),
             ]);
 
-            // Recalculate withdrawable balance - funds go back
             $this->walletService->recalculateWithdrawable($withdrawal->promoter_id);
-        });
 
-        return $withdrawal->fresh();
+            return $withdrawal->fresh();
+        });
     }
 
     /**
