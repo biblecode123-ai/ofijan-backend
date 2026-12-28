@@ -260,4 +260,43 @@ class StudentAnswerSubmitContractTest extends TestCase
             ])
             ->assertStatus(422);
     }
+
+    public function test_essay_submission_is_saved_as_ungraded_not_incorrect(): void
+    {
+        [$student, $attempt] = $this->studyAttempt();
+
+        $creator = User::factory()->create(['role_id' => $this->roleId('admin')]);
+        $questionId = (int) DB::table('questions')->insertGetId([
+            'question_text' => 'Explain the concept in your own words.',
+            'question_type' => 'essay',
+            'explanation' => 'Essay responses require review.',
+            'answer' => null,
+            'points' => 5,
+            'created_by' => $creator->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        ExamQuestion::create([
+            'exam_id' => $attempt->exam_id,
+            'question_id' => $questionId,
+            'order_number' => 3,
+            'points' => 5,
+        ]);
+
+        $response = $this->actingAs($student, 'sanctum')
+            ->postJson($this->submitUrl($attempt->id), [
+                'attempt_id' => $attempt->id,
+                'question_id' => $questionId,
+                'answer_text' => 'A reasoned essay response.',
+            ]);
+
+        $response->assertOk();
+
+        $this->assertDatabaseHas('student_answers', [
+            'attempt_id' => $attempt->id,
+            'question_id' => $questionId,
+            'is_correct' => null,
+        ]);
+    }
+
 }
