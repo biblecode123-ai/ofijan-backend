@@ -282,19 +282,29 @@ class User extends Authenticatable
     public function hasRole(string $roleSlug): bool
     {
         $role = $this->getRelationValue('role');
+
+        // Preserve compatibility with callers that explicitly set a string
+        // role relation, while resolving role_id-backed users from the DB.
         if (is_string($role)) {
             return $role === $roleSlug;
         }
-        return $role && $role->slug === $roleSlug;
+
+        $role = $role ?: $this->role()->first();
+
+        return $role !== null && $role->slug === $roleSlug;
     }
 
     public function hasAnyRole(array $roleSlugs): bool
     {
         $role = $this->getRelationValue('role');
+
         if (is_string($role)) {
-            return in_array($role, $roleSlugs);
+            return in_array($role, $roleSlugs, true);
         }
-        return $role && in_array($role->slug, $roleSlugs);
+
+        $role = $role ?: $this->role()->first();
+
+        return $role !== null && in_array($role->slug, $roleSlugs, true);
     }
 
     public function hasPermission(string $permissionSlug): bool
