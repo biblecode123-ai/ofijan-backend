@@ -256,6 +256,27 @@ class PublicExamController extends Controller
             $allowedIds = ExamAccessService::restrict($decision, $orderedIds);
             $totalQuestions = count($orderedIds);
 
+            // SECURITY: Answer keys are only exposed while the authenticated
+            // user has an ACTIVE study-mode attempt for this exam (created via
+            // start with mode=study). Adding ?mode=study to the URL without a
+            // live study attempt still returns questions without the key.
+            $revealAnswerKey = false;
+            if ($user !== null) {
+                $studyModeId = \App\Models\ExamMode::where('name', 'study')->value('id');
+                $revealAnswerKey = \App\Models\ExamAttempt::where('exam_id', $exam->id)
+                    ->where('user_id', $user->id)
+                    ->whereIn('status', ['started', 'in_progress'])
+                    ->where(function ($q) use ($studyModeId) {
+                        if ($studyModeId) {
+                            $q->where('exam_mode_id', $studyModeId)->orWhere('mode', 'study');
+                        } else {
+                            $q->where('mode', 'study');
+                        }
+                    })
+                    ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+                    ->exists();
+            }
+
             // Use pivot table for question links and ordering
             $pivotCount = \DB::table('exam_questions')->where('exam_id', $id)->count();
 
@@ -291,7 +312,7 @@ class PublicExamController extends Controller
                             'exam_title' => $exam->exam_title,
                             'total_time' => $exam->total_time,
                         ],
-                        'questions' => $limitedQuestions->map(function ($question) use ($request) {
+                        'questions' => $limitedQuestions->map(function ($question) use ($revealAnswerKey) {
                             return [
                                 'id' => $question->id,
                                 'order_number' => $question->order_number,
@@ -300,8 +321,8 @@ class PublicExamController extends Controller
                                     'id' => $question->id,
                                     'question_text' => $question->question_text,
                                     'question_type' => $question->question_type,
-                                    'explanation' => $question->explanation,
-                                    'answer' => $question->answer, // Add answer field for evaluation fallback
+                                    'explanation' => $revealAnswerKey ? $question->explanation : null,
+                                    'answer' => $revealAnswerKey ? $question->answer : null,
                                     'topic' => $question->topic ? [
                                         'id' => $question->topic->id,
                                         'topic_name' => $question->topic->topic_name,
@@ -311,13 +332,15 @@ class PublicExamController extends Controller
                                         'title' => $question->passage->title,
                                         'content' => $question->passage->content,
                                     ] : null,
-                                    'options' => $question->options->map(function ($option) use ($request) {
+                                    'options' => $question->options->map(function ($option) use ($revealAnswerKey) {
                                         $data = [
                                             'id' => $option->id,
                                             'option_text' => $option->option_text,
                                         ];
-                                        if ($request->get('mode') === 'study') {
-                                            $data['is_correct'] = (bool)$option->is_correct;
+                                        // Answer-key protection: is_correct is only
+                                        // revealed to an authenticated active study attempt.
+                                        if ($revealAnswerKey) {
+                                            $data['is_correct'] = (bool) $option->is_correct;
                                         }
                                         return $data;
                                     }),
@@ -349,7 +372,7 @@ class PublicExamController extends Controller
                         'exam_title' => $exam->exam_title,
                         'total_time' => $exam->total_time,
                     ],
-                    'questions' => $questions->values()->map(function ($question, $index) use ($request, $usedPivot) {
+                    'questions' => $questions->values()->map(function ($question, $index) use ($revealAnswerKey, $usedPivot) {
                         return [
                             'id' => $question->id,
                             'order_number' => $usedPivot ? $question->pivot->order_number : ($index + 1),
@@ -358,8 +381,8 @@ class PublicExamController extends Controller
                                 'id' => $question->id,
                                 'question_text' => $question->question_text,
                                 'question_type' => $question->question_type,
-                                'explanation' => $question->explanation,
-                                'answer' => $question->answer,
+                                'explanation' => $revealAnswerKey ? $question->explanation : null,
+                                'answer' => $revealAnswerKey ? $question->answer : null,
                                 'topic' => $question->topic ? [
                                     'id' => $question->topic->id,
                                     'topic_name' => $question->topic->topic_name,
@@ -369,12 +392,14 @@ class PublicExamController extends Controller
                                     'title' => $question->passage->title,
                                     'content' => $question->passage->content,
                                 ] : null,
-                                'options' => $question->options->map(function ($option) use ($request) {
+                                'options' => $question->options->map(function ($option) use ($revealAnswerKey) {
                                     $data = [
                                         'id' => $option->id,
                                         'option_text' => $option->option_text,
                                     ];
-                                    if ($request->get('mode') === 'study') {
+                                    // Answer-key protection: is_correct is only
+                                    // revealed to an authenticated active study attempt.
+                                    if ($revealAnswerKey) {
                                         $data['is_correct'] = (bool) $option->is_correct;
                                     }
                                     return $data;
