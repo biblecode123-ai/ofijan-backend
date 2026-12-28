@@ -574,7 +574,7 @@ class ExamAttemptController extends BaseController
         // Enforce the exact question subset granted when this attempt began.
         // Batch writes must not bypass the Premium preview cap.
         $allowedQuestionIds = $attempt->access_question_ids;
-        if (is_array($allowedQuestionIds)) {
+        if (is_array($allowedQuestionIds) && count($allowedQuestionIds) > 0) {
             $allowedLookup = array_flip(array_map('intval', $allowedQuestionIds));
             $lockedQuestionIds = collect($request->answers)
                 ->pluck('question_id')
@@ -1231,8 +1231,8 @@ class ExamAttemptController extends BaseController
     private function onlyAllowedQuestions(ExamAttempt $attempt, \Illuminate\Support\Collection $examQuestions): \Illuminate\Support\Collection
     {
         $allowed = $attempt->access_question_ids;
-        // null means uncapped. An explicit [] is a zero-question entitlement.
-        if (! is_array($allowed)) {
+        // Empty arrays are the established representation for uncapped attempts.
+        if (empty($allowed) || ! is_array($allowed)) {
             return $examQuestions;
         }
 
