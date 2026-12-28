@@ -4,6 +4,7 @@ namespace Tests\Feature\Affiliate;
 
 use App\Models\Affiliate\AffiliatePromoter;
 use App\Models\Affiliate\AffiliateReferralLink;
+use App\Models\Affiliate\AffiliateWithdrawal;
 use App\Models\User;
 use App\Services\Affiliate\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -110,6 +111,29 @@ class AffiliatePromoterApiTest extends TestCase
         // even when the database column is decimal (150.0). Compare as amounts.
         $this->assertEquals(150.00, (float) $response->json('data.pending_balance'));
         $this->assertEquals(75.00, (float) $response->json('data.approved_balance'));
+    }
+
+    /** @test */
+    public function promoter_withdrawal_list_hides_internal_admin_notes(): void
+    {
+        AffiliateWithdrawal::create([
+            'promoter_id' => $this->promoter->id,
+            'transaction_reference' => 'PRIVACY-WTH-' . uniqid(),
+            'amount' => 100,
+            'fee' => 0,
+            'net_amount' => 100,
+            'payment_method' => 'telebirr',
+            'payment_details' => ['phone' => '+251911223344'],
+            'admin_notes' => 'Internal review details',
+            'status' => 'pending',
+        ]);
+
+        $response = $this->actingAs($this->user, 'sanctum')
+            ->getJson('/api/v1/promoter/affiliate/withdrawals');
+
+        $response->assertOk()
+            ->assertJsonPath('data.0.payment_details.phone', '+251911223344')
+            ->assertJsonMissingPath('data.0.admin_notes');
     }
 
     /** @test */
