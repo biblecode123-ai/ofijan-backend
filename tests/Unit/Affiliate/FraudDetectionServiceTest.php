@@ -105,6 +105,48 @@ class FraudDetectionServiceTest extends TestCase
     }
 
     /** @test */
+    public function duplicate_ip_findings_keep_each_user_paired_with_their_actual_promoter()
+    {
+        $promoterA = AffiliatePromoter::factory()->create();
+        $promoterB = AffiliatePromoter::factory()->create();
+        $ip = '192.0.2.44';
+        $expectedPairs = [];
+
+        foreach ([$promoterA, $promoterB, $promoterA, $promoterB] as $promoter) {
+            $user = User::factory()->create();
+            AffiliateUserAttribution::create([
+                'promoter_id' => $promoter->id,
+                'user_id' => $user->id,
+                'attribution_model' => 'first_click',
+                'attributed_at' => now(),
+                'attribution_data' => ['ip' => $ip],
+            ]);
+            $expectedPairs[] = [
+                'promoter_id' => $promoter->id,
+                'user_id' => $user->id,
+            ];
+        }
+
+        $this->fraudService->scan();
+
+        foreach ($expectedPairs as $pair) {
+            $this->assertDatabaseHas('affiliate_fraud_logs', [
+                'promoter_id' => $pair['promoter_id'],
+                'user_id' => $pair['user_id'],
+                'type' => 'duplicate_ip',
+                'status' => 'open',
+            ]);
+        }
+
+        $this->assertSame(
+            4,
+            AffiliateFraudLog::where('type', 'duplicate_ip')
+                ->where('status', 'open')
+                ->count()
+        );
+    }
+
+    /** @test */
     public function it_ignores_localhost_ip_in_duplicate_check()
     {
         $promoter = AffiliatePromoter::factory()->create();
