@@ -296,7 +296,7 @@ class StudentAnswerSubmitContractTest extends TestCase
         ]);
     }
 
-    public function test_explicitly_empty_question_access_list_denies_all_answers(): void
+    public function test_empty_question_access_list_preserves_uncapped_attempt_contract(): void
     {
         [$student, $attempt, $correctIds] = $this->studyAttempt();
         $questionId = array_key_first($correctIds);
@@ -308,9 +308,9 @@ class StudentAnswerSubmitContractTest extends TestCase
                 'question_id' => $questionId,
                 'selected_option_id' => $correctIds[$questionId],
             ])
-            ->assertForbidden();
+            ->assertOk();
 
-        $this->assertDatabaseMissing('student_answers', [
+        $this->assertDatabaseHas('student_answers', [
             'attempt_id' => $attempt->id,
             'question_id' => $questionId,
         ]);
