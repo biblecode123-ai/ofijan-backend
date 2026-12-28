@@ -40,8 +40,8 @@ class CommissionServiceTest extends TestCase
             'type' => 'ad', 'amount' => 50.00, 'commission_rate' => 50,
             'currency' => 'ETB', 'status' => 'pending',
             'description' => 'Old commission',
-            'created_at' => now()->subDays(31),
         ]);
+        $commission->forceFill(['created_at' => now()->subDays(31)])->save();
 
         $count = $this->commissionService->releasePending();
 
@@ -59,7 +59,6 @@ class CommissionServiceTest extends TestCase
             'type' => 'ad', 'amount' => 50.00, 'commission_rate' => 50,
             'currency' => 'ETB', 'status' => 'pending',
             'description' => 'Recent commission',
-            'created_at' => now(),
         ]);
 
         $count = $this->commissionService->releasePending();
@@ -72,13 +71,13 @@ class CommissionServiceTest extends TestCase
     public function it_releases_only_pending_commissions()
     {
         // Create one old pending (should release)
-        AffiliateCommission::create([
+        $oldPending = AffiliateCommission::create([
             'promoter_id' => $this->promoter->id,
             'type' => 'ad', 'amount' => 100, 'commission_rate' => 50,
             'currency' => 'ETB', 'status' => 'pending',
             'description' => 'Old pending',
-            'created_at' => now()->subDays(31),
         ]);
+        $oldPending->forceFill(['created_at' => now()->subDays(31)])->save();
 
         // Create old approved (should NOT change)
         $approved = AffiliateCommission::create([
@@ -86,8 +85,8 @@ class CommissionServiceTest extends TestCase
             'type' => 'ad', 'amount' => 200, 'commission_rate' => 50,
             'currency' => 'ETB', 'status' => 'approved',
             'description' => 'Old approved',
-            'created_at' => now()->subDays(31),
         ]);
+        $approved->forceFill(['created_at' => now()->subDays(31)])->save();
 
         $count = $this->commissionService->releasePending();
 
