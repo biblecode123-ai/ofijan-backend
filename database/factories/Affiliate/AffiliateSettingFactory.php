@@ -17,7 +17,7 @@ class AffiliateSettingFactory extends Factory
             'type' => 'string',
             'description' => $this->faker->sentence(),
             'is_active' => true,
-            'created_by' => 1,
+            'created_by' => null,
         ];
     }
 
