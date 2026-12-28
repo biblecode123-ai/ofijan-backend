@@ -38,7 +38,7 @@ class AffiliateCommissionApiTest extends TestCase
             'description' => 'Test commission',
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->getJson('/api/v1/admin/affiliate/commissions');
 
         $response->assertStatus(200)
@@ -58,7 +58,7 @@ class AffiliateCommissionApiTest extends TestCase
             'description' => 'Test commission',
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/commissions/{$commission->id}/approve");
 
         $response->assertStatus(200);
@@ -78,7 +78,7 @@ class AffiliateCommissionApiTest extends TestCase
             'description' => 'Test commission',
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/commissions/{$commission->id}/reject", [
                 'reason' => 'Duplicate entry',
             ]);
@@ -100,7 +100,7 @@ class AffiliateCommissionApiTest extends TestCase
             'description' => 'Test commission',
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/commissions/{$commission->id}/mark-paid", [
                 'transaction_reference' => 'TXN-12345',
             ]);
@@ -112,7 +112,7 @@ class AffiliateCommissionApiTest extends TestCase
     /** @test */
     public function admin_can_create_bonus_commission()
     {
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson('/api/v1/admin/affiliate/commissions/bonus', [
                 'promoter_id' => $this->promoter->id,
                 'amount' => 100.00,
