@@ -108,8 +108,17 @@ class StudyQuizController extends Controller
         return DB::transaction(function () use ($validated, $quizId) {
             $quiz = StudyQuiz::whereKey($quizId)->lockForUpdate()->firstOrFail();
 
-            if ($quiz->student_id !== auth()->id()) {
+            if ((int) $quiz->student_id !== (int) auth()->id()) {
                 return response()->json(['message' => 'Unauthorized'], 403);
+            }
+
+            // Bind the quiz to a task owned by the same student. This also
+            // protects legacy quiz rows whose persisted question set is absent.
+            $task = StudyPlanTask::with('studyPlan')->find($quiz->study_plan_task_id);
+            if (!$task || (int) ($task->studyPlan?->student_id ?? 0) !== (int) $quiz->student_id) {
+                return response()->json([
+                    'message' => 'This quiz is no longer linked to a valid study session.',
+                ], 409);
             }
 
             if ($quiz->status === 'completed') {
@@ -125,8 +134,8 @@ class StudyQuizController extends Controller
                 // Older pending quizzes predate question_ids persistence. Keep
                 // them submit-able only when all submitted questions still
                 // belong to this task's approved single-answer curriculum set.
-                $legacyTask = StudyPlanTask::with('target')->find($quiz->study_plan_task_id);
-                if ($submittedIds->count() !== (int) $quiz->size || !$legacyTask?->target) {
+                $legacyTask = $task->loadMissing('target');
+                if ($submittedIds->count() !== (int) $quiz->size || !$legacyTask->target) {
                     return response()->json([
                         'message' => 'This older quiz cannot be verified. Start a new topic practice check.',
                     ], 409);
@@ -164,13 +173,25 @@ class StudyQuizController extends Controller
                 ], 422);
             }
 
+            // Revalidate question eligibility at submission time. A question
+            // removed from approval or edited into an ambiguous answer set
+            // must not be scored or added to a student's mastery evidence.
             $questions = Question::with('options')
                 ->whereIn('id', $expectedIds)
+                ->where('approved', true)
+                ->whereRaw(
+                    '(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id) >= 2'
+                )
+                ->whereRaw(
+                    '(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id AND question_options.is_correct = 1) = 1'
+                )
                 ->get()
                 ->keyBy('id');
 
             if ($questions->count() !== $expectedIds->count()) {
-                return response()->json(['message' => 'One or more quiz questions are no longer available.'], 409);
+                return response()->json([
+                    'message' => 'One or more quiz questions are no longer approved or no longer have exactly one correct answer. Start a new topic practice check.',
+                ], 409);
             }
 
             $score = 0;
