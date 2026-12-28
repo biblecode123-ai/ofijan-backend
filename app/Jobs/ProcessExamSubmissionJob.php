@@ -162,7 +162,7 @@ class ProcessExamSubmissionJob implements ShouldQueue
         ]);
 
         ExamAttempt::where('id', $this->attemptId)
-            ->where('status', 'processing')
+            ->where('status', '!=', 'completed')
             ->update(['status' => 'failed']);
     }
 
