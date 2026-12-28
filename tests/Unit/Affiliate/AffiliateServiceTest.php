@@ -47,6 +47,21 @@ class AffiliateServiceTest extends TestCase
     }
 
     /** @test */
+    public function it_bounds_pagination_and_ignores_unapproved_sort_parameters()
+    {
+        AffiliatePromoter::factory()->create();
+
+        $paginator = $this->affiliateService->getPaginated([
+            'per_page' => 5000,
+            'sort_by' => 'not_a_real_column',
+            'sort_dir' => 'sideways',
+        ]);
+
+        $this->assertSame(100, $paginator->perPage());
+        $this->assertSame(1, $paginator->total());
+    }
+
+    /** @test */
     public function it_can_suspend_a_promoter()
     {
         $promoter = AffiliatePromoter::factory()->create(['status' => 'active']);
