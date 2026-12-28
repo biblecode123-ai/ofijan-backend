@@ -5,6 +5,7 @@ namespace App\Services\Affiliate;
 use App\Models\Affiliate\AffiliateClick;
 use App\Models\Affiliate\AffiliateReferralLink;
 use App\Models\Affiliate\AffiliateVisitor;
+use App\Events\Affiliate\ReferralClicked;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -66,8 +67,9 @@ class TrackingService
         // Update link click count
         $this->referralService->recordClick($link);
 
-        // Track/update visitor
+        // Track/update visitor, then enqueue targeted fraud review for this click.
         $this->trackVisitor($visitorId, $link, $requestData, $location);
+        ReferralClicked::dispatch($click);
 
         return $click;
     }
