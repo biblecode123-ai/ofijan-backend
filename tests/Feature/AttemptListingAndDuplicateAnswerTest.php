@@ -292,6 +292,29 @@ class AttemptListingAndDuplicateAnswerTest extends TestCase
         ]);
     }
 
+    public function test_final_submission_rejects_cancelled_attempts(): void
+    {
+        $data = $this->exam();
+        $owner = $this->student();
+        $attempt = $this->attempt($owner->id, $data['exam_id']);
+        $attempt->update(['status' => 'cancelled']);
+        $questionId = array_key_first($data['correct']);
+
+        $this->actingAs($owner, 'sanctum')
+            ->postJson("/api/v1/student/exams/attempts/{$attempt->id}/submit", [
+                'answers' => [[
+                    'question_id' => $questionId,
+                    'selected_option_id' => $data['correct'][$questionId],
+                ]],
+            ])
+            ->assertStatus(423);
+
+        $this->assertDatabaseMissing('student_answers', [
+            'attempt_id' => $attempt->id,
+            'question_id' => $questionId,
+        ]);
+    }
+
     public function test_single_answer_submit_updates_an_autosaved_answer(): void
     {
         $data = $this->exam();
