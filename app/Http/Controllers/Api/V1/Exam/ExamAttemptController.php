@@ -47,6 +47,11 @@ class ExamAttemptController extends BaseController
      */
     public function store(Request $request): ExamAttemptResource|\Illuminate\Http\JsonResponse
     {
+        $user = $request->user();
+        if (! $user || (! $user->hasRole('admin') && ! $user->hasRole('teacher'))) {
+            return response()->json(['message' => 'Only authorized staff may create attempts manually.'], 403);
+        }
+
         $validator = Validator::make($request->all(), [
             'student_id' => 'required|exists:users,id',
             'exam_id' => 'required|exists:exams,id',
@@ -63,7 +68,10 @@ class ExamAttemptController extends BaseController
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $attempt = ExamAttempt::create($request->all());
+        $data = $validator->validated();
+        $data['user_id'] = $data['student_id'];
+        unset($data['student_id']);
+        $attempt = ExamAttempt::create($data);
 
         return new ExamAttemptResource($attempt);
     }
@@ -76,13 +84,15 @@ class ExamAttemptController extends BaseController
      */
     public function show($id): \Illuminate\Http\JsonResponse
     {
-        $attempt = ExamAttempt::with(['user', 'exam', 'exam.category', 'studentAnswers'])->findOrFail($id);
-
-        // SECURITY: Authorize access to prevent IDOR
         $user = auth()->user();
-        if ($user && $user->hasRole('student') && $attempt->user_id !== $user->id) {
-            abort(403, 'Unauthorized access to this exam attempt.');
+        if (! $user) {
+            abort(401, 'Authentication required.');
         }
+
+        $query = ExamAttempt::with(['user', 'exam', 'exam.category', 'studentAnswers'])
+            ->whereKey($id);
+        $this->limitToOwnAttemptsUnlessStaff($query);
+        $attempt = $query->firstOrFail();
 
         $recommendationService = app(\App\Services\Exam\ExamAttemptShortNoteRecommendationService::class);
         $recommendedNotes = $attempt->status === 'completed' ? $recommendationService->getRecommendations($attempt->id) : [];
@@ -102,6 +112,11 @@ class ExamAttemptController extends BaseController
      */
     public function update(Request $request, $id): ExamAttemptResource|\Illuminate\Http\JsonResponse
     {
+        $user = $request->user();
+        if (! $user || (! $user->hasRole('admin') && ! $user->hasRole('teacher'))) {
+            return response()->json(['message' => 'Only authorized staff may modify attempt records.'], 403);
+        }
+
         $validator = Validator::make($request->all(), [
             'user_id' => 'sometimes|required|exists:users,id',
             'exam_id' => 'sometimes|required|exists:exams,id',
@@ -119,7 +134,7 @@ class ExamAttemptController extends BaseController
         }
 
         $attempt = ExamAttempt::findOrFail($id);
-        $attempt->update($request->all());
+        $attempt->update($validator->validated());
 
         return new ExamAttemptResource($attempt);
     }
@@ -132,6 +147,11 @@ class ExamAttemptController extends BaseController
      */
     public function destroy($id): \Illuminate\Http\JsonResponse
     {
+        $user = request()->user();
+        if (! $user || (! $user->hasRole('admin') && ! $user->hasRole('teacher'))) {
+            return response()->json(['message' => 'Only authorized staff may delete attempt records.'], 403);
+        }
+
         $attempt = ExamAttempt::findOrFail($id);
         $attempt->delete();
 
@@ -152,6 +172,14 @@ class ExamAttemptController extends BaseController
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $user = auth()->user();
+        if (! $user) {
+            return response()->json(['message' => 'Authentication required.'], 401);
+        }
+        if (! $user->hasRole('admin') && ! $user->hasRole('teacher') && (int) $user->id !== (int) $userId) {
+            return response()->json(['message' => 'You may only view your own exam attempts.'], 403);
         }
 
         $attempts = ExamAttempt::where('user_id', $userId)
@@ -541,6 +569,25 @@ class ExamAttemptController extends BaseController
                 'message' => 'Some questions do not belong to this exam.',
                 'invalid_question_ids' => $invalidQuestions->values(),
             ], 422);
+        }
+
+        // Enforce the exact question subset granted when this attempt began.
+        // Batch writes must not bypass the Premium preview cap.
+        $allowedQuestionIds = $attempt->access_question_ids;
+        if (is_array($allowedQuestionIds) && count($allowedQuestionIds) > 0) {
+            $allowedLookup = array_flip(array_map('intval', $allowedQuestionIds));
+            $lockedQuestionIds = collect($request->answers)
+                ->pluck('question_id')
+                ->map(fn ($id) => (int) $id)
+                ->filter(fn ($id) => ! isset($allowedLookup[$id]))
+                ->values();
+
+            if ($lockedQuestionIds->isNotEmpty()) {
+                return response()->json([
+                    'message' => 'Some questions are locked for this attempt.',
+                    'locked_question_ids' => $lockedQuestionIds,
+                ], 403);
+            }
         }
 
         // GAMING: an answer already on record is final.
