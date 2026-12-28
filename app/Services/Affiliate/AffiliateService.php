@@ -67,6 +67,12 @@ class AffiliateService
         return DB::transaction(function () use ($data, $createdBy) {
             $user = User::findOrFail($data['user_id']);
 
+            // A promoter record is unique per user, including soft-deleted records,
+            // because the database unique index also includes soft-deleted rows.
+            if (AffiliatePromoter::withTrashed()->where('user_id', $user->id)->exists()) {
+                throw new \\InvalidArgumentException('This user is already registered as an affiliate promoter.');
+            }
+
             $promoter = AffiliatePromoter::create([
                 'user_id' => $user->id,
                 'promoter_code' => $this->generateUniqueCode(),
