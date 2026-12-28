@@ -30,7 +30,7 @@ class AffiliateAdminApiTest extends TestCase
     {
         AffiliatePromoter::factory()->count(3)->create();
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->getJson('/api/v1/admin/affiliate/promoters');
 
         $response->assertStatus(200)
@@ -40,7 +40,7 @@ class AffiliateAdminApiTest extends TestCase
     /** @test */
     public function non_admin_cannot_list_promoters()
     {
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->getJson('/api/v1/admin/affiliate/promoters');
 
         $response->assertStatus(403);
@@ -51,7 +51,7 @@ class AffiliateAdminApiTest extends TestCase
     {
         $user = User::factory()->student()->create();
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson('/api/v1/admin/affiliate/promoters', [
                 'user_id' => $user->id,
                 'payment_email' => 'promo@example.com',
@@ -75,7 +75,7 @@ class AffiliateAdminApiTest extends TestCase
     {
         $promoter = AffiliatePromoter::factory()->create(['status' => 'active']);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/promoters/{$promoter->id}/suspend");
 
         $response->assertStatus(200);
@@ -87,7 +87,7 @@ class AffiliateAdminApiTest extends TestCase
     {
         $promoter = AffiliatePromoter::factory()->suspended()->create();
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/promoters/{$promoter->id}/activate");
 
         $response->assertStatus(200);
@@ -99,13 +99,13 @@ class AffiliateAdminApiTest extends TestCase
     {
         $promoter = AffiliatePromoter::factory()->create();
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->deleteJson("/api/v1/admin/affiliate/promoters/{$promoter->id}");
 
         $response->assertStatus(200);
         $this->assertSoftDeleted('affiliate_promoters', ['id' => $promoter->id]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/promoters/{$promoter->id}/restore");
 
         $response->assertStatus(200);
@@ -127,13 +127,13 @@ class AffiliateAdminApiTest extends TestCase
             'created_by' => $this->admin->id,
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->getJson('/api/v1/admin/affiliate/settings');
 
         $response->assertStatus(200);
 
         // Update setting
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->putJson('/api/v1/admin/affiliate/settings/rpm', [
                 'value' => '3.00',
                 'type' => 'float',
@@ -146,7 +146,7 @@ class AffiliateAdminApiTest extends TestCase
     /** @test */
     public function admin_can_view_analytics()
     {
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->getJson('/api/v1/admin/affiliate/analytics');
 
         $response->assertStatus(200);
