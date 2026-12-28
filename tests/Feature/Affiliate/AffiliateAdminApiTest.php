@@ -21,8 +21,8 @@ class AffiliateAdminApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->admin = User::factory()->create(['role' => 'admin']);
-        $this->student = User::factory()->create(['role' => 'student']);
+        $this->admin = User::factory()->admin()->create();
+        $this->student = User::factory()->student()->create();
     }
 
     /** @test */
@@ -49,7 +49,7 @@ class AffiliateAdminApiTest extends TestCase
     /** @test */
     public function admin_can_create_promoter()
     {
-        $user = User::factory()->create(['role' => 'student']);
+        $user = User::factory()->student()->create();
 
         $response = $this->actingAs($this->admin)
             ->postJson('/api/v1/admin/affiliate/promoters', [
@@ -124,7 +124,7 @@ class AffiliateAdminApiTest extends TestCase
             'value' => '2.50',
             'type' => 'float',
             'is_active' => true,
-            'created_by' => 1,
+            'created_by' => $this->admin->id,
         ]);
 
         $response = $this->actingAs($this->admin)
