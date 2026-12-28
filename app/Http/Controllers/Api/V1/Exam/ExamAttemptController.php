@@ -381,10 +381,6 @@ class ExamAttemptController extends BaseController
 
         $attempt = ExamAttempt::findOrFail($id);
 
-        if ($attempt->status === 'completed') {
-            return response()->json(['message' => 'This exam attempt is already completed'], 422);
-        }
-
         $userId = $request->user()->id; // never trust a client-sent user_id
         if ((int) $attempt->user_id !== (int) $userId) {
             return response()->json(['message' => 'Unauthorized'], 403);
