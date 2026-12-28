@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Affiliate;
 
+use App\Jobs\Affiliate\DetectFraud;
+use App\Models\Affiliate\AffiliateClick;
 use App\Models\Affiliate\AffiliatePromoter;
 use App\Models\Affiliate\AffiliateReferralLink;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class TrackingApiTest extends TestCase
@@ -30,6 +33,30 @@ class TrackingApiTest extends TestCase
         ]);
 
         $response->assertStatus(200);
+    }
+
+    /** @test */
+    public function tracked_click_queues_targeted_fraud_evaluation(): void
+    {
+        Queue::fake();
+
+        $promoter = AffiliatePromoter::factory()->create();
+        AffiliateReferralLink::factory()->create([
+            'promoter_id' => $promoter->id,
+            'code' => 'FRAUDCHECK123',
+        ]);
+
+        $this->postJson('/api/v1/affiliate/track-click', [
+            'code' => 'FRAUDCHECK123',
+            'ip_address' => '203.0.113.12',
+            'user_agent' => 'Mozilla/5.0',
+        ])->assertOk();
+
+        $click = AffiliateClick::query()->where('promoter_id', $promoter->id)->firstOrFail();
+
+        Queue::assertPushed(DetectFraud::class, function (DetectFraud $job) use ($click) {
+            return $job->clickId === $click->id;
+        });
     }
 
     /** @test */
