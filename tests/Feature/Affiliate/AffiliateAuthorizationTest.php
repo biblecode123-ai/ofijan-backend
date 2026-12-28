@@ -230,6 +230,7 @@ class AffiliateAuthorizationTest extends TestCase
         $log = AffiliateFraudLog::create([
             'promoter_id' => $this->promoter->id,
             'type' => 'duplicate_ip', 'severity' => 'high',
+            'description' => 'Test duplicate IP finding',
             'risk_score' => 50, 'status' => 'open',
         ]);
 
