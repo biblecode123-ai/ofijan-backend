@@ -410,19 +410,12 @@ class ExamAttemptController extends BaseController
             ->all();
         $examQuestionLookup = array_flip($examQuestionIds);
 
-        $invalidQuestionIds = $submittedAnswers
-            ->pluck('question_id')
-            ->map(fn ($questionId) => (int) $questionId)
-            ->filter(fn ($questionId) => ! isset($examQuestionLookup[$questionId]))
-            ->unique()
+        // Ignore answers for questions outside this exam. They must never be
+        // persisted or graded, but should not invalidate legitimate answers
+        // submitted in the same payload.
+        $submittedAnswers = $submittedAnswers
+            ->filter(fn ($answer) => isset($examQuestionLookup[(int) $answer['question_id']]))
             ->values();
-
-        if ($invalidQuestionIds->isNotEmpty()) {
-            return response()->json([
-                'message' => 'Some submitted questions do not belong to this exam.',
-                'invalid_question_ids' => $invalidQuestionIds,
-            ], 422);
-        }
 
         $allowedQuestionIds = $attempt->access_question_ids;
         if (is_array($allowedQuestionIds) && count($allowedQuestionIds) > 0) {
@@ -485,7 +478,7 @@ class ExamAttemptController extends BaseController
         // GAMING: the first answer given to a question is final. The stored
         // answers replace whatever the client sends for those questions, so
         // answers can't be swapped after a verdict was shown.
-        $answers = $request->input('answers', []);
+        $answers = $submittedAnswers->all();
         if (GamingAnswerLock::applies($attempt)) {
             $answers = app(GamingAnswerLock::class)->mergeStoredAnswers($attempt, $answers);
         }
