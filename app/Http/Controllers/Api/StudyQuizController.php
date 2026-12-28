@@ -19,7 +19,7 @@ class StudyQuizController extends Controller
     {
         $task = StudyPlanTask::with('target')->findOrFail($taskId);
 
-        if ($task->studyPlan->student_id !== auth()->id()) {
+        if (!$task->studyPlan || (int) $task->studyPlan->student_id !== (int) auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
