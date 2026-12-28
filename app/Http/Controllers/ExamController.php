@@ -1019,12 +1019,35 @@ class ExamController extends Controller
                 ->values();
 
             // SECURITY: Determine if this request is from admin/teacher context
-            // (via header or role check). Student-facing responses must NEVER
-            // include answer keys, correct options, or explanations.
+            // (via header or role check).
             $isAdminOrTeacher = \Auth::check() && in_array(\Auth::user()->role ?? '', ['admin', 'teacher', 'encoder']);
 
+            // Study mode: answer keys and explanations are revealed only while
+            // the authenticated user has an ACTIVE study-mode attempt for this
+            // exam (created via start with mode=study). A test-mode attempt or
+            // a bare ?mode=study parameter never unlocks the key.
+            $requestUser = $request->user('sanctum') ?? $request->user();
+            $isActiveStudyAttempt = false;
+            if ($requestUser !== null && $requestUser->id) {
+                $studyModeId = \App\Models\ExamMode::where('name', 'study')->value('id');
+                $isActiveStudyAttempt = \App\Models\ExamAttempt::where('exam_id', $exam->id)
+                    ->where('user_id', $requestUser->id)
+                    ->whereIn('status', ['started', 'in_progress'])
+                    ->where(function ($q) use ($studyModeId) {
+                        if ($studyModeId) {
+                            $q->where('exam_mode_id', $studyModeId)->orWhere('mode', 'study');
+                        } else {
+                            $q->where('mode', 'study');
+                        }
+                    })
+                    ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+                    ->exists();
+            }
+
+            $revealAnswerKey = $isAdminOrTeacher || $isActiveStudyAttempt;
+
             // Build the mapped question payload first, then return it.
-            $mapped = $questions->map(function ($question) use ($exam, $isAdminOrTeacher) {
+            $mapped = $questions->map(function ($question) use ($exam, $revealAnswerKey) {
                     $questionData = [
                         'id' => $question->id,
                         'question_text' => $question->question_text,
@@ -1044,13 +1067,14 @@ class ExamController extends Controller
                         'points' => $question->pivot->points ?? 1,
                         'order_number' => $question->pivot->order_number ?? 0,
                         'exam_id' => $exam->id,
-                        'options' => $question->options ? $question->options->map(function ($option) use ($isAdminOrTeacher) {
+                        'options' => $question->options ? $question->options->map(function ($option) use ($revealAnswerKey) {
                             $optionData = [
                                 'id' => $option->id,
                                 'option_text' => $option->option_text,
                             ];
-                            // SECURITY: Only include is_correct for admin/teacher context
-                            if ($isAdminOrTeacher) {
+                            // SECURITY: is_correct is only included for staff or
+                            // an active study-mode attempt.
+                            if ($revealAnswerKey) {
                                 $optionData['is_correct'] = $option->is_correct;
                             }
                             return $optionData;
@@ -1105,13 +1129,15 @@ class ExamController extends Controller
                         ] : null,
                     ];
 
-                    if ($isAdminOrTeacher) {
+                    if ($revealAnswerKey) {
                         $questionData['multiple_correct'] = $question->options->where('is_correct', true)->count() > 1;
+                        $questionData['answer'] = $question->answer;
+                        $questionData['explanation'] = $question->explanation;
                     }
 
                     if ($question->question_type === 'matching') {
                         $pairs = $question->matchingPairs;
-                        if ($isAdminOrTeacher) {
+                        if ($revealAnswerKey) {
                             $questionData['matching_data'] = $question->matching_data ?: [
                                 'left_items' => $pairs->map(fn ($pair) => [
                                     'id' => $pair->id,
