@@ -20,7 +20,7 @@ class AffiliateWithdrawalApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->admin = User::factory()->create(['role' => 'admin']);
+        $this->admin = User::factory()->admin()->create();
         $this->promoter = AffiliatePromoter::factory()->create();
     }
 
@@ -29,9 +29,12 @@ class AffiliateWithdrawalApiTest extends TestCase
     {
         AffiliateWithdrawal::create([
             'promoter_id' => $this->promoter->id,
+            'transaction_reference' => 'TEST-WTH-' . uniqid(),
             'amount' => 100.00,
+            'fee' => 0,
+            'net_amount' => 100.00,
             'payment_method' => 'telebirr',
-            'payment_phone' => '+251911223344',
+            'payment_details' => ['phone' => '+251911223344'],
             'status' => 'pending',
         ]);
 
@@ -47,7 +50,10 @@ class AffiliateWithdrawalApiTest extends TestCase
     {
         $withdrawal = AffiliateWithdrawal::create([
             'promoter_id' => $this->promoter->id,
+            'transaction_reference' => 'TEST-WTH-' . uniqid(),
             'amount' => 100.00,
+            'fee' => 0,
+            'net_amount' => 100.00,
             'payment_method' => 'telebirr',
             'payment_phone' => '+251911223344',
             'status' => 'pending',
@@ -65,7 +71,10 @@ class AffiliateWithdrawalApiTest extends TestCase
     {
         $withdrawal = AffiliateWithdrawal::create([
             'promoter_id' => $this->promoter->id,
+            'transaction_reference' => 'TEST-WTH-' . uniqid(),
             'amount' => 100.00,
+            'fee' => 0,
+            'net_amount' => 100.00,
             'payment_method' => 'telebirr',
             'payment_phone' => '+251911223344',
             'status' => 'approved',
@@ -85,7 +94,10 @@ class AffiliateWithdrawalApiTest extends TestCase
     {
         $withdrawal = AffiliateWithdrawal::create([
             'promoter_id' => $this->promoter->id,
+            'transaction_reference' => 'TEST-WTH-' . uniqid(),
             'amount' => 100.00,
+            'fee' => 0,
+            'net_amount' => 100.00,
             'payment_method' => 'telebirr',
             'payment_phone' => '+251911223344',
             'status' => 'pending',
