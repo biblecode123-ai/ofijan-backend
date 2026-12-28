@@ -105,6 +105,18 @@ class ImportPastPapersTest extends TestCase
         $this->get(route('past-papers.image', $params))->assertForbidden();
     }
 
+    public function test_free_image_links_use_the_api_address_not_app_url(): void
+    {
+        config(['app.url' => 'https://website.test', 'filesystems.disks.public.url' => 'https://website.test/storage']);
+        $slug = 'import-test-links-2016-ec';
+        $this->makePackage($slug, '1-import-test');
+        $this->artisan('past-papers:import', ['package' => $this->package])->assertSuccessful();
+
+        $this->getJson("https://api.test/api/v1/past-papers/{$slug}")
+            ->assertOk()
+            ->assertJsonPath('data.questions.0.images.0.url', "https://api.test/storage/past-papers/1-import-test/{$slug}/{$slug}-q001.png");
+    }
+
     public function test_dry_run_saves_nothing(): void
     {
         $this->makePackage('import-test-dry-run', '1-import-test');
