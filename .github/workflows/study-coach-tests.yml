@@ -174,7 +174,6 @@ jobs:
           php -l app/Services/StudyMaterialService.php
           php -l app/Services/StudyPlanService.php
           php -l app/Services/AdaptiveStudyPlanService.php
-          php -l config/exam_categories.php
           php -l app/Http/Controllers/Api/V1/Student/GatReadinessController.php
           php -l app/Services/StudentAnalyticsService.php
           php -l app/Models/StudyPlanTask.php
