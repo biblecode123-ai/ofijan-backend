@@ -42,7 +42,10 @@ class AffiliateWithdrawalApiTest extends TestCase
             ->getJson('/api/v1/admin/affiliate/withdrawals');
 
         $response->assertStatus(200)
-            ->assertJsonCount(1, 'data');
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.payment_details.phone', '+251911223344')
+            ->assertJsonMissingPath('data.0.promoter.user.password')
+            ->assertJsonMissingPath('data.0.promoter.user.email');
     }
 
     /** @test */
