@@ -222,6 +222,28 @@ class FraudDetectionServiceTest extends TestCase
     }
 
     /** @test */
+    public function it_does_not_score_loopback_clicks_as_shared_ip_fraud(): void
+    {
+        $promoter = AffiliatePromoter::factory()->create();
+        $linkId = \App\Models\Affiliate\AffiliateReferralLink::factory()
+            ->create(['promoter_id' => $promoter->id])->id;
+
+        for ($i = 0; $i < 15; $i++) {
+            AffiliateClick::create([
+                'referral_link_id' => $linkId,
+                'promoter_id' => $promoter->id,
+                'ip_address' => '127.0.0.1',
+                'referrer_url' => 'https://example.test/',
+                'clicked_at' => now()->subMinutes($i),
+            ]);
+        }
+
+        $click = AffiliateClick::latest()->first();
+
+        $this->assertSame(0.0, $this->fraudService->evaluateClick($click));
+    }
+
+    /** @test */
     public function it_scores_clicks_without_referrer()
     {
         $promoter = AffiliatePromoter::factory()->create();
