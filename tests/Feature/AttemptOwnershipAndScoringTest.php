@@ -61,6 +61,14 @@ class AttemptOwnershipAndScoringTest extends TestCase
         parent::setUp();
         $this->artisan('db:seed', ['--class' => 'RolesAndPermissionsSeeder']);
 
+        // RefreshDatabase starts with an empty exam_categories table. The
+        // DepartmentObserver requires the canonical exit-exam fallback before
+        // any department factory can persist a department.
+        \App\Models\ExamCategory::factory()->create([
+            'name' => 'Exit Exam',
+            'slug' => 'exit-exam',
+        ]);
+
         // A student fixture needs a department so the exam-access gate decides
         // on the correct department rule (not a null-dept DEPARTMENT_MISMATCH).
         $this->ownDepartment = \App\Models\Department::factory()->create(['name' => 'Ownership Test Dep']);
