@@ -89,10 +89,14 @@ class ExamAttemptController extends BaseController
             abort(401, 'Authentication required.');
         }
 
-        $query = ExamAttempt::with(['user', 'exam', 'exam.category', 'studentAnswers'])
-            ->whereKey($id);
-        $this->limitToOwnAttemptsUnlessStaff($query);
-        $attempt = $query->firstOrFail();
+        $attempt = ExamAttempt::with(['user', 'exam', 'exam.category', 'studentAnswers'])
+            ->findOrFail($id);
+
+        $isOwner = (int) $attempt->user_id === (int) $user->id;
+        if (! $user->hasRole('admin') && ! $isOwner
+            && (! $user->hasRole('teacher') || ! $this->teacherCanViewAttempt($user, $attempt))) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
 
         $recommendationService = app(\App\Services\Exam\ExamAttemptShortNoteRecommendationService::class);
         $recommendedNotes = $attempt->status === 'completed' ? $recommendationService->getRecommendations($attempt->id) : [];
@@ -2443,9 +2447,55 @@ class ExamAttemptController extends BaseController
 
             return;
         }
-        if ($user->hasRole('admin') || $user->hasRole('teacher')) {
+        if ($user->hasRole('admin')) {
             return;
         }
+
+        if ($user->hasRole('teacher')) {
+            // A teacher may see only their linked students' attempts for
+            // exams they created and actively assigned to those students.
+            $query->whereHas('exam', fn ($examQuery) => $examQuery->where('created_by', $user->id))
+                ->whereExists(function ($subquery) use ($user) {
+                    $subquery->select(DB::raw(1))
+                        ->from('teacher_students')
+                        ->whereColumn('teacher_students.student_id', 'exam_attempts.user_id')
+                        ->where('teacher_students.teacher_id', $user->id);
+                })
+                ->whereExists(function ($subquery) {
+                    $subquery->select(DB::raw(1))
+                        ->from('exam_students')
+                        ->whereColumn('exam_students.student_id', 'exam_attempts.user_id')
+                        ->whereColumn('exam_students.exam_id', 'exam_attempts.exam_id')
+                        ->where('exam_students.is_active', true);
+                });
+
+            return;
+        }
+
         $query->where('user_id', $user->id);
+    }
+
+    /**
+     * Teacher detail access must match the same student link, exam ownership,
+     * and active exam assignment used by teacher attempt listings.
+     */
+    private function teacherCanViewAttempt(User $teacher, ExamAttempt $attempt): bool
+    {
+        if (! $attempt->exam || (int) $attempt->exam->created_by !== (int) $teacher->id) {
+            return false;
+        }
+
+        $isLinkedStudent = DB::table('teacher_students')
+            ->where('teacher_id', $teacher->id)
+            ->where('student_id', $attempt->user_id)
+            ->exists();
+
+        $isAssignedExam = DB::table('exam_students')
+            ->where('exam_id', $attempt->exam_id)
+            ->where('student_id', $attempt->user_id)
+            ->where('is_active', true)
+            ->exists();
+
+        return $isLinkedStudent && $isAssignedExam;
     }
 }
