@@ -57,8 +57,8 @@ class StudentAnswerController extends BaseController
         }
 
         // SECURITY: no answers after the attempt is finished or expired.
-        if ($attempt->status === 'completed') {
-            return $this->errorResponse('This attempt is already completed.', 422);
+        if (! in_array($attempt->status, ['started', 'in_progress'], true)) {
+            return $this->errorResponse('This exam attempt is not active and cannot accept new answers.', 423);
         }
         if ($attempt->hasTimeExpired()) {
             return $this->errorResponse('The time limit for this attempt has expired.', 422);
