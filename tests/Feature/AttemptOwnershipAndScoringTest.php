@@ -385,7 +385,7 @@ class AttemptOwnershipAndScoringTest extends TestCase
                 'question_id' => $qids[0],
                 'selected_option' => 'a',
             ])
-            ->assertStatus(422);
+            ->assertStatus(423);
     }
 
     /* ── free tier: public exams fully accessible ────────────── */
