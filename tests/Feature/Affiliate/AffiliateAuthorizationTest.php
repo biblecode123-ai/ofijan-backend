@@ -205,10 +205,20 @@ class AffiliateAuthorizationTest extends TestCase
             'payment_method' => 'telebirr', 'status' => 'pending',
         ]);
 
+        // Mark-paid requires a withdrawal that is already approved. Keep it
+        // separate because the rejection action below changes the pending
+        // withdrawal to rejected.
+        $approvedWithdrawal = AffiliateWithdrawal::create([
+            'promoter_id' => $this->promoter->id,
+            'transaction_reference' => 'AUTH-WTH-002',
+            'amount' => 100, 'fee' => 0, 'net_amount' => 100,
+            'payment_method' => 'telebirr', 'status' => 'approved',
+        ]);
+
         $adminActions = [
             ['post', "/api/v1/admin/affiliate/withdrawals/{$withdrawal->id}/approve"],
             ['post', "/api/v1/admin/affiliate/withdrawals/{$withdrawal->id}/reject", ['reason' => 'No']],
-            ['post', "/api/v1/admin/affiliate/withdrawals/{$withdrawal->id}/mark-paid", ['transaction_reference' => 'TXN']],
+            ['post', "/api/v1/admin/affiliate/withdrawals/{$approvedWithdrawal->id}/mark-paid", ['transaction_reference' => 'TXN']],
         ];
 
         foreach ([$this->student, $this->encoder] as $user) {
