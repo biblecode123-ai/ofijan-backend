@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Affiliate;
 
+use App\Models\Affiliate\AffiliateAdRevenue;
 use App\Models\Affiliate\AffiliateCommission;
 use App\Models\Affiliate\AffiliatePromoter;
 use App\Models\Affiliate\AffiliateSetting;
@@ -229,4 +230,96 @@ class CommissionServiceTest extends TestCase
         $this->assertEquals(40, $wallet->paid_balance);
         $this->assertEquals(40, $wallet->lifetime_paid);
     }
+
+    /** @test */
+    public function repeated_approval_moves_wallet_balance_only_once()
+    {
+        $wallet = app(\App\Services\Affiliate\WalletService::class)->getOrCreate($this->promoter->id);
+        $wallet->update(['pending_balance' => 100, 'lifetime_earnings' => 100]);
+
+        $commission = AffiliateCommission::create([
+            'promoter_id' => $this->promoter->id,
+            'type' => 'ad', 'amount' => 100, 'commission_rate' => 50,
+            'currency' => 'ETB', 'status' => 'pending', 'description' => 'Retry test',
+        ]);
+
+        $this->commissionService->approve($commission->id, $this->admin->id);
+        $this->commissionService->approve($commission->id, $this->admin->id);
+
+        $wallet->refresh();
+        $this->assertSame('approved', $commission->fresh()->status);
+        $this->assertEquals(0, $wallet->pending_balance);
+        $this->assertEquals(100, $wallet->approved_balance);
+    }
+
+    /** @test */
+    public function repeated_rejection_deducts_wallet_balance_only_once()
+    {
+        $wallet = app(\App\Services\Affiliate\WalletService::class)->getOrCreate($this->promoter->id);
+        $wallet->update(['pending_balance' => 100, 'lifetime_earnings' => 100]);
+
+        $commission = AffiliateCommission::create([
+            'promoter_id' => $this->promoter->id,
+            'type' => 'ad', 'amount' => 100, 'commission_rate' => 50,
+            'currency' => 'ETB', 'status' => 'pending', 'description' => 'Retry test',
+        ]);
+
+        $this->commissionService->reject($commission->id, 'Rejected', $this->admin->id);
+        $this->commissionService->reject($commission->id, 'Rejected again', $this->admin->id);
+
+        $wallet->refresh();
+        $this->assertSame('rejected', $commission->fresh()->status);
+        $this->assertEquals(0, $wallet->pending_balance);
+        $this->assertEquals(0, $wallet->lifetime_earnings);
+    }
+
+    /** @test */
+    public function repeated_payment_confirmation_moves_wallet_balance_only_once()
+    {
+        $wallet = app(\App\Services\Affiliate\WalletService::class)->getOrCreate($this->promoter->id);
+        $wallet->update(['approved_balance' => 100]);
+
+        $commission = AffiliateCommission::create([
+            'promoter_id' => $this->promoter->id,
+            'type' => 'ad', 'amount' => 100, 'commission_rate' => 50,
+            'currency' => 'ETB', 'status' => 'approved', 'description' => 'Retry test',
+        ]);
+
+        $this->commissionService->markAsPaid($commission->id, 'TXN-RETRY');
+        $this->commissionService->markAsPaid($commission->id, 'TXN-RETRY');
+
+        $wallet->refresh();
+        $this->assertSame('paid', $commission->fresh()->status);
+        $this->assertEquals(0, $wallet->approved_balance);
+        $this->assertEquals(100, $wallet->paid_balance);
+        $this->assertEquals(100, $wallet->lifetime_paid);
+    }
+
+    /** @test */
+    public function creating_ad_commission_twice_credits_wallet_only_once()
+    {
+        $user = User::factory()->create();
+        $revenue = AffiliateAdRevenue::create([
+            'user_id' => $user->id,
+            'promoter_id' => $this->promoter->id,
+            'revenue_date' => now()->subDay()->toDateString(),
+            'page_views' => 1000,
+            'rpm' => 2.5,
+            'estimated_revenue' => 2.5,
+            'commission_rate' => 50,
+            'commission_amount' => 1.25,
+            'currency' => 'ETB',
+        ]);
+
+        $first = $this->commissionService->createFromAdRevenue($revenue);
+        $second = $this->commissionService->createFromAdRevenue($revenue);
+
+        $wallet = $this->promoter->wallet->fresh();
+        $this->assertSame($first->id, $second->id);
+        $this->assertSame(1, AffiliateCommission::where('source_type', AffiliateAdRevenue::class)
+            ->where('source_id', $revenue->id)->count());
+        $this->assertEquals(1.25, $wallet->pending_balance);
+        $this->assertEquals(1.25, $wallet->lifetime_earnings);
+    }
+
 }
