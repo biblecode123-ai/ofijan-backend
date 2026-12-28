@@ -50,7 +50,7 @@ class CommissionService
                 'source_type' => 'App\Models\Affiliate\AffiliateAdRevenue',
                 'amount' => $adRevenue->commission_amount,
                 'commission_rate' => $adRevenue->commission_rate,
-                'currency' => $adRevenue->currency,
+                'currency' => $adRevenue->currency ?: 'ETB',
                 'status' => 'pending',
                 'description' => "Ad revenue commission for {$adRevenue->revenue_date}",
             ]);
