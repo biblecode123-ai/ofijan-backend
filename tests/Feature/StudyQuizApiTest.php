@@ -194,6 +194,12 @@ class StudyQuizApiTest extends TestCase
             'id' => $task->id,
             'status' => 'completed',
         ]);
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson("/api/study-quizzes/{$quiz->id}/submit", ['answers' => $answers])
+            ->assertStatus(409);
+
+        $this->assertDatabaseCount('study_quiz_answers', 2);
     }
 
     public function test_legacy_pending_quiz_can_be_submitted_after_curriculum_verification()
