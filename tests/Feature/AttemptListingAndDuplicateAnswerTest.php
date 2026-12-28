@@ -247,6 +247,51 @@ class AttemptListingAndDuplicateAnswerTest extends TestCase
         ]);
     }
 
+    public function test_final_submission_rejects_answers_outside_the_premium_preview_subset(): void
+    {
+        $data = $this->exam();
+        $owner = $this->student();
+        $attempt = $this->attempt($owner->id, $data['exam_id']);
+        $questionIds = array_keys($data['correct']);
+        $attempt->forceFill(['access_question_ids' => [$questionIds[0]]])->save();
+
+        $this->actingAs($owner, 'sanctum')
+            ->postJson("/api/v1/student/exams/attempts/{$attempt->id}/submit", [
+                'answers' => [[
+                    'question_id' => $questionIds[1],
+                    'selected_option_id' => $data['correct'][$questionIds[1]],
+                ]],
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('student_answers', [
+            'attempt_id' => $attempt->id,
+            'question_id' => $questionIds[1],
+        ]);
+    }
+
+    public function test_final_submission_rejects_option_from_another_question(): void
+    {
+        $data = $this->exam();
+        $owner = $this->student();
+        $attempt = $this->attempt($owner->id, $data['exam_id']);
+        $questionIds = array_keys($data['correct']);
+
+        $this->actingAs($owner, 'sanctum')
+            ->postJson("/api/v1/student/exams/attempts/{$attempt->id}/submit", [
+                'answers' => [[
+                    'question_id' => $questionIds[1],
+                    'selected_option_id' => $data['correct'][$questionIds[0]],
+                ]],
+            ])
+            ->assertStatus(422);
+
+        $this->assertDatabaseMissing('student_answers', [
+            'attempt_id' => $attempt->id,
+            'question_id' => $questionIds[1],
+        ]);
+    }
+
     public function test_single_answer_submit_updates_an_autosaved_answer(): void
     {
         $data = $this->exam();
