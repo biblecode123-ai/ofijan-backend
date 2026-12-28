@@ -8,6 +8,7 @@ use App\Models\BlueprintCompetency;
 use App\Models\Chapter;
 use App\Models\Course;
 use App\Models\Department;
+use App\Models\ExamCategory;
 use App\Models\Question;
 use App\Models\StudentTopicPerformance;
 use App\Models\StudyQuiz;
@@ -24,6 +25,7 @@ use App\Services\Curriculum\BlueprintStudyPlanGeneratorService;
 use App\Services\PerformanceAggregationService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class BlueprintAdaptiveStudyPlanTest extends TestCase
