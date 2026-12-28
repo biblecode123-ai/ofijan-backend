@@ -77,6 +77,8 @@ class StudyQuizApiTest extends TestCase
                  ]);
 
         $this->assertCount(5, $response->json('data.questions'));
+        $response->assertJsonMissingPath('data.questions.0.options.0.is_correct');
+        $response->assertJsonMissingPath('data.questions.0.options.0.answer');
     }
 
     public function test_topic_quiz_includes_questions_mapped_only_to_child_subtopics()
@@ -355,4 +357,117 @@ class StudyQuizApiTest extends TestCase
                      ]
                  ]);
     }
+
+    public function test_student_cannot_submit_or_read_another_students_quiz(): void
+    {
+        $owner = User::factory()->create();
+        $otherStudent = User::factory()->create();
+        $plan = StudyPlan::factory()->create(['student_id' => $owner->id]);
+        $task = StudyPlanTask::factory()->create(['study_plan_id' => $plan->id]);
+        $quiz = StudyQuiz::create([
+            'study_plan_task_id' => $task->id,
+            'student_id' => $owner->id,
+            'size' => 1,
+            'question_ids' => [],
+            'status' => 'completed',
+            'score' => 1,
+        ]);
+
+        $this->actingAs($otherStudent, 'sanctum')
+            ->postJson("/api/study-quizzes/{$quiz->id}/submit", [
+                'answers' => [['question_id' => 1, 'selected_option_id' => 1]],
+            ])->assertForbidden();
+
+        $this->actingAs($otherStudent, 'sanctum')
+            ->getJson("/api/study-quizzes/{$quiz->id}/result")
+            ->assertForbidden();
+    }
+
+    public function test_quiz_cannot_be_submitted_or_read_when_its_task_belongs_to_another_student(): void
+    {
+        $taskOwner = User::factory()->create();
+        $quizOwner = User::factory()->create();
+        $plan = StudyPlan::factory()->create(['student_id' => $taskOwner->id]);
+        $task = StudyPlanTask::factory()->create(['study_plan_id' => $plan->id]);
+        $quiz = StudyQuiz::create([
+            'study_plan_task_id' => $task->id,
+            'student_id' => $quizOwner->id,
+            'size' => 1,
+            'question_ids' => [],
+            'status' => 'completed',
+            'score' => 1,
+        ]);
+
+        $this->actingAs($quizOwner, 'sanctum')
+            ->postJson("/api/study-quizzes/{$quiz->id}/submit", [
+                'answers' => [['question_id' => 1, 'selected_option_id' => 1]],
+            ])->assertStatus(409);
+
+        $this->actingAs($quizOwner, 'sanctum')
+            ->getJson("/api/study-quizzes/{$quiz->id}/result")
+            ->assertStatus(409);
+    }
+
+    public function test_question_revoked_after_quiz_generation_cannot_be_scored(): void
+    {
+        $student = User::factory()->create();
+        $plan = StudyPlan::factory()->create(['student_id' => $student->id]);
+        $task = StudyPlanTask::factory()->create(['study_plan_id' => $plan->id]);
+        $question = Question::factory()->create(['approved' => true]);
+        $correctOption = QuestionOption::factory()->create([
+            'question_id' => $question->id,
+            'is_correct' => true,
+        ]);
+        QuestionOption::factory()->create([
+            'question_id' => $question->id,
+            'is_correct' => false,
+        ]);
+        $quiz = StudyQuiz::create([
+            'study_plan_task_id' => $task->id,
+            'student_id' => $student->id,
+            'size' => 1,
+            'question_ids' => [$question->id],
+            'status' => 'pending',
+        ]);
+
+        $question->update(['approved' => false]);
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson("/api/study-quizzes/{$quiz->id}/submit", [
+                'answers' => [['question_id' => $question->id, 'selected_option_id' => $correctOption->id]],
+            ])->assertStatus(409);
+
+        $this->assertDatabaseCount('study_quiz_answers', 0);
+        $this->assertDatabaseHas('study_quizzes', ['id' => $quiz->id, 'status' => 'pending']);
+    }
+
+    public function test_blank_answer_is_recorded_as_incorrect_instead_of_rejecting_the_submission(): void
+    {
+        $student = User::factory()->create();
+        $plan = StudyPlan::factory()->create(['student_id' => $student->id]);
+        $task = StudyPlanTask::factory()->create(['study_plan_id' => $plan->id]);
+        $question = Question::factory()->create(['approved' => true]);
+        QuestionOption::factory()->create(['question_id' => $question->id, 'is_correct' => true]);
+        QuestionOption::factory()->create(['question_id' => $question->id, 'is_correct' => false]);
+        $quiz = StudyQuiz::create([
+            'study_plan_task_id' => $task->id,
+            'student_id' => $student->id,
+            'size' => 1,
+            'question_ids' => [$question->id],
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson("/api/study-quizzes/{$quiz->id}/submit", [
+                'answers' => [['question_id' => $question->id, 'selected_option_id' => null]],
+            ])->assertOk()->assertJsonPath('data.score', 0);
+
+        $this->assertDatabaseHas('study_quiz_answers', [
+            'study_quiz_id' => $quiz->id,
+            'question_id' => $question->id,
+            'selected_option_id' => null,
+            'is_correct' => 0,
+        ]);
+    }
+
 }
