@@ -190,27 +190,19 @@ class AffiliateCommissionWalletFlowTest extends TestCase
             'status' => 'approved',
         ]);
 
-        $premiumCommission = AffiliatePremiumCommission::create([
-            'user_id' => $user->id,
+        // Exercise the production workflow; direct model inserts bypass wallet crediting.
+        $commission = app(\\App\\Services\\Affiliate\\CommissionService::class)
+            ->createFromPremiumPayment($payment, (string) $this->promoter->id);
+
+        $this->assertDatabaseHas('affiliate_premium_commissions', [
             'subscription_payment_id' => $payment->id,
             'promoter_id' => $this->promoter->id,
-            'premium_amount' => 500.00,
-            'commission_rate' => 10,
             'commission_amount' => 50.00,
             'status' => 'pending',
         ]);
 
-        $commission = AffiliateCommission::create([
-            'promoter_id' => $this->promoter->id,
-            'type' => 'premium',
-            'source_id' => $premiumCommission->id,
-            'source_type' => 'App\Models\Affiliate\AffiliatePremiumCommission',
-            'amount' => 50.00,
-            'commission_rate' => 10,
-            'currency' => 'ETB',
-            'status' => 'pending',
-            'description' => 'Premium commission',
-        ]);
+        $this->assertSame('premium', $commission->type);
+        $this->assertEquals(50.00, $commission->amount);
 
         // Wallet should have pending balance added
         $wallet = $this->promoter->wallet->fresh();
