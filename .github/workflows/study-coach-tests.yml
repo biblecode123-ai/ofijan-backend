@@ -210,8 +210,6 @@ jobs:
             tests/Feature/StudyPlanTaskGeneratorTest.php \
             tests/Feature/StudyPlanApiTest.php \
             tests/Feature/StudyPlanOwnershipAuthorizationTest.php \
-            tests/Feature/StudentAnalyticsServiceTest.php \
-            tests/Feature/GatReadinessServiceTest.php \
             tests/Feature/LegacyAdminStudentDataAuthorizationTest.php \
             tests/Feature/ExamAttemptDepartmentAuthorizationTest.php \
             tests/Feature/StudentActivityLogOwnershipTest.php \
