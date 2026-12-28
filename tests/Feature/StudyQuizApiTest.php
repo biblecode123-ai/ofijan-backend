@@ -476,4 +476,19 @@ class StudyQuizApiTest extends TestCase
         ]);
     }
 
+
+    public function test_student_cannot_generate_a_quiz_from_another_students_task(): void
+    {
+        $owner = User::factory()->create();
+        $otherStudent = User::factory()->create();
+        $plan = StudyPlan::factory()->create(['student_id' => $owner->id]);
+        $task = StudyPlanTask::factory()->create(['study_plan_id' => $plan->id]);
+
+        $this->actingAs($otherStudent, 'sanctum')
+            ->postJson("/api/study-plan-tasks/{$task->id}/generate-quiz", ['size' => 5])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('study_quizzes', 0);
+    }
+
 }
