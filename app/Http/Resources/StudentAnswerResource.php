@@ -61,7 +61,7 @@ class StudentAnswerResource extends JsonResource
             
             // Computed properties
             'is_correct_answer' => $this->is_correct,
-            'is_incorrect_answer' => !$this->is_correct,
+            'is_incorrect_answer' => $this->is_correct === false,
             'has_selected_option' => !empty($this->selected_option_id),
             'has_text_answer' => !empty($this->answer_text),
             'has_confidence' => !empty($this->confidence_level),
