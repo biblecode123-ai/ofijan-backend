@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\ExamAttempt;
+use App\Models\ExamCategory;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
