@@ -44,7 +44,7 @@ class CommissionServiceTest extends TestCase
         ]);
         $commission->forceFill(['created_at' => now()->subDays(31)])->save();
 
-        $wallet = app(\\App\\Services\\Affiliate\\WalletService::class)->getOrCreate($this->promoter->id);
+        $wallet = app(\App\Services\Affiliate\WalletService::class)->getOrCreate($this->promoter->id);
         $wallet->update(['pending_balance' => 50, 'lifetime_earnings' => 50]);
 
         $count = $this->commissionService->releasePending();
