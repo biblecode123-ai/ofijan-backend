@@ -574,12 +574,12 @@ class ExamAttemptController extends BaseController
         // Enforce the exact question subset granted when this attempt began.
         // Batch writes must not bypass the Premium preview cap.
         $allowedQuestionIds = $attempt->access_question_ids;
-        if (is_array($allowedQuestionIds) && count($allowedQuestionIds) > 0) {
+        if (is_array($allowedQuestionIds)) {
             $allowedLookup = array_flip(array_map('intval', $allowedQuestionIds));
             $lockedQuestionIds = collect($request->answers)
                 ->pluck('question_id')
                 ->map(fn ($id) => (int) $id)
-                ->filter(fn ($id) => ! isset($allowedLookup[$id]))
+                ->filter(fn ($questionId) => ! isset($allowedLookup[$questionId]))
                 ->values();
 
             if ($lockedQuestionIds->isNotEmpty()) {
@@ -587,6 +587,30 @@ class ExamAttemptController extends BaseController
                     'message' => 'Some questions are locked for this attempt.',
                     'locked_question_ids' => $lockedQuestionIds,
                 ], 403);
+            }
+        }
+
+        // Every selected option must belong to the question in the same
+        // batch item. Global option existence validation alone is not enough.
+        $submittedOptions = collect($request->answers)
+            ->filter(fn ($answer) => ! empty($answer['selected_option_id']))
+            ->mapWithKeys(fn ($answer) => [
+                (int) $answer['selected_option_id'] => (int) $answer['question_id'],
+            ]);
+
+        if ($submittedOptions->isNotEmpty()) {
+            $optionQuestionIds = \\App\\Models\\QuestionOption::whereIn('id', $submittedOptions->keys())
+                ->pluck('question_id', 'id');
+
+            $mismatchedOptionIds = $submittedOptions->filter(
+                fn ($questionId, $optionId) => (int) $optionQuestionIds->get($optionId) !== (int) $questionId
+            )->keys()->values();
+
+            if ($mismatchedOptionIds->isNotEmpty()) {
+                return response()->json([
+                    'message' => 'One or more selected options do not belong to their questions.',
+                    'invalid_option_ids' => $mismatchedOptionIds,
+                ], 422);
             }
         }
 
@@ -1207,7 +1231,8 @@ class ExamAttemptController extends BaseController
     private function onlyAllowedQuestions(ExamAttempt $attempt, \Illuminate\Support\Collection $examQuestions): \Illuminate\Support\Collection
     {
         $allowed = $attempt->access_question_ids;
-        if (empty($allowed) || ! is_array($allowed)) {
+        // null means uncapped. An explicit [] is a zero-question entitlement.
+        if (! is_array($allowed)) {
             return $examQuestions;
         }
 
