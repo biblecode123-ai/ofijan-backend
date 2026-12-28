@@ -397,8 +397,10 @@ class PublicExamController extends BaseController
                 ->values()
                 ->all();
 
-            $generalInstructions = app(\App\Services\InstructionService::class)
-                ->getExamInstructions($exam)
+            $examInstructionGroups = app(\App\Services\InstructionService::class)
+                ->getExamInstructions($exam);
+            $generalInstructions = collect($examInstructionGroups['global'] ?? [])
+                ->merge($examInstructionGroups['exam'] ?? [])
                 ->pluck('content')
                 ->filter()
                 ->implode("\n");
