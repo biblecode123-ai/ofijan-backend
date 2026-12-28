@@ -34,14 +34,16 @@ class AffiliateServiceTest extends TestCase
         $this->assertDatabaseHas('affiliate_promoters', [
             'id' => $promoter->id,
             'user_id' => $user->id,
+            'promoter_code' => $promoter->promoter_code,
+            'status' => 'pending',
         ]);
 
         $this->assertDatabaseHas('affiliate_wallets', [
             'promoter_id' => $promoter->id,
         ]);
 
-        $this->assertNotNull($promoter->referral_code);
-        $this->assertEquals('active', $promoter->status);
+        $this->assertNotEmpty($promoter->promoter_code);
+        $this->assertEquals('pending', $promoter->status);
     }
 
     /** @test */
