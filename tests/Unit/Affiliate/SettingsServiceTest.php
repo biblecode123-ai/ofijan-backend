@@ -34,7 +34,7 @@ class SettingsServiceTest extends TestCase
             'value' => '50',
             'type' => 'integer',
             'is_active' => true,
-            'created_by' => 1,
+            'created_by' => null,
         ]);
 
         $value = $this->settingsService->get('test_key');
@@ -49,14 +49,14 @@ class SettingsServiceTest extends TestCase
             'value' => '2.50',
             'type' => 'float',
             'is_active' => true,
-            'created_by' => 1,
+            'created_by' => null,
         ]);
         AffiliateSetting::create([
             'key' => 'test_bool',
             'value' => 'true',
             'type' => 'boolean',
             'is_active' => true,
-            'created_by' => 1,
+            'created_by' => null,
         ]);
 
         $this->assertEquals(2.5, $this->settingsService->get('test_float'));
@@ -85,7 +85,7 @@ class SettingsServiceTest extends TestCase
             'value' => 'original',
             'type' => 'string',
             'is_active' => true,
-            'created_by' => 1,
+            'created_by' => null,
         ]);
 
         $this->assertEquals('original', $this->settingsService->get('test_value'));
