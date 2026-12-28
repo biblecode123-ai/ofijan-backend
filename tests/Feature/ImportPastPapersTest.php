@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class ImportPastPapersTest extends TestCase
@@ -88,6 +89,20 @@ class ImportPastPapersTest extends TestCase
 
         $base = "past-papers/1-import-test/{$slug}/{$slug}";
         $this->assertImported($slug, "{$base}-q001.png", "{$base}-q002.png");
+    }
+
+    public function test_premium_image_opens_only_with_a_valid_link(): void
+    {
+        $slug = 'import-test-signed-2016-ec';
+        $this->makePackage($slug, '1-import-test');
+        $this->artisan('past-papers:import', ['package' => $this->package])->assertSuccessful();
+        $image = PastPaperImage::where('path', 'like', "%{$slug}-q002.png")->firstOrFail();
+        $params = ['image' => $image->id];
+
+        $this->get(URL::temporarySignedRoute('past-papers.image', now()->addMinutes(5), $params))
+            ->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->get(URL::temporarySignedRoute('past-papers.image', now()->subMinute(), $params))->assertForbidden();
+        $this->get(route('past-papers.image', $params))->assertForbidden();
     }
 
     public function test_dry_run_saves_nothing(): void
