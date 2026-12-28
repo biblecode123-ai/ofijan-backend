@@ -38,7 +38,7 @@ class AffiliateWithdrawalApiTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->getJson('/api/v1/admin/affiliate/withdrawals');
 
         $response->assertStatus(200)
@@ -59,7 +59,7 @@ class AffiliateWithdrawalApiTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/withdrawals/{$withdrawal->id}/approve");
 
         $response->assertStatus(200);
@@ -80,7 +80,7 @@ class AffiliateWithdrawalApiTest extends TestCase
             'status' => 'approved',
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/withdrawals/{$withdrawal->id}/mark-paid", [
                 'transaction_reference' => 'TXN-99999',
             ]);
@@ -103,7 +103,7 @@ class AffiliateWithdrawalApiTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/withdrawals/{$withdrawal->id}/reject", [
                 'reason' => 'Insufficient balance',
             ]);
