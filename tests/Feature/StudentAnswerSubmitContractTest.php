@@ -316,6 +316,33 @@ class StudentAnswerSubmitContractTest extends TestCase
         ]);
     }
 
+    public function test_student_can_read_only_their_own_answer_record(): void
+    {
+        [$owner, $attempt, $correctIds] = $this->studyAttempt();
+        $questionId = array_key_first($correctIds);
+
+        $this->actingAs($owner, 'sanctum')
+            ->postJson($this->submitUrl($attempt->id), [
+                'attempt_id' => $attempt->id,
+                'question_id' => $questionId,
+                'selected_option_id' => $correctIds[$questionId],
+            ])
+            ->assertOk();
+
+        $answer = StudentAnswer::where('attempt_id', $attempt->id)
+            ->where('question_id', $questionId)
+            ->firstOrFail();
+        $intruder = User::factory()->create(['role_id' => $this->roleId('student')]);
+
+        $this->actingAs($intruder, 'sanctum')
+            ->getJson('/api/v1/student-answers/' . $answer->id)
+            ->assertForbidden();
+
+        $this->actingAs($owner, 'sanctum')
+            ->getJson('/api/v1/student-answers/' . $answer->id)
+            ->assertOk();
+    }
+
     public function test_cancelled_attempt_rejects_answer_submission(): void
     {
         [$student, $attempt, $correctIds] = $this->studyAttempt();
