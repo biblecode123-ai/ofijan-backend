@@ -4,8 +4,8 @@ namespace Tests\Feature\Affiliate;
 
 use App\Models\Affiliate\AffiliatePromoter;
 use App\Models\Affiliate\AffiliateReferralLink;
-use App\Models\Affiliate\AffiliateWallet;
 use App\Models\User;
+use App\Services\Affiliate\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 use Tests\Traits\SkipsOnSqliteForeignKeys;
