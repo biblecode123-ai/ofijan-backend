@@ -316,6 +316,26 @@ class StudentAnswerSubmitContractTest extends TestCase
         ]);
     }
 
+    public function test_cancelled_attempt_rejects_answer_submission(): void
+    {
+        [$student, $attempt, $correctIds] = $this->studyAttempt();
+        $questionId = array_key_first($correctIds);
+        $attempt->update(['status' => 'cancelled']);
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson($this->submitUrl($attempt->id), [
+                'attempt_id' => $attempt->id,
+                'question_id' => $questionId,
+                'selected_option_id' => $correctIds[$questionId],
+            ])
+            ->assertStatus(423);
+
+        $this->assertDatabaseMissing('student_answers', [
+            'attempt_id' => $attempt->id,
+            'question_id' => $questionId,
+        ]);
+    }
+
     public function test_essay_submission_is_saved_as_ungraded_not_incorrect(): void
     {
         [$student, $attempt] = $this->studyAttempt();
