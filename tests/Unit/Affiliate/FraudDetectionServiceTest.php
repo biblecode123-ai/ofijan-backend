@@ -244,6 +244,7 @@ class FraudDetectionServiceTest extends TestCase
         $log = AffiliateFraudLog::create([
             'promoter_id' => $promoter->id,
             'type' => 'duplicate_ip',
+            'description' => 'Test fraud log description',
             'severity' => 'medium',
             'risk_score' => 50,
             'evidence' => ['ip' => '10.0.0.1'],
@@ -269,12 +270,14 @@ class FraudDetectionServiceTest extends TestCase
 
         AffiliateFraudLog::create([
             'promoter_id' => $promoter->id,
-            'type' => 'duplicate_ip', 'severity' => 'high', 'risk_score' => 50,
+            'type' => 'duplicate_ip',
+            'description' => 'Test fraud log description', 'severity' => 'high', 'risk_score' => 50,
             'status' => 'open',
         ]);
         AffiliateFraudLog::create([
             'promoter_id' => $promoter->id,
-            'type' => 'self_referral', 'severity' => 'critical', 'risk_score' => 100,
+            'type' => 'self_referral',
+            'description' => 'Test fraud log description', 'severity' => 'critical', 'risk_score' => 100,
             'status' => 'resolved',
         ]);
 
@@ -293,12 +296,14 @@ class FraudDetectionServiceTest extends TestCase
 
         AffiliateFraudLog::create([
             'promoter_id' => $promoter->id,
-            'type' => 'duplicate_ip', 'severity' => 'high', 'risk_score' => 50,
+            'type' => 'duplicate_ip',
+            'description' => 'Test fraud log description', 'severity' => 'high', 'risk_score' => 50,
             'status' => 'open',
         ]);
         AffiliateFraudLog::create([
             'promoter_id' => $promoter->id,
-            'type' => 'self_referral', 'severity' => 'critical', 'risk_score' => 100,
+            'type' => 'self_referral',
+            'description' => 'Test fraud log description', 'severity' => 'critical', 'risk_score' => 100,
             'status' => 'open',
         ]);
 
