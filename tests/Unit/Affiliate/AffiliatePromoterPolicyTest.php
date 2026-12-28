@@ -23,35 +23,35 @@ class AffiliatePromoterPolicyTest extends TestCase
     /** @test */
     public function admin_can_view_any_promoters()
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->admin()->create();
         $this->assertTrue($this->policy->viewAny($admin));
     }
 
     /** @test */
     public function student_cannot_view_any_promoters()
     {
-        $student = User::factory()->create(['role' => 'student']);
+        $student = User::factory()->student()->create();
         $this->assertFalse($this->policy->viewAny($student));
     }
 
     /** @test */
     public function admin_can_create_promoters()
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->admin()->create();
         $this->assertTrue($this->policy->create($admin));
     }
 
     /** @test */
     public function student_cannot_create_promoters()
     {
-        $student = User::factory()->create(['role' => 'student']);
+        $student = User::factory()->student()->create();
         $this->assertFalse($this->policy->create($student));
     }
 
     /** @test */
     public function admin_can_update_any_promoter()
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->admin()->create();
         $promoter = AffiliatePromoter::factory()->create();
         $this->assertTrue($this->policy->update($admin, $promoter));
     }
@@ -59,7 +59,7 @@ class AffiliatePromoterPolicyTest extends TestCase
     /** @test */
     public function admin_can_delete_promoter()
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->admin()->create();
         $promoter = AffiliatePromoter::factory()->create();
         $this->assertTrue($this->policy->delete($admin, $promoter));
     }
@@ -67,7 +67,7 @@ class AffiliatePromoterPolicyTest extends TestCase
     /** @test */
     public function student_cannot_delete_promoter()
     {
-        $student = User::factory()->create(['role' => 'student']);
+        $student = User::factory()->student()->create();
         $promoter = AffiliatePromoter::factory()->create();
         $this->assertFalse($this->policy->delete($student, $promoter));
     }
@@ -75,7 +75,7 @@ class AffiliatePromoterPolicyTest extends TestCase
     /** @test */
     public function admin_can_restore_soft_deleted_promoter()
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->admin()->create();
         $promoter = AffiliatePromoter::factory()->create();
         $this->assertTrue($this->policy->restore($admin, $promoter));
     }
@@ -83,7 +83,7 @@ class AffiliatePromoterPolicyTest extends TestCase
     /** @test */
     public function admin_can_force_delete_promoter()
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->admin()->create();
         $promoter = AffiliatePromoter::factory()->create();
         $this->assertTrue($this->policy->forceDelete($admin, $promoter));
     }
