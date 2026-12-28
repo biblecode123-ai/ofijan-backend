@@ -22,7 +22,8 @@ class AffiliateReferralLinkFactory extends Factory
             'utm_campaign' => $this->faker->optional()->word(),
             'is_active' => true,
             'click_count' => 0,
-            'created_by' => 1,
+            // Optional creator; tests that need an audit actor should pass a real user ID.
+            'created_by' => null,
         ];
     }
 }
