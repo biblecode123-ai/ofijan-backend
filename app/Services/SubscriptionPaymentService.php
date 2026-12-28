@@ -264,9 +264,24 @@ class SubscriptionPaymentService
 
     public function approvePayment(int $paymentId, ?User $admin = null, bool $chapaVerified = false): SubscriptionPayment
     {
+        // Use a stable lock order (user, then payment), matching checkout
+        // initiation. This serializes different plan approvals for one student
+        // and prevents concurrent subscription extensions from overwriting one
+        // another's premium expiry date.
+        $ownerId = SubscriptionPayment::whereKey($paymentId)->value('user_id');
+        if ($ownerId === null) {
+            throw (new \\Illuminate\\Database\\Eloquent\\ModelNotFoundException())->setModel(SubscriptionPayment::class, [$paymentId]);
+        }
+
         DB::beginTransaction();
         try {
-            $payment = SubscriptionPayment::with('plan', 'user')->lockForUpdate()->findOrFail($paymentId);
+            $lockedUser = User::whereKey($ownerId)->lockForUpdate()->firstOrFail();
+            $payment = SubscriptionPayment::with('plan')->lockForUpdate()->findOrFail($paymentId);
+
+            if ((int) $payment->user_id !== (int) $lockedUser->id) {
+                throw new \\RuntimeException('Payment ownership changed during approval; retry the operation.');
+            }
+            $payment->setRelation('user', $lockedUser);
 
             // Repeated provider callbacks and verification requests are safe.
             if ($payment->isApproved()) {
