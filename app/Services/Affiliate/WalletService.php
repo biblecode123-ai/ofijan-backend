@@ -113,6 +113,18 @@ class WalletService
     }
 
     /**
+     * Get the amount currently available for withdrawal.
+     *
+     * Recalculate first so pending/approved withdrawal reservations are excluded.
+     */
+    public function getWithdrawableBalance(string $promoterId): float
+    {
+        $wallet = $this->recalculateWithdrawable($promoterId);
+
+        return (float) $wallet->withdrawable_balance;
+    }
+
+    /**
      * Update all wallet balances (batch job).
      */
     public function updateAllBalances(): array
