@@ -154,6 +154,7 @@ class WithdrawalService
                 $withdrawal->promoter_id,
                 (float) $withdrawal->amount
             );
+            $this->walletService->recalculateWithdrawable($withdrawal->promoter_id);
 
             Log::info('Withdrawal paid', [
                 'withdrawal_id' => $withdrawalId,
