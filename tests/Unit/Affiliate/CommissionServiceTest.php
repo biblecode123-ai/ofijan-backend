@@ -97,9 +97,11 @@ class CommissionServiceTest extends TestCase
     /** @test */
     public function it_uses_settings_for_holding_days()
     {
-        // Change holding days to 7
-        AffiliateSetting::where('key', 'holding_days')->update(['value' => '7']);
-        app(\App\Services\Affiliate\SettingsService::class)->clearCache();
+        // Update through the settings service so the cache is invalidated
+        // using the same supported path as production settings changes.
+        $settings = app(\App\Services\Affiliate\SettingsService::class);
+        $settings->set('holding_days', '7', 'integer');
+        $this->assertSame(7, $settings->getHoldingDays());
 
         // Commission from 10 days ago
         $commission = AffiliateCommission::create([
