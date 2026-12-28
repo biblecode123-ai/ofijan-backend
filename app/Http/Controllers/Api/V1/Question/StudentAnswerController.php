@@ -334,7 +334,30 @@ class StudentAnswerController extends BaseController
             $studentAnswer = StudentAnswer::with(['user', 'question', 'attempt'])->findOrFail($id);
 
             $user = auth()->user();
-            if ($user && $user->role()?->first()?->slug === 'student' && $studentAnswer->attempt->user_id !== $user->id) {
+            $attempt = $studentAnswer->attempt;
+
+            if (! $user || ! $attempt) {
+                return $this->notFoundResponse('Student answer not found');
+            }
+
+            $isAdmin = $user->hasRole('admin');
+            $isOwner = (int) $attempt->user_id === (int) $user->id;
+            $isAuthorizedTeacher = false;
+
+            if ($user->hasRole('teacher') && $attempt->exam) {
+                $isLinkedStudent = \App\Models\TeacherStudent::where('teacher_id', $user->id)
+                    ->where('student_id', $attempt->user_id)
+                    ->exists();
+                $isAssignedExam = \App\Models\ExamStudent::where('exam_id', $attempt->exam_id)
+                    ->where('student_id', $attempt->user_id)
+                    ->where('is_active', true)
+                    ->exists();
+                $isTeacherOwnedExam = (int) $attempt->exam->created_by === (int) $user->id;
+
+                $isAuthorizedTeacher = $isLinkedStudent && $isAssignedExam && $isTeacherOwnedExam;
+            }
+
+            if (! $isAdmin && ! $isOwner && ! $isAuthorizedTeacher) {
                 return $this->forbiddenResponse('Unauthorized');
             }
 
