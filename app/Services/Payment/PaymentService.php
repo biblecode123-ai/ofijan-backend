@@ -49,7 +49,7 @@ class PaymentService
 
         $path = $screenshotFile->store('payments/proofs', 'public');
         if (!is_string($path) || $path === '') {
-            throw new \\RuntimeException('The payment receipt could not be stored.');
+            throw new \RuntimeException('The payment receipt could not be stored.');
         }
 
         // Delegate the whole reuse-or-create flow (row lock + partial unique
@@ -63,7 +63,7 @@ class PaymentService
                 'payment_method' => $paymentMethod,
                 'notes'          => $data['notes'] ?? null,
             ], $path);
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             // The DB transaction cannot roll back a public-disk upload.
             Storage::disk('public')->delete($path);
             throw $e;
