@@ -37,7 +37,8 @@ class ReferralServiceTest extends TestCase
         ]);
 
         $this->assertNotNull($link->code);
-        $this->assertStringContainsString($promoter->referral_code, $link->url);
+        $this->assertNotNull($link->url);
+        $this->assertStringContainsString($link->code, $link->url);
     }
 
     /** @test */
