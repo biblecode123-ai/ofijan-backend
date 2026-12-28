@@ -7,6 +7,7 @@ use App\Models\Affiliate\AffiliateCommission;
 use App\Models\Affiliate\AffiliatePromoter;
 use App\Models\Affiliate\AffiliatePremiumCommission;
 use App\Models\Affiliate\AffiliateSetting;
+use App\Models\Plan;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
 use App\Services\Affiliate\WalletService;
@@ -175,9 +176,16 @@ class AffiliateCommissionWalletFlowTest extends TestCase
     public function premium_commission_creates_commission_and_updates_wallet()
     {
         $user = User::factory()->create();
+        $plan = Plan::create([
+            'name' => 'Affiliate premium test plan',
+            'price' => 500.00,
+            'duration_days' => 365,
+            'description' => 'Plan fixture for premium commission flow test.',
+            'is_active' => true,
+        ]);
         $payment = SubscriptionPayment::create([
             'user_id' => $user->id,
-            'plan_id' => 1,
+            'plan_id' => $plan->id,
             'amount' => 500.00,
             'status' => 'approved',
         ]);
