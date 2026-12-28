@@ -49,6 +49,15 @@ class AttemptListingAndDuplicateAnswerTest extends TestCase
     {
         parent::setUp();
         $this->artisan('db:seed', ['--class' => 'RolesAndPermissionsSeeder']);
+
+        // DepartmentObserver requires the canonical fallback category. This test
+        // uses RefreshDatabase and does not run application seeders, so create it
+        // explicitly before the Department factory is invoked.
+        ExamCategory::factory()->create([
+            'name' => 'Exit Exam',
+            'slug' => 'exit-exam',
+        ]);
+
         $this->department = \App\Models\Department::factory()->create(['name' => 'Listing Test Dep']);
         Cache::flush();
     }
