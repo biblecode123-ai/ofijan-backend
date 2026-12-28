@@ -270,7 +270,7 @@ class SubscriptionPaymentService
         // another's premium expiry date.
         $ownerId = SubscriptionPayment::whereKey($paymentId)->value('user_id');
         if ($ownerId === null) {
-            throw (new \\Illuminate\\Database\\Eloquent\\ModelNotFoundException())->setModel(SubscriptionPayment::class, [$paymentId]);
+            throw (new \Illuminate\Database\Eloquent\ModelNotFoundException())->setModel(SubscriptionPayment::class, [$paymentId]);
         }
 
         DB::beginTransaction();
@@ -279,7 +279,7 @@ class SubscriptionPaymentService
             $payment = SubscriptionPayment::with('plan')->lockForUpdate()->findOrFail($paymentId);
 
             if ((int) $payment->user_id !== (int) $lockedUser->id) {
-                throw new \\RuntimeException('Payment ownership changed during approval; retry the operation.');
+                throw new \RuntimeException('Payment ownership changed during approval; retry the operation.');
             }
             $payment->setRelation('user', $lockedUser);
 
