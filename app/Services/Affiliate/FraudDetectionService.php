@@ -56,35 +56,39 @@ class FraudDetectionService
             ->whereNotNull('attribution_data')
             ->selectRaw('JSON_UNQUOTE(JSON_EXTRACT(attribution_data, "$.ip")) as ip')
             ->selectRaw('COUNT(*) as user_count')
-            ->selectRaw('GROUP_CONCAT(user_id) as user_ids')
-            ->selectRaw('GROUP_CONCAT(promoter_id) as promoter_ids')
             ->groupByRaw('JSON_UNQUOTE(JSON_EXTRACT(attribution_data, "$.ip"))')
             ->havingRaw('COUNT(*) >= ?', [$threshold])
             ->get();
 
         foreach ($duplicates as $duplicate) {
             $ip = $duplicate->ip;
-            if (!$ip || $ip === '127.0.0.1' || $ip === '') {
+            if (!$ip || $ip === '127.0.0.1') {
                 continue;
             }
 
-            $userIds = explode(',', $duplicate->user_ids);
-            $promoterIds = explode(',', $duplicate->promoter_ids);
-            $userCount = $duplicate->user_count;
+            $userCount = (int) $duplicate->user_count;
 
-            // Log fraud for each unique promoter involved
-            $uniquePromoterIds = array_unique($promoterIds);
-            foreach ($uniquePromoterIds as $index => $promoterId) {
+            // Fetch each attribution as an intact user/promoter pair. Separate
+            // GROUP_CONCAT lists are not positionally reliable: SQL does not
+            // guarantee that independently aggregated lists have the same order.
+            $attributions = AffiliateUserAttribution::query()
+                ->where('attributed_at', '>=', now()->subDays(7))
+                ->whereNotNull('attribution_data')
+                ->whereRaw('JSON_UNQUOTE(JSON_EXTRACT(attribution_data, "$.ip")) = ?', [$ip])
+                ->get(['user_id', 'promoter_id']);
+
+            foreach ($attributions as $attribution) {
                 $this->logFraud(
-                    $promoterId,
-                    (int) $userIds[$index] ?? null,
+                    (string) $attribution->promoter_id,
+                    (int) $attribution->user_id,
                     'duplicate_ip',
                     "IP {$ip} used by {$userCount} users",
-                    ['ip' => $ip, 'user_ids' => $userIds],
+                    ['ip' => $ip, 'user_count' => $userCount],
                     min($userCount * 10, 80),
                     'medium'
                 );
             }
+
             $count++;
         }
 
