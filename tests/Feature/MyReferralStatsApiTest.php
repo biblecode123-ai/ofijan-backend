@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\PointsLedger;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 use Tests\Traits\SkipsOnSqliteForeignKeys;
 
@@ -31,8 +32,9 @@ class MyReferralStatsApiTest extends TestCase
             'meta' => ['referred_user_id' => $referred->id],
         ]);
 
-        $response = $this->actingAs($student)
-            ->getJson('/api/v1/referrals/me');
+        Sanctum::actingAs($student);
+
+        $response = $this->getJson('/api/v1/referrals/me');
 
         $response->assertOk()
             ->assertJsonPath('data.referral_code', 'STUDENT123')
