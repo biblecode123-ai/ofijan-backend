@@ -27,6 +27,6 @@ class HandleReferralClicked
         ]);
 
         // Evaluate click for fraud indicators in the background
-        DetectFraud::dispatch();
+        DetectFraud::dispatch((string) $event->click->id);
     }
 }
