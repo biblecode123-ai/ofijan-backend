@@ -91,11 +91,10 @@ class StudentAnswerController extends BaseController
             }
         }
 
-        // ACCESS: null means this attempt has no question cap. An explicitly
-        // stored empty array means it has access to zero questions and must
-        // not be treated as unlimited access.
+        // Empty arrays are the established representation for uncapped
+        // attempts. A non-empty array is the exact subset granted at start.
         $attemptAllowedIds = $attempt->access_question_ids;
-        if (is_array($attemptAllowedIds)
+        if (is_array($attemptAllowedIds) && count($attemptAllowedIds) > 0
             && ! in_array((int) $question->id, array_map('intval', $attemptAllowedIds), true)) {
             return $this->errorResponse('This question is locked for your current attempt.', 403);
         }
