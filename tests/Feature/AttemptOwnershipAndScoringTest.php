@@ -283,18 +283,25 @@ class AttemptOwnershipAndScoringTest extends TestCase
 
         $qids = array_keys($data['correct']);
         $correct = array_values($data['correct']);
-        $wrongOption = (int) DB::table('question_options')
-            ->where('question_id', $qids[0])->where('is_correct', 0)->value('id');
+        $wrongOptions = [];
+        foreach ($qids as $questionId) {
+            $wrongOptions[$questionId] = (int) DB::table('question_options')
+                ->where('question_id', $questionId)
+                ->where('is_correct', 0)
+                ->value('id');
+        }
 
-        // Student answers everything WRONG but tries to inflate score via payload
+        // Student answers everything WRONG but tries to inflate score via payload.
+        // Each selected option must belong to its own question; the API correctly
+        // rejects mismatched question/option pairs before grading.
         $this->actingAs($owner, 'sanctum')
             ->postJson($this->attemptUrl($attempt->id, 'submit'), [
                 'score' => 100,
                 'passed' => 1,
                 'answers' => [
-                    ['question_id' => $qids[0], 'selected_option_id' => $wrongOption, 'is_correct' => true, 'points' => 999],
-                    ['question_id' => $qids[1], 'selected_option_id' => $wrongOption, 'is_correct' => true, 'points' => 999],
-                    ['question_id' => $qids[2], 'selected_option_id' => $wrongOption, 'is_correct' => true, 'points' => 999],
+                    ['question_id' => $qids[0], 'selected_option_id' => $wrongOptions[$qids[0]], 'is_correct' => true, 'points' => 999],
+                    ['question_id' => $qids[1], 'selected_option_id' => $wrongOptions[$qids[1]], 'is_correct' => true, 'points' => 999],
+                    ['question_id' => $qids[2], 'selected_option_id' => $wrongOptions[$qids[2]], 'is_correct' => true, 'points' => 999],
                 ],
             ])
             ->assertStatus(200);
