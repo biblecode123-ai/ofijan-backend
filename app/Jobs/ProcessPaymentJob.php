@@ -125,11 +125,20 @@ class ProcessPaymentJob implements ShouldQueue
     {
         $secret = trim((string) config('services.paystack.secret_key'));
         $baseUrl = rtrim(trim((string) config('services.paystack.api_url', 'https://api.paystack.co')), '/');
-        $reference = trim((string) ($this->transactionRef ?: $payment->transaction_reference));
+        $storedReference = trim((string) $payment->transaction_reference);
+        $requestedReference = trim((string) ($this->transactionRef ?? ''));
 
-        if ($secret === '' || $reference === '') {
+        if ($secret === '' || $storedReference === '') {
             throw new RuntimeException('Paystack credentials or transaction reference are missing.');
         }
+
+        // A queued job may not substitute a different provider reference for
+        // the one persisted on this payment row.
+        if ($requestedReference !== '' && !hash_equals($storedReference, $requestedReference)) {
+            throw new RuntimeException('Job transaction reference does not match the payment record.');
+        }
+
+        $reference = $storedReference;
 
         $response = Http::acceptJson()
             ->withToken($secret)
@@ -148,8 +157,16 @@ class ProcessPaymentJob implements ShouldQueue
             throw new RuntimeException('Paystack returned an invalid verification response.');
         }
 
-        if (($data['status'] ?? null) !== 'success') {
+        $providerStatus = strtolower((string) ($data['status'] ?? ''));
+
+        if (in_array($providerStatus, ['failed', 'abandoned', 'reversed'], true)) {
             return false;
+        }
+
+        if ($providerStatus !== 'success') {
+            // Pending/unknown is not proof of failure. Leave the payment
+            // pending and let the queue retry rather than closing a live charge.
+            throw new RuntimeException('Paystack has not returned a final successful payment status.');
         }
 
         $verifiedReference = (string) ($data['reference'] ?? '');
