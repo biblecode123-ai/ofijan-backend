@@ -78,12 +78,24 @@ class StudentAnswerController extends BaseController
             return $this->errorResponse('This question is not part of the attempt\'s exam.', 422);
         }
 
-        // ACCESS: a capped attempt (non-Premium student on a Premium exam in
-        // an eligible department) may only answer the questions inside its
-        // allowed subset — question 11+ stays locked even for a hand-crafted
-        // POST, so a locked question can never be reached directly.
+        // A selected option must belong to the submitted question. Checking
+        // only that the option ID exists would let clients submit an option
+        // from another question and create misleading answer records.
+        if ($request->filled('selected_option_id')) {
+            $optionBelongsToQuestion = \App\Models\QuestionOption::where('id', (int) $request->input('selected_option_id'))
+                ->where('question_id', $question->id)
+                ->exists();
+
+            if (! $optionBelongsToQuestion) {
+                return $this->errorResponse('The selected option does not belong to this question.', 422);
+            }
+        }
+
+        // ACCESS: null means this attempt has no question cap. An explicitly
+        // stored empty array means it has access to zero questions and must
+        // not be treated as unlimited access.
         $attemptAllowedIds = $attempt->access_question_ids;
-        if (! empty($attemptAllowedIds) && is_array($attemptAllowedIds)
+        if (is_array($attemptAllowedIds)
             && ! in_array((int) $question->id, array_map('intval', $attemptAllowedIds), true)) {
             return $this->errorResponse('This question is locked for your current attempt.', 403);
         }
