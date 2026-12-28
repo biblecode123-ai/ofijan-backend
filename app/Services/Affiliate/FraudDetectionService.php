@@ -59,7 +59,7 @@ class FraudDetectionService
             ->selectRaw('GROUP_CONCAT(user_id) as user_ids')
             ->selectRaw('GROUP_CONCAT(promoter_id) as promoter_ids')
             ->groupByRaw('JSON_UNQUOTE(JSON_EXTRACT(attribution_data, "$.ip"))')
-            ->havingRaw('COUNT(*) >= ? AND JSON_UNQUOTE(JSON_EXTRACT(attribution_data, "$.ip")) IS NOT NULL', [$threshold])
+            ->havingRaw('COUNT(*) >= ?', [$threshold])
             ->get();
 
         foreach ($duplicates as $duplicate) {
