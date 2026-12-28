@@ -100,11 +100,12 @@ class PaymentService
 
     public function reject(SubscriptionPayment $payment, User $admin): SubscriptionPayment
     {
-        $payment->update([
-            'status' => 'rejected',
-            'admin_id' => $admin->id,
-        ]);
-
-        return $payment->fresh();
+        // Keep every legacy caller on the same guarded workflow as the V1 API:
+        // Chapa must be provider-verified, and audit + student notification
+        // must not be skipped by this compatibility service.
+        return $this->subscriptionPaymentService->rejectPayment(
+            (int) $payment->id,
+            $admin
+        );
     }
 }
