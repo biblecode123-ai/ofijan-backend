@@ -9,6 +9,7 @@ use App\Models\Affiliate\AffiliateUserAttribution;
 use App\Models\User;
 use App\Services\Affiliate\FraudDetectionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class FraudDetectionServiceTest extends TestCase
@@ -251,8 +252,9 @@ class FraudDetectionServiceTest extends TestCase
             'status' => 'open',
         ]);
 
-        $response = $this->actingAs($admin)
-            ->postJson("/api/v1/admin/affiliate/fraud-logs/{$log->id}/resolve", [
+        Sanctum::actingAs($admin);
+
+        $response = $this->postJson("/api/v1/admin/affiliate/fraud-logs/{$log->id}/resolve", [
                 'resolution_notes' => 'Reviewed and confirmed false positive',
                 'status' => 'false_positive',
             ]);
@@ -281,8 +283,9 @@ class FraudDetectionServiceTest extends TestCase
             'status' => 'resolved',
         ]);
 
-        $response = $this->actingAs($admin)
-            ->getJson('/api/v1/admin/affiliate/fraud-logs?status=open');
+        Sanctum::actingAs($admin);
+
+        $response = $this->getJson('/api/v1/admin/affiliate/fraud-logs?status=open');
 
         $response->assertStatus(200)
             ->assertJsonCount(1, 'data');
@@ -307,8 +310,9 @@ class FraudDetectionServiceTest extends TestCase
             'status' => 'open',
         ]);
 
-        $response = $this->actingAs($admin)
-            ->getJson('/api/v1/admin/affiliate/fraud-logs?severity=critical');
+        Sanctum::actingAs($admin);
+
+        $response = $this->getJson('/api/v1/admin/affiliate/fraud-logs?severity=critical');
 
         $response->assertStatus(200)
             ->assertJsonCount(1, 'data');
