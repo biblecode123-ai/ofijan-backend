@@ -120,12 +120,15 @@ class AudienceAccessTest extends TestCase
         $this->asUser($this->makeUser('tutorial'))->getJson("/api/v1/exams/public/{$exam->id}")->assertOk();
     }
 
-    public function test_premium_exam_requires_premium_or_tutorial(): void
+    public function test_premium_exam_is_discoverable_and_previewable_without_full_access(): void
     {
         $exam = $this->makeExam('premium');
 
-        $this->asUser(null)->getJson("/api/v1/exams/public/{$exam->id}")->assertForbidden();
-        $this->asUser($this->makeUser('free'))->getJson("/api/v1/exams/public/{$exam->id}")->assertForbidden();
+        // Premium exams remain discoverable to guests and Free students.
+        // The question endpoint applies the guest budget / Premium preview
+        // cap through exam.access; metadata must not be hidden behind a paywall.
+        $this->asUser(null)->getJson("/api/v1/exams/public/{$exam->id}")->assertOk();
+        $this->asUser($this->makeUser('free'))->getJson("/api/v1/exams/public/{$exam->id}")->assertOk();
         $this->asUser($this->makeUser('premium'))->getJson("/api/v1/exams/public/{$exam->id}")->assertOk();
         $this->asUser($this->makeUser('tutorial'))->getJson("/api/v1/exams/public/{$exam->id}")->assertOk();
     }
