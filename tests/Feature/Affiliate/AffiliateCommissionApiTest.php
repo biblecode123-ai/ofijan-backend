@@ -21,7 +21,7 @@ class AffiliateCommissionApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->admin = User::factory()->create(['role' => 'admin']);
+        $this->admin = User::factory()->admin()->create();
         $this->promoter = AffiliatePromoter::factory()->create();
     }
 
