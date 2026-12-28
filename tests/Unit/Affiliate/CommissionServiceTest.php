@@ -198,7 +198,9 @@ class CommissionServiceTest extends TestCase
     public function it_handles_multiple_wallet_movements()
     {
         // Simulate full lifecycle: pending → approved → paid with wallet tracking
-        $this->promoter->wallet->update(['pending_balance' => 100, 'lifetime_earnings' => 100]);
+        $wallet = app(\App\Services\Affiliate\WalletService::class)
+            ->getOrCreate($this->promoter->id);
+        $wallet->update(['pending_balance' => 100, 'lifetime_earnings' => 100]);
 
         $commission1 = AffiliateCommission::create([
             'promoter_id' => $this->promoter->id,
