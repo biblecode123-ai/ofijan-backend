@@ -594,17 +594,18 @@ class ExamAttemptController extends BaseController
         // batch item. Global option existence validation alone is not enough.
         $submittedOptions = collect($request->answers)
             ->filter(fn ($answer) => ! empty($answer['selected_option_id']))
-            ->mapWithKeys(fn ($answer) => [
-                (int) $answer['selected_option_id'] => (int) $answer['question_id'],
-            ]);
+            ->values();
 
         if ($submittedOptions->isNotEmpty()) {
-            $optionQuestionIds = \\App\\Models\\QuestionOption::whereIn('id', $submittedOptions->keys())
+            $optionQuestionIds = DB::table('question_options')
+                ->whereIn('id', $submittedOptions->pluck('selected_option_id')->unique())
                 ->pluck('question_id', 'id');
 
-            $mismatchedOptionIds = $submittedOptions->filter(
-                fn ($questionId, $optionId) => (int) $optionQuestionIds->get($optionId) !== (int) $questionId
-            )->keys()->values();
+            $mismatchedOptionIds = $submittedOptions
+                ->filter(fn ($answer) => (int) $optionQuestionIds->get((int) $answer['selected_option_id']) !== (int) $answer['question_id'])
+                ->pluck('selected_option_id')
+                ->unique()
+                ->values();
 
             if ($mismatchedOptionIds->isNotEmpty()) {
                 return response()->json([
