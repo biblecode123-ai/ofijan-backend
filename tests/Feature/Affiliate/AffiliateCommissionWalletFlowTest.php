@@ -25,7 +25,7 @@ class AffiliateCommissionWalletFlowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->admin = User::factory()->create(['role' => 'admin']);
+        $this->admin = User::factory()->admin()->create();
         $this->promoter = AffiliatePromoter::factory()->create();
 
         // Configure affiliate settings
@@ -34,21 +34,21 @@ class AffiliateCommissionWalletFlowTest extends TestCase
             'value' => '10',
             'type' => 'float',
             'is_active' => true,
-            'created_by' => 1,
+            'created_by' => $this->admin->id,
         ]);
         AffiliateSetting::create([
             'key' => 'ad_commission_rate',
             'value' => '50',
             'type' => 'float',
             'is_active' => true,
-            'created_by' => 1,
+            'created_by' => $this->admin->id,
         ]);
         AffiliateSetting::create([
             'key' => 'holding_days',
             'value' => '30',
             'type' => 'integer',
             'is_active' => true,
-            'created_by' => 1,
+            'created_by' => $this->admin->id,
         ]);
     }
 
@@ -329,7 +329,7 @@ class AffiliateCommissionWalletFlowTest extends TestCase
             'status' => 'paid', 'description' => 'Paid bonus',
         ]);
 
-        $studentUser = User::factory()->create(['role' => 'student']);
+        $studentUser = User::factory()->student()->create();
         $this->promoter->update(['user_id' => $studentUser->id]);
 
         $response = $this->actingAs($studentUser)
