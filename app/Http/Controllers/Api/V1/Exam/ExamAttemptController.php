@@ -48,7 +48,7 @@ class ExamAttemptController extends BaseController
     public function store(Request $request): ExamAttemptResource|\Illuminate\Http\JsonResponse
     {
         $user = $request->user();
-        if (! $user || (! $user->hasRole('admin') && ! $user->hasRole('teacher'))) {
+        if (! $user || (! $user->hasRole('admin'))) {
             return response()->json(['message' => 'Only authorized staff may create attempts manually.'], 403);
         }
 
@@ -113,7 +113,7 @@ class ExamAttemptController extends BaseController
     public function update(Request $request, $id): ExamAttemptResource|\Illuminate\Http\JsonResponse
     {
         $user = $request->user();
-        if (! $user || (! $user->hasRole('admin') && ! $user->hasRole('teacher'))) {
+        if (! $user || (! $user->hasRole('admin'))) {
             return response()->json(['message' => 'Only authorized staff may modify attempt records.'], 403);
         }
 
@@ -148,7 +148,7 @@ class ExamAttemptController extends BaseController
     public function destroy($id): \Illuminate\Http\JsonResponse
     {
         $user = request()->user();
-        if (! $user || (! $user->hasRole('admin') && ! $user->hasRole('teacher'))) {
+        if (! $user || (! $user->hasRole('admin'))) {
             return response()->json(['message' => 'Only authorized staff may delete attempt records.'], 403);
         }
 
@@ -178,7 +178,7 @@ class ExamAttemptController extends BaseController
         if (! $user) {
             return response()->json(['message' => 'Authentication required.'], 401);
         }
-        if (! $user->hasRole('admin') && ! $user->hasRole('teacher') && (int) $user->id !== (int) $userId) {
+        if (! $user->hasRole('admin') && (int) $user->id !== (int) $userId) {
             return response()->json(['message' => 'You may only view your own exam attempts.'], 403);
         }
 
