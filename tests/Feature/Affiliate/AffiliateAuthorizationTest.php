@@ -26,13 +26,13 @@ class AffiliateAuthorizationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->admin = User::factory()->create(['role' => 'admin']);
-        $this->student = User::factory()->create(['role' => 'student']);
-        $this->encoder = User::factory()->create(['role' => 'encoder']);
+        $this->admin = User::factory()->admin()->create();
+        $this->student = User::factory()->student()->create();
+        $this->encoder = User::factory()->encoder()->create();
         $this->promoter = AffiliatePromoter::factory()->create();
 
         // Create test data
-        AffiliateSetting::create(['key' => 'rpm', 'value' => '2.50', 'type' => 'float', 'is_active' => true, 'created_by' => 1]);
+        AffiliateSetting::create(['key' => 'rpm', 'value' => '2.50', 'type' => 'float', 'is_active' => true, 'created_by' => $this->admin->id]);
     }
 
     // ========== ADMIN ROUTES ==========
