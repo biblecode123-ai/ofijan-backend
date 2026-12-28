@@ -74,7 +74,7 @@ class AffiliateCommissionWalletFlowTest extends TestCase
             'description' => 'Test',
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/commissions/{$commission->id}/approve");
 
         $response->assertStatus(200);
@@ -104,7 +104,7 @@ class AffiliateCommissionWalletFlowTest extends TestCase
             'description' => 'Test',
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/commissions/{$commission->id}/mark-paid", [
                 'transaction_reference' => 'TXN-TEST-001',
             ]);
@@ -136,7 +136,7 @@ class AffiliateCommissionWalletFlowTest extends TestCase
             'description' => 'Test',
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/commissions/{$commission->id}/reject", [
                 'reason' => 'Fraudulent activity detected',
             ]);
@@ -151,7 +151,7 @@ class AffiliateCommissionWalletFlowTest extends TestCase
     /** @test */
     public function bonus_commission_immediately_adds_to_approved_balance()
     {
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson('/api/v1/admin/affiliate/commissions/bonus', [
                 'promoter_id' => $this->promoter->id,
                 'amount' => 250.00,
@@ -210,14 +210,14 @@ class AffiliateCommissionWalletFlowTest extends TestCase
         $this->assertEquals(50.00, $wallet->lifetime_earnings);
 
         // Now approve and mark as paid - full lifecycle
-        $this->actingAs($this->admin)
+        $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/commissions/{$commission->id}/approve");
 
         $wallet = $this->promoter->wallet->fresh();
         $this->assertEquals(0.00, $wallet->pending_balance);
         $this->assertEquals(50.00, $wallet->approved_balance);
 
-        $this->actingAs($this->admin)
+        $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/commissions/{$commission->id}/mark-paid", [
                 'transaction_reference' => 'TXN-PRM-001',
             ]);
@@ -259,13 +259,13 @@ class AffiliateCommissionWalletFlowTest extends TestCase
         $this->assertEquals(1.25, $wallet->pending_balance);
 
         // Full lifecycle: approve → mark paid
-        $this->actingAs($this->admin)
+        $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/commissions/{$commission->id}/approve");
 
         $wallet = $this->promoter->wallet->fresh();
         $this->assertEquals(1.25, $wallet->approved_balance);
 
-        $this->actingAs($this->admin)
+        $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/commissions/{$commission->id}/mark-paid", [
                 'transaction_reference' => 'TXN-AD-001',
             ]);
@@ -288,7 +288,7 @@ class AffiliateCommissionWalletFlowTest extends TestCase
             'status' => 'approved', 'description' => 'Bonus',
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->getJson('/api/v1/admin/affiliate/commissions?type=bonus');
 
         $response->assertStatus(200)
@@ -310,7 +310,7 @@ class AffiliateCommissionWalletFlowTest extends TestCase
             'status' => 'approved', 'description' => 'Approved',
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->getJson('/api/v1/admin/affiliate/commissions?status=approved');
 
         $response->assertStatus(200)
@@ -335,7 +335,7 @@ class AffiliateCommissionWalletFlowTest extends TestCase
         $studentUser = User::factory()->student()->create();
         $this->promoter->update(['user_id' => $studentUser->id]);
 
-        $response = $this->actingAs($studentUser)
+        $response = $this->actingAs($studentUser, 'sanctum')
             ->getJson('/api/v1/affiliate/commissions/summary');
 
         $response->assertStatus(200);
