@@ -127,6 +127,9 @@ class SettingsService
             [
                 'value' => $value,
                 'type' => $type ?? $this->inferType($value),
+                // Settings may be changed by a scheduled job or service without an authenticated user.
+                // Explicit null overrides legacy database defaults (0), which violate the users FK.
+                'created_by' => auth()->id(),
             ]
         );
 
