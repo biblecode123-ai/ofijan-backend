@@ -11,8 +11,6 @@ on:
       - "app/Services/StudyMaterialService.php"
       - "app/Services/StudyPlanService.php"
       - "app/Services/AdaptiveStudyPlanService.php"
-      - "app/Services/GatReadinessService.php"
-      - "config/exam_categories.php"
       - "app/Services/StudentAnalyticsService.php"
       - "app/Models/StudyPlanTask.php"
       - "app/Services/PerformanceAggregationService.php"
@@ -23,7 +21,6 @@ on:
       - "app/Console/Kernel.php"
       - "app/Http/Controllers/Api/StudyPlanController.php"
       - "app/Http/Controllers/Api/StudyPlanAvailabilityController.php"
-      - "app/Http/Controllers/Api/V1/Student/GatReadinessController.php"
       - "app/Http/Controllers/Api/StudyPlanTargetController.php"
       - "app/Http/Controllers/Api/StudyPlanNotificationController.php"
       - "app/Http/Controllers/Api/StudyPlanNotificationPreferenceController.php"
@@ -31,8 +28,6 @@ on:
       - "routes/api/v1/student.php"
       - "tests/Feature/StudyPlanApiTest.php"
       - "tests/Feature/StudyPlanOwnershipAuthorizationTest.php"
-      - "tests/Feature/StudentAnalyticsServiceTest.php"
-      - "tests/Feature/GatReadinessServiceTest.php"
       - "tests/Feature/BlueprintAdaptiveStudyPlanTest.php"
       - "database/migrations/**"
       - "tests/Feature/StudyMaterialApiTest.php"
@@ -66,8 +61,6 @@ on:
       - "app/Services/StudyMaterialService.php"
       - "app/Services/StudyPlanService.php"
       - "app/Services/AdaptiveStudyPlanService.php"
-      - "app/Services/GatReadinessService.php"
-      - "config/exam_categories.php"
       - "app/Services/StudentAnalyticsService.php"
       - "app/Models/StudyPlanTask.php"
       - "app/Services/PerformanceAggregationService.php"
@@ -79,15 +72,12 @@ on:
       - "app/Http/Controllers/Api/StudyPlanController.php"
       - "app/Http/Controllers/Api/StudyPlanTargetController.php"
       - "app/Http/Controllers/Api/StudyPlanAvailabilityController.php"
-      - "app/Http/Controllers/Api/V1/Student/GatReadinessController.php"
       - "app/Http/Controllers/Api/StudyPlanNotificationController.php"
       - "app/Http/Controllers/Api/StudyPlanNotificationPreferenceController.php"
       - "routes/api/v1/study-plan.php"
       - "routes/api/v1/student.php"
       - "tests/Feature/StudyPlanApiTest.php"
       - "tests/Feature/StudyPlanOwnershipAuthorizationTest.php"
-      - "tests/Feature/StudentAnalyticsServiceTest.php"
-      - "tests/Feature/GatReadinessServiceTest.php"
       - "tests/Feature/BlueprintAdaptiveStudyPlanTest.php"
       - "database/migrations/**"
       - "tests/Feature/StudyMaterialApiTest.php"
@@ -174,7 +164,6 @@ jobs:
           php -l app/Services/StudyMaterialService.php
           php -l app/Services/StudyPlanService.php
           php -l app/Services/AdaptiveStudyPlanService.php
-          php -l app/Http/Controllers/Api/V1/Student/GatReadinessController.php
           php -l app/Services/StudentAnalyticsService.php
           php -l app/Models/StudyPlanTask.php
           php -l database/migrations/2026_12_22_000003_add_baseline_planned_minutes_to_study_plan_tasks.php
@@ -192,8 +181,6 @@ jobs:
           php -l database/migrations/2026_12_22_000002_create_study_plan_notification_preferences_table.php
           php -l tests/Feature/StudyPlanApiTest.php
           php -l tests/Feature/StudyPlanOwnershipAuthorizationTest.php
-          php -l tests/Feature/StudentAnalyticsServiceTest.php
-          php -l tests/Feature/GatReadinessServiceTest.php
           php -l tests/Feature/BlueprintAdaptiveStudyPlanTest.php
           php -l tests/Feature/StudyMaterialApiTest.php
           php -l tests/Feature/StudyQuizApiTest.php
