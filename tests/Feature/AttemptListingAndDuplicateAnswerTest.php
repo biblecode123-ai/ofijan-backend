@@ -200,6 +200,53 @@ class AttemptListingAndDuplicateAnswerTest extends TestCase
         $this->assertSame(1, (int) $attempt->wrong_answers);
     }
 
+    public function test_batch_autosave_rejects_option_from_another_question(): void
+    {
+        $data = $this->exam();
+        $owner = $this->student();
+        $attempt = $this->attempt($owner->id, $data['exam_id']);
+        $questionIds = array_keys($data['correct']);
+        $firstQuestionId = $questionIds[0];
+        $secondQuestionId = $questionIds[1];
+
+        $this->actingAs($owner, 'sanctum')
+            ->postJson("/api/v1/student/exams/attempts/{$attempt->id}/answers/batch", [
+                'answers' => [[
+                    'question_id' => $secondQuestionId,
+                    'selected_option_id' => $data['correct'][$firstQuestionId],
+                ]],
+            ])
+            ->assertStatus(422);
+
+        $this->assertDatabaseMissing('student_answers', [
+            'attempt_id' => $attempt->id,
+            'question_id' => $secondQuestionId,
+        ]);
+    }
+
+    public function test_batch_autosave_cannot_write_outside_the_premium_preview_subset(): void
+    {
+        $data = $this->exam();
+        $owner = $this->student();
+        $attempt = $this->attempt($owner->id, $data['exam_id']);
+        $questionIds = array_keys($data['correct']);
+        $attempt->forceFill(['access_question_ids' => [$questionIds[0]]])->save();
+
+        $this->actingAs($owner, 'sanctum')
+            ->postJson("/api/v1/student/exams/attempts/{$attempt->id}/answers/batch", [
+                'answers' => [[
+                    'question_id' => $questionIds[1],
+                    'selected_option_id' => $data['correct'][$questionIds[1]],
+                ]],
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('student_answers', [
+            'attempt_id' => $attempt->id,
+            'question_id' => $questionIds[1],
+        ]);
+    }
+
     public function test_single_answer_submit_updates_an_autosaved_answer(): void
     {
         $data = $this->exam();
