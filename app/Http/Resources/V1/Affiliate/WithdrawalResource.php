@@ -21,7 +21,7 @@ class WithdrawalResource extends JsonResource
             'payment_details' => $this->payment_details,
             'status' => $this->status,
             'notes' => $this->notes,
-            'admin_notes' => $this->admin_notes,
+            'admin_notes' => $this->when($request->is('api/v1/admin/*'), $this->admin_notes),
             'approved_at' => $this->approved_at,
             'paid_at' => $this->paid_at,
             'created_at' => $this->created_at,
