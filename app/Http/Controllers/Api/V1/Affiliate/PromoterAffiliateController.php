@@ -252,6 +252,10 @@ class PromoterAffiliateController extends BaseController
     {
         $promoter = $this->getPromoter();
         $withdrawals = $this->withdrawalService->getByPromoter($promoter->id, $request->all());
+        $withdrawals->setCollection($withdrawals->getCollection()->map(
+            fn ($withdrawal) => (new WithdrawalResource($withdrawal))->resolve($request)
+        ));
+
         return $this->paginatedResponse($withdrawals);
     }
 
