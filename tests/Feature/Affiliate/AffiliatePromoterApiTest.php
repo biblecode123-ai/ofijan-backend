@@ -26,6 +26,9 @@ class AffiliatePromoterApiTest extends TestCase
         $this->promoter = AffiliatePromoter::factory()->create([
             'user_id' => $this->user->id,
         ]);
+
+        // Promoter factories do not create wallets; initialize through the production service.
+        app(WalletService::class)->getOrCreate($this->promoter->id);
     }
 
     /** @test */
