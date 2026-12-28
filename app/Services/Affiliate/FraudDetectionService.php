@@ -169,13 +169,16 @@ class FraudDetectionService
     {
         $riskScore = 0;
 
-        // Same IP clicking multiple links
-        $sameIpClicks = AffiliateClick::where('ip_address', $click->ip_address)
-            ->where('created_at', '>=', now()->subHour())
-            ->count();
+        // A missing IP must not group unrelated clicks into one "shared IP" signal.
+        if (!empty($click->ip_address)) {
+            $sameIpClicks = AffiliateClick::query()
+                ->where('ip_address', $click->ip_address)
+                ->where('clicked_at', '>=', now()->subHour())
+                ->count();
 
-        if ($sameIpClicks > 10) {
-            $riskScore += 30;
+            if ($sameIpClicks > 10) {
+                $riskScore += 30;
+            }
         }
 
         // No referrer (could be bot)
