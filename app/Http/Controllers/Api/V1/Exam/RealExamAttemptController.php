@@ -460,18 +460,18 @@ class RealExamAttemptController extends BaseController
         // to this answer during an offline/batch synchronization.
         $submittedOptions = collect($request->answers)
             ->filter(fn ($answer) => ! empty($answer['option_id']))
-            ->mapWithKeys(fn ($answer) => [
-                (int) $answer['option_id'] => (int) $answer['question_id'],
-            ]);
+            ->values();
 
         if ($submittedOptions->isNotEmpty()) {
             $optionQuestionIds = DB::table('question_options')
-                ->whereIn('id', $submittedOptions->keys())
+                ->whereIn('id', $submittedOptions->pluck('option_id')->unique())
                 ->pluck('question_id', 'id');
 
-            $mismatchedOptionIds = $submittedOptions->filter(
-                fn ($questionId, $optionId) => (int) $optionQuestionIds->get($optionId) !== (int) $questionId
-            )->keys()->values();
+            $mismatchedOptionIds = $submittedOptions
+                ->filter(fn ($answer) => (int) $optionQuestionIds->get((int) $answer['option_id']) !== (int) $answer['question_id'])
+                ->pluck('option_id')
+                ->unique()
+                ->values();
 
             if ($mismatchedOptionIds->isNotEmpty()) {
                 return $this->errorResponse(
