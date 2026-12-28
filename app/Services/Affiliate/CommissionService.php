@@ -250,21 +250,32 @@ class CommissionService
     {
         $holdingDays = $this->settings->getHoldingDays();
         $cutoff = now()->subDays($holdingDays);
+        $released = 0;
 
-        $count = AffiliateCommission::where('status', 'pending')
-            ->where('created_at', '<=', $cutoff)
-            ->count();
+        DB::transaction(function () use ($cutoff, &$released) {
+            AffiliateCommission::where('status', 'pending')
+                ->where('created_at', '<=', $cutoff)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->chunkById(100, function ($commissions) use (&$released) {
+                    foreach ($commissions as $commission) {
+                        // Change status and wallet balances in the same transaction.
+                        $commission->update([
+                            'status' => 'approved',
+                            'approved_at' => now(),
+                        ]);
 
-        AffiliateCommission::where('status', 'pending')
-            ->where('created_at', '<=', $cutoff)
-            ->update([
-                'status' => 'approved',
-                'approved_at' => now(),
-            ]);
+                        $this->walletService->movePendingToApproved(
+                            $commission->promoter_id,
+                            (float) $commission->amount
+                        );
 
-        // Note: wallet balance moves happen in batch via UpdateWalletBalances job
+                        $released++;
+                    }
+                });
+        });
 
-        Log::info("Released {$count} pending commissions");
-        return $count;
+        Log::info("Released {$released} pending commissions");
+        return $released;
     }
 }
