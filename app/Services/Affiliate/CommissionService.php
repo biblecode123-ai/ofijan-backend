@@ -43,20 +43,34 @@ class CommissionService
     public function createFromAdRevenue(AffiliateAdRevenue $adRevenue): AffiliateCommission
     {
         return DB::transaction(function () use ($adRevenue) {
-            $commission = AffiliateCommission::create([
-                'promoter_id' => $adRevenue->promoter_id,
-                'type' => 'ad',
-                'source_id' => $adRevenue->id,
-                'source_type' => 'App\Models\Affiliate\AffiliateAdRevenue',
-                'amount' => $adRevenue->commission_amount,
-                'commission_rate' => $adRevenue->commission_rate,
-                'currency' => $adRevenue->currency ?: 'ETB',
-                'status' => 'pending',
-                'description' => "Ad revenue commission for {$adRevenue->revenue_date}",
-            ]);
+            // Serialize retries for the same revenue row before checking its commission.
+            $lockedRevenue = AffiliateAdRevenue::whereKey($adRevenue->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
 
-            // Update wallet
-            $this->walletService->addPendingBalance($adRevenue->promoter_id, $adRevenue->commission_amount);
+            $commission = AffiliateCommission::firstOrCreate(
+                [
+                    'source_type' => AffiliateAdRevenue::class,
+                    'source_id' => $lockedRevenue->id,
+                ],
+                [
+                    'promoter_id' => $lockedRevenue->promoter_id,
+                    'type' => 'ad',
+                    'amount' => $lockedRevenue->commission_amount,
+                    'commission_rate' => $lockedRevenue->commission_rate,
+                    'currency' => $lockedRevenue->currency ?: 'ETB',
+                    'status' => 'pending',
+                    'description' => "Ad revenue commission for {$lockedRevenue->revenue_date}",
+                ]
+            );
+
+            // A retry must not credit the same commission to the wallet twice.
+            if ($commission->wasRecentlyCreated) {
+                $this->walletService->addPendingBalance(
+                    $lockedRevenue->promoter_id,
+                    (float) $lockedRevenue->commission_amount
+                );
+            }
 
             return $commission;
         });
@@ -134,17 +148,27 @@ class CommissionService
      */
     public function approve(string $commissionId, int $adminId): AffiliateCommission
     {
-        $commission = AffiliateCommission::findOrFail($commissionId);
-        $commission->update([
-            'status' => 'approved',
-            'approved_by' => $adminId,
-            'approved_at' => now(),
-        ]);
+        return DB::transaction(function () use ($commissionId, $adminId) {
+            $commission = AffiliateCommission::whereKey($commissionId)->lockForUpdate()->firstOrFail();
 
-        // Move from pending to approved in wallet
-        $this->walletService->movePendingToApproved($commission->promoter_id, $commission->amount);
+            if ($commission->status === 'approved') {
+                return $commission;
+            }
 
-        return $commission;
+            if ($commission->status !== 'pending') {
+                throw new \DomainException('Only pending commissions can be approved.');
+            }
+
+            $commission->update([
+                'status' => 'approved',
+                'approved_by' => $adminId,
+                'approved_at' => now(),
+            ]);
+
+            $this->walletService->movePendingToApproved($commission->promoter_id, (float) $commission->amount);
+
+            return $commission->fresh();
+        });
     }
 
     /**
@@ -152,16 +176,26 @@ class CommissionService
      */
     public function reject(string $commissionId, string $reason, int $adminId): AffiliateCommission
     {
-        $commission = AffiliateCommission::findOrFail($commissionId);
-        $commission->update([
-            'status' => 'rejected',
-            'admin_notes' => $reason,
-        ]);
+        return DB::transaction(function () use ($commissionId, $reason, $adminId) {
+            $commission = AffiliateCommission::whereKey($commissionId)->lockForUpdate()->firstOrFail();
 
-        // Remove from pending balance
-        $this->walletService->deductPendingBalance($commission->promoter_id, $commission->amount);
+            if ($commission->status === 'rejected') {
+                return $commission;
+            }
 
-        return $commission;
+            if ($commission->status !== 'pending') {
+                throw new \DomainException('Only pending commissions can be rejected.');
+            }
+
+            $commission->update([
+                'status' => 'rejected',
+                'admin_notes' => $reason,
+            ]);
+
+            $this->walletService->deductPendingBalance($commission->promoter_id, (float) $commission->amount);
+
+            return $commission->fresh();
+        });
     }
 
     /**
@@ -169,16 +203,27 @@ class CommissionService
      */
     public function markAsPaid(string $commissionId, string $transactionRef): AffiliateCommission
     {
-        $commission = AffiliateCommission::findOrFail($commissionId);
-        $commission->update([
-            'status' => 'paid',
-            'paid_at' => now(),
-            'transaction_reference' => $transactionRef,
-        ]);
+        return DB::transaction(function () use ($commissionId, $transactionRef) {
+            $commission = AffiliateCommission::whereKey($commissionId)->lockForUpdate()->firstOrFail();
 
-        $this->walletService->moveApprovedToPaid($commission->promoter_id, $commission->amount);
+            if ($commission->status === 'paid') {
+                return $commission;
+            }
 
-        return $commission;
+            if ($commission->status !== 'approved') {
+                throw new \DomainException('Only approved commissions can be marked as paid.');
+            }
+
+            $commission->update([
+                'status' => 'paid',
+                'paid_at' => now(),
+                'transaction_reference' => $transactionRef,
+            ]);
+
+            $this->walletService->moveApprovedToPaid($commission->promoter_id, (float) $commission->amount);
+
+            return $commission->fresh();
+        });
     }
 
     /**
