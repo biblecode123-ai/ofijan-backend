@@ -356,16 +356,23 @@ class AuthController extends BaseController
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
-        $user->update(array_merge(
-            $request->only([
-                'name', 'email', 'telegram_username',
-                'phone_number', 'gender',
-            ]),
-            [
-                'department_id' => $this->resolveDepartmentId($request),
-                'university_id' => $this->resolveUniversityId($request),
-            ]
-        ));
+        $profileData = $request->only([
+            'name', 'email', 'telegram_username',
+            'phone_number', 'gender',
+        ]);
+
+        // Do not erase existing academic affiliations when a client updates
+        // an unrelated profile field. Resolve/clear an affiliation only when
+        // its ID or name was explicitly included in this request.
+        if ($request->exists('department_id') || $request->exists('department_name') || $request->exists('department')) {
+            $profileData['department_id'] = $this->resolveDepartmentId($request);
+        }
+
+        if ($request->exists('university_id') || $request->exists('university_name') || $request->exists('university')) {
+            $profileData['university_id'] = $this->resolveUniversityId($request);
+        }
+
+        $user->update($profileData);
 
         $this->syncExamPreferences($request, $user);
 
