@@ -309,6 +309,23 @@ class AffiliateAuthorizationTest extends TestCase
     }
 
     /** @test */
+    public function pending_and_suspended_promoters_cannot_access_promoter_endpoints()
+    {
+        foreach (['pending', 'suspended', 'rejected'] as $status) {
+            $user = User::factory()->student()->create();
+            AffiliatePromoter::factory()->create([
+                'user_id' => $user->id,
+                'status' => $status,
+            ]);
+
+            $response = $this->actingAs($user, 'sanctum')
+                ->getJson('/api/v1/affiliate/dashboard');
+
+            $response->assertStatus(404);
+        }
+    }
+
+    /** @test */
     public function any_authenticated_user_can_submit_application()
     {
         $response = $this->actingAs($this->student, 'sanctum')
