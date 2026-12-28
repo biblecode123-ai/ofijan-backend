@@ -51,7 +51,12 @@ class AffiliatePromoterPolicy
         return $user->hasRole('admin');
     }
 
-    public function restore(User $user): bool
+    public function restore(User $user, AffiliatePromoter $promoter): bool
+    {
+        return $user->hasRole('admin');
+    }
+
+    public function forceDelete(User $user, AffiliatePromoter $promoter): bool
     {
         return $user->hasRole('admin');
     }
