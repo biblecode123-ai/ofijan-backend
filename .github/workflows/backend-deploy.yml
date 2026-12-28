@@ -45,18 +45,21 @@ jobs:
           CPANEL_USERNAME: ${{ secrets.CPANEL_USERNAME }}
           CPANEL_PORT: ${{ secrets.CPANEL_PORT }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
           : "${CPANEL_HOST:?Missing CPANEL_HOST}"
           : "${CPANEL_USERNAME:?Missing CPANEL_USERNAME}"
           : "${DEPLOY_PATH:?Missing DEPLOY_PATH}"
+          : "${DEPLOY_SHA:?Missing tested CI commit SHA}"
+          [[ "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid deployment SHA"; exit 1; }
           CPANEL_PORT="${CPANEL_PORT:-22}"
 
           ssh -p "$CPANEL_PORT" \
             -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
             "$CPANEL_USERNAME@$CPANEL_HOST" \
-            "DEPLOY_PATH='$DEPLOY_PATH' bash -s" <<'REMOTE'
+            "DEPLOY_PATH='$DEPLOY_PATH' DEPLOY_SHA='$DEPLOY_SHA' bash -s" <<'REMOTE'
           set -euo pipefail
 
           cd "$DEPLOY_PATH"
@@ -87,8 +90,13 @@ jobs:
           fi
 
           previous="$(git rev-parse HEAD)"
-          git fetch origin main
+          git fetch origin "$DEPLOY_SHA"
           git merge --ff-only FETCH_HEAD
+          deployed="$(git rev-parse HEAD)"
+          [ "$deployed" = "$DEPLOY_SHA" ] || {
+            echo "Fetched commit does not match the commit that passed CI"
+            exit 1
+          }
 
           rollback() {
             echo "Deployment command failed; rolling code back to $previous"
