@@ -190,7 +190,7 @@ class AffiliateCommissionWalletFlowTest extends TestCase
         ]);
 
         // Exercise the production workflow; direct model inserts bypass wallet crediting.
-        $commission = app(\\App\\Services\\Affiliate\\CommissionService::class)
+        $commission = app(\App\Services\Affiliate\CommissionService::class)
             ->createFromPremiumPayment($payment, (string) $this->promoter->id);
 
         $this->assertDatabaseHas('affiliate_premium_commissions', [
