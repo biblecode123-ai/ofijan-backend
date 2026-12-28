@@ -392,6 +392,72 @@ class ExamAttemptController extends BaseController
 
         $exam = Exam::findOrFail($attempt->exam_id);
 
+        // Validate the complete submitted payload before grading or persisting
+        // anything. The final-submit endpoint must enforce the same exam,
+        // Premium subset, and option/question relationship as autosave.
+        $submittedAnswers = collect($request->input('answers', []))->values();
+        $examQuestionIds = DB::table('exam_questions')
+            ->where('exam_id', $attempt->exam_id)
+            ->pluck('question_id')
+            ->map(fn ($questionId) => (int) $questionId)
+            ->all();
+        $examQuestionLookup = array_flip($examQuestionIds);
+
+        $invalidQuestionIds = $submittedAnswers
+            ->pluck('question_id')
+            ->map(fn ($questionId) => (int) $questionId)
+            ->filter(fn ($questionId) => ! isset($examQuestionLookup[$questionId]))
+            ->unique()
+            ->values();
+
+        if ($invalidQuestionIds->isNotEmpty()) {
+            return response()->json([
+                'message' => 'Some submitted questions do not belong to this exam.',
+                'invalid_question_ids' => $invalidQuestionIds,
+            ], 422);
+        }
+
+        $allowedQuestionIds = $attempt->access_question_ids;
+        if (is_array($allowedQuestionIds) && count($allowedQuestionIds) > 0) {
+            $allowedLookup = array_flip(array_map('intval', $allowedQuestionIds));
+            $lockedQuestionIds = $submittedAnswers
+                ->pluck('question_id')
+                ->map(fn ($questionId) => (int) $questionId)
+                ->filter(fn ($questionId) => ! isset($allowedLookup[$questionId]))
+                ->unique()
+                ->values();
+
+            if ($lockedQuestionIds->isNotEmpty()) {
+                return response()->json([
+                    'message' => 'Some submitted questions are locked for this attempt.',
+                    'locked_question_ids' => $lockedQuestionIds,
+                ], 403);
+            }
+        }
+
+        $submittedOptions = $submittedAnswers
+            ->filter(fn ($answer) => ! empty($answer['selected_option_id']))
+            ->values();
+
+        if ($submittedOptions->isNotEmpty()) {
+            $optionQuestionIds = DB::table('question_options')
+                ->whereIn('id', $submittedOptions->pluck('selected_option_id')->unique())
+                ->pluck('question_id', 'id');
+
+            $mismatchedOptionIds = $submittedOptions
+                ->filter(fn ($answer) => (int) $optionQuestionIds->get((int) $answer['selected_option_id']) !== (int) $answer['question_id'])
+                ->pluck('selected_option_id')
+                ->unique()
+                ->values();
+
+            if ($mismatchedOptionIds->isNotEmpty()) {
+                return response()->json([
+                    'message' => 'One or more selected options do not belong to their questions.',
+                    'invalid_option_ids' => $mismatchedOptionIds,
+                ], 422);
+            }
+        }
+
         // ── ACCESS: the attempt must still be allowed under the CURRENT rules
         // (the same decision that capped it at start).
         $access = \App\Services\Exam\ExamAccessService::decideFor($request->user(), $exam);
