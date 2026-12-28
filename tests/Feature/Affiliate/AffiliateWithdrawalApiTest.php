@@ -90,6 +90,27 @@ class AffiliateWithdrawalApiTest extends TestCase
     }
 
     /** @test */
+    public function admin_cannot_mark_withdrawal_paid_without_a_payment_reference()
+    {
+        $withdrawal = AffiliateWithdrawal::create([
+            'promoter_id' => $this->promoter->id,
+            'transaction_reference' => 'TEST-WTH-' . uniqid(),
+            'amount' => 100.00,
+            'fee' => 0,
+            'net_amount' => 100.00,
+            'payment_method' => 'telebirr',
+            'status' => 'approved',
+        ]);
+
+        $response = $this->actingAs($this->admin, 'sanctum')
+            ->postJson("/api/v1/admin/affiliate/withdrawals/{$withdrawal->id}/mark-paid");
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors('transaction_reference');
+        $this->assertEquals('approved', $withdrawal->fresh()->status);
+    }
+
+    /** @test */
     public function admin_can_reject_withdrawal()
     {
         $withdrawal = AffiliateWithdrawal::create([
