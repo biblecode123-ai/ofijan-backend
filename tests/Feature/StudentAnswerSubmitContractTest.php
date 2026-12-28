@@ -223,6 +223,20 @@ class StudentAnswerSubmitContractTest extends TestCase
                 'selected_option_id' => $wrongId, // wrong option of Q1 is not an option of Q2
             ]);
 
+        $secondQuestionId = array_keys($correctIds)[1];
+        $wrongIdForSecondQuestion = collect($optionsByQuestion[$secondQuestionId])
+            ->first(fn ($id) => $id !== $correctIds[$secondQuestionId]);
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson($this->submitUrl($attempt->id), [
+                'attempt_id' => $attempt->id,
+                'question_id' => $secondQuestionId,
+                'answer_text' => 'y',
+                'selected_option_id' => $wrongIdForSecondQuestion,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.feedback.is_correct', false);
+
         $rows = StudentAnswer::where('attempt_id', $attempt->id)->orderBy('id')->get();
         $this->assertSame(2, $rows->count());
         // The per-answer endpoint awards questions.points (the completion
@@ -259,6 +273,47 @@ class StudentAnswerSubmitContractTest extends TestCase
                 'answer_text' => 'late',
             ])
             ->assertStatus(422);
+    }
+
+    public function test_rejects_option_id_that_belongs_to_another_question(): void
+    {
+        [$student, $attempt, $correctIds] = $this->studyAttempt();
+        $questionIds = array_keys($correctIds);
+        $firstQuestionId = $questionIds[0];
+        $secondQuestionId = $questionIds[1];
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson($this->submitUrl($attempt->id), [
+                'attempt_id' => $attempt->id,
+                'question_id' => $secondQuestionId,
+                'selected_option_id' => $correctIds[$firstQuestionId],
+            ])
+            ->assertStatus(422);
+
+        $this->assertDatabaseMissing('student_answers', [
+            'attempt_id' => $attempt->id,
+            'question_id' => $secondQuestionId,
+        ]);
+    }
+
+    public function test_explicitly_empty_question_access_list_denies_all_answers(): void
+    {
+        [$student, $attempt, $correctIds] = $this->studyAttempt();
+        $questionId = array_key_first($correctIds);
+        $attempt->forceFill(['access_question_ids' => []])->save();
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson($this->submitUrl($attempt->id), [
+                'attempt_id' => $attempt->id,
+                'question_id' => $questionId,
+                'selected_option_id' => $correctIds[$questionId],
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('student_answers', [
+            'attempt_id' => $attempt->id,
+            'question_id' => $questionId,
+        ]);
     }
 
     public function test_essay_submission_is_saved_as_ungraded_not_incorrect(): void
