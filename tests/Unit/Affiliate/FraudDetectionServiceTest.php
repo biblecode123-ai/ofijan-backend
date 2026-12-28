@@ -239,7 +239,7 @@ class FraudDetectionServiceTest extends TestCase
     public function admin_can_resolve_fraud_log()
     {
         $promoter = AffiliatePromoter::factory()->create();
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->admin()->create();
 
         $log = AffiliateFraudLog::create([
             'promoter_id' => $promoter->id,
@@ -265,7 +265,7 @@ class FraudDetectionServiceTest extends TestCase
     public function admin_can_filter_fraud_logs_by_status()
     {
         $promoter = AffiliatePromoter::factory()->create();
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->admin()->create();
 
         AffiliateFraudLog::create([
             'promoter_id' => $promoter->id,
@@ -289,7 +289,7 @@ class FraudDetectionServiceTest extends TestCase
     public function admin_can_filter_fraud_logs_by_severity()
     {
         $promoter = AffiliatePromoter::factory()->create();
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->admin()->create();
 
         AffiliateFraudLog::create([
             'promoter_id' => $promoter->id,
