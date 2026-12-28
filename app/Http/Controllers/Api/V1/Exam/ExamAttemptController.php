@@ -386,8 +386,15 @@ class ExamAttemptController extends BaseController
         }
 
         $userId = $request->user()->id; // never trust a client-sent user_id
-        if ($attempt->user_id != $userId) {
+        if ((int) $attempt->user_id !== (int) $userId) {
             return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        if (! in_array($attempt->status, ['started', 'in_progress'], true)) {
+            return response()->json([
+                'message' => 'This exam attempt is not active and cannot be submitted.',
+                'status' => $attempt->status,
+            ], 423);
         }
 
         $exam = Exam::findOrFail($attempt->exam_id);
