@@ -1,11 +1,11 @@
 <?php
 
-namespace Database\\Factories\\Affiliate;
+namespace Database\Factories\Affiliate;
 
-use App\\Models\\Affiliate\\AffiliatePromoter;
-use App\\Models\\User;
-use Illuminate\\Database\\Eloquent\\Factories\\Factory;
-use Illuminate\\Support\\Str;
+use App\Models\Affiliate\AffiliatePromoter;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 class AffiliatePromoterFactory extends Factory
 {
@@ -15,7 +15,6 @@ class AffiliatePromoterFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            // Keep factory attributes aligned with the production migration.
             'promoter_code' => 'OFJ-' . strtoupper(Str::random(6)),
             'status' => 'active',
             'payment_email' => $this->faker->optional()->email(),
@@ -32,11 +31,11 @@ class AffiliatePromoterFactory extends Factory
 
     public function suspended(): static
     {
-        return $this->state(fn (array $attrs) => ['status' => 'suspended']);
+        return $this->state(fn (array $attributes) => ['status' => 'suspended']);
     }
 
     public function inactive(): static
     {
-        return $this->state(fn (array $attrs) => ['status' => 'inactive']);
+        return $this->state(fn (array $attributes) => ['status' => 'inactive']);
     }
 }
