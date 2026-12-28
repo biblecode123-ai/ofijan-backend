@@ -5,7 +5,6 @@ namespace Tests\Feature\Affiliate;
 use App\Models\Affiliate\AffiliateAdRevenue;
 use App\Models\Affiliate\AffiliateCommission;
 use App\Models\Affiliate\AffiliatePromoter;
-use App\Models\Affiliate\AffiliatePremiumCommission;
 use App\Models\Affiliate\AffiliateSetting;
 use App\Models\Plan;
 use App\Models\SubscriptionPayment;
