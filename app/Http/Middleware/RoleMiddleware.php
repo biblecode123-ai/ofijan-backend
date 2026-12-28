@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class RoleMiddleware
 {
@@ -18,13 +17,16 @@ class RoleMiddleware
     public function handle(Request $request, Closure $next, $roles)
     {
         try {
-            if (! Auth::check()) {
+            // Read the user resolved by the route's authentication middleware.
+            // Auth::check() uses the default guard (often `web`) and can reject
+            // valid Sanctum API requests even after auth:sanctum has succeeded.
+            $user = $request->user();
+
+            if (! $user) {
                 return response()->json([
                     'message' => 'Unauthenticated. Please login to access this resource.',
                 ], 401);
             }
-
-            $user = Auth::user();
 
             // Split comma-separated roles into an array
             $allowedRoles = array_map('trim', explode(',', $roles));
