@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\SubscriptionPaymentService;
 use App\Services\TelegramService;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class PaymentService
 {
@@ -47,17 +48,26 @@ class PaymentService
         $paymentMethod = $data['payment_method'] ?? 'Manual';
 
         $path = $screenshotFile->store('payments/proofs', 'public');
+        if (!is_string($path) || $path === '') {
+            throw new \\RuntimeException('The payment receipt could not be stored.');
+        }
 
         // Delegate the whole reuse-or-create flow (row lock + partial unique
         // index) to the shared service instead of a blind insert, so this
         // surface can never bypass the duplicate-open invariant either.
-        $payment = $this->subscriptionPaymentService->submitPaymentProof($user, [
-            'plan_id'        => $data['plan_id'],
-            'amount'         => $data['amount'],
-            'transaction_id' => $transactionId,
-            'payment_method' => $paymentMethod,
-            'notes'          => $data['notes'] ?? null,
-        ], $path);
+        try {
+            $payment = $this->subscriptionPaymentService->submitPaymentProof($user, [
+                'plan_id'        => $data['plan_id'],
+                'amount'         => $data['amount'],
+                'transaction_id' => $transactionId,
+                'payment_method' => $paymentMethod,
+                'notes'          => $data['notes'] ?? null,
+            ], $path);
+        } catch (\\Throwable $e) {
+            // The DB transaction cannot roll back a public-disk upload.
+            Storage::disk('public')->delete($path);
+            throw $e;
+        }
 
         try {
             $this->telegramService->notifyAdmins(
