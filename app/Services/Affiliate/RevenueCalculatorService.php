@@ -40,25 +40,32 @@ class RevenueCalculatorService
                 $estimatedRevenue = $engagement->page_views * ($rpm / 1000);
                 $commissionAmount = $estimatedRevenue * ($commissionRate / 100);
 
-                $adRevenue = AffiliateAdRevenue::create([
-                    'user_id' => $engagement->user_id,
-                    'promoter_id' => $engagement->promoter_id,
-                    'revenue_date' => $date,
-                    'page_views' => $engagement->page_views,
-                    'rpm' => $rpm,
-                    'estimated_revenue' => round($estimatedRevenue, 2),
-                    'commission_rate' => $commissionRate,
-                    'commission_amount' => round($commissionAmount, 2),
-                    'currency' => 'ETB',
-                ]);
+                // The database unique key (promoter, user, date) is the source
+                // of truth for retries. Re-running this job should not be an error.
+                $adRevenue = AffiliateAdRevenue::firstOrCreate(
+                    [
+                        'promoter_id' => $engagement->promoter_id,
+                        'user_id' => $engagement->user_id,
+                        'revenue_date' => $dateStr,
+                    ],
+                    [
+                        'page_views' => $engagement->page_views,
+                        'rpm' => $rpm,
+                        'estimated_revenue' => round($estimatedRevenue, 2),
+                        'commission_rate' => $commissionRate,
+                        'commission_amount' => round($commissionAmount, 2),
+                        'currency' => 'ETB',
+                    ]
+                );
 
-                // Create commission record
+                // Idempotent and self-healing if a previous attempt created the
+                // revenue row but failed before its commission was recorded.
                 $this->commissionService->createFromAdRevenue($adRevenue);
 
-                // Dispatch event for listeners
-                AdRevenueCalculated::dispatch($adRevenue);
-
-                $results['calculated']++;
+                if ($adRevenue->wasRecentlyCreated) {
+                    AdRevenueCalculated::dispatch($adRevenue);
+                    $results['calculated']++;
+                }
             } catch (\Exception $e) {
                 $results['errors']++;
                 Log::error('Failed to calculate ad revenue', [
