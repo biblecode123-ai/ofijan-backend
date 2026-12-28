@@ -80,7 +80,6 @@ class UserResource extends JsonResource
             'subscription_plan' => $activeSubscription?->plan?->name ?? 'free',
             'premium_expires_at' => $premiumExpiresAt,
             'telegram_username' => $this->telegram_username,
-            'telegram_chat_id' => $this->telegram_chat_id,
 
             // Email verification status (soft intro: surfaced, not enforced).
             'email_verified' => $this->hasVerifiedEmail(),
