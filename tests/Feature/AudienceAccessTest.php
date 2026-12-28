@@ -57,6 +57,7 @@ class AudienceAccessTest extends TestCase
             Subscription::create([
                 'user_id' => $user->id,
                 'plan_id' => $planModel->id,
+                'department_id' => $this->ownDepartment->id,
                 'start_date' => now()->subDays(10),
                 'end_date' => $expired ? now()->subDay() : now()->addMonths(11),
                 'status' => 'active',
