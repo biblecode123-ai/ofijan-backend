@@ -61,6 +61,17 @@ class ReferralService
     }
 
     /**
+     * Increment click tracking for a referral link identified by its ID.
+     *
+     * This is useful for callers that only have the persisted link ID.
+     */
+    public function incrementClicks(string $linkId): void
+    {
+        $link = AffiliateReferralLink::findOrFail($linkId);
+        $this->recordClick($link);
+    }
+
+    /**
      * Record a click on a referral link.
      */
     public function recordClick(AffiliateReferralLink $link): void
