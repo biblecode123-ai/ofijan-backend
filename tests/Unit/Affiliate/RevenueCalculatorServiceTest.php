@@ -238,4 +238,34 @@ class RevenueCalculatorServiceTest extends TestCase
         $this->assertEquals(1.25, $wallet->pending_balance);
         $this->assertEquals(1.25, $wallet->lifetime_earnings);
     }
+
+    /** @test */
+    public function rerunning_daily_revenue_calculation_does_not_duplicate_commission_or_wallet_credit()
+    {
+        $promoter = AffiliatePromoter::factory()->create();
+        $user = User::factory()->create();
+
+        AffiliateUserEngagement::create([
+            'promoter_id' => $promoter->id,
+            'user_id' => $user->id,
+            'engagement_date' => Carbon::yesterday()->format('Y-m-d'),
+            'page_views' => 1000,
+            'study_minutes' => 60,
+            'sessions' => 3,
+            'engagement_score' => 75,
+        ]);
+
+        $firstRun = $this->revenueService->calculateDaily();
+        $secondRun = $this->revenueService->calculateDaily();
+
+        $this->assertSame(1, $firstRun['calculated']);
+        $this->assertSame(0, $firstRun['errors']);
+        $this->assertSame(0, $secondRun['calculated']);
+        $this->assertSame(0, $secondRun['errors']);
+        $this->assertDatabaseCount('affiliate_ad_revenues', 1);
+        $this->assertDatabaseCount('affiliate_commissions', 1);
+        $this->assertEquals(1.25, $promoter->wallet->fresh()->pending_balance);
+        $this->assertEquals(1.25, $promoter->wallet->fresh()->lifetime_earnings);
+    }
+
 }
