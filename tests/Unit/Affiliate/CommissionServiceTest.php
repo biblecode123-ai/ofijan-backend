@@ -107,8 +107,9 @@ class CommissionServiceTest extends TestCase
             'type' => 'ad', 'amount' => 75.00, 'commission_rate' => 50,
             'currency' => 'ETB', 'status' => 'pending',
             'description' => '10 day old commission',
-            'created_at' => now()->subDays(10),
         ]);
+        // created_at is guarded by the model, so set it explicitly for this test.
+        $commission->forceFill(['created_at' => now()->subDays(10)])->save();
 
         $count = $this->commissionService->releasePending();
 
