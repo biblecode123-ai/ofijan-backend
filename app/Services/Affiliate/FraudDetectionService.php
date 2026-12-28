@@ -170,7 +170,7 @@ class FraudDetectionService
         $riskScore = 0;
 
         // A missing IP must not group unrelated clicks into one "shared IP" signal.
-        if (!empty($click->ip_address)) {
+        if (!empty($click->ip_address) && !in_array($click->ip_address, ['127.0.0.1', '::1'], true)) {
             $sameIpClicks = AffiliateClick::query()
                 ->where('ip_address', $click->ip_address)
                 ->where('clicked_at', '>=', now()->subHour())
