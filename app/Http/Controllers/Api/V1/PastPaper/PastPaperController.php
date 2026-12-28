@@ -157,7 +157,9 @@ class PastPaperController extends BaseController
     {
         if ($free) {
             // Free images are copied to the public disk: cacheable, crawlable, no PHP per request.
-            return Storage::disk('public')->url($img->path);
+            // asset() uses the API's own address, like question images do. The disk URL
+            // uses APP_URL, which may be the website, where these files do not exist.
+            return asset('storage/' . $img->path);
         }
         return URL::temporarySignedRoute('past-papers.image', now()->addMinutes(self::SIGNED_TTL), ['image' => $img->id]);
     }
