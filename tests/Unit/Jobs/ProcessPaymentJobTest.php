@@ -105,4 +105,51 @@ class ProcessPaymentJobTest extends TestCase
             $this->assertNull($payment->fresh()->paid_at);
         }
     }
+
+    public function test_job_cannot_substitute_another_transaction_reference(): void
+    {
+        config([
+            'services.paystack.secret_key' => 'test-secret',
+            'services.paystack.api_url' => 'https://api.paystack.co',
+        ]);
+
+        $payment = $this->createPendingPayment();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('does not match the payment record');
+
+        (new ProcessPaymentJob($payment->id, 'paystack', 'SOMEONE-ELSES-REFERENCE'))->handle();
+    }
+
+    public function test_paystack_pending_status_is_not_marked_as_failed(): void
+    {
+        config([
+            'services.paystack.secret_key' => 'test-secret',
+            'services.paystack.api_url' => 'https://api.paystack.co',
+        ]);
+
+        $payment = $this->createPendingPayment();
+
+        Http::fake([
+            'https://api.paystack.co/transaction/verify/OFJ-TEST-REFERENCE' => Http::response([
+                'status' => true,
+                'data' => [
+                    'status' => 'pending',
+                    'reference' => 'OFJ-TEST-REFERENCE',
+                    'amount' => 20000,
+                    'currency' => 'ETB',
+                ],
+            ], 200),
+        ]);
+
+        try {
+            (new ProcessPaymentJob($payment->id, 'paystack'))->handle();
+            $this->fail('An unsettled payment should be retried, not finalized.');
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString('not returned a final successful', $exception->getMessage());
+        }
+
+        $this->assertSame('pending', $payment->fresh()->payment_status);
+    }
+
 }
