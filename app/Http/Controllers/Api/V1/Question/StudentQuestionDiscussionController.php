@@ -309,7 +309,7 @@ class StudentQuestionDiscussionController extends BaseController
             // releases could leave the enum mode column at its 'test' default
             // even when the FK correctly identified a Study attempt.
             $mode = Exam::normalizeModeName($attempt->examMode?->name ?: $attempt->mode);
-            if (in_array($mode, ['test', 'real_state'], true)) {
+            if (in_array($mode, ['test', 'real_exam', 'real_state'], true)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Question discussions unlock after you submit this test.',
