@@ -62,49 +62,24 @@ class QuestionDiscussionApiTest extends TestCase
 
     private function question(): Question
     {
-        $creator = $this->admin();
-        $id = DB::table('questions')->insertGetId([
+        return Question::factory()->create([
             'question_text' => 'Which option correctly describes the concept?',
-            'question_type' => 'multiple_choice',
-            'created_by' => $creator->id,
-            'approved' => 1,
-            'created_at' => now(),
-            'updated_at' => now(),
+            'approved' => true,
         ]);
-
-        return Question::query()->findOrFail($id);
     }
 
     private function examWithQuestion(Question $question): int
     {
-        $creator = $this->admin();
-        $categoryId = DB::table('exam_categories')->insertGetId([
-            'name' => 'Discussion Test Category',
-            'slug' => 'discussion-test-' . uniqid(),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-        $examId = DB::table('exams')->insertGetId([
-            'exam_title' => 'Discussion Test Exam',
-            'category_id' => $categoryId,
-            'total_time' => 60,
-            'passing_percentage' => 50,
-            'is_active' => 1,
+        $exam = Exam::factory()->create([
+            'is_premium' => false,
             'audience' => 'public',
-            'created_by' => $creator->id,
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
-        DB::table('exam_questions')->insert([
-            'exam_id' => $examId,
-            'question_id' => $question->id,
+        $exam->questions()->attach($question->id, [
             'order_number' => 1,
             'points' => 1,
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
-        return (int) $examId;
+        return (int) $exam->id;
     }
 
     public function test_any_authenticated_student_can_read_and_contribute_without_an_exam_attempt(): void
@@ -192,22 +167,21 @@ class QuestionDiscussionApiTest extends TestCase
         $question = $this->question();
         $student = $this->student();
         $examId = $this->examWithQuestion($question);
-        $modeId = DB::table('exam_modes')->where('name', 'test')->value('id');
-        if (! $modeId) {
-            $modeId = DB::table('exam_modes')->insertGetId([
-                'name' => 'test',
-                'description' => 'Test mode',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
+        $mode = ExamMode::firstOrCreate(
+            ['name' => 'test'],
+            ['description' => 'Test mode']
+        );
 
-        $attempt = ExamAttempt::create([
+        $attempt = ExamAttempt::factory()->create([
             'user_id' => $student->id,
             'exam_id' => $examId,
-            'exam_mode_id' => $modeId,
+            'exam_mode_id' => $mode->id,
+            'mode' => 'test',
             'status' => 'started',
+            'attempt_status' => 'active',
             'start_time' => now(),
+            'end_time' => null,
+            'completed_at' => null,
         ]);
 
         $this->actingAs($student, 'sanctum')
