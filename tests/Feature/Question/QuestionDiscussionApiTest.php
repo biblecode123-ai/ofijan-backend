@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Question;
 
+use App\Models\Exam;
 use App\Models\ExamAttempt;
+use App\Models\ExamMode;
 use App\Models\Question;
 use App\Models\QuestionDiscussion;
 use App\Models\User;
