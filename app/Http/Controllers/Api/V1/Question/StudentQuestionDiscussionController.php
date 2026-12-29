@@ -36,7 +36,7 @@ class StudentQuestionDiscussionController extends BaseController
         }
 
         $sort = $request->query('sort', 'helpful');
-        $query = QuestionDiscussion::query()
+        $query = QuestionDiscussion::withTrashed()
             ->with('user:id,name,avatar')
             ->withCount(['votes', 'replies'])
             ->where('question_id', $questionId)
@@ -76,7 +76,7 @@ class StudentQuestionDiscussionController extends BaseController
 
     public function replies(Request $request, int $discussionId): JsonResponse
     {
-        $parent = QuestionDiscussion::query()->whereNull('parent_id')->findOrFail($discussionId);
+        $parent = QuestionDiscussion::withTrashed()->whereNull('parent_id')->findOrFail($discussionId);
         if ($parent->status !== 'published') {
             return response()->json(['success' => false, 'message' => 'Discussion not found.'], 404);
         }
