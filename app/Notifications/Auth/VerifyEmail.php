@@ -43,7 +43,7 @@ class VerifyEmail extends Notification implements ShouldQueue
             'auth.email.verify',
             Carbon::now()->addMinutes(Config::get('auth.verification.expire', 60)),
             [
-                'id' => $appId,
+                'userId' => $appId,
                 'hash' => $hash,
             ]
         );
@@ -53,9 +53,15 @@ class VerifyEmail extends Notification implements ShouldQueue
         // the signed API endpoint itself — no web session involved.
         $frontend = rtrim((string) config('app.frontend_url'), '/');
         if ($frontend !== '') {
-            $query = parse_url($apiUrl, PHP_URL_QUERY) ?? '';
+            $queryString = parse_url($apiUrl, PHP_URL_QUERY) ?? '';
+            parse_str($queryString, $query);
+            // The SPA expects id/hash in its query string, while the signed
+            // API route binds userId/hash in the path. Keep the original
+            // expires/signature values and append the SPA-only identifiers.
+            $query['id'] = $appId;
+            $query['hash'] = $hash;
 
-            return $frontend.'/verify-email'.($query !== '' ? "?{$query}" : '');
+            return $frontend.'/verify-email?'.http_build_query($query);
         }
 
         return $apiUrl;
