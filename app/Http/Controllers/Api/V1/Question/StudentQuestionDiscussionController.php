@@ -156,7 +156,7 @@ class StudentQuestionDiscussionController extends BaseController
         }
 
         $validator = Validator::make($request->all(), [
-            'body' => 'required|string|min:2|max:3000',
+            'body' => 'required|string|min:2|max:3000|regex:/\\S/',
             'category' => 'nullable|in:' . implode(',', self::CATEGORIES),
         ]);
         if ($validator->fails()) {
