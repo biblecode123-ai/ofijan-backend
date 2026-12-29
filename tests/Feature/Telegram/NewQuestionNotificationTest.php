@@ -37,16 +37,6 @@ class NewQuestionNotificationTest extends TestCase
     use RefreshDatabase;
     use SeedsReferenceData;
 
-    protected function refreshDatabase(): void
-    {
-        if (env('BI_SKIP_MIGRATE')) {
-            $db = $this->app->make('db');
-            $db->connection()->beginTransaction();
-            $this->beforeApplicationDestroyed(fn () => $db->connection()->rollBack());
-            return;
-        }
-        parent::refreshDatabase();
-    }
 
     protected NewQuestionNotificationService $service;
 

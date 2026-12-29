@@ -12,7 +12,9 @@ class TelegramDailyPostQuestion extends Model
     protected $fillable = [
         'telegram_daily_post_id',
         'question_id',
+        'question_revision_id',
         'question_order',
+        'mode',
         'sent_at',
         'telegram_message_id',
     ];

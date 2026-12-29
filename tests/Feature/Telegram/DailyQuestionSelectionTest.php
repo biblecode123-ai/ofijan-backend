@@ -9,6 +9,7 @@ use App\Models\QuestionOption;
 use App\Models\TelegramDailyPost;
 use App\Models\TelegramDailyPostQuestion;
 use App\Services\Telegram\DailyQuestionSelectionService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Telegram\Concerns\SeedsReferenceData;
@@ -28,18 +29,9 @@ use Tests\TestCase;
  */
 class DailyQuestionSelectionTest extends TestCase
 {
+    use RefreshDatabase;
     use SeedsReferenceData;
 
-    protected function refreshDatabase(): void
-    {
-        if (env('BI_SKIP_MIGRATE')) {
-            $db = $this->app->make('db');
-            $db->connection()->beginTransaction();
-            $this->beforeApplicationDestroyed(fn () => $db->connection()->rollBack());
-            return;
-        }
-        parent::refreshDatabase();
-    }
 
     protected Department $department;
     protected Department $otherDepartment;
@@ -71,7 +63,8 @@ class DailyQuestionSelectionTest extends TestCase
         $topic = \App\Models\Topic::create(['topic_name' => 'Topic '.uniqid(), 'chapter_id' => $chapter->id]);
 
         $question = Question::factory()->create(['topic_id' => $topic->id, 'approved' => $approved]);
-        QuestionOption::factory()->count(4)->create(['question_id' => $question->id]);
+        QuestionOption::factory()->count(3)->create(['question_id' => $question->id, 'is_correct' => false]);
+        QuestionOption::factory()->create(['question_id' => $question->id, 'is_correct' => true]);
 
         return $question;
     }

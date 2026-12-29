@@ -34,6 +34,18 @@ class DailyQuestionSelectionService
         $this->recentDays = max(1, $recentDays ?? (int) config('services.telegram.daily_quiz_recent_days', 7));
     }
 
+    /**
+     * Questions that can be shown whole and marked: at least two options, one
+     * right answer, and no picture or passage, which a poll cannot show.
+     */
+    private function onlyComplete($query): void
+    {
+        $query->has('options', '>=', 2)
+            ->whereHas('options', fn ($o) => $o->where('is_correct', true), '=', 1)
+            ->whereNull('questions.passage_id')
+            ->where(fn ($q) => $q->whereNull('questions.question_image')->orWhere('questions.question_image', ''));
+    }
+
     public function selectQuestions($department, int $count, string $selectionMode = 'blueprint'): Collection
     {
         $cutoff = Carbon::now($department->telegramSetting->timezone ?? config('app.timezone'))
@@ -56,6 +68,7 @@ class DailyQuestionSelectionService
             ->select('questions.*')
             ->whereHas('topic.chapter.course.departments', fn ($d) => $d->where('departments.id', $deptId))
             ->where('approved', true)
+            ->tap(fn ($q) => $this->onlyComplete($q))
             ->when($recentlySent->isNotEmpty(), fn ($q) => $q->whereNotIn('questions.id', $recentlySent->all()));
 
         // Rotation: questions this department has NEVER received come first.
@@ -101,6 +114,7 @@ class DailyQuestionSelectionService
                 ->select('questions.*')
                 ->whereHas('topic.chapter.course.departments', fn ($d) => $d->where('departments.id', $deptId))
                 ->where('approved', true)
+                ->tap(fn ($q) => $this->onlyComplete($q))
                 ->whereIn('questions.id', $recentlySent->all())
                 ->whereNotIn('questions.id', $existing ?: [0])
                 ->get()

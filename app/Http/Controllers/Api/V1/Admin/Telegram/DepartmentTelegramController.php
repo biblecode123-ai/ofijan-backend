@@ -85,7 +85,12 @@ class DepartmentTelegramController extends Controller
             return response()->json(['error' => 'No eligible questions found'], 404);
         }
 
+        // Take today's slot when it is free, so the schedule does not send a second batch.
+        $today = now($setting->timezone ?: 'Africa/Addis_Ababa')->toDateString();
+        $slotFree = ! TelegramDailyPost::where('department_id', $department->id)->where('scheduled_date', $today)->exists();
+
         $post = TelegramDailyPost::create([
+            'scheduled_date' => $slotFree ? $today : null,
             'department_id' => $department->id,
             'telegram_setting_id' => $setting->id,
             'chat_id' => $setting->chat_id,
@@ -98,6 +103,7 @@ class DepartmentTelegramController extends Controller
             TelegramDailyPostQuestion::create([
                 'telegram_daily_post_id' => $post->id,
                 'question_id' => $question->id,
+                'question_revision_id' => $question->current_revision_id,
                 'question_order' => $index + 1,
             ]);
         }

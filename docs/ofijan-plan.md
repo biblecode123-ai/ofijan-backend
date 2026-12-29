@@ -11,8 +11,8 @@
 **One calculation source:** the valid-attempt rules of `StudentLearningInsightsService`, shared with every other service.
 
 ## Valid attempts (one rule everywhere)
-Counted: a graded answer to an approved, answerable question, from a finished exam attempt, a study quiz, or an accepted bot challenge answer by a linked student. Latest answer per question for mastery; first for difficulty.
-Not counted: unanswered, ungraded, deleted, view-only, unfinished attempts, late or invalid challenge answers. Standalone quiz questions have no course or topic, so they count as activity, not mastery.
+Counted: a graded answer to an approved, answerable question, from an exam, a study quiz, or an accepted bot challenge answer by a linked student. Latest answer per question for mastery; first for difficulty.
+Not counted: skipped, ungraded, deleted, view-only, late or invalid challenge answers. Standalone quiz questions have no course or topic, so they count as activity, not mastery.
 
 ## Work packages
 1. **Safety:** webhook, send guard, switches with audit log, link codes, admin-only reminder job, working Telegram tests.
@@ -37,4 +37,6 @@ All additive with a `down()`. Take a database backup first; roll back with `php 
 5. Department calendar, holidays, daily minimum.
 6. `MasteryEngineService`: rename it "study score", or replace it?
 7. Free and premium matrix.
-8. How long to keep Telegram answers and reports, and what happens on account deletion.
+8. Readiness on the live performance page counts a course with 1 to 9 answers by its accuracy. The new rule says it should add 0. Not changed, because it would lower scores students see today.
+9. Which scheduler posts the daily quiz today: Laravel or the CMS? The other one must be stopped.
+10. How long to keep Telegram answers and reports, and what happens on account deletion.

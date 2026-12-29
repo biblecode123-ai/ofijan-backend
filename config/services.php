@@ -60,6 +60,11 @@ return [
         'bot_username' => env('TELEGRAM_BOT_USERNAME', 'ofijandailyquiz_bot'),
         'api_base_url' => env('TELEGRAM_API_BASE_URL', 'https://api.telegram.org'),
         'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
+        // Address Telegram posts updates to. Must be this backend, not the website.
+        'webhook_url' => env('TELEGRAM_WEBHOOK_URL'),
+
+        // Outside production, only these chats (comma separated) can receive messages.
+        'test_chat_ids' => env('TELEGRAM_TEST_CHAT_IDS', ''),
 
         // Login Widget payload freshness (replay window) in seconds.
         'auth_max_age_seconds' => env('TELEGRAM_AUTH_MAX_AGE_SECONDS', 86400),

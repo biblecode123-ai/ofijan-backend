@@ -48,6 +48,7 @@ require __DIR__ . '/v1/delta-sync.php';
 require __DIR__ . '/v1/telegram.php';
 require __DIR__ . '/v1/admin-telegram.php';
 require __DIR__ . '/v1/admin-insights.php';
+require __DIR__ . '/v1/admin-switches.php';
 require __DIR__ . '/v1/template.php';
 require __DIR__ . '/v1/ad.php';
 require __DIR__ . '/v1/tutorial-package.php';

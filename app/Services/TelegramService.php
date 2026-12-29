@@ -8,6 +8,9 @@ use App\Models\ExamAttempt;
 use App\Models\ExamQuestion;
 use App\Models\StudentAnswer;
 use App\Services\ExamSubmissionService;
+use App\Services\Platform\FeatureSwitches;
+use App\Services\Telegram\TelegramLinkService;
+use App\Services\Telegram\TelegramSendGuard;
 use App\Jobs\ProcessTelegramPDF;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -70,6 +73,9 @@ class TelegramService
             Log::error('Telegram Bot Token is missing. Please configure it in .env');
             return false;
         }
+        if (app(TelegramSendGuard::class)->blockedReason($chatId) !== null) {
+            return false;
+        }
 
         try {
             $response = Http::post("{$this->baseUrl}/sendMessage", array_merge([
@@ -105,6 +111,9 @@ class TelegramService
             Log::error('Telegram Token missing or file not found: ' . $filePath);
             return false;
         }
+        if (app(TelegramSendGuard::class)->blockedReason($chatId) !== null) {
+            return false;
+        }
 
         try {
             $response = Http::attach(
@@ -135,7 +144,7 @@ class TelegramService
         // Queued: Telegram HTTP calls blocked API responses when run inline.
         // Fire-and-forget by contract (no caller uses a return value), so every
         // admin alert goes through the queue with retries.
-        $chatIds = User::where('role', 'admin')
+        $chatIds = User::whereHas('role', fn ($role) => $role->where('slug', 'admin'))
             ->whereNotNull('telegram_chat_id')
             ->pluck('telegram_chat_id');
 
@@ -152,10 +161,33 @@ class TelegramService
      */
     public function handleUpdate(array $update)
     {
+        // Telegram repeats an update until it gets an answer: handle each one once.
+        $updateKey = isset($update['update_id']) ? "telegram-update:{$update['update_id']}" : null;
+        if ($updateKey && ! Cache::add($updateKey, true, now()->addDay())) {
+            return true;
+        }
+
+        try {
+            return $this->dispatchUpdate($update);
+        } catch (\Throwable $e) {
+            if ($updateKey) {
+                Cache::forget($updateKey); // let Telegram deliver it again
+            }
+            throw $e;
+        }
+    }
+
+    protected function dispatchUpdate(array $update)
+    {
         if (isset($update['message'])) {
             $message = $update['message'];
             $chatId = $message['chat']['id'];
-            $from = $message['from'];
+            $from = $message['from'] ?? [];
+
+            // Accounts, answers and results are private: never reply in a group or channel.
+            if (($message['chat']['type'] ?? 'private') !== 'private' || empty($from['id'])) {
+                return true;
+            }
 
             if (isset($message['photo'])) {
                 return $this->handlePhoto($chatId, $message['photo']);
@@ -167,10 +199,16 @@ class TelegramService
 
         if (isset($update['callback_query'])) {
             $callback = $update['callback_query'];
-            $chatId = $callback['message']['chat']['id'];
-            $data = $callback['data'];
-            $messageId = $callback['message']['message_id'];
+            $data = (string) ($callback['data'] ?? '');
             $from = $callback['from'] ?? [];
+
+            if (($callback['message']['chat']['type'] ?? '') !== 'private') {
+                return $this->redirectToPrivateChat($callback, $data);
+            }
+            $this->answerCallback($callback['id'] ?? null);
+
+            $chatId = $callback['message']['chat']['id'];
+            $messageId = $callback['message']['message_id'];
 
             return $this->processCallback($chatId, $data, $messageId, $from);
         }
@@ -183,11 +221,19 @@ class TelegramService
      */
     protected function processCommand($chatId, $text, $from)
     {
-        $user = User::where('telegram_chat_id', $chatId)->orWhere('telegram_user_id', $from['id'])->first();
+        $user = app(TelegramLinkService::class)->userFor($from['id']);
 
         // 1. Check for linking code (6 digits)
         if (preg_match('/^\d{6}$/', $text)) {
             return $this->handleLinkingCode($chatId, $text, $from);
+        }
+
+        if (preg_match('/^\/start\s+([A-Za-z0-9_-]{1,64})$/', $text, $match)) {
+            $challengeId = $this->challengeService()->idFromToken($match[1]);
+            if ($challengeId !== null) {
+                return $this->openChallenge($chatId, $challengeId, $from);
+            }
+            $text = '/start';
         }
 
         if ($text === '/start') {
@@ -276,35 +322,65 @@ class TelegramService
         return app(\App\Services\Telegram\TelegramDailyChallengeService::class);
     }
 
-    protected function openChallenge($chatId, int $pqId, array $from): bool
+    /** Tells Telegram the button press was received, which stops its loading sign. */
+    protected function answerCallback(?string $callbackId, array $options = []): void
     {
-        $telegramUserId = (int) ($from['id'] ?? 0);
-        $data = $this->challengeService()->open($pqId, $telegramUserId);
-
-        $text = "<b>Question</b>\n\n" . htmlspecialchars((string) $data['question_text'], ENT_QUOTES, 'UTF-8');
-        $keyboard = [];
-        foreach ($data['options'] as $opt) {
-            $keyboard[] = [['text' => $opt['text'], 'callback_data' => 'challenge_ans:' . $pqId . ':' . $opt['id']]];
+        if ($callbackId && ! empty($this->token)) {
+            Http::timeout(10)->post("{$this->baseUrl}/answerCallbackQuery", ['callback_query_id' => $callbackId] + $options);
         }
-        $this->sendMessage($chatId, $text, [
-            'reply_markup' => ['inline_keyboard' => $keyboard],
-        ]);
+    }
 
-        if ($data['already_answered']) {
-            $this->sendMessage($chatId, 'You already answered this question. Your first answer is kept.');
+    /** A button pressed in a group: open the private chat instead of answering there. */
+    protected function redirectToPrivateChat(array $callback, string $data): bool
+    {
+        $options = [];
+        $bot = (string) config('services.telegram.bot_username');
+        if ($bot !== '' && preg_match('/^challenge_(?:open|ans):(\d+)/', $data, $match)) {
+            $options['url'] = "https://t.me/{$bot}?start=" . $this->challengeService()->tokenFor((int) $match[1]);
         }
+        $this->answerCallback($callback['id'] ?? null, $options);
 
         return true;
     }
 
+    protected function openChallenge($chatId, int $pqId, array $from): bool
+    {
+        if (! app(FeatureSwitches::class)->enabled('challenge_bot_answers')) {
+            return (bool) $this->sendMessage($chatId, 'Answering in the bot is not available right now.');
+        }
+
+        $data = $this->challengeService()->open($pqId, (int) $from['id']);
+        if ($data === null) {
+            return (bool) $this->sendMessage($chatId, 'This question is no longer available.');
+        }
+
+        $labels = range('A', 'J');
+        $text = htmlspecialchars($data['question_text'], ENT_QUOTES, 'UTF-8') . "\n";
+        $buttons = [];
+        foreach ($data['options'] as $i => $option) {
+            $text .= "\n<b>{$labels[$i]}.</b> " . htmlspecialchars($option['text'], ENT_QUOTES, 'UTF-8');
+            $buttons[] = ['text' => $labels[$i], 'callback_data' => "challenge_ans:{$pqId}:{$option['id']}"];
+        }
+        if ($data['already_answered']) {
+            return (bool) $this->sendMessage($chatId, $text . "\n\nYou already answered this question. Your first answer is kept.");
+        }
+
+        return (bool) $this->sendMessage($chatId, $text, [
+            'reply_markup' => ['inline_keyboard' => array_chunk($buttons, 5)],
+        ]);
+    }
+
     protected function answerChallenge($chatId, int $pqId, ?int $optionId, array $from): bool
     {
-        $telegramUserId = (int) ($from['id'] ?? 0);
-        $result = $this->challengeService()->submit($pqId, $telegramUserId, $optionId);
+        if (! app(FeatureSwitches::class)->enabled('challenge_bot_answers')) {
+            return (bool) $this->sendMessage($chatId, 'Answering in the bot is not available right now.');
+        }
+
+        $result = $this->challengeService()->submit($pqId, (int) $from['id'], $optionId);
 
         $msg = $result['message'];
-        if (! $result['counts_for_mastery']) {
-            $msg .= "\n\n(Your answer is recorded. Link your Ofijan account to count it toward mastery.)";
+        if ($result['status'] === 'accepted' && ! $result['counts_for_mastery']) {
+            $msg .= "\n\nLink your Ofijan account to count your next answers in your progress.";
         }
         $this->sendMessage($chatId, $msg);
 
@@ -316,22 +392,14 @@ class TelegramService
      */
     protected function handleLinkingCode($chatId, $code, $from)
     {
-        $user = User::where('telegram_link_code', $code)
-            ->where('telegram_link_expires_at', '>', now())
-            ->first();
+        $result = app(TelegramLinkService::class)->redeem($code, $from);
 
-        if (!$user) {
-            return $this->sendMessage($chatId, "❌ Invalid or expired code. Please generate a new one from the website.");
-        }
-
-        $user->update([
-            'telegram_user_id' => $from['id'],
-            'telegram_chat_id' => $chatId,
-            'telegram_link_code' => null,
-            'telegram_link_expires_at' => null,
-        ]);
-
-        return $this->sendMessage($chatId, "✅ <b>Success!</b>\n\nYour account <b>{$user->email}</b> is now linked. You can now use /exams to start testing.");
+        return $this->sendMessage($chatId, match ($result['status']) {
+            'linked' => "✅ <b>Success!</b>\n\nYour Ofijan account is now linked. You can now use /exams to start testing.",
+            'taken' => "⚠️ This Telegram account is already linked to another Ofijan account. Unlink it there first.",
+            'too_many' => "⏳ Too many tries. Please wait 15 minutes and create a new code on the website.",
+            default => "❌ Invalid or expired code. Please generate a new one from the website.",
+        });
     }
 
     /**
@@ -375,6 +443,10 @@ class TelegramService
                 ['text' => '⬅️ Back', 'callback_data' => 'exam_list']
             ]
         ];
+
+        if (app(TelegramSendGuard::class)->blockedReason($chatId) !== null) {
+            return false;
+        }
 
         // Edit original message
         return Http::post("{$this->baseUrl}/editMessageText", [
@@ -463,6 +535,10 @@ class TelegramService
      */
     protected function handleAnswer($chatId, $attemptId, $questionId, $optionId)
     {
+        if (! $this->ownsOpenAttempt($chatId, $attemptId)) {
+            return $this->sendMessage($chatId, 'This exam is not open. Use /exams to start again.');
+        }
+
         if ($optionId !== 'skip') {
             StudentAnswer::updateOrCreate(
                 ['attempt_id' => $attemptId, 'question_id' => $questionId],
@@ -471,7 +547,7 @@ class TelegramService
         }
 
         $state = Cache::get("tg_exam:{$chatId}");
-        $nextIndex = $state['current_index'] + 1;
+        $nextIndex = ($state['current_index'] ?? 0) + 1;
         
         Cache::put("tg_exam:{$chatId}", [
             'attempt_id' => $attemptId,
@@ -481,13 +557,24 @@ class TelegramService
         return $this->sendQuestion($chatId, $attemptId, $nextIndex);
     }
 
+    /** The attempt must belong to the student in this chat and still be open. */
+    protected function ownsOpenAttempt($chatId, $attemptId): bool
+    {
+        $user = app(TelegramLinkService::class)->userFor($chatId);
+
+        return $user !== null && ExamAttempt::where('id', $attemptId)
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['started', 'in_progress'])
+            ->exists();
+    }
+
     /**
      * Submit the final exam results.
      */
     public function submitExam($chatId, $attemptId)
     {
         $attempt = ExamAttempt::find($attemptId);
-        if (!$attempt || $attempt->status === 'completed') return false;
+        if (!$attempt || ! $this->ownsOpenAttempt($chatId, $attemptId)) return false;
 
         $answers = StudentAnswer::where('attempt_id', $attemptId)->get()->map(function($a) {
             return [

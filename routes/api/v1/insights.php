@@ -25,7 +25,6 @@ Route::middleware('auth:sanctum')->prefix('insights')->group(function () {
     Route::get('study-plan/exam-date', [StudentInsightController::class, 'studyPlanExamDate']);
     Route::get('goals/progress', [StudentInsightController::class, 'studyPlanGoalProgress']);
     Route::get('engagement/forgotten-topics', [StudentInsightController::class, 'forgottenTopics']);
-    Route::post('engagement/reminders/process', [StudentInsightController::class, 'engagementRemindersProcess']);
     Route::get('department-average', [StudentInsightController::class, 'departmentAverage']);
     Route::get('university-comparison', [StudentInsightController::class, 'universityComparison']);
 

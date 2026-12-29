@@ -21,7 +21,19 @@ Audited commits: backend `721c3716` (main), CMS `b8c1e5a` (master), website `849
 | C10 | **Two schedulers can post the daily quiz:** Laravel and the CMS `/api/cron/telegram-quiz`, each with its own log | `Kernel.php`; CMS `route.ts` |
 | C11 | **Telegram tests have not been running:** 17 of 23 stop with `undefined method refreshDatabase()` | Ran |
 
+Found while fixing:
+
+| # | Finding | Evidence |
+|---|---|---|
+| C12 | **Linking by code could not work:** it saved to `users.telegram_link_code`, a column an older migration moved away | Read, and column missing on the test copy |
+| C13 | **Admin alerts by Telegram fail:** they look up `users.role`, which no migration creates | Same; now covered by a test |
+| C14 | **CMS weekly report and insight pages were refused (403)** by the CMS proxy | Ran before and after the fix |
+| C15 | **Mock exam results were calculated and then left out** of the performance answer | Its test failed, now passes |
+
 ## Requirement matrix
+
+This is the state **before** the work. For the state after it, see `ofijan-progress.md`.
+
 
 Status: DONE, UNVERIFIED, PARTIAL, BROKEN, DUPLICATED, MISSING.
 

@@ -35,7 +35,15 @@ class TelegramWebhookController extends Controller
             ], 401);
         }
         
-        $url = config('app.url') . '/api/telegram/webhook';
+        // Setting it here would take the updates away from the production bot.
+        if (! app()->environment('production')) {
+            return response()->json(['message' => 'The webhook can only be set from the production server.'], 403);
+        }
+
+        $url = config('services.telegram.webhook_url');
+        if (! is_string($url) || ! str_starts_with($url, 'https://')) {
+            return response()->json(['message' => 'Set TELEGRAM_WEBHOOK_URL to this backend\'s https address first.'], 422);
+        }
         
         $response = $this->telegramService->setWebhook($url);
 
