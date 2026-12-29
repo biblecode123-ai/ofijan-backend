@@ -38,7 +38,7 @@ class StudentQuestionDiscussionController extends BaseController
         $sort = $request->query('sort', 'helpful');
         $query = QuestionDiscussion::withTrashed()
             ->with('user:id,name,avatar')
-            ->withCount(['votes', 'replies'])
+            ->withCount(['votes', 'replies' => fn ($query) => $query->where('status', 'published')])
             ->where('question_id', $questionId)
             ->whereNull('parent_id')
             ->where('status', 'published')
