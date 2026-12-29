@@ -251,28 +251,38 @@ class StudentAnswerController extends BaseController
             $pointsEarned = $questionPoints;
         }
 
-        // One row per (attempt, question): answers autosaved earlier through
-        // the batch endpoint are updated in place instead of tripping the
-        // unique index, and a changed answer replaces the old one.
+        // One row per (attempt, question): retries update the same row while
+        // preserving the first answer timestamp and counting genuine changes.
+        $existingAnswer = StudentAnswer::where('attempt_id', $request->attempt_id)
+            ->where('question_id', $request->question_id)
+            ->first();
+        $now = now();
+        $selectedValue = $request->selected_option ?? $request->answer_text;
+        $changed = $existingAnswer && (
+            (int) ($existingAnswer->selected_option_id ?? 0) !== (int) ($selectedOptionId ?? 0)
+            || (string) ($existingAnswer->selected_option ?? '') !== (string) ($selectedValue ?? '')
+            || (string) ($existingAnswer->answer_text ?? '') !== (string) ($request->answer_text ?? '')
+        );
         $studentAnswer = StudentAnswer::updateOrCreate([
             'attempt_id' => $request->attempt_id,
             'question_id' => $request->question_id,
         ], [
-            // Persist what the student actually chose, in both shapes, so the
-            // study review and the option statistics stay coherent.
-            'selected_option' => $request->selected_option ?? $request->answer_text,
+            'selected_option' => $selectedValue,
             'selected_option_id' => $selectedOptionId,
             'answer_text' => $request->answer_text,
             'is_correct' => $isCorrect,
             'points' => $pointsEarned,
-            'answered_at' => now(),
+            'answered_at' => $now,
             'client_request_id' => $request->client_request_id,
             'is_first_attempt' => $request->has('is_first_attempt') ? (bool) $request->is_first_attempt : null,
             'answer_order' => $request->answer_order,
-            'time_taken_seconds' => $request->time_taken_seconds,
+            'time_taken_seconds' => $request->time_taken_seconds ?? $request->input('time_taken_seconds') ?? $existingAnswer?->time_taken_seconds,
             'bloom_level' => $question->bloom_level ?? null,
             'difficulty_at_attempt' => $question->difficulty_level ?? $question->difficulty ?? null,
             'source' => $request->input('source', 'web'),
+            'initial_selected_option_id' => $existingAnswer?->initial_selected_option_id ?? $existingAnswer?->selected_option_id ?? $selectedOptionId,
+            'answer_change_count' => (int) ($existingAnswer?->answer_change_count ?? 0) + ($changed ? 1 : 0),
+            'first_answered_at' => $existingAnswer?->first_answered_at ?? $existingAnswer?->answered_at ?? $now,
         ]);
 
         UserActivityLog::create([

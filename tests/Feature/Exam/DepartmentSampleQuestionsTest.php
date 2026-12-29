@@ -109,9 +109,29 @@ class DepartmentSampleQuestionsTest extends TestCase
             ->assertJsonPath('data.total_questions', 12)
             ->assertJsonPath('data.sample_size', 10)
             ->assertJsonCount(10, 'data.questions')
-            ->assertJsonPath('data.questions.0.options.0.is_correct', true);
+            ->assertJsonPath('data.questions.0.options.0.text', 'Option A')
+            ->assertJsonMissingPath('data.questions.0.explanation')
+            ->assertJsonMissingPath('data.questions.0.options.0.is_correct');
         $this->assertStringNotContainsString("Exam {$first->id} question 11?", $res->getContent());
         $this->assertStringNotContainsString("Exam {$second->id} question", $res->getContent());
+    }
+
+    public function test_old_cached_department_answer_key_payload_is_not_reused(): void
+    {
+        $exam = $this->exam();
+        $version = $exam->updated_at?->format('YmdHis.u') ?? 'unknown';
+        Cache::put("department-premium-sample:v2:{$exam->id}:{$version}", [
+            'questions' => [[
+                'question' => 'stale cached department question',
+                'explanation' => 'stale secret',
+                'options' => [['text' => 'A', 'is_correct' => true]],
+            ]],
+        ], 3600);
+
+        $res = $this->getJson($this->url())->assertOk();
+        $this->assertStringNotContainsString('stale secret', $res->getContent());
+        $res->assertJsonMissingPath('data.questions.0.options.0.is_correct')
+            ->assertJsonMissingPath('data.questions.0.explanation');
     }
 
     public function test_department_with_a_free_exam_sample_gets_nothing(): void
