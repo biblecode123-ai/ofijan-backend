@@ -246,13 +246,8 @@ class RealExamAttemptController extends BaseController
             $questions[] = $qData;
         }
 
-        $instructionSets = app(\App\Services\InstructionService::class)
-            ->getExamInstructions($fresh->exam);
-        $generalInstructions = collect($instructionSets['global'] ?? [])
-            ->merge($instructionSets['exam'] ?? [])
-            ->pluck('content')
-            ->filter()
-            ->implode("\n");
+        $generalInstructions = app(\App\Services\InstructionService::class)
+            ->getGeneralInstructions($fresh->exam);
 
         return $this->successResponse([
             'exam_id'    => $fresh->exam_id,

@@ -1221,13 +1221,8 @@ class ExamController extends Controller
                 ->values()
                 ->all();
 
-            $instructionSets = app(\App\Services\InstructionService::class)
-                ->getExamInstructions($exam);
-            $generalInstructions = collect($instructionSets['global'] ?? [])
-                ->merge($instructionSets['exam'] ?? [])
-                ->pluck('content')
-                ->filter()
-                ->implode("\n");
+            $generalInstructions = app(\App\Services\InstructionService::class)
+                ->getGeneralInstructions($exam);
 
             return response()->json([
                 'id' => $exam->id,
@@ -1448,10 +1443,7 @@ class ExamController extends Controller
                     'is_active' => $exam->is_active,
                     'is_premium' => $exam->is_premium,
                     'audience' => $exam->audience ?? 'public',
-                    'general_instructions' => (function () use ($exam) {
-                        $sets = app(\App\Services\InstructionService::class)->getExamInstructions($exam);
-                        return collect($sets['global'] ?? [])->merge($sets['exam'] ?? [])->pluck('content')->filter()->implode("\n") ?: null;
-                    })(),
+                    'general_instructions' => app(\App\Services\InstructionService::class)->getGeneralInstructions($exam) ?: null,
                     'password' => $exam->password ? true : false,
                     'category' => $exam->category,
                     'creator' => $exam->creator,

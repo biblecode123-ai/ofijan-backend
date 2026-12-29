@@ -397,13 +397,8 @@ class PublicExamController extends BaseController
                 ->values()
                 ->all();
 
-            $examInstructionGroups = app(\App\Services\InstructionService::class)
-                ->getExamInstructions($exam);
-            $generalInstructions = collect($examInstructionGroups['global'] ?? [])
-                ->merge($examInstructionGroups['exam'] ?? [])
-                ->pluck('content')
-                ->filter()
-                ->implode("\n");
+            $generalInstructions = app(\App\Services\InstructionService::class)
+                ->getGeneralInstructions($exam);
 
             $questionGroups = $exam->questionGroups
                 ->sortBy('order_index')
