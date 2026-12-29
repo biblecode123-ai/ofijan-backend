@@ -308,6 +308,10 @@ class ExamAttemptController extends BaseController
             }
         }
 
+        // Get the effective time limit before the resume path, because resumed
+        // attempts return the same exam metadata as newly created attempts.
+        $effectiveTimeLimit = $exam->getEffectiveTimeLimit();
+
         // Resume an active attempt when it already belongs to the requested
         // mode. Older study attempts may have a legacy mode='test' value while
         // exam_mode_id correctly points to Study; the FK-backed relation is the
@@ -348,9 +352,6 @@ class ExamAttemptController extends BaseController
 
         $accessQuestionIds = \App\Services\Exam\ExamAccessService::attemptQuestionIds($request->user(), $exam);
         $questionCount = $accessQuestionIds ? count($accessQuestionIds) : $exam->questions()->count();
-
-        // Get effective time limit for this exam
-        $effectiveTimeLimit = $exam->getEffectiveTimeLimit();
 
         $attempt = ExamAttempt::create([
             'user_id' => $userId,
