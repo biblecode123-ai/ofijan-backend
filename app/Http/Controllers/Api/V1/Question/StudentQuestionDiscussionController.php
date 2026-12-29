@@ -9,7 +9,6 @@ use App\Models\Question;
 use App\Models\QuestionDiscussion;
 use App\Models\QuestionDiscussionReport;
 use App\Models\QuestionDiscussionVote;
-use App\Models\StudentAnswer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -114,18 +113,6 @@ class StudentQuestionDiscussionController extends BaseController
         Question::query()->findOrFail($questionId);
         if ($locked = $this->testModeLock($request, $questionId)) {
             return $locked;
-        }
-
-        // Students may read discussions before answering, but may only create
-        // a comment or reply after submitting this question in an active Study
-        // attempt. Enforce this on the server so direct API calls cannot bypass
-        // the frontend control.
-        if (! $this->hasSubmittedStudyAnswer($request, $questionId)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Submit your answer to this question before commenting or replying.',
-                'code' => 'DISCUSSION_REQUIRES_ANSWER_SUBMISSION',
-            ], 403);
         }
 
         $validator = Validator::make($request->all(), [
@@ -299,40 +286,6 @@ class StudentQuestionDiscussionController extends BaseController
      * Check that the authenticated student has submitted an answer to this
      * question in an active Study attempt for one of its exams.
      */
-    private function hasSubmittedStudyAnswer(Request $request, int $questionId): bool
-    {
-        $examIds = DB::table('exam_questions')
-            ->where('question_id', $questionId)
-            ->pluck('exam_id');
-
-        if ($examIds->isEmpty()) {
-            return false;
-        }
-
-        $attempts = ExamAttempt::query()
-            ->with('examMode')
-            ->where('user_id', $request->user()->id)
-            ->whereIn('exam_id', $examIds)
-            ->whereIn('status', ['started', 'in_progress'])
-            ->get();
-
-        $studyAttemptIds = $attempts
-            ->filter(function ($attempt) {
-                $mode = Exam::normalizeModeName($attempt->examMode?->name ?: $attempt->mode);
-                return $mode === 'study';
-            })
-            ->pluck('id');
-
-        if ($studyAttemptIds->isEmpty()) {
-            return false;
-        }
-
-        return StudentAnswer::query()
-            ->where('question_id', $questionId)
-            ->whereIn('attempt_id', $studyAttemptIds)
-            ->exists();
-    }
-
     /**
      * A logged-in student may discuss any question, except while that same
      * question belongs to one of their active Test or Real Exam attempts.
