@@ -1,6 +1,6 @@
 # Ofijan Student Learning Insights — Discovery
 
-**Status:** Step 0 discovery; no implementation authorized  
+**Status:** Phase 1 security/capture work and Phase 2 learning-insights API/UI are in feature branches; verification remains incomplete  
 **Discovery date:** 2026-12-27  
 **Scope:** `ofijan-backend`, `ofijan-cms`, `ofijan-new-front`  
 **Source refs inspected:** backend `main` at `7760373fe8d0927a49efc2da69ed30467bc435b0`; CMS `master` at `c17f90e191d7dce69d383fcf04046bf22d43594e`; student frontend `main` at `3f442579a8a64061cae7e54b01cfab2a8990c91e`. The requested feature branch was created at these same starting commits in all three repositories.
@@ -106,7 +106,7 @@ This flow is distinct from the standalone quiz controller. The full matrix of ev
 - **Standalone quiz start/resume:** verified safe in `StandaloneQuizService::questionPayload()`; option payloads contain IDs/text and no correctness flags or accepted answers.
 - **Standalone quiz result:** correct-answer/explanation visibility is controlled by quiz settings after submission.
 - **Exam-based active attempt:** existing exam audit documentation says active attempts return limited data and do not expose answer keys; completed result review includes question-by-question review. The exact serialization path for every exam mode and public route remains an implementation gate.
-- **Global conclusion:** answer-key absence is verified for the standalone question payload, not yet exhaustively proven for every exam/legacy endpoint. Before changing any serializer, add tests asserting no answer key is returned before submission for each supported student quiz mode.
+- **Updated implementation conclusion:** keyless delivery is implemented for public study mode, legacy by-exam, full-exam student payload, standard exam question delivery, standalone quiz start/resume, and public exam/department samples. `ExamQuestionPayloadTest` covers public study mode, legacy by-exam, full exam, and public samples. Additional route-by-route audit and execution of the feature tests remain required before Phase 1 can be marked complete.
 
 ## 5. Current difficulty calculation
 
@@ -275,7 +275,7 @@ Key risks:
 
 ## 11. Stop point
 
-This document completes the current discovery work only to the extent stated above. **No application code, migrations, API contracts, CMS screens, student screens, production data or deployments were changed.** No tests/builds were run. Wait for explicit approval before Phase 1 or any additional implementation.
+This was the original discovery-only stop point. The user subsequently approved the discovery architecture, confirmed the universal pre-submission answer-key prohibition, and instructed implementation to proceed on 2026-12-27. See Sections 15 and 16 for the implementation log and current verification status.
 
 
 ## 12. Uploaded 100-insight backlog — inspected 2026-12-27
@@ -334,8 +334,8 @@ The route and serializer inspection found that the earlier blanket statement tha
 | Route / code path | Current behaviour found | Conflict with this project requirement |
 |---|---|---|
 | `GET /api/v1/exams/public/{id}/questions?mode=study` and its legacy mirror | `PublicExamController::getQuestions()` sets `$revealAnswerKey` when the authenticated user has an active study-mode attempt. The payload includes `answer`, `explanation`, option `is_correct`, and matching answer data before that question is submitted. | **Confirmed conflict.** Project rule says never send the answer key before submission. |
-| `GET /api/v1/exams/{id}/sample-questions` | `ExamSampleController::buildSample()` intentionally includes `is_correct` and explanation in up to five public sample questions. | **Confirmed conflict** if the new rule applies to every browser-visible question, including marketing/SEO samples. |
-| `GET /api/v1/departments/{id}/sample-questions` | `DepartmentSampleController` intentionally returns up to ten premium sample questions including their answers via the same sample builder. | **Confirmed conflict** under a universal no-pre-submission-key rule. |
+| `GET /api/v1/exams/{id}/sample-questions` | `ExamSampleController::buildSample()` now returns question text and choices only. | Keyless; stale answer-bearing cache namespace invalidated by `v3`. |
+| `GET /api/v1/departments/{id}/sample-questions` | `DepartmentSampleController` uses the shared keyless sample builder. | Keyless; stale answer-bearing cache namespace invalidated by `v3`. |
 | Standalone quiz start/resume | `StandaloneQuizService::questionPayload()` intentionally excludes correctness, accepted answers, correct order and correct pairs. | No pre-submission answer key found in this serializer. |
 | Standalone quiz submitted result | `resultPayload()` returns answer keys only when the quiz's `show_correct_answers` setting is enabled. | Post-submission path; consistent with the rule if result access is ownership-checked. |
 | Exam question bank / `QuestionResource` | V1 question-bank routes and the legacy `/questions` routes are staff-role protected; `QuestionResource::shouldIncludeAnswer()` limits answer fields to admin/encoder/teacher. | Intended staff-only exception; confirm staff role policy remains enforced. |
@@ -353,14 +353,165 @@ Relevant files:
 - `app/Http/Resources/ExamQuestionResource.php`
 - `app/Http/Controllers/Api/V1/Question/StudentAnswerController.php`
 
-### Decision required before implementation
+### Decision — approved by the user on 2026-12-27
 
-The new rule conflicts with existing product behaviour in three places: active study-mode question delivery and the two public sample endpoints. No code was changed. Before Phase 1, confirm that the new requirement is universal and therefore supersedes those existing behaviours. If yes, the future implementation must remove answer-key fields from those pre-submission responses while preserving explanations/answers only after submission. Public samples can still show question text/options, but not the correct option until a student submits.
+The user explicitly approved universal enforcement: students must never receive correct answers, option-level `is_correct` flags, explanations, or answer-derived multiple-correct metadata before submitting the relevant question. This applies to active study mode, public SEO samples, and all student-facing question-delivery endpoints. Post-submission feedback remains allowed, subject to ownership and quiz settings. Staff authoring endpoints remain separate and role-gated.
 
-The public sample endpoints appear intentionally designed for SEO/content preview. This is a product trade-off, not a reason to silently weaken the requested security rule.
+The user also approved proceeding with Phase 1 implementation. No further product decision is required for this security rule.
 
-## 14. Updated discovery stop point
+## 14. Discovery completion and implementation authorization
 
-The CSV backlog is now incorporated, and the answer-key audit has identified concrete exceptions. Still not executed: local schema replay, automated tests, lint, frontend builds, or exhaustive inspection of every non-quiz controller that might serialize question resources. No production database was accessed and no application implementation was changed.
+Discovery is complete. The user approved the proposed architecture and the universal answer-key security rule on 2026-12-27, then instructed implementation to proceed. Phase 1 work is recorded below. This document remains the single source of truth for decisions and audit status.
 
-**Stop before Phase 1.** Await confirmation on the answer-key behaviour above and approval of the discovery document.
+## 15. Phase 1 implementation log — 2026-12-27
+
+### Security: pre-submission answer-key prohibition
+
+The following student-facing paths were hardened:
+
+- `PublicExamController::getQuestions()`: removed the active-study-mode exception. Question delivery no longer returns `answer`, `explanation`, option `is_correct`, or answer-derived multiple-correct metadata.
+- `PracticeController`: removed the study-mode pre-submission answer-key branch.
+- `QuestionController::indexByExam()`: removed answer, explanation and option correctness fields from the legacy by-exam payload.
+- `ExamController::full()` and `getWithQuestions()`: student question delivery is keyless even when an admin/teacher calls the student route. Answer keys are retained only on the separately staff-role-protected `/content/exams/{id}/questions` CMS route.
+- `QuestionResource`: answer-derived multiple-correct metadata is gated with the same staff-only answer policy.
+- `RealExamAttemptController`: removed multiple-correct metadata from student question delivery.
+- `ExamSampleController::buildSample()`: public samples now include question text and options only. The sample cache namespace was bumped from `v2` to `v3` to invalidate previously cached answer-bearing payloads.
+- `DepartmentSampleController`: department samples use the keyless shared sample builder; its cache namespace was bumped from `v2` to `v3` to invalidate previously cached answer-bearing payloads.
+- Standalone quiz start/resume and Study Quiz generation were inspected and found keyless; post-submission result feedback remains available under the existing ownership/completion checks.
+- Frontend `PublicTestMode` and student study mode no longer call mirror endpoints to hydrate answer keys. The legacy mirror helpers now fail closed.
+- Public exam and department sample components, JSON-LD and SEO copy now show keyless samples and do not claim answers are exposed in previews.
+- Added regression tests that assert public sample responses omit `is_correct`, answer, and explanation fields, and that stale `v2` cached payloads are not reused.
+- Post-submission answer feedback remains served by the existing submission/result endpoints.
+
+### Capture and academic-tag checks
+
+- Reused the existing `exam_attempts`, `student_answers`, `standalone_quiz_attempts` and `standalone_quiz_answers` structures. No generic `quiz_sessions` or duplicate question-attempt ledger was added.
+- Added a reversible migration for nullable per-question timing, first-answer timestamp and answer-change count on standalone quiz answers.
+- Standalone quiz reads and writes schema-check the new optional columns, so an application rollout before the additive migration does not break existing quiz delivery; timing capture becomes active once the migration is applied.
+- Standalone quiz answer saves remain idempotent by attempt/question; unchanged retries do not increment answer-change count. Genuine answer changes increment it while preserving the first-answer timestamp.
+- Standalone quiz API accepts optional `time_taken_seconds`; Quiz Hub sends it during saves/submission and restores it when resuming.
+- Standard exam study/test clients send per-question elapsed seconds. `StudentAnswerController::submitAnswer()` validates and persists timing, initial selected option, first-answer timestamp and answer-change count.
+- Existing blueprint, curriculum mapping, study-plan and note structures remain reused; no duplicate tables were added for them.
+- Question-quality summary now reports missing difficulty, missing Bloom level and questions in subtopics with fewer than 10 questions. It returns the exact underfilled subtopic names/counts; the CMS dashboard shows these and exposes drilldowns with the academic tags.
+
+### Tests added and verification status
+
+Backend:
+- Student question payload tests for public study mode, legacy by-exam, full exam and public sample routes.
+- Standard exam question delivery is tested keyless for students and staff callers; the dedicated staff content route retains authoring answer fields.
+- Public exam and department sample tests now explicitly reject answer-key fields and stale `v2` cache entries.
+- Standalone sample payload test to assert answer/explanation fields are absent.
+- Study-mode timing/first-answer/change-count test.
+- Standalone timing/retry/change-count test.
+- Missing difficulty/Bloom and 9-versus-10 subtopic coverage tests.
+
+Frontend:
+- Fail-closed test for legacy mirror-answer helpers.
+- Quiz Hub payload/resume timing tests and race-safe queue helper tests.
+- Student exam answer queue helper test verifies stale retry completions cannot discard newer answers.
+- Quiz Hub now queues the latest answer per question in attempt-scoped local storage, retries on reconnect, and ignores stale request completions so a newer edit is not discarded. A pure-helper test covers the stale-retry race.
+- The dedicated student exam study page and public study mode use the same attempt-scoped, per-question queue pattern; they retry after reconnect and only mark an answer submitted after server confirmation. Timed-test final submission still uses the existing local autosave and explicit retry flow.
+
+### Scope and deployment note
+
+GitHub history comparison shows some initial security hardening commits are already part of the shared base history and are also present on the default branches; subsequent Phase 1 capture and quality-dashboard changes are on `feature/student-insights`. This branch history is not a substitute for a deployment. A non-production Vercel preview was manually triggered for frontend commit `067c17d` and completed successfully. Production remains unchanged. The CMS repository did not resolve to a linked Vercel project. No production database was accessed.
+
+## 16. Remaining Phase 1 verification and work
+
+Not yet completed:
+- Run the backend PHPUnit suite, CMS Vitest/lint/build, and frontend tests/lint/build.
+- Verify all route-level security tests against a migrated test database and review any fixture/route failures.
+- Finish the full student-facing endpoint/serializer audit, including any remaining legacy question delivery paths.
+- Manually verify offline/reconnect behavior in Quiz Hub and both standard study-mode entry points; timed-test final submission retains local autosave/manual retry and needs QA.
+- Validate the underfilled-subtopic metric against production-like fixture data without accessing production.
+- Review the final diffs against the intended feature branches and confirm no unintended default-branch changes.
+- API capture/security contract is documented in `docs/api/student-insights-capture.md`; verify it against route tests and final API responses.
+
+No Phase 2 insight calculations, Phase 3 note workflows, production data changes, production deployment, or merge have been performed. The three feature branches are each one commit behind their respective default branch and have not been rebased/merged. A Vercel preview deployment for frontend commit `067c17d8985214f2f226b3d74956d64238c13feb` completed successfully: Next.js compilation, TypeScript, and static generation (97/97 pages) passed. It is preview-only; no production alias was assigned. The build emitted non-blocking npm environment/install-script warnings, a Node deprecation warning, and a font override warning for Atkinson Hyperlegible Next. Backend and CMS validation workflows were added. Both GitHub Actions jobs failed before runner assignment (`runner_id=0`, no steps/logs exposed), so this is not evidence of a code/test failure and the tests remain unverified. CMS has no Vercel project connection in the connected Vercel team. CMS tests/lint/build and frontend unit tests/lint have not been run. Phase 1 is still in progress and must not be marked complete until a clean frontend build and the required tests pass.
+
+## 8. Phase 2 implementation update (2026-12-27)
+
+The user authorized continuing into Phase 2. Implementation remains isolated on `feature/student-insights`; no merge, production migration, or deployment was performed.
+
+### Backend
+- Added `StudentLearningInsightsService` and student-only `GET /api/v1/student/learning-insights`.
+- Student identity is derived from the authenticated Sanctum user; no student ID is accepted in the request.
+- Read-only aggregation reuses approved canonical questions, exam-based `student_answers`, `study_quiz_answers`, curriculum tags, `user_daily_analytics`, and existing study plans/tasks.
+- Coverage is scoped to the student's department when the profile has a department; otherwise the response explicitly identifies the all-departments scope.
+- Mastery uses the latest graded answer per distinct canonical question; topic/subtopic classifications require 10 distinct questions.
+- Response includes mastery, coverage, Bloom, tagged and empirical difficulty, mistake lifecycle, progress, spaced revision dates, peer comparisons, validated blueprint-weighted readiness, study-plan progress/reordering/peer pace, activity streaks, timing, and next actions.
+- Standalone quiz answers are excluded until their separate question IDs have verified canonical curriculum mappings.
+- Peer comparisons and blueprint-weighted readiness are shown only when their cohort/blueprint validation thresholds are met. Mock-exam course/Bloom breakdown remains unimplemented.
+
+### Frontend
+- Added a Learning Insights tab to the student performance page and a mobile-responsive panel for mastery, coverage, Bloom/difficulty, mistakes, progress, plan completion, and next actions.
+- First preview attempt failed because literal newline escape characters were inserted into two TypeScript files. Those syntax errors were corrected and a new preview build was started; final build status is pending.
+
+### CMS
+- No new CMS screens were added in Phase 2. The existing question-quality dashboard and blueprint editing/validation workflows are the current source for question tags and blueprint weights. A separate CMS feature would duplicate existing workflows until a concrete gap is demonstrated.
+
+### Verification
+- Added `StudentLearningInsightsTest` for authentication, role restriction, empty-state/zero-denominator handling, latest-answer mastery, and distinct-question coverage.
+- Expanded the backend GitHub Actions workflow to include Phase 2 service/controller/route/test syntax and feature tests.
+- GitHub Actions jobs are still failing before any steps are recorded (runner/job logs are absent); this is not a passing test result and does not establish a code failure. The latest run status must be checked again before declaring backend tests complete.
+- Frontend preview build is pending after the syntax correction. Frontend lint and unit tests have not been run.
+- No production data was queried or changed; no deployment or merge was performed.
+
+
+## 9. Phase 2 verification update — 2026-12-27 (continued)
+
+Additional Phase 2 work on the feature branch:
+- Validated blueprint weighting against the existing `blueprints`, `blueprint_themes`, and `blueprint_courses` schema; readiness is withheld unless theme shares and each theme's course weights sum to 100%.
+- Fixed the readiness/plan calculation order so the study-plan prioritizer receives an initialized readiness result.
+- Added empirical question difficulty based on first graded exam answer per student/question, requiring at least 30 distinct students per question; the API returns aggregate difficulty bands only.
+- Added deterministic source ordering for ties between exam and study-quiz answer events.
+- Updated the frontend to display empirical difficulty and corrected the mistake-hotspot field name.
+- Added empty-state assertions for readiness and revision results.
+
+Current verification:
+- The backend GitHub Actions run for the Phase 2 feature branch completed with failure but returned no job steps or logs. The rerun also completed without steps/logs. This does not verify the PHP tests or establish a code-level test failure.
+- An earlier frontend Vercel preview reached READY with compilation, TypeScript, and 97/97 static pages. It predates the latest cohort UI additions. New Vercel deployment creation is temporarily blocked by the account's 24-hour API deployment quota.
+- The three repositories' default branches already contain earlier merged PR snapshots, but the latest Phase 2 work remains ahead on `feature/student-insights`. Compare showed backend 64 commits ahead/1 behind, frontend 43 ahead/1 behind, CMS 3 ahead/1 behind. Do not merge or rebase this divergent feature branch without an explicit decision.
+- No production deployment, production data read/write, or migration was performed.
+
+
+## 10. Phase 2 follow-on work — 2026-12-27
+
+- Added empirical difficulty classification from first graded exam answers per student/question (minimum 30 students/question; Easy ≥80% correct, Medium 50–<80%, Hard <50%).
+- Added hard-question cohort count (minimum 20 students/question, below 40% correct) and same-department study-plan pace comparison (minimum 20 students with active plans). Only aggregate metrics are returned; no peer IDs or answer rows are exposed.
+- Changed department-scoped cohort filters to SQL subqueries rather than large materialized ID lists.
+- Corrected the frontend to render the hard-question aggregate shape and study-plan peer pace.
+- Added frontend GitHub Actions workflow using Node 22. The unit tests passed 519/519 and targeted ESLint passed for the new panel; the latest Next.js build rerun is pending. The earlier whole-repository lint attempt found 808 baseline issues, so the workflow now scopes lint to the new panel.
+- Vercel preview at commit `6d3802ad31bf70a551cd17796eefffa2b559104b` reached READY. Build logs show Next.js compilation, TypeScript completion, and static generation 97/97. The preview does not include the latest follow-on commit yet.
+- Backend GitHub Actions continues to fail before exposing steps/logs. The cause is unknown from the available run details; PHP tests remain unverified.
+- The latest feature branches remain divergent from default branches. No rebase, merge, production deployment, or production database operation was performed.
+
+
+## 11. Latest verification snapshot — 2026-12-27
+
+- Frontend: 519 unit tests passed; targeted ESLint for `LearningInsightsPanel.tsx` passed. The first build exposed panel response-type mistakes; those were corrected, and the latest build workflow is running again.
+- Whole-repository ESLint is not clean: the earlier run reported 1,068 total problems (808 errors, 260 warnings) across existing code, including many unrelated files. Phase 2 does not silently claim this full-repository lint passed.
+- Backend: the latest Actions run failed before either the standalone PHP syntax job or database-backed test job recorded a step. No runner/job logs were exposed, so backend syntax and feature tests remain unverified.
+- Frontend npm installation reported 21 dependency advisories (9 moderate, 10 high, 2 critical) across the dependency tree. Production-vs-development impact has not yet been triaged; no dependency upgrades were applied.
+- The current Vercel preview is an earlier Phase 2 snapshot, not the latest cohort additions. Vercel rejected another deployment because the account exceeded its 24-hour API deployment quota.
+- Latest Phase 2 code remains on `feature/student-insights`; no merge/rebase, production deployment, production database read/write, or migration was performed.
+
+
+## 12. Phase 2 inventory mapping — 2026-12-27
+
+The uploaded 100-insight CSV contains 42 rows explicitly marked Phase 2. The feature branch now implements the Phase 2 rows across mastery, coverage, Bloom, difficulty, mistakes, progress, study-plan finish estimates, habits, time, comparisons, revision, plan ordering, readiness, and mock breakdown.
+
+The remaining scope limitation is architectural rather than a missing Phase 2 insight: the proposed nine read endpoints are consolidated into one `GET /api/v1/student/learning-insights` response, so independent pagination/drill-down APIs are not yet present. The Phase 2 list views are bounded in the response (top five topics, latest five mock tests, top seven study-plan tasks, and limited revision display).
+
+Mock classification is explicit: completed `exam_attempts` in `exam_modes.name = 'test'` and `exam_categories.is_real_exam = false`. If Ofijan intends a different source to represent mock quizzes, this definition should be confirmed before merge.
+
+
+## 13. Phase 2 coverage and release gates — 2026-12-27
+
+- The CSV inventory contains 42 Phase 2 rows; each is represented in the backend service response and student Learning Insights UI, including the completed mock-test course/Bloom breakdown. The implementation mapping is recorded in `docs/insights-phase2-design.md`.
+- Frontend GitHub Actions run `52167204194` completed successfully: 519 unit tests, targeted ESLint for the new panel, and Next.js production build; TypeScript passed and all 97 static pages generated.
+- Production dependency audit found 11 advisories in the frontend dependency tree (2 moderate, 8 high, 1 critical). The critical advisory affects the lockfile's Next.js 16.3.8. A non-forced `npm audit fix` candidate is being tested on the feature branch; no forced/breaking update or production dependency change has been made.
+- The full dependency tree initially reported 21 advisories (9 moderate, 10 high, 2 critical). Production-only audit is the relevant release gate; the remaining transitive critters/css-selector chain may require a separate decision if non-breaking fixes cannot resolve it.
+- Backend Actions run `52167342043` failed before either PHP syntax or feature-test jobs exposed steps/logs. Backend runtime tests, PHP syntax checks, and the new mock/timezone regression tests remain unverified.
+- Vercel preview deployment creation is temporarily blocked by the 24-hour API deployment quota. The earlier READY preview predates the latest cohort/mock UI changes.
+- No production deployment, production data operation, migration, merge, or rebase has occurred.

@@ -170,8 +170,9 @@ class TelegramService
             $chatId = $callback['message']['chat']['id'];
             $data = $callback['data'];
             $messageId = $callback['message']['message_id'];
+            $from = $callback['from'] ?? [];
 
-            return $this->processCallback($chatId, $data, $messageId);
+            return $this->processCallback($chatId, $data, $messageId, $from);
         }
 
         return true;
@@ -210,6 +211,10 @@ class TelegramService
             return $this->sendMessage($chatId, "📸 <b>PDF Mode Activated</b>\n\nPlease send the photos you want to include in the PDF. When finished, click the <b>'✅ Generate PDF'</b> button that will appear.");
         }
 
+        if ($text === '/report' || $text === '/weekly') {
+            return $this->sendLatestWeeklyReport($chatId, $user);
+        }
+
         if ($text === '/cancel') {
             Cache::forget("tg_state:{$chatId}");
             return $this->sendMessage($chatId, "❌ Current operation cancelled.");
@@ -227,7 +232,7 @@ class TelegramService
     /**
      * Process callback queries from inline buttons.
      */
-    protected function processCallback($chatId, $data, $messageId)
+    protected function processCallback($chatId, $data, $messageId, $from = [])
     {
         if (str_starts_with($data, 'exam_info:')) {
             $examId = str_replace('exam_info:', '', $data);
@@ -249,6 +254,59 @@ class TelegramService
             $attemptId = str_replace('exam_submit:', '', $data);
             return $this->submitExam($chatId, $attemptId);
         }
+
+        if (str_starts_with($data, 'challenge_open:')) {
+            $pqId = (int) str_replace('challenge_open:', '', $data);
+            return $this->openChallenge($chatId, $pqId, $from);
+        }
+
+        if (str_starts_with($data, 'challenge_ans:')) {
+            // challenge_ans:{pqId}:{optionId}
+            $parts = explode(':', $data);
+            $pqId = (int) ($parts[1] ?? 0);
+            $optionId = isset($parts[2]) ? (int) $parts[2] : null;
+            return $this->answerChallenge($chatId, $pqId, $optionId, $from);
+        }
+
+        return true;
+    }
+
+    protected function challengeService(): \App\Services\Telegram\TelegramDailyChallengeService
+    {
+        return app(\App\Services\Telegram\TelegramDailyChallengeService::class);
+    }
+
+    protected function openChallenge($chatId, int $pqId, array $from): bool
+    {
+        $telegramUserId = (int) ($from['id'] ?? 0);
+        $data = $this->challengeService()->open($pqId, $telegramUserId);
+
+        $text = "<b>Question</b>\n\n" . htmlspecialchars((string) $data['question_text'], ENT_QUOTES, 'UTF-8');
+        $keyboard = [];
+        foreach ($data['options'] as $opt) {
+            $keyboard[] = [['text' => $opt['text'], 'callback_data' => 'challenge_ans:' . $pqId . ':' . $opt['id']]];
+        }
+        $this->sendMessage($chatId, $text, [
+            'reply_markup' => ['inline_keyboard' => $keyboard],
+        ]);
+
+        if ($data['already_answered']) {
+            $this->sendMessage($chatId, 'You already answered this question. Your first answer is kept.');
+        }
+
+        return true;
+    }
+
+    protected function answerChallenge($chatId, int $pqId, ?int $optionId, array $from): bool
+    {
+        $telegramUserId = (int) ($from['id'] ?? 0);
+        $result = $this->challengeService()->submit($pqId, $telegramUserId, $optionId);
+
+        $msg = $result['message'];
+        if (! $result['counts_for_mastery']) {
+            $msg .= "\n\n(Your answer is recorded. Link your Ofijan account to count it toward mastery.)";
+        }
+        $this->sendMessage($chatId, $msg);
 
         return true;
     }
@@ -450,6 +508,29 @@ class TelegramService
         $text .= "⏭ Skipped: {$result['skipped_answers']}\n\n";
         $text .= "Great job! Use /exams to try another one.";
 
+        return $this->sendMessage($chatId, $text);
+    }
+
+    /**
+     * Send the student's most recent weekly report via Telegram.
+     */
+    protected function sendLatestWeeklyReport($chatId, $user): bool
+    {
+        if (! $user) {
+            return $this->sendMessage($chatId, "⚠️ Please link your account first.");
+        }
+
+        $report = \App\Models\StudentWeeklyReport::query()
+            ->where('student_id', $user->id)
+            ->orderByDesc('period_start')
+            ->first();
+
+        if (! $report) {
+            return $this->sendMessage($chatId, "📭 No weekly report available yet. Check back after your first report is generated.");
+        }
+
+        $service = app(\App\Services\StudentWeeklyReportDeliveryService::class);
+        $text = $service->formatMessage($report);
         return $this->sendMessage($chatId, $text);
     }
 

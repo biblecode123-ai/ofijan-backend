@@ -255,26 +255,10 @@ class PublicExamController extends BaseController
                 ], 404);
             }
 
-            // SECURITY: Answer keys are only exposed while the authenticated
-            // user has an ACTIVE study-mode attempt for this exam (created via
-            // start with mode=study). Simply adding ?mode=study to the URL
-            // without a live study attempt still returns questions without the key.
+            // SECURITY (insights spec): never send the answer key to the browser
+            // before submission. Study-mode feedback is returned only after a
+            // question is submitted (see StudentAnswerController::submitAnswer).
             $revealAnswerKey = false;
-            if ($user !== null) {
-                $studyModeId = \App\Models\ExamMode::where('name', 'study')->value('id');
-                $revealAnswerKey = \App\Models\ExamAttempt::where('exam_id', $exam->id)
-                    ->where('user_id', $user->id)
-                    ->whereIn('status', ['started', 'in_progress'])
-                    ->where(function ($q) use ($studyModeId) {
-                        if ($studyModeId) {
-                            $q->where('exam_mode_id', $studyModeId)->orWhere('mode', 'study');
-                        } else {
-                            $q->where('mode', 'study');
-                        }
-                    })
-                    ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
-                    ->exists();
-            }
 
             if ($exam->isGaming()) {
                 if (! $user) {

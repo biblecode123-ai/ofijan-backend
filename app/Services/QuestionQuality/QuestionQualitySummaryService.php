@@ -91,9 +91,11 @@ class QuestionQualitySummaryService
 
         $data = [];
         if ($slice) {
-            $questions = Question::query()->whereIn('id', $slice)
-                ->get(['id', 'question_text', 'question_type', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id', 'difficulty', 'bloom_level'])
-                ->keyBy('id');
+            $columns = ['id', 'question_text', 'question_type', 'course_id', 'chapter_id', 'topic_id'];
+            $columns[] = $this->has('sub_topic_id') ? 'sub_topic_id' : DB::raw('NULL as sub_topic_id');
+            $columns[] = $this->has('difficulty') ? 'difficulty' : DB::raw('NULL as difficulty');
+            $columns[] = $this->has('bloom_level') ? 'bloom_level' : DB::raw('NULL as bloom_level');
+            $questions = Question::query()->whereIn('id', $slice)->get($columns)->keyBy('id');
             foreach ($slice as $id) {
                 $q = $questions[$id] ?? null;
                 if (! $q) {
@@ -126,7 +128,8 @@ class QuestionQualitySummaryService
         $query = $this->scope($filters)->select([
             'q.id', 'q.question_type', 'q.course_id', 'q.chapter_id', 'q.topic_id',
             $this->has('sub_topic_id') ? 'q.sub_topic_id' : DB::raw('NULL as sub_topic_id'),
-            'q.difficulty', 'q.bloom_level',
+            $this->has('difficulty') ? 'q.difficulty' : DB::raw('NULL as difficulty'),
+            $this->has('bloom_level') ? 'q.bloom_level' : DB::raw('NULL as bloom_level'),
             DB::raw("CASE WHEN (q.question_text IS NULL OR TRIM(q.question_text) = '')".
                 ($this->has('question_image') ? " AND (q.question_image IS NULL OR TRIM(q.question_image) = '')" : '').
                 ' THEN 0 ELSE 1 END as has_text'),
@@ -163,7 +166,7 @@ class QuestionQualitySummaryService
                 ->selectRaw('q.id as question_id, q.sub_topic_id as sub_topic_id');
         }
 
-        if ($this->mappingsAvailable()) {
+        if ($this->mappingsAvailable() && $this->hasColumn('question_curriculum_mappings', 'sub_topic_id')) {
             $mapped = DB::table('question_curriculum_mappings as m')
                 ->joinSub(clone $scoped, 'scoped_questions', 'scoped_questions.id', '=', 'm.question_id')
                 ->where('m.status', Mapping::STATUS_APPROVED)
@@ -414,14 +417,16 @@ class QuestionQualitySummaryService
             }
         }
         $underfilledSubtopic = false;
+        $subtopicQuestionCounts = [];
         foreach (array_unique($subtopicIds) as $subtopicId) {
-            if (($subtopicCounts[$subtopicId] ?? 0) < 10) {
+            $subtopicQuestionCounts[$subtopicId] = (int) ($subtopicCounts[$subtopicId] ?? 0);
+            if ($subtopicQuestionCounts[$subtopicId] < 10) {
                 $underfilledSubtopic = true;
-                break;
             }
         }
 
         return [
+            'subtopic_question_counts' => $subtopicQuestionCounts,
             'id' => $id,
             'type' => $type ?? 'unset',
             'difficulty' => $r->difficulty ?: 'unset',
@@ -507,6 +512,7 @@ class QuestionQualitySummaryService
             'metrics' => array_fill_keys(self::METRICS, 0),
             'by_course' => [], 'by_type' => [], 'by_difficulty' => [],
             'review_items' => [],
+            'underfilled_subtopics' => [],
         ];
     }
 
@@ -520,6 +526,11 @@ class QuestionQualitySummaryService
         }
         foreach ($row['item_statuses'] as $s) {
             $t['review_items'][$s] = ($t['review_items'][$s] ?? 0) + 1;
+        }
+        foreach ($row['subtopic_question_counts'] ?? [] as $subtopicId => $questionCount) {
+            if ($questionCount < 10) {
+                $t['underfilled_subtopics'][(int) $subtopicId] = (int) $questionCount;
+            }
         }
 
         $t['by_type'][$row['type']] = ($t['by_type'][$row['type']] ?? 0) + 1;
@@ -548,10 +559,26 @@ class QuestionQualitySummaryService
         arsort($t['by_type']);
         arsort($t['by_difficulty']);
 
+        $underfilledSubtopics = [];
+        if ($t['underfilled_subtopics'] !== []) {
+            $names = Schema::hasTable('sub_topics')
+                ? DB::table('sub_topics')->whereIn('id', array_keys($t['underfilled_subtopics']))->pluck('name', 'id')
+                : collect();
+            foreach ($t['underfilled_subtopics'] as $id => $questionCount) {
+                $underfilledSubtopics[] = [
+                    'id' => (int) $id,
+                    'name' => $names[$id] ?? "Subtopic {$id}",
+                    'question_count' => (int) $questionCount,
+                ];
+            }
+            usort($underfilledSubtopics, fn ($a, $b) => $a['question_count'] <=> $b['question_count'] ?: strcmp($a['name'], $b['name']));
+        }
+
         return [
             'filters' => $this->normaliseFilters($filters),
             'generated_at' => now()->toIso8601String(),
             'total' => $total,
+            'underfilled_subtopics' => $underfilledSubtopics,
             'completeness' => [
                 'with_text' => $total - $m['missing_text'],
                 'missing_text' => $m['missing_text'],
@@ -566,6 +593,7 @@ class QuestionQualitySummaryService
                 'missing_explanation' => $m['missing_explanation'],
                 'missing_difficulty' => $m['missing_difficulty'],
                 'missing_bloom_level' => $m['missing_bloom_level'],
+                'underfilled_subtopic' => $m['underfilled_subtopic'],
             ],
             'classification' => [
                 'fully_mapped' => $m['fully_mapped'],

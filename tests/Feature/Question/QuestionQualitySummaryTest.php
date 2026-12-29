@@ -128,6 +128,7 @@ class QuestionQualitySummaryTest extends TestCase
 
         $summary = $this->summary(['department_id' => 7]);
         $this->assertSame(9, $summary['completeness']['underfilled_subtopic']);
+        $this->assertSame([['id' => 5, 'name' => 'Radial pulse', 'question_count' => 9]], $summary['underfilled_subtopics']);
         $drilldown = app(QuestionQualitySummaryService::class)->questions(
             ['department_id' => 7],
             'underfilled_subtopic',
@@ -148,6 +149,7 @@ class QuestionQualitySummaryTest extends TestCase
 
         $complete = $this->summary(['department_id' => 7]);
         $this->assertSame(0, $complete['completeness']['underfilled_subtopic']);
+        $this->assertSame([], $complete['underfilled_subtopics']);
     }
 
     public function test_global_summary_includes_every_department(): void

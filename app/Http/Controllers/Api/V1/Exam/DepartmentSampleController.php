@@ -10,11 +10,12 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * Public sample questions for a department page when the department has no
- * free exam to sample: up to SAMPLE_SIZE questions, with answers, from ONE
+ * free exam to sample: up to SAMPLE_SIZE keyless questions from ONE
  * premium exam, so every exit exam department page carries real content.
  *
- * The owner approved showing 10 premium questions for departments with no
- * free exams (Dec 21, 2026). Limits that keep the exposure to exactly that:
+ * The owner approved showing up to 10 premium question previews for departments
+ * with no free exams (Dec 21, 2026). No answer keys or explanations are returned.
+ * Limits that keep the preview to exactly that:
  *  - a department with any free exam that has a usable sample gets 404 here
  *    (its page uses the free exams' samples instead);
  *  - holding back a free exam's wrong sample (config/exam_samples.php) does
@@ -102,7 +103,7 @@ class DepartmentSampleController extends Controller
         $version = $exam->updated_at?->format('YmdHis.u') ?? 'unknown';
 
         return Cache::remember(
-            "{$prefix}:v2:{$exam->id}:{$version}",
+            "{$prefix}:v3:{$exam->id}:{$version}",
             self::CACHE_SECONDS,
             fn () => ExamSampleController::buildSample($exam, $size)
         );

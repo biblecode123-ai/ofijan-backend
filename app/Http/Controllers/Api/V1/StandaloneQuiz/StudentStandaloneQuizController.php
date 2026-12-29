@@ -115,6 +115,9 @@ class StudentStandaloneQuizController extends Controller
     {
         $data = $request->validate([
             'question_id' => 'required|integer',
+            'client_request_id' => 'nullable|string|max:64',
+            'is_first_attempt' => 'nullable|boolean',
+            'answer_order' => 'nullable|integer|min:0',
             'time_taken_seconds' => 'nullable|integer|min:0|max:86400',
             'selected_option_ids' => 'nullable|array',
             'selected_option_ids.*' => 'integer',
@@ -128,7 +131,7 @@ class StudentStandaloneQuizController extends Controller
 
         $attempt = StandaloneQuizAttempt::with('quiz')->findOrFail($attemptId);
         abort_unless((int) $attempt->user_id === (int) $request->user()->id, 403);
-        $this->service->saveAnswer($attempt, (int) $data['question_id'], $data['selected_option_ids'] ?? [], $data['answer_text'] ?? null, $data['pairs'] ?? [], $data['time_taken_seconds'] ?? null);
+        $this->service->saveAnswer($attempt, (int) $data['question_id'], $data['selected_option_ids'] ?? [], $data['answer_text'] ?? null, $data['pairs'] ?? [], $data['time_taken_seconds'] ?? null, $data['client_request_id'] ?? null, array_key_exists('is_first_attempt', $data) ? (bool) $data['is_first_attempt'] : null, array_key_exists('answer_order', $data) ? (int) $data['answer_order'] : null, $data['source'] ?? null);
 
         return response()->json(['success' => true, 'saved' => true]);
     }
@@ -139,6 +142,9 @@ class StudentStandaloneQuizController extends Controller
             'answers' => 'present|array',
             'answers.*.question_id' => 'required|integer',
             'answers.*.time_taken_seconds' => 'nullable|integer|min:0|max:86400',
+            'answers.*.client_request_id' => 'nullable|string|max:64',
+            'answers.*.is_first_attempt' => 'nullable|boolean',
+            'answers.*.answer_order' => 'nullable|integer|min:0',
             'answers.*.selected_option_ids' => 'nullable|array',
             'answers.*.selected_option_ids.*' => 'integer',
             'answers.*.answer_text' => 'nullable|string|max:500',
@@ -290,7 +296,12 @@ class StudentStandaloneQuizController extends Controller
 
     private function savedAnswerColumns(): array
     {
-        $columns = ['question_id', 'selected_option_ids', 'answer_text', 'time_taken_seconds', 'first_answered_at', 'answer_change_count'];
+        $columns = ['question_id', 'selected_option_ids', 'answer_text'];
+        foreach (['time_taken_seconds', 'first_answered_at', 'answer_change_count', 'client_request_id', 'is_first_attempt', 'answer_order', 'bloom_level', 'difficulty_at_attempt', 'source'] as $optional) {
+            if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', $optional)) {
+                $columns[] = $optional;
+            }
+        }
         if (\App\Services\StandaloneQuiz\StandaloneQuizContent::proSupported()) $columns[] = 'answer_pairs';
 
         return $columns;

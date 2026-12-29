@@ -245,6 +245,41 @@ class StudentAnswerSubmitContractTest extends TestCase
         $this->assertEquals(0, $rows[1]->points);
     }
 
+    public function test_timing_and_answer_change_metadata_preserve_first_answer(): void
+    {
+        [$student, $attempt, $correctIds, $optionsByQuestion] = $this->studyAttempt();
+        $questionId = array_key_first($correctIds);
+        $wrongId = collect($optionsByQuestion[$questionId])
+            ->first(fn ($id) => $id !== $correctIds[$questionId]);
+
+        $this->actingAs($student, 'sanctum')->postJson($this->submitUrl($attempt->id), [
+            'attempt_id' => $attempt->id,
+            'question_id' => $questionId,
+            'selected_option_id' => $correctIds[$questionId],
+            'time_taken_seconds' => 14,
+        ])->assertOk();
+
+        $first = StudentAnswer::where('attempt_id', $attempt->id)->where('question_id', $questionId)->firstOrFail();
+        $firstAnsweredAt = $first->first_answered_at?->toISOString();
+        $this->assertSame(14, (int) $first->time_taken_seconds);
+        $this->assertSame($correctIds[$questionId], (int) $first->initial_selected_option_id);
+        $this->assertSame(0, (int) $first->answer_change_count);
+        $this->assertNotNull($firstAnsweredAt);
+
+        $this->actingAs($student, 'sanctum')->postJson($this->submitUrl($attempt->id), [
+            'attempt_id' => $attempt->id,
+            'question_id' => $questionId,
+            'selected_option_id' => $wrongId,
+            'time_taken_seconds' => 23,
+        ])->assertOk();
+
+        $changed = StudentAnswer::where('attempt_id', $attempt->id)->where('question_id', $questionId)->firstOrFail();
+        $this->assertSame(23, (int) $changed->time_taken_seconds);
+        $this->assertSame($correctIds[$questionId], (int) $changed->initial_selected_option_id);
+        $this->assertSame(1, (int) $changed->answer_change_count);
+        $this->assertSame($firstAnsweredAt, $changed->first_answered_at?->toISOString());
+    }
+
     public function test_unauthorized_attempt_is_forbidden(): void
     {
         [$student, $attempt, $correctIds] = $this->studyAttempt();

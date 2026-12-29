@@ -147,12 +147,21 @@ class StandaloneQuizService
         ))->all();
     }
 
-    public function saveAnswer(StandaloneQuizAttempt $attempt, int $questionId, array $selectedOptionIds, ?string $answerText = null, array $pairs = [], ?int $timeTakenSeconds = null): void
+    public function saveAnswer(StandaloneQuizAttempt $attempt, int $questionId, array $selectedOptionIds, ?string $answerText = null, array $pairs = [], ?int $timeTakenSeconds = null, ?string $clientRequestId = null, ?bool $isFirstAttempt = null, ?int $answerOrder = null, ?string $source = null): void
     {
-        DB::transaction(function () use ($attempt, $questionId, $selectedOptionIds, $answerText, $pairs, $timeTakenSeconds) {
+        DB::transaction(function () use ($attempt, $questionId, $selectedOptionIds, $answerText, $pairs, $timeTakenSeconds, $clientRequestId, $isFirstAttempt, $answerOrder, $source) {
             $lockedAttempt = StandaloneQuizAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
             if ($lockedAttempt->status !== 'in_progress') {
                 throw ValidationException::withMessages(['attempt' => 'This attempt is no longer accepting answers.']);
+            }
+
+            // Idempotency: a retried request with the same client_request_id
+            // must not create a duplicate or overwrite the recorded answer.
+            if ($clientRequestId !== null && $clientRequestId !== '') {
+                $already = StandaloneQuizAnswer::where('client_request_id', $clientRequestId)->first();
+                if ($already) {
+                    return;
+                }
             }
 
             $quiz = $lockedAttempt->quiz()->with('questions.options')->firstOrFail();
@@ -184,10 +193,34 @@ class StandaloneQuizService
                 'selected_option_ids' => $normalizedSelected,
                 'answer_text' => $normalizedText,
                 'answered_at' => $now,
-                'first_answered_at' => $existing?->first_answered_at ?? $existing?->answered_at ?? $now,
-                'answer_change_count' => (int) ($existing?->answer_change_count ?? 0) + ($changed ? 1 : 0),
-                'time_taken_seconds' => $timeTakenSeconds ?? $existing?->time_taken_seconds,
             ];
+            if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'first_answered_at')) {
+                $values['first_answered_at'] = $existing?->first_answered_at ?? $existing?->answered_at ?? $now;
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'answer_change_count')) {
+                $values['answer_change_count'] = (int) ($existing?->answer_change_count ?? 0) + ($changed ? 1 : 0);
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'time_taken_seconds')) {
+                $values['time_taken_seconds'] = $timeTakenSeconds ?? $existing?->time_taken_seconds;
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'client_request_id')) {
+                $values['client_request_id'] = $clientRequestId ?? $existing?->client_request_id;
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'is_first_attempt')) {
+                $values['is_first_attempt'] = $isFirstAttempt ?? $existing?->is_first_attempt;
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'answer_order')) {
+                $values['answer_order'] = $answerOrder ?? $existing?->answer_order;
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'bloom_level')) {
+                $values['bloom_level'] = $existing?->bloom_level;
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'difficulty_at_attempt')) {
+                $values['difficulty_at_attempt'] = $question->difficulty ?? $existing?->difficulty_at_attempt;
+            }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'source')) {
+                $values['source'] = $source ?? $existing?->source ?? 'web';
+            }
             if (StandaloneQuizContent::proSupported()) {
                 $values['answer_pairs'] = $normalizedPairs;
             }
@@ -306,14 +339,42 @@ class StandaloneQuizService
                     'is_correct' => $isCorrect,
                     'points_awarded' => $points,
                     'answered_at' => $now,
-                    'first_answered_at' => $existingAnswer?->first_answered_at ?? $existingAnswer?->answered_at ?? $now,
-                    'answer_change_count' => (int) ($existingAnswer?->answer_change_count ?? 0) + ($changed ? 1 : 0),
-                    'time_taken_seconds' => array_key_exists('time_taken_seconds', $answer)
-                        ? max(0, (int) $answer['time_taken_seconds'])
-                        : $existingAnswer?->time_taken_seconds,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
+                if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'first_answered_at')) {
+                    $row['first_answered_at'] = $existingAnswer?->first_answered_at ?? $existingAnswer?->answered_at ?? $now;
+                }
+                if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'answer_change_count')) {
+                    $row['answer_change_count'] = (int) ($existingAnswer?->answer_change_count ?? 0) + ($changed ? 1 : 0);
+                }
+                if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'time_taken_seconds')) {
+                    $row['time_taken_seconds'] = isset($answer['time_taken_seconds'])
+                        ? max(0, (int) $answer['time_taken_seconds'])
+                        : $existingAnswer?->time_taken_seconds;
+                }
+                if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'client_request_id')) {
+                    $row['client_request_id'] = $answer['client_request_id'] ?? $existingAnswer?->client_request_id;
+                }
+                if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'is_first_attempt')) {
+                    $row['is_first_attempt'] = array_key_exists('is_first_attempt', $answer)
+                        ? (bool) $answer['is_first_attempt']
+                        : $existingAnswer?->is_first_attempt;
+                }
+                if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'answer_order')) {
+                    $row['answer_order'] = array_key_exists('answer_order', $answer)
+                        ? (int) $answer['answer_order']
+                        : $existingAnswer?->answer_order;
+                }
+                if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'bloom_level')) {
+                    $row['bloom_level'] = $existingAnswer?->bloom_level;
+                }
+                if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'difficulty_at_attempt')) {
+                    $row['difficulty_at_attempt'] = $question->difficulty ?? $existingAnswer?->difficulty_at_attempt;
+                }
+                if (\Illuminate\Support\Facades\Schema::hasColumn('standalone_quiz_answers', 'source')) {
+                    $row['source'] = $answer['source'] ?? $existingAnswer?->source ?? 'web';
+                }
                 if (StandaloneQuizContent::proSupported()) $row['answer_pairs'] = $normalizedPairs;
                 $answerRows[] = $row;
             }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\ShortNoteWorkflowController;
+use App\Http\Controllers\Api\V1\Admin\ShortNoteStructuredController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -30,5 +31,14 @@ Route::prefix('admin/short-notes')->middleware(['auth:sanctum', 'roles:admin,enc
         Route::post('/{note}/revisions/{revision}/reject', [ShortNoteWorkflowController::class, 'rejectRevision'])->whereNumber('note')->whereNumber('revision');
         Route::post('/departments/{department}/import/preview', [ShortNoteWorkflowController::class, 'preview'])->whereNumber('department');
         Route::post('/departments/{department}/import', [ShortNoteWorkflowController::class, 'import'])->whereNumber('department');
+
+        // Structured short-note (template) endpoints
+        Route::post('/structured/validate', [ShortNoteStructuredController::class, 'validatePayload']);
+        Route::post('/structured/import', [ShortNoteStructuredController::class, 'import']);
+        Route::post('/structured/import-zip', [ShortNoteStructuredController::class, 'importZip']);
+        Route::get('/structured/curriculum/{course}', [ShortNoteStructuredController::class, 'exportCurriculum'])->whereNumber('course');
+        Route::post('/structured/sections/{section}/publish', [ShortNoteStructuredController::class, 'publishSection'])->whereNumber('section');
+        Route::post('/structured/materials/{material}/publish-all', [ShortNoteStructuredController::class, 'publishAll'])->whereNumber('material');
+        Route::post('/structured/materials/{material}/restore-version', [ShortNoteStructuredController::class, 'restoreVersion'])->whereNumber('material');
     });
 });
