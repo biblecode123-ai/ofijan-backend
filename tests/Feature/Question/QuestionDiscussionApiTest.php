@@ -181,6 +181,41 @@ class QuestionDiscussionApiTest extends TestCase
             ->assertCreated();
     }
 
+    public function test_legacy_study_attempt_with_test_default_does_not_lock_discussions(): void
+    {
+        $question = $this->question();
+        $student = $this->student();
+        $examId = $this->examWithQuestion($question);
+        $studyMode = ExamMode::firstOrCreate(
+            ['name' => 'study'],
+            ['description' => 'Study mode']
+        );
+
+        // Regression: older attempt rows could retain mode='test' from the
+        // database default while exam_mode_id correctly identified Study.
+        ExamAttempt::factory()->create([
+            'user_id' => $student->id,
+            'exam_id' => $examId,
+            'exam_mode_id' => $studyMode->id,
+            'mode' => 'test',
+            'status' => 'started',
+            'attempt_status' => 'active',
+            'start_time' => now(),
+            'end_time' => null,
+            'completed_at' => null,
+        ]);
+
+        $this->actingAs($student, 'sanctum')
+            ->getJson("/api/v1/questions/{$question->id}/discussions")
+            ->assertOk();
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson("/api/v1/questions/{$question->id}/discussions", [
+                'body' => 'Study discussions should remain available.',
+            ])
+            ->assertCreated();
+    }
+
     public function test_student_cannot_like_own_discussion_or_set_moderator_flags(): void
     {
         $question = $this->question();
