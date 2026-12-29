@@ -333,9 +333,9 @@ class AuthFlowsTest extends TestCase
     {
         $payload = $this->telegramPayload(['id' => '111222333']);
 
+        // Unknown Telegram identities must be rejected, never auto-created.
         $this->postJson('/api/v1/auth/telegram', ['telegram' => $payload])
-            ->assertOk()
-            ->assertJsonPath('telegram_known', false);
+            ->assertUnauthorized();
 
         $this->assertDatabaseMissing('telegram_accounts', ['telegram_user_id' => '111222333']);
         $this->assertSame(0, User::count(), 'No Ofijan account may be auto-created');
