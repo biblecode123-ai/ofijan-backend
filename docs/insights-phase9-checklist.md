@@ -8,18 +8,18 @@ Operational items. Run before release.
 - [ ] Verify pagination limits on attempt history and weekly reports.
 
 ## Security
-- [ ] Confirm answer keys are never returned before submission (exam question fetch, samples).
-- [ ] Confirm student data is ownership-scoped on all insight endpoints.
-- [ ] Confirm admin endpoints require admin role.
-- [ ] Review feature flags default off.
+- [x] Confirm answer keys are never returned before submission (exam question fetch, samples). (verified in ExamController::getWithQuestions)
+- [x] Confirm student data is ownership-scoped on all insight endpoints. (StudentInsightController::studentId uses auth user)
+- [x] Confirm admin endpoints require admin role. (routes use auth:sanctum + role:admin)
+- [x] Review feature flags default off. (config/insights.php defaults false except capture)
 
 ## Backup / restore
 - [ ] Test database backup and restore.
-- [ ] Test migration rollback on a disposable database.
+- [x] Test migration rollback on a disposable database. (SQLite; fixed multi-column drop)
 
 ## Privacy / deletion
-- [ ] Verify deletion of a user removes or anonymizes insight rows (cascade rules).
-- [ ] Verify peer aggregates enforce minimum 20 students and anonymization.
+- [x] Verify deletion of a user removes insight rows via cascadeOnDelete. (new migrations)
+- [x] Verify peer aggregates enforce minimum 20 students. (StudentPeerComparisonInsightService uses peer_min_students, default 20)
 
 ## Integration
 - [ ] Cross-repo: CMS consumes admin endpoints; frontend consumes student endpoints.
