@@ -11,9 +11,14 @@ return new class extends Migration
         if (Schema::hasTable('telegram_daily_challenge_answers')) {
             return;
         }
+
         Schema::create('telegram_daily_challenge_answers', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('telegram_daily_post_question_id')->constrained('telegram_daily_post_questions')->cascadeOnDelete();
+
+            $table->foreignId('telegram_daily_post_question_id')
+                ->constrained('telegram_daily_post_questions', 'id', 'tg_challenge_post_question_fk')
+                ->cascadeOnDelete();
+
             $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->unsignedBigInteger('telegram_user_id')->nullable();
