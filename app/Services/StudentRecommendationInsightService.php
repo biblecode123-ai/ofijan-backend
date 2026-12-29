@@ -69,7 +69,7 @@ class StudentRecommendationInsightService
             $actions[] = [
                 'priority' => 3,
                 'type' => 'forgotten_topic',
-                'reason' => 'A strong topic has had no practice for 14 days.',
+                'reason' => 'You have not practiced these topics for 14 days or more.',
                 'evidence' => ['topic_ids' => $forgotten->values()->all()],
                 'action' => 'Revise these topics',
             ];

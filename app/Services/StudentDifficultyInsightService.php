@@ -2,8 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\StudentAnswer;
-use App\Models\StandaloneQuizAnswer;
+use App\Services\Analytics\ValidAnswers;
 use Illuminate\Support\Collection;
 
 /**
@@ -47,58 +46,21 @@ class StudentDifficultyInsightService
      */
     public function questionDifficulty(): Collection
     {
-        // Collect first attempts per question across both pipelines.
-        // A first attempt = the earliest answer row per (student, question).
-        // Only eligible published non-view-only questions count.
-        $eligibleIds = \App\Models\Question::query()
-            ->where('approved', true)
-            ->where(function ($qq) {
-                $qq->whereNull('question_type')->orWhereNotIn('question_type', ['image', 'view_only', 'view-only']);
-            })
-            ->where(function ($qq) {
-                $qq->whereNull('visualization_type')->orWhereNotIn('visualization_type', ['view_only', 'view-only']);
-            })
-            ->pluck('id')->all();
-        $eligibleSet = array_flip($eligibleIds);
+        $minimum = (int) config('insights.thresholds.difficulty_min_first_attempts', 30);
 
-        $exam = StudentAnswer::query()
-            ->select('student_answers.question_id', 'student_answers.is_correct', 'student_answers.answered_at', 'exam_attempts.user_id')
-            ->join('exam_attempts', 'exam_attempts.id', '=', 'student_answers.attempt_id')
-            ->get()
-            ->filter(fn ($r) => isset($eligibleSet[(int) $r->question_id]));
+        return app(ValidAnswers::class)->firstAnswerTotals()->keyBy('question_id')->map(function ($row) use ($minimum) {
+            $students = (int) $row->students;
+            $rate = round((int) $row->correct / $students * 100, 2);
+            $level = $rate >= config('insights.difficulty.easy_at', 70) ? 'Easy'
+                : ($rate >= config('insights.difficulty.medium_at', 40) ? 'Medium' : 'Hard');
 
-        $standalone = StandaloneQuizAnswer::query()
-            ->select('standalone_quiz_answers.question_id', 'standalone_quiz_answers.is_correct', 'standalone_quiz_answers.answered_at', 'standalone_quiz_attempts.user_id')
-            ->join('standalone_quiz_attempts', 'standalone_quiz_attempts.id', '=', 'standalone_quiz_answers.attempt_id')
-            ->get()
-            ->filter(fn ($r) => isset($eligibleSet[(int) $r->question_id]));
-
-        $all = $exam->concat($standalone);
-
-        // Keep earliest per (user_id, question_id)
-        $firsts = $all->groupBy(function ($r) {
-            return $r->user_id . ':' . $r->question_id;
-        })->map(function (Collection $g) {
-            return $g->sortBy('answered_at')->first();
-        });
-
-        // Aggregate per question
-        $agg = $firsts->groupBy('question_id')->map(function (Collection $g) {
-            $attempts = $g->count();
-            $correct = $g->where('is_correct', true)->count();
-            $rate = $attempts > 0 ? round(($correct / $attempts) * 100, 2) : 0.0;
-            if ($rate >= 70) $level = 'Easy';
-            elseif ($rate >= 40) $level = 'Medium';
-            else $level = 'Hard';
             return [
-                'first_attempts' => $attempts,
-                'correct' => $correct,
+                'first_attempts' => $students,
+                'correct' => (int) $row->correct,
                 'rate' => $rate,
-                'level' => $attempts >= 30 ? $level : 'Not enough data',
-                'reliable' => $attempts >= 30,
+                'level' => $students >= $minimum ? $level : 'Not enough data',
+                'reliable' => $students >= $minimum,
             ];
         });
-
-        return $agg;
     }
 }

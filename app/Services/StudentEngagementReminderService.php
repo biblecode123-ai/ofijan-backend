@@ -47,7 +47,7 @@ class StudentEngagementReminderService
             $items[] = [
                 'topic_id' => (int) $tid,
                 'topic_name' => $t ? $t->topic_name : 'Topic',
-                'reason' => 'Strong topic with no practice for ' . (int) config('insights.thresholds.forgotten_days', 14) . ' days.',
+                'reason' => 'No practice for ' . (int) config('insights.thresholds.forgotten_days', 14) . ' days.',
             ];
         }
         return $items;
@@ -60,7 +60,7 @@ class StudentEngagementReminderService
     {
         $cutoff = Carbon::now($this->timezone())->subDays($days);
         $students = User::query()
-            ->where('role', 'student')
+            ->whereHas('role', fn ($role) => $role->where('slug', 'student'))
             ->get();
 
         $inactive = [];
@@ -139,7 +139,11 @@ class StudentEngagementReminderService
     public function processReminders(): int
     {
         $count = 0;
-        $students = User::query()->where('role', 'student')->pluck('id');
+        if (! app(\App\Services\Platform\FeatureSwitches::class)->enabled('engagement_reminders')) {
+            return 0;
+        }
+        $inactiveById = collect($this->inactiveStudents(7))->keyBy('student_id');
+        $students = User::query()->whereHas('role', fn ($role) => $role->where('slug', 'student'))->pluck('id');
         foreach ($students as $sid) {
             $sid = (int) $sid;
 
@@ -158,8 +162,7 @@ class StudentEngagementReminderService
             }
 
             // Inactive resume (7 days)
-            $inactive = $this->inactiveStudents(7);
-            $isInactive = collect($inactive)->firstWhere('student_id', $sid);
+            $isInactive = $inactiveById->get($sid);
             if ($isInactive) {
                 $created = $this->createReminder(
                     $sid,

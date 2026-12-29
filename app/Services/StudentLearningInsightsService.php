@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Read-only learning insights built from canonical exam answers and existing
@@ -98,6 +99,7 @@ class StudentLearningInsightsService
             'mistakes' => $mistakes,
             'progress' => $progress,
             'revision' => $revision,
+            'mock_exams' => $mockExams,
             'comparisons' => $comparisons,
             'readiness' => $readiness,
             'study_plan' => $plan,
@@ -111,6 +113,12 @@ class StudentLearningInsightsService
         ];
     }
 
+    /** An older column that current migrations no longer create. */
+    private function oldDifficultyColumn(string $prefix): string
+    {
+        return (Schema::hasColumn('questions', 'difficulty_level') ? "{$prefix}difficulty_level" : 'NULL').' as difficulty_level';
+    }
+
     private function publishedQuestionIdsQuery(?int $departmentId = null)
     {
         $query = DB::table('questions')
@@ -118,9 +126,10 @@ class StudentLearningInsightsService
             ->select('id');
 
         if ($departmentId) {
-            $courseIds = DB::table('courses')
-                ->where('department_id', $departmentId)
-                ->select('id');
+            // Current migrations link courses only through course_department.
+            $courseIds = Schema::hasColumn('courses', 'department_id')
+                ? DB::table('courses')->where('department_id', $departmentId)->select('id')
+                : DB::table('courses')->whereRaw('1 = 0')->select('id');
             $pivotCourseIds = DB::table('course_department')
                 ->where('department_id', $departmentId)
                 ->select('course_id');
@@ -146,7 +155,7 @@ class StudentLearningInsightsService
             ->whereIn('id', $this->publishedQuestionIdsQuery($departmentId))
             ->select([
                 'id', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id',
-                'bloom_level', 'difficulty', 'difficulty_level',
+                'bloom_level', 'difficulty', DB::raw($this->oldDifficultyColumn('')),
             ])
             ->get();
     }
@@ -179,7 +188,7 @@ class StudentLearningInsightsService
                 'q.sub_topic_id',
                 'q.bloom_level',
                 'q.difficulty',
-                'q.difficulty_level',
+                DB::raw($this->oldDifficultyColumn('q.')),
                 DB::raw('COALESCE(sa.answered_at, sa.first_answered_at, ea.start_time, ea.created_at) as event_at'),
             ])
             ->orderBy('event_at')
@@ -203,7 +212,7 @@ class StudentLearningInsightsService
                 DB::raw('NULL as start_time'),
                 DB::raw('sqa.created_at as attempt_created_at'),
                 'q.course_id', 'q.chapter_id', 'q.topic_id', 'q.sub_topic_id',
-                'q.bloom_level', 'q.difficulty', 'q.difficulty_level',
+                'q.bloom_level', 'q.difficulty', DB::raw($this->oldDifficultyColumn('q.')),
                 DB::raw('sqa.created_at as event_at'),
             ])
             ->get();

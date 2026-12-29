@@ -184,7 +184,7 @@ class StudentInsightController extends BaseController
         $sid = $this->studentId($request);
         $rows = StudentAnswer::query()
             ->whereHas('attempt', fn ($q) => $q->where('user_id', $sid))
-            ->with('question:id,course_id,chapter_id,topic_id,sub_topic_id,bloom_level,difficulty,difficulty_level')
+            ->with('question:id,course_id,chapter_id,topic_id,sub_topic_id,bloom_level,difficulty')
             ->orderByDesc('answered_at')
             ->paginate(50);
         return $this->successResponse($rows, 'Attempt history');
@@ -195,7 +195,7 @@ class StudentInsightController extends BaseController
         $sid = $this->studentId($request);
         $rows = StandaloneQuizAnswer::query()
             ->whereHas('attempt', fn ($q) => $q->where('user_id', $sid))
-            ->with('question:id,course_id,chapter_id,topic_id,sub_topic_id,bloom_level,difficulty,difficulty_level')
+            ->with('question:id,quiz_id,question_type,difficulty')
             ->orderByDesc('answered_at')
             ->paginate(50);
         return $this->successResponse($rows, 'Standalone attempt history');
@@ -204,7 +204,11 @@ class StudentInsightController extends BaseController
     public function peerComparison(Request $request)
     {
         $sid = $this->studentId($request);
-        return $this->successResponse($this->peers->compare($sid), 'Peer comparison');
+        $result = app(\App\Services\Platform\FeatureSwitches::class)->enabled('peer_comparison')
+            ? $this->peers->compare($sid)
+            : ['available' => false, 'reason' => 'Disabled'];
+
+        return $this->successResponse($result, 'Peer comparison');
     }
 
     public function courseInventory(Request $request)
@@ -272,7 +276,7 @@ class StudentInsightController extends BaseController
     public function departmentAverage(Request $request)
     {
         $sid = $this->studentId($request);
-        $result = config('insights.features.peer_comparison', false)
+        $result = app(\App\Services\Platform\FeatureSwitches::class)->enabled('peer_comparison')
             ? $this->peers->departmentAverage($sid)
             : ['available' => false, 'reason' => 'Disabled'];
         return $this->successResponse($result, 'Department average');
@@ -281,14 +285,14 @@ class StudentInsightController extends BaseController
     public function universityComparison(Request $request)
     {
         $sid = $this->studentId($request);
-        $result = config('insights.features.peer_comparison', false)
+        $result = app(\App\Services\Platform\FeatureSwitches::class)->enabled('peer_comparison')
             ? $this->peers->universityComparison($sid)
             : ['available' => false, 'reason' => 'Disabled'];
         return $this->successResponse($result, 'University comparison');
     }
     public function submitExamResult(\Illuminate\Http\Request $request)
     {
-        if (! config('insights.features.consented_exam_results', false)) {
+        if (! app(\App\Services\Platform\FeatureSwitches::class)->enabled('exam_results')) {
             return $this->successResponse(['available' => false, 'reason' => 'Disabled'], 'Consented exam result');
         }
         $sid = $this->studentId($request);
@@ -303,7 +307,7 @@ class StudentInsightController extends BaseController
     public function examResults(\Illuminate\Http\Request $request)
     {
         $sid = $this->studentId($request);
-        $rows = config('insights.features.consented_exam_results', false)
+        $rows = app(\App\Services\Platform\FeatureSwitches::class)->enabled('exam_results')
             ? $this->examResults->listForStudent($sid)
             : [];
         return $this->successResponse($rows, 'Consented exam results');

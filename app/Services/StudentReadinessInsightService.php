@@ -34,13 +34,10 @@ class StudentReadinessInsightService
         if ($year !== null) {
             $q->where('academic_year_ec', $year);
         } else {
-            // latest year available
-            $latestYear = Blueprint::query()->where('department_id', $departmentId)->max('academic_year_ec');
-            if ($latestYear !== null) {
-                $q->where('academic_year_ec', $latestYear);
-            }
+            // The one marked active applies, however old it is.
+            $q->where('is_active', true);
         }
-        return $q->first();
+        return $q->orderByDesc('published_date')->orderByDesc('id')->first();
     }
 
     /**
