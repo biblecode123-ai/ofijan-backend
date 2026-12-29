@@ -116,6 +116,9 @@ class QuestionDiscussionAdminController extends BaseController
         if ($validator->fails()) {
             return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
         }
+        if ($discussion->trashed() && ! $request->boolean('restore') && ($request->has('is_pinned') || $request->boolean('is_official_answer'))) {
+            return response()->json(['success' => false, 'message' => 'Restore this discussion before pinning or marking it official.'], 422);
+        }
         if (! $request->hasAny(['status', 'is_pinned', 'is_official_answer', 'restore'])) {
             return response()->json(['success' => false, 'message' => 'No moderation changes were supplied.'], 422);
         }
