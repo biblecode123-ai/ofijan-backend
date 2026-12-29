@@ -100,12 +100,6 @@ class BlueprintStudyPlanGeneratorService
             ->orderByDesc('id')
             ->first();
 
-        if (!$blueprint) {
-            $blueprint = Blueprint::where('department_id', $studyPlan->department_id)
-                ->orderByDesc('id')
-                ->first();
-        }
-
         $courses = Course::whereHas('departments', fn ($query) =>
                 $query->where('departments.id', $studyPlan->department_id)
             )
