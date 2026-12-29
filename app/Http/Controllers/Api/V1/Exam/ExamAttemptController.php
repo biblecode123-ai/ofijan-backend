@@ -241,8 +241,29 @@ class ExamAttemptController extends BaseController
         return ExamAttemptResource::collection($attempts);
     }
 
-    public function startExam(Request $request): ExamAttemptResource|\Illuminate\Http\JsonResponse
+    public function startExam(Request $request, $examId = null): ExamAttemptResource|\Illuminate\Http\JsonResponse
     {
+        // The exam id may arrive through the URL ({examId}) or the request
+        // body (exam_id). Accept either so clients that only send the mode
+        // (mirroring the public exam start contract) do not fail validation.
+        $resolvedExamId = $request->route('examId') ?? $examId ?? $request->input('exam_id');
+        if ($resolvedExamId !== null) {
+            $request->merge(['exam_id' => $resolvedExamId]);
+        }
+
+        // Normalise common mode aliases and default to 'test' when omitted.
+        if (! $request->filled('mode')) {
+            foreach (['exam_mode', 'examMode', 'mode_name', 'attempt_mode'] as $alias) {
+                if ($request->filled($alias)) {
+                    $request->merge(['mode' => $request->input($alias)]);
+                    break;
+                }
+            }
+        }
+        if (! $request->filled('mode')) {
+            $request->merge(['mode' => 'test']);
+        }
+
         // Get user_id from authenticated user
         $userId = $request->user()->id;
 
