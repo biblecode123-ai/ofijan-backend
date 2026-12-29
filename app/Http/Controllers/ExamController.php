@@ -973,33 +973,19 @@ class ExamController extends Controller
                 'creator',
                 'department',
                 'course',
-                'questions.options',
-                'questions.topic',
-                'questions.course',
-                'questions.passage',
-                'questions.images',
-                'questions.matchingPairs',
-                'questions.group.instructions',
-                'questions.group.passage',
-                // Universal instruction system: per-question and passage-scoped
-                // instructions travel with the payload (answer keys do not).
-                'questions.instructions',
-                'questions.passage.instructions',
-                // Exam-level (general) instructions.
+                // Load only exam structure here. Question records and their
+                // nested media/options are fetched after access limits are
+                // calculated, so a 10-question preview does not hydrate the
+                // entire exam question bank first.
                 'instructions',
-                // Legacy part/section architecture — still rendered for exams
-                // that were built before exam_sections existed.
                 'questionGroups.instructions',
                 'questionGroups.passage',
-                // Parts/sections (headings, instructions, shared material).
-                'sections.questions',
+                'sections',
             ])->find($id);
 
             if (! $exam) {
                 return response()->json(['message' => 'Exam not found'], 404);
             }
-
-            $questions = $exam->questions ?? collect([]);
 
             // ── ACCESS: guest budget / department / premium preview ──────
             // The `exam.access` middleware already refused anyone who may not
@@ -1016,10 +1002,43 @@ class ExamController extends Controller
             $allowedIds = \App\Services\Exam\ExamAccessService::restrict($decision, $orderedIds);
             $totalQuestions = count($orderedIds);
             $position = array_flip($allowedIds);
-            $questions = $questions
-                ->filter(fn ($question) => isset($position[$question->id]))
-                ->sortBy(fn ($question) => $position[$question->id])
+
+            // Fetch only the questions this requester is allowed to open.
+            // This is especially important for guest and non-Premium previews:
+            // do not eager-load hundreds of locked questions just to discard
+            // them after hydration.
+            $questions = $exam->questions()
+                ->whereIn('questions.id', $allowedIds)
+                ->with([
+                    'options',
+                    'topic',
+                    'course',
+                    'passage.instructions',
+                    'images',
+                    'matchingPairs',
+                    'group.instructions',
+                    'group.passage',
+                    'instructions',
+                ])
+                ->get()
+                ->sortBy(fn ($question) => $position[$question->id] ?? PHP_INT_MAX)
                 ->values();
+            $exam->setRelation('questions', $questions);
+
+            // Section/group headings remain available, but their question
+            // memberships are restricted to the same allowed subset.
+            $exam->sections->each(function ($section) use ($allowedIds) {
+                $section->setRelation(
+                    'questions',
+                    $section->questions()->whereIn('questions.id', $allowedIds)->get(['questions.id'])
+                );
+            });
+            $exam->questionGroups->each(function ($group) use ($allowedIds) {
+                $group->setRelation(
+                    'questions',
+                    $group->questions()->whereIn('questions.id', $allowedIds)->get(['questions.id'])
+                );
+            });
 
             // Answer keys are allowed only on the dedicated CMS content route,
             // which is separately protected by auth:sanctum + staff-role middleware.
