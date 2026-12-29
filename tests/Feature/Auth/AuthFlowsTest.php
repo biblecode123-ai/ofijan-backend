@@ -26,7 +26,12 @@ class AuthFlowsTest extends TestCase
     {
         parent::setUp();
         Notification::fake();
-        config(['services.telegram.bot_token' => 'test-bot-token']);
+        config([
+            'services.telegram.bot_token' => 'test-bot-token',
+            // This test exercises the signed API URL directly. The separate
+            // SPA URL is covered by the frontend verification flow.
+            'app.frontend_url' => '',
+        ]);
     }
 
     /**
