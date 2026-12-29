@@ -7,7 +7,6 @@ use App\Models\ExamAttempt;
 use App\Models\ExamMode;
 use App\Models\Question;
 use App\Models\QuestionDiscussion;
-use App\Models\StudentAnswer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -60,39 +59,7 @@ class QuestionDiscussionApiTest extends TestCase
         return (int) $exam->id;
     }
 
-    private function submitStudyAnswer(User $student, Question $question): ExamAttempt
-    {
-        $examId = $this->examWithQuestion($question);
-        $studyMode = ExamMode::firstOrCreate(
-            ['name' => 'study'],
-            ['description' => 'Study mode']
-        );
-
-        $attempt = ExamAttempt::factory()->create([
-            'user_id' => $student->id,
-            'exam_id' => $examId,
-            'exam_mode_id' => $studyMode->id,
-            'mode' => 'study',
-            'status' => 'started',
-            'attempt_status' => 'active',
-            'start_time' => now(),
-            'end_time' => null,
-            'completed_at' => null,
-        ]);
-
-        StudentAnswer::query()->create([
-            'attempt_id' => $attempt->id,
-            'question_id' => $question->id,
-            'selected_option' => 'Submitted answer',
-            'is_correct' => false,
-            'points' => 0,
-            'answered_at' => now(),
-        ]);
-
-        return $attempt;
-    }
-
-    public function test_students_can_read_before_answering_but_must_submit_before_contributing(): void
+    public function test_any_authenticated_student_can_read_and_contribute_without_an_exam_attempt(): void
     {
         $question = $this->question();
         $author = $this->student(['name' => 'Student One', 'avatar' => 'https://cdn.example/avatar.png']);
@@ -101,14 +68,6 @@ class QuestionDiscussionApiTest extends TestCase
         $this->actingAs($author, 'sanctum')
             ->getJson("/api/v1/questions/{$question->id}/discussions")
             ->assertOk();
-
-        $this->actingAs($author, 'sanctum')
-            ->postJson("/api/v1/questions/{$question->id}/discussions", ['body' => 'Must answer first'])
-            ->assertForbidden()
-            ->assertJsonPath('code', 'DISCUSSION_REQUIRES_ANSWER_SUBMISSION');
-
-        $this->submitStudyAnswer($author, $question);
-        $this->submitStudyAnswer($reader, $question);
 
         $this->actingAs($author, 'sanctum')
             ->postJson("/api/v1/questions/{$question->id}/discussions", [
@@ -167,7 +126,6 @@ class QuestionDiscussionApiTest extends TestCase
         $question = $this->question();
         $author = $this->student();
         $other = $this->student();
-        $this->submitStudyAnswer($author, $question);
 
         $this->actingAs($author, 'sanctum')
             ->postJson("/api/v1/questions/{$question->id}/discussions", ['body' => 'Original explanation'])
@@ -217,7 +175,6 @@ class QuestionDiscussionApiTest extends TestCase
             ->assertStatus(423);
 
         $attempt->update(['status' => 'completed', 'completed_at' => now()]);
-        $this->submitStudyAnswer($student, $question);
 
         $this->actingAs($student, 'sanctum')
             ->getJson("/api/v1/questions/{$question->id}/discussions")
@@ -251,14 +208,7 @@ class QuestionDiscussionApiTest extends TestCase
             'end_time' => null,
             'completed_at' => null,
         ]);
-        StudentAnswer::query()->create([
-            'attempt_id' => $attempt->id,
-            'question_id' => $question->id,
-            'selected_option' => 'Submitted answer',
-            'is_correct' => false,
-            'points' => 0,
-            'answered_at' => now(),
-        ]);
+
 
         $this->actingAs($student, 'sanctum')
             ->getJson("/api/v1/questions/{$question->id}/discussions")
@@ -275,7 +225,6 @@ class QuestionDiscussionApiTest extends TestCase
     {
         $question = $this->question();
         $student = $this->student();
-        $this->submitStudyAnswer($student, $question);
 
         $this->actingAs($student, 'sanctum')
             ->postJson("/api/v1/questions/{$question->id}/discussions", ['body' => 'My explanation'])
@@ -295,7 +244,6 @@ class QuestionDiscussionApiTest extends TestCase
     {
         $question = $this->question();
         $student = $this->student();
-        $this->submitStudyAnswer($student, $question);
 
         $this->actingAs($student, 'sanctum')
             ->postJson("/api/v1/questions/{$question->id}/discussions", ['body' => 'Please review this explanation'])
