@@ -298,7 +298,15 @@ class StudentAnswerController extends BaseController
             ],
         ]);
 
-        if ($attempt->mode === 'study') {
+        // The exam_mode relationship is authoritative. Legacy attempts can
+        // retain the database default in the mode column while exam_mode_id
+        // correctly identifies Study.
+        $attempt->loadMissing('examMode');
+        $effectiveMode = \App\Models\Exam::normalizeModeName(
+            $attempt->examMode?->name ?: $attempt->mode
+        );
+
+        if ($effectiveMode === 'study') {
             $selectedAnswer = $request->selected_option ?? $request->answer_text ?? '';
             $autoFill = $this->aiAutoFillService->getOrGenerateExplanation($question, $selectedAnswer);
 

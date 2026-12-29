@@ -35,17 +35,25 @@ class AIAutoFillService
             $blocked = \App\Models\ExamAttempt::query()
                 ->where('user_id', auth()->id())
                 ->where(function ($q) {
-                    // Timed exams lock while active. Game Mode and Quiz
-                    // attempts lock too (they used to read the key here and
-                    // then submit a perfect sheet), until they expire.
-                    $q->whereIn('mode', ['test', 'real_exam', 'real_state'])
-                        ->orWhere(function ($g) {
-                            $g->where(function ($m) {
-                                $m->where('mode', 'gaming')->orWhere('source', 'quiz');
-                            })->where(function ($e) {
-                                $e->whereNull('expires_at')->orWhere('expires_at', '>', now());
-                            });
+                    // The exam_mode relation is authoritative. Only use the
+                    // legacy mode column when exam_mode_id is absent; otherwise
+                    // old Study attempts with a stale mode='test' default must
+                    // not be mistaken for active timed exams.
+                    $q->where(function ($timed) {
+                        $timed->whereHas('examMode', function ($mode) {
+                            $mode->whereIn('name', ['test', 'real_exam', 'real_state']);
+                        })->orWhere(function ($legacy) {
+                            $legacy->whereNull('exam_mode_id')
+                                ->whereIn('mode', ['test', 'real_exam', 'real_state']);
                         });
+                    })->orWhere(function ($g) {
+                        // Game Mode and Quiz attempts remain locked while active.
+                        $g->where(function ($m) {
+                            $m->where('mode', 'gaming')->orWhere('source', 'quiz');
+                        })->where(function ($e) {
+                            $e->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                        });
+                    });
                 })
                 ->whereIn('status', ['started', 'in_progress'])
                 ->where(function ($q) {

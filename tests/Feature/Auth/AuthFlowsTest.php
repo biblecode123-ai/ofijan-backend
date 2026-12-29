@@ -122,7 +122,7 @@ class AuthFlowsTest extends TestCase
         $url = URL::temporarySignedRoute(
             'auth.email.verify',
             now()->addMinutes(60),
-            ['id' => $user->id, 'hash' => sha1('someone-else@example.test')]
+            ['userId' => $user->id, 'hash' => sha1('someone-else@example.test')]
         );
 
         $this->get($url)->assertStatus(400);
@@ -136,7 +136,7 @@ class AuthFlowsTest extends TestCase
         $url = URL::temporarySignedRoute(
             'auth.email.verify',
             now()->subMinutes(120),
-            ['id' => $user->id, 'hash' => sha1($user->email)]
+            ['userId' => $user->id, 'hash' => sha1($user->email)]
         );
 
         $this->get($url)->assertStatus(403);

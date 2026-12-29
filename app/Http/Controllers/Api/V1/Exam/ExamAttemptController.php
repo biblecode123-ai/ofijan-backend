@@ -337,23 +337,50 @@ class ExamAttemptController extends BaseController
             }
         }
 
-        $ongoingAttempt = ExamAttempt::where('user_id', $userId)
+        // Get the effective time limit before the resume path, because resumed
+        // attempts return the same exam metadata as newly created attempts.
+        $effectiveTimeLimit = $exam->getEffectiveTimeLimit();
+
+        // Resume an active attempt when it already belongs to the requested
+        // mode. Older study attempts may have a legacy mode='test' value while
+        // exam_mode_id correctly points to Study; the FK-backed relation is the
+        // authoritative mode in that case.
+        $ongoingAttempt = ExamAttempt::with('examMode')
+            ->where('user_id', $userId)
             ->where('exam_id', $request->exam_id)
             ->whereIn('status', ['started', 'in_progress'])
+            ->latest('id')
             ->first();
 
         if ($ongoingAttempt) {
+            $ongoingMode = Exam::normalizeModeName(
+                $ongoingAttempt->examMode?->name ?: $ongoingAttempt->mode
+            );
+
+            if ($ongoingMode === $modeName) {
+                return response()->json([
+                    'attempt' => new ExamAttemptResource($ongoingAttempt),
+                    'exam' => [
+                        'id' => $exam->id,
+                        'title' => $exam->exam_title,
+                        'effective_time_limit' => $effectiveTimeLimit,
+                    ],
+                    'resumed' => true,
+                ]);
+            }
+
             return response()->json([
-                'message' => 'You already have an ongoing attempt for this exam',
+                'success' => false,
+                'message' => 'You already have an active ' . ($ongoingMode ?: 'exam') . ' attempt for this exam. Resume or submit that attempt before starting another mode.',
+                'error_code' => 'ONGOING_ATTEMPT_EXISTS',
                 'attempt' => new ExamAttemptResource($ongoingAttempt),
-            ], 200);
+                'active_mode' => $ongoingMode,
+                'requested_mode' => $modeName,
+            ], 422);
         }
 
         $accessQuestionIds = \App\Services\Exam\ExamAccessService::attemptQuestionIds($request->user(), $exam);
         $questionCount = $accessQuestionIds ? count($accessQuestionIds) : $exam->questions()->count();
-
-        // Get effective time limit for this exam
-        $effectiveTimeLimit = $exam->getEffectiveTimeLimit();
 
         $attempt = ExamAttempt::create([
             'user_id' => $userId,

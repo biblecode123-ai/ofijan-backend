@@ -23,6 +23,7 @@ require __DIR__ . '/v1/chapter.php';
 require __DIR__ . '/v1/exam.php';
 require __DIR__ . '/v1/exam-category.php';
 require __DIR__ . '/v1/question.php';
+require __DIR__ . '/v1/question-discussions.php';
 require __DIR__ . '/v1/question-option.php';
 require __DIR__ . '/v1/question-group.php';
 require __DIR__ . '/v1/passage.php';
