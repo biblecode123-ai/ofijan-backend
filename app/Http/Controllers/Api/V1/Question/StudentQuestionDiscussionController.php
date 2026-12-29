@@ -305,7 +305,7 @@ class StudentQuestionDiscussionController extends BaseController
             ->get();
 
         foreach ($attempts as $attempt) {
-            $mode = Exam::normalizeModeName($attempt->examMode?->name);
+            $mode = Exam::normalizeModeName($attempt->mode ?? $attempt->examMode?->name);
             if (in_array($mode, ['test', 'real_state'], true)) {
                 return response()->json([
                     'success' => false,
