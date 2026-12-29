@@ -7,6 +7,7 @@ use App\Models\ExamSection;
 use App\Models\Instruction;
 use App\Models\Question;
 use App\Models\User;
+use App\Services\InstructionService;
 use App\Support\ExamLifecycle;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -88,15 +89,17 @@ final class ExamStructureService
      */
     public static function setGeneralInstructions(Exam $exam, ?string $html): void
     {
-        $clean = ExamContentSanitizer::clean($html);
+        $clean = InstructionService::cleanText(ExamContentSanitizer::clean($html));
 
-        $existing = $exam->instructions()
+        $rows = $exam->instructions()
             ->where('type', 'exam')
             ->orderBy('order_index')
-            ->first();
+            ->orderBy('id')
+            ->get();
+        $existing = $rows->first();
 
         if ($clean === '') {
-            $existing?->delete();
+            $exam->instructions()->where('type', 'exam')->delete();
 
             return;
         }
@@ -106,6 +109,8 @@ final class ExamStructureService
                 'content' => $clean,
                 'is_active' => true,
             ]);
+            // Old imports left extra copies behind. Keep only the clean row.
+            $rows->slice(1)->each->delete();
 
             return;
         }

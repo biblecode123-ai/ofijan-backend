@@ -54,11 +54,140 @@ class InstructionService
         return $instructions->map(function ($instruction) {
             return [
                 'id' => $instruction->id,
-                'content' => $instruction->content,
+                'content' => self::cleanText($instruction->content),
                 'type' => $instruction->type,
                 'order_index' => $instruction->order_index,
             ];
         });
+    }
+
+    /**
+     * Remove repeated sentences from an instruction string.
+     */
+    public static function cleanText(?string $text): string
+    {
+        $raw = trim((string) $text);
+        if ($raw === '') {
+            return '';
+        }
+
+        if (! preg_match('/<[a-z][\s\S]*>/i', $raw)) {
+            return implode("\n", self::uniqueSentencesFromLines($raw));
+        }
+
+        $seen = [];
+        $blocks = [];
+        if (preg_match_all('/<(p|div|li|h[1-6]|blockquote|tr)\b([^>]*)>([\s\S]*?)<\/\1>/i', $raw, $matches, PREG_SET_ORDER)) {
+            foreach ($matches as $match) {
+                $inner = $match[3] ?? '';
+                $plain = self::plainText($inner);
+                $fresh = [];
+                foreach (self::splitSentences($plain) as $sentence) {
+                    $key = self::sentenceKey($sentence);
+                    if ($key === '' || isset($seen[$key])) {
+                        continue;
+                    }
+                    $seen[$key] = true;
+                    $fresh[] = $sentence;
+                }
+                if ($fresh === []) {
+                    continue;
+                }
+                $cleaned = implode(' ', $fresh);
+                if ($cleaned !== $plain) {
+                    $blocks[] = '<' . $match[1] . ($match[2] ?? '') . '>' . htmlspecialchars($cleaned, ENT_QUOTES | ENT_HTML5, 'UTF-8') . '</' . $match[1] . '>';
+                } else {
+                    $blocks[] = $match[0];
+                }
+            }
+
+            return implode("\n", $blocks);
+        }
+
+        $lines = self::uniqueSentencesFromLines(self::plainText($raw));
+
+        return implode("\n", array_map(
+            fn ($line) => '<p>' . htmlspecialchars($line, ENT_QUOTES | ENT_HTML5, 'UTF-8') . '</p>',
+            $lines
+        ));
+    }
+
+    private static function plainText(string $value): string
+    {
+        $withoutBr = preg_replace('/<br\s*\/?>/i', ' ', $value);
+        $decoded = html_entity_decode(strip_tags((string) $withoutBr), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim((string) preg_replace('/\s+/u', ' ', $decoded));
+    }
+
+    private static function splitSentences(string $value): array
+    {
+        $clean = trim((string) preg_replace('/\s+/u', ' ', $value));
+        if ($clean === '') {
+            return [];
+        }
+        $parts = preg_split('/(?<=[.!?])\s+(?=[A-Z0-9"\'(])/u', $clean);
+
+        return array_values(array_filter(array_map('trim', $parts ?: []), fn ($part) => $part !== ''));
+    }
+
+    private static function sentenceKey(string $sentence): string
+    {
+        $key = mb_strtolower(trim($sentence));
+        $key = str_replace(['’', '‘'], "'", $key);
+
+        return trim((string) preg_replace('/\s+([,.;:!?])/', '$1', $key));
+    }
+
+    private static function uniqueSentencesFromLines(string $text): array
+    {
+        $seen = [];
+        $out = [];
+        foreach (preg_split('/\R+/u', $text) ?: [] as $line) {
+            foreach (self::splitSentences($line) as $sentence) {
+                $key = self::sentenceKey($sentence);
+                if ($key === '' || isset($seen[$key])) {
+                    continue;
+                }
+                $seen[$key] = true;
+                $out[] = $sentence;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * General instructions for the whole exam: global + exam rows, one copy.
+     */
+    public function getGeneralInstructions(Exam $exam): string
+    {
+        $sets = $this->getExamInstructions($exam);
+        $seen = [];
+        $out = [];
+
+        $contents = collect($sets['global'] ?? [])
+            ->merge($sets['exam'] ?? [])
+            ->pluck('content')
+            ->filter()
+            ->map(fn ($content) => self::cleanText($content));
+
+        foreach ($contents as $cleaned) {
+            foreach (preg_split('/\R+/u', $cleaned) ?: [] as $line) {
+                $line = trim($line);
+                if ($line === '') {
+                    continue;
+                }
+                $key = self::sentenceKey(self::plainText($line));
+                if ($key === '' || isset($seen[$key])) {
+                    continue;
+                }
+                $seen[$key] = true;
+                $out[] = $line;
+            }
+        }
+
+        return implode("\n", $out);
     }
 
     /**

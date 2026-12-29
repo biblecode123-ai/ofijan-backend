@@ -398,10 +398,7 @@ class PublicExamController extends BaseController
                 ->all();
 
             $generalInstructions = app(\App\Services\InstructionService::class)
-                ->getExamInstructions($exam)
-                ->pluck('content')
-                ->filter()
-                ->implode("\n");
+                ->getGeneralInstructions($exam);
 
             $questionGroups = $exam->questionGroups
                 ->sortBy('order_index')
