@@ -305,7 +305,10 @@ class StudentQuestionDiscussionController extends BaseController
             ->get();
 
         foreach ($attempts as $attempt) {
-            $mode = Exam::normalizeModeName($attempt->mode ?? $attempt->examMode?->name);
+            // exam_mode_id is authoritative for legacy attempts. Earlier
+            // releases could leave the enum mode column at its 'test' default
+            // even when the FK correctly identified a Study attempt.
+            $mode = Exam::normalizeModeName($attempt->examMode?->name ?: $attempt->mode);
             if (in_array($mode, ['test', 'real_state'], true)) {
                 return response()->json([
                     'success' => false,
