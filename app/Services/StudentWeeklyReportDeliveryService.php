@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\StudentWeeklyReport;
-use App\\Models\\User;
-use App\\Services\\TelegramService;
-use Illuminate\\Support\\Facades\\Log;
+use App\Models\StudentWeeklyReport;
+use App\Models\User;
+use App\Services\TelegramService;
+use Illuminate\Support\Facades\Log;
 
 class StudentWeeklyReportDeliveryService
 {
@@ -102,7 +102,7 @@ class StudentWeeklyReportDeliveryService
                 'delivery_error' => 'telegram send returned false',
             ]);
             return false;
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             Log::error('Weekly report Telegram delivery failed', [
                 'report_id' => $report->id,
                 'error' => $e->getMessage(),

@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\StudentExamResult;
-use Illuminate\\Support\\Facades\\Validator;
+use App\Models\StudentExamResult;
+use Illuminate\Support\Facades\Validator;
 
 class StudentExamResultService
 {
@@ -23,12 +23,12 @@ class StudentExamResultService
             'source' => 'nullable|string|max:64',
         ]);
         if ($validator->fails()) {
-            throw new \\InvalidArgumentException($validator->errors()->first());
+            throw new \InvalidArgumentException($validator->errors()->first());
         }
 
         $v = $validator->validated();
         if ((float) $v['score'] > (float) $v['max_score']) {
-            throw new \\InvalidArgumentException('score cannot exceed max_score');
+            throw new \InvalidArgumentException('score cannot exceed max_score');
         }
 
         return StudentExamResult::updateOrCreate(
