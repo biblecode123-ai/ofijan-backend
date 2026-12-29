@@ -8,7 +8,6 @@ use App\Models\ExamMode;
 use App\Models\Question;
 use App\Models\QuestionDiscussion;
 use App\Models\User;
-use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -16,30 +15,6 @@ use Tests\TestCase;
 class QuestionDiscussionApiTest extends TestCase
 {
     use RefreshDatabase;
-
-    public function refreshDatabase(): void
-    {
-        if (env('BI_SKIP_MIGRATE')) {
-            $database = $this->app->make('db');
-            $database->connection()->beginTransaction();
-            $this->beforeApplicationDestroyed(function () use ($database) {
-                $database->connection()->rollBack();
-            });
-            return;
-        }
-
-        try {
-            $this->beforeRefreshingDatabase();
-            $this->usingInMemoryDatabase()
-                ? $this->refreshInMemoryDatabase()
-                : $this->refreshTestDatabase();
-            $this->afterRefreshingDatabase();
-        } catch (QueryException) {
-            $this->markTestSkipped('Migrations not compatible with ' . DB::getDriverName() . ' — requires MySQL');
-        } catch (\BadMethodCallException) {
-            $this->markTestSkipped('SQLite cannot drop foreign keys during migrations — requires MySQL');
-        }
-    }
 
     protected function setUp(): void
     {
