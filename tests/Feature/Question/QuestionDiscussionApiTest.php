@@ -170,17 +170,18 @@ class QuestionDiscussionApiTest extends TestCase
         $this->assertSame('Original explanation', $discussion->fresh()->body);
     }
 
-    public function test_active_test_attempt_locks_discussions_until_attempt_is_completed(): void
+    public function test_active_test_attempt_does_not_block_discussions(): void
     {
         $question = $this->question();
         $student = $this->student();
+        $otherStudent = $this->student();
         $examId = $this->examWithQuestion($question);
         $mode = ExamMode::firstOrCreate(
             ['name' => 'test'],
             ['description' => 'Test mode']
         );
 
-        $attempt = ExamAttempt::factory()->create([
+        ExamAttempt::factory()->create([
             'user_id' => $student->id,
             'exam_id' => $examId,
             'exam_mode_id' => $mode->id,
@@ -194,22 +195,34 @@ class QuestionDiscussionApiTest extends TestCase
 
         $this->actingAs($student, 'sanctum')
             ->getJson("/api/v1/questions/{$question->id}/discussions")
-            ->assertStatus(423)
-            ->assertJsonPath('code', 'DISCUSSIONS_LOCKED_DURING_TEST');
-
-        $this->actingAs($student, 'sanctum')
-            ->postJson("/api/v1/questions/{$question->id}/discussions", ['body' => 'This must be blocked'])
-            ->assertStatus(423);
-
-        $attempt->update(['status' => 'completed', 'completed_at' => now()]);
-
-        $this->actingAs($student, 'sanctum')
-            ->getJson("/api/v1/questions/{$question->id}/discussions")
             ->assertOk();
 
+        $created = $this->actingAs($student, 'sanctum')
+            ->postJson("/api/v1/questions/{$question->id}/discussions", [
+                'body' => 'I can discuss this question before finishing the exam.',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.question_id', $question->id);
+
+        $discussionId = (int) $created->json('data.id');
+
         $this->actingAs($student, 'sanctum')
-            ->postJson("/api/v1/questions/{$question->id}/discussions", ['body' => 'Now the discussion is unlocked'])
-            ->assertCreated();
+            ->getJson("/api/v1/exams/{$examId}/discussions")
+            ->assertOk()
+            ->assertJsonPath('meta.total_comments', 1);
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson("/api/v1/questions/{$question->id}/discussions", [
+                'body' => 'A reply while the exam is still active.',
+                'parent_id' => $discussionId,
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.parent_id', $discussionId);
+
+        $this->actingAs($otherStudent, 'sanctum')
+            ->postJson("/api/v1/question-discussions/{$discussionId}/helpful")
+            ->assertOk()
+            ->assertJsonPath('data.is_liked', true);
     }
 
     public function test_legacy_study_attempt_with_test_default_does_not_lock_discussions(): void
