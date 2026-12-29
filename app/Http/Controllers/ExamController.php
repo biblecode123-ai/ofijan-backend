@@ -48,6 +48,9 @@ class ExamController extends Controller
 
             $exams = Cache::remember($cacheKey, 120, function () use ($perPage, $user) {
                 $query = Exam::with(['category', 'creator', 'department'])
+                    // Include question totals in catalogue metadata. The frontend
+                    // must not download protected question payloads just to count them.
+                    ->withCount(['questions as questions_count'])
                     ->orderBy('created_at', 'desc');
 
                 // Audience filter: hide premium/tutorial/specific exams the user cannot access
