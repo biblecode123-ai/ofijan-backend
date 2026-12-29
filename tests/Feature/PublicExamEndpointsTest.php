@@ -234,6 +234,20 @@ class PublicExamEndpointsTest extends TestCase
     }
 
     /** @test */
+    public function all_exams_catalogue_returns_question_counts_without_question_payload()
+    {
+        $exam = $this->makeExam('Catalogue Count Exam', 'entrance', 3);
+
+        $response = $this->getJson('/api/v1/allexams?per_page=10');
+
+        $response->assertOk();
+        $row = collect($response->json('data'))->firstWhere('id', $exam->id);
+        $this->assertNotNull($row);
+        $this->assertEquals(3, (int) $row['questions_count']);
+        $this->assertArrayNotHasKey('questions', $row);
+    }
+
+    /** @test */
     public function public_exams_filter_by_category_returns_200()
     {
         $this->makeExam('Entrance Two', 'entrance', 2);
