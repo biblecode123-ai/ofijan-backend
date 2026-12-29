@@ -5,7 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Models\Role;
 use App\Models\TelegramAccount;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\ResetPasswordNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
@@ -182,24 +182,14 @@ class AuthFlowsTest extends TestCase
 
         $this->postJson('/api/v1/forgot-password', ['email' => $user->email])->assertOk();
 
-        Notification::assertSentTo($user, ResetPassword::class);
+        Notification::assertSentTo($user, ResetPasswordNotification::class);
     }
 
     public function test_password_reset_with_valid_token_sets_new_password(): void
     {
         $user = User::factory()->create();
         $oldHash = $user->password;
-        $plainToken = null;
-
-        Notification::assertSentTo(
-            $user,
-            ResetPassword::class,
-            function (ResetPassword $notification) use (&$plainToken) {
-                $plainToken = $notification->token;
-                return true;
-            }
-        );
-        $this->assertNotNull($plainToken);
+        $plainToken = $this->requestPasswordResetToken($user);
 
         $this->postJson('/api/v1/reset-password', [
             'email' => $user->email,
@@ -233,17 +223,7 @@ class AuthFlowsTest extends TestCase
     public function test_reset_token_cannot_be_reused(): void
     {
         $user = User::factory()->create();
-        $plainToken = null;
-
-        $this->postJson('/api/v1/forgot-password', ['email' => $user->email]);
-        Notification::assertSentTo(
-            $user,
-            ResetPassword::class,
-            function (ResetPassword $notification) use (&$plainToken) {
-                $plainToken = $notification->token;
-                return true;
-            }
-        );
+        $plainToken = $this->requestPasswordResetToken($user);
 
         $this->postJson('/api/v1/reset-password', [
             'email' => $user->email,
@@ -264,17 +244,7 @@ class AuthFlowsTest extends TestCase
     public function test_password_reset_does_not_verify_email(): void
     {
         $user = User::factory()->create(['email_verified_at' => null]);
-        $plainToken = null;
-
-        $this->postJson('/api/v1/forgot-password', ['email' => $user->email]);
-        Notification::assertSentTo(
-            $user,
-            ResetPassword::class,
-            function (ResetPassword $notification) use (&$plainToken) {
-                $plainToken = $notification->token;
-                return true;
-            }
-        );
+        $plainToken = $this->requestPasswordResetToken($user);
 
         $this->postJson('/api/v1/reset-password', [
             'email' => $user->email,
@@ -293,17 +263,7 @@ class AuthFlowsTest extends TestCase
     {
         $user = User::factory()->create();
         $sessionToken = $user->createToken('before-reset')->plainTextToken;
-        $plainToken = null;
-
-        $this->postJson('/api/v1/forgot-password', ['email' => $user->email]);
-        Notification::assertSentTo(
-            $user,
-            ResetPassword::class,
-            function (ResetPassword $notification) use (&$plainToken) {
-                $plainToken = $notification->token;
-                return true;
-            }
-        );
+        $plainToken = $this->requestPasswordResetToken($user);
 
         $this->postJson('/api/v1/reset-password', [
             'email' => $user->email,
@@ -318,6 +278,28 @@ class AuthFlowsTest extends TestCase
     public function test_forgot_password_requires_email_field(): void
     {
         $this->postJson('/api/v1/forgot-password', [])->assertStatus(422);
+    }
+
+    private function requestPasswordResetToken(User $user): string
+    {
+        $this->postJson('/api/v1/forgot-password', ['email' => $user->email])->assertOk();
+
+        $plainToken = null;
+        Notification::assertSentTo(
+            $user,
+            ResetPasswordNotification::class,
+            function (ResetPasswordNotification $notification) use ($user, &$plainToken) {
+                $query = parse_url($notification->toMail($user)->actionUrl, PHP_URL_QUERY) ?? '';
+                parse_str($query, $parameters);
+                $plainToken = $parameters['token'] ?? null;
+
+                return $plainToken !== null;
+            }
+        );
+
+        $this->assertNotEmpty($plainToken);
+
+        return (string) $plainToken;
     }
 
     // ------------------------------------------------------------------
