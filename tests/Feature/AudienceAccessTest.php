@@ -4,6 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Exam;
 use App\Models\ExamCategory;
+use App\Models\Course;
+use App\Models\Question;
+use App\Models\Topic;
 use App\Models\Plan;
 use App\Models\StudyMaterial;
 use App\Models\Subscription;
@@ -25,11 +28,13 @@ class AudienceAccessTest extends TestCase
     {
         parent::setUp();
 
-        // These tests isolate audience-plan access rules. Department Premium
-        // availability is covered by PremiumEligibilityService tests; set the
-        // threshold to zero here so a test subscription is not denied by the
-        // separate 400-question department eligibility gate.
-        config(['services.premium.min_questions' => 0]);
+        // These tests isolate audience-plan access rules, not the separate
+        // department question-count pricing policy. Disable the free-exam size
+        // rule and provide the one question required for Premium eligibility.
+        config([
+            'services.exam_access.free_exam_max_questions' => 0,
+            'services.premium.min_questions' => 1,
+        ]);
 
         // DepartmentObserver requires the canonical fallback category when a
         // department is created without an explicit exam_category_id.
@@ -42,6 +47,9 @@ class AudienceAccessTest extends TestCase
         // exam-access gate decides on the correct department rule (not a
         // null-dept DEPARTMENT_MISMATCH/INSUFFICIENT_ENTITLEMENT).
         $this->ownDepartment = \App\Models\Department::factory()->create(['name' => 'Audience Access Dep']);
+        $course = Course::factory()->create(['department_id' => $this->ownDepartment->id]);
+        $topic = Topic::factory()->create(['course_id' => $course->id]);
+        Question::factory()->create(['topic_id' => $topic->id]);
 
         $this->freePlan = Plan::create([
             'name' => 'Free', 'price' => '0.00', 'duration_days' => 365, 'is_active' => true,
