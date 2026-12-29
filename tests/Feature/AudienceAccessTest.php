@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Exam;
 use App\Models\ExamCategory;
+use App\Models\Chapter;
 use App\Models\Course;
 use App\Models\Question;
 use App\Models\Topic;
@@ -47,8 +48,19 @@ class AudienceAccessTest extends TestCase
         // exam-access gate decides on the correct department rule (not a
         // null-dept DEPARTMENT_MISMATCH/INSUFFICIENT_ENTITLEMENT).
         $this->ownDepartment = \App\Models\Department::factory()->create(['name' => 'Audience Access Dep']);
-        $course = Course::factory()->create(['department_id' => $this->ownDepartment->id]);
-        $topic = Topic::factory()->create(['course_id' => $course->id]);
+        $course = Course::create([
+            'code' => 'AAC-' . uniqid(),
+            'name' => 'Audience Access Course',
+        ]);
+        $course->departments()->attach($this->ownDepartment->id);
+        $chapter = Chapter::create([
+            'course_id' => $course->id,
+            'name' => 'Audience Access Chapter',
+        ]);
+        $topic = Topic::create([
+            'chapter_id' => $chapter->id,
+            'topic_name' => 'Audience Access Topic',
+        ]);
         Question::factory()->create(['topic_id' => $topic->id]);
 
         $this->freePlan = Plan::create([
