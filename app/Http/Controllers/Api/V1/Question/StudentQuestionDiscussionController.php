@@ -302,7 +302,7 @@ class StudentQuestionDiscussionController extends BaseController
 
         foreach ($attempts as $attempt) {
             $mode = Exam::normalizeModeName($attempt->examMode?->name);
-            if (in_array($mode, ['test', 'real_state'], true) && ! $attempt->hasTimeExpired()) {
+            if (in_array($mode, ['test', 'real_state'], true)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Question discussions unlock after you submit this test.',
