@@ -50,7 +50,7 @@ class AuthFlowsTest extends TestCase
 
         ksort($params);
         $check = implode("\n", array_map(fn ($k) => "{$k}={$params[$k]}", array_keys($params)));
-        $params['hash'] = hash_hmac('sha256', $check, hash('sha256', 'test-bot-token'));
+        $params['hash'] = hash_hmac('sha256', $check, hash('sha256', 'test-bot-token', true));
 
         return $params;
     }
