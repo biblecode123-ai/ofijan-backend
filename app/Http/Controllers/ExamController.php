@@ -1029,30 +1029,6 @@ class ExamController extends Controller
                 && \Auth::check()
                 && in_array(\Auth::user()->role ?? '', ['admin', 'teacher', 'encoder']);
 
-            // Study mode: answer keys and explanations are revealed only while
-            // the authenticated user has an ACTIVE study-mode attempt for this
-            // exam (created via start with mode=study). A test-mode attempt or
-            // a bare ?mode=study parameter never unlocks the key.
-            $requestUser = $request->user('sanctum') ?? $request->user();
-            $isActiveStudyAttempt = false;
-            if ($requestUser !== null && $requestUser->id) {
-                $studyModeId = \App\Models\ExamMode::where('name', 'study')->value('id');
-                $isActiveStudyAttempt = \App\Models\ExamAttempt::where('exam_id', $exam->id)
-                    ->where('user_id', $requestUser->id)
-                    ->whereIn('status', ['started', 'in_progress'])
-                    ->where(function ($q) use ($studyModeId) {
-                        if ($studyModeId) {
-                            $q->where('exam_mode_id', $studyModeId)->orWhere('mode', 'study');
-                        } else {
-                            $q->where('mode', 'study');
-                        }
-                    })
-                    ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
-                    ->exists();
-            }
-
-            $revealAnswerKey = $isStaffContentRequest;
-
             // Build the mapped question payload first, then return it.
             $mapped = $questions->map(function ($question) use ($exam, $isStaffContentRequest) {
                     $questionData = [
