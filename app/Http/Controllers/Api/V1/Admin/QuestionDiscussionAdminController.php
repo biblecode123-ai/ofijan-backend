@@ -145,7 +145,7 @@ class QuestionDiscussionAdminController extends BaseController
             if ($discussion->is_official_answer) {
                 QuestionDiscussion::query()
                     ->where('question_id', $discussion->question_id)
-                    ->whereKeyNot($discussion->id)
+                    ->where('id', '<>', $discussion->id)
                     ->update(['is_official_answer' => false]);
                 $discussion->status = 'published';
             }
