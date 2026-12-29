@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 /**
  * Email verification for the SPA flow.
  *
- * GET  /api/v1/auth/email/verify/{id}/{hash}   signed + expiring link target
+ * GET  /api/v1/auth/email/verify/{userId}/{hash}   signed + expiring link target
  * POST /api/v1/auth/email/verification-notification  authenticated resend
  *
  * The verification link itself is unauthenticated by nature (arrives by
