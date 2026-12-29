@@ -169,28 +169,49 @@ class DailyQuizSender
             $total
         );
 
+        $res = null;
         if ($payload['type'] === 'poll') {
             $res = $this->telegram->sendQuizPoll($chat, $payload['question'], $payload['options'], $payload['correct_option_id'], $payload['explanation']);
-            if ($res['success'] || ! empty($res['retry_after'])) {
-                return $res;
+            if (! $res['success'] && empty($res['retry_after'])) {
+                // Poll rejected for another reason: fall back to text below.
+                $payload = self::buildQuestionPayload(
+                    (string) $question->question_text,
+                    $question->options->sortBy('id')->map(fn ($o) => ['text' => (string) $o->option_text, 'is_correct' => (bool) $o->is_correct])->values()->all(),
+                    $question->explanation !== null ? (string) $question->explanation : null,
+                    $number,
+                    $total,
+                    true
+                );
+                $res = $this->telegram->call('sendMessage', [
+                    'chat_id' => $chat,
+                    'text' => $payload['text'],
+                    'parse_mode' => 'HTML',
+                    'disable_web_page_preview' => true,
+                ], $chat);
             }
-            // Poll rejected for another reason: fall back to text below.
-            $payload = self::buildQuestionPayload(
-                (string) $question->question_text,
-                $question->options->sortBy('id')->map(fn ($o) => ['text' => (string) $o->option_text, 'is_correct' => (bool) $o->is_correct])->values()->all(),
-                $question->explanation !== null ? (string) $question->explanation : null,
-                $number,
-                $total,
-                true
-            );
+        } else {
+            $res = $this->telegram->call('sendMessage', [
+                'chat_id' => $chat,
+                'text' => $payload['text'],
+                'parse_mode' => 'HTML',
+                'disable_web_page_preview' => true,
+            ], $chat);
         }
 
-        return $this->telegram->call('sendMessage', [
-            'chat_id' => $chat,
-            'text' => $payload['text'],
-            'parse_mode' => 'HTML',
-            'disable_web_page_preview' => true,
-        ], $chat);
+        // Companion message with "Answer in the Bot" button for every question.
+        if (! empty($res['success'])) {
+            $this->telegram->call('sendMessage', [
+                'chat_id' => $chat,
+                'text' => 'Tap to answer in the Ofijan bot (counts for your mastery if your account is linked).',
+                'reply_markup' => [
+                    'inline_keyboard' => [[
+                        ['text' => 'Answer in the Bot', 'callback_data' => 'challenge_open:' . $item->id],
+                    ]],
+                ],
+            ], $chat);
+        }
+
+        return $res;
     }
 
     /**

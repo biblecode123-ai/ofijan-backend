@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\V1\Media;
 
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Http\Resources\StudentShortNoteResource;
+use App\Models\ShortNoteSection;
+use App\Services\ShortNote\ShortNoteStructuredService;
 use App\Models\StudyMaterial;
 use App\Services\EntitlementService;
 use App\Services\ShortNoteProtectionService;
@@ -319,5 +321,43 @@ class StudentShortNoteController extends BaseController
         ShortNoteProtectionService::logAccess($user, StudyMaterial::findOrNew($id), 'reauthorized', $request->ip(), (string) $request->userAgent());
 
         return $this->successResponse(null, 'Note unlocked for this session.');
+    }
+
+    public function sections(Request $request): JsonResponse
+    {
+        $chapterId = (int) $request->query('chapter_id');
+        if (! $chapterId) {
+            return $this->errorResponse('chapter_id required', 422);
+        }
+        $sections = ShortNoteSection::query()
+            ->where('chapter_id', $chapterId)
+            ->where('status', 'published')
+            ->orderBy('position')
+            ->get();
+        return $this->successResponse($sections, 'Short note sections');
+    }
+
+    public function recordEvent(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $data = $request->validate([
+            'study_material_id' => 'nullable|integer',
+            'chapter_id' => 'nullable|integer',
+            'topic_id' => 'nullable|integer',
+            'event_type' => 'required|string|max:32',
+            'progress_percent' => 'nullable|integer|min:0|max:100',
+            'meta' => 'nullable|array',
+        ]);
+        $svc = app(ShortNoteStructuredService::class);
+        $svc->recordEvent(
+            (int) $user->id,
+            $data['study_material_id'] ?? null,
+            $data['chapter_id'] ?? null,
+            $data['topic_id'] ?? null,
+            $data['event_type'],
+            $data['progress_percent'] ?? null,
+            $data['meta'] ?? null
+        );
+        return $this->successResponse(null, 'Event recorded');
     }
 }

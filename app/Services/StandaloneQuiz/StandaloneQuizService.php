@@ -147,12 +147,21 @@ class StandaloneQuizService
         ))->all();
     }
 
-    public function saveAnswer(StandaloneQuizAttempt $attempt, int $questionId, array $selectedOptionIds, ?string $answerText = null, array $pairs = [], ?int $timeTakenSeconds = null): void
+    public function saveAnswer(StandaloneQuizAttempt $attempt, int $questionId, array $selectedOptionIds, ?string $answerText = null, array $pairs = [], ?int $timeTakenSeconds = null, ?string $clientRequestId = null, ?bool $isFirstAttempt = null, ?int $answerOrder = null, ?string $source = null): void
     {
-        DB::transaction(function () use ($attempt, $questionId, $selectedOptionIds, $answerText, $pairs, $timeTakenSeconds) {
+        DB::transaction(function () use ($attempt, $questionId, $selectedOptionIds, $answerText, $pairs, $timeTakenSeconds, $clientRequestId, $isFirstAttempt, $answerOrder, $source) {
             $lockedAttempt = StandaloneQuizAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
             if ($lockedAttempt->status !== 'in_progress') {
                 throw ValidationException::withMessages(['attempt' => 'This attempt is no longer accepting answers.']);
+            }
+
+            // Idempotency: a retried request with the same client_request_id
+            // must not create a duplicate or overwrite the recorded answer.
+            if ($clientRequestId !== null && $clientRequestId !== '') {
+                $already = StandaloneQuizAnswer::where('client_request_id', $clientRequestId)->first();
+                if ($already) {
+                    return;
+                }
             }
 
             $quiz = $lockedAttempt->quiz()->with('questions.options')->firstOrFail();
@@ -187,6 +196,12 @@ class StandaloneQuizService
                 'first_answered_at' => $existing?->first_answered_at ?? $existing?->answered_at ?? $now,
                 'answer_change_count' => (int) ($existing?->answer_change_count ?? 0) + ($changed ? 1 : 0),
                 'time_taken_seconds' => $timeTakenSeconds ?? $existing?->time_taken_seconds,
+                'client_request_id' => $clientRequestId ?? $existing?->client_request_id,
+                'is_first_attempt' => $isFirstAttempt ?? $existing?->is_first_attempt,
+                'answer_order' => $answerOrder ?? $existing?->answer_order,
+                'bloom_level' => $existing?->bloom_level, // standalone questions have no Bloom tag yet
+                'difficulty_at_attempt' => $question->difficulty ?? $existing?->difficulty_at_attempt,
+                'source' => $source ?? $existing?->source ?? 'web',
             ];
             if (StandaloneQuizContent::proSupported()) {
                 $values['answer_pairs'] = $normalizedPairs;
@@ -311,6 +326,15 @@ class StandaloneQuizService
                     'time_taken_seconds' => array_key_exists('time_taken_seconds', $answer)
                         ? max(0, (int) $answer['time_taken_seconds'])
                         : $existingAnswer?->time_taken_seconds,
+                    'client_request_id' => $answer['client_request_id'] ?? $existingAnswer?->client_request_id,
+                    'is_first_attempt' => array_key_exists('is_first_attempt', $answer)
+                        ? (bool) $answer['is_first_attempt']
+                        : $existingAnswer?->is_first_attempt,
+                    'answer_order' => array_key_exists('answer_order', $answer)
+                        ? (int) $answer['answer_order']
+                        : $existingAnswer?->answer_order,
+                    'bloom_level' => $existingAnswer?->bloom_level,
+                    'difficulty_at_attempt' => $question->difficulty ?? $existingAnswer?->difficulty_at_attempt,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];

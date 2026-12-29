@@ -364,3 +364,99 @@ The public sample endpoints appear intentionally designed for SEO/content previe
 The CSV backlog is now incorporated, and the answer-key audit has identified concrete exceptions. Still not executed: local schema replay, automated tests, lint, frontend builds, or exhaustive inspection of every non-quiz controller that might serialize question resources. No production database was accessed and no application implementation was changed.
 
 **Stop before Phase 1.** Await confirmation on the answer-key behaviour above and approval of the discovery document.
+
+---
+
+## 15. Phase 0 addendum — master feature inventory and additional verification (2026-12-29)
+
+This addendum extends the discovery above with the master feature inventory, bot-code location, short-note prompt status and the additional accepted rules. No code was changed.
+
+### 15.1 Three-repository communication (verified)
+
+| Repository | Remote | Stack (declared) | Auth to backend |
+|---|---|---|---|
+| `ofijan-backend` | `https://github.com/biblecode123-ai/ofijan-backend.git` (this workspace) | PHP ^8.0.2 / Laravel ^9.19 / Sanctum ^3.3 | Source of truth for data, APIs, calculations, scheduler |
+| `ofijan-cms` | `https://github.com/biblecode123-ai/ofijan-cms.git` (cloned to `/tmp/scratchpad/ofijan-cms`) | Next.js ^15.6.0-canary.60 / React ^18.3.1 / TypeScript ^5.3.3 / Vitest ^4.1.10 | Centralized API client `src/lib/api.ts`; calls backend V1 routes |
+| `ofijan-new-front` | `https://github.com/biblecode123-ai/ofijan-new-front.git` (cloned to `/tmp/scratchpad/ofijan-new-front`) | Next.js ^16.3.8 / React 19.2.3 / TypeScript 5.9.3 | Single transport `src/shared/lib/apiClient.ts` |
+
+Backend API entry point: `routes/api.php` loads `routes/api/v1.php` plus legacy routes; V1 routes split into module files under `routes/api/v1/`. Frontend uses `src/shared/lib/apiClient.ts`; CMS uses `src/lib/api.ts`.
+
+### 15.2 Master feature inventory (status definitions: COMPLETE = implemented, connected and verified; PARTIAL = some functionality exists but important requirements missing; MISSING = none; BLOCKED = depends on unavailable/unreliable data; NEEDS VERIFICATION = source exists but behaviour not established)
+
+| Feature | Backend | CMS | Frontend | Overall status | Existing implementation | Remaining work |
+|---|---|---|---|---|---|---|
+| Question attempts | PARTIAL | PARTIAL | PARTIAL | PARTIAL | `exam_attempts` + `student_answers`; `standalone_quiz_attempts` + `standalone_quiz_answers`; study quizzes. Capture metadata migration added 2026-12-27 for standalone answers. | Unified append-only `question_attempts` ledger with client idempotency key; first-attempt flag; answer changes; view-only image exclusion |
+| Mastery calculation | PARTIAL | PARTIAL | PARTIAL | PARTIAL | `MasteryEngineService` + `student_mastery_profiles` (quiz 35%, accuracy 30%, consistency 20%, improvement 15%) | Replace with latest-attempt mastery, 10-question gate, Weak/Improving/Strong boundaries |
+| Topic coverage | MISSING | MISSING | PARTIAL | MISSING | No verified published-question coverage metric | Coverage = distinct attempted / published questions by scope; show beside readiness |
+| Readiness | MISSING | PARTIAL | PARTIAL | MISSING | Existing mastery/adaptive summaries are not the specified weighted readiness | Blueprint-weighted readiness with zero-denominator guards; unpracticed course = 0 |
+| Bloom analysis | PARTIAL | MISSING | PARTIAL | PARTIAL | `questions.bloom_level` exists | Answer-based mastery grouped by Bloom level; no fabrication where tagging absent |
+| Difficulty analysis | PARTIAL | PARTIAL | PARTIAL | PARTIAL | `QuestionStat` aggregate attempt correctness; confidence by attempt count | First-attempt share, >=30 students, Easy/Medium/Hard thresholds 70/40 |
+| Repeated mistakes | PARTIAL | PARTIAL | PARTIAL | PARTIAL | Answer history and performance screens exist | Repeat-wrong >=2 logic, unified revision queue, retry action |
+| Study recommendations | PARTIAL | MISSING | PARTIAL | PARTIAL | Existing adaptive study plan + mastery recommendations | Prioritised top-3 recommendations with evidence and links |
+| Short-note tracking | PARTIAL | EXISTS | PARTIAL | PARTIAL | `study_materials` short notes, CMS CRUD/workflow, frontend short-notes routes, `ReadingSession` | Note open/finish events, practice-5-questions loop, before/after measurement |
+| Weekly reports | MISSING | MISSING | MISSING | MISSING | No weekly report snapshot system found | Monday-Sunday Addis Ababa, immutable snapshots, archive, comparison |
+| Telegram personal reports | PARTIAL | PARTIAL | PARTIAL | PARTIAL | Bot + webhook in backend; `TelegramAccount`, linking via 6-digit code; `TelegramDeliveryLog`; department daily posts | Secure linking token (short-lived single-use), opt-in, private delivery queue, retries, opt-out, disconnect, admin monitoring |
+| Study plan analytics | EXISTS | EXISTS | EXISTS | PARTIAL | Plans, targets, availabilities, tasks, progress/adaptive endpoints and pages | Plan completion, overdue, days behind, daily target, finish date, reorder |
+| Goals | PARTIAL | MISSING | PARTIAL | PARTIAL | Plan exam_date and planned-minute/availability fields | Decide if separate `student_goals` needed; exam date + daily study time UX |
+| Exam preparation | PARTIAL | EXISTS | EXISTS | PARTIAL | Exam attempts, mock breakdown, readiness screens (partial) | Course readiness, exam readiness score, biggest score gains, mock breakdown, pacing |
+| Peer comparisons | MISSING | MISSING | MISSING | MISSING | Leaderboards are not the requested anonymized group average | Peer avg with >=20 students, anonymized, university/department averages |
+| University comparisons | MISSING | MISSING | MISSING | MISSING | University stored on user; no privacy-safe aggregate | University average with >=20 students |
+| Student engagement | PARTIAL | PARTIAL | PARTIAL | PARTIAL | `TelegramCampaign`, ad campaigns, referrals (affiliate), streaks, XP ledger | Segmentation, challenges, achievements, educational campaigns, referral tracking for learning |
+| CMS insight management | PARTIAL | PARTIAL | n/a | PARTIAL | `student-insights` admin page, question-quality, study-analytics, study-at-risk, study-progress, study-plans | Tag-quality, low-count subtopics, weight validation, note editor, review queue, reports |
+
+### 15.3 Telegram bot code location (additional rule check)
+
+**Result: NOT BLOCKED.** The bot code lives inside the approved backend repository:
+
+- `app/Http/Controllers/Api/V1/Telegram/TelegramWebhookController.php` — webhook set/handle, secret-token check.
+- `app/Services/TelegramService.php` — `handleUpdate`, command processing, 6-digit linking code flow, exam list/start/answer/submit.
+- `app/Models/TelegramAccount.php`, `app/Models/TelegramDeliveryLog.php`, `app/Models/TelegramQuestionDelivery.php`, `app/Models/TelegramDailyPost.php`, `app/Models/TelegramCampaign.php`.
+- Routes under `routes/api/v1/telegram*.php` (need final enumeration).
+
+The existing linking flow uses a 6-digit `telegram_link_code` on `users` with `telegram_link_expires_at`. This is a code-based (not token-based) flow; the brief requires a short-lived single-use secure linking token. The current flow must be reviewed for single-use/expiry and takeover prevention before reuse. No bot code was found in `ofijan-cms` or `ofijan-new-front`; the bot is backend-only, which is correct (tokens stay server-side).
+
+### 15.4 Short-note artifacts
+
+Both short-note artifacts are now available (supplied by owner on 2026-12-29):
+- `ofijan-shortnote-dev-prompt.md` — relationship rules, blocks, backend/CMS/student requirements, tests.
+- `ofijan-shortnote-template.json` — schema_version 1, blocks: paragraph, list, example, callout, table, chart (bar/line/pie), diagram (mermaid), image, code, formula; quick_check with answer_index. Hierarchy: chapter (required) → topics (in order) → optional subtopics; overview and summary have null topic/subtopic.
+
+Full spec captured in `docs/insights-104-traceability-matrix.md` (short-note section). Short-note feature is now unblocked for Phase 4.
+
+### 15.5 Additional accepted rules (configurable acceptance criteria)
+
+These override earlier text where they conflict and must be stored in the single backend configuration file:
+
+- Course mastery counts as 0 for readiness below 10 answered questions.
+- Difficulty: 70%+ correct = Easy, 40-69% = Medium, below 40% = Hard.
+- Forgotten: a Strong topic with no practice for 14 days.
+- Peer comparisons need at least 20 students.
+- Blueprints are per department and year.
+- Recalculate results when an answer key is corrected, keeping history.
+- View-only image questions never count toward mastery or coverage.
+- Each new feature behind an on/off switch.
+- Store every threshold in one configuration file (no hardcoded thresholds in controllers/services).
+
+### 15.6 Complete insight backlog (104 rows)
+
+The uploaded `Ofijan 100 student insights - Insights.csv` contains 100 rows (Phase 1: 30, Phase 2: 42, Phase 3: 28). The authoritative `Ofijan 100 student insights.xlsx` contains 104 rows (#1-#104). The four additional rows beyond the CSV are:
+
+| # | Insight | Student question | Calculation | Data needed | Phase | Category | Screen | Show when | Example action |
+|---|---|---|---|---|---|---|---|---|---|
+| 101 | Unread weak-topic notes | Which note should I read? | Weak topics with note not opened | Note activity | 2 | Short notes | Dashboard | Note unread | Read the Joins note |
+| 102 | Score after reading | Did the note help me? | Score after minus score before | Note activity, attempts | 2 | Short notes | Note page | Practice after note | Up from 40% to 70% |
+| 103 | Comeback reminder | Where did I stop? | No activity for 7 days | Dates | 2 | Habits | Dashboard | 7 days inactive | Welcome back. Resume Joins |
+| 104 | Goal progress | Will I be ready by exam day? | Pace vs target date and daily time | Student goals, plan | 2 | Study plan | Study plan | Goal set | Add 15 minutes daily to stay on pace |
+
+Phase 1 still builds the 30 rows listed in section 12 of this document. Rows 101-104 are Phase 2 backlog (short notes, habits, study plan) and must not be built in Phase 1 without approval.
+
+### 15.7 Discovery blockers requiring user decision before Phase 1
+
+1. **Answer-key exposure policy.** Confirmed conflicts exist: `PublicExamController::getQuestions()` reveals answer keys in study mode; `ExamSampleController` and `DepartmentSampleController` include `is_correct` and explanations in public sample questions. Decide whether the universal no-pre-submission-key rule supersedes these (affects SEO/marketing samples). No code changed.
+2. **`ofijan-shortnote-dev-prompt.md`** not found — supply it or authorise proceeding with existing short-note code as the spec.
+3. **Feature branch creation** in `ofijan-cms` and `ofijan-new-front`. The discovery doc proposes `feature/student-insights` in each repo; create them before any implementation.
+4. **Migration replay** on a disposable test DB to confirm final column/index state (442 migrations in backend; overlapping historical definitions in study plans).
+
+### 15.8 Stop point
+
+Phase 0 discovery is complete to the extent stated above. No application code, migrations, API contracts, CMS screens, student screens, production data or deployments were changed. No tests/builds were run. Awaiting explicit approval and the two decisions above before Phase 1.

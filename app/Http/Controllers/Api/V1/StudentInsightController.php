@@ -1,0 +1,311 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Api\V1\BaseController;
+use App\Services\StudentMasteryInsightService;
+use App\Services\StudentCoverageInsightService;
+use App\Services\StudentReadinessInsightService;
+use App\Services\StudentBloomInsightService;
+use App\Services\StudentDifficultyInsightService;
+use App\Services\StudentMistakeInsightService;
+use App\Services\StudentRecommendationInsightService;
+use App\Services\StudentPeerComparisonInsightService;
+use App\Services\StudentStudyPlanInsightService;
+use App\Services\StudentEngagementReminderService;
+use App\Services\StudentExamResultService;
+use App\Models\StudentWeeklyReport;
+use App\Models\StudentExamResult;
+use App\Models\StudentAnswer;
+use App\Models\StandaloneQuizAnswer;
+use Illuminate\Http\Request;
+
+class StudentInsightController extends BaseController
+{
+    protected StudentMasteryInsightService $mastery;
+    protected StudentCoverageInsightService $coverage;
+    protected StudentReadinessInsightService $readiness;
+    protected StudentBloomInsightService $bloom;
+    protected StudentDifficultyInsightService $difficulty;
+    protected StudentMistakeInsightService $mistakes;
+    protected StudentRecommendationInsightService $recommendations;
+    protected StudentPeerComparisonInsightService $peers;
+    protected StudentStudyPlanInsightService $studyPlans;
+    protected StudentEngagementReminderService $engagement;
+    protected StudentExamResultService $examResults;
+
+    public function __construct(
+        StudentMasteryInsightService $mastery,
+        StudentCoverageInsightService $coverage,
+        StudentReadinessInsightService $readiness,
+        StudentBloomInsightService $bloom,
+        StudentDifficultyInsightService $difficulty,
+        StudentMistakeInsightService $mistakes,
+        StudentRecommendationInsightService $recommendations,
+        StudentPeerComparisonInsightService $peers,
+        StudentStudyPlanInsightService $studyPlans,
+        StudentEngagementReminderService $engagement,
+        StudentExamResultService $examResults
+    ) {
+        $this->mastery = $mastery;
+        $this->coverage = $coverage;
+        $this->readiness = $readiness;
+        $this->bloom = $bloom;
+        $this->difficulty = $difficulty;
+        $this->mistakes = $mistakes;
+        $this->recommendations = $recommendations;
+        $this->peers = $peers;
+        $this->studyPlans = $studyPlans;
+        $this->engagement = $engagement;
+        $this->examResults = $examResults;
+    }
+
+    private function studentId(Request $request): int
+    {
+        return (int) $request->user()->id;
+    }
+
+    public function overview(Request $request)
+    {
+        $sid = $this->studentId($request);
+        $mastery = config('insights.features.mastery', false)
+            ? $this->mastery->studentMastery($sid)
+            : ['enough_data' => false, 'status' => 'Disabled'];
+        $coverage = config('insights.features.coverage', false)
+            ? $this->coverage->coverageForStudent($sid)
+            : ['coverage' => null, 'status' => 'Disabled'];
+        $readiness = config('insights.features.readiness', false)
+            ? $this->readiness->readinessForStudent($sid)
+            : ['available' => false, 'reason' => 'Disabled'];
+        $actions = config('insights.features.recommendations', false)
+            ? $this->recommendations->topActions($sid)
+            : [];
+
+        return $this->successResponse([
+            'readiness' => $readiness,
+            'coverage' => $coverage,
+            'mastery' => $mastery,
+            'recommendations' => $actions,
+        ], 'Insights overview');
+    }
+
+    public function mastery(Request $request)
+    {
+        $sid = $this->studentId($request);
+        $courseId = $request->query('course_id');
+        $chapterId = $request->query('chapter_id');
+        $topicId = $request->query('topic_id');
+        $subtopicId = $request->query('subtopic_id');
+        $result = $this->mastery->studentMastery(
+            $sid,
+            $courseId !== null ? (int) $courseId : null,
+            $chapterId !== null ? (int) $chapterId : null,
+            $topicId !== null ? (int) $topicId : null,
+            $subtopicId !== null ? (int) $subtopicId : null
+        );
+        return $this->successResponse($result, 'Mastery');
+    }
+
+    public function coverage(Request $request)
+    {
+        $sid = $this->studentId($request);
+        $result = $this->coverage->coverageForStudent(
+            $sid,
+            $request->query('course_id') !== null ? (int) $request->query('course_id') : null,
+            $request->query('chapter_id') !== null ? (int) $request->query('chapter_id') : null,
+            $request->query('topic_id') !== null ? (int) $request->query('topic_id') : null,
+            $request->query('subtopic_id') !== null ? (int) $request->query('subtopic_id') : null
+        );
+        return $this->successResponse($result, 'Coverage');
+    }
+
+    public function bloom(Request $request)
+    {
+        $sid = $this->studentId($request);
+        return $this->successResponse($this->bloom->byBloom($sid), 'Bloom breakdown');
+    }
+
+    public function difficulty(Request $request)
+    {
+        $sid = $this->studentId($request);
+        return $this->successResponse([
+            'student' => $this->difficulty->studentByDifficulty($sid),
+        ], 'Difficulty breakdown');
+    }
+
+    public function mistakes(Request $request)
+    {
+        $sid = $this->studentId($request);
+        $repeated = $this->mistakes->repeatedMistakeQuestionIds($sid);
+        $revision = $this->mistakes->revisionListQuestionIds($sid);
+        $forgotten = $this->mistakes->forgottenTopicIds($sid);
+        return $this->successResponse([
+            'repeated_mistake_question_ids' => $repeated->keys()->values()->all(),
+            'revision_list_question_ids' => $revision->values()->all(),
+            'forgotten_topic_ids' => $forgotten->values()->all(),
+        ], 'Mistakes');
+    }
+
+    public function readiness(Request $request)
+    {
+        $sid = $this->studentId($request);
+        $dept = $request->query('department_id') !== null ? (int) $request->query('department_id') : null;
+        $year = $request->query('year') !== null ? (int) $request->query('year') : null;
+        return $this->successResponse($this->readiness->readinessForStudent($sid, $dept, $year), 'Readiness');
+    }
+
+    public function recommendations(Request $request)
+    {
+        $sid = $this->studentId($request);
+        return $this->successResponse($this->recommendations->topActions($sid), 'Recommendations');
+    }
+
+    public function weeklyReports(Request $request)
+    {
+        $sid = $this->studentId($request);
+        $reports = StudentWeeklyReport::query()
+            ->where('student_id', $sid)
+            ->orderByDesc('period_start')
+            ->paginate(20);
+        return $this->successResponse($reports, 'Weekly reports');
+    }
+
+    public function weeklyReport(Request $request, $id)
+    {
+        $sid = $this->studentId($request);
+        $report = StudentWeeklyReport::query()
+            ->where('student_id', $sid)
+            ->findOrFail($id);
+        return $this->successResponse($report, 'Weekly report');
+    }
+
+    public function attempts(Request $request)
+    {
+        $sid = $this->studentId($request);
+        $rows = StudentAnswer::query()
+            ->whereHas('attempt', fn ($q) => $q->where('user_id', $sid))
+            ->with('question:id,course_id,chapter_id,topic_id,sub_topic_id,bloom_level,difficulty,difficulty_level')
+            ->orderByDesc('answered_at')
+            ->paginate(50);
+        return $this->successResponse($rows, 'Attempt history');
+    }
+
+    public function standaloneAttempts(Request $request)
+    {
+        $sid = $this->studentId($request);
+        $rows = StandaloneQuizAnswer::query()
+            ->whereHas('attempt', fn ($q) => $q->where('user_id', $sid))
+            ->with('question:id,course_id,chapter_id,topic_id,sub_topic_id,bloom_level,difficulty,difficulty_level')
+            ->orderByDesc('answered_at')
+            ->paginate(50);
+        return $this->successResponse($rows, 'Standalone attempt history');
+    }
+
+    public function peerComparison(Request $request)
+    {
+        $sid = $this->studentId($request);
+        return $this->successResponse($this->peers->compare($sid), 'Peer comparison');
+    }
+
+    public function courseInventory(Request $request)
+    {
+        $courseId = $request->input('course_id');
+        return $this->successResponse($this->coverage->courseInventory($courseId ? (int) $courseId : null), 'Course inventory');
+    }
+
+    public function studyPlanProgress(Request $request)
+    {
+        $sid = $this->studentId($request);
+        $planId = $request->query('plan_id') !== null ? (int) $request->query('plan_id') : null;
+        $result = config('insights.features.study_plan_analytics', false)
+            ? $this->studyPlans->planProgress($sid, $planId)
+            : ['available' => false, 'reason' => 'Disabled'];
+        return $this->successResponse($result, 'Study plan progress');
+    }
+
+    public function studyPlanReorder(Request $request)
+    {
+        $sid = $this->studentId($request);
+        $planId = $request->query('plan_id') !== null ? (int) $request->query('plan_id') : null;
+        $result = config('insights.features.study_plan_analytics', false)
+            ? $this->studyPlans->reorderRecommendations($sid, $planId)
+            : ['available' => false, 'reason' => 'Disabled'];
+        return $this->successResponse($result, 'Study plan reorder');
+    }
+
+    public function studyPlanExamDate(Request $request)
+    {
+        $sid = $this->studentId($request);
+        $planId = $request->query('plan_id') !== null ? (int) $request->query('plan_id') : null;
+        $result = config('insights.features.study_plan_analytics', false)
+            ? $this->studyPlans->examDateRecommendations($sid, $planId)
+            : ['available' => false, 'reason' => 'Disabled'];
+        return $this->successResponse($result, 'Exam date recommendations');
+    }
+
+    public function studyPlanGoalProgress(Request $request)
+    {
+        $sid = $this->studentId($request);
+        $planId = $request->query('plan_id') !== null ? (int) $request->query('plan_id') : null;
+        $result = config('insights.features.goals', false)
+            ? $this->studyPlans->goalProgress($sid, $planId)
+            : ['available' => false, 'reason' => 'Disabled'];
+        return $this->successResponse($result, 'Goal progress');
+    }
+
+    public function forgottenTopics(Request $request)
+    {
+        $sid = $this->studentId($request);
+        $result = config('insights.features.engagement_reminders', false)
+            ? $this->engagement->forgottenTopicReminders($sid)
+            : [];
+        return $this->successResponse($result, 'Forgotten topics');
+    }
+
+    public function engagementRemindersProcess(Request $request)
+    {
+        // Admin/system trigger
+        $count = $this->engagement->processReminders();
+        return $this->successResponse(['created' => $count], 'Engagement reminders processed');
+    }
+
+    public function departmentAverage(Request $request)
+    {
+        $sid = $this->studentId($request);
+        $result = config('insights.features.peer_comparison', false)
+            ? $this->peers->departmentAverage($sid)
+            : ['available' => false, 'reason' => 'Disabled'];
+        return $this->successResponse($result, 'Department average');
+    }
+
+    public function universityComparison(Request $request)
+    {
+        $sid = $this->studentId($request);
+        $result = config('insights.features.peer_comparison', false)
+            ? $this->peers->universityComparison($sid)
+            : ['available' => false, 'reason' => 'Disabled'];
+        return $this->successResponse($result, 'University comparison');
+    }
+    public function submitExamResult(\Illuminate\Http\Request $request)
+    {
+        if (! config('insights.features.consented_exam_results', false)) {
+            return $this->successResponse(['available' => false, 'reason' => 'Disabled'], 'Consented exam result');
+        }
+        $sid = $this->studentId($request);
+        try {
+            $result = $this->examResults->submit($sid, $request->all());
+        } catch (\Throwable $e) {
+            return $this->errorResponse($e->getMessage(), 422);
+        }
+        return $this->successResponse($result, 'Consented exam result saved');
+    }
+
+    public function examResults(\Illuminate\Http\Request $request)
+    {
+        $sid = $this->studentId($request);
+        $rows = config('insights.features.consented_exam_results', false)
+            ? $this->examResults->listForStudent($sid)
+            : [];
+        return $this->successResponse($rows, 'Consented exam results');
+    }
+}

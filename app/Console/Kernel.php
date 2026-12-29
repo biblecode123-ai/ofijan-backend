@@ -14,6 +14,9 @@ class Kernel extends ConsoleKernel
      */
     protected $commands = [
         \App\Console\Commands\AnalyzeOrphanedRecords::class,
+        \App\Console\Commands\GenerateStudentWeeklyReports::class,
+        \App\Console\Commands\DeliverStudentWeeklyReports::class,
+        \App\Console\Commands\ProcessEngagementReminders::class,
     ];
 
     /**
@@ -48,6 +51,11 @@ class Kernel extends ConsoleKernel
 
         // --- STUDY PLAN NOTIFICATIONS ---
         $schedule->command('studyplan:reminders')->everyFifteenMinutes()->withoutOverlapping(10);
+
+        // --- STUDENT WEEKLY INSIGHT REPORTS ---
+        $schedule->command('insights:generate-weekly-reports')->weeklyOn(1, '01:00')->withoutOverlapping(60);
+        $schedule->command('insights:deliver-weekly-reports')->weeklyOn(1, '02:00')->withoutOverlapping(60);
+        $schedule->command('insights:process-engagement-reminders')->dailyAt('09:00')->withoutOverlapping(30);
         $schedule->command('studyplan:missed-tasks')->hourly()->withoutOverlapping(30);
 
         // --- TELEGRAM DAILY DEPARTMENT QUIZ (Workflow A) ---

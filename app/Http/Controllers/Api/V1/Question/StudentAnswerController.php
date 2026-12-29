@@ -35,6 +35,11 @@ class StudentAnswerController extends BaseController
             'selected_option' => 'nullable|string|max:500',
             'selected_option_id' => 'nullable|integer',
             'answer_text' => 'nullable|string|max:10000',
+            'client_request_id' => 'nullable|string|max:64',
+            'is_first_attempt' => 'nullable|boolean',
+            'answer_order' => 'nullable|integer|min:0',
+            'time_taken_seconds' => 'nullable|integer|min:0|max:86400',
+            'source' => 'nullable|string|max:32',
         ]);
 
         if ($validator->fails()) {
@@ -62,6 +67,17 @@ class StudentAnswerController extends BaseController
         }
         if ($attempt->hasTimeExpired()) {
             return $this->errorResponse('The time limit for this attempt has expired.', 422);
+        }
+
+        // Idempotency: a retried request with the same client_request_id
+        // must not create a duplicate or overwrite the recorded answer.
+        if ($request->filled('client_request_id')) {
+            $existing = StudentAnswer::where('client_request_id', $request->client_request_id)->first();
+            if ($existing) {
+                return $this->successResponse([
+                    'answer_id' => $existing->id,
+                ], 'Answer already recorded');
+            }
         }
 
         try {
@@ -250,6 +266,13 @@ class StudentAnswerController extends BaseController
             'is_correct' => $isCorrect,
             'points' => $pointsEarned,
             'answered_at' => now(),
+            'client_request_id' => $request->client_request_id,
+            'is_first_attempt' => $request->has('is_first_attempt') ? (bool) $request->is_first_attempt : null,
+            'answer_order' => $request->answer_order,
+            'time_taken_seconds' => $request->time_taken_seconds,
+            'bloom_level' => $question->bloom_level ?? null,
+            'difficulty_at_attempt' => $question->difficulty_level ?? $question->difficulty ?? null,
+            'source' => $request->input('source', 'web'),
         ]);
 
         UserActivityLog::create([
