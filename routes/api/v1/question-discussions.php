@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Route;
 // The controller additionally locks the question while the student has an
 // active Test or Real Exam attempt containing that question.
 Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
+    Route::get('/exams/{examId}/discussions', [StudentQuestionDiscussionController::class, 'examIndex'])
+        ->whereNumber('examId');
     Route::get('/questions/{questionId}/discussions', [StudentQuestionDiscussionController::class, 'index'])
         ->whereNumber('questionId');
     Route::post('/questions/{questionId}/discussions', [StudentQuestionDiscussionController::class, 'store'])
