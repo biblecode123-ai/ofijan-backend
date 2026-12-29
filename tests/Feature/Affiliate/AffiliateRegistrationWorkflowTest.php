@@ -34,7 +34,7 @@ class AffiliateRegistrationWorkflowTest extends TestCase
     /** @test */
     public function user_can_submit_promoter_application()
     {
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->postJson('/api/v1/affiliate/apply', [
                 'payment_email' => 'promoter@example.com',
                 'payment_phone' => '+251911223344',
@@ -59,12 +59,12 @@ class AffiliateRegistrationWorkflowTest extends TestCase
     /** @test */
     public function user_can_check_application_status_when_not_applied()
     {
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->getJson('/api/v1/affiliate/application-status');
 
         $response->assertStatus(200)
-            ->assertJsonPath('status', 'not_applied')
-            ->assertJsonPath('can_apply', true);
+            ->assertJsonPath('data.status', 'not_applied')
+            ->assertJsonPath('data.can_apply', true);
     }
 
     /** @test */
@@ -75,12 +75,12 @@ class AffiliateRegistrationWorkflowTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->getJson('/api/v1/affiliate/application-status');
 
         $response->assertStatus(200)
-            ->assertJsonPath('status', 'pending')
-            ->assertJsonPath('can_apply', false);
+            ->assertJsonPath('data.status', 'pending')
+            ->assertJsonPath('data.can_apply', false);
     }
 
     /** @test */
@@ -91,7 +91,7 @@ class AffiliateRegistrationWorkflowTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->postJson('/api/v1/affiliate/apply', ['payment_email' => 'test@example.com']);
 
         $response->assertStatus(422)
@@ -106,7 +106,7 @@ class AffiliateRegistrationWorkflowTest extends TestCase
             'status' => 'active',
         ]);
 
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->postJson('/api/v1/affiliate/apply', ['payment_email' => 'test@example.com']);
 
         $response->assertStatus(422)
@@ -121,7 +121,7 @@ class AffiliateRegistrationWorkflowTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->postJson('/api/v1/affiliate/withdraw-application');
 
         $response->assertStatus(200);
@@ -136,7 +136,7 @@ class AffiliateRegistrationWorkflowTest extends TestCase
             'status' => 'active',
         ]);
 
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->postJson('/api/v1/affiliate/withdraw-application');
 
         $response->assertStatus(422);
@@ -160,7 +160,7 @@ class AffiliateRegistrationWorkflowTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/promoters/{$promoter->id}/approve-application");
 
         $response->assertStatus(200);
@@ -179,7 +179,7 @@ class AffiliateRegistrationWorkflowTest extends TestCase
             'status' => 'active',
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/promoters/{$promoter->id}/approve-application");
 
         $response->assertStatus(422);
@@ -193,7 +193,7 @@ class AffiliateRegistrationWorkflowTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/promoters/{$promoter->id}/reject-application", [
                 'reason' => 'Incomplete payment information',
             ]);
@@ -213,12 +213,12 @@ class AffiliateRegistrationWorkflowTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/promoters/{$promoter->id}/approve-application");
 
         $response->assertStatus(403);
 
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/promoters/{$promoter->id}/reject-application", [
                 'reason' => 'Not authorized',
             ]);
@@ -234,7 +234,7 @@ class AffiliateRegistrationWorkflowTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $this->actingAs($this->admin)
+        $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/promoters/{$promoter->id}/approve-application");
 
         $promoterRole = Role::where('slug', 'promoter')->first();
@@ -250,10 +250,10 @@ class AffiliateRegistrationWorkflowTest extends TestCase
             'status' => 'active',
         ]);
 
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->getJson('/api/v1/affiliate/application-status');
 
         $response->assertStatus(200)
-            ->assertJsonPath('status', 'active');
+            ->assertJsonPath('data.status', 'active');
     }
 }

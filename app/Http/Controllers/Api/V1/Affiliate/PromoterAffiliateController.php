@@ -42,8 +42,8 @@ class PromoterAffiliateController extends BaseController
     protected function getPromoter(): \App\Models\Affiliate\AffiliatePromoter
     {
         $promoter = $this->affiliateService->findByUser(auth()->id());
-        if (!$promoter) {
-            abort(404, 'You are not registered as an affiliate promoter');
+        if (!$promoter || $promoter->status !== 'active') {
+            abort(404, 'You are not registered as an active affiliate promoter');
         }
         return $promoter;
     }
@@ -252,6 +252,10 @@ class PromoterAffiliateController extends BaseController
     {
         $promoter = $this->getPromoter();
         $withdrawals = $this->withdrawalService->getByPromoter($promoter->id, $request->all());
+        $withdrawals->setCollection($withdrawals->getCollection()->map(
+            fn ($withdrawal) => (new WithdrawalResource($withdrawal))->resolve($request)
+        ));
+
         return $this->paginatedResponse($withdrawals);
     }
 

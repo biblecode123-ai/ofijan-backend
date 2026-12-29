@@ -51,6 +51,32 @@ class FraudDetectionServiceTest extends TestCase
     }
 
     /** @test */
+    public function repeated_scans_refresh_the_same_open_fraud_finding()
+    {
+        $user = User::factory()->create();
+        $promoter = AffiliatePromoter::factory()->create(['user_id' => $user->id]);
+
+        AffiliateUserAttribution::create([
+            'promoter_id' => $promoter->id,
+            'user_id' => $user->id,
+            'attribution_model' => 'first_click',
+            'attributed_at' => now(),
+        ]);
+
+        $this->fraudService->scan();
+        $this->fraudService->scan();
+
+        $this->assertSame(
+            1,
+            AffiliateFraudLog::where('promoter_id', $promoter->id)
+                ->where('user_id', $user->id)
+                ->where('type', 'self_referral')
+                ->where('status', 'open')
+                ->count()
+        );
+    }
+
+    /** @test */
     public function it_detects_duplicate_ip_attributions()
     {
         $promoter = AffiliatePromoter::factory()->create();
@@ -76,6 +102,48 @@ class FraudDetectionServiceTest extends TestCase
             'type' => 'duplicate_ip',
             'severity' => 'medium',
         ]);
+    }
+
+    /** @test */
+    public function duplicate_ip_findings_keep_each_user_paired_with_their_actual_promoter()
+    {
+        $promoterA = AffiliatePromoter::factory()->create();
+        $promoterB = AffiliatePromoter::factory()->create();
+        $ip = '192.0.2.44';
+        $expectedPairs = [];
+
+        foreach ([$promoterA, $promoterB, $promoterA, $promoterB] as $promoter) {
+            $user = User::factory()->create();
+            AffiliateUserAttribution::create([
+                'promoter_id' => $promoter->id,
+                'user_id' => $user->id,
+                'attribution_model' => 'first_click',
+                'attributed_at' => now(),
+                'attribution_data' => ['ip' => $ip],
+            ]);
+            $expectedPairs[] = [
+                'promoter_id' => $promoter->id,
+                'user_id' => $user->id,
+            ];
+        }
+
+        $this->fraudService->scan();
+
+        foreach ($expectedPairs as $pair) {
+            $this->assertDatabaseHas('affiliate_fraud_logs', [
+                'promoter_id' => $pair['promoter_id'],
+                'user_id' => $pair['user_id'],
+                'type' => 'duplicate_ip',
+                'status' => 'open',
+            ]);
+        }
+
+        $this->assertSame(
+            4,
+            AffiliateFraudLog::where('type', 'duplicate_ip')
+                ->where('status', 'open')
+                ->count()
+        );
     }
 
     /** @test */
@@ -151,6 +219,28 @@ class FraudDetectionServiceTest extends TestCase
 
         // Should be at least 30 for high IP frequency
         $this->assertGreaterThanOrEqual(30, $riskScore);
+    }
+
+    /** @test */
+    public function it_does_not_score_loopback_clicks_as_shared_ip_fraud(): void
+    {
+        $promoter = AffiliatePromoter::factory()->create();
+        $linkId = \App\Models\Affiliate\AffiliateReferralLink::factory()
+            ->create(['promoter_id' => $promoter->id])->id;
+
+        for ($i = 0; $i < 15; $i++) {
+            AffiliateClick::create([
+                'referral_link_id' => $linkId,
+                'promoter_id' => $promoter->id,
+                'ip_address' => '127.0.0.1',
+                'referrer_url' => 'https://example.test/',
+                'clicked_at' => now()->subMinutes($i),
+            ]);
+        }
+
+        $click = AffiliateClick::latest()->first();
+
+        $this->assertSame(0.0, $this->fraudService->evaluateClick($click));
     }
 
     /** @test */

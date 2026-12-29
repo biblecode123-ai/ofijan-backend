@@ -24,7 +24,7 @@ class WalletServiceTest extends TestCase
     public function it_adds_pending_balance()
     {
         $promoter = AffiliatePromoter::factory()->create();
-        $wallet = $promoter->wallet;
+        $wallet = $this->walletService->getOrCreate($promoter->id);
 
         $this->walletService->addPendingBalance($promoter->id, 100.00);
 
@@ -36,7 +36,7 @@ class WalletServiceTest extends TestCase
     public function it_moves_pending_to_approved()
     {
         $promoter = AffiliatePromoter::factory()->create();
-        $wallet = $promoter->wallet;
+        $wallet = $this->walletService->getOrCreate($promoter->id);
         $wallet->update(['pending_balance' => 100.00, 'lifetime_earnings' => 100.00]);
 
         $this->walletService->movePendingToApproved($promoter->id, 50.00);
@@ -50,7 +50,7 @@ class WalletServiceTest extends TestCase
     public function it_moves_approved_to_paid()
     {
         $promoter = AffiliatePromoter::factory()->create();
-        $wallet = $promoter->wallet;
+        $wallet = $this->walletService->getOrCreate($promoter->id);
         $wallet->update([
             'approved_balance' => 200.00,
             'lifetime_earnings' => 500.00,
@@ -68,7 +68,7 @@ class WalletServiceTest extends TestCase
     public function it_deducts_pending_balance()
     {
         $promoter = AffiliatePromoter::factory()->create();
-        $wallet = $promoter->wallet;
+        $wallet = $this->walletService->getOrCreate($promoter->id);
         $wallet->update(['pending_balance' => 100.00]);
 
         $this->walletService->deductPendingBalance($promoter->id, 30.00);
@@ -80,7 +80,7 @@ class WalletServiceTest extends TestCase
     public function it_gets_withdrawable_balance()
     {
         $promoter = AffiliatePromoter::factory()->create();
-        $wallet = $promoter->wallet;
+        $wallet = $this->walletService->getOrCreate($promoter->id);
         $wallet->update([
             'approved_balance' => 500.00,
             'pending_balance' => 200.00,

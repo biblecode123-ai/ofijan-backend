@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\Storage;
  */
 class ImportPastPapers extends Command
 {
+    private const MAX_PATH = 191;
+
     protected $signature = 'past-papers:import {package : Folder containing manifest.json}
                             {--dry-run : Validate only}
                             {--unpublished : Import sets as unpublished}';
@@ -44,17 +46,26 @@ class ImportPastPapers extends Command
         }
 
         $missingFiles = 0;
+        $tooLong = 0;
         foreach ($sets as $s) {
             foreach ($s['questions'] as $q) {
                 foreach ($q['images'] as $img) {
                     if (! is_file($root . '/' . $img['file'])) {
                         $missingFiles++;
                     }
+                    if (strlen($this->storedPath($img['file'], $s['slug'])) > self::MAX_PATH) {
+                        $tooLong++;
+                    }
                 }
             }
         }
         if ($missingFiles) {
             $this->error("{$missingFiles} image files are missing from the package");
+            return self::FAILURE;
+        }
+
+        if ($tooLong) {
+            $this->error("{$tooLong} image names are too long for the database");
             return self::FAILURE;
         }
 
@@ -98,17 +109,18 @@ class ImportPastPapers extends Command
                     $question->images()->delete();
                     foreach ($q['images'] as $i => $img) {
                         $bytes = file_get_contents($root . '/' . $img['file']);
-                        $local->put($img['file'], $bytes);
-                        if ($q['free']) {
-                            $public->put($img['file'], $bytes);
-                        } elseif ($public->exists($img['file'])) {
-                            $public->delete($img['file']); // no longer free
+                        $path = $this->storedPath($img['file'], $s['slug']);
+                        if (! $local->put($path, $bytes) || ($q['free'] && ! $public->put($path, $bytes))) {
+                            throw new \RuntimeException("Could not save {$path}: check disk space and storage permissions");
+                        }
+                        if (! $q['free'] && $public->exists($path)) {
+                            $public->delete($path); // no longer free
                         }
                         $ext = strtolower(pathinfo($img['file'], PATHINFO_EXTENSION));
                         PastPaperImage::create([
                             'past_paper_question_id' => $question->id,
                             'position' => $i + 1,
-                            'path' => $img['file'],
+                            'path' => $path,
                             'mime' => $ext === 'png' ? 'image/png' : 'image/jpeg',
                             'width' => $img['width'] ?? null,
                             'height' => $img['height'] ?? null,
@@ -126,5 +138,19 @@ class ImportPastPapers extends Command
         $this->info('Imported ' . count($sets) . ' past-paper sets.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * The path column holds 191 characters, and long department names go past it
+     * because the file name repeats the set slug. Only those names are shortened:
+     * .../{slug}/{slug}-q001.png becomes .../{slug}/q001.png.
+     */
+    private function storedPath(string $file, string $slug): string
+    {
+        if (strlen($file) <= self::MAX_PATH) {
+            return $file;
+        }
+
+        return dirname($file) . '/' . str_replace($slug . '-', '', basename($file));
     }
 }

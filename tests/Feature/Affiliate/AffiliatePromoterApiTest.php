@@ -4,8 +4,9 @@ namespace Tests\Feature\Affiliate;
 
 use App\Models\Affiliate\AffiliatePromoter;
 use App\Models\Affiliate\AffiliateReferralLink;
-use App\Models\Affiliate\AffiliateWallet;
+use App\Models\Affiliate\AffiliateWithdrawal;
 use App\Models\User;
+use App\Services\Affiliate\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 use Tests\Traits\SkipsOnSqliteForeignKeys;
@@ -26,12 +27,15 @@ class AffiliatePromoterApiTest extends TestCase
         $this->promoter = AffiliatePromoter::factory()->create([
             'user_id' => $this->user->id,
         ]);
+
+        // Promoter factories do not create wallets; initialize through the production service.
+        app(WalletService::class)->getOrCreate($this->promoter->id);
     }
 
     /** @test */
     public function promoter_can_view_dashboard()
     {
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->getJson('/api/v1/promoter/affiliate/dashboard');
 
         $response->assertStatus(200);
@@ -40,7 +44,7 @@ class AffiliatePromoterApiTest extends TestCase
     /** @test */
     public function promoter_can_view_profile()
     {
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->getJson('/api/v1/promoter/affiliate/profile');
 
         $response->assertStatus(200)
@@ -50,7 +54,7 @@ class AffiliatePromoterApiTest extends TestCase
     /** @test */
     public function promoter_can_update_profile()
     {
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->putJson('/api/v1/promoter/affiliate/profile', [
                 'payment_email' => 'new@example.com',
                 'payment_phone' => '+251911223344',
@@ -64,7 +68,7 @@ class AffiliatePromoterApiTest extends TestCase
     /** @test */
     public function promoter_can_create_referral_links()
     {
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->postJson('/api/v1/promoter/affiliate/links', [
                 'campaign' => 'summer2026',
                 'utm_source' => 'facebook',
@@ -82,7 +86,7 @@ class AffiliatePromoterApiTest extends TestCase
             'promoter_id' => $this->promoter->id,
         ]);
 
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->getJson('/api/v1/promoter/affiliate/links');
 
         $response->assertStatus(200)
@@ -98,12 +102,38 @@ class AffiliatePromoterApiTest extends TestCase
             'approved_balance' => 75.00,
         ]);
 
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->getJson('/api/v1/promoter/affiliate/wallet');
 
-        $response->assertStatus(200)
-            ->assertJsonPath('data.pending_balance', 150.00)
-            ->assertJsonPath('data.approved_balance', 75.00);
+        $response->assertStatus(200);
+
+        // JSON decoding may represent whole-number balances as integers (150),
+        // even when the database column is decimal (150.0). Compare as amounts.
+        $this->assertEquals(150.00, (float) $response->json('data.pending_balance'));
+        $this->assertEquals(75.00, (float) $response->json('data.approved_balance'));
+    }
+
+    /** @test */
+    public function promoter_withdrawal_list_hides_internal_admin_notes(): void
+    {
+        AffiliateWithdrawal::create([
+            'promoter_id' => $this->promoter->id,
+            'transaction_reference' => 'PRIVACY-WTH-' . uniqid(),
+            'amount' => 100,
+            'fee' => 0,
+            'net_amount' => 100,
+            'payment_method' => 'telebirr',
+            'payment_details' => ['phone' => '+251911223344'],
+            'admin_notes' => 'Internal review details',
+            'status' => 'pending',
+        ]);
+
+        $response = $this->actingAs($this->user, 'sanctum')
+            ->getJson('/api/v1/promoter/affiliate/withdrawals');
+
+        $response->assertOk()
+            ->assertJsonPath('data.0.payment_details.phone', '+251911223344')
+            ->assertJsonMissingPath('data.0.admin_notes');
     }
 
     /** @test */
@@ -111,7 +141,7 @@ class AffiliatePromoterApiTest extends TestCase
     {
         $this->promoter->wallet->update(['approved_balance' => 200.00]);
 
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->postJson('/api/v1/promoter/affiliate/withdrawals', [
                 'amount' => 100.00,
                 'payment_method' => 'telebirr',
@@ -126,7 +156,7 @@ class AffiliatePromoterApiTest extends TestCase
     {
         $this->promoter->wallet->update(['approved_balance' => 50.00]);
 
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->postJson('/api/v1/promoter/affiliate/withdrawals', [
                 'amount' => 10.00,
                 'payment_method' => 'telebirr',
@@ -140,7 +170,7 @@ class AffiliatePromoterApiTest extends TestCase
     {
         $this->promoter->wallet->update(['approved_balance' => 100.00]);
 
-        $response = $this->actingAs($this->user)
+        $response = $this->actingAs($this->user, 'sanctum')
             ->postJson('/api/v1/promoter/affiliate/withdrawals', [
                 'amount' => 500.00,
                 'payment_method' => 'telebirr',

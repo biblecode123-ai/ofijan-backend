@@ -122,13 +122,19 @@ class SettingsService
      */
     public function set(string $key, string $value, ?string $type = null): AffiliateSetting
     {
-        $setting = AffiliateSetting::updateOrCreate(
-            ['key' => $key],
-            [
-                'value' => $value,
-                'type' => $type ?? $this->inferType($value),
-            ]
-        );
+        $setting = AffiliateSetting::firstOrNew(['key' => $key]);
+        $setting->fill([
+            'value' => $value,
+            'type' => $type ?? $this->inferType($value),
+        ]);
+
+        // Only assign the creator on insertion. System jobs may have no authenticated
+        // user, so explicitly store null rather than relying on a legacy default of 0.
+        if (!$setting->exists) {
+            $setting->created_by = auth()->id();
+        }
+
+        $setting->save();
 
         $this->clearCache();
 

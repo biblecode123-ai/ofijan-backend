@@ -56,35 +56,39 @@ class FraudDetectionService
             ->whereNotNull('attribution_data')
             ->selectRaw('JSON_UNQUOTE(JSON_EXTRACT(attribution_data, "$.ip")) as ip')
             ->selectRaw('COUNT(*) as user_count')
-            ->selectRaw('GROUP_CONCAT(user_id) as user_ids')
-            ->selectRaw('GROUP_CONCAT(promoter_id) as promoter_ids')
             ->groupByRaw('JSON_UNQUOTE(JSON_EXTRACT(attribution_data, "$.ip"))')
             ->havingRaw('COUNT(*) >= ?', [$threshold])
             ->get();
 
         foreach ($duplicates as $duplicate) {
             $ip = $duplicate->ip;
-            if (!$ip || $ip === '127.0.0.1' || $ip === '') {
+            if (!$ip || $ip === '127.0.0.1') {
                 continue;
             }
 
-            $userIds = explode(',', $duplicate->user_ids);
-            $promoterIds = explode(',', $duplicate->promoter_ids);
-            $userCount = $duplicate->user_count;
+            $userCount = (int) $duplicate->user_count;
 
-            // Log fraud for each unique promoter involved
-            $uniquePromoterIds = array_unique($promoterIds);
-            foreach ($uniquePromoterIds as $index => $promoterId) {
+            // Fetch each attribution as an intact user/promoter pair. Separate
+            // GROUP_CONCAT lists are not positionally reliable: SQL does not
+            // guarantee that independently aggregated lists have the same order.
+            $attributions = AffiliateUserAttribution::query()
+                ->where('attributed_at', '>=', now()->subDays(7))
+                ->whereNotNull('attribution_data')
+                ->whereRaw('JSON_UNQUOTE(JSON_EXTRACT(attribution_data, "$.ip")) = ?', [$ip])
+                ->get(['user_id', 'promoter_id']);
+
+            foreach ($attributions as $attribution) {
                 $this->logFraud(
-                    $promoterId,
-                    (int) $userIds[$index] ?? null,
+                    (string) $attribution->promoter_id,
+                    (int) $attribution->user_id,
                     'duplicate_ip',
                     "IP {$ip} used by {$userCount} users",
-                    ['ip' => $ip, 'user_ids' => $userIds],
+                    ['ip' => $ip, 'user_count' => $userCount],
                     min($userCount * 10, 80),
                     'medium'
                 );
             }
+
             $count++;
         }
 
@@ -165,13 +169,16 @@ class FraudDetectionService
     {
         $riskScore = 0;
 
-        // Same IP clicking multiple links
-        $sameIpClicks = AffiliateClick::where('ip_address', $click->ip_address)
-            ->where('created_at', '>=', now()->subHour())
-            ->count();
+        // A missing IP must not group unrelated clicks into one "shared IP" signal.
+        if (!empty($click->ip_address) && !in_array($click->ip_address, ['127.0.0.1', '::1'], true)) {
+            $sameIpClicks = AffiliateClick::query()
+                ->where('ip_address', $click->ip_address)
+                ->where('clicked_at', '>=', now()->subHour())
+                ->count();
 
-        if ($sameIpClicks > 10) {
-            $riskScore += 30;
+            if ($sameIpClicks > 10) {
+                $riskScore += 30;
+            }
         }
 
         // No referrer (could be bot)
@@ -180,6 +187,40 @@ class FraudDetectionService
         }
 
         return min($riskScore, 100);
+    }
+
+    /**
+     * Evaluate one tracked click and create a review finding when the signal is strong.
+     * Shared IP activity is a review signal only; it must never trigger an automatic ban.
+     */
+    public function evaluateAndLogClick(AffiliateClick $click): float
+    {
+        $riskScore = $this->evaluateClick($click);
+
+        if ($riskScore >= 30) {
+            $sameIpClicks = AffiliateClick::query()
+                ->where('ip_address', $click->ip_address)
+                ->where('clicked_at', '>=', now()->subHour())
+                ->count();
+
+            $this->logFraud(
+                (string) $click->promoter_id,
+                null,
+                'suspicious_click',
+                'Referral click has elevated traffic risk and requires manual review.',
+                [
+                    'click_id' => $click->id,
+                    'ip_address' => $click->ip_address,
+                    'same_ip_clicks_last_hour' => $sameIpClicks,
+                    'risk_score' => $riskScore,
+                    'manual_review_required' => true,
+                ],
+                $riskScore,
+                'medium'
+            );
+        }
+
+        return $riskScore;
     }
 
     /**
@@ -194,7 +235,7 @@ class FraudDetectionService
         float $riskScore = 0,
         string $severity = 'medium'
     ): AffiliateFraudLog {
-        return AffiliateFraudLog::create([
+        $attributes = [
             'promoter_id' => $promoterId,
             'user_id' => $userId,
             'type' => $type,
@@ -203,6 +244,32 @@ class FraudDetectionService
             'evidence' => $evidence,
             'risk_score' => $riskScore,
             'status' => 'open',
-        ]);
+        ];
+
+        // Repeated scheduled scans should refresh an existing open finding,
+        // not create a new row for the same promoter/user/signal every run.
+        $existing = AffiliateFraudLog::query()
+            ->where('type', $type)
+            ->where('status', 'open')
+            ->when(
+                $promoterId === null,
+                fn ($query) => $query->whereNull('promoter_id'),
+                fn ($query) => $query->where('promoter_id', $promoterId)
+            )
+            ->when(
+                $userId === null,
+                fn ($query) => $query->whereNull('user_id'),
+                fn ($query) => $query->where('user_id', $userId)
+            )
+            ->first();
+
+        if ($existing) {
+            $existing->fill($attributes);
+            $existing->save();
+
+            return $existing;
+        }
+
+        return AffiliateFraudLog::create($attributes);
     }
 }

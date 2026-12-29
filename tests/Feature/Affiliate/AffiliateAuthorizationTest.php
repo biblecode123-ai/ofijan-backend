@@ -52,7 +52,7 @@ class AffiliateAuthorizationTest extends TestCase
         ];
 
         foreach ($endpoints as [$method, $url]) {
-            $response = $this->actingAs($this->admin)->json($method, $url);
+            $response = $this->actingAs($this->admin, 'sanctum')->json($method, $url);
             $response->assertStatus(200);
         }
     }
@@ -74,7 +74,7 @@ class AffiliateAuthorizationTest extends TestCase
         foreach ([$this->student, $this->encoder] as $user) {
             foreach ($endpoints as $endpoint) {
                 [$method, $url] = explode(' ', $endpoint, 2);
-                $response = $this->actingAs($user)->json($method, $url);
+                $response = $this->actingAs($user, 'sanctum')->json($method, $url);
                 $response->assertStatus(403);
             }
         }
@@ -86,39 +86,39 @@ class AffiliateAuthorizationTest extends TestCase
         $targetUser = User::factory()->create();
 
         // Create
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson('/api/v1/admin/affiliate/promoters', ['user_id' => $targetUser->id]);
         $response->assertStatus(201);
 
         $promoter = AffiliatePromoter::where('user_id', $targetUser->id)->first();
 
         // Read
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->getJson("/api/v1/admin/affiliate/promoters/{$promoter->id}");
         $response->assertStatus(200);
 
         // Suspend
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/promoters/{$promoter->id}/suspend");
         $response->assertStatus(200);
 
         // Activate
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/promoters/{$promoter->id}/activate");
         $response->assertStatus(200);
 
         // Delete (soft)
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->deleteJson("/api/v1/admin/affiliate/promoters/{$promoter->id}");
         $response->assertStatus(200);
 
         // Restore
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/promoters/{$promoter->id}/restore");
         $response->assertStatus(200);
 
         // Report
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->getJson("/api/v1/admin/affiliate/promoters/{$promoter->id}/report");
         $response->assertStatus(200);
     }
@@ -142,7 +142,7 @@ class AffiliateAuthorizationTest extends TestCase
                 $url = str_replace('{id}', $this->promoter->id, $action[1]);
                 $data = $action[2] ?? [];
 
-                $response = $this->actingAs($user)->json($method, $url, $data);
+                $response = $this->actingAs($user, 'sanctum')->json($method, $url, $data);
                 $response->assertStatus(403);
             }
         }
@@ -160,17 +160,17 @@ class AffiliateAuthorizationTest extends TestCase
         ]);
 
         // Student cannot approve
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/commissions/{$commission->id}/approve");
         $response->assertStatus(403);
 
         // Student cannot reject
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/commissions/{$commission->id}/reject", ['reason' => 'No']);
         $response->assertStatus(403);
 
         // Admin can approve
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/commissions/{$commission->id}/approve");
         $response->assertStatus(200);
     }
@@ -178,14 +178,14 @@ class AffiliateAuthorizationTest extends TestCase
     /** @test */
     public function only_admin_can_create_bonus_commissions()
     {
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->postJson('/api/v1/admin/affiliate/commissions/bonus', [
                 'promoter_id' => $this->promoter->id,
                 'amount' => 100, 'description' => 'Bonus',
             ]);
         $response->assertStatus(403);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson('/api/v1/admin/affiliate/commissions/bonus', [
                 'promoter_id' => $this->promoter->id,
                 'amount' => 100, 'description' => 'Admin bonus',
@@ -205,21 +205,31 @@ class AffiliateAuthorizationTest extends TestCase
             'payment_method' => 'telebirr', 'status' => 'pending',
         ]);
 
+        // Mark-paid requires a withdrawal that is already approved. Keep it
+        // separate because the rejection action below changes the pending
+        // withdrawal to rejected.
+        $approvedWithdrawal = AffiliateWithdrawal::create([
+            'promoter_id' => $this->promoter->id,
+            'transaction_reference' => 'AUTH-WTH-002',
+            'amount' => 100, 'fee' => 0, 'net_amount' => 100,
+            'payment_method' => 'telebirr', 'status' => 'approved',
+        ]);
+
         $adminActions = [
             ['post', "/api/v1/admin/affiliate/withdrawals/{$withdrawal->id}/approve"],
             ['post', "/api/v1/admin/affiliate/withdrawals/{$withdrawal->id}/reject", ['reason' => 'No']],
-            ['post', "/api/v1/admin/affiliate/withdrawals/{$withdrawal->id}/mark-paid", ['transaction_reference' => 'TXN']],
+            ['post', "/api/v1/admin/affiliate/withdrawals/{$approvedWithdrawal->id}/mark-paid", ['transaction_reference' => 'TXN']],
         ];
 
         foreach ([$this->student, $this->encoder] as $user) {
             foreach ($adminActions as $action) {
-                $response = $this->actingAs($user)->json($action[0], $action[1], $action[2] ?? []);
+                $response = $this->actingAs($user, 'sanctum')->json($action[0], $action[1], $action[2] ?? []);
                 $response->assertStatus(403);
             }
         }
 
         foreach ($adminActions as $action) {
-            $response = $this->actingAs($this->admin)->json($action[0], $action[1], $action[2] ?? []);
+            $response = $this->actingAs($this->admin, 'sanctum')->json($action[0], $action[1], $action[2] ?? []);
             $this->assertTrue(in_array($response->status(), [200, 422]), 'Expected 200 or 422, got ' . $response->status());
         }
     }
@@ -236,13 +246,13 @@ class AffiliateAuthorizationTest extends TestCase
             'risk_score' => 50, 'status' => 'open',
         ]);
 
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/fraud-logs/{$log->id}/resolve", [
                 'resolution_notes' => 'Resolved', 'status' => 'resolved',
             ]);
         $response->assertStatus(403);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson("/api/v1/admin/affiliate/fraud-logs/{$log->id}/resolve", [
                 'resolution_notes' => 'False positive', 'status' => 'false_positive',
             ]);
@@ -254,11 +264,11 @@ class AffiliateAuthorizationTest extends TestCase
     /** @test */
     public function only_admin_can_update_settings()
     {
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->putJson('/api/v1/admin/affiliate/settings/rpm', ['value' => '3.00', 'type' => 'float']);
         $response->assertStatus(403);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->putJson('/api/v1/admin/affiliate/settings/rpm', ['value' => '3.00', 'type' => 'float']);
         $response->assertStatus(200);
     }
@@ -291,7 +301,7 @@ class AffiliateAuthorizationTest extends TestCase
     /** @test */
     public function authenticated_user_cannot_access_non_promoter_endpoints_without_promoter_role()
     {
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->getJson('/api/v1/affiliate/dashboard');
 
         // Should return 404 since student is not a promoter
@@ -299,15 +309,32 @@ class AffiliateAuthorizationTest extends TestCase
     }
 
     /** @test */
+    public function pending_and_suspended_promoters_cannot_access_promoter_endpoints()
+    {
+        foreach (['pending', 'suspended', 'rejected'] as $status) {
+            $user = User::factory()->student()->create();
+            AffiliatePromoter::factory()->create([
+                'user_id' => $user->id,
+                'status' => $status,
+            ]);
+
+            $response = $this->actingAs($user, 'sanctum')
+                ->getJson('/api/v1/affiliate/dashboard');
+
+            $response->assertStatus(404);
+        }
+    }
+
+    /** @test */
     public function any_authenticated_user_can_submit_application()
     {
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->postJson('/api/v1/affiliate/apply', ['payment_email' => 'test@example.com']);
 
         $response->assertStatus(201);
 
         // Encoder can also apply
-        $response = $this->actingAs($this->encoder)
+        $response = $this->actingAs($this->encoder, 'sanctum')
             ->postJson('/api/v1/affiliate/apply', ['payment_email' => 'encoder@example.com']);
 
         $response->assertStatus(201);
@@ -330,7 +357,7 @@ class AffiliateAuthorizationTest extends TestCase
         $response->assertStatus(401);
 
         // Authenticated
-        $response = $this->actingAs($this->student)
+        $response = $this->actingAs($this->student, 'sanctum')
             ->getJson('/api/v1/affiliate/application-status');
         $response->assertStatus(200);
     }
@@ -342,7 +369,7 @@ class AffiliateAuthorizationTest extends TestCase
     {
         $promoter = AffiliatePromoter::factory()->create(['user_id' => $this->admin->id]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAs($this->admin, 'sanctum')
             ->getJson('/api/v1/affiliate/dashboard');
         $response->assertStatus(200);
     }

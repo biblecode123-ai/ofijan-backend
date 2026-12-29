@@ -55,6 +55,30 @@ class WithdrawalServiceTest extends TestCase
     }
 
     /** @test */
+    public function promoter_withdrawal_pagination_is_clamped_to_safe_bounds()
+    {
+        $this->assertSame(100, $this->withdrawalService
+            ->getByPromoter($this->promoter->id, ['per_page' => 500])
+            ->perPage());
+
+        $this->assertSame(1, $this->withdrawalService
+            ->getByPromoter($this->promoter->id, ['per_page' => 0])
+            ->perPage());
+    }
+
+    /** @test */
+    public function admin_withdrawal_pagination_is_clamped_to_safe_bounds()
+    {
+        $this->assertSame(100, $this->withdrawalService
+            ->getAll(['per_page' => 500])
+            ->perPage());
+
+        $this->assertSame(1, $this->withdrawalService
+            ->getAll(['per_page' => -5])
+            ->perPage());
+    }
+
+    /** @test */
     public function repeated_withdrawal_payment_moves_wallet_balance_only_once()
     {
         $this->wallet->update(['approved_balance' => 100]);

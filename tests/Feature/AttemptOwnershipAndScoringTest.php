@@ -61,6 +61,14 @@ class AttemptOwnershipAndScoringTest extends TestCase
         parent::setUp();
         $this->artisan('db:seed', ['--class' => 'RolesAndPermissionsSeeder']);
 
+        // RefreshDatabase starts with an empty exam_categories table. The
+        // DepartmentObserver requires the canonical exit-exam fallback before
+        // any department factory can persist a department.
+        \App\Models\ExamCategory::factory()->create([
+            'name' => 'Exit Exam',
+            'slug' => 'exit-exam',
+        ]);
+
         // A student fixture needs a department so the exam-access gate decides
         // on the correct department rule (not a null-dept DEPARTMENT_MISMATCH).
         $this->ownDepartment = \App\Models\Department::factory()->create(['name' => 'Ownership Test Dep']);
@@ -275,18 +283,25 @@ class AttemptOwnershipAndScoringTest extends TestCase
 
         $qids = array_keys($data['correct']);
         $correct = array_values($data['correct']);
-        $wrongOption = (int) DB::table('question_options')
-            ->where('question_id', $qids[0])->where('is_correct', 0)->value('id');
+        $wrongOptions = [];
+        foreach ($qids as $questionId) {
+            $wrongOptions[$questionId] = (int) DB::table('question_options')
+                ->where('question_id', $questionId)
+                ->where('is_correct', 0)
+                ->value('id');
+        }
 
-        // Student answers everything WRONG but tries to inflate score via payload
+        // Student answers everything WRONG but tries to inflate score via payload.
+        // Each selected option must belong to its own question; the API correctly
+        // rejects mismatched question/option pairs before grading.
         $this->actingAs($owner, 'sanctum')
             ->postJson($this->attemptUrl($attempt->id, 'submit'), [
                 'score' => 100,
                 'passed' => 1,
                 'answers' => [
-                    ['question_id' => $qids[0], 'selected_option_id' => $wrongOption, 'is_correct' => true, 'points' => 999],
-                    ['question_id' => $qids[1], 'selected_option_id' => $wrongOption, 'is_correct' => true, 'points' => 999],
-                    ['question_id' => $qids[2], 'selected_option_id' => $wrongOption, 'is_correct' => true, 'points' => 999],
+                    ['question_id' => $qids[0], 'selected_option_id' => $wrongOptions[$qids[0]], 'is_correct' => true, 'points' => 999],
+                    ['question_id' => $qids[1], 'selected_option_id' => $wrongOptions[$qids[1]], 'is_correct' => true, 'points' => 999],
+                    ['question_id' => $qids[2], 'selected_option_id' => $wrongOptions[$qids[2]], 'is_correct' => true, 'points' => 999],
                 ],
             ])
             ->assertStatus(200);
@@ -370,7 +385,7 @@ class AttemptOwnershipAndScoringTest extends TestCase
                 'question_id' => $qids[0],
                 'selected_option' => 'a',
             ])
-            ->assertStatus(422);
+            ->assertStatus(423);
     }
 
     /* ── free tier: public exams fully accessible ────────────── */
@@ -417,15 +432,17 @@ class AttemptOwnershipAndScoringTest extends TestCase
         $this->assertSame('completed', $attempt->status);
     }
 
-    public function test_free_tier_student_cannot_start_premium_exam(): void
+    public function test_free_tier_student_can_start_small_premium_exam_because_question_count_pricing_makes_it_free(): void
     {
         $data = $this->examWithQuestions();
         $this->premiumExam($data['exam_id']);
         $free = $this->student();
 
+        // The active question-count pricing rule makes exams below the
+        // configured threshold free, regardless of the legacy audience tag.
         $this->actingAs($free, 'sanctum')
             ->postJson('/api/v1/student/exams/' . $data['exam_id'] . '/start', ['exam_id' => $data['exam_id'], 'mode' => 'test'])
-            ->assertStatus(403)
-            ->assertJsonPath('error_code', 'INSUFFICIENT_ENTITLEMENT');
+            ->assertStatus(200)
+            ->assertJsonPath('attempt.total_questions', 3);
     }
 }

@@ -595,6 +595,10 @@ class AdminAffiliateController extends BaseController
     public function withdrawals(Request $request): JsonResponse
     {
         $withdrawals = $this->withdrawalService->getAll($request->all());
+        $withdrawals->setCollection($withdrawals->getCollection()->map(
+            fn ($withdrawal) => (new WithdrawalResource($withdrawal))->resolve($request)
+        ));
+
         return $this->paginatedResponse($withdrawals);
     }
 
@@ -627,6 +631,15 @@ class AdminAffiliateController extends BaseController
      */
     public function markWithdrawalPaid(Request $request, string $id): JsonResponse
     {
+        $request->validate([
+            'transaction_reference' => [
+                'required',
+                'string',
+                'max:255',
+                'unique:affiliate_withdrawals,transaction_reference,' . $id . ',id',
+            ],
+        ]);
+
         $withdrawal = $this->withdrawalService->markAsPaid($id, $request->transaction_reference);
         return $this->successResponse(new WithdrawalResource($withdrawal), 'Withdrawal marked as paid');
     }

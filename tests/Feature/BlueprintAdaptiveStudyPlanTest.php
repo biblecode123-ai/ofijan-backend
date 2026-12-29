@@ -8,6 +8,7 @@ use App\Models\BlueprintCompetency;
 use App\Models\Chapter;
 use App\Models\Course;
 use App\Models\Department;
+use App\Models\ExamCategory;
 use App\Models\Question;
 use App\Models\StudentTopicPerformance;
 use App\Models\StudyQuiz;
@@ -24,11 +25,25 @@ use App\Services\Curriculum\BlueprintStudyPlanGeneratorService;
 use App\Services\PerformanceAggregationService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class BlueprintAdaptiveStudyPlanTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The DepartmentObserver requires a real exit-exam fallback category
+        // when a test creates a department without an explicit category.
+        ExamCategory::firstOrCreate(
+            ['slug' => 'exit-exam'],
+            ['name' => 'Exit Exam', 'description' => 'National exit examination']
+        );
+        Cache::forget('department_observer_fallback_category_id');
+    }
 
     protected function tearDown(): void
     {

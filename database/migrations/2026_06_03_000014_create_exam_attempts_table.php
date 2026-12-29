@@ -21,6 +21,7 @@ return new class extends Migration
     $table->decimal('score', 8, 2)->nullable();
     $table->timestamp('start_time')->nullable();
     $table->timestamp('end_time')->nullable();
+    $table->string('status')->default('started');
 });
     }
 

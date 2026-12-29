@@ -21,7 +21,7 @@ class WithdrawalService
      */
     public function getByPromoter(string $promoterId, array $filters = []): LengthAwarePaginator
     {
-        $perPage = $filters['per_page'] ?? 15;
+        $perPage = min(100, max(1, (int) ($filters['per_page'] ?? 15)));
 
         $query = AffiliateWithdrawal::where('promoter_id', $promoterId);
 
@@ -37,7 +37,7 @@ class WithdrawalService
      */
     public function getAll(array $filters = []): LengthAwarePaginator
     {
-        $perPage = $filters['per_page'] ?? 15;
+        $perPage = min(100, max(1, (int) ($filters['per_page'] ?? 15)));
 
         $query = AffiliateWithdrawal::with(['promoter.user']);
 

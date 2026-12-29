@@ -53,15 +53,15 @@ class DepartmentObserver
             // than persist an uncategorized department.
             throw new \RuntimeException(
                 'Department "'.$department->name.'" cannot be saved: exam_category_id is '
-                .'required but no exam_categories rows exist to fall back on. Seed '
-                .'exam categories first (php artisan db:seed --class=DepartmentCategorySeeder).'
+                .'required but no exam_categories row with slug "exit-exam" exists. Create or seed '
+                .'that category, or provide an explicit exam_category_id.'
             );
         }
 
         Log::warning('Department saved without exam_category_id — defaulted to exit-exam fallback', [
             'department_name' => $department->name,
             'assigned_exam_category_id' => $fallbackId,
-            'hint' => 'Set an explicit exam_category_id, or run DepartmentCategorySeeder for slug-based classification.',
+            'hint' => 'Set an explicit exam_category_id, or ensure the exit-exam category exists.',
         ]);
 
         $department->exam_category_id = $fallbackId;

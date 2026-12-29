@@ -14,8 +14,9 @@ return new class extends Migration
             if ($driver === 'sqlite') {
                 $indexes = DB::select("PRAGMA index_list({$table})");
                 foreach ($indexes as $index) {
-                    $info = DB::select("PRAGMA index_info(" . $index->name . ")");
-                    if (!empty($info)) return true;
+                    if (($index->name ?? null) === $indexName) {
+                        return true;
+                    }
                 }
                 return false;
             }
@@ -82,9 +83,16 @@ return new class extends Migration
         }
 
         if ($this->tableExists('exam_attempts')) {
-            Schema::table('exam_attempts', function (Blueprint $table) {
-                if (!$this->indexExists('exam_attempts', 'exam_attempts_student_id_index')) {
-                    $table->index('student_id', 'exam_attempts_student_id_index');
+            $attemptOwnerColumn = Schema::hasColumn('exam_attempts', 'user_id')
+                ? 'user_id'
+                : (Schema::hasColumn('exam_attempts', 'student_id') ? 'student_id' : null);
+
+            Schema::table('exam_attempts', function (Blueprint $table) use ($attemptOwnerColumn) {
+                if ($attemptOwnerColumn !== null) {
+                    $ownerIndex = 'exam_attempts_' . $attemptOwnerColumn . '_index';
+                    if (!$this->indexExists('exam_attempts', $ownerIndex)) {
+                        $table->index($attemptOwnerColumn, $ownerIndex);
+                    }
                 }
                 if (!$this->indexExists('exam_attempts', 'exam_attempts_exam_id_index')) {
                     $table->index('exam_id', 'exam_attempts_exam_id_index');
@@ -146,8 +154,14 @@ return new class extends Migration
 
         if ($this->tableExists('exam_attempts')) {
             Schema::table('exam_attempts', function (Blueprint $table) {
-                $table->dropIndex('exam_attempts_exam_id_index');
-                $table->dropIndex('exam_attempts_student_id_index');
+                if ($this->indexExists('exam_attempts', 'exam_attempts_exam_id_index')) {
+                    $table->dropIndex('exam_attempts_exam_id_index');
+                }
+                foreach (['exam_attempts_user_id_index', 'exam_attempts_student_id_index'] as $indexName) {
+                    if ($this->indexExists('exam_attempts', $indexName)) {
+                        $table->dropIndex($indexName);
+                    }
+                }
             });
         }
 

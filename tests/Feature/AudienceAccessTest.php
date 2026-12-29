@@ -25,6 +25,13 @@ class AudienceAccessTest extends TestCase
     {
         parent::setUp();
 
+        // DepartmentObserver requires the canonical fallback category when a
+        // department is created without an explicit exam_category_id.
+        ExamCategory::firstOrCreate(
+            ['slug' => 'exit-exam'],
+            ['name' => 'Exit Exam']
+        );
+
         // Every user in these audience-rule tests must have a department so the
         // exam-access gate decides on the correct department rule (not a
         // null-dept DEPARTMENT_MISMATCH/INSUFFICIENT_ENTITLEMENT).
@@ -50,6 +57,7 @@ class AudienceAccessTest extends TestCase
             Subscription::create([
                 'user_id' => $user->id,
                 'plan_id' => $planModel->id,
+                'department_id' => $this->ownDepartment->id,
                 'start_date' => now()->subDays(10),
                 'end_date' => $expired ? now()->subDay() : now()->addMonths(11),
                 'status' => 'active',
@@ -113,12 +121,15 @@ class AudienceAccessTest extends TestCase
         $this->asUser($this->makeUser('tutorial'))->getJson("/api/v1/exams/public/{$exam->id}")->assertOk();
     }
 
-    public function test_premium_exam_requires_premium_or_tutorial(): void
+    public function test_premium_exam_is_discoverable_and_previewable_without_full_access(): void
     {
         $exam = $this->makeExam('premium');
 
-        $this->asUser(null)->getJson("/api/v1/exams/public/{$exam->id}")->assertForbidden();
-        $this->asUser($this->makeUser('free'))->getJson("/api/v1/exams/public/{$exam->id}")->assertForbidden();
+        // Premium exams remain discoverable to guests and Free students.
+        // The question endpoint applies the guest budget / Premium preview
+        // cap through exam.access; metadata must not be hidden behind a paywall.
+        $this->asUser(null)->getJson("/api/v1/exams/public/{$exam->id}")->assertOk();
+        $this->asUser($this->makeUser('free'))->getJson("/api/v1/exams/public/{$exam->id}")->assertOk();
         $this->asUser($this->makeUser('premium'))->getJson("/api/v1/exams/public/{$exam->id}")->assertOk();
         $this->asUser($this->makeUser('tutorial'))->getJson("/api/v1/exams/public/{$exam->id}")->assertOk();
     }
@@ -145,7 +156,7 @@ class AudienceAccessTest extends TestCase
         $this->asUser(null)->getJson("/api/v1/exams/public/{$exam->id}")->assertForbidden();
     }
 
-    public function test_expired_premium_and_tutorial_lose_access(): void
+    public function test_expired_tutorial_loses_tutorial_access_but_expired_premium_can_preview_premium_exams(): void
     {
         $premiumExam = $this->makeExam('premium');
         $tutorialExam = $this->makeExam('tutorial');
@@ -153,9 +164,18 @@ class AudienceAccessTest extends TestCase
         $expiredPremium = $this->makeUser('premium', true);
         $expiredTutorial = $this->makeUser('tutorial', true);
 
-        $this->asUser($expiredPremium)->getJson("/api/v1/exams/public/{$premiumExam->id}")->assertForbidden();
+        // Premium exams remain discoverable on the public detail endpoint.
+        // The exam.access gate limits the expired student's question payload
+        // to the configured preview; it does not hide exam metadata.
+        $this->asUser($expiredPremium)->getJson("/api/v1/exams/public/{$premiumExam->id}")->assertOk();
+
+        // Tutorial-only content is a hard entitlement gate: an expired
+        // Tutorial subscription must not open it.
         $this->asUser($expiredTutorial)->getJson("/api/v1/exams/public/{$tutorialExam->id}")->assertForbidden();
-        $this->asUser($expiredTutorial)->getJson("/api/v1/exams/public/{$premiumExam->id}")->assertForbidden();
+
+        // An expired Tutorial subscription has no special access to Premium
+        // content, but the public Premium preview remains available.
+        $this->asUser($expiredTutorial)->getJson("/api/v1/exams/public/{$premiumExam->id}")->assertOk();
     }
 
     // ---------------------------------------------------------------

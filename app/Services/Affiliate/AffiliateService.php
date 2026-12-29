@@ -21,7 +21,11 @@ class AffiliateService
      */
     public function getPaginated(array $filters = []): LengthAwarePaginator
     {
-        $perPage = $filters['per_page'] ?? 15;
+        // Bound caller-controlled pagination to prevent oversized admin queries.
+        $requestedPerPage = filter_var($filters['per_page'] ?? 15, FILTER_VALIDATE_INT);
+        $perPage = $requestedPerPage === false
+            ? 15
+            : max(1, min($requestedPerPage, 100));
 
         $query = AffiliatePromoter::with(['user', 'wallet', 'approver']);
 
@@ -37,8 +41,18 @@ class AffiliateService
             });
         }
 
-        $sortField = $filters['sort_by'] ?? 'created_at';
-        $sortDir = $filters['sort_dir'] ?? 'desc';
+        // Never pass arbitrary request values into ORDER BY identifiers/directions.
+        $allowedSortFields = ['created_at', 'updated_at', 'status', 'promoter_code'];
+        $requestedSortField = $filters['sort_by'] ?? 'created_at';
+        $sortField = in_array($requestedSortField, $allowedSortFields, true)
+            ? $requestedSortField
+            : 'created_at';
+
+        $requestedSortDir = strtolower((string) ($filters['sort_dir'] ?? 'desc'));
+        $sortDir = in_array($requestedSortDir, ['asc', 'desc'], true)
+            ? $requestedSortDir
+            : 'desc';
+
         $query->orderBy($sortField, $sortDir);
 
         return $query->paginate($perPage);

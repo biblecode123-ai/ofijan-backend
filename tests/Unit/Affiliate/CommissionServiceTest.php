@@ -8,6 +8,7 @@ use App\Models\Affiliate\AffiliatePromoter;
 use App\Models\Affiliate\AffiliateSetting;
 use App\Models\User;
 use App\Services\Affiliate\CommissionService;
+use App\Services\Affiliate\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -44,7 +45,7 @@ class CommissionServiceTest extends TestCase
         ]);
         $commission->forceFill(['created_at' => now()->subDays(31)])->save();
 
-        $wallet = app(\App\Services\Affiliate\WalletService::class)->getOrCreate($this->promoter->id);
+        $wallet = app(WalletService::class)->getOrCreate($this->promoter->id);
         $wallet->update(['pending_balance' => 50, 'lifetime_earnings' => 50]);
 
         $count = $this->commissionService->releasePending();
@@ -111,6 +112,8 @@ class CommissionServiceTest extends TestCase
         $settings = app(\App\Services\Affiliate\SettingsService::class);
         $settings->set('holding_days', '7', 'integer');
         $this->assertSame(7, $settings->getHoldingDays());
+        // Updating a setting must preserve its original creator.
+        $this->assertSame($this->admin->id, AffiliateSetting::where('key', 'holding_days')->value('created_by'));
 
         // Commission from 10 days ago
         $commission = AffiliateCommission::create([
@@ -207,7 +210,7 @@ class CommissionServiceTest extends TestCase
     public function it_handles_multiple_wallet_movements()
     {
         // Simulate full lifecycle: pending → approved → paid with wallet tracking
-        $wallet = app(\App\Services\Affiliate\WalletService::class)
+        $wallet = app(WalletService::class)
             ->getOrCreate($this->promoter->id);
         $wallet->update(['pending_balance' => 100, 'lifetime_earnings' => 100]);
 
@@ -242,7 +245,7 @@ class CommissionServiceTest extends TestCase
     /** @test */
     public function repeated_approval_moves_wallet_balance_only_once()
     {
-        $wallet = app(\App\Services\Affiliate\WalletService::class)->getOrCreate($this->promoter->id);
+        $wallet = app(WalletService::class)->getOrCreate($this->promoter->id);
         $wallet->update(['pending_balance' => 100, 'lifetime_earnings' => 100]);
 
         $commission = AffiliateCommission::create([
@@ -263,7 +266,7 @@ class CommissionServiceTest extends TestCase
     /** @test */
     public function repeated_rejection_deducts_wallet_balance_only_once()
     {
-        $wallet = app(\App\Services\Affiliate\WalletService::class)->getOrCreate($this->promoter->id);
+        $wallet = app(WalletService::class)->getOrCreate($this->promoter->id);
         $wallet->update(['pending_balance' => 100, 'lifetime_earnings' => 100]);
 
         $commission = AffiliateCommission::create([
@@ -284,7 +287,7 @@ class CommissionServiceTest extends TestCase
     /** @test */
     public function repeated_payment_confirmation_moves_wallet_balance_only_once()
     {
-        $wallet = app(\App\Services\Affiliate\WalletService::class)->getOrCreate($this->promoter->id);
+        $wallet = app(WalletService::class)->getOrCreate($this->promoter->id);
         $wallet->update(['approved_balance' => 100]);
 
         $commission = AffiliateCommission::create([
@@ -329,5 +332,19 @@ class CommissionServiceTest extends TestCase
         $this->assertEquals(1.25, $wallet->pending_balance);
         $this->assertEquals(1.25, $wallet->lifetime_earnings);
     }
+
+    /** @test */
+    public function creating_a_setting_without_an_authenticated_user_uses_null_creator()
+    {
+        $setting = app(\App\Services\Affiliate\SettingsService::class)
+            ->set('system_created_setting', 'enabled', 'string');
+
+        $this->assertNull($setting->created_by);
+        $this->assertDatabaseHas('affiliate_settings', [
+            'key' => 'system_created_setting',
+            'created_by' => null,
+        ]);
+    }
+
 
 }

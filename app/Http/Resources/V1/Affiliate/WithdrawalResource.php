@@ -17,9 +17,11 @@ class WithdrawalResource extends JsonResource
             'net_amount' => (float) $this->net_amount,
             'currency' => $this->currency,
             'payment_method' => $this->payment_method,
+            // Returned only through authorized promoter/admin withdrawal endpoints.
+            'payment_details' => $this->payment_details,
             'status' => $this->status,
             'notes' => $this->notes,
-            'admin_notes' => $this->admin_notes,
+            'admin_notes' => $this->when($request->is('api/v1/admin/*'), $this->admin_notes),
             'approved_at' => $this->approved_at,
             'paid_at' => $this->paid_at,
             'created_at' => $this->created_at,
