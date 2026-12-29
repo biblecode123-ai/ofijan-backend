@@ -25,6 +25,19 @@ class ExamSubmissionService
                 ->pluck('question_id')
                 ->toArray();
 
+            // Exclude view-only image questions from scoring.
+            if (! empty($examQuestionIds)) {
+                $viewOnlyIds = \App\Models\Question::whereIn('id', $examQuestionIds)
+                    ->get()
+                    ->filter(fn ($q) => app(\App\Services\StudentMasteryInsightService::class)->isViewOnlyImage($q))
+                    ->pluck('id')
+                    ->map(fn ($v) => (int) $v)
+                    ->all();
+                if (! empty($viewOnlyIds)) {
+                    $examQuestionIds = array_values(array_diff($examQuestionIds, $viewOnlyIds));
+                }
+            }
+
             // ACCESS: a capped attempt (non-Premium student on a Premium exam
             // in an eligible department) only covers the questions the student
             // was allowed to see. Grading counts exactly that subset — the

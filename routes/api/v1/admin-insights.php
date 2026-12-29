@@ -10,4 +10,5 @@ Route::prefix('admin/insights')->middleware(['auth:sanctum', 'role:admin'])->gro
     Route::get('/exam-results', [AdminInsightController::class, 'examResults']);
     Route::get('/dashboard', [AdminInsightController::class, 'dashboard']);
     Route::get('/switches', [AdminInsightController::class, 'switches']);
+    Route::post('/answer-keys/correct', [AdminInsightController::class, 'correctAnswerKey']);
 });

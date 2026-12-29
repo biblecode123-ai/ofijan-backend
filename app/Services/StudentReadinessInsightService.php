@@ -44,6 +44,33 @@ class StudentReadinessInsightService
     }
 
     /**
+     * Validate whether a student is ready for a real exam based on readiness score.
+     *
+     * @return array{ready:bool,readiness:float|null,threshold:float,gaps:array,reason:?string}
+     */
+    public function validateReadiness(int $studentId, float $threshold = 70.0): array
+    {
+        $r = $this->readinessForStudent($studentId);
+        if (! ($r['available'] ?? false)) {
+            return ['ready' => false, 'readiness' => null, 'threshold' => $threshold, 'gaps' => [$r['reason'] ?? 'Unavailable'], 'reason' => $r['reason'] ?? 'Unavailable'];
+        }
+        $readiness = (float) ($r['readiness'] ?? 0);
+        $gaps = [];
+        foreach ($r['courses'] ?? [] as $c) {
+            if (($c['mastery'] ?? 0) < $threshold) {
+                $gaps[] = 'Low mastery in course ' . ($c['course_id'] ?? '?');
+            }
+        }
+        return [
+            'ready' => $readiness >= $threshold,
+            'readiness' => $readiness,
+            'threshold' => $threshold,
+            'gaps' => $gaps,
+            'reason' => $readiness >= $threshold ? null : 'Readiness below threshold',
+        ];
+    }
+
+    /**
      * @return array{available:bool,readiness:float|null,coverage:float|null,courses:array,reason:?string}
      */
     public function readinessForStudent(int $studentId, ?int $departmentId = null, ?int $year = null): array

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\StudentAnswer;
+use App\Services\AnswerKeyCorrectionService;
 use App\Models\StandaloneQuizAnswer;
 use App\Models\StudentWeeklyReport;
 use App\Models\StudentExamResult;
@@ -11,6 +12,12 @@ use Illuminate\Http\Request;
 
 class AdminInsightController extends BaseController
 {
+    protected AnswerKeyCorrectionService $correction;
+
+    public function __construct(AnswerKeyCorrectionService $correction)
+    {
+        $this->correction = $correction;
+    }
     public function attemptQuality(Request $request)
     {
         $examTotal = StudentAnswer::count();
@@ -113,5 +120,21 @@ class AdminInsightController extends BaseController
             'thresholds' => config('insights.thresholds', []),
             'timezone' => config('insights.timezone'),
         ], 'Insights switches');
+    }
+
+    public function correctAnswerKey(\Illuminate\Http\Request $request)
+    {
+        $data = $request->validate([
+            'question_id' => 'required|integer',
+            'correct_option_ids' => 'required|array',
+            'correct_option_ids.*' => 'integer',
+            'reason' => 'nullable|string',
+        ]);
+        $result = $this->correction->correct(
+            (int) $data['question_id'],
+            $data['correct_option_ids'],
+            $data['reason'] ?? null
+        );
+        return $this->successResponse($result, 'Answer key corrected');
     }
 }
