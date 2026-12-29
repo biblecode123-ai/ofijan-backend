@@ -240,11 +240,10 @@ class PublicExamController extends BaseController
 
             $exam = Exam::with([
                 'category',
-                'sections.questions',
+                'sections',
                 'instructions',
                 'questionGroups.instructions',
                 'questionGroups.passage',
-                'questionGroups.questions',
             ])->find($id);
 
             if (! $exam) {
@@ -308,6 +307,23 @@ class PublicExamController extends BaseController
             $orderedIds = ExamAccessService::orderedQuestionIds($exam);
             $allowedIds = ExamAccessService::restrict($decision, $orderedIds);
             $totalQuestions = count($orderedIds);
+
+            // The exam structure is loaded above, but question membership is
+            // restricted only after the same access decision has produced the
+            // permitted IDs. Avoid hydrating locked question records for
+            // guest/Premium previews.
+            $exam->sections->each(function ($section) use ($allowedIds) {
+                $section->setRelation(
+                    'questions',
+                    $section->questions()->whereIn('questions.id', $allowedIds)->get(['questions.id'])
+                );
+            });
+            $exam->questionGroups->each(function ($group) use ($allowedIds) {
+                $group->setRelation(
+                    'questions',
+                    $group->questions()->whereIn('questions.id', $allowedIds)->get(['questions.id'])
+                );
+            });
 
             // Use pivot table for question links and ordering
             $pivotCount = \DB::table('exam_questions')->where('exam_id', $id)->count();
