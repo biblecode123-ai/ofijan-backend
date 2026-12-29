@@ -110,6 +110,33 @@ class QuestionDiscussionApiTest extends TestCase
             ->assertJsonPath('meta.total', 1);
     }
 
+    public function test_exam_feed_shows_all_questions_in_that_exam_but_never_other_exams(): void
+    {
+        $questionOne = $this->question();
+        $questionTwo = $this->question();
+        $outsideQuestion = $this->question();
+        $exam = Exam::factory()->create(['is_premium' => false, 'audience' => 'public']);
+        $exam->questions()->attach($questionOne->id, ['order_number' => 1, 'points' => 1]);
+        $exam->questions()->attach($questionTwo->id, ['order_number' => 2, 'points' => 1]);
+        $otherExamId = $this->examWithQuestion($outsideQuestion);
+        $student = $this->student();
+
+        $this->actingAs($student, 'sanctum')->postJson("/api/v1/questions/{$questionOne->id}/discussions", ['body' => 'Comment on first question'])->assertCreated();
+        $this->actingAs($student, 'sanctum')->postJson("/api/v1/questions/{$questionTwo->id}/discussions", ['body' => 'Comment on second question'])->assertCreated();
+        $this->actingAs($student, 'sanctum')->postJson("/api/v1/questions/{$outsideQuestion->id}/discussions", ['body' => 'Comment from another exam'])->assertCreated();
+
+        $this->actingAs($student, 'sanctum')
+            ->getJson("/api/v1/exams/{$exam->id}/discussions")
+            ->assertOk()
+            ->assertJsonPath('meta.total_comments', 2)
+            ->assertJsonCount(2, 'data')
+            ->assertJsonFragment(['question_id' => $questionOne->id, 'question_number' => 1])
+            ->assertJsonFragment(['question_id' => $questionTwo->id, 'question_number' => 2])
+            ->assertJsonMissing(['question_id' => $outsideQuestion->id]);
+
+        $this->assertNotSame((int) $exam->id, $otherExamId);
+    }
+
     public function test_guests_and_non_student_roles_cannot_use_student_discussion_routes(): void
     {
         $question = $this->question();
