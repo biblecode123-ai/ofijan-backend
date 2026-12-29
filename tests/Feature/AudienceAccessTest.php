@@ -25,6 +25,12 @@ class AudienceAccessTest extends TestCase
     {
         parent::setUp();
 
+        // These tests isolate audience-plan access rules. Department Premium
+        // availability is covered by PremiumEligibilityService tests; set the
+        // threshold to zero here so a test subscription is not denied by the
+        // separate 400-question department eligibility gate.
+        config(['services.premium.min_questions' => 0]);
+
         // DepartmentObserver requires the canonical fallback category when a
         // department is created without an explicit exam_category_id.
         ExamCategory::firstOrCreate(
