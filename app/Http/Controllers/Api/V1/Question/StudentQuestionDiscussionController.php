@@ -69,6 +69,10 @@ class StudentQuestionDiscussionController extends BaseController
                 'last_page' => $page->lastPage(),
                 'per_page' => $page->perPage(),
                 'total' => $page->total(),
+                'total_comments' => QuestionDiscussion::query()
+                    ->where('question_id', $questionId)
+                    ->where('status', 'published')
+                    ->count(),
                 'sort' => $sort,
             ],
         ]);
@@ -112,7 +116,7 @@ class StudentQuestionDiscussionController extends BaseController
         }
 
         $validator = Validator::make($request->all(), [
-            'body' => 'required|string|min:2|max:3000',
+            'body' => 'required|string|min:2|max:3000|regex:/\\S/',
             'category' => 'nullable|in:' . implode(',', self::CATEGORIES),
             'parent_id' => 'nullable|integer|exists:question_discussions,id',
         ]);
