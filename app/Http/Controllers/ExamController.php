@@ -1012,7 +1012,7 @@ class ExamController extends Controller
                 ->with([
                     'options',
                     'topic',
-                    'course',
+                    'course.departments',
                     'passage.instructions',
                     'images',
                     'matchingPairs',
