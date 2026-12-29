@@ -33,12 +33,13 @@ return new class extends Migration
         if (! Schema::hasTable('student_weekly_reports')) {
             return;
         }
-        Schema::table('student_weekly_reports', function (Blueprint $table) {
-            foreach (['telegram_delivered_at', 'delivery_channel', 'delivery_status', 'delivery_error'] as $col) {
-                if (Schema::hasColumn('student_weekly_reports', $col)) {
-                    $table->dropColumn($col);
-                }
+        foreach (['telegram_delivered_at', 'delivery_channel', 'delivery_status', 'delivery_error'] as $col) {
+            if (! Schema::hasColumn('student_weekly_reports', $col)) {
+                continue;
             }
-        });
+            Schema::table('student_weekly_reports', function (Blueprint $table) use ($col) {
+                $table->dropColumn($col);
+            });
+        }
     }
 };

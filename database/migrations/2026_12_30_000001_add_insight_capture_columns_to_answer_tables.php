@@ -62,13 +62,12 @@ return new class extends Migration
             } catch (\Throwable $e) {
                 // ignore if index missing
             }
-            $columns = array_values(array_filter(
-                ['client_request_id', 'is_first_attempt', 'answer_order', 'bloom_level', 'difficulty_at_attempt'],
-                fn ($c) => Schema::hasColumn($table, $c)
-            ));
-            if ($columns !== []) {
-                Schema::table($table, function (Blueprint $t) use ($columns) {
-                    $t->dropColumn($columns);
+            foreach (['client_request_id', 'is_first_attempt', 'answer_order', 'bloom_level', 'difficulty_at_attempt'] as $col) {
+                if (! Schema::hasColumn($table, $col)) {
+                    continue;
+                }
+                Schema::table($table, function (Blueprint $t) use ($col) {
+                    $t->dropColumn($col);
                 });
             }
         }
