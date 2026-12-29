@@ -9,6 +9,7 @@ use App\Http\Requests\UpdateStudyPlanRequest;
 use App\Http\Resources\StudyPlanResource;
 use App\Http\Resources\StudyPlanTaskResource;
 use App\Models\Course;
+use App\Models\Blueprint;
 use App\Models\StudyPlan;
 use App\Models\StudyPlanTask;
 use App\Services\Curriculum\BlueprintStudyPlanGeneratorService;
@@ -63,6 +64,57 @@ class StudyPlanController extends Controller
     public function store(StoreStudyPlanRequest $request): JsonResponse
     {
         $validated = $request->validated();
+        $user = $request->user();
+
+        // A student can create a plan only for the department assigned to
+        // their authenticated profile. Never trust a department ID from the client.
+        if ($user && $user->hasRole('student')) {
+            if (empty($user->department_id)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Add your department to your student profile before creating a study plan.',
+                ], 422);
+            }
+
+            if ((int) $validated['department_id'] !== (int) $user->department_id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You can create a study plan only for your registered department.',
+                ], 403);
+            }
+        }
+
+        // Exit Exam plans must be based on a real active blueprint and a
+        // curriculum containing active topics. Do not persist empty plans.
+        if ($validated['purpose'] === 'exit_exam') {
+            $hasActiveBlueprint = Blueprint::where('department_id', $validated['department_id'])
+                ->where('is_active', true)
+                ->exists();
+
+            if (!$hasActiveBlueprint) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'An active Exit Exam blueprint is not available for your department yet.',
+                ], 422);
+            }
+
+            $hasUsableCurriculum = Course::whereHas('departments', fn ($query) =>
+                    $query->where('departments.id', $validated['department_id'])
+                )
+                ->where('is_active', true)
+                ->whereHas('chapters', fn ($query) =>
+                    $query->where('is_active', true)
+                        ->whereHas('topics', fn ($topics) => $topics->where('is_active', true))
+                )
+                ->exists();
+
+            if (!$hasUsableCurriculum) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Your department curriculum is not ready for study-plan generation yet. Please try again later.',
+                ], 422);
+            }
+        }
 
         // Plan + availabilities + targets + generated tasks must commit
         // together — a partial plan (no tasks) is worse than a failed request.
@@ -189,6 +241,18 @@ class StudyPlanController extends Controller
         }
 
         $validated = $request->validated();
+
+        // Students cannot move an existing plan to another department. Also
+        // block updates if a stale plan no longer matches their profile.
+        if ($user->hasRole('student')) {
+            if (empty($user->department_id) || (int) $studyPlan->department_id !== (int) $user->department_id) {
+                return response()->json(['success' => false, 'message' => 'This study plan does not belong to your registered department.'], 403);
+            }
+            if (array_key_exists('department_id', $validated)
+                && (int) $validated['department_id'] !== (int) $user->department_id) {
+                return response()->json(['success' => false, 'message' => 'You cannot change the department of your study plan.'], 403);
+            }
+        }
 
         $studyPlan->update($validated);
 
