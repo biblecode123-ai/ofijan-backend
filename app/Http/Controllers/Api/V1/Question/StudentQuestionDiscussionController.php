@@ -206,9 +206,6 @@ class StudentQuestionDiscussionController extends BaseController
     public function helpful(Request $request, int $discussionId): JsonResponse
     {
         $discussion = QuestionDiscussion::query()->where('status', 'published')->findOrFail($discussionId);
-        if ($locked = $this->testModeLock($request, (int) $discussion->question_id)) {
-            return $locked;
-        }
         if ((int) $discussion->user_id === (int) $request->user()->id) {
             return response()->json(['success' => false, 'message' => 'You cannot vote for your own contribution.'], 422);
         }
@@ -241,9 +238,6 @@ class StudentQuestionDiscussionController extends BaseController
     public function report(Request $request, int $discussionId): JsonResponse
     {
         $discussion = QuestionDiscussion::query()->where('status', 'published')->findOrFail($discussionId);
-        if ($locked = $this->testModeLock($request, (int) $discussion->question_id)) {
-            return $locked;
-        }
         if ((int) $discussion->user_id === (int) $request->user()->id) {
             return response()->json(['success' => false, 'message' => 'You cannot report your own contribution.'], 422);
         }
