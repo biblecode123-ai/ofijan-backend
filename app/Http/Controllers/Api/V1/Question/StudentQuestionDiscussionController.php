@@ -4,14 +4,12 @@ namespace App\Http\Controllers\Api\V1\Question;
 
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Models\Exam;
-use App\Models\ExamAttempt;
 use App\Models\Question;
 use App\Models\QuestionDiscussion;
 use App\Models\QuestionDiscussionReport;
 use App\Models\QuestionDiscussionVote;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class StudentQuestionDiscussionController extends BaseController
@@ -22,10 +20,6 @@ class StudentQuestionDiscussionController extends BaseController
     public function index(Request $request, int $questionId): JsonResponse
     {
         Question::query()->findOrFail($questionId);
-
-        if ($locked = $this->testModeLock($request, $questionId)) {
-            return $locked;
-        }
 
         $validator = Validator::make($request->query(), [
             'sort' => 'nullable|in:helpful,newest,popular',
@@ -81,7 +75,6 @@ class StudentQuestionDiscussionController extends BaseController
     public function examIndex(Request $request, int $examId): JsonResponse
     {
         $exam = Exam::query()->findOrFail($examId);
-        if ($locked = $this->examTestModeLock($request, $examId)) return $locked;
         $validator = Validator::make($request->query(), ['sort' => 'nullable|in:helpful,newest,popular', 'per_page' => 'nullable|integer|min:1|max:50']);
         if ($validator->fails()) return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
 
@@ -123,10 +116,6 @@ class StudentQuestionDiscussionController extends BaseController
         if ($parent->status !== 'published') {
             return response()->json(['success' => false, 'message' => 'Discussion not found.'], 404);
         }
-        if ($locked = $this->testModeLock($request, (int) $parent->question_id)) {
-            return $locked;
-        }
-
         $page = $parent->replies()
             ->where('status', 'published')
             ->with('user:id,name,avatar')
@@ -150,10 +139,6 @@ class StudentQuestionDiscussionController extends BaseController
     public function store(Request $request, int $questionId): JsonResponse
     {
         Question::query()->findOrFail($questionId);
-        if ($locked = $this->testModeLock($request, $questionId)) {
-            return $locked;
-        }
-
         $validator = Validator::make($request->all(), [
             'body' => 'required|string|min:2|max:3000|regex:/\\S/',
             'category' => 'nullable|in:' . implode(',', self::CATEGORIES),
@@ -190,10 +175,6 @@ class StudentQuestionDiscussionController extends BaseController
         if ((int) $discussion->user_id !== (int) $request->user()->id) {
             return response()->json(['success' => false, 'message' => 'You can only edit your own discussion.'], 403);
         }
-        if ($locked = $this->testModeLock($request, (int) $discussion->question_id)) {
-            return $locked;
-        }
-
         $validator = Validator::make($request->all(), [
             'body' => 'required|string|min:2|max:3000|regex:/\\S/',
             'category' => 'nullable|in:' . implode(',', self::CATEGORIES),
@@ -217,10 +198,6 @@ class StudentQuestionDiscussionController extends BaseController
         if ((int) $discussion->user_id !== (int) $request->user()->id) {
             return response()->json(['success' => false, 'message' => 'You can only delete your own discussion.'], 403);
         }
-        if ($locked = $this->testModeLock($request, (int) $discussion->question_id)) {
-            return $locked;
-        }
-
         $discussion->delete();
 
         return response()->json(['success' => true, 'message' => 'Discussion deleted.']);
@@ -250,10 +227,6 @@ class StudentQuestionDiscussionController extends BaseController
     public function removeHelpful(Request $request, int $discussionId): JsonResponse
     {
         $discussion = QuestionDiscussion::query()->where('status', 'published')->findOrFail($discussionId);
-        if ($locked = $this->testModeLock($request, (int) $discussion->question_id)) {
-            return $locked;
-        }
-
         QuestionDiscussionVote::query()
             ->where('discussion_id', $discussion->id)
             ->where('user_id', $request->user()->id)
@@ -322,60 +295,4 @@ class StudentQuestionDiscussionController extends BaseController
         ];
     }
 
-    /**
-     * Check that the authenticated student has submitted an answer to this
-     * question in an active Study attempt for one of its exams.
-     */
-    /**
-     * A logged-in student may discuss any question, except while that same
-     * question belongs to one of their active Test or Real Exam attempts.
-     * This server-side check prevents omitting an attempt_id to bypass the lock.
-     */
-    private function examTestModeLock(Request $request, int $examId): ?JsonResponse
-    {
-        $attempts = ExamAttempt::query()->with('examMode')
-            ->where('user_id', $request->user()->id)->where('exam_id', $examId)
-            ->whereIn('status', ['started', 'in_progress'])->get();
-        foreach ($attempts as $attempt) {
-            $mode = Exam::normalizeModeName($attempt->examMode?->name ?: $attempt->mode);
-            if (in_array($mode, ['test', 'real_exam', 'real_state'], true)) {
-                return response()->json(['success' => false, 'message' => 'Exam discussions unlock after you submit this test.', 'code' => 'DISCUSSIONS_LOCKED_DURING_TEST'], 423);
-            }
-        }
-        return null;
-    }
-
-    private function testModeLock(Request $request, int $questionId): ?JsonResponse
-    {
-        $examIds = DB::table('exam_questions')
-            ->where('question_id', $questionId)
-            ->pluck('exam_id');
-
-        if ($examIds->isEmpty()) {
-            return null;
-        }
-
-        $attempts = ExamAttempt::query()
-            ->with(['examMode', 'exam'])
-            ->where('user_id', $request->user()->id)
-            ->whereIn('exam_id', $examIds)
-            ->whereIn('status', ['started', 'in_progress'])
-            ->get();
-
-        foreach ($attempts as $attempt) {
-            // exam_mode_id is authoritative for legacy attempts. Earlier
-            // releases could leave the enum mode column at its 'test' default
-            // even when the FK correctly identified a Study attempt.
-            $mode = Exam::normalizeModeName($attempt->examMode?->name ?: $attempt->mode);
-            if (in_array($mode, ['test', 'real_exam', 'real_state'], true)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Question discussions unlock after you submit this test.',
-                    'code' => 'DISCUSSIONS_LOCKED_DURING_TEST',
-                ], 423);
-            }
-        }
-
-        return null;
-    }
 }
