@@ -11,7 +11,7 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
     Route::get('/questions/{questionId}/discussions', [StudentQuestionDiscussionController::class, 'index'])
         ->whereNumber('questionId');
     Route::post('/questions/{questionId}/discussions', [StudentQuestionDiscussionController::class, 'store'])
-        ->whereNumber('questionId');
+        ->whereNumber('questionId')->middleware('throttle:10,1');
 
     Route::get('/question-discussions/{discussionId}/replies', [StudentQuestionDiscussionController::class, 'replies'])
         ->whereNumber('discussionId');
@@ -24,7 +24,7 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
     Route::delete('/question-discussions/{discussionId}/helpful', [StudentQuestionDiscussionController::class, 'removeHelpful'])
         ->whereNumber('discussionId');
     Route::post('/question-discussions/{discussionId}/reports', [StudentQuestionDiscussionController::class, 'report'])
-        ->whereNumber('discussionId');
+        ->whereNumber('discussionId')->middleware('throttle:5,1');
 });
 
 // Dedicated CMS management endpoints. Never expose moderation operations to
