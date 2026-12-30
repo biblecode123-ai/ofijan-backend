@@ -21,8 +21,7 @@ class StudentWeeklyReportDeliveryService
      */
     public function enabled(): bool
     {
-        return (bool) config('insights.features.weekly_reports', false)
-            && (bool) config('insights.features.weekly_reports_telegram_delivery', false);
+        return app(\App\Services\Platform\FeatureSwitches::class)->enabled('report_delivery');
     }
 
     /**
@@ -42,8 +41,15 @@ class StudentWeeklyReportDeliveryService
         $lines[] = '';
         $lines[] = "Questions attempted: " . (int) ($p['questions_attempted'] ?? 0);
         $lines[] = "Correct: " . (int) ($p['correct'] ?? 0) . " | Wrong: " . (int) ($p['incorrect'] ?? 0);
-        $lines[] = "Accuracy: " . ($p['accuracy'] ?? 0) . "%";
-        $lines[] = "Study time: " . (int) ($p['study_time_seconds'] ?? 0) . "s";
+        if (($p['accuracy'] ?? null) !== null) {
+            $lines[] = "Accuracy: {$p['accuracy']}%";
+        }
+        if (($p['enough_activity'] ?? true) === false) {
+            $lines[] = 'Only a few answers this week, so there is no trend yet.';
+        }
+        if ($minutes = intdiv((int) ($p['study_time_seconds'] ?? 0), 60)) {
+            $lines[] = "Study time: {$minutes} min";
+        }
         $lines[] = "Active days: " . (int) ($p['active_days'] ?? 0);
         if (isset($p['improvement_vs_previous']) && $p['improvement_vs_previous'] !== null) {
             $lines[] = "Change vs previous week: " . $p['improvement_vs_previous'] . " pts";

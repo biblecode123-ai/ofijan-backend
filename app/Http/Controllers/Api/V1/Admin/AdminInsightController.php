@@ -96,7 +96,7 @@ class AdminInsightController extends BaseController
     public function dashboard(\Illuminate\Http\Request $request)
     {
         return $this->successResponse([
-            'students' => \App\Models\User::where('role', 'student')->count(),
+            'students' => \App\Models\User::whereHas('role', fn ($role) => $role->where('slug', 'student'))->count(),
             'exam_answers' => \App\Models\StudentAnswer::count(),
             'standalone_answers' => \App\Models\StandaloneQuizAnswer::count(),
             'weekly_reports' => \App\Models\StudentWeeklyReport::count(),

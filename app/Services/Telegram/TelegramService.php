@@ -46,6 +46,10 @@ class TelegramService
     {
         $url = "{$this->baseUrl}/bot{$this->botToken}/{$method}";
 
+        if (str_starts_with($method, 'send') && ($reason = app(TelegramSendGuard::class)->blockedReason($payload['chat_id'] ?? null)) !== null) {
+            return ['success' => false, 'message_id' => null, 'error' => $reason, 'status' => 0];
+        }
+
         try {
             $response = Http::timeout(20)->post($url, $payload);
 
@@ -88,6 +92,10 @@ class TelegramService
             'parse_mode' => 'HTML',
             'disable_web_page_preview' => true,
         ], $options);
+
+        if (($reason = app(TelegramSendGuard::class)->blockedReason($chatId)) !== null) {
+            return ['success' => false, 'error' => $reason];
+        }
 
         try {
             $response = Http::post($url, $payload);

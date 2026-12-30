@@ -546,14 +546,11 @@ public function hasLinkedTelegram(): bool
      */
     public function generateTelegramLinkCode(): string
     {
-        $code = str_pad(random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+        $link = app(\App\Services\Telegram\TelegramLinkService::class)->createCode($this);
+        // Not saved: the controllers read it from this instance.
+        $this->setAttribute('telegram_link_expires_at', $link['expires_at']);
 
-        $this->update([
-            'telegram_link_code' => $code,
-            'telegram_link_expires_at' => now()->addMinutes(30),
-        ]);
-
-        return $code;
+        return $link['code'];
     }
 
     /**

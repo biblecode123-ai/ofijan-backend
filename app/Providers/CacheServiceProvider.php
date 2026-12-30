@@ -90,7 +90,7 @@ class CacheServiceProvider extends ServiceProvider
                     'total_questions' => Question::count(),
                     'total_exams' => Exam::count(),
                     'total_categories' => ExamCategory::count(),
-                    'active_students' => User::where('role', 'student')->count(),
+                    'active_students' => User::whereHas('role', fn ($role) => $role->where('slug', 'student'))->count(),
                     'active_questions' => Question::where('approved', true)->count(),
                     'pending_questions' => Question::where('approved', false)->count(),
                 ];

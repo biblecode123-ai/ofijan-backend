@@ -4,6 +4,7 @@ namespace App\Services\Telegram;
 
 use App\Models\TelegramDailyPost;
 use App\Models\TelegramDailyPostQuestion;
+use App\Services\Platform\FeatureSwitches;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -65,8 +66,8 @@ class DailyQuizSender
 
         $lastError = null;
         foreach ($items as $i => $item) {
-            if ($item->sent_at) {
-                continue; // already delivered on an earlier attempt
+            if ($item->sent_at || in_array($item->mode, ['held', 'unsure'], true)) {
+                continue; // delivered earlier, or must not be sent again by itself
             }
             if ($delayMs > 0) {
                 usleep($delayMs * 1000); // stay under Telegram's ~20 messages/minute per group
@@ -79,6 +80,11 @@ class DailyQuizSender
             }
 
             $lastError = $res['error'];
+            if ($this->isUnconfirmed($res)) {
+                $item->update(['mode' => 'unsure']);
+                $lastError = "No answer from Telegram for question {$item->question_id}. Check the channel before sending it again.";
+                continue;
+            }
             if (! empty($res['retry_after'])) {
                 // Rate limited: wait as asked, then try this question once more.
                 usleep(min(60, (int) $res['retry_after']) * 1_000_000);
@@ -158,60 +164,63 @@ class DailyQuizSender
             return ['success' => false, 'error' => "Question {$item->question_id} no longer exists", 'message_id' => null];
         }
 
-        $payload = self::buildQuestionPayload(
-            (string) $question->question_text,
-            $question->options->sortBy('id')->map(fn ($o) => [
-                'text' => (string) $o->option_text,
-                'is_correct' => (bool) $o->is_correct,
-            ])->values()->all(),
-            $question->explanation !== null ? (string) $question->explanation : null,
-            $number,
-            $total
-        );
+        $options = $question->options->sortBy('id')->map(fn ($o) => [
+            'text' => (string) $o->option_text,
+            'is_correct' => (bool) $o->is_correct,
+        ])->values()->all();
+        $explanation = $question->explanation !== null ? (string) $question->explanation : null;
+        $payload = self::buildQuestionPayload((string) $question->question_text, $options, $explanation, $number, $total);
 
-        $res = null;
+        // Each question goes out in exactly one mode. A poll reveals the answer,
+        // so the same question must never also be answerable in the bot.
         if ($payload['type'] === 'poll') {
+            $item->update(['mode' => 'poll']);
             $res = $this->telegram->sendQuizPoll($chat, $payload['question'], $payload['options'], $payload['correct_option_id'], $payload['explanation']);
-            if (! $res['success'] && empty($res['retry_after'])) {
-                // Poll rejected for another reason: fall back to text below.
-                $payload = self::buildQuestionPayload(
-                    (string) $question->question_text,
-                    $question->options->sortBy('id')->map(fn ($o) => ['text' => (string) $o->option_text, 'is_correct' => (bool) $o->is_correct])->values()->all(),
-                    $question->explanation !== null ? (string) $question->explanation : null,
-                    $number,
-                    $total,
-                    true
-                );
-                $res = $this->telegram->call('sendMessage', [
-                    'chat_id' => $chat,
-                    'text' => $payload['text'],
-                    'parse_mode' => 'HTML',
-                    'disable_web_page_preview' => true,
-                ], $chat);
+            if ($res['success'] || ! empty($res['retry_after']) || $this->isUnconfirmed($res) || (int) ($res['status'] ?? 0) !== 400) {
+                return $res;
             }
-        } else {
-            $res = $this->telegram->call('sendMessage', [
+            // Telegram refused the poll itself, so nothing was posted: use text.
+            $payload = self::buildQuestionPayload((string) $question->question_text, $options, $explanation, $number, $total, true);
+        } elseif ($this->botAnswersAvailable() && count($options) >= 2 && count($options) <= 10) {
+            $item->update(['mode' => 'bot']);
+
+            return $this->telegram->call('sendMessage', [
                 'chat_id' => $chat,
-                'text' => $payload['text'],
+                'text' => '<b>'.($total > 1 ? "Question {$number}/{$total}" : 'Question')."</b>\nThis question is too long for a poll. Open it in the Ofijan bot to answer.",
                 'parse_mode' => 'HTML',
-                'disable_web_page_preview' => true,
+                'reply_markup' => ['inline_keyboard' => [[[
+                    'text' => 'Answer in the bot',
+                    'url' => 'https://t.me/'.config('services.telegram.bot_username').'?start='.app(TelegramDailyChallengeService::class)->tokenFor($item->id),
+                ]]]],
             ], $chat);
         }
 
-        // Companion message with "Answer in the Bot" button for every question.
-        if (! empty($res['success'])) {
-            $this->telegram->call('sendMessage', [
-                'chat_id' => $chat,
-                'text' => 'Tap to answer in the Ofijan bot (counts for your mastery if your account is linked).',
-                'reply_markup' => [
-                    'inline_keyboard' => [[
-                        ['text' => 'Answer in the Bot', 'callback_data' => 'challenge_open:' . $item->id],
-                    ]],
-                ],
-            ], $chat);
+        if ($payload['type'] === 'held') {
+            $item->update(['mode' => 'held']);
+
+            return ['success' => false, 'error' => "Question {$item->question_id} is too long for Telegram and was held", 'message_id' => null];
         }
 
-        return $res;
+        $item->update(['mode' => 'text']);
+
+        return $this->telegram->call('sendMessage', [
+            'chat_id' => $chat,
+            'text' => $payload['text'],
+            'parse_mode' => 'HTML',
+            'disable_web_page_preview' => true,
+        ], $chat);
+    }
+
+    private function botAnswersAvailable(): bool
+    {
+        return (string) config('services.telegram.bot_username') !== ''
+            && app(FeatureSwitches::class)->enabled('challenge_bot_answers');
+    }
+
+    /** The request timed out: Telegram may have posted it, so it must not be repeated. */
+    private function isUnconfirmed(array $res): bool
+    {
+        return ! $res['success'] && str_contains((string) ($res['error'] ?? ''), 'cURL error 28');
     }
 
     /**
@@ -250,7 +259,7 @@ class DailyQuizSender
                 'question' => $prefix.$q,
                 'options' => $optionTexts,
                 'correct_option_id' => $correctIdx,
-                'explanation' => $explanationText !== '' ? self::truncate($explanationText, self::POLL_EXPLANATION_MAX) : null,
+                'explanation' => $explanationText !== '' && mb_strlen($explanationText) <= self::POLL_EXPLANATION_MAX ? $explanationText : null,
             ];
         }
 
@@ -263,11 +272,16 @@ class DailyQuizSender
             $answer = ($labels[$correctIdx] ?? ($correctIdx + 1)).'. '.$opts[$correctIdx]['text'];
             $text .= "\n✅ Answer: <tg-spoiler>".self::e($answer).'</tg-spoiler>';
         }
-        if ($explanationText !== '') {
-            $text .= "\n📖 <tg-spoiler>".self::e(self::truncate($explanationText, 1500)).'</tg-spoiler>';
+        // Never cut a question or an option. A long explanation is left out instead.
+        $withExplanation = $text."\n📖 <tg-spoiler>".self::e($explanationText).'</tg-spoiler>';
+        if ($explanationText !== '' && mb_strlen($withExplanation) <= self::MESSAGE_MAX) {
+            $text = $withExplanation;
+        }
+        if (mb_strlen($text) > self::MESSAGE_MAX) {
+            return ['type' => 'held'];
         }
 
-        return ['type' => 'text', 'text' => self::truncateHtmlSafe($text)];
+        return ['type' => 'text', 'text' => $text];
     }
 
     /** Strip HTML from stored rich text and decode entities. */
@@ -291,15 +305,5 @@ class DailyQuizSender
     public static function truncate(string $s, int $max): string
     {
         return mb_strlen($s) <= $max ? $s : mb_substr($s, 0, $max - 1).'…';
-    }
-
-    /** Keep a text message within Telegram's limit without cutting an HTML tag open. */
-    protected static function truncateHtmlSafe(string $html): string
-    {
-        if (mb_strlen($html) <= self::MESSAGE_MAX) {
-            return $html;
-        }
-
-        return self::truncate(strip_tags($html), self::MESSAGE_MAX);
     }
 }

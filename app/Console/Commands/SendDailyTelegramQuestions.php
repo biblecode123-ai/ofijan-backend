@@ -40,8 +40,8 @@ class SendDailyTelegramQuestions extends Command
             return self::FAILURE;
         }
 
-        if (! config('services.telegram.daily_questions_enabled')) {
-            $this->line('Telegram daily questions disabled (set TELEGRAM_DAILY_QUESTIONS_ENABLED=true).');
+        if (! app(\App\Services\Platform\FeatureSwitches::class)->enabled('challenge_publishing')) {
+            $this->line('The daily challenge is switched off (switch challenge_publishing, or TELEGRAM_DAILY_QUESTIONS_ENABLED=true).');
 
             return self::SUCCESS;
         }
@@ -121,6 +121,7 @@ class SendDailyTelegramQuestions extends Command
             foreach ($questions->values() as $index => $question) {
                 $post->questions()->create([
                     'question_id' => $question->id,
+                    'question_revision_id' => $question->current_revision_id,
                     'question_order' => $index + 1,
                 ]);
             }

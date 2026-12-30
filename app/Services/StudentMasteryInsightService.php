@@ -3,10 +3,9 @@
 namespace App\Services;
 
 use App\Models\Question;
-use App\Models\StudentAnswer;
-use App\Models\StandaloneQuizAnswer;
 use App\Models\StandaloneQuizAttempt;
 use App\Models\ExamAttempt;
+use App\Services\Analytics\ValidAnswers;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Config;
 
@@ -17,107 +16,22 @@ use Illuminate\Support\Facades\Config;
  */
 class StudentMasteryInsightService
 {
+    /** @var array<int, Collection> latest answers, kept while one request or job runs */
+    private array $latest = [];
+
+    public function __construct(private readonly ValidAnswers $answers)
+    {
+    }
+
     /**
-     * Collect the latest answer row per distinct question for a student,
-     * across both exam and standalone quiz pipelines.
+     * The newest valid answer to each question (see ValidAnswers).
      *
      * @return Collection of arrays: question_id, is_correct, answered_at, course_id, chapter_id, topic_id, sub_topic_id
      */
     public function latestAnswersForStudent(int $studentId): Collection
     {
-        $rows = collect();
-
-        // Exam pipeline
-        $examAnswers = StudentAnswer::query()
-            ->whereHas('attempt', function ($q) use ($studentId) {
-                $q->where('user_id', $studentId);
-            })
-            ->with('question:id,course_id,chapter_id,topic_id,sub_topic_id,question_type,visualization_type,bloom_level,difficulty')
-            ->get(['id', 'question_id', 'is_correct', 'answered_at', 'attempt_id']);
-
-        foreach ($examAnswers as $a) {
-            if (! $a->question || $this->isViewOnlyImage($a->question)) {
-                continue;
-            }
-            $rows->push([
-                'question_id' => (int) $a->question_id,
-                'is_correct' => (bool) $a->is_correct,
-                'answered_at' => $a->answered_at,
-                'course_id' => $a->question->course_id,
-                'chapter_id' => $a->question->chapter_id,
-                'topic_id' => $a->question->topic_id,
-                'sub_topic_id' => $a->question->sub_topic_id,
-                'bloom_level' => $a->question->bloom_level,
-                'difficulty' => $a->question->difficulty,
-            ]);
-        }
-
-        // Telegram daily challenge pipeline (only linked students count)
-        $telegramAnswers = \App\Models\TelegramDailyChallengeAnswer::query()
-            ->where('user_id', $studentId)
-            ->where('counts_for_mastery', true)
-            ->where('status', 'accepted')
-            ->with('question:id,course_id,chapter_id,topic_id,sub_topic_id,question_type,visualization_type,bloom_level,difficulty')
-            ->get();
-
-        foreach ($telegramAnswers as $a) {
-            if (! $a->question || $this->isViewOnlyImage($a->question)) {
-                continue;
-            }
-            $rows->push([
-                'question_id' => (int) $a->question_id,
-                'is_correct' => (bool) $a->is_correct,
-                'answered_at' => $a->answered_at,
-                'course_id' => $a->question->course_id,
-                'chapter_id' => $a->question->chapter_id,
-                'topic_id' => $a->question->topic_id,
-                'sub_topic_id' => $a->question->sub_topic_id,
-                'bloom_level' => $a->question->bloom_level,
-                'difficulty' => $a->question->difficulty,
-            ]);
-        }
-
-        // Standalone quiz pipeline
-        $standaloneAnswers = StandaloneQuizAnswer::query()
-            ->whereHas('attempt', function ($q) use ($studentId) {
-                $q->where('user_id', $studentId);
-            })
-            ->with('question:id,course_id,chapter_id,topic_id,sub_topic_id,question_type,visualization_type,bloom_level,difficulty')
-            ->get(['id', 'question_id', 'is_correct', 'answered_at', 'attempt_id']);
-
-        foreach ($standaloneAnswers as $a) {
-            if (! $a->question || $this->isViewOnlyImage($a->question)) {
-                continue;
-            }
-            $rows->push([
-                'question_id' => (int) $a->question_id,
-                'is_correct' => (bool) $a->is_correct,
-                'answered_at' => $a->answered_at,
-                'course_id' => $a->question->course_id,
-                'chapter_id' => $a->question->chapter_id,
-                'topic_id' => $a->question->topic_id,
-                'sub_topic_id' => $a->question->sub_topic_id,
-                'bloom_level' => $a->question->bloom_level,
-                'difficulty' => $a->question->difficulty,
-            ]);
-        }
-
-        // Keep latest attempt per question
-        $latest = $rows->groupBy('question_id')->map(function (Collection $g) {
-            return $g->sortByDesc(function ($r) {
-                return $r['answered_at'] ? $r['answered_at']->timestamp : 0;
-            })->first();
-        });
-
-        return $latest->values();
-    }
-
-    public function isViewOnlyImage($question): bool
-    {
-        $type = strtolower((string) ($question->question_type ?? ''));
-        $viz = strtolower((string) ($question->visualization_type ?? ''));
-        return in_array($type, ['image', 'view_only', 'view-only'], true)
-            || in_array($viz, ['view_only', 'view-only'], true);
+        return $this->latest[$studentId] ??= $this->answers->latestForStudent($studentId)
+            ->map(fn ($answer) => (array) $answer);
     }
 
     /**

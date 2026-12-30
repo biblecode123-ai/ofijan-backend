@@ -70,7 +70,6 @@ class StudentLearningInsightsTest extends TestCase
         $questionIds = [];
         for ($i = 0; $i < 10; $i++) {
             $questionId = (int) DB::table('questions')->insertGetId([
-                'exam_id' => $exam->id,
                 'topic_id' => $topic->id,
                 'question_text' => 'Learning insight question ' . $i,
                 'question_type' => 'multiple_choice',
@@ -88,8 +87,6 @@ class StudentLearningInsightsTest extends TestCase
                 'answered_at' => now()->subMinutes(10),
                 'first_answered_at' => now()->subMinutes(10),
                 'time_taken_seconds' => 20,
-                'created_at' => now()->subMinutes(10),
-                'updated_at' => now()->subMinutes(10),
             ]);
         }
 
@@ -104,8 +101,6 @@ class StudentLearningInsightsTest extends TestCase
             'answered_at' => now(),
             'first_answered_at' => now(),
             'time_taken_seconds' => 25,
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
         $response = $this->actingAs($student, 'sanctum')
@@ -134,7 +129,6 @@ class StudentLearningInsightsTest extends TestCase
             $topic = Topic::factory()->create(['topic_name' => 'Timezone boundary']);
 
             $questionId = (int) DB::table('questions')->insertGetId([
-                'exam_id' => $exam->id,
                 'topic_id' => $topic->id,
                 'question_text' => 'Timezone boundary question',
                 'question_type' => 'multiple_choice',
@@ -157,8 +151,6 @@ class StudentLearningInsightsTest extends TestCase
                 'answered_at' => '2026-12-26 21:30:00',
                 'first_answered_at' => '2026-12-26 21:30:00',
                 'time_taken_seconds' => 20,
-                'created_at' => '2026-12-26 21:30:00',
-                'updated_at' => '2026-12-26 21:30:00',
             ]);
 
             $this->actingAs($student, 'sanctum')
@@ -177,12 +169,8 @@ class StudentLearningInsightsTest extends TestCase
         $student = User::factory()->student()->create();
         $creator = User::factory()->admin()->create();
         $category = ExamCategory::factory()->create(['is_real_exam' => false, 'name' => 'Mock Tests']);
-        $modeId = (int) DB::table('exam_modes')->insertGetId([
-            'name' => 'test',
-            'description' => 'Timed mock test mode',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        DB::table('exam_modes')->insertOrIgnore(['name' => 'test', 'description' => 'Timed mock test mode']);
+        $modeId = (int) DB::table('exam_modes')->where('name', 'test')->value('id');
         $courseId = (int) DB::table('courses')->insertGetId([
             'code' => 'MOCK-101',
             'name' => 'Mock Course',
@@ -205,7 +193,6 @@ class StudentLearningInsightsTest extends TestCase
             'completed_at' => now(),
         ]);
         $questionId = (int) DB::table('questions')->insertGetId([
-            'exam_id' => $exam->id,
             'course_id' => $courseId,
             'question_text' => 'Mock breakdown question',
             'question_type' => 'multiple_choice',

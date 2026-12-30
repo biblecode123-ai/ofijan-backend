@@ -2,20 +2,25 @@
 
 namespace App\Services;
 
-use App\Models\StudentAnswer;
-use App\Models\StandaloneQuizAnswer;
 use App\Models\StudentWeeklyReport;
 use App\Models\StudyPlanTask;
+use App\Services\Analytics\ValidAnswers;
 use App\Services\StudentMasteryInsightService;
 use App\Services\StudentCoverageInsightService;
 use App\Services\StudentReadinessInsightService;
 use App\Services\StudentMistakeInsightService;
 use App\Services\StudentRecommendationInsightService;
 use Carbon\Carbon;
-use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 
 class StudentWeeklyReportService
 {
+    private const MIN_COURSE_ANSWERS = 5;
+    private const MIN_FOR_TREND = 10;
+
+    /** @var array<int, int> */
+    private array $failures = [];
+
     protected StudentMasteryInsightService $mastery;
     protected StudentCoverageInsightService $coverage;
     protected StudentReadinessInsightService $readiness;
@@ -84,67 +89,39 @@ class StudentWeeklyReportService
         $startUtc = $periodStart->copy()->timezone($tz)->startOfDay()->timezone('UTC');
         $endUtc = $periodEnd->copy()->timezone($tz)->endOfDay()->timezone('UTC');
 
-        // Collect answer rows in period from both pipelines
-        $exam = StudentAnswer::query()
-            ->whereHas('attempt', fn ($q) => $q->where('user_id', $studentId))
-            ->whereBetween('answered_at', [$startUtc, $endUtc])
-            ->with('question:id,course_id,topic_id')
-            ->get();
-
-        $standalone = StandaloneQuizAnswer::query()
-            ->whereHas('attempt', fn ($q) => $q->where('user_id', $studentId))
-            ->whereBetween('answered_at', [$startUtc, $endUtc])
-            ->with('question:id,course_id,topic_id')
-            ->get();
-
-        $all = $exam->concat($standalone);
+        $answers = app(ValidAnswers::class);
+        $graded = $answers->forStudent($studentId, $startUtc, $endUtc);
+        $all = $graded->concat($answers->quizActivity($studentId, $startUtc, $endUtc));
 
         $attempted = $all->count();
         $correct = $all->where('is_correct', true)->count();
         $incorrect = $attempted - $correct;
-        $accuracy = $attempted > 0 ? round(($correct / $attempted) * 100, 2) : 0.0;
+        $accuracy = $attempted > 0 ? round(($correct / $attempted) * 100, 2) : null;
         $studySeconds = (int) $all->sum('time_taken_seconds');
+        $activeDays = $all->map(fn ($r) => $r->answered_at->copy()->timezone($tz)->toDateString())->unique()->count();
 
-        $activeDays = $all->map(fn ($r) => $r->answered_at ? $r->answered_at->timezone($tz)->toDateString() : null)
-            ->filter()->unique()->count();
-
-        // Strongest / weakest course
-        $byCourse = $all->groupBy(fn ($r) => $r->question?->course_id);
-        $courseStats = [];
-        foreach ($byCourse as $courseId => $group) {
-            if ($courseId === null) continue;
-            $c = $group->count();
-            $corr = $group->where('is_correct', true)->count();
-            $courseStats[$courseId] = [
-                'answered' => $c,
-                'accuracy' => $c > 0 ? round(($corr / $c) * 100, 2) : 0.0,
-            ];
-        }
-        $strongestCourse = null;
-        $weakestCourse = null;
-        if (! empty($courseStats)) {
-            arsort($courseStats);
-            $strongestCourse = array_key_first($courseStats);
-            asort($courseStats);
-            $weakestCourse = array_key_first($courseStats);
-        }
+        // Strongest and weakest course, only among courses with enough answers.
+        $courses = $graded->whereNotNull('course_id')->groupBy('course_id')
+            ->filter(fn ($group) => $group->count() >= self::MIN_COURSE_ANSWERS)
+            ->map(fn ($group) => $group->where('is_correct', true)->count() / $group->count());
+        $strongestCourse = $courses->isNotEmpty() ? $courses->sortDesc()->keys()->first() : null;
+        $weakestCourse = $courses->count() > 1 ? $courses->sort()->keys()->first() : null;
 
         // Weakest topics (bottom 3 by accuracy, min 3 answers)
-        $byTopic = $all->groupBy(fn ($r) => $r->question?->topic_id);
+        $byTopic = $graded->whereNotNull('topic_id')->groupBy('topic_id');
         $topicStats = [];
         foreach ($byTopic as $topicId => $group) {
-            if ($topicId === null) continue;
             $c = $group->count();
             if ($c < 3) continue;
             $corr = $group->where('is_correct', true)->count();
             $topicStats[$topicId] = $c > 0 ? round(($corr / $c) * 100, 2) : 0.0;
         }
         asort($topicStats);
-        $weakestTopics = array_slice(array_keys($topicStats), 0, 3, true);
+        $weakestTopics = array_slice(array_keys($topicStats), 0, 3);
 
         // Repeated mistakes attempted this period
         $repeated = $this->mistakes->repeatedMistakeQuestionIds($studentId);
-        $repeatedThisPeriod = $repeated->keys()->intersect($all->pluck('question_id'))->values()->all();
+        $repeatedThisPeriod = $repeated->keys()->intersect($graded->pluck('question_id'))->values()->all();
 
         // Coverage + readiness (current)
         $coverage = $this->coverage->coverageForStudent($studentId);
@@ -166,7 +143,10 @@ class StudentWeeklyReportService
             ->where('period_start', $prevStart->toDateString())
             ->first();
         $prevAccuracy = $prevReport ? ($prevReport->payload['accuracy'] ?? null) : null;
-        $improvement = ($prevAccuracy !== null) ? round($accuracy - (float) $prevAccuracy, 2) : null;
+        $prevAttempted = (int) ($prevReport->payload['questions_attempted'] ?? 0);
+        // A change means nothing when either week had only a few answers.
+        $comparable = $prevAccuracy !== null && $accuracy !== null && min($attempted, $prevAttempted) >= self::MIN_FOR_TREND;
+        $improvement = $comparable ? round($accuracy - (float) $prevAccuracy, 2) : null;
 
         // Achievements (basic)
         $achievements = [];
@@ -180,6 +160,9 @@ class StudentWeeklyReportService
         return [
             'period_start' => $periodStart->toDateString(),
             'period_end' => $periodEnd->toDateString(),
+            'calculation_version' => ValidAnswers::CALCULATION_VERSION,
+            'enough_activity' => $attempted >= self::MIN_FOR_TREND,
+            'topics_to_revise' => $this->mistakes->topicsToRevise($studentId)->take(5)->all(),
             'questions_attempted' => $attempted,
             'correct' => $correct,
             'incorrect' => $incorrect,
@@ -206,27 +189,25 @@ class StudentWeeklyReportService
      */
     public function generateForAll(Carbon $periodStart, Carbon $periodEnd): int
     {
-        $studentIds = StudentAnswer::query()
-            ->join('exam_attempts', 'exam_attempts.id', '=', 'student_answers.attempt_id')
-            ->whereBetween('student_answers.answered_at', [$periodStart->copy()->timezone('UTC'), $periodEnd->copy()->timezone('UTC')])
-            ->distinct()->pluck('exam_attempts.user_id')
-            ->merge(
-                StandaloneQuizAnswer::query()
-                    ->join('standalone_quiz_attempts', 'standalone_quiz_attempts.id', '=', 'standalone_quiz_answers.attempt_id')
-                    ->whereBetween('standalone_quiz_answers.answered_at', [$periodStart->copy()->timezone('UTC'), $periodEnd->copy()->timezone('UTC')])
-                    ->distinct()->pluck('standalone_quiz_attempts.user_id')
-            )
-            ->unique()->values();
-
+        $this->failures = [];
         $count = 0;
-        foreach ($studentIds as $sid) {
+        foreach (app(ValidAnswers::class)->activeStudentIds($periodStart, $periodEnd) as $studentId) {
             try {
-                $this->generateForStudent((int) $sid, $periodStart, $periodEnd);
+                $this->generateForStudent($studentId, $periodStart, $periodEnd);
                 $count++;
             } catch (\Throwable $e) {
-                // skip
+                // One student's problem must not stop the others, but it must be seen.
+                $this->failures[] = $studentId;
+                Log::error('Weekly report failed', ['student_id' => $studentId, 'error' => $e->getMessage()]);
             }
         }
+
         return $count;
+    }
+
+    /** @return array<int, int> students whose report failed in the last generateForAll */
+    public function failures(): array
+    {
+        return $this->failures;
     }
 }

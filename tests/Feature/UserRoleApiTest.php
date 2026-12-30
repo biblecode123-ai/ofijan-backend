@@ -15,6 +15,10 @@ class UserRoleApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // These tests need the roles and must not depend on rows another test left behind.
+        if (! \App\Models\Role::exists()) {
+            $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
+        }
 
         // SQLite :memory: is recreated per app bootstrap;
         // re-create tables and seed each time (fast on in-memory).

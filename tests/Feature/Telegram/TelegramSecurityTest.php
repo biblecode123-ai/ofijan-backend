@@ -23,16 +23,6 @@ class TelegramSecurityTest extends TestCase
     use RefreshDatabase;
     use SeedsReferenceData;
 
-    protected function refreshDatabase(): void
-    {
-        if (env('BI_SKIP_MIGRATE')) {
-            $db = $this->app->make('db');
-            $db->connection()->beginTransaction();
-            $this->beforeApplicationDestroyed(fn () => $db->connection()->rollBack());
-            return;
-        }
-        parent::refreshDatabase();
-    }
 
     protected function setUp(): void
     {
@@ -52,13 +42,14 @@ class TelegramSecurityTest extends TestCase
     public function admin_routes_reject_non_admin_users()
     {
         $student = User::factory()->create();
+        $department = Department::factory()->create();
 
         $this->actingAs($student, 'sanctum')
             ->getJson('/api/v1/admin/telegram/departments')
             ->assertStatus(403);
 
         $this->actingAs($student, 'sanctum')
-            ->postJson('/api/v1/admin/telegram/departments/1/settings', ['chat_id' => '-100'])
+            ->postJson("/api/v1/admin/telegram/departments/{$department->id}/settings", ['chat_id' => '-100'])
             ->assertStatus(403);
     }
 
@@ -97,7 +88,7 @@ class TelegramSecurityTest extends TestCase
         $this->actingAs($admin, 'sanctum')
             ->postJson("/api/v1/admin/telegram/departments/{$department->id}/settings", [
                 'chat_id' => '-100123456789',
-                'questions_per_day' => 9,
+                'questions_per_day' => 21,
             ])
             ->assertStatus(422);
     }

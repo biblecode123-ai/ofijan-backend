@@ -2,182 +2,135 @@
 
 namespace App\Services\Telegram;
 
-use App\Models\Question;
 use App\Models\TelegramDailyChallengeAnswer;
 use App\Models\TelegramDailyPostQuestion;
-use App\Models\User;
-use Illuminate\Support\Facades\Config;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Carbon;
 
 /**
- * Handles the "Answer in the Bot" flow for daily Telegram challenge questions.
- * Enforces first-answer policy, expiry, idempotency, and mastery eligibility
- * (only securely linked Ofijan students affect mastery).
+ * Answers to daily challenge questions given in the private bot chat.
+ *
+ * Only the first answer per person and question counts; two unique database
+ * indexes enforce it. Only questions published in "bot" mode are accepted: a
+ * channel poll shows the answer, so it can never count for a student.
  */
 class TelegramDailyChallengeService
 {
-    public function expiryHours(): int
+    public function __construct(private readonly TelegramLinkService $links) {}
+
+    /** Start parameter for t.me links: only A-Z a-z 0-9 _ - and at most 64 characters. */
+    public function tokenFor(int $postQuestionId): string
     {
-        return (int) Config::get('insights.telegram.challenge_expiry_hours', 24);
+        return "c{$postQuestionId}_" . $this->signature($postQuestionId);
     }
 
-    public function expiryFor(TelegramDailyPostQuestion $item): \Carbon\Carbon
+    public function idFromToken(string $token): ?int
     {
-        $base = $item->post?->scheduled_for ?? $item->post?->scheduled_date ?? now();
-        return \Carbon\Carbon::parse($base)->addHours($this->expiryHours());
-    }
-
-    /**
-     * Open a challenge question for a Telegram user. Returns the question text
-     * and options (without answer key) plus the answer state.
-     */
-    public function open(int $postQuestionId, int $telegramUserId): array
-    {
-        $item = TelegramDailyPostQuestion::with(['question.options', 'post'])->findOrFail($postQuestionId);
-        $question = $item->question;
-        $user = User::where('telegram_user_id', $telegramUserId)->orWhere('telegram_chat_id', (string) $telegramUserId)->first();
-        $existing = null;
-        if ($user) {
-            $existing = TelegramDailyChallengeAnswer::query()
-                ->where('telegram_daily_post_question_id', $postQuestionId)
-                ->where('user_id', $user->id)
-                ->first();
-        } else {
-            $existing = TelegramDailyChallengeAnswer::query()
-                ->where('telegram_daily_post_question_id', $postQuestionId)
-                ->where('telegram_user_id', $telegramUserId)
-                ->first();
+        if (! preg_match('/^c(\d{1,18})_([a-f0-9]{16})$/', $token, $match)) {
+            return null;
         }
 
-        $options = $question->options->sortBy('id')->values()->map(fn ($o) => [
-            'id' => (int) $o->id,
-            'text' => (string) $o->option_text,
-        ])->all();
+        return hash_equals($this->signature((int) $match[1]), $match[2]) ? (int) $match[1] : null;
+    }
+
+    public function expiryFor(TelegramDailyPostQuestion $item): Carbon
+    {
+        $published = $item->sent_at ?? $item->post?->scheduled_for ?? now();
+
+        return Carbon::parse($published)->addHours((int) config('insights.telegram.challenge_expiry_hours', 24));
+    }
+
+    /** The question without its answer, or null when it cannot be answered in the bot. */
+    public function open(int $postQuestionId, int $telegramUserId): ?array
+    {
+        $item = $this->find($postQuestionId);
+        if (! $item) {
+            return null;
+        }
 
         return [
-            'post_question_id' => $postQuestionId,
-            'question_id' => (int) $question->id,
-            'question_text' => (string) $question->question_text,
-            'options' => $options,
+            'question_text' => DailyQuizSender::plain((string) $item->question->question_text),
+            'options' => $item->question->options->sortBy('id')->values()->map(fn ($option) => [
+                'id' => (int) $option->id,
+                'text' => DailyQuizSender::plain((string) $option->option_text),
+            ])->all(),
             'expires_at' => $this->expiryFor($item)->toIso8601String(),
-            'already_answered' => $existing !== null,
-            'status' => $existing?->status,
-            'is_correct' => $existing?->is_correct,
-            'counts_for_mastery' => $existing?->counts_for_mastery ?? false,
-            'linked' => $user !== null,
+            'already_answered' => $this->existingAnswer($postQuestionId, $telegramUserId) !== null,
         ];
     }
 
-    /**
-     * Submit an answer. Enforces first-answer policy and expiry.
-     *
-     * @return array{status:string, is_correct:?bool, message:string, counts_for_mastery:bool}
-     */
-    public function submit(int $postQuestionId, int $telegramUserId, ?int $selectedOptionId, ?string $clientRequestId = null): array
+    /** @return array{status:string,is_correct:?bool,message:string,counts_for_mastery:bool} */
+    public function submit(int $postQuestionId, int $telegramUserId, ?int $selectedOptionId): array
     {
-        $item = TelegramDailyPostQuestion::with(['question.options', 'post'])->findOrFail($postQuestionId);
-        $question = $item->question;
+        $item = $this->find($postQuestionId);
+        $option = $item?->question->options->firstWhere('id', $selectedOptionId);
+        if (! $option) {
+            return $this->result('invalid', null, 'That answer does not belong to this question.');
+        }
+
+        if ($existing = $this->existingAnswer($postQuestionId, $telegramUserId)) {
+            return $this->result('duplicate', $existing->is_correct, 'Your first answer is already recorded.', (bool) $existing->counts_for_mastery);
+        }
+
+        $isCorrect = (bool) $option->is_correct;
+        $feedback = $isCorrect ? 'Correct!' : 'Not correct.';
         $expiresAt = $this->expiryFor($item);
-        $user = User::where('telegram_user_id', $telegramUserId)->orWhere('telegram_chat_id', (string) $telegramUserId)->first();
-        $linked = $user !== null;
-
-        // Expiry check
         if (now()->gt($expiresAt)) {
-            // record late attempt for audit if none exists
-            return ['status' => 'late', 'is_correct' => null, 'message' => 'This challenge has expired.', 'counts_for_mastery' => false];
+            return $this->result('late', $isCorrect, "{$feedback} This challenge has ended, so the answer is not counted.");
         }
 
-        // Idempotency by client_request_id
-        if ($clientRequestId) {
-            $existing = TelegramDailyChallengeAnswer::where('client_request_id', $clientRequestId)->first();
-            if ($existing) {
-                return ['status' => 'duplicate', 'is_correct' => $existing->is_correct, 'message' => 'Answer already recorded.', 'counts_for_mastery' => (bool) $existing->counts_for_mastery];
-            }
-        }
-
-        // First-answer check
-        $existing = null;
-        if ($user) {
-            $existing = TelegramDailyChallengeAnswer::query()
-                ->where('telegram_daily_post_question_id', $postQuestionId)
-                ->where('user_id', $user->id)
-                ->first();
-        } else {
-            $existing = TelegramDailyChallengeAnswer::query()
-                ->where('telegram_daily_post_question_id', $postQuestionId)
-                ->where('telegram_user_id', $telegramUserId)
-                ->first();
-        }
-
-        if ($existing) {
-            // Do not overwrite the first accepted answer.
-            return ['status' => 'duplicate', 'is_correct' => $existing->is_correct, 'message' => 'Your first answer is already recorded.', 'counts_for_mastery' => (bool) $existing->counts_for_mastery];
-        }
-
-        // Validate selected option belongs to question
-        $option = null;
-        if ($selectedOptionId) {
-            $option = $question->options->firstWhere('id', $selectedOptionId);
-        }
-        $valid = $option !== null || in_array($question->question_type, ['blank', 'essay'], true);
-        if (! $valid) {
+        $user = $this->links->userFor($telegramUserId);
+        try {
             TelegramDailyChallengeAnswer::create([
                 'telegram_daily_post_question_id' => $postQuestionId,
-                'question_id' => $question->id,
+                'question_id' => $item->question_id,
                 'user_id' => $user?->id,
                 'telegram_user_id' => $telegramUserId,
-                'selected_option_id' => $selectedOptionId,
-                'is_correct' => null,
-                'status' => 'invalid',
+                'selected_option_id' => $option->id,
+                'is_correct' => $isCorrect,
+                'status' => 'accepted',
                 'answered_at' => now(),
                 'expires_at' => $expiresAt,
-                'client_request_id' => $clientRequestId,
                 'source' => 'telegram',
-                'counts_for_mastery' => false,
+                'counts_for_mastery' => $user !== null,
             ]);
-            return ['status' => 'invalid', 'is_correct' => null, 'message' => 'Selected option does not belong to this question.', 'counts_for_mastery' => false];
+        } catch (QueryException $e) {
+            // Two quick taps: the database kept the first one.
+            $existing = $this->existingAnswer($postQuestionId, $telegramUserId);
+            if (! $existing) {
+                throw $e;
+            }
+
+            return $this->result('duplicate', $existing->is_correct, 'Your first answer is already recorded.', (bool) $existing->counts_for_mastery);
         }
 
-        // Server-side correctness
-        $isCorrect = null;
-        if ($question->question_type === 'blank' || $question->question_type === 'essay') {
-            // text answer not handled in this flow (option-based)
-            $isCorrect = null;
-        } else {
-            $isCorrect = (bool) ($option?->is_correct ?? false);
-        }
+        return $this->result('accepted', $isCorrect, $feedback, $user !== null);
+    }
 
-        $countsForMastery = $linked;
+    private function find(int $id): ?TelegramDailyPostQuestion
+    {
+        $item = TelegramDailyPostQuestion::with(['question.options', 'post'])->find($id);
 
-        $answer = TelegramDailyChallengeAnswer::create([
-            'telegram_daily_post_question_id' => $postQuestionId,
-            'question_id' => $question->id,
-            'user_id' => $user?->id,
-            'telegram_user_id' => $telegramUserId,
-            'selected_option_id' => $selectedOptionId,
-            'is_correct' => $isCorrect,
-            'status' => 'accepted',
-            'answered_at' => now(),
-            'expires_at' => $expiresAt,
-            'client_request_id' => $clientRequestId,
-            'source' => 'telegram',
-            'counts_for_mastery' => $countsForMastery,
-        ]);
+        return $item && $item->mode === 'bot' && $item->question ? $item : null;
+    }
 
-        // If linked, also record into the standard answer ledger so it counts
-        // for mastery/coverage (source=telegram), subject to first-answer policy
-        // handled by the unique constraint on (attempt-less) — we record as a
-        // standalone-style attempt only if no duplicate exists.
-        if ($linked && $user) {
-            // Record into StudentAnswer? Requires an exam attempt. Skip direct
-            // ledger write here; mastery service will be extended separately to
-            // include telegram challenge answers. For now, mark counts_for_mastery.
-        }
+    private function existingAnswer(int $postQuestionId, int $telegramUserId): ?TelegramDailyChallengeAnswer
+    {
+        $userId = $this->links->userFor($telegramUserId)?->id;
 
-        return [
-            'status' => 'accepted',
-            'is_correct' => $isCorrect,
-            'message' => $isCorrect === true ? 'Correct!' : ($isCorrect === false ? 'Incorrect.' : 'Recorded.'),
-            'counts_for_mastery' => $countsForMastery,
-        ];
+        return TelegramDailyChallengeAnswer::where('telegram_daily_post_question_id', $postQuestionId)
+            ->where(fn ($q) => $q->where('telegram_user_id', $telegramUserId)
+                ->when($userId, fn ($q) => $q->orWhere('user_id', $userId)))
+            ->first();
+    }
+
+    private function signature(int $id): string
+    {
+        return substr(hash_hmac('sha256', "challenge:{$id}", (string) config('app.key')), 0, 16);
+    }
+
+    private function result(string $status, ?bool $isCorrect, string $message, bool $counts = false): array
+    {
+        return ['status' => $status, 'is_correct' => $isCorrect, 'message' => $message, 'counts_for_mastery' => $counts];
     }
 }
