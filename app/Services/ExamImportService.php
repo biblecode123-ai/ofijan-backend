@@ -544,11 +544,19 @@ class ExamImportService
                     'points' => $points,
                     'created_by' => auth()->id() ?? ($exam->created_by ?? 1),
                     'order_number' => $orderNum,
-                    'exam_id' => $exam->id,
                     'course_id' => $mapping['course_id'],
                     'chapter_id' => $mapping['chapter_id'],
                     'topic_id' => $mapping['topic_id'],
                     'sub_topic_id' => $mapping['sub_topic_id'],
+                ]);
+
+                DB::table('exam_questions')->insert([
+                    'exam_id' => $exam->id,
+                    'question_id' => $question->id,
+                    'order_number' => $orderNum,
+                    'points' => $points,
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ]);
 
                 // Create options

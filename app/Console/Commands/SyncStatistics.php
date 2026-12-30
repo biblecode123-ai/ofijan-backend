@@ -11,7 +11,7 @@ class SyncStatistics extends Command
      *
      * @var string
      */
-    protected $signature = 'app:sync-statistics';
+    protected $signature = 'sync:statistics';
 
     /**
      * The console command description.
@@ -30,14 +30,14 @@ class SyncStatistics extends Command
         $this->info('Starting statistics synchronization...');
 
         // Clear existing statistics
-        \App\Models\QuestionStatistic::truncate();
+        \App\Models\QuestionStat::truncate();
         \App\Models\OptionStatistic::truncate();
 
         $this->info('Truncated existing statistics tables.');
 
         // Get all completed attempts for existing users
         $attempts = \App\Models\ExamAttempt::where('status', 'completed')
-            ->whereHas('student') // Ensure user exists
+            ->whereHas('user') // Ensure user exists
             ->with(['studentAnswers'])
             ->get();
 
@@ -48,19 +48,16 @@ class SyncStatistics extends Command
             foreach ($attempt->studentAnswers as $answer) {
                 // Update Option Statistic for matching options
                 if ($answer->selected_option_id) {
-                    \App\Models\OptionStatistic::updateOrCreate(
-                        [
-                            'question_id' => $answer->question_id,
-                            'option_id' => $answer->selected_option_id,
-                        ],
-                        [
-                            'selected_count' => \DB::raw('selected_count + 1'),
-                        ]
-                    );
+                    $optionStat = \App\Models\OptionStatistic::firstOrNew([
+                        'question_id' => $answer->question_id,
+                        'option_id' => $answer->selected_option_id,
+                    ]);
+                    $optionStat->selected_count = (int) $optionStat->selected_count + 1;
+                    $optionStat->save();
                 }
 
                 // Update Question Statistic
-                $qStat = \App\Models\QuestionStatistic::firstOrNew([
+                $qStat = \App\Models\QuestionStat::firstOrNew([
                     'exam_id' => $attempt->exam_id,
                     'question_id' => $answer->question_id,
                 ]);
@@ -92,7 +89,7 @@ class SyncStatistics extends Command
 
         // Phase 2: Calculate Unique Users Count
         $this->info('Phase 2: Calculating unique users counts...');
-        $qStats = \App\Models\QuestionStatistic::all();
+        $qStats = \App\Models\QuestionStat::all();
         $bar = $this->output->createProgressBar($qStats->count());
         $bar->start();
 
@@ -103,7 +100,7 @@ class SyncStatistics extends Command
                           ->where('status', 'completed');
                 })
                 ->join('exam_attempts', 'student_answers.attempt_id', '=', 'exam_attempts.id')
-                ->distinct('exam_attempts.student_id')
+                ->distinct('exam_attempts.user_id')
                 ->count();
 
             $stat->unique_users_count = $uniqueUsersCount;

@@ -80,3 +80,4 @@ require __DIR__ . '/v1/invigilation.php';
 require __DIR__ . '/v1/student-management.php';
 require __DIR__ . '/v1/autosave.php';
 require __DIR__ . '/v1/past-paper.php';
+require __DIR__ . '/v1/admin-past-paper.php';
