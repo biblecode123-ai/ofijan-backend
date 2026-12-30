@@ -368,7 +368,7 @@ class ExamImportService
                         $bloomLevel = $qData['bloom_level'] === null ? null : strtolower(trim((string) $qData['bloom_level']));
                         $allowedBloomLevels = ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'];
                         if ($bloomLevel !== null && $bloomLevel !== '' && ! in_array($bloomLevel, $allowedBloomLevels, true)) {
-                            throw new \\InvalidArgumentException("Question #{$question->id} has an unsupported Bloom level: {$qData['bloom_level']}.");
+                            throw new \InvalidArgumentException("Question #{$question->id} has an unsupported Bloom level: {$qData['bloom_level']}.");
                         }
                         $questionUpdate['bloom_level'] = $bloomLevel ?: null;
                     }
@@ -376,7 +376,7 @@ class ExamImportService
                         $domain = $qData['domain'] === null ? null : strtolower(trim((string) $qData['domain']));
                         $allowedDomains = ['cognitive', 'affective', 'psychomotor'];
                         if ($domain !== null && $domain !== '' && ! in_array($domain, $allowedDomains, true)) {
-                            throw new \\InvalidArgumentException("Question #{$question->id} has an unsupported learning domain: {$qData['domain']}.");
+                            throw new \InvalidArgumentException("Question #{$question->id} has an unsupported learning domain: {$qData['domain']}.");
                         }
                         $questionUpdate['domain'] = $domain ?: null;
                     }
