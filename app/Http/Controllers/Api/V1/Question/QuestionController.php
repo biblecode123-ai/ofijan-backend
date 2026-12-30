@@ -45,16 +45,34 @@ class QuestionController extends BaseController
             // fetch the full corpus instead of a hardcoded 10-per-page cap.
             $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
 
+            $examListView = $request->query('view') === 'exam-list';
+
             // `exam` is required by the CMS departments/exams pages: questions
             // link to exams only through the exam_questions pivot (there is no
             // exam_id column), so without this eager load the pages cannot
             // attribute questions to exams/departments at all.
-            $query = Question::with([
+            $query = Question::with($examListView ? [
+                'topic:id,topic_name,chapter_id',
+                'subTopic:id,name,topic_id',
+                'course:id,name',
+                'course.departments',
+                'options:id,question_id,option_text,is_correct',
+            ] : [
                 'topic.chapter.course',
                 'subTopic.topic.chapter.course',
                 'options', 'createdBy', 'instructions', 'passage.instructions',
                 'group.instructions', 'exam', 'matchingPairs', 'images',
             ]);
+
+            if ($examListView) {
+                $query->select([
+                    'id', 'question_text', 'question_image', 'question_type',
+                    'topic_id', 'sub_topic_id', 'course_id', 'chapter_id',
+                    'difficulty', 'domain', 'knowledge_domain', 'bloom_level',
+                    'points', 'order_number', 'approved', 'answer', 'explanation',
+                    'created_at',
+                ]);
+            }
 
             // Hierarchy filters use the canonical SubTopic -> Topic -> Chapter -> Course chain.
             // Parent-level filters intentionally include every descendant question.
@@ -130,6 +148,53 @@ class QuestionController extends BaseController
                 $query->where('approved', filter_var($request->input('approved'), FILTER_VALIDATE_BOOLEAN));
             }
             $questions = $query->orderByDesc('created_at')->orderByDesc('id')->paginate($perPage)->withQueryString();
+
+            if ($examListView) {
+                $questions->through(function (Question $question) {
+                    return [
+                        'id' => $question->id,
+                        'question_text' => $question->question_text,
+                        'question_image' => $question->question_image,
+                        'question_type' => $question->question_type,
+                        'topic_id' => $question->topic_id,
+                        'sub_topic_id' => $question->sub_topic_id,
+                        'course_id' => $question->course_id,
+                        'chapter_id' => $question->chapter_id,
+                        'difficulty' => $question->difficulty,
+                        'domain' => $question->domain,
+                        'knowledge_domain' => $question->knowledge_domain,
+                        'bloom_level' => $question->bloom_level,
+                        'points' => $question->points ?? 1,
+                        'order_number' => $question->order_number,
+                        'approved' => (bool) $question->approved,
+                        'answer' => $question->answer,
+                        'explanation' => $question->explanation,
+                        'topic' => $question->topic ? [
+                            'id' => $question->topic->id,
+                            'topic_name' => $question->topic->topic_name,
+                            'chapter_id' => $question->topic->chapter_id,
+                        ] : null,
+                        'sub_topic' => $question->subTopic ? [
+                            'id' => $question->subTopic->id,
+                            'name' => $question->subTopic->name,
+                            'topic_id' => $question->subTopic->topic_id,
+                        ] : null,
+                        'course' => $question->course ? [
+                            'id' => $question->course->id,
+                            'name' => $question->course->name,
+                            'departments' => $question->course->departments->map(fn ($department) => [
+                                'id' => $department->id,
+                                'name' => $department->name,
+                            ])->values()->all(),
+                        ] : null,
+                        'options' => $question->options->map(fn ($option) => [
+                            'id' => $option->id,
+                            'option_text' => $option->option_text,
+                            'is_correct' => (bool) $option->is_correct,
+                        ])->values()->all(),
+                    ];
+                });
+            }
 
             return $this->paginatedResponse($questions, 'Questions retrieved successfully');
         } catch (\Exception $e) {
