@@ -19,7 +19,7 @@ class StudyPlanTaskFactory extends Factory
             'start_time'           => '08:00:00',
             'end_time'             => '10:00:00',
             'status'               => 'pending',
-            'order'                => 1,
+            'sort_order'           => 1,
         ];
     }
 
