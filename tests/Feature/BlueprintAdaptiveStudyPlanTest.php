@@ -65,7 +65,7 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $chapter = Chapter::create([
             'course_id' => $course->id,
             'name' => 'Core Concepts',
-            'order_index' => 1,
+            'sort_order' => 1,
             'is_active' => true,
         ]);
         $topic = Topic::create([
