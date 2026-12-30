@@ -72,6 +72,7 @@ class Question extends Model
         'chapter_id',
         'difficulty',
         'domain',
+        'knowledge_domain',
         'bloom_level',
         'difficulty_level',
         'answer',
