@@ -535,11 +535,25 @@ class ExamImportService
 
                 $orderNum = isset($qData['order_number']) ? (int)$qData['order_number'] : ($index + 1);
 
+                $bloomLevel = strtolower(trim((string) ($qData['bloom_level'] ?? '')));
+                $allowedBloomLevels = ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'];
+                if ($bloomLevel !== '' && ! in_array($bloomLevel, $allowedBloomLevels, true)) {
+                    throw new \InvalidArgumentException("Question #" . ($index + 1) . " has an unsupported Bloom level: {$qData['bloom_level']}.");
+                }
+                $domain = strtolower(trim((string) ($qData['domain'] ?? '')));
+                $allowedDomains = ['cognitive', 'affective', 'psychomotor'];
+                if ($domain !== '' && ! in_array($domain, $allowedDomains, true)) {
+                    throw new \InvalidArgumentException("Question #" . ($index + 1) . " has an unsupported learning domain: {$qData['domain']}.");
+                }
+
                 $question = Question::create([
                     'question_text' => $qText,
                     'question_type' => $qData['question_type'] ?? $qData['type'] ?? 'multiple_choice',
                     'explanation' => $qData['explanation'] ?? '',
-                    'bloom_level' => $qData['bloom_level'] ?? null,
+                    'answer' => $qData['answer'] ?? $qData['correct_answer'] ?? null,
+                    'bloom_level' => $bloomLevel !== '' ? $bloomLevel : null,
+                    'domain' => $domain !== '' ? $domain : null,
+                    'knowledge_domain' => $qData['knowledge_domain'] ?? null,
                     'difficulty' => $qData['difficulty'] ?? 'medium',
                     'points' => $points,
                     'created_by' => auth()->id() ?? ($exam->created_by ?? 1),
