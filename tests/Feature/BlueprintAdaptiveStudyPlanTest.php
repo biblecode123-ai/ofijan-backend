@@ -358,8 +358,8 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         ]);
         $subTopic = SubTopic::create([
             'topic_id' => $topic->id,
-            'name' => 'Child Subtopic',
-            'order_index' => 1,
+            'title' => 'Child Subtopic',
+            'sort_order' => 1,
             'is_active' => true,
         ]);
 
