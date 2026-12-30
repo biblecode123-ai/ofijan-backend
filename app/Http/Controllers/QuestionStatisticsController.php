@@ -20,7 +20,7 @@ class QuestionStatisticsController extends Controller
         if ($user->role()?->first()?->slug === 'teacher') {
             $hasAccess = Exam::where('created_by', $user->id)
                 ->whereHas('questions', function ($q) use ($questionId) {
-                    $q->where('id', $questionId);
+                    $q->where('questions.id', $questionId);
                 })
                 ->exists();
 
@@ -29,7 +29,7 @@ class QuestionStatisticsController extends Controller
             }
         }
 
-        $statistics = QuestionStatistic::where('question_id', $questionId)
+        $statistics = QuestionStat::where('question_id', $questionId)
             ->with(['exam:id,exam_title'])
             ->get();
 
@@ -107,7 +107,7 @@ class QuestionStatisticsController extends Controller
             return response()->json(['message' => 'Unauthorized access'], 403);
         }
 
-        $statistics = QuestionStatistic::where('exam_id', $examId)
+        $statistics = QuestionStat::where('exam_id', $examId)
             ->with(['question:id,question_text,question_type,topic_id', 'question.topic:id,topic_name'])
             ->get();
 
@@ -159,7 +159,7 @@ class QuestionStatisticsController extends Controller
 
         $examIds = Exam::where('created_by', $teacher->id)->pluck('id');
 
-        $statistics = QuestionStatistic::whereIn('exam_id', $examIds)
+        $statistics = QuestionStat::whereIn('exam_id', $examIds)
             ->with(['question:id,question_text,question_type'])
             ->get();
 

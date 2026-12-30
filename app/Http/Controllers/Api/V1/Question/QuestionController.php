@@ -615,7 +615,7 @@ class QuestionController extends BaseController
     public function show($id): JsonResponse
     {
         try {
-            $question = Question::with(['topic', 'options', 'createdBy', 'images', 'questionStats', 'instructions', 'passage.instructions', 'group.instructions', 'matchingPairs'])->findOrFail($id);
+            $question = Question::with(['topic', 'options', 'createdBy', 'images', 'instructions', 'passage.instructions', 'group.instructions', 'matchingPairs'])->findOrFail($id);
             return $this->successResponse(new QuestionResource($question), 'Question retrieved successfully');
         } catch (\Exception $e) {
             return $this->notFoundResponse('Question not found');

@@ -303,12 +303,47 @@ class Question extends Model
         return $this->hasOne(QuestionStat::class, 'question_id');
     }
 
+    private static ?bool $hasQuestionStatsTable = null;
+
+    /**
+     * Some environments (live database built from an import) do not have the
+     * question_stats table. Question resources read difficulty_index on every
+     * question response, so a missing table must not break question reads or
+     * creates.
+     */
+    public static function resetQuestionStatsAvailability(): void
+    {
+        self::$hasQuestionStatsTable = null;
+    }
+
+    private static function hasQuestionStatsTable(): bool
+    {
+        if (self::$hasQuestionStatsTable === null) {
+            try {
+                self::$hasQuestionStatsTable = \Illuminate\Support\Facades\Schema::hasTable('question_stats');
+            } catch (\Throwable $e) {
+                return false;
+            }
+        }
+
+        return self::$hasQuestionStatsTable;
+    }
+
     /**
      * Get the difficulty index for this question.
      */
     public function getDifficultyIndexAttribute()
     {
-        $stats = $this->questionStats;
+        if (! self::hasQuestionStatsTable()) {
+            return null;
+        }
+
+        try {
+            $stats = $this->questionStats;
+        } catch (\Throwable $e) {
+            return null;
+        }
+
         if (! $stats || $stats->total_attempts == 0) {
             return null;
         }

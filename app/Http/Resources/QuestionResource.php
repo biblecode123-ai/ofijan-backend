@@ -232,7 +232,7 @@ class QuestionResource extends JsonResource
                 ];
             }),
 
-            'detailed' => $this->when($request->routeIs('questions.show'), function () {
+            'detailed' => $this->when($request->routeIs('questions.show'), function () use ($request) {
                 return [
                     'full_question' => $this->question_text,
                     'question_image' => $this->question_image,

@@ -23,7 +23,7 @@ class AdminQuestionStatsController extends BaseController
     {
         $user = $request->user();
 
-        if ($user->role !== 'admin') {
+        if (! $user->hasRole('admin')) {
             return $this->forbiddenResponse('Admin access required');
         }
 
@@ -44,7 +44,7 @@ class AdminQuestionStatsController extends BaseController
     {
         $user = $request->user();
 
-        if ($user->role !== 'admin') {
+        if (! $user->hasRole('admin')) {
             return $this->forbiddenResponse('Admin access required');
         }
 
@@ -94,7 +94,7 @@ class AdminQuestionStatsController extends BaseController
     {
         $user = $request->user();
 
-        if ($user->role !== 'admin') {
+        if (! $user->hasRole('admin')) {
             return $this->forbiddenResponse('Admin access required');
         }
 
