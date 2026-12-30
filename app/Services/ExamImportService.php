@@ -284,7 +284,12 @@ class ExamImportService
                 if (isset($qData['explanation']) && $question->explanation !== $qData['explanation']) {
                     $qChanges['explanation'] = ['old' => $question->explanation, 'new' => $qData['explanation']];
                 }
-                
+                foreach (['answer', 'bloom_level', 'domain', 'knowledge_domain', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id'] as $field) {
+                    if (array_key_exists($field, $qData) && $question->{$field} != $qData[$field]) {
+                        $qChanges[$field] = ['old' => $question->{$field}, 'new' => $qData[$field]];
+                    }
+                }
+
                 if (!empty($qChanges)) {
                     $questionUpdates[] = [
                         'id' => $question->id,
@@ -356,8 +361,28 @@ class ExamImportService
 
                     $questionUpdate = [];
                     if (isset($qData['question_text'])) $questionUpdate['question_text'] = $qData['question_text'];
-                    if (isset($qData['explanation'])) $questionUpdate['explanation'] = $qData['explanation'];
-                    if (isset($qData['points'])) $questionUpdate['points'] = $qData['points'];
+                    if (array_key_exists('explanation', $qData)) $questionUpdate['explanation'] = $qData['explanation'];
+                    if (array_key_exists('answer', $qData)) $questionUpdate['answer'] = $qData['answer'];
+                    if (array_key_exists('points', $qData)) $questionUpdate['points'] = $qData['points'];
+                    if (array_key_exists('bloom_level', $qData)) {
+                        $bloomLevel = $qData['bloom_level'] === null ? null : strtolower(trim((string) $qData['bloom_level']));
+                        $allowedBloomLevels = ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'];
+                        if ($bloomLevel !== null && $bloomLevel !== '' && ! in_array($bloomLevel, $allowedBloomLevels, true)) {
+                            throw new \\InvalidArgumentException("Question #{$question->id} has an unsupported Bloom level: {$qData['bloom_level']}.");
+                        }
+                        $questionUpdate['bloom_level'] = $bloomLevel ?: null;
+                    }
+                    if (array_key_exists('domain', $qData)) {
+                        $domain = $qData['domain'] === null ? null : strtolower(trim((string) $qData['domain']));
+                        $allowedDomains = ['cognitive', 'affective', 'psychomotor'];
+                        if ($domain !== null && $domain !== '' && ! in_array($domain, $allowedDomains, true)) {
+                            throw new \\InvalidArgumentException("Question #{$question->id} has an unsupported learning domain: {$qData['domain']}.");
+                        }
+                        $questionUpdate['domain'] = $domain ?: null;
+                    }
+                    if (array_key_exists('knowledge_domain', $qData)) {
+                        $questionUpdate['knowledge_domain'] = $qData['knowledge_domain'];
+                    }
 
                     // Curriculum re-mapping, only when the file names at least one level.
                     $refs = $this->alignment()->extractRefs($qData);
