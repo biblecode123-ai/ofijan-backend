@@ -423,7 +423,7 @@ class QuestionController extends Controller
      */
     public function show($id): QuestionResource
     {
-        $question = Question::with(['topic', 'options', 'createdBy', 'images', 'questionStats', 'matchingPairs'])->findOrFail($id);
+        $question = Question::with(['topic', 'options', 'createdBy', 'images', 'matchingPairs'])->findOrFail($id);
 
         return new QuestionResource($question);
     }

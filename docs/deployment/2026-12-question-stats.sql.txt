@@ -1,0 +1,62 @@
+-- Ofijan: restore the missing question_stats table on the live database.
+-- Target: MariaDB (production). Matches the question_stats schema created by
+-- the older migrations (including the 2026-08-06 enhancement).
+-- Safe to run more than once: every statement checks before it creates.
+-- Nothing here changes or deletes an existing row.
+--
+-- BEFORE RUNNING: take a full backup (mysqldump --single-transaction --routines).
+--
+-- If the database still has the old table name question_statistics and no
+-- question_stats table, rename it first, then run this file:
+--   RENAME TABLE `question_statistics` TO `question_stats`;
+
+CREATE TABLE IF NOT EXISTS `question_stats` (
+  `id` bigint unsigned not null auto_increment primary key,
+  `exam_id` bigint unsigned not null,
+  `question_id` bigint unsigned not null,
+  `total_attempts` int not null default 0,
+  `correct_answers` int not null default 0,
+  `wrong_answers` int not null default 0,
+  `skipped_answers` int not null default 0,
+  `unique_users_count` int unsigned not null default 0,
+  `average_score` decimal(5, 2) not null default 0,
+  `difficulty_index` decimal(5, 4) not null default 0,
+  `average_time_seconds` decimal(8, 2) not null default 0,
+  `total_time_seconds` decimal(12, 2) not null default 0,
+  `difficulty_score` decimal(5, 2) not null default 0,
+  `difficulty_level` varchar(20) not null default 'medium',
+  `confidence_score` varchar(10) not null default 'low',
+  `hint_used_count` int unsigned not null default 0,
+  `ai_explanation_count` int unsigned not null default 0,
+  `bookmark_count` int unsigned not null default 0,
+  `report_count` int unsigned not null default 0,
+  `last_attempted_at` timestamp null,
+  `created_at` timestamp null,
+  `updated_at` timestamp null,
+  CONSTRAINT `question_stats_exam_id_foreign` FOREIGN KEY (`exam_id`) REFERENCES `exams` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `question_stats_question_id_foreign` FOREIGN KEY (`question_id`) REFERENCES `questions` (`id`) ON DELETE CASCADE
+) default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+
+-- Repair a partial question_stats table from an older import. On a new table
+-- these statements do nothing.
+ALTER TABLE `question_stats`
+  ADD COLUMN IF NOT EXISTS `unique_users_count` int unsigned not null default 0,
+  ADD COLUMN IF NOT EXISTS `average_score` decimal(5, 2) not null default 0,
+  ADD COLUMN IF NOT EXISTS `average_time_seconds` decimal(8, 2) not null default 0,
+  ADD COLUMN IF NOT EXISTS `total_time_seconds` decimal(12, 2) not null default 0,
+  ADD COLUMN IF NOT EXISTS `difficulty_score` decimal(5, 2) not null default 0,
+  ADD COLUMN IF NOT EXISTS `difficulty_level` varchar(20) not null default 'medium',
+  ADD COLUMN IF NOT EXISTS `confidence_score` varchar(10) not null default 'low',
+  ADD COLUMN IF NOT EXISTS `hint_used_count` int unsigned not null default 0,
+  ADD COLUMN IF NOT EXISTS `ai_explanation_count` int unsigned not null default 0,
+  ADD COLUMN IF NOT EXISTS `bookmark_count` int unsigned not null default 0,
+  ADD COLUMN IF NOT EXISTS `report_count` int unsigned not null default 0,
+  ADD COLUMN IF NOT EXISTS `last_attempted_at` timestamp null;
+
+ALTER TABLE `question_stats` ADD UNIQUE INDEX IF NOT EXISTS `question_stats_exam_id_question_id_unique`(`exam_id`, `question_id`);
+ALTER TABLE `question_stats` ADD INDEX IF NOT EXISTS `question_stats_question_id_index`(`question_id`);
+ALTER TABLE `question_stats` ADD INDEX IF NOT EXISTS `idx_question_stats_question_exam`(`question_id`, `exam_id`);
+
+INSERT INTO migrations (migration, batch)
+  SELECT '2026_12_30_000001_create_question_stats_table_if_missing', COALESCE(MAX(batch), 0) + 1 FROM migrations
+  WHERE NOT EXISTS (SELECT 1 FROM (SELECT migration FROM migrations) m WHERE m.migration = '2026_12_30_000001_create_question_stats_table_if_missing');

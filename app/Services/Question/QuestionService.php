@@ -42,7 +42,7 @@ class QuestionService
 
     public function findById(int $id): Question
     {
-        return Question::with(['topic', 'options', 'createdBy', 'images', 'questionStats'])->findOrFail($id);
+        return Question::with(['topic', 'options', 'createdBy', 'images'])->findOrFail($id);
     }
 
     public function create(array $data, array $images = null, array $matchingPairs = null, array $options = null, int $userId = null): Question
