@@ -256,6 +256,9 @@ class ExamImportExportController extends Controller
                             'marks' => $question->pivot->points ?? $question->points ?? 1,
                             'order_number' => $question->pivot->order_number ?? $question->order_number ?? 0,
                             'explanation' => $question->explanation,
+                            'answer' => $question->answer,
+                            'domain' => $question->domain,
+                            'knowledge_domain' => $question->knowledge_domain,
                             'bloom_level' => $question->bloom_level,
                             'difficulty' => $question->difficulty,
                             // Curriculum placement (so exports show where each question sits).
