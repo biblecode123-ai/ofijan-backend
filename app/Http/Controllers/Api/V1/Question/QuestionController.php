@@ -222,7 +222,7 @@ class QuestionController extends BaseController
             'course_id' => 'nullable|integer|exists:courses,id',
             'chapter_id' => 'nullable|integer|exists:chapters,id',
             'sub_topic_id' => 'nullable|integer|exists:sub_topics,id',
-            'knowledge_domain' => 'nullable|string',
+            'knowledge_domain' => 'nullable|string|max:100',
         ]);
 
         if ($validator->fails()) {
