@@ -37,6 +37,7 @@ class QuestionResource extends JsonResource
             'chapter_id' => $this->chapter_id,
             'difficulty' => $this->difficulty,
             'domain' => $this->domain,
+            'knowledge_domain' => $this->knowledge_domain,
             'bloom_level' => $this->bloom_level,
             'created_by' => $this->created_by,
             'approved' => $this->approved,
