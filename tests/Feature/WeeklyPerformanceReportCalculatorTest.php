@@ -107,8 +107,8 @@ class WeeklyPerformanceReportCalculatorTest extends TestCase
 
         $report = app(WeeklyPerformanceReportCalculator::class)->calculate(
             $student->id,
-            Carbon::now('Africa/Addis_Ababa')->subDays(6)->startOfWeek(Carbon::MONDAY),
-            Carbon::now('Africa/Addis_Ababa')->subDays(6)->endOfWeek(Carbon::SUNDAY)
+            Carbon::now('Africa/Addis_Ababa')->startOfWeek(Carbon::MONDAY),
+            Carbon::now('Africa/Addis_Ababa')->endOfWeek(Carbon::SUNDAY)
         );
 
         $this->assertSame(1, $report['summary']['exams_attempted']);
