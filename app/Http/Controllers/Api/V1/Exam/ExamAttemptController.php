@@ -216,7 +216,13 @@ class ExamAttemptController extends BaseController
 
         return response()->json([
             'success' => true,
-            'data' => ExamAttemptResource::collection($attempts),
+            'data' => ExamAttemptResource::collection($attempts)->resolve(),
+            'meta' => [
+                'current_page' => $attempts->currentPage(),
+                'last_page' => $attempts->lastPage(),
+                'per_page' => $attempts->perPage(),
+                'total' => $attempts->total(),
+            ],
             'message' => 'Your exam attempts retrieved successfully'
         ]);
     }
