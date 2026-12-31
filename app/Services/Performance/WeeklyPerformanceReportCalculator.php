@@ -64,7 +64,7 @@ class WeeklyPerformanceReportCalculator
         $attemptedExamCount = 0;
 
         foreach ($firstAttempts as $attempt) {
-            $snapshotRows = DB::table('exam_attempt_question_snapshots')
+            $allSnapshotRows = DB::table('exam_attempt_question_snapshots')
                 ->where('attempt_id', $attempt->id)
                 ->orderBy('question_order')
                 ->orderBy('id')
@@ -75,6 +75,11 @@ class WeeklyPerformanceReportCalculator
                 ->whereNull('deleted_at')
                 ->get()
                 ->keyBy('question_id');
+
+            $hasExposureTracking = $allSnapshotRows->contains(fn ($row) => ! empty($row->shown_at));
+            $snapshotRows = $hasExposureTracking
+                ? $allSnapshotRows->filter(fn ($row) => ! empty($row->shown_at) || $answers->has($row->question_id))->values()
+                : collect();
 
             $examCounts = ['questions' => 0, 'answered' => 0, 'correct' => 0, 'incorrect' => 0, 'unanswered' => 0];
             $examSeconds = 0;
@@ -152,7 +157,7 @@ class WeeklyPerformanceReportCalculator
                 ];
             }
 
-            if ($snapshotRows->isEmpty()) {
+            if (! $hasExposureTracking) {
                 // Legacy attempt: preserve the saved aggregate counters, but do not
                 // fabricate per-question tags or appendix rows.
                 $legacyTotal = max(0, (int) $attempt->total_questions);
@@ -189,6 +194,7 @@ class WeeklyPerformanceReportCalculator
                     ? round($examCounts['correct'] / $examCounts['questions'] * 100, 2)
                     : null,
                 'historical_question_detail_available' => $snapshotRows->isNotEmpty(),
+                'question_exposure_tracking_available' => $hasExposureTracking,
                 'active_seconds' => $examSeconds,
             ];
         }
@@ -302,6 +308,7 @@ class WeeklyPerformanceReportCalculator
             'question_appendix' => $appendix,
             'data_quality' => [
                 'attempts_without_question_snapshots' => collect($examRows)->where('historical_question_detail_available', false)->count(),
+                'attempts_without_question_exposure_tracking' => collect($examRows)->where('question_exposure_tracking_available', false)->count(),
                 'active_time_source' => 'attempt_question_snapshot_heartbeat',
                 'note' => 'Legacy attempts without immutable question snapshots can only use saved attempt counters; they cannot provide a question-level appendix.',
             ],
