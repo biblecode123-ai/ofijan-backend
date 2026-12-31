@@ -39,6 +39,7 @@ class AttemptQuestionSnapshotService
             ? collect()
             : QuestionRevision::query()->whereIn('id', $revisionIds)->get()->keyBy('id');
 
+        $hasRevisionColumn = Schema::hasColumn('questions', 'current_revision_id');
         $rows = [];
         foreach ($pivotRows as $pivot) {
             $questionId = (int) $pivot->question_id;
@@ -47,8 +48,8 @@ class AttemptQuestionSnapshotService
                 continue;
             }
 
-            $revisionId = Schema::hasColumn('questions', 'current_revision_id')
-                ? ($question->current_revision_id ? (int) $question->current_revision_id : null)
+            $revisionId = $hasRevisionColumn && $question->current_revision_id
+                ? (int) $question->current_revision_id
                 : null;
             $revision = $revisionId ? $revisions->get($revisionId) : null;
             $revisionSnapshot = $revision?->snapshot ?? [];
