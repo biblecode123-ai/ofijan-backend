@@ -199,6 +199,25 @@ class WeeklyPerformanceReportCalculator
             ];
         }
 
+        $lookupConfig = [
+            'course' => ['courses', 'name'],
+            'chapter' => ['chapters', 'name'],
+            'topic' => ['topics', 'topic_name'],
+            'subtopic' => ['sub_topics', 'name'],
+        ];
+        foreach ($lookupConfig as $dimension => [$table, $column]) {
+            $ids = collect($breakdown[$dimension] ?? [])->keys()
+                ->filter(fn ($id) => is_numeric($id))->map(fn ($id) => (int) $id)->values();
+            if ($ids->isEmpty()) continue;
+            $labels = DB::table($table)->whereIn('id', $ids)->pluck($column, 'id');
+            foreach ($breakdown[$dimension] as $key => &$row) {
+                if (is_numeric($key) && $labels->has((int) $key)) {
+                    $row['label'] = (string) $labels->get((int) $key);
+                }
+            }
+            unset($row);
+        }
+
         foreach ($breakdown as $dimension => &$groups) {
             foreach ($groups as &$group) {
                 $group['score'] = $group['total'] > 0
