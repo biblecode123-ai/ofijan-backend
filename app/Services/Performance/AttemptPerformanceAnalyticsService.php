@@ -258,7 +258,7 @@ class AttemptPerformanceAnalyticsService
             'performance:first-completed-cohort:'.$attempt->exam_id,
             now()->addMinutes(5),
             function () use ($attempt) {
-                return DB::table('exam_attempts as ea')
+                $firstAttempts = DB::table('exam_attempts as ea')
                     ->join('users as cohort_user', 'cohort_user.id', '=', 'ea.user_id')
                     ->where('ea.exam_id', $attempt->exam_id)
                     ->where('ea.status', 'completed')
@@ -280,14 +280,78 @@ class AttemptPerformanceAnalyticsService
                             });
                     })
                     ->where('ea.total_questions', '>', 0)
-                    ->get(['ea.user_id', 'cohort_user.university_id', 'ea.correct_answers', 'ea.total_questions'])
-                    ->map(fn ($row) => [
+                    ->get(['ea.id', 'ea.user_id', 'cohort_user.university_id', 'ea.correct_answers', 'ea.total_questions']);
+
+                if ($firstAttempts->isEmpty()) {
+                    return [];
+                }
+
+                $attemptIds = $firstAttempts->pluck('id')->all();
+                $snapshotScores = DB::table('exam_attempt_question_snapshots as snapshots')
+                    ->leftJoin('student_answers as answers', function ($join) {
+                        $join->on('answers.attempt_id', '=', 'snapshots.attempt_id')
+                            ->on('answers.question_id', '=', 'snapshots.question_id')
+                            ->whereNull('answers.deleted_at');
+                    })
+                    ->whereIn('snapshots.attempt_id', $attemptIds)
+                    ->groupBy('snapshots.attempt_id')
+                    ->selectRaw("
+                        snapshots.attempt_id,
+                        COUNT(DISTINCT snapshots.id) AS total_questions,
+                        SUM(
+                            CASE
+                                WHEN snapshots.answer_status = 'correct' THEN 1
+                                WHEN snapshots.answer_status IS NULL
+                                    AND answers.is_correct = 1
+                                    AND (
+                                        answers.selected_option_id IS NOT NULL
+                                        OR TRIM(COALESCE(answers.selected_option, '')) NOT IN ('', '[]', '{}', 'null')
+                                        OR TRIM(COALESCE(answers.answer_text, '')) NOT IN ('', '[]', '{}', 'null')
+                                    )
+                                    THEN 1
+                                ELSE 0
+                            END
+                        ) AS correct_answers
+                    ")
+                    ->get()
+                    ->keyBy('attempt_id');
+
+                $legacyIds = $firstAttempts
+                    ->reject(fn ($row) => $snapshotScores->has($row->id))
+                    ->pluck('id')
+                    ->all();
+                $legacyAnswerCounts = empty($legacyIds) ? collect() : DB::table('student_answers')
+                    ->whereIn('attempt_id', $legacyIds)
+                    ->whereNull('deleted_at')
+                    ->where('is_correct', true)
+                    ->where(function ($query) {
+                        $query->whereNotNull('selected_option_id')
+                            ->orWhereRaw("TRIM(COALESCE(selected_option, '')) NOT IN ('', '[]', '{}', 'null')")
+                            ->orWhereRaw("TRIM(COALESCE(answer_text, '')) NOT IN ('', '[]', '{}', 'null')");
+                    })
+                    ->groupBy('attempt_id')
+                    ->selectRaw('attempt_id, COUNT(*) AS correct_answers')
+                    ->get()
+                    ->keyBy('attempt_id');
+
+                return $firstAttempts->map(function ($row) use ($snapshotScores, $legacyAnswerCounts) {
+                    $snapshot = $snapshotScores->get($row->id);
+                    $total = $snapshot ? (int) $snapshot->total_questions : (int) $row->total_questions;
+                    $savedCorrect = $snapshot
+                        ? (int) $snapshot->correct_answers
+                        : (int) ($legacyAnswerCounts->get($row->id)->correct_answers ?? 0);
+                    $correct = min($total, max($savedCorrect, (int) $row->correct_answers));
+
+                    if ($total <= 0) {
+                        return null;
+                    }
+
+                    return [
                         'user_id' => (int) $row->user_id,
                         'university_id' => $row->university_id ? (int) $row->university_id : null,
-                        'score' => round(((int) $row->correct_answers / (int) $row->total_questions) * 100, 2),
-                    ])
-                    ->values()
-                    ->all();
+                        'score' => round(($correct / $total) * 100, 2),
+                    ];
+                })->filter()->values()->all();
             }
         );
 
