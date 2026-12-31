@@ -195,6 +195,26 @@ class ExamAttemptController extends BaseController
     }
 
     /**
+     * Return a student's own attempt-level analytics.
+     */
+    public function getAttemptPerformanceDetail(Request $request, int $attemptId): JsonResponse
+    {
+        $user = $request->user();
+        if (! $user) {
+            return response()->json(['message' => 'Authentication required.'], 401);
+        }
+
+        $data = app(\App\Services\Performance\AttemptPerformanceAnalyticsService::class)
+            ->getAttemptDetail((int) $user->id, $attemptId);
+
+        if ($data === null) {
+            return response()->json(['message' => 'Attempt not found.'], 404);
+        }
+
+        return response()->json(['success' => true, 'data' => $data]);
+    }
+
+    /**
      * Get current authenticated user's exam attempts.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -369,6 +389,9 @@ class ExamAttemptController extends BaseController
             );
 
             if ($ongoingMode === $modeName) {
+                app(\App\Services\Performance\AttemptQuestionSnapshotService::class)
+                    ->captureForAttempt($ongoingAttempt);
+
                 return response()->json([
                     'attempt' => new ExamAttemptResource($ongoingAttempt),
                     'exam' => [
@@ -411,6 +434,9 @@ class ExamAttemptController extends BaseController
             'access_question_ids' => $accessQuestionIds,
             'time_taken' => 0,
         ]);
+
+        app(\App\Services\Performance\AttemptQuestionSnapshotService::class)
+            ->captureForAttempt($attempt);
 
         UserActivityLog::create([
             'user_id' => $userId,
