@@ -10,7 +10,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
-use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class AttemptPerformanceAnalyticsTest extends TestCase
@@ -31,8 +30,6 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             'password' => bcrypt('password'),
             'role' => 'student',
         ]);
-        $studentRole = Role::findOrCreate('student', config('auth.defaults.guard', 'web'));
-        $this->student->assignRole($studentRole);
 
         $category = ExamCategory::firstOrCreate(
             ['slug' => 'performance-test'],
