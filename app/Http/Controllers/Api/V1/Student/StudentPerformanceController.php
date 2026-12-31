@@ -39,7 +39,6 @@ class StudentPerformanceController extends BaseController
                 ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
                 ->join('questions as q', 'q.id', '=', 'sa.question_id')
                 ->where('ea.student_id', $studentId)
-                ->whereNull('sa.deleted_at')
                 ->whereNull('ea.deleted_at');
 
             $summary = (clone $answers)->selectRaw(
@@ -119,7 +118,7 @@ class StudentPerformanceController extends BaseController
                 ->leftJoin('exams as e', 'e.id', '=', 'ea.exam_id')
                 ->leftJoin('exam_categories as ec', 'ec.id', '=', 'e.category_id')
                 ->leftJoin('student_answers as sa', function ($join) {
-                    $join->on('sa.attempt_id', '=', 'ea.id')->whereNull('sa.deleted_at');
+                    $join->on('sa.attempt_id', '=', 'ea.id');
                 })
                 ->where('ea.student_id', $studentId)
                 ->whereNull('ea.deleted_at')
