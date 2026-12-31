@@ -104,7 +104,7 @@ class AdminInsightController extends BaseController
     {
         $report = StudentWeeklyReport::query()->findOrFail($id);
         $report->update(['pdf_status' => 'pending']);
-        \\App\\Jobs\\GenerateWeeklyReportPdfJob::dispatch($report->id);
+        \App\Jobs\GenerateWeeklyReportPdfJob::dispatch($report->id);
 
         return $this->successResponse(['queued' => true, 'pdf_status' => 'pending'], 'Weekly report PDF regeneration queued');
     }
@@ -196,10 +196,10 @@ class AdminInsightController extends BaseController
     public function updateSwitch(Request $request, string $key)
     {
         $data = $request->validate(['enabled' => ['required', 'boolean']]);
-        $switches = app(\\App\\Services\\Platform\\FeatureSwitches::class);
+        $switches = app(\App\Services\Platform\FeatureSwitches::class);
         try {
             $switches->set($key, (bool) $data['enabled'], $request->user(), $request->ip());
-        } catch (\\InvalidArgumentException $exception) {
+        } catch (\InvalidArgumentException $exception) {
             return response()->json(['message' => $exception->getMessage()], 422);
         }
 
@@ -230,7 +230,7 @@ class AdminInsightController extends BaseController
     public function switches(\Illuminate\Http\Request $request)
     {
         return $this->successResponse([
-            'features' => app(\\App\\Services\\Platform\\FeatureSwitches::class)->all(),
+            'features' => app(\App\Services\Platform\FeatureSwitches::class)->all(),
             'thresholds' => config('insights.thresholds', []),
             'timezone' => config('insights.timezone'),
         ], 'Insights switches');
