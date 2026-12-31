@@ -86,8 +86,9 @@ class WeeklyPerformanceReportCalculator
 
             foreach ($snapshotRows as $snapshot) {
                 $answer = $answers->get($snapshot->question_id);
-                $isAnswered = $answer !== null;
-                $isCorrect = $isAnswered && (bool) $answer->is_correct;
+                $frozenStatus = strtolower((string) ($snapshot->answer_status ?? ''));
+                $isAnswered = $answer !== null || in_array($frozenStatus, ['correct', 'incorrect'], true);
+                $isCorrect = $answer !== null ? (bool) $answer->is_correct : $frozenStatus === 'correct';
                 $result = ! $isAnswered ? 'unanswered' : ($isCorrect ? 'correct' : 'incorrect');
                 $seconds = max(0, (int) ($snapshot->time_spent_seconds ?? 0));
                 $examSeconds += $seconds;
