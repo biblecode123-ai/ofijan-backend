@@ -138,6 +138,7 @@ class WeeklyPerformanceReportCalculator
                     'question_id' => (int) $snapshot->question_id,
                     'question_order' => (int) ($snapshot->question_order ?? 0),
                     'question_text' => $content['question_text'] ?? null,
+                    'question_snapshot' => $content,
                     'result' => $result,
                     'time_spent_seconds' => $seconds,
                     'tags' => [
@@ -151,6 +152,27 @@ class WeeklyPerformanceReportCalculator
                 ];
             }
 
+            if ($snapshotRows->isEmpty()) {
+                // Legacy attempt: preserve the saved aggregate counters, but do not
+                // fabricate per-question tags or appendix rows.
+                $legacyTotal = max(0, (int) $attempt->total_questions);
+                $legacyCorrect = max(0, (int) $attempt->correct_answers);
+                $legacyIncorrect = max(0, (int) $attempt->wrong_answers);
+                $legacyUnanswered = max(0, (int) $attempt->skipped_answers);
+                $totalShown += $legacyTotal;
+                $correct += $legacyCorrect;
+                $incorrect += $legacyIncorrect;
+                $unanswered += $legacyUnanswered;
+                $answered += $legacyCorrect + $legacyIncorrect;
+                $examCounts = [
+                    'questions' => $legacyTotal,
+                    'answered' => $legacyCorrect + $legacyIncorrect,
+                    'correct' => $legacyCorrect,
+                    'incorrect' => $legacyIncorrect,
+                    'unanswered' => $legacyUnanswered,
+                ];
+            }
+
             $activeSeconds += $examSeconds;
             $attemptedExamCount++;
             $examRows[] = [
@@ -158,7 +180,7 @@ class WeeklyPerformanceReportCalculator
                 'exam_id' => (int) $attempt->exam_id,
                 'name' => $attempt->exam->exam_title ?? 'Exam',
                 'date' => ($attempt->completed_at ?: $attempt->end_time)?->toDateString(),
-                'questions' => $examCounts['questions'] ?: (int) $attempt->total_questions,
+                'questions' => $examCounts['questions'],
                 'answered' => $examCounts['answered'],
                 'correct' => $examCounts['correct'],
                 'incorrect' => $examCounts['incorrect'],
