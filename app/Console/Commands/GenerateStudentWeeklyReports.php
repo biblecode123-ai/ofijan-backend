@@ -22,14 +22,8 @@ class GenerateStudentWeeklyReports extends Command
         $ref = $this->option('date') ? Carbon::parse($this->option('date')) : Carbon::now();
         [$start, $end] = $service->periodFor($ref->copy()->subWeek());
         $this->info("Generating weekly reports for {$start->toDateString()} to {$end->toDateString()}...");
-        $count = $service->generateForAll($start, $end);
-        $this->info("Generated {$count} reports.");
-        if ($failed = count($service->failures())) {
-            $this->error("{$failed} reports failed. See the log.");
-
-            return Command::FAILURE;
-        }
-
+        $count = $service->dispatchForAll($start, $end);
+        $this->info("Queued {$count} unique student report jobs.");
         return Command::SUCCESS;
     }
 }
