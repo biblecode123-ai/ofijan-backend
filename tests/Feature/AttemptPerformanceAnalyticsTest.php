@@ -33,7 +33,7 @@ class AttemptPerformanceAnalyticsTest extends TestCase
 
         $category = ExamCategory::firstOrCreate(
             ['slug' => 'performance-test'],
-            ['category_name' => 'Performance Test', 'is_real_exam' => false]
+            ['name' => 'Performance Test', 'is_real_exam' => false]
         );
 
         $this->exam = Exam::create([
