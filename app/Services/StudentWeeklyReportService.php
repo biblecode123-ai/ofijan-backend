@@ -107,6 +107,10 @@ class StudentWeeklyReportService
             'percentile_included' => false,
             'note' => 'Standalone and study-plan quiz activity is reported separately and is not included in formal exam scores or percentiles.',
         ];
+        $performance['summary']['practice_answer_seconds'] = $performance['practice_activity']['recorded_answer_seconds'];
+        $performance['summary']['total_study_seconds'] = (int) ($performance['summary']['active_seconds'] ?? 0)
+            + (int) ($performance['summary']['study_session_seconds'] ?? 0)
+            + (int) $performance['practice_activity']['recorded_answer_seconds'];
         $appendix = $performance['question_appendix'] ?? [];
         unset($performance['question_appendix']);
         $payload['performance_report'] = $performance;
