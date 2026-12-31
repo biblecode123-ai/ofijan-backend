@@ -14,6 +14,8 @@ class ExamAttemptResource extends JsonResource
             'exam_id' => $this->exam_id,
             'start_time' => $this->start_time,
             'end_time' => $this->end_time,
+            'completed_at' => $this->completed_at,
+            'source' => $this->source,
             'score' => $this->score,
             'total_questions' => $this->total_questions,
             'correct_answers' => $this->correct_answers,
