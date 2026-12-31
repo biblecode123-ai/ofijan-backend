@@ -235,6 +235,20 @@ class WeeklyPerformanceReportCalculator
             ->filter(fn ($row) => $row['total'] >= 5 && $row['id'] !== null)
             ->sortBy('score')->take(3)->values()->all();
 
+        $retakeRows = collect($retakes)->map(function ($attempt) {
+            $total = max(0, (int) $attempt->total_questions);
+            $correctCount = max(0, (int) $attempt->correct_answers);
+            return [
+                'attempt_id' => (int) $attempt->id,
+                'exam_id' => (int) $attempt->exam_id,
+                'name' => $attempt->exam->exam_title ?? 'Exam',
+                'date' => ($attempt->completed_at ?: $attempt->end_time)?->toDateString(),
+                'questions' => $total,
+                'correct' => $correctCount,
+                'score' => $total > 0 ? round($correctCount / $total * 100, 2) : null,
+            ];
+        })->values()->all();
+
         $user = DB::table('users')->where('id', $studentId)->first(['department_id', 'university_id']);
         $percentiles = [];
         foreach ($firstAttempts as $examId => $attempt) {
@@ -374,6 +388,7 @@ class WeeklyPerformanceReportCalculator
                 'weekly_weighted' => $weighted,
             ],
             'exams' => $examRows,
+            'retakes' => $retakeRows,
             'breakdown' => $breakdown,
             'weakest_chapters' => $weakestChapters,
             'question_appendix' => $appendix,
