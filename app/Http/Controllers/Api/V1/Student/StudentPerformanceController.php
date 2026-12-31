@@ -34,6 +34,9 @@ class StudentPerformanceController extends BaseController
             $timeColumn = Schema::hasColumn('student_answers', 'time_taken_seconds')
                 ? 'sa.time_taken_seconds'
                 : 'NULL';
+            $difficultyColumn = Schema::hasColumn('questions', 'difficulty')
+                ? 'q.difficulty'
+                : 'NULL';
 
             $answers = DB::table('student_answers as sa')
                 ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
@@ -105,8 +108,8 @@ class StudentPerformanceController extends BaseController
             }
 
             $difficultyRows = (clone $answers)
-                ->selectRaw("COALESCE(NULLIF(q.difficulty, ''), 'Unclassified') as level, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
-                ->groupBy('q.difficulty')->get();
+                ->selectRaw("COALESCE(NULLIF(".$difficultyColumn.", ''), 'Unclassified') as level, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
+                ->groupBy(DB::raw($difficultyColumn))->get();
             $byDifficulty = [];
             foreach ($difficultyRows as $row) {
                 $key = ucfirst(strtolower((string) $row->level));
