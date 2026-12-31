@@ -15,6 +15,7 @@ use App\Services\StudentStudyPlanInsightService;
 use App\Services\StudentEngagementReminderService;
 use App\Services\StudentExamResultService;
 use App\Models\StudentWeeklyReport;
+use App\Models\StudentRecommendation;
 use App\Models\StudentExamResult;
 use App\Models\StudentAnswer;
 use App\Models\StandaloneQuizAnswer;
@@ -165,7 +166,7 @@ class StudentInsightController extends BaseController
 
     public function weeklyRecommendations(Request $request)
     {
-        $rows = \\App\\Models\\StudentRecommendation::query()
+        $rows = StudentRecommendation::query()
             ->where('student_id', $this->studentId($request))
             ->with(['rule:id,name,metric,action_type,message_templates,priority', 'weeklyReport:id,period_start,period_end'])
             ->orderByDesc('created_at')
@@ -181,7 +182,7 @@ class StudentInsightController extends BaseController
             'status' => ['required', 'in:opened,completed'],
         ]);
 
-        $recommendation = \\App\\Models\\StudentRecommendation::query()
+        $recommendation = StudentRecommendation::query()
             ->where('student_id', $this->studentId($request))
             ->findOrFail($id);
 
