@@ -55,12 +55,20 @@ class LearningGapEngine
                 return $id !== 0 ? $id : (((int) ($a->source_order ?? 0)) <=> ((int) ($b->source_order ?? 0)));
             });
 
-            // One response per exact question version. Legacy rows without a
-            // revision id are grouped by question id and labelled as legacy.
+            // If any response for a question lacks revision metadata, collapse
+            // that question to one legacy identity. This is conservative: an
+            // unversioned retry must never earn credit as a "new" question.
+            $hasLegacyVersion = [];
+            foreach ($rows as $row) {
+                if (empty($row->question_revision_id)) {
+                    $hasLegacyVersion[(int) $row->question_id] = true;
+                }
+            }
             $unique = [];
             foreach ($rows as $row) {
+                $questionId = (int) $row->question_id;
                 $revision = $row->question_revision_id ?? null;
-                $versionKey = (int) $row->question_id . ':' . ($revision ? (int) $revision : 'legacy');
+                $versionKey = $questionId . ':' . (!empty($hasLegacyVersion[$questionId]) ? 'legacy' : (int) $revision);
                 if (!isset($unique[$versionKey])) {
                     $unique[$versionKey] = $row;
                 }
