@@ -30,7 +30,7 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
     Route::get('/student/learning-insights', [StudentLearningInsightsController::class, 'show']);
 
     // Student performance
-    Route::get('/student/performance/overview', [StudentPerformanceController::class, 'getPerformanceOverview']);
+    Route::get('/student/performance/overview', [StudentPerformanceController::class, 'getPerformanceOverview']);\n    Route::get('/student/performance/question-bank', [StudentQuestionBankController::class, 'index']);
     Route::get('/student/performance', [StudentPerformanceController::class, 'getMyPerformance']);
     Route::get('/student/topic-performance', [StudentPerformanceController::class, 'searchMyTopicPerformance']);
     Route::get('/student/question-type-analysis', [StudentPerformanceController::class, 'getQuestionTypeAnalysis']);
