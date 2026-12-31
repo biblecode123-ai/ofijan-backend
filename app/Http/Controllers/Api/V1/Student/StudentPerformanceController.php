@@ -38,7 +38,7 @@ class StudentPerformanceController extends BaseController
             $answers = DB::table('student_answers as sa')
                 ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
                 ->join('questions as q', 'q.id', '=', 'sa.question_id')
-                ->where('ea.user_id', $studentId)
+                ->where('ea.student_id', $studentId)
                 ->whereNull('sa.deleted_at')
                 ->whereNull('ea.deleted_at');
 
@@ -121,7 +121,7 @@ class StudentPerformanceController extends BaseController
                 ->leftJoin('student_answers as sa', function ($join) {
                     $join->on('sa.attempt_id', '=', 'ea.id')->whereNull('sa.deleted_at');
                 })
-                ->where('ea.user_id', $studentId)
+                ->where('ea.student_id', $studentId)
                 ->whereNull('ea.deleted_at')
                 ->selectRaw("ea.id, COALESCE(e.exam_title, 'Practice exam') as exam_title, COALESCE(ec.category_name, 'Exam') as category, COALESCE(ea.completed_at, ea.end_time, ea.created_at) as activity_date, COUNT(sa.id) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
                 ->groupBy('ea.id', 'e.exam_title', 'ec.category_name', 'ea.completed_at', 'ea.end_time', 'ea.created_at')
@@ -146,7 +146,7 @@ class StudentPerformanceController extends BaseController
             }
             $weakTopics = array_values(array_filter($byTopic, fn ($row) => $row['total'] >= 5 && $row['accuracy'] < 60));
             $strongTopics = array_values(array_filter($byTopic, fn ($row) => $row['total'] >= 5 && $row['accuracy'] >= 80));
-            $studySeconds = (int) DB::table('exam_attempts')->where('user_id', $studentId)->whereNull('deleted_at')->sum('time_taken');
+            $studySeconds = (int) DB::table('exam_attempts')->where('student_id', $studentId)->whereNull('deleted_at')->sum('time_taken');
             $avgTime = $summary->average_time_per_question !== null ? (int) round((float) $summary->average_time_per_question) : 0;
 
             return $this->successResponse([
