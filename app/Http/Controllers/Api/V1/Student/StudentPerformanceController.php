@@ -173,7 +173,7 @@ class StudentPerformanceController extends BaseController
                 'recent_activity' => $recentActivity,
                 'recommendations' => [],
             ]);
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             return $this->serverErrorResponse('Failed to calculate performance overview.', $exception);
         }
     }
