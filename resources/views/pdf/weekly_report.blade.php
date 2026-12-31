@@ -96,7 +96,7 @@ Not enough data
 @php($action = data_get($recommendation->numbers_used, 'action', []))
 <div class="question">
 <strong>{{ data_get($recommendation->numbers_used, 'area_label', $recommendation->area_type) }}</strong>
-<p>{{ data_get($recommendation->rule->message_templates, 'en', data_get($recommendation->rule->message_templates, 'am', $recommendation->rule->name)) }}</p>
+<p>{{ data_get($recommendation->numbers_used, 'message', data_get($recommendation->rule->message_templates, 'en', $recommendation->rule->name)) }}</p>
 @if(!empty($action['available']) && ($action['type'] ?? null) === 'short_note')
 <p>Read published short note: {{ $action['title'] ?? 'Open short note' }}</p>
 @elseif(!empty($action['available']) && ($action['type'] ?? null) === 'practice_set')
