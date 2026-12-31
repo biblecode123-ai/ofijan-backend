@@ -389,9 +389,6 @@ class ExamAttemptController extends BaseController
             );
 
             if ($ongoingMode === $modeName) {
-                app(\App\Services\Performance\AttemptQuestionSnapshotService::class)
-                    ->captureForAttempt($ongoingAttempt);
-
                 return response()->json([
                     'attempt' => new ExamAttemptResource($ongoingAttempt),
                     'exam' => [
