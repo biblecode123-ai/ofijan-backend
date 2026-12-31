@@ -179,6 +179,21 @@ class StudentInsightController extends BaseController
         return $this->successResponse($report, 'Weekly report');
     }
 
+
+    public function recordAttemptQuestionTime(Request $request, int $attemptId, int $questionId)
+    {
+        $data = $request->validate([
+            'active' => ['required', 'boolean'],
+        ]);
+
+        $credited = app(\\App\\Services\\Performance\\AttemptQuestionTimeTrackingService::class)
+            ->record($this->studentId($request), $attemptId, $questionId, (bool) $data['active']);
+
+        return $this->successResponse([
+            'credited_seconds' => $credited,
+        ], 'Question time recorded');
+    }
+
     public function attempts(Request $request)
     {
         $sid = $this->studentId($request);
