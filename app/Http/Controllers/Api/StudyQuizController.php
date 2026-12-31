@@ -320,15 +320,18 @@ class StudyQuizController extends Controller
             ]);
 
             if ($quiz->recommendation_id) {
-                StudentRecommendation::query()
+                $recommendation = StudentRecommendation::query()
                     ->where('id', $quiz->recommendation_id)
                     ->where('student_id', $quiz->student_id)
                     ->where('status', '!=', 'completed')
-                    ->update([
+                    ->first();
+                if ($recommendation) {
+                    $recommendation->update([
                         'status' => 'completed',
-                        'opened_at' => now(),
+                        'opened_at' => $recommendation->opened_at ?: now(),
                         'completed_at' => now(),
                     ]);
+                }
             }
 
             $task = StudyPlanTask::with('studyPlan')->find($quiz->study_plan_task_id);
