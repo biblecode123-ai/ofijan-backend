@@ -295,11 +295,19 @@ class AttemptPerformanceAnalyticsService
             : collect();
         $universityOthers = $universityCohort->where('user_id', '!=', $studentId)->values();
 
+        $currentCompletedAt = $attempt->completed_at ?: ($attempt->end_time ?: $attempt->created_at);
         $priorAttempts = ExamAttempt::query()
             ->where('exam_id', $attempt->exam_id)
             ->where('user_id', $studentId)
             ->where('status', 'completed')
-            ->where('id', '<', $attempt->id)
+            ->whereNotNull('completed_at')
+            ->where(function ($query) use ($currentCompletedAt, $attempt) {
+                $query->where('completed_at', '<', $currentCompletedAt)
+                    ->orWhere(function ($sameTime) use ($currentCompletedAt, $attempt) {
+                        $sameTime->where('completed_at', '=', $currentCompletedAt)
+                            ->where('id', '<', $attempt->id);
+                    });
+            })
             ->exists();
 
         $available = AttemptPerformanceMath::comparisonAvailable($others->count());
