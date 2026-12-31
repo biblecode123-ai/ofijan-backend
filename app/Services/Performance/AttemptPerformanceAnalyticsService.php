@@ -281,7 +281,7 @@ class AttemptPerformanceAnalyticsService
             'is_retake' => $priorAttempts,
             'score_band' => $this->scoreBand($studentPercent),
             'overall' => $available ? [
-                'students_count' => $cohort->count(),
+                'students_count' => count($cohort),
                 'other_students' => $others->count(),
                 'average_percent' => round(collect($cohort)->avg('score'), 2),
                 'students_scored_higher_than' => $lower,
