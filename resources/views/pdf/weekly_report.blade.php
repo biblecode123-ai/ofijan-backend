@@ -34,13 +34,18 @@ th { background:#f3f1fb; }
 <tr><th>Answered</th><th>Incorrect</th><th>Not answered</th><th>Retakes excluded</th><th>Active time recorded</th></tr>
 <tr>
 <td>{{ $s['answered'] ?? 0 }}</td><td>{{ $s['incorrect'] ?? 0 }}</td><td>{{ $s['unanswered'] ?? 0 }}</td>
-<td>{{ $s['retakes_excluded'] ?? 0 }}</td><td>{{ gmdate('H:i:s', (int)($s['active_seconds'] ?? 0)) }}</td>
+<td>{{ $s['retakes_excluded'] ?? 0 }}</td><td>{{ gmdate('H:i:s', (int)($s['total_study_seconds'] ?? $s['active_seconds'] ?? 0)) }}</td>
 </tr>
 </table>
 @if(!empty($s['change']['label']))
 <p>{{ $s['change']['label'] }}</p>
 @elseif(!empty($s['change']))
 <p>Change vs previous week: {{ $s['change']['questions_shown'] ?? 0 }} questions; {{ $s['change']['score_points'] ?? '—' }} percentage points.</p>
+@endif
+
+@if(!empty($performance['practice_activity']))
+<h3>Practice quiz activity (reported separately)</h3>
+<p>{{ $performance['practice_activity']['questions_answered'] ?? 0 }} answered · {{ $performance['practice_activity']['correct'] ?? 0 }} correct · {{ $performance['practice_activity']['incorrect'] ?? 0 }} incorrect · {{ $performance['practice_activity']['accuracy'] === null ? '—' : $performance['practice_activity']['accuracy'].'%' }} accuracy</p>
 @endif
 
 <h2>2. Percentile comparison</h2>
