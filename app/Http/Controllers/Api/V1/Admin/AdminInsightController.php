@@ -44,14 +44,6 @@ class AdminInsightController extends BaseController
      */
     public function weeklyReports(Request $request)
     {
-        if (! config('insights.features.weekly_reports_cms_monitoring', false)
-            && ! config('insights.features.weekly_reports', false)) {
-            return $this->successResponse([
-                'available' => false,
-                'reason' => 'Disabled',
-            ], 'Weekly reports monitoring');
-        }
-
         $status = $request->query('delivery_status');
         $query = StudentWeeklyReport::query()->with('student:id,name,email')->orderByDesc('period_start')->orderByDesc('id');
         if ($status) {
