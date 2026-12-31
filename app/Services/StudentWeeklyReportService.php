@@ -80,9 +80,11 @@ class StudentWeeklyReportService
         $payload = $this->buildPayload($studentId, $periodStart, $periodEnd);
         $performance = app(WeeklyPerformanceReportCalculator::class)
             ->calculate($studentId, $periodStart, $periodEnd);
+        $appendix = $performance['question_appendix'] ?? [];
+        unset($performance['question_appendix']);
         $payload['performance_report'] = $performance;
 
-        return DB::transaction(function () use ($studentId, $periodStart, $periodEnd, $payload, $performance) {
+        return DB::transaction(function () use ($studentId, $periodStart, $periodEnd, $payload, $performance, $appendix) {
             $report = StudentWeeklyReport::query()
                 ->where('student_id', $studentId)
                 ->where('period_start', $periodStart->toDateString())
@@ -104,7 +106,7 @@ class StudentWeeklyReportService
                 'calculation_version' => 'weekly-performance-v1',
             ]);
 
-            foreach ($performance['question_appendix'] as $row) {
+            foreach ($appendix as $row) {
                 StudentWeeklyReportQuestion::create([
                     'weekly_report_id' => $report->id,
                     'attempt_id' => $row['attempt_id'],
