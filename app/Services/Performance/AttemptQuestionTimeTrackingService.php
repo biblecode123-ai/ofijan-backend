@@ -50,9 +50,17 @@ class AttemptQuestionTimeTrackingService
                         'updated_at' => $now,
                     ]);
             } else {
+                if ($snapshot->time_tracking_updated_at) {
+                    $last = \\Illuminate\\Support\\Carbon::parse($snapshot->time_tracking_updated_at);
+                    $gap = $last->diffInSeconds($now, false);
+                    if ($gap > 0 && $gap <= 25) {
+                        $credited = min(20, $gap);
+                    }
+                }
                 DB::table('exam_attempt_question_snapshots')
                     ->where('id', $snapshot->id)
                     ->update([
+                        'time_spent_seconds' => (int) $snapshot->time_spent_seconds + $credited,
                         'time_tracking_updated_at' => null,
                         'updated_at' => $now,
                     ]);
