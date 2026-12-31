@@ -68,6 +68,14 @@ Not enough data
 @empty<tr><td colspan="8">No completed exam attempts recorded for this week.</td></tr>@endforelse
 </tbody>
 </table>
+@if(!empty($performance['retakes']))
+<h3>Retakes excluded from primary scores and percentiles</h3>
+<table><thead><tr><th>Exam</th><th>Date</th><th>Questions</th><th>Correct</th><th>Score</th></tr></thead><tbody>
+@foreach($performance['retakes'] as $retake)
+<tr><td>{{ $retake['name'] }}</td><td>{{ $retake['date'] }}</td><td>{{ $retake['questions'] }}</td><td>{{ $retake['correct'] }}</td><td>{{ $retake['score'] === null ? '—' : $retake['score'].'%' }}</td></tr>
+@endforeach
+</tbody></table>
+@endif
 
 <h2>4. Performance breakdown</h2>
 @foreach(['course'=>'Course','chapter'=>'Chapter','topic'=>'Topic','subtopic'=>'Subtopic','bloom'=>'Bloom level','difficulty'=>'Difficulty'] as $key=>$label)
