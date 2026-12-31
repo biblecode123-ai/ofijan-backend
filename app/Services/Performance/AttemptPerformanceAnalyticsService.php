@@ -8,6 +8,8 @@ use App\Models\ExamAttempt;
 use App\Models\StudyMaterial;
 use App\Models\SubTopic;
 use App\Models\Topic;
+use App\Models\User;
+use App\Services\EntitlementService;
 use Illuminate\Support\Facades\DB;
 
 class AttemptPerformanceAnalyticsService
@@ -178,16 +180,23 @@ class AttemptPerformanceAnalyticsService
         $missed = $incorrect + $skipped;
 
         $chapterIds = collect($missedSubtopics)->pluck('chapter_id')->filter()->unique()->values();
-        $shortNotes = $chapterIds->isEmpty() ? collect() : StudyMaterial::query()
-            ->where('type', 'short_note')
-            ->where('status', 'published')
-            ->where('is_active', true)
-            ->where(function ($query) {
-                $query->whereNull('audience')->orWhere('audience', '!=', 'specific');
-            })
-            ->whereIn('chapter_id', $chapterIds)
-            ->get(['id', 'title', 'chapter_id', 'level', 'audience'])
-            ->groupBy('chapter_id');
+        $shortNotes = collect();
+        if ($chapterIds->isNotEmpty()) {
+            $notesQuery = StudyMaterial::query()
+                ->where('type', 'short_note')
+                ->where('status', 'published')
+                ->where('is_active', true)
+                ->whereIn('chapter_id', $chapterIds);
+
+            // Reuse the existing short-note audience and entitlement filter;
+            // recommendations must not reveal notes the student cannot open.
+            $student = User::find($studentId);
+            EntitlementService::applyAudienceFilter($notesQuery, $student);
+
+            $shortNotes = $notesQuery
+                ->get(['id', 'title', 'chapter_id', 'level', 'audience'])
+                ->groupBy('chapter_id');
+        }
 
         $chapterMisses = [];
         foreach ($missedSubtopics as $item) {
