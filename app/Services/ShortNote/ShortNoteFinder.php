@@ -151,7 +151,7 @@ class ShortNoteFinder
             }
         }
         foreach ($notes as $note) {
-            if (empty($out[$note->id]) && $note->course_id) {
+            if (empty($out[$note->id]) && ($note->course_id || $note->chapter_id || $note->topic_id || $note->sub_topic_id)) {
                 $out[$note->id][] = $note->only(['course_id', 'chapter_id', 'topic_id', 'sub_topic_id']);
             }
         }
