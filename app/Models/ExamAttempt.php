@@ -79,6 +79,7 @@ class ExamAttempt extends Model
         'time_expired',
         'status',
         'total_questions',
+        'original_exam_question_count',
         'correct_answers',
         'wrong_answers',
         'skipped_answers',
