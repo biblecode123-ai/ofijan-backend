@@ -19,6 +19,8 @@ use App\Models\StudentExamResult;
 use App\Models\StudentAnswer;
 use App\Models\StandaloneQuizAnswer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use App\Jobs\GenerateWeeklyReportPdfJob;
 
 class StudentInsightController extends BaseController
 {
