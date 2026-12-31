@@ -113,7 +113,7 @@ class StudentWeeklyReportService
                     'result' => $row['result'],
                     'time_spent_seconds' => $row['time_spent_seconds'],
                     'tags' => $row['tags'],
-                    'question_snapshot' => ['question_text' => $row['question_text']],
+                    'question_snapshot' => $row['question_snapshot'] ?? ['question_text' => $row['question_text']],
                 ]);
             }
 
