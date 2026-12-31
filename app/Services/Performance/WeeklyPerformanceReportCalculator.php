@@ -6,7 +6,7 @@ use App\Models\ExamAttempt;
 use App\Models\StudentWeeklyReport;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Carbon;
+use Carbon\Carbon;
 
 class WeeklyPerformanceReportCalculator
 {
