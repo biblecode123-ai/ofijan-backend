@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Student\StudentExamPreferenceController;
 use App\Http\Controllers\Api\V1\Student\StudentPerformanceController;
+use App\Http\Controllers\Api\V1\Student\StudentQuestionBankController;
 use App\Http\Controllers\Api\V1\Student\StudentLearningInsightsController;
 use App\Http\Controllers\Api\V1\Student\StudentTestimonialController;
 use App\Http\Controllers\Api\V1\Student\UserController;
@@ -30,7 +31,8 @@ Route::middleware(['auth:sanctum', 'role:student'])->group(function () {
     Route::get('/student/learning-insights', [StudentLearningInsightsController::class, 'show']);
 
     // Student performance
-    Route::get('/student/performance/overview', [StudentPerformanceController::class, 'getPerformanceOverview']);\n    Route::get('/student/performance/question-bank', [StudentQuestionBankController::class, 'index']);
+    Route::get('/student/performance/overview', [StudentPerformanceController::class, 'getPerformanceOverview']);
+    Route::get('/student/performance/question-bank', [StudentQuestionBankController::class, 'index']);
     Route::get('/student/performance', [StudentPerformanceController::class, 'getMyPerformance']);
     Route::get('/student/topic-performance', [StudentPerformanceController::class, 'searchMyTopicPerformance']);
     Route::get('/student/question-type-analysis', [StudentPerformanceController::class, 'getQuestionTypeAnalysis']);
