@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Models\StudentWeeklyReport;
 use App\Services\WeeklyReportPdfService;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
@@ -15,7 +16,13 @@ class GenerateWeeklyReportPdfJob implements ShouldQueue, ShouldBeUnique
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $tries = 3;
-    public int $timeout = 300;\n    public int $uniqueFor = 86400;\n\n    public function uniqueId(): string\n    {\n        return (string) $this->reportId;\n    }
+    public int $timeout = 300;
+    public int $uniqueFor = 86400;
+
+    public function uniqueId(): string
+    {
+        return (string) $this->reportId;
+    }
 
     public function __construct(public int $reportId) {}
 
