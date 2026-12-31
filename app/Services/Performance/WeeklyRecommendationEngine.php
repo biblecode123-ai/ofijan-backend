@@ -222,7 +222,7 @@ class WeeklyRecommendationEngine
         $note = $matches['recommendation'][0] ?? null;
 
         return $note
-            ? ['type' => 'short_note', 'available' => true, 'note_id' => $note['id'], 'title' => $note['title'], 'url' => '/student/short-notes/'.$note['id']]
+            ? ['type' => 'short_note', 'available' => true, 'note_id' => $note['id'], 'title' => $note['title'], 'url' => '/short-notes/'.$note['id']]
             : ['type' => 'short_note', 'available' => false, 'reason' => 'No published short note is available for this area.'];
     }
 }
