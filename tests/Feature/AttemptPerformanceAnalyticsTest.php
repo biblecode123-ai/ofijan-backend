@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Exam;
 use App\Models\ExamAttempt;
+use App\Models\ExamCategory;
 use App\Models\Question;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,8 +31,14 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             'role' => 'student',
         ]);
 
+        $category = ExamCategory::firstOrCreate(
+            ['slug' => 'performance-test'],
+            ['name' => 'Performance Test', 'is_real_exam' => false]
+        );
+
         $this->exam = Exam::create([
             'exam_title' => 'Attempt Analytics Test',
+            'category_id' => $category->id,
             'total_time' => 60,
             'is_active' => true,
         ]);
@@ -110,6 +117,8 @@ class AttemptPerformanceAnalyticsTest extends TestCase
                 'answer_text' => 'student response',
                 'is_correct' => true,
                 'answered_at' => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
             ],
             [
                 'attempt_id' => $attempt->id,
@@ -117,6 +126,8 @@ class AttemptPerformanceAnalyticsTest extends TestCase
                 'answer_text' => 'student response',
                 'is_correct' => false,
                 'answered_at' => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
             ],
         ]);
 
@@ -223,6 +234,43 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             ->assertJsonPath('data.comparison.overall.students_count', 11)
             ->assertJsonPath('data.comparison.overall.average_percent', 51.82)
             ->assertJsonPath('data.comparison.overall.percentile', 0);
+    }
+
+    public function test_frozen_answer_status_survives_missing_answer_rows(): void
+    {
+        $attempt = ExamAttempt::create([
+            'user_id' => $this->student->id,
+            'exam_id' => $this->exam->id,
+            'status' => 'completed',
+            'total_questions' => 3,
+            'start_time' => now()->subHour(),
+            'end_time' => now(),
+            'completed_at' => now(),
+        ]);
+
+        foreach (['correct', 'incorrect', 'skipped'] as $index => $status) {
+            DB::table('exam_attempt_question_snapshots')->insert([
+                'attempt_id' => $attempt->id,
+                'question_id' => 901001 + $index,
+                'question_order' => $index + 1,
+                'points' => 1,
+                'answer_status' => $status,
+                'snapshot_source' => 'at_attempt_start',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        // No student_answers rows are present: the snapshot remains authoritative.
+        $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/exams/attempts/'.$attempt->id.'/performance-detail')
+            ->assertOk()
+            ->assertJsonPath('data.summary.total', 3)
+            ->assertJsonPath('data.summary.correct', 1)
+            ->assertJsonPath('data.summary.incorrect', 1)
+            ->assertJsonPath('data.summary.skipped', 1)
+            ->assertJsonPath('data.summary.missed', 2)
+            ->assertJsonPath('data.summary.percent', 33.33);
     }
 
     public function test_legacy_attempt_uses_saved_counters_and_marks_taxonomy_unavailable(): void

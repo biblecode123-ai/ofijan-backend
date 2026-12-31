@@ -10,7 +10,8 @@ class AttemptPerformanceMath
 
         $get = fn (string $key) => is_array($answer) ? ($answer[$key] ?? null) : ($answer->{$key} ?? null);
         if ($get('selected_option_id') !== null && $get('selected_option_id') !== '') return true;
-        if (trim((string) ($get('selected_option') ?? '')) !== '') return true;
+        $selectedOption = trim((string) ($get('selected_option') ?? ''));
+        if ($selectedOption !== '' && ! in_array($selectedOption, ['[]', '{}', 'null'], true)) return true;
 
         $text = trim((string) ($get('answer_text') ?? ''));
         return $text !== '' && ! in_array($text, ['[]', '{}', 'null'], true);

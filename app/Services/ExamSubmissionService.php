@@ -126,6 +126,10 @@ class ExamSubmissionService
                 }
             }
 
+            // Freeze each question's final answer state so later question or
+            // answer-row edits/deletions cannot rewrite historical performance.
+            $this->freezeAttemptQuestionStatuses($attempt);
+
             // Update the exam attempt with final score
             $this->updateAttemptScore($attempt, $totalScore, $correctAnswers, $wrongAnswers, $skippedAnswers, $totalQuestions);
 
@@ -352,6 +356,33 @@ class ExamSubmissionService
         } else {
             return 'very difficult';
         }
+    }
+
+    private function freezeAttemptQuestionStatuses(ExamAttempt $attempt): void
+    {
+        DB::table('exam_attempt_question_snapshots as snapshots')
+            ->leftJoin('student_answers as answers', function ($join) {
+                $join->on('answers.attempt_id', '=', 'snapshots.attempt_id')
+                    ->on('answers.question_id', '=', 'snapshots.question_id')
+                    ->whereNull('answers.deleted_at');
+            })
+            ->where('snapshots.attempt_id', $attempt->id)
+            ->update([
+                'snapshots.answer_status' => DB::raw("
+                    CASE
+                        WHEN answers.id IS NULL
+                            OR (
+                                answers.selected_option_id IS NULL
+                                AND TRIM(COALESCE(answers.selected_option, '')) IN ('', '[]', '{}', 'null')
+                                AND TRIM(COALESCE(answers.answer_text, '')) IN ('', '[]', '{}', 'null')
+                            )
+                            THEN 'skipped'
+                        WHEN answers.is_correct = 1 THEN 'correct'
+                        ELSE 'incorrect'
+                    END
+                "),
+                'snapshots.updated_at' => now(),
+            ]);
     }
 
     /**

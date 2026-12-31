@@ -32,8 +32,9 @@ class AttemptQuestionSnapshotService
         }
 
         $questionIds = $pivotRows->pluck('question_id')->map(fn ($id) => (int) $id)->all();
+        $hasQuestionStats = Schema::hasTable('question_stats');
         $questionQuery = Question::query()->whereIn('id', $questionIds);
-        if (Schema::hasTable('question_stats')) {
+        if ($hasQuestionStats) {
             $questionQuery->with('questionStats');
         }
         $questions = $questionQuery->get()->keyBy('id');
@@ -72,7 +73,7 @@ class AttemptQuestionSnapshotService
                 'topic_id' => $curriculum['topic_id'] ?? $question->topic_id,
                 'sub_topic_id' => $curriculum['sub_topic_id'] ?? $question->sub_topic_id,
                 'bloom_level' => $revisionSnapshot['bloom_level'] ?? $question->bloom_level,
-                'difficulty' => $this->difficultyAtAttempt($revisionSnapshot, $question),
+                'difficulty' => $this->difficultyAtAttempt($revisionSnapshot, $question, $hasQuestionStats),
                 'snapshot_source' => $revision ? 'question_revision' : 'at_attempt_start',
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -85,13 +86,13 @@ class AttemptQuestionSnapshotService
 
         return count($rows);
     }
-    private function difficultyAtAttempt(array $revisionSnapshot, Question $question): ?string
+    private function difficultyAtAttempt(array $revisionSnapshot, Question $question, bool $hasQuestionStats): ?string
     {
         $value = $revisionSnapshot['difficulty'] ?? $question->difficulty;
         $value = is_string($value) ? trim($value) : null;
 
         if ($value === null || $value === '' || strtolower($value) === 'unknown') {
-            $value = $question->difficulty_level;
+            $value = $hasQuestionStats ? $question->difficulty_level : null;
         }
 
         $value = is_string($value) ? trim($value) : null;

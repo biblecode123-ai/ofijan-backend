@@ -17,8 +17,8 @@ class AttemptPerformanceMathTest extends TestCase
     {
         $this->assertSame('skipped', AttemptPerformanceMath::answerStatus((object) [
             'selected_option_id' => null,
-            'selected_option' => null,
-            'answer_text' => '[]',
+            'selected_option' => '[]',
+            'answer_text' => 'null',
             'is_correct' => false,
         ]));
     }
