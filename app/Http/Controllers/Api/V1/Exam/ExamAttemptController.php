@@ -204,14 +204,25 @@ class ExamAttemptController extends BaseController
     {
         $user = $request->user();
         
+        // Include the persisted answer records so the history API can report
+        // real correct / incorrect / unanswered counts instead of stale summary
+        // columns on older attempts. Bound page size to keep this endpoint safe.
+        $perPage = min(100, max(1, (int) $request->query('per_page', 10)));
+
         $attempts = ExamAttempt::where('user_id', $user->id)
-            ->with(['exam', 'exam.category', 'examMode'])
+            ->with(['exam', 'exam.category', 'examMode', 'studentAnswers'])
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate($perPage);
 
         return response()->json([
             'success' => true,
-            'data' => ExamAttemptResource::collection($attempts),
+            'data' => ExamAttemptResource::collection($attempts)->resolve(),
+            'meta' => [
+                'current_page' => $attempts->currentPage(),
+                'last_page' => $attempts->lastPage(),
+                'per_page' => $attempts->perPage(),
+                'total' => $attempts->total(),
+            ],
             'message' => 'Your exam attempts retrieved successfully'
         ]);
     }

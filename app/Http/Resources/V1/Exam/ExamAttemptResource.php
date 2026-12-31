@@ -14,9 +14,15 @@ class ExamAttemptResource extends JsonResource
             'exam_id' => $this->exam_id,
             'start_time' => $this->start_time,
             'end_time' => $this->end_time,
+            'completed_at' => $this->completed_at,
+            'source' => $this->source,
             'score' => $this->score,
             'total_questions' => $this->total_questions,
             'correct_answers' => $this->correct_answers,
+            'wrong_answers' => $this->wrong_answers,
+            'skipped_answers' => $this->skipped_answers,
+            'pass_mark' => $this->pass_mark ?? $this->exam?->passing_percentage ?? 50,
+            'passed' => $this->getEffectivePassed(),
             'status' => $this->status,
             'time_taken' => $this->time_taken,
             'created_at' => $this->created_at,
@@ -43,6 +49,9 @@ class ExamAttemptResource extends JsonResource
                     'id' => $this->exam->id,
                     'exam_title' => $this->exam->exam_title,
                     'total_time' => $this->exam->total_time,
+                    'total_points' => $this->exam->total_points,
+                    'pass_mark' => $this->pass_mark ?? $this->exam->passing_percentage ?? 50,
+                    'passing_percentage' => $this->exam->passing_percentage,
                 ];
             }),
 
@@ -61,6 +70,8 @@ class ExamAttemptResource extends JsonResource
                         'question_id' => $answer->question_id,
                         'selected_option_id' => $answer->selected_option_id,
                         'is_correct' => $answer->is_correct,
+                        'points' => $answer->points,
+                        'answer_text' => $answer->answer_text,
                     ];
                 });
             }),
