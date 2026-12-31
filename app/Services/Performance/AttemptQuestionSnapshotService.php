@@ -5,6 +5,8 @@ namespace App\Services\Performance;
 use App\Models\ExamAttempt;
 use App\Models\Question;
 use App\Models\QuestionRevision;
+use App\Services\Question\QuestionRevisionService;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -45,7 +47,8 @@ class AttemptQuestionSnapshotService
             : QuestionRevision::query()->whereIn('id', $revisionIds)->get()->keyBy('id');
 
         $hasRevisionColumn = Schema::hasColumn('questions', 'current_revision_id');
-        $rows = [];\n        $revisionService = app(QuestionRevisionService::class);
+        $rows = [];
+        $revisionService = app(QuestionRevisionService::class);
         foreach ($pivotRows as $pivot) {
             $questionId = (int) $pivot->question_id;
             $question = $questions->get($questionId);
@@ -61,6 +64,7 @@ class AttemptQuestionSnapshotService
             $curriculum = is_array($revisionSnapshot['curriculum'] ?? null)
                 ? $revisionSnapshot['curriculum']
                 : [];
+            $contentSnapshot = $revisionSnapshot ?: $revisionService->snapshot($question);
 
             $rows[] = [
                 'attempt_id' => (int) $attempt->id,
@@ -74,7 +78,12 @@ class AttemptQuestionSnapshotService
                 'sub_topic_id' => $curriculum['sub_topic_id'] ?? $question->sub_topic_id,
                 'bloom_level' => $revisionSnapshot['bloom_level'] ?? $question->bloom_level,
                 'difficulty' => $this->difficultyAtAttempt($revisionSnapshot, $question, $hasQuestionStats),
-                'snapshot_source' => $revision ? 'question_revision' : 'at_attempt_start',\n                'content_snapshot' => Crypt::encryptString(json_encode($contentSnapshot, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)),\n                'shown_at' => now(),\n                'time_spent_seconds' => 0,\n                'time_tracking_updated_at' => null,
+                'snapshot_source' => $revision ? 'question_revision' : 'at_attempt_start',
+                'content_snapshot' => Crypt::encryptString(json_encode($contentSnapshot, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)),
+                'shown_at' => now(),
+                'time_spent_seconds' => 0,
+                'time_tracking_updated_at' => null,
+                'content_snapshot' => Crypt::encryptString(json_encode($contentSnapshot, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)),\n                'shown_at' => now(),\n                'time_spent_seconds' => 0,\n                'time_tracking_updated_at' => null,
                 'created_at' => now(),
                 'updated_at' => now(),
             ];
