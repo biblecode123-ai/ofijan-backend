@@ -106,6 +106,7 @@ class WeeklyRecommendationEngine
                 'missed_questions' => $candidate['missed'],
                 'blueprint_weight' => $candidate['blueprint_weight'],
                 'area_label' => $candidate['area_label'],
+                'message' => $this->renderMessage($candidate, $candidate['message_templates'] ?? []),
                 'action' => $action,
             ];
 
@@ -174,12 +175,26 @@ class WeeklyRecommendationEngine
             'area_type' => $areaType,
             'area_id' => $areaId,
             'area_label' => $label,
+            'message_templates' => (array) ($rule->message_templates ?? []),
             'total' => $total,
             'score' => $score,
             'missed' => $missed,
             'specificity' => $specificity,
             'blueprint_weight' => $blueprintWeight,
         ];
+    }
+
+
+    private function renderMessage(array $candidate, array $templates): string
+    {
+        $template = $templates['en'] ?? $templates['am'] ?? $templates['om'] ?? 'Focus on this learning area next week.';
+        return strtr($template, [
+            '{area}' => (string) ($candidate['area_label'] ?? $candidate['area_type']),
+            '{score}' => number_format((float) $candidate['score'], 1),
+            '{questions}' => (string) $candidate['total'],
+            '{missed}' => (string) $candidate['missed'],
+            '{threshold}' => number_format((float) $candidate['threshold'], 1),
+        ]);
     }
 
     private function matches(float $value, string $operator, float $threshold): bool
