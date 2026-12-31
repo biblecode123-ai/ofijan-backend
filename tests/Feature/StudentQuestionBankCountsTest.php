@@ -70,6 +70,7 @@ class StudentQuestionBankCountsTest extends TestCase
         $courseId = (int) DB::table('courses')->insertGetId([
             'code' => 'QB-' . strtoupper(uniqid()),
             'name' => $name,
+            'slug' => 'qb-course-' . uniqid(),
             'is_active' => 1,
             'created_at' => now(),
             'updated_at' => now(),
