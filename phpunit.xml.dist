@@ -24,6 +24,8 @@
 
     <php>
         <env name="APP_ENV" value="testing"/>
+        <!-- Never the database from .env: many tests erase the one they use. -->
+        <env name="DB_DATABASE" value="ofijan_testing"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CACHE_DRIVER" value="array"/>
         <env name="MAIL_MAILER" value="array"/>
