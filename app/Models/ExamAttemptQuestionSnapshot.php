@@ -23,6 +23,10 @@ class ExamAttemptQuestionSnapshot extends Model
         'difficulty',
         'answer_status',
         'snapshot_source',
+        'content_snapshot',
+        'shown_at',
+        'time_spent_seconds',
+        'time_tracking_updated_at',
     ];
 
     protected $casts = [
@@ -31,6 +35,9 @@ class ExamAttemptQuestionSnapshot extends Model
         'question_revision_id' => 'integer',
         'question_order' => 'integer',
         'points' => 'integer',
+        'time_spent_seconds' => 'integer',
+        'shown_at' => 'datetime',
+        'time_tracking_updated_at' => 'datetime',
         'course_id' => 'integer',
         'chapter_id' => 'integer',
         'topic_id' => 'integer',
