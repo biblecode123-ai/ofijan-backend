@@ -167,6 +167,7 @@ class StudentQuestionBankController extends BaseController
                     ->join('exams as e', 'e.id', '=', 'eq.exam_id')
                     ->whereColumn('eq.question_id', 'q.id')
                     ->where('e.department_id', $departmentId)
+                    ->where('e.is_active', 1)
                     ->whereNull('e.deleted_at');
             });
         });
