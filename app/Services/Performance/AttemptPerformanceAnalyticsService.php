@@ -36,8 +36,18 @@ class AttemptPerformanceAnalyticsService
         if (! $historicalMetadataAvailable) {
             $questionIds = is_array($attempt->access_question_ids) && count($attempt->access_question_ids)
                 ? array_map('intval', $attempt->access_question_ids)
-                : DB::table('exam_questions')->where('exam_id', $attempt->exam_id)->pluck('question_id')->map(fn ($id) => (int) $id)->all();
-            $snapshots = collect($questionIds)->unique()->values()->map(fn ($id, $index) => (object) [
+                : DB::table('exam_questions')->where('exam_id', $attempt->exam_id)->orderBy('order_number')->pluck('question_id')->map(fn ($id) => (int) $id)->all();
+            $questionIds = array_values(array_unique($questionIds));
+            $targetTotal = max(0, (int) $attempt->total_questions);
+            if ($targetTotal > 0) {
+                $questionIds = array_slice($questionIds, 0, $targetTotal);
+                // If the live exam has since lost questions, preserve the
+                // recorded attempt total as unclassified skipped entries.
+                while (count($questionIds) < $targetTotal) {
+                    $questionIds[] = -1 * (count($questionIds) + 1);
+                }
+            }
+            $snapshots = collect($questionIds)->values()->map(fn ($id, $index) => (object) [
                 'question_id' => $id,
                 'question_order' => $index + 1,
                 'points' => 1,
