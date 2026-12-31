@@ -19,7 +19,11 @@ class AttemptPerformanceMath
     public static function answerStatus($answer): string
     {
         if (! self::isAnswered($answer)) return 'skipped';
-        return (bool) ($answer->is_correct ?? $answer['is_correct'] ?? false) ? 'correct' : 'incorrect';
+        $isCorrect = is_array($answer)
+            ? (bool) ($answer['is_correct'] ?? false)
+            : (bool) ($answer->is_correct ?? false);
+
+        return $isCorrect ? 'correct' : 'incorrect';
     }
 
     public static function percent(int $correct, int $total): float
