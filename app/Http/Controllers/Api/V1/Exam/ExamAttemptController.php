@@ -230,7 +230,12 @@ class ExamAttemptController extends BaseController
         $perPage = min(100, max(1, (int) $request->query('per_page', 10)));
 
         $attempts = ExamAttempt::where('user_id', $user->id)
-            ->with(['exam', 'exam.category', 'examMode', 'studentAnswers'])
+            ->with([
+                'exam' => fn ($query) => $query->withCount('questions'),
+                'exam.category',
+                'examMode',
+                'studentAnswers',
+            ])
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);
 
