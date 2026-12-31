@@ -267,6 +267,10 @@ class StudentWeeklyReportService
                     $startUtc->toDateTimeString(), $endUtc->toDateTimeString(),
                 ])
                 ->distinct()->pluck('user_id'))
+            ->merge(DB::table('study_quiz_answers as answer')
+                ->join('study_quizzes as quiz', 'quiz.id', '=', 'answer.study_quiz_id')
+                ->whereBetween('answer.created_at', [$startUtc->toDateTimeString(), $endUtc->toDateTimeString()])
+                ->distinct()->pluck('quiz.student_id'))
             ->filter()->map(fn ($id) => (int) $id)->unique()->values();
 
         foreach ($studentIds as $studentId) {
