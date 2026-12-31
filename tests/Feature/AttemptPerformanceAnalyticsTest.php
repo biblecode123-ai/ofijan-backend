@@ -135,6 +135,13 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             ->assertJsonPath('data.curriculum_tree.0.children.0.total', 3)
             ->assertJsonPath('data.curriculum_tree.0.children.0.children.0.total', 3)
             ->assertJsonPath('data.curriculum_tree.0.children.0.children.0.children.0.total', 3);
+
+        $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/exam-attempts?per_page=10')
+            ->assertOk()
+            ->assertJsonPath('data.0.answer_summary.correct', 1)
+            ->assertJsonPath('data.0.answer_summary.incorrect', 1)
+            ->assertJsonPath('data.0.answer_summary.answered', 2);
     }
 
     public function test_comparison_uses_other_students_first_completed_attempt_and_marks_retakes(): void
