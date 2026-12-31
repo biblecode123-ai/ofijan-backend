@@ -85,6 +85,80 @@ class AdminInsightController extends BaseController
         $count = $service->deliverPending((int) $request->input('limit', 200));
         return $this->successResponse(['delivered' => $count], 'Weekly reports delivered');
     }
+    public function recommendationRules(Request $request)
+    {
+        $rules = \\App\\Models\\RecommendationRule::query()
+            ->orderBy('priority')
+            ->orderBy('id')
+            ->paginate(50);
+
+        return $this->successResponse($rules, 'Recommendation rules');
+    }
+
+    public function storeRecommendationRule(Request $request)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'metric' => ['required', 'string', 'max:80'],
+            'operator' => ['required', 'in:<,<=,=,>=,>'],
+            'threshold' => ['required', 'numeric'],
+            'minimum_questions' => ['required', 'integer', 'min:1', 'max:10000'],
+            'message_templates' => ['required', 'array', 'min:1'],
+            'message_templates.en' => ['nullable', 'string', 'max:1000'],
+            'message_templates.am' => ['nullable', 'string', 'max:1000'],
+            'message_templates.om' => ['nullable', 'string', 'max:1000'],
+            'action_type' => ['required', 'in:short_note,practice_set'],
+            'priority' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'active' => ['sometimes', 'boolean'],
+        ]);
+
+        $rule = \\App\\Models\\RecommendationRule::create($data);
+
+        return $this->successResponse($rule, 'Recommendation rule created');
+    }
+
+    public function updateRecommendationRule(Request $request, int $id)
+    {
+        $rule = \\App\\Models\\RecommendationRule::query()->findOrFail($id);
+        $data = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:120'],
+            'metric' => ['sometimes', 'required', 'string', 'max:80'],
+            'operator' => ['sometimes', 'required', 'in:<,<=,=,>=,>'],
+            'threshold' => ['sometimes', 'required', 'numeric'],
+            'minimum_questions' => ['sometimes', 'required', 'integer', 'min:1', 'max:10000'],
+            'message_templates' => ['sometimes', 'required', 'array', 'min:1'],
+            'message_templates.en' => ['nullable', 'string', 'max:1000'],
+            'message_templates.am' => ['nullable', 'string', 'max:1000'],
+            'message_templates.om' => ['nullable', 'string', 'max:1000'],
+            'action_type' => ['sometimes', 'required', 'in:short_note,practice_set'],
+            'priority' => ['sometimes', 'integer', 'min:1', 'max:100000'],
+            'active' => ['sometimes', 'boolean'],
+        ]);
+
+        $rule->update($data);
+
+        return $this->successResponse($rule->fresh(), 'Recommendation rule updated');
+    }
+
+    public function disableRecommendationRule(int $id)
+    {
+        $rule = \\App\\Models\\RecommendationRule::query()->findOrFail($id);
+        $rule->update(['active' => false]);
+
+        return $this->successResponse($rule->fresh(), 'Recommendation rule disabled');
+    }
+
+    public function previewRecommendationRule(int $id)
+    {
+        $rule = \\App\\Models\\RecommendationRule::query()->findOrFail($id);
+
+        return $this->successResponse([
+            'rule' => $rule,
+            'message_previews' => $rule->message_templates ?? [],
+            'note' => 'This is a template preview. Live student eligibility is evaluated by the weekly recommendation job.',
+        ], 'Recommendation rule preview');
+    }
+
     public function examResults(\Illuminate\Http\Request $request)
     {
         $service = app(\App\Services\StudentExamResultService::class);
