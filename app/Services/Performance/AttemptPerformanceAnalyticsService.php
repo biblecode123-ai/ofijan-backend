@@ -60,7 +60,8 @@ class AttemptPerformanceAnalyticsService
             $legacyCorrect = min($total, $legacyCorrect);
             $legacyIncorrect = min(max(0, $total - $legacyCorrect), $legacyIncorrect);
 
-            $snapshots = collect(range(1, $total))->map(fn ($index) => (object) [
+            $snapshotIndexes = $total > 0 ? range(1, $total) : [];
+            $snapshots = collect($snapshotIndexes)->map(fn ($index) => (object) [
                 'question_id' => -1 * $index,
                 'question_order' => $index,
                 'points' => 1,
