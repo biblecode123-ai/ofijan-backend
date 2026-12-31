@@ -31,6 +31,7 @@ class WeeklyRecommendationEngineTest extends TestCase
                         'chapter' => [
                             ['id' => 101, 'label' => 'Too little evidence', 'total' => 4, 'correct' => 1, 'incorrect' => 3, 'unanswered' => 0, 'score' => 25],
                             ['id' => 102, 'label' => 'Weak chapter', 'total' => 10, 'correct' => 4, 'incorrect' => 4, 'unanswered' => 2, 'score' => 40],
+                            ['id' => 103, 'label' => 'Threshold edge', 'total' => 10, 'correct' => 5, 'incorrect' => 5, 'unanswered' => 0, 'score' => 50],
                         ],
                     ],
                 ],
@@ -59,6 +60,25 @@ class WeeklyRecommendationEngineTest extends TestCase
         $this->assertSame(102, (int) $recommendations->first()->area_id);
         $this->assertSame(10, (int) data_get($recommendations->first()->numbers_used, 'questions'));
         $this->assertFalse((bool) data_get($recommendations->first()->numbers_used, 'action.available'));
+
+        $nextReport = StudentWeeklyReport::create([
+            'student_id' => $student->id,
+            'period_start' => now()->startOfWeek()->toDateString(),
+            'period_end' => now()->endOfWeek()->toDateString(),
+            'payload' => [
+                'performance_report' => [
+                    'summary' => ['questions_shown' => 10, 'correct' => 7, 'score' => 70],
+                    'breakdown' => [
+                        'chapter' => [
+                            ['id' => 102, 'label' => 'Weak chapter', 'total' => 10, 'correct' => 7, 'incorrect' => 2, 'unanswered' => 1, 'score' => 70],
+                        ],
+                    ],
+                ],
+            ],
+            'generated_at' => now(),
+        ]);
+        $engine->evaluate($nextReport);
+        $this->assertSame(70.0, (float) $recommendations->first()->fresh()->score_after);
     }
 
     public function test_more_specific_topic_recommendation_replaces_overlapping_chapter_recommendation(): void
