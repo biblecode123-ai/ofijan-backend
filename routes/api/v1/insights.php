@@ -12,6 +12,8 @@ Route::middleware('auth:sanctum')->prefix('insights')->group(function () {
     Route::get('mistakes', [StudentInsightController::class, 'mistakes']);
     Route::get('readiness', [StudentInsightController::class, 'readiness']);
     Route::get('recommendations', [StudentInsightController::class, 'recommendations']);
+    Route::get('weekly-recommendations', [StudentInsightController::class, 'weeklyRecommendations']);
+    Route::post('weekly-recommendations/{id}/status', [StudentInsightController::class, 'updateWeeklyRecommendationStatus']);
     Route::get('weekly-reports', [StudentInsightController::class, 'weeklyReports']);
     Route::get('weekly-reports/{id}', [StudentInsightController::class, 'weeklyReport']);
     Route::get('weekly-reports/{id}/pdf', [StudentInsightController::class, 'weeklyReportPdf']);
