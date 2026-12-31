@@ -308,6 +308,21 @@ class WeeklyPerformanceReportCalculator
         $previous = StudentWeeklyReport::query()->where('student_id', $studentId)
             ->where('period_start', $periodStart->copy()->subWeek()->toDateString())->first();
         $previousSummary = $previous?->payload['performance_report']['summary'] ?? null;
+        $previousBreakdown = $previous?->payload['performance_report']['breakdown'] ?? [];
+        foreach ($breakdown as $dimension => &$groups) {
+            foreach ($groups as &$group) {
+                $oldGroups = collect($previousBreakdown[$dimension] ?? []);
+                $old = in_array($dimension, ['bloom', 'difficulty'], true)
+                    ? $oldGroups->firstWhere('label', $group['label'])
+                    : $oldGroups->firstWhere('id', $group['id']);
+                $group['change_vs_previous'] = $old && is_numeric($old['score'] ?? null) && is_numeric($group['score'])
+                    ? round((float) $group['score'] - (float) $old['score'], 2)
+                    : 'New';
+                $group['previous_total'] = (int) ($old['total'] ?? 0);
+            }
+            unset($group);
+        }
+        unset($groups);
 
         return [
             'summary' => [
