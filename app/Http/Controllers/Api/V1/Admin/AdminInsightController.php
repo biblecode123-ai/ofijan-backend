@@ -126,7 +126,7 @@ class AdminInsightController extends BaseController
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'metric' => ['required', 'string', 'max:80'],
+            'metric' => ['required', 'in:overall_score,course_accuracy,chapter_accuracy,topic_accuracy,subtopic_accuracy,bloom_accuracy,difficulty_accuracy'],
             'operator' => ['required', 'in:<,<=,=,>=,>'],
             'threshold' => ['required', 'numeric'],
             'minimum_questions' => ['required', 'integer', 'min:1', 'max:10000'],
@@ -149,7 +149,7 @@ class AdminInsightController extends BaseController
         $rule = \App\Models\RecommendationRule::query()->findOrFail($id);
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:120'],
-            'metric' => ['sometimes', 'required', 'string', 'max:80'],
+            'metric' => ['sometimes', 'required', 'in:overall_score,course_accuracy,chapter_accuracy,topic_accuracy,subtopic_accuracy,bloom_accuracy,difficulty_accuracy'],
             'operator' => ['sometimes', 'required', 'in:<,<=,=,>=,>'],
             'threshold' => ['sometimes', 'required', 'numeric'],
             'minimum_questions' => ['sometimes', 'required', 'integer', 'min:1', 'max:10000'],
