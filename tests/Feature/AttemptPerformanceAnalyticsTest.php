@@ -132,6 +132,87 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             ->assertJsonPath('data.curriculum_tree.0.total', 3);
     }
 
+    public function test_comparison_uses_other_students_first_completed_attempt_and_marks_retakes(): void
+    {
+        ExamAttempt::create([
+            'user_id' => $this->student->id,
+            'exam_id' => $this->exam->id,
+            'status' => 'completed',
+            'total_questions' => 10,
+            'correct_answers' => 2,
+            'completed_at' => now()->subDays(12),
+            'start_time' => now()->subDays(12)->subHour(),
+            'end_time' => now()->subDays(12),
+        ]);
+
+        $firstScores = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        foreach ($firstScores as $index => $correct) {
+            $other = User::create([
+                'name' => 'Cohort Student '.$index,
+                'email' => 'cohort-student-'.$index.'@example.com',
+                'password' => bcrypt('password'),
+                'role' => 'student',
+            ]);
+            $firstCompletedAt = now()->subDays(10 - $index);
+            ExamAttempt::create([
+                'user_id' => $other->id,
+                'exam_id' => $this->exam->id,
+                'status' => 'completed',
+                'total_questions' => 10,
+                'correct_answers' => $correct,
+                'completed_at' => $firstCompletedAt,
+                'start_time' => $firstCompletedAt->copy()->subHour(),
+                'end_time' => $firstCompletedAt,
+            ]);
+
+            if ($index === 0) {
+                // A later retake must not replace this student's first result
+                // in the anonymous comparison cohort.
+                ExamAttempt::create([
+                    'user_id' => $other->id,
+                    'exam_id' => $this->exam->id,
+                    'status' => 'completed',
+                    'total_questions' => 10,
+                    'correct_answers' => 10,
+                    'completed_at' => now()->subMinutes(10),
+                    'start_time' => now()->subMinutes(70),
+                    'end_time' => now()->subMinutes(10),
+                ]);
+            }
+        }
+
+        $current = ExamAttempt::create([
+            'user_id' => $this->student->id,
+            'exam_id' => $this->exam->id,
+            'status' => 'completed',
+            'total_questions' => 1,
+            'correct_answers' => 0,
+            'start_time' => now()->subMinutes(5),
+            'end_time' => now(),
+            'completed_at' => now(),
+        ]);
+        DB::table('exam_attempt_question_snapshots')->insert([
+            'attempt_id' => $current->id,
+            'question_id' => 999001,
+            'question_order' => 1,
+            'points' => 1,
+            'snapshot_source' => 'at_attempt_start',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $response = $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/exams/attempts/'.$current->id.'/performance-detail');
+
+        $response->assertOk()
+            ->assertJsonPath('data.comparison.is_retake', true)
+            ->assertJsonPath('data.comparison.score_band', '0-20')
+            ->assertJsonPath('data.comparison.overall.other_students', 10)
+            ->assertJsonPath('data.comparison.overall.students_count', 11)
+            ->assertJsonPath('data.comparison.overall.average_percent', 47.27)
+            ->assertJsonPath('data.comparison.overall.percentile', 0);
+    }
+
     public function test_student_cannot_view_another_students_attempt_analytics(): void
     {
         $otherStudent = User::create([
