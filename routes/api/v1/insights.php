@@ -14,6 +14,7 @@ Route::middleware('auth:sanctum')->prefix('insights')->group(function () {
     Route::get('recommendations', [StudentInsightController::class, 'recommendations']);
     Route::get('weekly-reports', [StudentInsightController::class, 'weeklyReports']);
     Route::get('weekly-reports/{id}', [StudentInsightController::class, 'weeklyReport']);
+    Route::post('attempts/{attemptId}/questions/{questionId}/time', [StudentInsightController::class, 'recordAttemptQuestionTime']);
     Route::get('attempts', [StudentInsightController::class, 'attempts']);
     Route::get('standalone-attempts', [StudentInsightController::class, 'standaloneAttempts']);
     Route::get('peer-comparison', [StudentInsightController::class, 'peerComparison']);
