@@ -197,6 +197,24 @@ class WeeklyRecommendationEngine
     private function isAncestor(array $possibleAncestor, array $child): bool
     {
         if ($possibleAncestor['specificity'] >= $child['specificity']) return false;
+        if ($possibleAncestor['area_type'] === 'course') {
+            if ($child['area_type'] === 'chapter') {
+                return DB::table('chapters')->where('id', $child['area_id'])->value('course_id') == $possibleAncestor['area_id'];
+            }
+            if ($child['area_type'] === 'topic') {
+                return DB::table('topics as topic')
+                    ->join('chapters as chapter', 'chapter.id', '=', 'topic.chapter_id')
+                    ->where('topic.id', $child['area_id'])
+                    ->value('chapter.course_id') == $possibleAncestor['area_id'];
+            }
+            if ($child['area_type'] === 'subtopic') {
+                return DB::table('sub_topics as subtopic')
+                    ->join('topics as topic', 'topic.id', '=', 'subtopic.topic_id')
+                    ->join('chapters as chapter', 'chapter.id', '=', 'topic.chapter_id')
+                    ->where('subtopic.id', $child['area_id'])
+                    ->value('chapter.course_id') == $possibleAncestor['area_id'];
+            }
+        }
         if ($possibleAncestor['area_type'] === 'chapter' && $child['area_type'] === 'topic') {
             return DB::table('topics')->where('id', $child['area_id'])->value('chapter_id') == $possibleAncestor['area_id'];
         }
