@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\V1\BaseController;
 use App\Services\StudentPerformanceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class StudentPerformanceController extends BaseController
 {
@@ -14,6 +16,166 @@ class StudentPerformanceController extends BaseController
     public function __construct(StudentPerformanceService $performanceService)
     {
         $this->performanceService = $performanceService;
+    }
+
+    /**
+     * GET /api/v1/student/performance/overview
+     * Aggregated performance payload consumed by the student Performance page.
+     */
+    public function getPerformanceOverview(): JsonResponse
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return $this->unauthorizedResponse();
+        }
+
+        try {
+            $studentId = (int) $user->id;
+            $timeColumn = Schema::hasColumn('student_answers', 'time_taken_seconds')
+                ? 'sa.time_taken_seconds'
+                : 'NULL';
+
+            $answers = DB::table('student_answers as sa')
+                ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
+                ->join('questions as q', 'q.id', '=', 'sa.question_id')
+                ->where('ea.user_id', $studentId)
+                ->whereNull('sa.deleted_at')
+                ->whereNull('ea.deleted_at');
+
+            $summary = (clone $answers)->selectRaw(
+                'COUNT(*) as total_questions_attempted,
+                 COUNT(DISTINCT ea.id) as total_attempts,
+                 SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as total_correct,
+                 SUM(CASE WHEN sa.is_correct = 0 THEN 1 ELSE 0 END) as total_incorrect,
+                 AVG('.$timeColumn.') as average_time_per_question'
+            )->first();
+
+            $total = (int) ($summary->total_questions_attempted ?? 0);
+            $correct = (int) ($summary->total_correct ?? 0);
+            $incorrect = (int) ($summary->total_incorrect ?? 0);
+            $accuracy = $total > 0 ? round(($correct / $total) * 100, 1) : 0.0;
+
+            $courseRows = (clone $answers)
+                ->leftJoin('courses as c', 'c.id', '=', 'q.course_id')
+                ->selectRaw("COALESCE(c.name, 'Unmapped course') as course_name, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct, AVG(".$timeColumn.") as avg_time_seconds")
+                ->groupBy('c.id', 'c.name')
+                ->orderByDesc('total')
+                ->get();
+
+            $byCourse = [];
+            foreach ($courseRows as $row) {
+                $courseAccuracy = (int) $row->total > 0 ? round(((int) $row->correct / (int) $row->total) * 100, 1) : 0.0;
+                $byCourse[$row->course_name] = [
+                    'name' => $row->course_name,
+                    'total' => (int) $row->total,
+                    'correct' => (int) $row->correct,
+                    'accuracy' => $courseAccuracy,
+                    'mastery' => $courseAccuracy >= 90 ? 'mastery' : ($courseAccuracy >= 80 ? 'proficient' : ($courseAccuracy >= 60 ? 'developing' : 'emerging')),
+                    'avg_time_seconds' => $row->avg_time_seconds !== null ? round((float) $row->avg_time_seconds, 1) : 0,
+                ];
+            }
+
+            $topicRows = (clone $answers)
+                ->leftJoin('topics as t', 't.id', '=', 'q.topic_id')
+                ->leftJoin('courses as c', 'c.id', '=', 'q.course_id')
+                ->selectRaw("COALESCE(c.name, 'Unmapped course') as course_name, COALESCE(t.topic_name, 'Unmapped topic') as topic_name, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
+                ->groupBy('c.name', 't.id', 't.topic_name')
+                ->orderByDesc('total')
+                ->get();
+
+            $byTopic = $topicRows->map(function ($row) {
+                $topicAccuracy = (int) $row->total > 0 ? round(((int) $row->correct / (int) $row->total) * 100, 1) : 0.0;
+                return [
+                    'course' => $row->course_name,
+                    'topic' => $row->topic_name,
+                    'total' => (int) $row->total,
+                    'correct' => (int) $row->correct,
+                    'accuracy' => $topicAccuracy,
+                    'mastery' => $topicAccuracy >= 90 ? 'mastery' : ($topicAccuracy >= 80 ? 'proficient' : ($topicAccuracy >= 60 ? 'developing' : 'emerging')),
+                ];
+            })->values()->all();
+
+            $bloomRows = (clone $answers)
+                ->selectRaw("COALESCE(NULLIF(q.bloom_level, ''), 'Unclassified') as level, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
+                ->groupBy('q.bloom_level')->get();
+            $byBloom = [];
+            foreach ($bloomRows as $row) {
+                $key = ucfirst(strtolower((string) $row->level));
+                $n = (int) $row->total;
+                $byBloom[$key] = ['total' => $n, 'correct' => (int) $row->correct, 'accuracy' => $n > 0 ? round(((int) $row->correct / $n) * 100, 1) : 0];
+            }
+
+            $difficultyRows = (clone $answers)
+                ->selectRaw("COALESCE(NULLIF(q.difficulty, ''), 'Unclassified') as level, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
+                ->groupBy('q.difficulty')->get();
+            $byDifficulty = [];
+            foreach ($difficultyRows as $row) {
+                $key = ucfirst(strtolower((string) $row->level));
+                $n = (int) $row->total;
+                $byDifficulty[$key] = ['total' => $n, 'correct' => (int) $row->correct, 'accuracy' => $n > 0 ? round(((int) $row->correct / $n) * 100, 1) : 0];
+            }
+
+            $activityRows = DB::table('exam_attempts as ea')
+                ->leftJoin('exams as e', 'e.id', '=', 'ea.exam_id')
+                ->leftJoin('exam_categories as ec', 'ec.id', '=', 'e.category_id')
+                ->leftJoin('student_answers as sa', function ($join) {
+                    $join->on('sa.attempt_id', '=', 'ea.id')->whereNull('sa.deleted_at');
+                })
+                ->where('ea.user_id', $studentId)
+                ->whereNull('ea.deleted_at')
+                ->selectRaw("ea.id, COALESCE(e.exam_title, 'Practice exam') as exam_title, COALESCE(ec.category_name, 'Exam') as category, COALESCE(ea.completed_at, ea.end_time, ea.created_at) as activity_date, COUNT(sa.id) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
+                ->groupBy('ea.id', 'e.exam_title', 'ec.category_name', 'ea.completed_at', 'ea.end_time', 'ea.created_at')
+                ->orderByRaw('COALESCE(ea.completed_at, ea.end_time, ea.created_at) DESC')
+                ->limit(10)->get();
+
+            $recentActivity = $activityRows->map(fn ($row) => [
+                'date' => $row->activity_date,
+                'exam_title' => $row->exam_title,
+                'category' => $row->category,
+                'score' => 0,
+                'correct' => (int) $row->correct,
+                'total' => (int) $row->total,
+            ])->values()->all();
+
+            $weakCourses = [];
+            $strongCourses = [];
+            foreach ($byCourse as $name => $stats) {
+                $item = ['name' => $name, ...$stats];
+                if ($stats['total'] >= 5 && $stats['accuracy'] < 60) $weakCourses[] = $item;
+                if ($stats['total'] >= 5 && $stats['accuracy'] >= 80) $strongCourses[] = $item;
+            }
+            $weakTopics = array_values(array_filter($byTopic, fn ($row) => $row['total'] >= 5 && $row['accuracy'] < 60));
+            $strongTopics = array_values(array_filter($byTopic, fn ($row) => $row['total'] >= 5 && $row['accuracy'] >= 80));
+            $studySeconds = (int) DB::table('exam_attempts')->where('user_id', $studentId)->whereNull('deleted_at')->sum('time_taken');
+            $avgTime = $summary->average_time_per_question !== null ? (int) round((float) $summary->average_time_per_question) : 0;
+
+            return $this->successResponse([
+                'overview' => [
+                    'total_attempts' => (int) ($summary->total_attempts ?? 0),
+                    'total_questions_attempted' => $total,
+                    'total_correct' => $correct,
+                    'total_incorrect' => $incorrect,
+                    'overall_accuracy' => $accuracy,
+                    'average_time_per_question' => $avgTime,
+                    'total_study_time_seconds' => max(0, $studySeconds),
+                    'mastery' => $accuracy >= 90 ? 'mastery' : ($accuracy >= 80 ? 'proficient' : ($accuracy >= 60 ? 'developing' : ($total > 0 ? 'emerging' : 'insufficient'))),
+                ],
+                'by_course' => $byCourse,
+                'by_topic' => $byTopic,
+                'by_bloom_level' => $byBloom,
+                'by_difficulty' => $byDifficulty,
+                'insights' => [
+                    'weak_courses' => $weakCourses,
+                    'strong_courses' => $strongCourses,
+                    'weak_topics' => $weakTopics,
+                    'strong_topics' => $strongTopics,
+                ],
+                'recent_activity' => $recentActivity,
+                'recommendations' => [],
+            ]);
+        } catch (\\Throwable $exception) {
+            return $this->serverErrorResponse('Failed to calculate performance overview.', $exception);
+        }
     }
 
     public function getMyPerformance(): JsonResponse
