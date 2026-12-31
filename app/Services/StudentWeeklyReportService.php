@@ -3,6 +3,9 @@
 namespace App\Services;
 
 use App\Models\StudentWeeklyReport;
+use App\Models\StudentWeeklyReportQuestion;
+use App\Services\Performance\WeeklyPerformanceReportCalculator;
+use Illuminate\Support\Facades\DB;
 use App\Models\StudyPlanTask;
 use App\Services\Analytics\ValidAnswers;
 use App\Services\StudentMasteryInsightService;
