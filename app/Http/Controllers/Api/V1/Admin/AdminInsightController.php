@@ -87,7 +87,7 @@ class AdminInsightController extends BaseController
     }
     public function recommendationRules(Request $request)
     {
-        $rules = \\App\\Models\\RecommendationRule::query()
+        $rules = \App\Models\RecommendationRule::query()
             ->orderBy('priority')
             ->orderBy('id')
             ->paginate(50);
@@ -112,14 +112,14 @@ class AdminInsightController extends BaseController
             'active' => ['sometimes', 'boolean'],
         ]);
 
-        $rule = \\App\\Models\\RecommendationRule::create($data);
+        $rule = \App\Models\RecommendationRule::create($data);
 
         return $this->successResponse($rule, 'Recommendation rule created');
     }
 
     public function updateRecommendationRule(Request $request, int $id)
     {
-        $rule = \\App\\Models\\RecommendationRule::query()->findOrFail($id);
+        $rule = \App\Models\RecommendationRule::query()->findOrFail($id);
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:120'],
             'metric' => ['sometimes', 'required', 'string', 'max:80'],
@@ -142,7 +142,7 @@ class AdminInsightController extends BaseController
 
     public function disableRecommendationRule(int $id)
     {
-        $rule = \\App\\Models\\RecommendationRule::query()->findOrFail($id);
+        $rule = \App\Models\RecommendationRule::query()->findOrFail($id);
         $rule->update(['active' => false]);
 
         return $this->successResponse($rule->fresh(), 'Recommendation rule disabled');
@@ -150,7 +150,7 @@ class AdminInsightController extends BaseController
 
     public function previewRecommendationRule(int $id)
     {
-        $rule = \\App\\Models\\RecommendationRule::query()->findOrFail($id);
+        $rule = \App\Models\RecommendationRule::query()->findOrFail($id);
 
         return $this->successResponse([
             'rule' => $rule,
