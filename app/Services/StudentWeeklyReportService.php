@@ -83,16 +83,26 @@ class StudentWeeklyReportService
         $startUtc = $periodStart->copy()->timezone($this->tz())->startOfDay()->utc();
         $endUtc = $periodEnd->copy()->timezone($this->tz())->endOfDay()->utc();
         $practice = app(ValidAnswers::class)->quizActivity($studentId, $startUtc, $endUtc);
-        $practiceAnswered = $practice->count();
-        $practiceCorrect = $practice->where('is_correct', true)->count();
+        $studyQuizAnswers = DB::table('study_quiz_answers as answer')
+            ->join('study_quizzes as quiz', 'quiz.id', '=', 'answer.study_quiz_id')
+            ->where('quiz.student_id', $studentId)
+            ->whereBetween('answer.created_at', [$startUtc->toDateTimeString(), $endUtc->toDateTimeString()])
+            ->get(['answer.is_correct']);
+        $standaloneAnswered = $practice->count();
+        $studyPlanAnswered = $studyQuizAnswers->count();
+        $practiceAnswered = $standaloneAnswered + $studyPlanAnswered;
+        $practiceCorrect = $practice->where('is_correct', true)->count()
+            + $studyQuizAnswers->where('is_correct', true)->count();
         $performance['practice_activity'] = [
             'questions_answered' => $practiceAnswered,
             'correct' => $practiceCorrect,
             'incorrect' => $practiceAnswered - $practiceCorrect,
             'accuracy' => $practiceAnswered > 0 ? round($practiceCorrect / $practiceAnswered * 100, 2) : null,
+            'standalone_quiz_questions_answered' => $standaloneAnswered,
+            'study_plan_quiz_questions_answered' => $studyPlanAnswered,
             'recorded_answer_seconds' => (int) $practice->sum('time_taken_seconds'),
             'percentile_included' => false,
-            'note' => 'Practice quiz activity is reported separately and is not included in formal exam scores or percentiles.',
+            'note' => 'Standalone and study-plan quiz activity is reported separately and is not included in formal exam scores or percentiles.',
         ];
         $appendix = $performance['question_appendix'] ?? [];
         unset($performance['question_appendix']);
