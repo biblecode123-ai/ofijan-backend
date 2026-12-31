@@ -253,7 +253,9 @@ class AttemptPerformanceAnalyticsService
                 'type' => $attempt->examMode?->name ?: $attempt->mode,
                 'status' => $attempt->status,
                 'completed_at' => $attempt->completed_at ?: $attempt->end_time,
-                'original_exam_question_count' => (int) DB::table('exam_questions')->where('exam_id', $attempt->exam_id)->count(),
+                'original_exam_question_count' => $attempt->original_exam_question_count !== null
+                    ? (int) $attempt->original_exam_question_count
+                    : null,
                 'attempt_question_count' => $total,
             ],
             'summary' => [

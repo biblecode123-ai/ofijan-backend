@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class AttemptPerformanceAnalyticsTest extends TestCase
@@ -30,6 +31,8 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             'password' => bcrypt('password'),
             'role' => 'student',
         ]);
+        $studentRole = Role::findOrCreate('student', config('auth.defaults.guard', 'web'));
+        $this->student->assignRole($studentRole);
 
         $category = ExamCategory::firstOrCreate(
             ['slug' => 'performance-test'],
@@ -39,6 +42,7 @@ class AttemptPerformanceAnalyticsTest extends TestCase
         $this->exam = Exam::create([
             'exam_title' => 'Attempt Analytics Test',
             'category_id' => $category->id,
+            'created_by' => $this->student->id,
             'total_time' => 60,
             'is_active' => true,
         ]);
@@ -51,6 +55,7 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             'exam_id' => $this->exam->id,
             'status' => 'completed',
             'total_questions' => 3,
+            'original_exam_question_count' => 100,
             'correct_answers' => 0,
             'wrong_answers' => 0,
             'skipped_answers' => 3,
@@ -75,6 +80,7 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             ->getJson('/api/v1/student/exams/attempts/'.$attempt->id.'/performance-detail');
 
         $response->assertOk()
+            ->assertJsonPath('data.attempt.original_exam_question_count', 100)
             ->assertJsonPath('data.summary.total', 3)
             ->assertJsonPath('data.summary.answered', 0)
             ->assertJsonPath('data.summary.correct', 0)
@@ -83,6 +89,12 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             ->assertJsonPath('data.summary.missed', 3)
             ->assertJsonPath('data.summary.percent', 0)
             ->assertJsonPath('data.historical_metadata_available', true);
+
+        $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/exam-attempts?per_page=10')
+            ->assertOk()
+            ->assertJsonPath('data.0.exam.original_question_count', 100)
+            ->assertJsonPath('data.0.total_questions', 3);
     }
 
     public function test_attempt_detail_separates_correct_incorrect_and_skipped_answers(): void
