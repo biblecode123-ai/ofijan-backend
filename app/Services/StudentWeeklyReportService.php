@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\StudentWeeklyReport;
+use App\Models\ExamAttempt;
+use App\Jobs\GenerateStudentWeeklyReportJob;
 use App\Models\StudentWeeklyReportQuestion;
 use App\Services\Performance\WeeklyPerformanceReportCalculator;
 use Illuminate\Support\Facades\DB;
@@ -233,7 +235,7 @@ class StudentWeeklyReportService
         $endUtc = $periodEnd->copy()->timezone($tz)->endOfDay()->utc();
 
         $studentIds = app(ValidAnswers::class)->activeStudentIds($startUtc, $endUtc)
-            ->merge(\\App\\Models\\ExamAttempt::query()
+            ->merge(ExamAttempt::query()
                 ->where('status', 'completed')
                 ->whereRaw('COALESCE(completed_at, end_time, updated_at) BETWEEN ? AND ?', [
                     $startUtc->toDateTimeString(), $endUtc->toDateTimeString(),
@@ -242,7 +244,7 @@ class StudentWeeklyReportService
             ->filter()->map(fn ($id) => (int) $id)->unique()->values();
 
         foreach ($studentIds as $studentId) {
-            \\App\\Jobs\\GenerateStudentWeeklyReportJob::dispatch(
+            GenerateStudentWeeklyReportJob::dispatch(
                 $studentId,
                 $periodStart->toDateString(),
                 $periodEnd->toDateString()
