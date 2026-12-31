@@ -50,6 +50,11 @@ class ExamSubmissionService
             }
 
             $totalQuestions = count($examQuestionIds);
+            $snapshotPoints = DB::table('exam_attempt_question_snapshots')
+                ->where('attempt_id', $attempt->id)
+                ->pluck('points', 'question_id')
+                ->mapWithKeys(fn ($points, $questionId) => [(int) $questionId => (int) $points])
+                ->all();
             $correctAnswers = 0;
             $wrongAnswers = 0;
             $skippedAnswers = 0;
@@ -82,7 +87,11 @@ class ExamSubmissionService
                     // Evaluate the answer
                     $isCorrect = $studentAnswer->evaluate();
                     $studentAnswer->is_correct = $isCorrect;
-                    $studentAnswer->points = $studentAnswer->calculatePoints();
+                    $studentAnswer->points = $studentAnswer->calculatePoints(
+                        array_key_exists((int) $questionId, $snapshotPoints)
+                            ? $snapshotPoints[(int) $questionId]
+                            : null
+                    );
                     $studentAnswer->save();
 
                     // Update option statistics for MCQ questions
