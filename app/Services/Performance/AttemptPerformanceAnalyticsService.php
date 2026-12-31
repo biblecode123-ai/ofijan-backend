@@ -227,6 +227,7 @@ class AttemptPerformanceAnalyticsService
             now()->addMinutes(5),
             function () use ($attempt) {
                 return DB::table('exam_attempts as ea')
+                    ->join('users as cohort_user', 'cohort_user.id', '=', 'ea.user_id')
                     ->where('ea.exam_id', $attempt->exam_id)
                     ->where('ea.status', 'completed')
                     ->whereNotNull('ea.user_id')
@@ -247,9 +248,10 @@ class AttemptPerformanceAnalyticsService
                             });
                     })
                     ->where('ea.total_questions', '>', 0)
-                    ->get(['ea.user_id', 'ea.correct_answers', 'ea.total_questions'])
+                    ->get(['ea.user_id', 'cohort_user.university_id', 'ea.correct_answers', 'ea.total_questions'])
                     ->map(fn ($row) => [
                         'user_id' => (int) $row->user_id,
+                        'university_id' => $row->university_id ? (int) $row->university_id : null,
                         'score' => round(((int) $row->correct_answers / (int) $row->total_questions) * 100, 2),
                     ])
                     ->values()
@@ -260,20 +262,14 @@ class AttemptPerformanceAnalyticsService
         $others = collect($cohort)->where('user_id', '!=', $studentId)->values();
         $universityId = DB::table('users')->where('id', $studentId)->value('university_id');
         $universityOthers = $universityId
-            ? $others->filter(fn ($row) => (int) DB::table('users')->where('id', $row['user_id'])->value('university_id') === (int) $universityId)
+            ? $others->filter(fn ($row) => (int) ($row['university_id'] ?? 0) === (int) $universityId)
             : collect();
 
         $priorAttempts = ExamAttempt::query()
             ->where('exam_id', $attempt->exam_id)
             ->where('user_id', $studentId)
             ->where('status', 'completed')
-            ->where(function ($query) use ($attempt) {
-                $query->where('completed_at', '<', $attempt->completed_at ?: $attempt->end_time)
-                    ->orWhere(function ($sameTime) use ($attempt) {
-                        $sameTime->where('completed_at', '=', $attempt->completed_at ?: $attempt->end_time)
-                            ->where('id', '<', $attempt->id);
-                    });
-            })
+            ->where('id', '<', $attempt->id)
             ->exists();
 
         $available = $others->count() >= 10;
