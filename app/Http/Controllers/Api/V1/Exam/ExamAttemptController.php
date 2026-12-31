@@ -229,8 +229,24 @@ class ExamAttemptController extends BaseController
         // columns on older attempts. Bound page size to keep this endpoint safe.
         $perPage = min(100, max(1, (int) $request->query('per_page', 10)));
 
+        $hasResponse = function ($query) {
+            $query->whereNotNull('selected_option_id')
+                ->orWhereRaw("TRIM(COALESCE(selected_option, '')) <> ''")
+                ->orWhereRaw("TRIM(COALESCE(answer_text, '')) NOT IN ('', '[]', '{}', 'null')");
+        };
+
         $attempts = ExamAttempt::where('user_id', $user->id)
-            ->with(['exam', 'exam.category', 'examMode', 'studentAnswers'])
+            ->with([
+                'exam' => fn ($query) => $query->withCount('questions'),
+                'exam.category',
+                'examMode',
+            ])
+            ->withCount([
+                'studentAnswers as answer_rows_count',
+                'studentAnswers as answered_answer_rows_count' => fn ($query) => $query->where($hasResponse),
+                'studentAnswers as correct_answer_rows_count' => fn ($query) => $query->where('is_correct', true)->where($hasResponse),
+                'studentAnswers as incorrect_answer_rows_count' => fn ($query) => $query->where('is_correct', false)->where($hasResponse),
+            ])
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);
 

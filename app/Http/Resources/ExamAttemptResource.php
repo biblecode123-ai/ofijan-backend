@@ -53,6 +53,7 @@ class ExamAttemptResource extends JsonResource
                     'total_time' => $this->exam->total_time,
                     'passing_percentage' => $this->pass_mark ?? $this->exam->passing_percentage ?? 50,
                     'pass_mark' => $this->pass_mark ?? $this->exam->passing_percentage ?? 50,
+                    'original_question_count' => $this->exam->questions_count !== null ? (int) $this->exam->questions_count : null,
                 ];
             }),
 
@@ -78,9 +79,23 @@ class ExamAttemptResource extends JsonResource
                         'id' => $answer->id,
                         'question_id' => $answer->question_id,
                         'selected_option_id' => $answer->selected_option_id,
-                        'is_correct' => $answer->is_correct,
+                        'selected_option' => $answer->selected_option,
+                        'answer_text' => $answer->answer_text,
+                        'points' => $answer->points,
+                        'is_correct' => (bool) $answer->is_correct,
                     ];
                 });
+            }),
+
+            // Compact aggregate for history lists. This avoids transferring
+            // every answer row for every attempt just to render summary counts.
+            'answer_summary' => $this->when(isset($this->answer_rows_count), function () {
+                return [
+                    'answer_data_available' => true,
+                    'correct' => (int) ($this->correct_answer_rows_count ?? 0),
+                    'incorrect' => (int) ($this->incorrect_answer_rows_count ?? 0),
+                    'answered' => (int) ($this->answered_answer_rows_count ?? 0),
+                ];
             }),
             
             // Computed properties

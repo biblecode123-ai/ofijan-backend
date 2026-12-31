@@ -24,22 +24,46 @@ class AttemptPerformanceAnalyticsService
             return null;
         }
 
+        $answers = DB::table('student_answers')
+            ->where('attempt_id', $attempt->id)
+            ->whereNull('deleted_at')
+            ->orderBy('id')
+            ->get(['id', 'question_id', 'selected_option_id', 'selected_option', 'answer_text', 'is_correct']);
+
         $snapshots = DB::table('exam_attempt_question_snapshots')
             ->where('attempt_id', $attempt->id)
             ->orderBy('question_order')
             ->orderBy('question_id')
             ->get();
 
-        // Legacy attempts without snapshots must not be silently reclassified
-        // using today's edited question metadata.
+        // Legacy attempts have no immutable question set. Reconcile saved
+        // answer rows with the completed attempt counters, then keep all
+        // taxonomy buckets explicitly Unclassified rather than using today's
+        // edited question metadata.
         $historicalMetadataAvailable = $snapshots->isNotEmpty();
+        $latestAnswers = [];
         if (! $historicalMetadataAvailable) {
-            $questionIds = is_array($attempt->access_question_ids) && count($attempt->access_question_ids)
-                ? array_map('intval', $attempt->access_question_ids)
-                : DB::table('exam_questions')->where('exam_id', $attempt->exam_id)->pluck('question_id')->map(fn ($id) => (int) $id)->all();
-            $snapshots = collect($questionIds)->unique()->values()->map(fn ($id, $index) => (object) [
-                'question_id' => $id,
-                'question_order' => $index + 1,
+            $savedCorrect = 0;
+            $savedIncorrect = 0;
+            foreach ($answers as $answer) {
+                $answerStatus = AttemptPerformanceMath::answerStatus($answer);
+                if ($answerStatus === 'correct') $savedCorrect++;
+                elseif ($answerStatus === 'incorrect') $savedIncorrect++;
+            }
+
+            $total = max(0, (int) $attempt->total_questions);
+            if ($total === 0) {
+                $total = (int) DB::table('exam_questions')->where('exam_id', $attempt->exam_id)->count();
+            }
+            $legacyCorrect = max($savedCorrect, (int) ($attempt->correct_answers ?? 0));
+            $legacyIncorrect = max($savedIncorrect, (int) ($attempt->wrong_answers ?? 0));
+            $legacyCorrect = min($total, $legacyCorrect);
+            $legacyIncorrect = min(max(0, $total - $legacyCorrect), $legacyIncorrect);
+
+            $snapshotIndexes = $total > 0 ? range(1, $total) : [];
+            $snapshots = collect($snapshotIndexes)->map(fn ($index) => (object) [
+                'question_id' => -1 * $index,
+                'question_order' => $index,
                 'points' => 1,
                 'course_id' => null,
                 'chapter_id' => null,
@@ -49,17 +73,27 @@ class AttemptPerformanceAnalyticsService
                 'difficulty' => null,
                 'snapshot_source' => 'legacy_metadata_unavailable',
             ]);
-        }
 
-        $answers = DB::table('student_answers')
-            ->where('attempt_id', $attempt->id)
-            ->whereNull('deleted_at')
-            ->orderBy('id')
-            ->get(['id', 'question_id', 'selected_option_id', 'selected_option', 'answer_text', 'is_correct']);
-
-        $latestAnswers = [];
-        foreach ($answers as $answer) {
-            $latestAnswers[(int) $answer->question_id] = $answer;
+            for ($index = 1; $index <= $legacyCorrect; $index++) {
+                $latestAnswers[-1 * $index] = (object) [
+                    'selected_option_id' => 1,
+                    'selected_option' => null,
+                    'answer_text' => null,
+                    'is_correct' => true,
+                ];
+            }
+            for ($index = $legacyCorrect + 1; $index <= $legacyCorrect + $legacyIncorrect; $index++) {
+                $latestAnswers[-1 * $index] = (object) [
+                    'selected_option_id' => 1,
+                    'selected_option' => null,
+                    'answer_text' => null,
+                    'is_correct' => false,
+                ];
+            }
+        } else {
+            foreach ($answers as $answer) {
+                $latestAnswers[(int) $answer->question_id] = $answer;
+            }
         }
 
         $total = $snapshots->count();
@@ -87,12 +121,7 @@ class AttemptPerformanceAnalyticsService
         foreach ($snapshots as $snapshot) {
             $questionId = (int) $snapshot->question_id;
             $answer = $latestAnswers[$questionId] ?? null;
-            $isAnswered = $answer && (
-                ! empty($answer->selected_option_id)
-                || trim((string) ($answer->selected_option ?? '')) !== ''
-                || $this->hasAnswerText($answer->answer_text ?? null)
-            );
-            $status = ! $isAnswered ? 'skipped' : ((bool) $answer->is_correct ? 'correct' : 'incorrect');
+            $status = AttemptPerformanceMath::answerStatus($answer);
 
             if ($status === 'correct') $correct++;
             elseif ($status === 'incorrect') $incorrect++;
@@ -142,7 +171,7 @@ class AttemptPerformanceAnalyticsService
         }
 
         $answered = $correct + $incorrect;
-        $percent = $total > 0 ? round(($correct / $total) * 100, 2) : 0.0;
+        $percent = AttemptPerformanceMath::percent($correct, $total);
         $missed = $incorrect + $skipped;
 
         $chapterIds = collect($missedSubtopics)->pluck('chapter_id')->filter()->unique()->values();
@@ -206,7 +235,7 @@ class AttemptPerformanceAnalyticsService
                 'bloom_level' => $this->formatBuckets($bloom),
                 'difficulty' => $this->formatBuckets($difficulty),
             ],
-            'curriculum_tree' => array_values($tree),
+            'curriculum_tree' => $this->normaliseTreeNodes($tree),
             'most_missed_subtopics' => $missedSubtopics,
             'chapter_short_notes' => $chapterRecommendations,
             'historical_metadata_available' => $historicalMetadataAvailable,
@@ -273,8 +302,8 @@ class AttemptPerformanceAnalyticsService
             ->where('id', '<', $attempt->id)
             ->exists();
 
-        $available = $others->count() >= 10;
-        $universityAvailable = $universityOthers->count() >= 10;
+        $available = AttemptPerformanceMath::comparisonAvailable($others->count());
+        $universityAvailable = AttemptPerformanceMath::comparisonAvailable($universityOthers->count());
         $lower = $available ? $others->where('score', '<', $studentPercent)->count() : null;
 
         return [
@@ -285,7 +314,7 @@ class AttemptPerformanceAnalyticsService
                 'other_students' => $others->count(),
                 'average_percent' => round(collect($cohort)->avg('score'), 2),
                 'students_scored_higher_than' => $lower,
-                'percentile' => round(($lower / $others->count()) * 100, 2),
+                'percentile' => AttemptPerformanceMath::percentile($lower, $others->count()),
             ] : [
                 'available' => false,
                 'message' => 'Comparison is hidden until at least 10 other students have completed this exam.',
@@ -303,11 +332,7 @@ class AttemptPerformanceAnalyticsService
 
     private function scoreBand(float $score): string
     {
-        if ($score <= 20) return '0-20';
-        if ($score <= 40) return '21-40';
-        if ($score <= 60) return '41-60';
-        if ($score <= 80) return '61-80';
-        return '81-100';
+        return AttemptPerformanceMath::scoreBand($score);
     }
 
     private function hasAnswerText($value): bool
@@ -335,6 +360,17 @@ class AttemptPerformanceAnalyticsService
             'skipped' => 0,
             'children' => [],
         ];
+    }
+
+    private function normaliseTreeNodes(array $nodes): array
+    {
+        $result = [];
+        foreach ($nodes as $node) {
+            $node['children'] = $this->normaliseTreeNodes($node['children'] ?? []);
+            $result[] = $node;
+        }
+
+        return $result;
     }
 
     private function incrementNode(array &$node, string $status): void
