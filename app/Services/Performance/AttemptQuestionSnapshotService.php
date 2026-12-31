@@ -87,7 +87,13 @@ class AttemptQuestionSnapshotService
     }
     private function difficultyAtAttempt(array $revisionSnapshot, Question $question): ?string
     {
-        $value = $revisionSnapshot['difficulty'] ?? $question->difficulty ?? $question->difficulty_level;
+        $value = $revisionSnapshot['difficulty'] ?? $question->difficulty;
+        $value = is_string($value) ? trim($value) : null;
+
+        if ($value === null || $value === '' || strtolower($value) === 'unknown') {
+            $value = $question->difficulty_level;
+        }
+
         $value = is_string($value) ? trim($value) : null;
 
         return $value !== null && $value !== '' && strtolower($value) !== 'unknown'
