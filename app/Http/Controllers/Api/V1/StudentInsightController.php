@@ -175,10 +175,34 @@ class StudentInsightController extends BaseController
         $sid = $this->studentId($request);
         $report = StudentWeeklyReport::query()
             ->where('student_id', $sid)
+            ->with('questions')
             ->findOrFail($id);
         return $this->successResponse($report, 'Weekly report');
     }
 
+
+
+    public function weeklyReportPdf(Request $request, $id)
+    {
+        $report = StudentWeeklyReport::query()
+            ->where('student_id', $this->studentId($request))
+            ->findOrFail($id);
+
+        if ($report->pdf_status !== 'ready' || ! $report->pdf_path || ! Storage::disk('public')->exists($report->pdf_path)) {
+            GenerateWeeklyReportPdfJob::dispatch($report->id);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Your PDF is being prepared. Please check again shortly.',
+                'data' => ['pdf_status' => 'generating'],
+            ], 202);
+        }
+
+        return Storage::disk('public')->download(
+            $report->pdf_path,
+            'Ofijan-Weekly-Report-'.$report->period_start->format('Y-m-d').'.pdf'
+        );
+    }
 
     public function recordAttemptQuestionTime(Request $request, int $attemptId, int $questionId)
     {
