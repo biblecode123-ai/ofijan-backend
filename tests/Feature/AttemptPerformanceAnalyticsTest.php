@@ -8,6 +8,7 @@ use App\Models\Question;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class AttemptPerformanceAnalyticsTest extends TestCase
@@ -20,6 +21,7 @@ class AttemptPerformanceAnalyticsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Cache::flush();
 
         $this->student = User::create([
             'name' => 'Performance Student',
