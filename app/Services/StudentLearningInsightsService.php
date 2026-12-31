@@ -164,16 +164,30 @@ class StudentLearningInsightsService
 
     private function gradedAnswerEvents(int $studentId)
     {
-        $examEvents = DB::table('student_answers as sa')
+        $examEventsQuery = DB::table('student_answers as sa')
             ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
             ->join('questions as q', 'q.id', '=', 'sa.question_id')
             ->where('ea.user_id', $studentId)
             ->whereNotNull('sa.is_correct')
             ->whereNull('sa.deleted_at')
-            ->where('q.approved', true)
-            ->select([
+            ->where('q.approved', true);
+
+        // Prefer the curriculum and question revision captured when the exam
+        // question was presented. Current question tags can change later and
+        // must not silently rewrite a student's historical learning evidence.
+        $hasAttemptSnapshots = Schema::hasTable('exam_attempt_question_snapshots');
+        if ($hasAttemptSnapshots) {
+            $examEventsQuery->leftJoin('exam_attempt_question_snapshots as eaqs', function ($join) {
+                $join->on('eaqs.attempt_id', '=', 'sa.attempt_id')
+                    ->on('eaqs.question_id', '=', 'sa.question_id');
+            });
+        }
+
+        $examEvents = $examEventsQuery->select([
                 'sa.id',
-                'sa.question_revision_id',
+                DB::raw($hasAttemptSnapshots
+                    ? 'COALESCE(eaqs.question_revision_id, sa.question_revision_id) as question_revision_id'
+                    : 'sa.question_revision_id as question_revision_id'),
                 DB::raw('0 as source_order'),
                 'sa.question_id',
                 'sa.is_correct',
@@ -185,12 +199,12 @@ class StudentLearningInsightsService
                 'sa.answered_at',
                 'ea.start_time',
                 'ea.created_at as attempt_created_at',
-                'q.course_id',
-                'q.chapter_id',
-                'q.topic_id',
-                'q.sub_topic_id',
-                'q.bloom_level',
-                'q.difficulty',
+                DB::raw($hasAttemptSnapshots ? 'COALESCE(eaqs.course_id, q.course_id) as course_id' : 'q.course_id as course_id'),
+                DB::raw($hasAttemptSnapshots ? 'COALESCE(eaqs.chapter_id, q.chapter_id) as chapter_id' : 'q.chapter_id as chapter_id'),
+                DB::raw($hasAttemptSnapshots ? 'COALESCE(eaqs.topic_id, q.topic_id) as topic_id' : 'q.topic_id as topic_id'),
+                DB::raw($hasAttemptSnapshots ? 'COALESCE(eaqs.sub_topic_id, q.sub_topic_id) as sub_topic_id' : 'q.sub_topic_id as sub_topic_id'),
+                DB::raw($hasAttemptSnapshots ? 'COALESCE(eaqs.bloom_level, q.bloom_level) as bloom_level' : 'q.bloom_level as bloom_level'),
+                DB::raw($hasAttemptSnapshots ? 'COALESCE(eaqs.difficulty, q.difficulty) as difficulty' : 'q.difficulty as difficulty'),
                 DB::raw($this->oldDifficultyColumn('q.')),
                 DB::raw('COALESCE(sa.answered_at, sa.first_answered_at, ea.start_time, ea.created_at) as event_at'),
             ])
