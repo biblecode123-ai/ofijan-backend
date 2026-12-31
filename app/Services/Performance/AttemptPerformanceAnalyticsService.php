@@ -150,6 +150,9 @@ class AttemptPerformanceAnalyticsService
             ->where('type', 'short_note')
             ->where('status', 'published')
             ->where('is_active', true)
+            ->where(function ($query) {
+                $query->whereNull('audience')->orWhere('audience', '!=', 'specific');
+            })
             ->whereIn('chapter_id', $chapterIds)
             ->get(['id', 'title', 'chapter_id', 'level', 'audience'])
             ->groupBy('chapter_id');
@@ -208,7 +211,104 @@ class AttemptPerformanceAnalyticsService
             'chapter_short_notes' => $chapterRecommendations,
             'historical_metadata_available' => $historicalMetadataAvailable,
             'metadata_notice' => $historicalMetadataAvailable ? null : 'This older attempt has no saved question metadata snapshot. Curriculum and classification history cannot be verified.',
+            'comparison' => $this->getComparison($attempt, $studentId, $percent),
         ];
+    }
+
+    /**
+     * Anonymous comparison against each other student's first completed
+     * attempt for this exam. Cohort rows are cached briefly and never expose
+     * individual student records.
+     */
+    private function getComparison(ExamAttempt $attempt, int $studentId, float $studentPercent): array
+    {
+        $cohort = \Illuminate\Support\Facades\Cache::remember(
+            'performance:first-completed-cohort:'.$attempt->exam_id,
+            now()->addMinutes(5),
+            function () use ($attempt) {
+                return DB::table('exam_attempts as ea')
+                    ->where('ea.exam_id', $attempt->exam_id)
+                    ->where('ea.status', 'completed')
+                    ->whereNotNull('ea.user_id')
+                    ->whereNotNull('ea.completed_at')
+                    ->whereNotExists(function ($query) {
+                        $query->selectRaw('1')
+                            ->from('exam_attempts as earlier')
+                            ->whereColumn('earlier.exam_id', 'ea.exam_id')
+                            ->whereColumn('earlier.user_id', 'ea.user_id')
+                            ->where('earlier.status', 'completed')
+                            ->whereNotNull('earlier.completed_at')
+                            ->where(function ($earlier) {
+                                $earlier->whereColumn('earlier.completed_at', '<', 'ea.completed_at')
+                                    ->orWhere(function ($sameTime) {
+                                        $sameTime->whereColumn('earlier.completed_at', '=', 'ea.completed_at')
+                                            ->whereColumn('earlier.id', '<', 'ea.id');
+                                    });
+                            });
+                    })
+                    ->where('ea.total_questions', '>', 0)
+                    ->get(['ea.user_id', 'ea.correct_answers', 'ea.total_questions'])
+                    ->map(fn ($row) => [
+                        'user_id' => (int) $row->user_id,
+                        'score' => round(((int) $row->correct_answers / (int) $row->total_questions) * 100, 2),
+                    ])
+                    ->values()
+                    ->all();
+            }
+        );
+
+        $others = collect($cohort)->where('user_id', '!=', $studentId)->values();
+        $universityId = DB::table('users')->where('id', $studentId)->value('university_id');
+        $universityOthers = $universityId
+            ? $others->filter(fn ($row) => (int) DB::table('users')->where('id', $row['user_id'])->value('university_id') === (int) $universityId)
+            : collect();
+
+        $priorAttempts = ExamAttempt::query()
+            ->where('exam_id', $attempt->exam_id)
+            ->where('user_id', $studentId)
+            ->where('status', 'completed')
+            ->where(function ($query) use ($attempt) {
+                $query->where('completed_at', '<', $attempt->completed_at ?: $attempt->end_time)
+                    ->orWhere(function ($sameTime) use ($attempt) {
+                        $sameTime->where('completed_at', '=', $attempt->completed_at ?: $attempt->end_time)
+                            ->where('id', '<', $attempt->id);
+                    });
+            })
+            ->exists();
+
+        $available = $others->count() >= 10;
+        $universityAvailable = $universityOthers->count() >= 10;
+        $lower = $available ? $others->where('score', '<', $studentPercent)->count() : null;
+
+        return [
+            'is_retake' => $priorAttempts,
+            'score_band' => $this->scoreBand($studentPercent),
+            'overall' => $available ? [
+                'other_students' => $others->count(),
+                'average_percent' => round($others->avg('score'), 2),
+                'students_scored_higher_than' => $lower,
+                'percentile' => round(($lower / $others->count()) * 100, 2),
+            ] : [
+                'available' => false,
+                'message' => 'Comparison is hidden until at least 10 other students have completed this exam.',
+            ],
+            'university' => $universityAvailable ? [
+                'other_students' => $universityOthers->count(),
+                'average_percent' => round($universityOthers->avg('score'), 2),
+            ] : [
+                'available' => false,
+                'message' => 'University comparison is hidden until at least 10 other students from your university have completed this exam.',
+            ],
+        ];
+    }
+
+    private function scoreBand(float $score): string
+    {
+        if ($score <= 20) return '0-20';
+        if ($score <= 40) return '21-40';
+        if ($score <= 60) return '41-60';
+        if ($score <= 80) return '61-80';
+        return '81-100';
     }
 
     private function hasAnswerText($value): bool
