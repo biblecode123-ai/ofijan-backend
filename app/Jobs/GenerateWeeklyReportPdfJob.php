@@ -18,7 +18,11 @@ class GenerateWeeklyReportPdfJob implements ShouldQueue, ShouldBeUnique
     public int $tries = 3;
     public int $timeout = 300;
     public int $uniqueFor = 86400;
-\n    public function uniqueId(): string\n    {\n        return (string) $this->reportId;\n    }
+
+    public function uniqueId(): string
+    {
+        return (string) $this->reportId;
+    }
 
     public function __construct(public int $reportId) {}
 
