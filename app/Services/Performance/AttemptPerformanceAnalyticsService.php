@@ -261,9 +261,10 @@ class AttemptPerformanceAnalyticsService
 
         $others = collect($cohort)->where('user_id', '!=', $studentId)->values();
         $universityId = DB::table('users')->where('id', $studentId)->value('university_id');
-        $universityOthers = $universityId
-            ? $others->filter(fn ($row) => (int) ($row['university_id'] ?? 0) === (int) $universityId)
+        $universityCohort = $universityId
+            ? collect($cohort)->filter(fn ($row) => (int) ($row['university_id'] ?? 0) === (int) $universityId)->values()
             : collect();
+        $universityOthers = $universityCohort->where('user_id', '!=', $studentId)->values();
 
         $priorAttempts = ExamAttempt::query()
             ->where('exam_id', $attempt->exam_id)
@@ -280,8 +281,9 @@ class AttemptPerformanceAnalyticsService
             'is_retake' => $priorAttempts,
             'score_band' => $this->scoreBand($studentPercent),
             'overall' => $available ? [
+                'students_count' => $cohort->count(),
                 'other_students' => $others->count(),
-                'average_percent' => round($others->avg('score'), 2),
+                'average_percent' => round(collect($cohort)->avg('score'), 2),
                 'students_scored_higher_than' => $lower,
                 'percentile' => round(($lower / $others->count()) * 100, 2),
             ] : [
@@ -289,8 +291,9 @@ class AttemptPerformanceAnalyticsService
                 'message' => 'Comparison is hidden until at least 10 other students have completed this exam.',
             ],
             'university' => $universityAvailable ? [
+                'students_count' => $universityCohort->count(),
                 'other_students' => $universityOthers->count(),
-                'average_percent' => round($universityOthers->avg('score'), 2),
+                'average_percent' => round($universityCohort->avg('score'), 2),
             ] : [
                 'available' => false,
                 'message' => 'University comparison is hidden until at least 10 other students from your university have completed this exam.',
