@@ -6,6 +6,7 @@ use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamCategory;
 use App\Models\Question;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -18,17 +19,23 @@ class AttemptPerformanceAnalyticsTest extends TestCase
 
     private User $student;
     private Exam $exam;
+    private Role $studentRole;
 
     protected function setUp(): void
     {
         parent::setUp();
         Cache::flush();
 
+        $this->studentRole = Role::firstOrCreate(
+            ['slug' => 'student'],
+            ['name' => 'Student']
+        );
+
         $this->student = User::create([
             'name' => 'Performance Student',
             'email' => 'performance-student@example.com',
             'password' => bcrypt('password'),
-            'role' => 'student',
+            'role_id' => $this->studentRole->id,
         ]);
 
         $category = ExamCategory::firstOrCreate(
@@ -183,7 +190,7 @@ class AttemptPerformanceAnalyticsTest extends TestCase
                 'name' => 'Cohort Student '.$index,
                 'email' => 'cohort-student-'.$index.'@example.com',
                 'password' => bcrypt('password'),
-                'role' => 'student',
+                'role_id' => $this->studentRole->id,
             ]);
             $firstCompletedAt = now()->subDays(10 - $index);
             ExamAttempt::create([
@@ -317,7 +324,7 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             'name' => 'Another Student',
             'email' => 'another-performance-student@example.com',
             'password' => bcrypt('password'),
-            'role' => 'student',
+            'role_id' => $this->studentRole->id,
         ]);
 
         $attempt = ExamAttempt::create([
