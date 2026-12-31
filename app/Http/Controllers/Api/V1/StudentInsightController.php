@@ -162,6 +162,43 @@ class StudentInsightController extends BaseController
         return $this->successResponse($this->recommendations->topActions($sid), 'Recommendations');
     }
 
+
+    public function weeklyRecommendations(Request $request)
+    {
+        $rows = \\App\\Models\\StudentRecommendation::query()
+            ->where('student_id', $this->studentId($request))
+            ->with(['rule:id,name,metric,action_type,message_templates,priority', 'weeklyReport:id,period_start,period_end'])
+            ->orderByDesc('created_at')
+            ->limit(30)
+            ->get();
+
+        return $this->successResponse($rows, 'Weekly recommendations');
+    }
+
+    public function updateWeeklyRecommendationStatus(Request $request, int $id)
+    {
+        $data = $request->validate([
+            'status' => ['required', 'in:opened,completed'],
+        ]);
+
+        $recommendation = \\App\\Models\\StudentRecommendation::query()
+            ->where('student_id', $this->studentId($request))
+            ->findOrFail($id);
+
+        if ($recommendation->status !== 'completed') {
+            $updates = ['status' => $data['status']];
+            if ($data['status'] === 'opened') {
+                $updates['opened_at'] = $recommendation->opened_at ?: now();
+            } else {
+                $updates['opened_at'] = $recommendation->opened_at ?: now();
+                $updates['completed_at'] = now();
+            }
+            $recommendation->update($updates);
+        }
+
+        return $this->successResponse($recommendation->fresh(['rule', 'weeklyReport']), 'Recommendation status updated');
+    }
+
     public function weeklyReports(Request $request)
     {
         $sid = $this->studentId($request);
