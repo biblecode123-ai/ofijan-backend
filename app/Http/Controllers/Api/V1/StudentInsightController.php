@@ -15,10 +15,13 @@ use App\Services\StudentStudyPlanInsightService;
 use App\Services\StudentEngagementReminderService;
 use App\Services\StudentExamResultService;
 use App\Models\StudentWeeklyReport;
+use App\Models\StudentRecommendation;
 use App\Models\StudentExamResult;
 use App\Models\StudentAnswer;
 use App\Models\StandaloneQuizAnswer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use App\Jobs\GenerateWeeklyReportPdfJob;
 
 class StudentInsightController extends BaseController
 {
@@ -160,6 +163,43 @@ class StudentInsightController extends BaseController
         return $this->successResponse($this->recommendations->topActions($sid), 'Recommendations');
     }
 
+
+    public function weeklyRecommendations(Request $request)
+    {
+        $rows = StudentRecommendation::query()
+            ->where('student_id', $this->studentId($request))
+            ->with(['rule:id,name,metric,action_type,message_templates,priority', 'weeklyReport:id,period_start,period_end'])
+            ->orderByDesc('created_at')
+            ->limit(30)
+            ->get();
+
+        return $this->successResponse($rows, 'Weekly recommendations');
+    }
+
+    public function updateWeeklyRecommendationStatus(Request $request, int $id)
+    {
+        $data = $request->validate([
+            'status' => ['required', 'in:opened,completed'],
+        ]);
+
+        $recommendation = StudentRecommendation::query()
+            ->where('student_id', $this->studentId($request))
+            ->findOrFail($id);
+
+        if ($recommendation->status !== 'completed') {
+            $updates = ['status' => $data['status']];
+            if ($data['status'] === 'opened') {
+                $updates['opened_at'] = $recommendation->opened_at ?: now();
+            } else {
+                $updates['opened_at'] = $recommendation->opened_at ?: now();
+                $updates['completed_at'] = now();
+            }
+            $recommendation->update($updates);
+        }
+
+        return $this->successResponse($recommendation->fresh(['rule', 'weeklyReport']), 'Recommendation status updated');
+    }
+
     public function weeklyReports(Request $request)
     {
         $sid = $this->studentId($request);
@@ -175,10 +215,35 @@ class StudentInsightController extends BaseController
         $sid = $this->studentId($request);
         $report = StudentWeeklyReport::query()
             ->where('student_id', $sid)
+            ->with(['questions' => fn ($query) => $query->orderBy('attempt_id')->orderBy('question_order')->limit(30)])
             ->findOrFail($id);
+        $report->setAttribute('question_count', $report->questions()->count());
         return $this->successResponse($report, 'Weekly report');
     }
 
+
+
+    public function weeklyReportPdf(Request $request, $id)
+    {
+        $report = StudentWeeklyReport::query()
+            ->where('student_id', $this->studentId($request))
+            ->findOrFail($id);
+
+        if ($report->pdf_status !== 'ready' || ! $report->pdf_path || ! Storage::disk('public')->exists($report->pdf_path)) {
+            GenerateWeeklyReportPdfJob::dispatch($report->id);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Your PDF is being prepared. Please check again shortly.',
+                'data' => ['pdf_status' => 'generating'],
+            ], 202);
+        }
+
+        return Storage::disk('public')->download(
+            $report->pdf_path,
+            'Ofijan-Weekly-Report-'.$report->period_start->format('Y-m-d').'.pdf'
+        );
+    }
 
     public function recordAttemptQuestionTime(Request $request, int $attemptId, int $questionId)
     {

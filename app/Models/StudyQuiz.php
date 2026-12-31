@@ -11,6 +11,7 @@ class StudyQuiz extends Model
 
     protected $fillable = [
         'study_plan_task_id',
+        'recommendation_id',
         'student_id',
         'size',
         'question_ids',
@@ -25,6 +26,11 @@ class StudyQuiz extends Model
     public function task()
     {
         return $this->belongsTo(StudyPlanTask::class, 'study_plan_task_id');
+    }
+
+    public function recommendation()
+    {
+        return $this->belongsTo(StudentRecommendation::class, 'recommendation_id');
     }
 
     public function student()

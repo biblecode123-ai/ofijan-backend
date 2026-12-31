@@ -106,6 +106,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Study Plan Quiz
     Route::post('study-plan-tasks/{id}/generate-quiz', [StudyQuizController::class, 'generateQuiz']);
     Route::post('study-quizzes/{id}/submit', [StudyQuizController::class, 'submitQuiz']);
+    Route::post('weekly-recommendations/{id}/generate-quiz', [StudyQuizController::class, 'generateRecommendationQuiz']);
     Route::get('study-quizzes/{id}/result', [StudyQuizController::class, 'getQuizResult']);
 
     // Document-based Study Plan

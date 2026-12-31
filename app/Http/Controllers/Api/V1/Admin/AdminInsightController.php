@@ -44,16 +44,8 @@ class AdminInsightController extends BaseController
      */
     public function weeklyReports(Request $request)
     {
-        if (! config('insights.features.weekly_reports_cms_monitoring', false)
-            && ! config('insights.features.weekly_reports', false)) {
-            return $this->successResponse([
-                'available' => false,
-                'reason' => 'Disabled',
-            ], 'Weekly reports monitoring');
-        }
-
         $status = $request->query('delivery_status');
-        $query = StudentWeeklyReport::query()->orderByDesc('period_start')->orderByDesc('id');
+        $query = StudentWeeklyReport::query()->with('student:id,name,email')->orderByDesc('period_start')->orderByDesc('id');
         if ($status) {
             $query->where('delivery_status', $status);
         }
@@ -64,6 +56,9 @@ class AdminInsightController extends BaseController
             'sent' => StudentWeeklyReport::where('delivery_status', 'sent')->count(),
             'failed' => StudentWeeklyReport::where('delivery_status', 'failed')->count(),
             'skipped' => StudentWeeklyReport::where('delivery_status', 'skipped')->count(),
+            'generation_failed' => StudentWeeklyReport::where('generation_status', 'failed')->count(),
+            'pdf_pending' => StudentWeeklyReport::whereIn('pdf_status', ['pending', 'generating'])->count(),
+            'pdf_failed' => StudentWeeklyReport::where('pdf_status', 'failed')->count(),
             'pending' => StudentWeeklyReport::whereNull('telegram_delivered_at')
                 ->where(function ($q) {
                     $q->whereNull('delivery_status')->orWhere('delivery_status', 'pending');
@@ -74,6 +69,36 @@ class AdminInsightController extends BaseController
             'summary' => $summary,
             'reports' => $reports,
         ], 'Weekly reports monitoring');
+    }
+
+
+    public function previewWeeklyReport(Request $request, int $id)
+    {
+        $report = StudentWeeklyReport::query()
+            ->with(['student:id,name,email', 'questions' => fn ($query) => $query->orderBy('attempt_id')->orderBy('question_order')->limit(50)])
+            ->findOrFail($id);
+
+        return $this->successResponse([
+            'id' => $report->id,
+            'student' => $report->student,
+            'period_start' => $report->period_start,
+            'period_end' => $report->period_end,
+            'generation_status' => $report->generation_status,
+            'pdf_status' => $report->pdf_status,
+            'generated_at' => $report->generated_at,
+            'payload' => $report->payload,
+            'question_preview' => $report->questions,
+            'question_count' => $report->questions()->count(),
+        ], 'Weekly report preview');
+    }
+
+    public function regenerateWeeklyReportPdf(Request $request, int $id)
+    {
+        $report = StudentWeeklyReport::query()->findOrFail($id);
+        $report->update(['pdf_status' => 'pending']);
+        \App\Jobs\GenerateWeeklyReportPdfJob::dispatch($report->id);
+
+        return $this->successResponse(['queued' => true, 'pdf_status' => 'pending'], 'Weekly report PDF regeneration queued');
     }
 
     /**
@@ -159,6 +184,20 @@ class AdminInsightController extends BaseController
         ], 'Recommendation rule preview');
     }
 
+
+    public function updateSwitch(Request $request, string $key)
+    {
+        $data = $request->validate(['enabled' => ['required', 'boolean']]);
+        $switches = app(\App\Services\Platform\FeatureSwitches::class);
+        try {
+            $switches->set($key, (bool) $data['enabled'], $request->user(), $request->ip());
+        } catch (\InvalidArgumentException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+
+        return $this->successResponse(['features' => $switches->all()], 'Feature switch updated');
+    }
+
     public function examResults(\Illuminate\Http\Request $request)
     {
         $service = app(\App\Services\StudentExamResultService::class);
@@ -183,7 +222,7 @@ class AdminInsightController extends BaseController
     public function switches(\Illuminate\Http\Request $request)
     {
         return $this->successResponse([
-            'features' => config('insights.features', []),
+            'features' => app(\App\Services\Platform\FeatureSwitches::class)->all(),
             'thresholds' => config('insights.thresholds', []),
             'timezone' => config('insights.timezone'),
         ], 'Insights switches');

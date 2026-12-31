@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class StudentWeeklyReport extends Model
 {
-    protected $fillable = ['student_id', 'period_start', 'period_end', 'payload', 'generated_at', 'telegram_delivered_at', 'delivery_channel', 'delivery_status', 'delivery_error'];
+    protected $fillable = ['student_id', 'period_start', 'period_end', 'payload', 'generated_at', 'telegram_delivered_at', 'delivery_channel', 'delivery_status', 'delivery_error', 'generation_status', 'generation_error', 'pdf_path', 'pdf_status', 'pdf_generated_at', 'calculation_version'];
 
     protected $casts = [
         'period_start' => 'date',
@@ -14,6 +14,7 @@ class StudentWeeklyReport extends Model
         'payload' => 'array',
         'generated_at' => 'datetime',
         'telegram_delivered_at' => 'datetime',
+        'pdf_generated_at' => 'datetime',
     ];
 
     public function questions()

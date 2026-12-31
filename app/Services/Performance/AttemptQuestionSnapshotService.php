@@ -80,7 +80,6 @@ class AttemptQuestionSnapshotService
                 'difficulty' => $this->difficultyAtAttempt($revisionSnapshot, $question, $hasQuestionStats),
                 'snapshot_source' => $revision ? 'question_revision' : 'at_attempt_start',
                 'content_snapshot' => Crypt::encryptString(json_encode($contentSnapshot, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)),
-                'shown_at' => now(),
                 'time_spent_seconds' => 0,
                 'time_tracking_updated_at' => null,
                 'created_at' => now(),

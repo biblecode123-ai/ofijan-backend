@@ -3,6 +3,11 @@
 namespace App\Services;
 
 use App\Models\StudentWeeklyReport;
+use App\Models\ExamAttempt;
+use App\Jobs\GenerateStudentWeeklyReportJob;
+use App\Models\StudentWeeklyReportQuestion;
+use App\Services\Performance\WeeklyPerformanceReportCalculator;
+use Illuminate\Support\Facades\DB;
 use App\Models\StudyPlanTask;
 use App\Services\Analytics\ValidAnswers;
 use App\Services\StudentMasteryInsightService;
@@ -73,14 +78,65 @@ class StudentWeeklyReportService
         }
 
         $payload = $this->buildPayload($studentId, $periodStart, $periodEnd);
+        $performance = app(WeeklyPerformanceReportCalculator::class)
+            ->calculate($studentId, $periodStart, $periodEnd);
+        $startUtc = $periodStart->copy()->timezone($this->tz())->startOfDay()->utc();
+        $endUtc = $periodEnd->copy()->timezone($this->tz())->endOfDay()->utc();
+        $practice = app(ValidAnswers::class)->quizActivity($studentId, $startUtc, $endUtc);
+        $practiceAnswered = $practice->count();
+        $practiceCorrect = $practice->where('is_correct', true)->count();
+        $performance['practice_activity'] = [
+            'questions_answered' => $practiceAnswered,
+            'correct' => $practiceCorrect,
+            'incorrect' => $practiceAnswered - $practiceCorrect,
+            'accuracy' => $practiceAnswered > 0 ? round($practiceCorrect / $practiceAnswered * 100, 2) : null,
+            'recorded_answer_seconds' => (int) $practice->sum('time_taken_seconds'),
+            'percentile_included' => false,
+            'note' => 'Practice quiz activity is reported separately and is not included in formal exam scores or percentiles.',
+        ];
+        $appendix = $performance['question_appendix'] ?? [];
+        unset($performance['question_appendix']);
+        $payload['performance_report'] = $performance;
 
-        return StudentWeeklyReport::create([
-            'student_id' => $studentId,
-            'period_start' => $periodStart->toDateString(),
-            'period_end' => $periodEnd->toDateString(),
-            'payload' => $payload,
-            'generated_at' => now(),
-        ]);
+        return DB::transaction(function () use ($studentId, $periodStart, $periodEnd, $payload, $performance, $appendix) {
+            $report = StudentWeeklyReport::query()
+                ->where('student_id', $studentId)
+                ->where('period_start', $periodStart->toDateString())
+                ->lockForUpdate()
+                ->first();
+
+            if ($report) {
+                return $report;
+            }
+
+            $report = StudentWeeklyReport::create([
+                'student_id' => $studentId,
+                'period_start' => $periodStart->toDateString(),
+                'period_end' => $periodEnd->toDateString(),
+                'payload' => $payload,
+                'generated_at' => now(),
+                'generation_status' => 'completed',
+                'pdf_status' => 'pending',
+                'calculation_version' => 'weekly-performance-v1',
+            ]);
+
+            foreach ($appendix as $row) {
+                StudentWeeklyReportQuestion::create([
+                    'weekly_report_id' => $report->id,
+                    'attempt_id' => $row['attempt_id'],
+                    'question_id' => $row['question_id'],
+                    'question_order' => $row['question_order'],
+                    'exam_name' => $row['exam_name'],
+                    'attempted_at' => $row['attempted_at'],
+                    'result' => $row['result'],
+                    'time_spent_seconds' => $row['time_spent_seconds'],
+                    'tags' => $row['tags'],
+                    'question_snapshot' => $row['question_snapshot'] ?? ['question_text' => $row['question_text']],
+                ]);
+            }
+
+            return $report;
+        });
     }
 
     protected function buildPayload(int $studentId, Carbon $periodStart, Carbon $periodEnd): array
@@ -182,6 +238,36 @@ class StudentWeeklyReportService
             'recommendations' => $recommendations,
             'next_action' => $nextAction,
         ];
+    }
+
+
+    /**
+     * Queue one unique report job per active student and reporting week.
+     */
+    public function dispatchForAll(Carbon $periodStart, Carbon $periodEnd): int
+    {
+        $tz = $this->tz();
+        $startUtc = $periodStart->copy()->timezone($tz)->startOfDay()->utc();
+        $endUtc = $periodEnd->copy()->timezone($tz)->endOfDay()->utc();
+
+        $studentIds = app(ValidAnswers::class)->activeStudentIds($startUtc, $endUtc)
+            ->merge(ExamAttempt::query()
+                ->where('status', 'completed')
+                ->whereRaw('COALESCE(completed_at, end_time, updated_at) BETWEEN ? AND ?', [
+                    $startUtc->toDateTimeString(), $endUtc->toDateTimeString(),
+                ])
+                ->distinct()->pluck('user_id'))
+            ->filter()->map(fn ($id) => (int) $id)->unique()->values();
+
+        foreach ($studentIds as $studentId) {
+            GenerateStudentWeeklyReportJob::dispatch(
+                $studentId,
+                $periodStart->toDateString(),
+                $periodEnd->toDateString()
+            );
+        }
+
+        return $studentIds->count();
     }
 
     /**

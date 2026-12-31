@@ -7,6 +7,7 @@ use App\Models\Question;
 use App\Models\StudyPlanTask;
 use App\Models\StudyQuiz;
 use App\Models\StudyQuizAnswer;
+use App\Models\StudentRecommendation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -94,6 +95,72 @@ class StudyQuizController extends Controller
         ], 201);
     }
 
+
+    /**
+     * Generate the fixed 15-question practice set attached to a weekly recommendation.
+     */
+    public function generateRecommendationQuiz(Request $request, int $recommendationId)
+    {
+        $recommendation = StudentRecommendation::query()
+            ->where('student_id', auth()->id())
+            ->findOrFail($recommendationId);
+        $action = data_get($recommendation->numbers_used, 'action', []);
+        $ids = collect($action['question_ids'] ?? [])->map(fn ($id) => (int) $id)->unique()->values();
+
+        if (($action['type'] ?? null) !== 'practice_set' || ! ($action['available'] ?? false) || $ids->count() !== 15) {
+            return response()->json(['message' => 'A 15-question practice set is not available for this recommendation.'], 409);
+        }
+
+        $existing = StudyQuiz::query()
+            ->where('recommendation_id', $recommendation->id)
+            ->where('student_id', auth()->id())
+            ->where('status', 'pending')
+            ->first();
+
+        $questions = Question::with(['options' => fn ($options) => $options->select('id', 'question_id', 'option_text')])
+            ->whereIn('id', $ids)
+            ->where('approved', true)
+            ->whereRaw('(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id) >= 2')
+            ->whereRaw('(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id AND question_options.is_correct = 1) = 1')
+            ->get()
+            ->keyBy('id');
+
+        if ($questions->count() !== 15) {
+            return response()->json(['message' => 'Some recommended questions are no longer available. Refresh your weekly recommendations.'], 409);
+        }
+
+        $orderedQuestions = $ids->map(fn ($id) => $questions->get($id))->filter()->values();
+        $quiz = $existing ?: StudyQuiz::create([
+            'study_plan_task_id' => null,
+            'recommendation_id' => $recommendation->id,
+            'student_id' => auth()->id(),
+            'size' => 15,
+            'question_ids' => $ids->all(),
+            'status' => 'pending',
+        ]);
+
+        if ($recommendation->status !== 'completed') {
+            $recommendation->update(['status' => 'opened', 'opened_at' => $recommendation->opened_at ?: now()]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'quiz' => ['id' => $quiz->id, 'size' => 15, 'status' => $quiz->status, 'recommendation_id' => $recommendation->id],
+                'questions' => $orderedQuestions->map(fn ($question) => [
+                    'id' => $question->id,
+                    'question_text' => $question->question_text,
+                    'question_image' => $question->question_image,
+                    'question_type' => $question->question_type,
+                    'options' => $question->options->map(fn ($option) => [
+                        'id' => $option->id,
+                        'option_text' => $option->option_text,
+                    ])->values(),
+                ])->values(),
+            ],
+        ], $existing ? 200 : 201);
+    }
+
     /**
      * Submit answers for a study quiz.
      */
@@ -114,13 +181,23 @@ class StudyQuizController extends Controller
                 return response()->json(['message' => 'Unauthorized'], 403);
             }
 
-            // Bind the quiz to a task owned by the same student. This also
-            // protects legacy quiz rows whose persisted question set is absent.
-            $task = StudyPlanTask::with('studyPlan')->find($quiz->study_plan_task_id);
-            if (!$task || (int) ($task->studyPlan?->student_id ?? 0) !== (int) $quiz->student_id) {
-                return response()->json([
-                    'message' => 'This quiz is no longer linked to a valid study session.',
-                ], 409);
+            // A quiz belongs either to a student-owned study-plan task or
+            // to a student-owned weekly recommendation.
+            $task = null;
+            if ($quiz->recommendation_id) {
+                $recommendation = StudentRecommendation::query()
+                    ->where('student_id', $quiz->student_id)
+                    ->find($quiz->recommendation_id);
+                if (!$recommendation || (int) $quiz->student_id !== (int) auth()->id()) {
+                    return response()->json(['message' => 'This recommendation practice set is not available.'], 409);
+                }
+            } else {
+                $task = StudyPlanTask::with('studyPlan')->find($quiz->study_plan_task_id);
+                if (!$task || (int) ($task->studyPlan?->student_id ?? 0) !== (int) $quiz->student_id) {
+                    return response()->json([
+                        'message' => 'This quiz is no longer linked to a valid study session.',
+                    ], 409);
+                }
             }
 
             if ($quiz->status === 'completed') {
@@ -241,6 +318,18 @@ class StudyQuizController extends Controller
                 'score' => $score,
                 'status' => 'completed',
             ]);
+
+            if ($quiz->recommendation_id) {
+                StudentRecommendation::query()
+                    ->where('id', $quiz->recommendation_id)
+                    ->where('student_id', $quiz->student_id)
+                    ->where('status', '!=', 'completed')
+                    ->update([
+                        'status' => 'completed',
+                        'opened_at' => now(),
+                        'completed_at' => now(),
+                    ]);
+            }
 
             $task = StudyPlanTask::with('studyPlan')->find($quiz->study_plan_task_id);
             if ($task && $task->status !== 'completed') {
