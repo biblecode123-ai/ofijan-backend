@@ -211,7 +211,7 @@ class AttemptPerformanceAnalyticsService
                 'bloom_level' => $this->formatBuckets($bloom),
                 'difficulty' => $this->formatBuckets($difficulty),
             ],
-            'curriculum_tree' => array_values($tree),
+            'curriculum_tree' => $this->normaliseTreeNodes($tree),
             'most_missed_subtopics' => $missedSubtopics,
             'chapter_short_notes' => $chapterRecommendations,
             'historical_metadata_available' => $historicalMetadataAvailable,
@@ -336,6 +336,17 @@ class AttemptPerformanceAnalyticsService
             'skipped' => 0,
             'children' => [],
         ];
+    }
+
+    private function normaliseTreeNodes(array $nodes): array
+    {
+        $result = [];
+        foreach ($nodes as $node) {
+            $node['children'] = $this->normaliseTreeNodes($node['children'] ?? []);
+            $result[] = $node;
+        }
+
+        return $result;
     }
 
     private function incrementNode(array &$node, string $status): void
