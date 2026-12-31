@@ -10,9 +10,11 @@ use App\Observers\QuestionObserver;
 use App\Observers\DepartmentObserver;
 use App\Services\AI\AIProviderInterface;
 use App\Services\AI\OpenAIService;
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 
 class AppServiceProvider extends ServiceProvider
@@ -45,6 +47,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
 
+        $this->blockCommandsThatEraseTheLiveDatabase();
+
         // Log lazy loading violations in non-production instead of throwing exceptions
         if (! $this->app->isProduction()) {
             Model::preventLazyLoading(false);
@@ -60,5 +64,19 @@ class AppServiceProvider extends ServiceProvider
         // A department must always carry an exam category — enforced for every
         // writer (API, seeders, tinker, imports).
         Department::observe(DepartmentObserver::class);
+    }
+
+    /** No --force gets past this. Restore the live database from a backup instead. */
+    private function blockCommandsThatEraseTheLiveDatabase(): void
+    {
+        if (! $this->app->isProduction()) {
+            return;
+        }
+
+        Event::listen(CommandStarting::class, function (CommandStarting $event) {
+            if (in_array($event->command, ['migrate:fresh', 'migrate:refresh', 'migrate:reset', 'db:wipe', 'test'], true)) {
+                throw new \RuntimeException("\"{$event->command}\" is blocked on the live server because it can erase the database.");
+            }
+        });
     }
 }
