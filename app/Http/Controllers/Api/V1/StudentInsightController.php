@@ -215,8 +215,9 @@ class StudentInsightController extends BaseController
         $sid = $this->studentId($request);
         $report = StudentWeeklyReport::query()
             ->where('student_id', $sid)
-            ->with('questions')
+            ->with(['questions' => fn ($query) => $query->orderBy('attempt_id')->orderBy('question_order')->limit(30)])
             ->findOrFail($id);
+        $report->setAttribute('question_count', $report->questions()->count());
         return $this->successResponse($report, 'Weekly report');
     }
 
