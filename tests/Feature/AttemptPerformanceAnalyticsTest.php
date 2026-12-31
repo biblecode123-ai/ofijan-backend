@@ -55,6 +55,7 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             'exam_id' => $this->exam->id,
             'status' => 'completed',
             'total_questions' => 3,
+            'original_exam_question_count' => 100,
             'correct_answers' => 0,
             'wrong_answers' => 0,
             'skipped_answers' => 3,
@@ -79,6 +80,7 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             ->getJson('/api/v1/student/exams/attempts/'.$attempt->id.'/performance-detail');
 
         $response->assertOk()
+            ->assertJsonPath('data.attempt.original_exam_question_count', 100)
             ->assertJsonPath('data.summary.total', 3)
             ->assertJsonPath('data.summary.answered', 0)
             ->assertJsonPath('data.summary.correct', 0)
