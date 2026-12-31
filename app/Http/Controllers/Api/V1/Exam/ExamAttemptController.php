@@ -432,8 +432,15 @@ class ExamAttemptController extends BaseController
             'time_taken' => 0,
         ]);
 
-        app(\App\Services\Performance\AttemptQuestionSnapshotService::class)
-            ->captureForAttempt($attempt);
+        try {
+            app(\App\Services\Performance\AttemptQuestionSnapshotService::class)
+                ->captureForAttempt($attempt);
+        } catch (\Throwable $exception) {
+            \Illuminate\Support\Facades\Log::error('Could not capture attempt question metadata', [
+                'attempt_id' => $attempt->id,
+                'error' => $exception->getMessage(),
+            ]);
+        }
 
         UserActivityLog::create([
             'user_id' => $userId,
