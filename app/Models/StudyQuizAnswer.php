@@ -14,10 +14,12 @@ class StudyQuizAnswer extends Model
         'question_id',
         'selected_option_id',
         'is_correct',
+        'time_taken_seconds',
     ];
 
     protected $casts = [
         'is_correct' => 'boolean',
+        'time_taken_seconds' => 'integer',
     ];
 
     public function quiz()
