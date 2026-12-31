@@ -175,6 +175,7 @@ class StudyQuizController extends Controller
             // A blank response is a valid incorrect answer; it must not
             // prevent the student from completing the assigned quiz.
             'answers.*.selected_option_id' => ['nullable', 'integer'],
+            'answers.*.time_taken_seconds' => ['sometimes', 'integer', 'min:0', 'max:3600'],
         ]);
 
         return DB::transaction(function () use ($validated, $quizId) {
@@ -303,6 +304,7 @@ class StudyQuizController extends Controller
                     'question_id' => $questionId,
                     'selected_option_id' => $selectedOptionId,
                     'is_correct' => $isCorrect,
+                    'time_taken_seconds' => (int) ($answerData['time_taken_seconds'] ?? 0),
                 ];
             }
 
