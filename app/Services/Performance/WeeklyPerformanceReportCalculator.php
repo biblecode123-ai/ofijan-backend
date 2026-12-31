@@ -253,14 +253,42 @@ class WeeklyPerformanceReportCalculator
                 })
                 ->get(['a.user_id', 'a.correct_answers', 'a.total_questions', 'a.id', 'u.department_id', 'u.university_id']);
 
+            $cohortSnapshotStats = DB::table('exam_attempt_question_snapshots as snapshot')
+                ->leftJoin('student_answers as answer', function ($join) {
+                    $join->on('answer.attempt_id', '=', 'snapshot.attempt_id')
+                        ->on('answer.question_id', '=', 'snapshot.question_id')
+                        ->whereNull('answer.deleted_at');
+                })
+                ->whereIn('snapshot.attempt_id', $cohort->pluck('id'))
+                ->groupBy('snapshot.attempt_id')
+                ->get([
+                    'snapshot.attempt_id',
+                    DB::raw('SUM(CASE WHEN snapshot.shown_at IS NOT NULL THEN 1 ELSE 0 END) as exposure_rows'),
+                    DB::raw('COUNT(DISTINCT CASE WHEN snapshot.shown_at IS NOT NULL OR answer.id IS NOT NULL THEN snapshot.question_id END) as shown_count'),
+                    DB::raw('COUNT(DISTINCT CASE WHEN answer.is_correct = 1 AND (snapshot.shown_at IS NOT NULL OR answer.id IS NOT NULL) THEN snapshot.question_id END) as correct_count'),
+                ])->keyBy('attempt_id');
+
+            $scoreForAttempt = function ($row) use ($cohortSnapshotStats) {
+                $snapshotStats = $cohortSnapshotStats->get($row->id);
+                if ($snapshotStats && (int) $snapshotStats->exposure_rows > 0) {
+                    $total = (int) $snapshotStats->shown_count;
+                    $correctCount = (int) $snapshotStats->correct_count;
+                } else {
+                    $total = max(0, (int) $row->total_questions);
+                    $correctCount = max(0, (int) $row->correct_answers);
+                }
+
+                return $total > 0 ? ($correctCount / $total) * 100 : null;
+            };
+
             $ownExam = collect($examRows)->firstWhere('exam_id', (int) $examId);
             $ownTotal = max(0, (int) ($ownExam['questions'] ?? $attempt->total_questions ?? 0));
             $ownCorrect = max(0, (int) ($ownExam['correct'] ?? $attempt->correct_answers ?? 0));
             $ownScore = $ownTotal > 0 ? ($ownCorrect / $ownTotal) * 100 : null;
             $percentiles[$examId] = [];
             foreach (['department', 'university', 'system'] as $scope) {
-                $peers = $cohort->filter(function ($row) use ($scope, $user, $studentId) {
-                    if ((int) $row->user_id === $studentId || (int) $row->total_questions <= 0) return false;
+                $peers = $cohort->filter(function ($row) use ($scope, $user, $studentId, $scoreForAttempt) {
+                    if ((int) $row->user_id === $studentId || $scoreForAttempt($row) === null) return false;
                     if ($scope === 'system') return true;
                     return $scope === 'department'
                         ? ($user && $user->department_id && (int) $row->department_id === (int) $user->department_id)
@@ -271,10 +299,7 @@ class WeeklyPerformanceReportCalculator
                     $percentiles[$examId][$scope] = ['available' => false, 'label' => 'Not enough data', 'other_students' => $count];
                     continue;
                 }
-                $lower = $peers->filter(function ($row) use ($ownScore) {
-                    $total = max(0, (int) $row->total_questions);
-                    return $total > 0 && (((int) $row->correct_answers / $total) * 100) < $ownScore;
-                })->count();
+                $lower = $peers->filter(fn ($row) => $scoreForAttempt($row) < $ownScore)->count();
                 $percentiles[$examId][$scope] = [
                     'available' => true,
                     'percentile' => round(($lower / $count) * 100, 2),
