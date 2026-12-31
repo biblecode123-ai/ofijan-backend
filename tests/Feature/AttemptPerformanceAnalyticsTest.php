@@ -236,6 +236,43 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             ->assertJsonPath('data.comparison.overall.percentile', 0);
     }
 
+    public function test_frozen_answer_status_survives_missing_answer_rows(): void
+    {
+        $attempt = ExamAttempt::create([
+            'user_id' => $this->student->id,
+            'exam_id' => $this->exam->id,
+            'status' => 'completed',
+            'total_questions' => 3,
+            'start_time' => now()->subHour(),
+            'end_time' => now(),
+            'completed_at' => now(),
+        ]);
+
+        foreach (['correct', 'incorrect', 'skipped'] as $index => $status) {
+            DB::table('exam_attempt_question_snapshots')->insert([
+                'attempt_id' => $attempt->id,
+                'question_id' => 901001 + $index,
+                'question_order' => $index + 1,
+                'points' => 1,
+                'answer_status' => $status,
+                'snapshot_source' => 'at_attempt_start',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        // No student_answers rows are present: the snapshot remains authoritative.
+        $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/exams/attempts/'.$attempt->id.'/performance-detail')
+            ->assertOk()
+            ->assertJsonPath('data.summary.total', 3)
+            ->assertJsonPath('data.summary.correct', 1)
+            ->assertJsonPath('data.summary.incorrect', 1)
+            ->assertJsonPath('data.summary.skipped', 1)
+            ->assertJsonPath('data.summary.missed', 2)
+            ->assertJsonPath('data.summary.percent', 33.33);
+    }
+
     public function test_legacy_attempt_uses_saved_counters_and_marks_taxonomy_unavailable(): void
     {
         $attempt = ExamAttempt::create([
