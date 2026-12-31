@@ -237,7 +237,7 @@ class ExamAttemptController extends BaseController
 
         $attempts = ExamAttempt::where('user_id', $user->id)
             ->with([
-                'exam' => fn ($query) => $query->withCount('questions'),
+                'exam',
                 'exam.category',
                 'examMode',
             ])
@@ -444,6 +444,9 @@ class ExamAttemptController extends BaseController
             'status' => 'started',
             'attempt_status' => 'active',
             'total_questions' => $questionCount,
+            'original_exam_question_count' => (int) DB::table('exam_questions')
+                ->where('exam_id', $exam->id)
+                ->count(),
             'access_question_ids' => $accessQuestionIds,
             'time_taken' => 0,
         ]);
