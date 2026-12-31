@@ -10,12 +10,12 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 
-class GenerateWeeklyReportPdfJob implements ShouldQueue
+class GenerateWeeklyReportPdfJob implements ShouldQueue, ShouldBeUnique
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $tries = 3;
-    public int $timeout = 300;
+    public int $timeout = 300;\n    public int $uniqueFor = 86400;\n\n    public function uniqueId(): string\n    {\n        return (string) $this->reportId;\n    }
 
     public function __construct(public int $reportId) {}
 
