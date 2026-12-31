@@ -46,6 +46,7 @@ class AttemptQuestionTimeTrackingService
                     ->update([
                         'time_spent_seconds' => (int) $snapshot->time_spent_seconds + $credited,
                         'time_tracking_updated_at' => $now,
+                        'shown_at' => $snapshot->shown_at ?: $now,
                         'updated_at' => $now,
                     ]);
             } else {
