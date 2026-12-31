@@ -149,8 +149,10 @@ class WeeklyRecommendationEngine
             } elseif (isset(self::DIMENSIONS[$metric])) {
                 [$dimension] = self::DIMENSIONS[$metric];
                 $areaId = (int) $recommendation->area_id;
-                $row = collect($performance['breakdown'][$dimension] ?? [])
-                    ->firstWhere('id', $areaId);
+                $groups = collect($performance['breakdown'][$dimension] ?? []);
+                $row = in_array($dimension, ['bloom', 'difficulty'], true)
+                    ? $groups->firstWhere('label', data_get($recommendation->numbers_used, 'area_label'))
+                    : $groups->firstWhere('id', $areaId);
                 $score = $row['score'] ?? null;
             }
             if ($score !== null) {
