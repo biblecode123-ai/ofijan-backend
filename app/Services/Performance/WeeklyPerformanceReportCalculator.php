@@ -253,13 +253,14 @@ class WeeklyPerformanceReportCalculator
                 })
                 ->get(['a.user_id', 'a.correct_answers', 'a.total_questions', 'a.id', 'u.department_id', 'u.university_id']);
 
-            $own = $cohort->firstWhere('user_id', $studentId);
-            $ownTotal = max(0, (int) ($attempt->total_questions ?? 0));
-            $ownScore = $ownTotal > 0 ? ((int) ($attempt->correct_answers ?? 0) / $ownTotal) * 100 : null;
+            $ownExam = collect($examRows)->firstWhere('exam_id', (int) $examId);
+            $ownTotal = max(0, (int) ($ownExam['questions'] ?? $attempt->total_questions ?? 0));
+            $ownCorrect = max(0, (int) ($ownExam['correct'] ?? $attempt->correct_answers ?? 0));
+            $ownScore = $ownTotal > 0 ? ($ownCorrect / $ownTotal) * 100 : null;
             $percentiles[$examId] = [];
             foreach (['department', 'university', 'system'] as $scope) {
                 $peers = $cohort->filter(function ($row) use ($scope, $user, $studentId) {
-                    if ((int) $row->user_id === $studentId) return false;
+                    if ((int) $row->user_id === $studentId || (int) $row->total_questions <= 0) return false;
                     if ($scope === 'system') return true;
                     return $scope === 'department'
                         ? ($user && $user->department_id && (int) $row->department_id === (int) $user->department_id)
