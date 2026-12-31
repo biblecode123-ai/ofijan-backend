@@ -21,6 +21,7 @@ class ExamAttemptQuestionSnapshot extends Model
         'sub_topic_id',
         'bloom_level',
         'difficulty',
+        'answer_status',
         'snapshot_source',
     ];
 
