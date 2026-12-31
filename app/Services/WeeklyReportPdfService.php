@@ -10,7 +10,7 @@ class WeeklyReportPdfService
 {
     public function generate(StudentWeeklyReport $report): string
     {
-        $report->load(['student', 'questions']);
+        $report->load(['student', 'questions', 'recommendations.rule']);
         $report->forceFill(['pdf_status' => 'generating'])->save();
 
         $pdf = Pdf::loadView('pdf.weekly_report', [
