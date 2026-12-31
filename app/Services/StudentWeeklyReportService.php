@@ -80,6 +80,20 @@ class StudentWeeklyReportService
         $payload = $this->buildPayload($studentId, $periodStart, $periodEnd);
         $performance = app(WeeklyPerformanceReportCalculator::class)
             ->calculate($studentId, $periodStart, $periodEnd);
+        $startUtc = $periodStart->copy()->timezone($this->tz())->startOfDay()->utc();
+        $endUtc = $periodEnd->copy()->timezone($this->tz())->endOfDay()->utc();
+        $practice = app(ValidAnswers::class)->quizActivity($studentId, $startUtc, $endUtc);
+        $practiceAnswered = $practice->count();
+        $practiceCorrect = $practice->where('is_correct', true)->count();
+        $performance['practice_activity'] = [
+            'questions_answered' => $practiceAnswered,
+            'correct' => $practiceCorrect,
+            'incorrect' => $practiceAnswered - $practiceCorrect,
+            'accuracy' => $practiceAnswered > 0 ? round($practiceCorrect / $practiceAnswered * 100, 2) : null,
+            'recorded_answer_seconds' => (int) $practice->sum('time_taken_seconds'),
+            'percentile_included' => false,
+            'note' => 'Practice quiz activity is reported separately and is not included in formal exam scores or percentiles.',
+        ];
         $appendix = $performance['question_appendix'] ?? [];
         unset($performance['question_appendix']);
         $payload['performance_report'] = $performance;
