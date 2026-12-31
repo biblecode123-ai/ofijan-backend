@@ -225,6 +225,35 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             ->assertJsonPath('data.comparison.overall.percentile', 0);
     }
 
+    public function test_legacy_attempt_uses_saved_counters_and_marks_taxonomy_unavailable(): void
+    {
+        $attempt = ExamAttempt::create([
+            'user_id' => $this->student->id,
+            'exam_id' => $this->exam->id,
+            'status' => 'completed',
+            'total_questions' => 5,
+            'correct_answers' => 2,
+            'wrong_answers' => 1,
+            'skipped_answers' => 2,
+            'start_time' => now()->subHour(),
+            'end_time' => now(),
+            'completed_at' => now(),
+        ]);
+
+        $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/exams/attempts/'.$attempt->id.'/performance-detail')
+            ->assertOk()
+            ->assertJsonPath('data.summary.total', 5)
+            ->assertJsonPath('data.summary.answered', 3)
+            ->assertJsonPath('data.summary.correct', 2)
+            ->assertJsonPath('data.summary.incorrect', 1)
+            ->assertJsonPath('data.summary.skipped', 2)
+            ->assertJsonPath('data.summary.missed', 3)
+            ->assertJsonPath('data.historical_metadata_available', false)
+            ->assertJsonPath('data.curriculum_tree.0.name', 'Unclassified')
+            ->assertJsonPath('data.curriculum_tree.0.total', 5);
+    }
+
     public function test_student_cannot_view_another_students_attempt_analytics(): void
     {
         $otherStudent = User::create([
