@@ -131,7 +131,10 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             ->assertJsonPath('data.summary.skipped', 1)
             ->assertJsonPath('data.summary.missed', 2)
             ->assertJsonPath('data.summary.percent', 33.33)
-            ->assertJsonPath('data.curriculum_tree.0.total', 3);
+            ->assertJsonPath('data.curriculum_tree.0.total', 3)
+            ->assertJsonPath('data.curriculum_tree.0.children.0.total', 3)
+            ->assertJsonPath('data.curriculum_tree.0.children.0.children.0.total', 3)
+            ->assertJsonPath('data.curriculum_tree.0.children.0.children.0.children.0.total', 3);
     }
 
     public function test_comparison_uses_other_students_first_completed_attempt_and_marks_retakes(): void
