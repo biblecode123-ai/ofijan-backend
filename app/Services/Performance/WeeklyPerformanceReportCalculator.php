@@ -207,20 +207,19 @@ class WeeklyPerformanceReportCalculator
                                 });
                         });
                 })
-                ->get(['a.user_id', 'a.correct_answers', 'a.total_questions', 'a.id']);
+                ->get(['a.user_id', 'a.correct_answers', 'a.total_questions', 'a.id', 'u.department_id', 'u.university_id']);
 
             $own = $cohort->firstWhere('user_id', $studentId);
             $ownTotal = max(0, (int) ($attempt->total_questions ?? 0));
             $ownScore = $ownTotal > 0 ? ((int) ($attempt->correct_answers ?? 0) / $ownTotal) * 100 : null;
             $percentiles[$examId] = [];
             foreach (['department', 'university', 'system'] as $scope) {
-                $peers = $cohort->filter(function ($row) use ($scope, $user) {
-                    if ((int) $row->user_id === (int) ($user->id ?? 0)) return false;
+                $peers = $cohort->filter(function ($row) use ($scope, $user, $studentId) {
+                    if ((int) $row->user_id === $studentId) return false;
                     if ($scope === 'system') return true;
-                    $peer = DB::table('users')->where('id', $row->user_id)->first(['department_id', 'university_id']);
                     return $scope === 'department'
-                        ? ($user && $peer && $user->department_id && (int) $peer->department_id === (int) $user->department_id)
-                        : ($user && $peer && $user->university_id && (int) $peer->university_id === (int) $user->university_id);
+                        ? ($user && $user->department_id && (int) $row->department_id === (int) $user->department_id)
+                        : ($user && $user->university_id && (int) $row->university_id === (int) $user->university_id);
                 });
                 $count = $peers->count();
                 if ($count < 10 || $ownScore === null) {
@@ -242,10 +241,10 @@ class WeeklyPerformanceReportCalculator
         $weighted = [];
         foreach (['department', 'university', 'system'] as $scope) {
             $sum = $weight = 0;
-            foreach ($percentiles as $examScopes) {
+            foreach ($percentiles as $examId => $examScopes) {
                 $value = $examScopes[$scope]['percentile'] ?? null;
                 if ($value === null || ! is_numeric($value)) continue;
-                $exam = collect($examRows)->firstWhere('exam_id', array_search($examScopes, $percentiles, true));
+                $exam = collect($examRows)->firstWhere('exam_id', (int) $examId);
                 $w = (int) ($exam['questions'] ?? 0);
                 $sum += $value * $w;
                 $weight += $w;
