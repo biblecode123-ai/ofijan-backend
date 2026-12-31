@@ -104,6 +104,9 @@ class StudyQuizController extends Controller
         $recommendation = StudentRecommendation::query()
             ->where('student_id', auth()->id())
             ->findOrFail($recommendationId);
+        if ($recommendation->status === 'completed') {
+            return response()->json(['message' => 'This recommendation has already been completed.'], 409);
+        }
         $action = data_get($recommendation->numbers_used, 'action', []);
         $ids = collect($action['question_ids'] ?? [])->map(fn ($id) => (int) $id)->unique()->values();
 
