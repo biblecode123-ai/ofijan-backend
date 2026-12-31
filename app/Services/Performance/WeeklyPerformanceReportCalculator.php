@@ -296,6 +296,12 @@ class WeeklyPerformanceReportCalculator
                 : ['available' => false, 'label' => 'Not enough data'];
         }
 
+        $studySessionSeconds = DB::getSchemaBuilder()->hasTable('study_sessions')
+            ? (int) DB::table('study_sessions')->where('user_id', $studentId)
+                ->whereBetween('started_at', [$startUtc->toDateTimeString(), $endUtc->toDateTimeString()])
+                ->sum('active_seconds')
+            : 0;
+
         $previous = StudentWeeklyReport::query()->where('student_id', $studentId)
             ->where('period_start', $periodStart->copy()->subWeek()->toDateString())->first();
         $previousSummary = $previous?->payload['performance_report']['summary'] ?? null;
@@ -311,6 +317,8 @@ class WeeklyPerformanceReportCalculator
                 'unanswered' => $unanswered,
                 'score' => $totalShown > 0 ? round($correct / $totalShown * 100, 2) : null,
                 'active_seconds' => $activeSeconds,
+                'study_session_seconds' => $studySessionSeconds,
+                'total_study_seconds' => $activeSeconds + $studySessionSeconds,
                 'previous_week' => $previousSummary,
                 'change' => $previousSummary ? [
                     'questions_shown' => $totalShown - (int) ($previousSummary['questions_shown'] ?? 0),
