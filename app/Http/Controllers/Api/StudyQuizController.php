@@ -319,6 +319,18 @@ class StudyQuizController extends Controller
                 'status' => 'completed',
             ]);
 
+            if ($quiz->recommendation_id) {
+                StudentRecommendation::query()
+                    ->where('id', $quiz->recommendation_id)
+                    ->where('student_id', $quiz->student_id)
+                    ->where('status', '!=', 'completed')
+                    ->update([
+                        'status' => 'completed',
+                        'opened_at' => now(),
+                        'completed_at' => now(),
+                    ]);
+            }
+
             $task = StudyPlanTask::with('studyPlan')->find($quiz->study_plan_task_id);
             if ($task && $task->status !== 'completed') {
                 $task->update(['status' => 'completed']);
