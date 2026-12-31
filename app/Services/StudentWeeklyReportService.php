@@ -222,6 +222,36 @@ class StudentWeeklyReportService
         ];
     }
 
+
+    /**
+     * Queue one unique report job per active student and reporting week.
+     */
+    public function dispatchForAll(Carbon $periodStart, Carbon $periodEnd): int
+    {
+        $tz = $this->tz();
+        $startUtc = $periodStart->copy()->timezone($tz)->startOfDay()->utc();
+        $endUtc = $periodEnd->copy()->timezone($tz)->endOfDay()->utc();
+
+        $studentIds = app(ValidAnswers::class)->activeStudentIds($startUtc, $endUtc)
+            ->merge(\\App\\Models\\ExamAttempt::query()
+                ->where('status', 'completed')
+                ->whereRaw('COALESCE(completed_at, end_time, updated_at) BETWEEN ? AND ?', [
+                    $startUtc->toDateTimeString(), $endUtc->toDateTimeString(),
+                ])
+                ->distinct()->pluck('user_id'))
+            ->filter()->map(fn ($id) => (int) $id)->unique()->values();
+
+        foreach ($studentIds as $studentId) {
+            \\App\\Jobs\\GenerateStudentWeeklyReportJob::dispatch(
+                $studentId,
+                $periodStart->toDateString(),
+                $periodEnd->toDateString()
+            );
+        }
+
+        return $studentIds->count();
+    }
+
     /**
      * Generate reports for all students active in the period.
      */
