@@ -86,6 +86,17 @@ class ExamAttemptResource extends JsonResource
                     ];
                 });
             }),
+
+            // Compact aggregate for history lists. This avoids transferring
+            // every answer row for every attempt just to render summary counts.
+            'answer_summary' => $this->when(isset($this->answer_rows_count), function () {
+                return [
+                    'answer_data_available' => true,
+                    'correct' => (int) ($this->correct_answer_rows_count ?? 0),
+                    'incorrect' => (int) ($this->incorrect_answer_rows_count ?? 0),
+                    'answered' => (int) ($this->answered_answer_rows_count ?? 0),
+                ];
+            }),
             
             // Computed properties
             'accuracy_rate' => $this->when($this->total_questions > 0, 
