@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\StudentWeeklyReport;
+use App\Jobs\EvaluateWeeklyRecommendationsJob;
 use App\Services\StudentWeeklyReportService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
