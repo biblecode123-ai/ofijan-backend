@@ -122,6 +122,10 @@ class WeeklyRecommendationEngine
                 ]
             );
             if ($recommendation->wasRecentlyCreated) $created++;
+            if (($action['available'] ?? false) && ($action['type'] ?? null) === 'practice_set' && empty($action['url'])) {
+                $numbers['action']['url'] = '/student/recommendations/'.$recommendation->id.'/practice';
+                $recommendation->update(['numbers_used' => $numbers]);
+            }
         }
 
         return $created;
@@ -219,7 +223,7 @@ class WeeklyRecommendationEngine
                 default => null,
             };
             if (! $field) return ['type' => 'practice_set', 'available' => false, 'reason' => 'No question filter is available for this area.'];
-            $query->where($field, $candidate['area_id']);
+            $query->where($field, in_array($candidate['area_type'], ['bloom', 'difficulty'], true) ? $candidate['area_label'] : $candidate['area_id']);
 
             $seen = DB::table('student_answers as answer')
                 ->join('exam_attempts as attempt', 'attempt.id', '=', 'answer.attempt_id')
