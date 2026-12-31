@@ -125,8 +125,8 @@ class StudentPerformanceController extends BaseController
                 })
                 ->where('ea.user_id', $studentId)
                 ->whereNull('ea.deleted_at')
-                ->selectRaw("ea.id, COALESCE(e.exam_title, 'Practice exam') as exam_title, COALESCE(ec.category_name, 'Exam') as category, COALESCE(ea.completed_at, ea.end_time, ea.created_at) as activity_date, COUNT(sa.id) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
-                ->groupBy('ea.id', 'e.exam_title', 'ec.category_name', 'ea.completed_at', 'ea.end_time', 'ea.created_at')
+                ->selectRaw("ea.id, COALESCE(e.exam_title, 'Practice exam') as exam_title, COALESCE(ec.name, 'Exam') as category, COALESCE(ea.completed_at, ea.end_time, ea.created_at) as activity_date, COUNT(sa.id) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
+                ->groupBy('ea.id', 'e.exam_title', 'ec.name', 'ea.completed_at', 'ea.end_time', 'ea.created_at')
                 ->orderByRaw('COALESCE(ea.completed_at, ea.end_time, ea.created_at) DESC')
                 ->limit(10)->get();
 
