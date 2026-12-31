@@ -19,11 +19,21 @@ class ExamSubmissionService
     public function processSubmission(ExamAttempt $attempt, array $answers)
     {
         $result = DB::transaction(function () use ($attempt, $answers) {
-            // Get all questions for this exam via the pivot table
-            $examQuestionIds = DB::table('exam_questions')
-                ->where('exam_id', $attempt->exam_id)
+            // Prefer the immutable question set captured when this attempt
+            // started. Fall back to the live exam pivot only for legacy attempts.
+            $examQuestionIds = DB::table('exam_attempt_question_snapshots')
+                ->where('attempt_id', $attempt->id)
+                ->orderBy('question_order')
                 ->pluck('question_id')
+                ->map(fn ($id) => (int) $id)
                 ->toArray();
+
+            if (empty($examQuestionIds)) {
+                $examQuestionIds = DB::table('exam_questions')
+                    ->where('exam_id', $attempt->exam_id)
+                    ->pluck('question_id')
+                    ->toArray();
+            }
 
             // ACCESS: a capped attempt (non-Premium student on a Premium exam
             // in an eligible department) only covers the questions the student
@@ -40,6 +50,11 @@ class ExamSubmissionService
             }
 
             $totalQuestions = count($examQuestionIds);
+            $snapshotPoints = DB::table('exam_attempt_question_snapshots')
+                ->where('attempt_id', $attempt->id)
+                ->pluck('points', 'question_id')
+                ->mapWithKeys(fn ($points, $questionId) => [(int) $questionId => (int) $points])
+                ->all();
             $correctAnswers = 0;
             $wrongAnswers = 0;
             $skippedAnswers = 0;
@@ -63,7 +78,7 @@ class ExamSubmissionService
                 }
 
                 // Check if student skipped this question
-                $isSkipped = ! isset($answerData['selected_option_id']) && ! isset($answerData['answer_text']);
+                $isSkipped = $this->isSkippedAnswerData($answerData);
 
                 // Store the answer
                 $studentAnswer = $this->storeAnswer($attempt->id, $questionId, $answerData);
@@ -72,7 +87,11 @@ class ExamSubmissionService
                     // Evaluate the answer
                     $isCorrect = $studentAnswer->evaluate();
                     $studentAnswer->is_correct = $isCorrect;
-                    $studentAnswer->points = $studentAnswer->calculatePoints();
+                    $studentAnswer->points = $studentAnswer->calculatePoints(
+                        array_key_exists((int) $questionId, $snapshotPoints)
+                            ? $snapshotPoints[(int) $questionId]
+                            : null
+                    );
                     $studentAnswer->save();
 
                     // Update option statistics for MCQ questions
@@ -118,6 +137,9 @@ class ExamSubmissionService
                 'total_questions' => $totalQuestions,
             ];
         });
+
+        // The completed first-attempt cohort changed; discard its cached aggregate.
+        \Illuminate\Support\Facades\Cache::forget('performance:first-completed-cohort:'.$attempt->exam_id);
 
         // Dispatch event after transaction commits (for statistics engine)
         ExamSubmitted::dispatch($attempt->fresh(), $answers);
@@ -262,25 +284,28 @@ class ExamSubmissionService
         $skippedAnswers,
         $totalQuestions
     ) {
-        // Get the exam questions with their actual points via the pivot table
-        $examQuestionsData = DB::table('exam_questions')
-            ->where('exam_id', $attempt->exam_id)
-            ->get();
-
-        // ACCESS: a capped attempt's maximum is the subset it covers (see
-        // processSubmission) — never the whole exam.
-        $attemptAllowedIds = $attempt->access_question_ids;
-        if (! empty($attemptAllowedIds) && is_array($attemptAllowedIds)) {
-            $allowed = array_flip(array_map('intval', $attemptAllowedIds));
-            $examQuestionsData = $examQuestionsData->filter(
-                fn ($q) => isset($allowed[(int) $q->question_id])
-            )->values();
+        // Use the frozen point values for new attempts. Legacy attempts fall
+        // back to the exam pivot and access subset.
+        $snapshotCount = DB::table('exam_attempt_question_snapshots')
+            ->where('attempt_id', $attempt->id)
+            ->count();
+        if ($snapshotCount > 0) {
+            $maxPoints = (float) DB::table('exam_attempt_question_snapshots')
+                ->where('attempt_id', $attempt->id)
+                ->sum('points');
+        } else {
+            $examQuestionsData = DB::table('exam_questions')
+                ->where('exam_id', $attempt->exam_id)
+                ->get();
+            $attemptAllowedIds = $attempt->access_question_ids;
+            if (! empty($attemptAllowedIds) && is_array($attemptAllowedIds)) {
+                $allowed = array_flip(array_map('intval', $attemptAllowedIds));
+                $examQuestionsData = $examQuestionsData->filter(
+                    fn ($q) => isset($allowed[(int) $q->question_id])
+                )->values();
+            }
+            $maxPoints = $examQuestionsData->sum(fn ($q) => $q->points ?? 1);
         }
-
-        // Calculate maximum possible points based on each question's points value
-        $maxPoints = $examQuestionsData->sum(function ($q) {
-            return $q->points ?? 1;
-        });
 
         // Calculate percentage score
         $percentageScore = $maxPoints > 0
@@ -327,6 +352,24 @@ class ExamSubmissionService
         } else {
             return 'very difficult';
         }
+    }
+
+    /**
+     * Treat empty autosaves and blank text payloads as skipped, not incorrect.
+     */
+    private function isSkippedAnswerData(array $answerData): bool
+    {
+        if (! empty($answerData['selected_option_id'])) {
+            return false;
+        }
+
+        if (isset($answerData['selected_option']) && trim((string) $answerData['selected_option']) !== '') {
+            return false;
+        }
+
+        $text = trim((string) ($answerData['answer_text'] ?? ''));
+
+        return $text === '' || in_array($text, ['[]', '{}', 'null'], true);
     }
 
     /**

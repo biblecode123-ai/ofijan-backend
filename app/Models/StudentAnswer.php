@@ -252,14 +252,18 @@ class StudentAnswer extends Model
      *
      * @return int
      */
-    public function calculatePoints()
+    public function calculatePoints(?int $maxPointsOverride = null)
     {
-        // Points are stored in the exam_questions pivot table
-        $examQuestion = ExamQuestion::where('exam_id', $this->attempt->exam_id)
-            ->where('question_id', $this->question_id)
-            ->first();
-
-        $maxPoints = $examQuestion ? $examQuestion->points : 1;
+        // New attempts use the point value frozen at attempt start. Older
+        // attempts retain the legacy exam_questions pivot fallback.
+        if ($maxPointsOverride !== null) {
+            $maxPoints = max(1, $maxPointsOverride);
+        } else {
+            $examQuestion = ExamQuestion::where('exam_id', $this->attempt->exam_id)
+                ->where('question_id', $this->question_id)
+                ->first();
+            $maxPoints = $examQuestion ? $examQuestion->points : 1;
+        }
 
         // Handle partial credit for matching questions
         if ($this->question && $this->question->question_type === 'matching') {

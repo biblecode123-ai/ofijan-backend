@@ -172,6 +172,11 @@ class ExamAttempt extends Model
         return $this->hasMany(StudentAnswer::class, 'attempt_id');
     }
 
+    public function questionSnapshots()
+    {
+        return $this->hasMany(ExamAttemptQuestionSnapshot::class, 'attempt_id');
+    }
+
     public function events(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(\App\Models\ExamAttemptEvent::class, 'attempt_id');
