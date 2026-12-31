@@ -39,6 +39,7 @@ class GenerateStudentWeeklyReportJob implements ShouldQueue, ShouldBeUnique
         );
 
         GenerateWeeklyReportPdfJob::dispatch($report->id);
+        EvaluateWeeklyRecommendationsJob::dispatch($report->id);
     }
 
     public function failed(\Throwable $exception): void
