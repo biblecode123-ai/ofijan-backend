@@ -45,7 +45,7 @@ class AttemptQuestionSnapshotService
             : QuestionRevision::query()->whereIn('id', $revisionIds)->get()->keyBy('id');
 
         $hasRevisionColumn = Schema::hasColumn('questions', 'current_revision_id');
-        $rows = [];
+        $rows = [];\n        $revisionService = app(QuestionRevisionService::class);
         foreach ($pivotRows as $pivot) {
             $questionId = (int) $pivot->question_id;
             $question = $questions->get($questionId);
@@ -74,7 +74,7 @@ class AttemptQuestionSnapshotService
                 'sub_topic_id' => $curriculum['sub_topic_id'] ?? $question->sub_topic_id,
                 'bloom_level' => $revisionSnapshot['bloom_level'] ?? $question->bloom_level,
                 'difficulty' => $this->difficultyAtAttempt($revisionSnapshot, $question, $hasQuestionStats),
-                'snapshot_source' => $revision ? 'question_revision' : 'at_attempt_start',
+                'snapshot_source' => $revision ? 'question_revision' : 'at_attempt_start',\n                'content_snapshot' => Crypt::encryptString(json_encode($contentSnapshot, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)),\n                'shown_at' => now(),\n                'time_spent_seconds' => 0,\n                'time_tracking_updated_at' => null,
                 'created_at' => now(),
                 'updated_at' => now(),
             ];
