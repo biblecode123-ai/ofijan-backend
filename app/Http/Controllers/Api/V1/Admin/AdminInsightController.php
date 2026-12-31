@@ -56,6 +56,8 @@ class AdminInsightController extends BaseController
             'sent' => StudentWeeklyReport::where('delivery_status', 'sent')->count(),
             'failed' => StudentWeeklyReport::where('delivery_status', 'failed')->count(),
             'skipped' => StudentWeeklyReport::where('delivery_status', 'skipped')->count(),
+            'generation_queued' => StudentWeeklyReport::where('generation_status', 'queued')->count(),
+            'generation_generating' => StudentWeeklyReport::where('generation_status', 'generating')->count(),
             'generation_failed' => StudentWeeklyReport::where('generation_status', 'failed')->count(),
             'pdf_pending' => StudentWeeklyReport::whereIn('pdf_status', ['pending', 'generating'])->count(),
             'pdf_failed' => StudentWeeklyReport::where('pdf_status', 'failed')->count(),
