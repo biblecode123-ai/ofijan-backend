@@ -124,6 +124,80 @@ class WeeklyPerformanceReportCalculatorTest extends TestCase
         $this->assertFalse($report['percentiles']['weekly_weighted']['system']['available']);
     }
 
+
+    public function test_no_activity_returns_a_new_empty_report_payload(): void
+    {
+        $student = User::factory()->create();
+
+        $report = app(WeeklyPerformanceReportCalculator::class)->calculate(
+            $student->id,
+            Carbon::now('Africa/Addis_Ababa')->startOfWeek(Carbon::MONDAY),
+            Carbon::now('Africa/Addis_Ababa')->endOfWeek(Carbon::SUNDAY)
+        );
+
+        $this->assertSame(0, $report['summary']['exams_attempted']);
+        $this->assertSame(0, $report['summary']['questions_shown']);
+        $this->assertNull($report['summary']['score']);
+        $this->assertSame('New', $report['summary']['change']['label']);
+        $this->assertSame([], $report['question_appendix']);
+    }
+
+    public function test_system_percentile_is_available_with_exactly_ten_other_first_attempt_students(): void
+    {
+        $student = User::factory()->create();
+        $category = ExamCategory::firstOrCreate(
+            ['slug' => 'weekly-percentile-test'],
+            ['name' => 'Weekly Percentile Test', 'is_real_exam' => true]
+        );
+        $exam = Exam::create([
+            'exam_title' => 'Percentile Test Exam',
+            'category_id' => $category->id,
+            'created_by' => $student->id,
+            'total_time' => 60,
+            'is_active' => true,
+        ]);
+
+        ExamAttempt::create([
+            'user_id' => $student->id,
+            'exam_id' => $exam->id,
+            'status' => 'completed',
+            'total_questions' => 10,
+            'correct_answers' => 5,
+            'wrong_answers' => 5,
+            'skipped_answers' => 0,
+            'start_time' => now()->subDays(3),
+            'end_time' => now()->subDays(3)->addHour(),
+            'completed_at' => now()->subDays(3)->addHour(),
+        ]);
+
+        for ($index = 0; $index < 10; $index++) {
+            $peer = User::factory()->create();
+            ExamAttempt::create([
+                'user_id' => $peer->id,
+                'exam_id' => $exam->id,
+                'status' => 'completed',
+                'total_questions' => 10,
+                'correct_answers' => 4,
+                'wrong_answers' => 6,
+                'skipped_answers' => 0,
+                'start_time' => now()->subDays(3),
+                'end_time' => now()->subDays(3)->addHour(),
+                'completed_at' => now()->subDays(3)->addHour(),
+            ]);
+        }
+
+        $report = app(WeeklyPerformanceReportCalculator::class)->calculate(
+            $student->id,
+            Carbon::now('Africa/Addis_Ababa')->startOfWeek(Carbon::MONDAY),
+            Carbon::now('Africa/Addis_Ababa')->endOfWeek(Carbon::SUNDAY)
+        );
+
+        $percentile = $report['percentiles']['by_exam'][$exam->id]['system'];
+        $this->assertTrue($percentile['available']);
+        $this->assertSame(10, $percentile['other_students']);
+        $this->assertSame(100.0, $percentile['percentile']);
+    }
+
     public function test_does_not_count_unseen_questions_from_a_frozen_question_set(): void
     {
         $student = User::factory()->create();
