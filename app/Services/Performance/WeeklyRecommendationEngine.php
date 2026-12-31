@@ -292,7 +292,11 @@ class WeeklyRecommendationEngine
                 ->join('exam_attempts as attempt', 'attempt.id', '=', 'answer.attempt_id')
                 ->where('attempt.user_id', $studentId)
                 ->whereNull('answer.deleted_at')
-                ->select('answer.question_id');
+                ->select('answer.question_id')
+                ->union(DB::table('study_quiz_answers as study_answer')
+                    ->join('study_quizzes as study_quiz', 'study_quiz.id', '=', 'study_answer.study_quiz_id')
+                    ->where('study_quiz.student_id', $studentId)
+                    ->select('study_answer.question_id'));
 
             $unseenIds = (clone $query)->whereNotIn('id', $seen)->inRandomOrder()->limit(15)->pluck('id')->map(fn ($id) => (int) $id);
             $ids = $unseenIds;
