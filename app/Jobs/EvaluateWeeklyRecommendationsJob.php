@@ -30,5 +30,6 @@ class EvaluateWeeklyRecommendationsJob implements ShouldQueue, ShouldBeUnique
     {
         $report = StudentWeeklyReport::query()->findOrFail($this->reportId);
         $engine->evaluate($report);
+        GenerateWeeklyReportPdfJob::dispatch($report->id);
     }
 }
