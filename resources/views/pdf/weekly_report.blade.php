@@ -45,7 +45,7 @@ th { background:#f3f1fb; }
 
 @if(!empty($performance['practice_activity']))
 <h3>Practice quiz activity (reported separately)</h3>
-<p>{{ $performance['practice_activity']['questions_answered'] ?? 0 }} answered · {{ $performance['practice_activity']['correct'] ?? 0 }} correct · {{ $performance['practice_activity']['incorrect'] ?? 0 }} incorrect · {{ $performance['practice_activity']['accuracy'] === null ? '—' : $performance['practice_activity']['accuracy'].'%' }} accuracy</p>
+<p>{{ $performance['practice_activity']['questions_answered'] ?? 0 }} answered · {{ $performance['practice_activity']['correct'] ?? 0 }} correct · {{ $performance['practice_activity']['incorrect'] ?? 0 }} incorrect · {{ $performance['practice_activity']['accuracy'] === null ? '—' : $performance['practice_activity']['accuracy'].'%' }} accuracy · {{ gmdate('H:i:s', (int)($performance['practice_activity']['recorded_answer_seconds'] ?? 0)) }} recorded answer time</p>
 @endif
 
 <h2>2. Percentile comparison</h2>
