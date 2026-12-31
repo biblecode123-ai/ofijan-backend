@@ -83,7 +83,23 @@ Not enough data
 @forelse(($performance['weakest_chapters'] ?? []) as $chapter)
 <p>{{ $chapter['label'] }} — {{ $chapter['score'] }}% across {{ $chapter['total'] }} questions.</p>
 @empty<p>No chapter has at least five recorded questions this week.</p>@endforelse
-<p class="muted">Short-note links and next-week practice recommendations appear in the app when published content is available.</p>
+<h3>Recommended next steps</h3>
+@forelse($report->recommendations as $recommendation)
+@php($action = data_get($recommendation->numbers_used, 'action', []))
+<div class="question">
+<strong>{{ data_get($recommendation->numbers_used, 'area_label', $recommendation->area_type) }}</strong>
+<p>{{ data_get($recommendation->rule->message_templates, 'en', data_get($recommendation->rule->message_templates, 'am', $recommendation->rule->name)) }}</p>
+@if(!empty($action['available']) && ($action['type'] ?? null) === 'short_note')
+<p>Read published short note: {{ $action['title'] ?? 'Open short note' }}</p>
+@elseif(!empty($action['available']) && ($action['type'] ?? null) === 'practice_set')
+<p>Next practice: 15 questions · {{ $action['unseen_count'] ?? 0 }} unseen questions prioritized.</p>
+@else
+<p class="muted">No published action content is currently available for this area.</p>
+@endif
+</div>
+@empty
+<p>No active recommendation rule matched this week's data.</p>
+@endforelse
 
 <div class="page-break"></div>
 <h2>Appendix: question-level results</h2>
