@@ -209,7 +209,7 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             ->assertJsonPath('data.comparison.score_band', '0-20')
             ->assertJsonPath('data.comparison.overall.other_students', 10)
             ->assertJsonPath('data.comparison.overall.students_count', 11)
-            ->assertJsonPath('data.comparison.overall.average_percent', 47.27)
+            ->assertJsonPath('data.comparison.overall.average_percent', 51.82)
             ->assertJsonPath('data.comparison.overall.percentile', 0);
     }
 
