@@ -214,20 +214,14 @@ class WeeklyPerformanceReportCalculator
                 ->join('users as u', 'u.id', '=', 'a.user_id')
                 ->where('a.exam_id', $examId)
                 ->where('a.status', 'completed')
-                ->whereNotNull('a.completed_at')
+                ->whereRaw('COALESCE(a.completed_at, a.end_time, a.updated_at) IS NOT NULL')
                 ->whereNotExists(function ($query) {
                     $query->selectRaw('1')->from('exam_attempts as earlier')
                         ->whereColumn('earlier.user_id', 'a.user_id')
                         ->whereColumn('earlier.exam_id', 'a.exam_id')
                         ->where('earlier.status', 'completed')
-                        ->whereNotNull('earlier.completed_at')
-                        ->where(function ($q) {
-                            $q->whereColumn('earlier.completed_at', '<', 'a.completed_at')
-                                ->orWhere(function ($same) {
-                                    $same->whereColumn('earlier.completed_at', '=', 'a.completed_at')
-                                        ->whereColumn('earlier.id', '<', 'a.id');
-                                });
-                        });
+                        ->whereRaw('COALESCE(earlier.completed_at, earlier.end_time, earlier.updated_at) IS NOT NULL')
+                        ->whereRaw('(COALESCE(earlier.completed_at, earlier.end_time, earlier.updated_at) < COALESCE(a.completed_at, a.end_time, a.updated_at) OR (COALESCE(earlier.completed_at, earlier.end_time, earlier.updated_at) = COALESCE(a.completed_at, a.end_time, a.updated_at) AND earlier.id < a.id))');
                 })
                 ->get(['a.user_id', 'a.correct_answers', 'a.total_questions', 'a.id', 'u.department_id', 'u.university_id']);
 
