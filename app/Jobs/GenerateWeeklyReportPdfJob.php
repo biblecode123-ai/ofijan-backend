@@ -24,7 +24,9 @@ class GenerateWeeklyReportPdfJob implements ShouldQueue, ShouldBeUnique
         return (string) $this->reportId;
     }
 
-    public function __construct(public int $reportId) {}
+    public function __construct(public int $reportId)
+    {
+    }
 
     public function handle(WeeklyReportPdfService $pdf): void
     {
