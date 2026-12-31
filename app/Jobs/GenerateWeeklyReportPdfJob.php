@@ -5,8 +5,8 @@ namespace App\Jobs;
 use App\Models\StudentWeeklyReport;
 use App\Services\WeeklyReportPdfService;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
@@ -24,7 +24,9 @@ class GenerateWeeklyReportPdfJob implements ShouldQueue, ShouldBeUnique
         return (string) $this->reportId;
     }
 
-    public function __construct(public int $reportId) {}
+    public function __construct(public int $reportId)
+    {
+    }
 
     public function handle(WeeklyReportPdfService $pdf): void
     {
