@@ -87,12 +87,7 @@ class AttemptPerformanceAnalyticsService
         foreach ($snapshots as $snapshot) {
             $questionId = (int) $snapshot->question_id;
             $answer = $latestAnswers[$questionId] ?? null;
-            $isAnswered = $answer && (
-                ! empty($answer->selected_option_id)
-                || trim((string) ($answer->selected_option ?? '')) !== ''
-                || $this->hasAnswerText($answer->answer_text ?? null)
-            );
-            $status = ! $isAnswered ? 'skipped' : ((bool) $answer->is_correct ? 'correct' : 'incorrect');
+            $status = AttemptPerformanceMath::answerStatus($answer);
 
             if ($status === 'correct') $correct++;
             elseif ($status === 'incorrect') $incorrect++;
@@ -142,7 +137,7 @@ class AttemptPerformanceAnalyticsService
         }
 
         $answered = $correct + $incorrect;
-        $percent = $total > 0 ? round(($correct / $total) * 100, 2) : 0.0;
+        $percent = AttemptPerformanceMath::percent($correct, $total);
         $missed = $incorrect + $skipped;
 
         $chapterIds = collect($missedSubtopics)->pluck('chapter_id')->filter()->unique()->values();
@@ -273,8 +268,8 @@ class AttemptPerformanceAnalyticsService
             ->where('id', '<', $attempt->id)
             ->exists();
 
-        $available = $others->count() >= 10;
-        $universityAvailable = $universityOthers->count() >= 10;
+        $available = AttemptPerformanceMath::comparisonAvailable($others->count());
+        $universityAvailable = AttemptPerformanceMath::comparisonAvailable($universityOthers->count());
         $lower = $available ? $others->where('score', '<', $studentPercent)->count() : null;
 
         return [
@@ -285,7 +280,7 @@ class AttemptPerformanceAnalyticsService
                 'other_students' => $others->count(),
                 'average_percent' => round(collect($cohort)->avg('score'), 2),
                 'students_scored_higher_than' => $lower,
-                'percentile' => round(($lower / $others->count()) * 100, 2),
+                'percentile' => AttemptPerformanceMath::percentile($lower, $others->count()),
             ] : [
                 'available' => false,
                 'message' => 'Comparison is hidden until at least 10 other students have completed this exam.',
@@ -303,11 +298,7 @@ class AttemptPerformanceAnalyticsService
 
     private function scoreBand(float $score): string
     {
-        if ($score <= 20) return '0-20';
-        if ($score <= 40) return '21-40';
-        if ($score <= 60) return '41-60';
-        if ($score <= 80) return '61-80';
-        return '81-100';
+        return AttemptPerformanceMath::scoreBand($score);
     }
 
     private function hasAnswerText($value): bool
