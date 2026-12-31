@@ -52,12 +52,41 @@ class LearningGapEngineTest extends TestCase
         $this->assertNotNull($result['gaps'][0]['practice']['confirmation_accuracy_percentage']);
     }
 
-    private function event(int $id, int $questionId, bool $correct, string $date): object
+    public function test_retries_of_the_same_question_revision_do_not_inflate_detection_sample(): void
+    {
+        $events = collect([
+            $this->event(1, 1, false, '2026-01-01'),
+            $this->event(2, 1, false, '2026-01-02'),
+            $this->event(3, 2, false, '2026-01-03'),
+            $this->event(4, 3, false, '2026-01-04'),
+            $this->event(5, 4, false, '2026-01-05'),
+        ]);
+
+        $result = app(LearningGapEngine::class)->build($events, $this->questions(6));
+        $this->assertSame(0, $result['gap_count']);
+    }
+
+    public function test_a_new_question_revision_can_supply_distinct_evidence(): void
+    {
+        $events = collect([
+            $this->event(1, 1, false, '2026-01-01', 1),
+            $this->event(2, 1, false, '2026-01-02', 2),
+            $this->event(3, 2, false, '2026-01-03'),
+            $this->event(4, 3, false, '2026-01-04'),
+            $this->event(5, 4, false, '2026-01-05'),
+        ]);
+
+        $result = app(LearningGapEngine::class)->build($events, $this->questions(6));
+        $this->assertSame(1, $result['gap_count']);
+        $this->assertSame(5, $result['gaps'][0]['evidence']['detection_questions']);
+    }
+
+    private function event(int $id, int $questionId, bool $correct, string $date, int $revision = 1): object
     {
         return (object) [
             'id' => $id,
             'question_id' => $questionId,
-            'question_revision_id' => 1,
+            'question_revision_id' => $revision,
             'topic_id' => 7,
             'sub_topic_id' => null,
             'is_correct' => $correct,
