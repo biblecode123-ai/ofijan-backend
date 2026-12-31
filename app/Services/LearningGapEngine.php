@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use Carbon\\Carbon;
-use Illuminate\\Support\\Collection;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * Derives a cautious learning-gap lifecycle from a student's graded answer
