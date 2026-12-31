@@ -210,7 +210,9 @@ class WeeklyPerformanceReportCalculator
             $ids = collect($breakdown[$dimension] ?? [])->keys()
                 ->filter(fn ($id) => is_numeric($id))->map(fn ($id) => (int) $id)->values();
             if ($ids->isEmpty()) continue;
-            $labels = DB::table($table)->whereIn('id', $ids)->pluck($column, 'id');
+            $labels = $dimension === 'subtopic'
+                ? DB::table($table)->whereIn('id', $ids)->select('id')->selectRaw('COALESCE(NULLIF(name, ""), title) as label')->pluck('label', 'id')
+                : DB::table($table)->whereIn('id', $ids)->pluck($column, 'id');
             foreach ($breakdown[$dimension] as $key => &$row) {
                 if (is_numeric($key) && $labels->has((int) $key)) {
                     $row['label'] = (string) $labels->get((int) $key);
