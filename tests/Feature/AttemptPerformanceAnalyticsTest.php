@@ -89,6 +89,12 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             ->assertJsonPath('data.summary.missed', 3)
             ->assertJsonPath('data.summary.percent', 0)
             ->assertJsonPath('data.historical_metadata_available', true);
+
+        $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/exam-attempts?per_page=10')
+            ->assertOk()
+            ->assertJsonPath('data.0.exam.original_question_count', 100)
+            ->assertJsonPath('data.0.total_questions', 3);
     }
 
     public function test_attempt_detail_separates_correct_incorrect_and_skipped_answers(): void
