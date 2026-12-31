@@ -186,7 +186,7 @@ class StudentInsightController extends BaseController
             'active' => ['required', 'boolean'],
         ]);
 
-        $credited = app(\\App\\Services\\Performance\\AttemptQuestionTimeTrackingService::class)
+        $credited = app(\App\Services\Performance\AttemptQuestionTimeTrackingService::class)
             ->record($this->studentId($request), $attemptId, $questionId, (bool) $data['active']);
 
         return $this->successResponse([
