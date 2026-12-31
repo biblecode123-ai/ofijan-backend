@@ -70,7 +70,7 @@ class StudentQuestionBankController extends BaseController
                         $this->applyLegacyDepartmentScope($legacy, $departmentId);
                     });
                 });
-                $courseIdExpression = 'COALESCE(q.course_id, department_mapping.course_id)';
+                $courseIdExpression = 'COALESCE(department_mapping.course_id, q.course_id)';
             } else {
                 $this->applyLegacyDepartmentScope($questions, $departmentId);
                 $courseIdExpression = 'q.course_id';
