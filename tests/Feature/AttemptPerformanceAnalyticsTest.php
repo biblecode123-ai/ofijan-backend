@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Exam;
 use App\Models\ExamAttempt;
+use App\Models\ExamCategory;
 use App\Models\Question;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,8 +31,14 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             'role' => 'student',
         ]);
 
+        $category = ExamCategory::firstOrCreate(
+            ['slug' => 'performance-test'],
+            ['category_name' => 'Performance Test', 'is_real_exam' => false]
+        );
+
         $this->exam = Exam::create([
             'exam_title' => 'Attempt Analytics Test',
+            'category_id' => $category->id,
             'total_time' => 60,
             'is_active' => true,
         ]);
