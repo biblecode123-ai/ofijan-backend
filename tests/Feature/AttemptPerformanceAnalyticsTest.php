@@ -39,6 +39,7 @@ class AttemptPerformanceAnalyticsTest extends TestCase
         $this->exam = Exam::create([
             'exam_title' => 'Attempt Analytics Test',
             'category_id' => $category->id,
+            'created_by' => $this->student->id,
             'total_time' => 60,
             'is_active' => true,
         ]);
