@@ -73,14 +73,49 @@ class StudentWeeklyReportService
         }
 
         $payload = $this->buildPayload($studentId, $periodStart, $periodEnd);
+        $performance = app(\\App\\Services\\Performance\\WeeklyPerformanceReportCalculator::class)
+            ->calculate($studentId, $periodStart, $periodEnd);
+        $payload['performance_report'] = $performance;
 
-        return StudentWeeklyReport::create([
-            'student_id' => $studentId,
-            'period_start' => $periodStart->toDateString(),
-            'period_end' => $periodEnd->toDateString(),
-            'payload' => $payload,
-            'generated_at' => now(),
-        ]);
+        return \\Illuminate\\Support\\Facades\\DB::transaction(function () use ($studentId, $periodStart, $periodEnd, $payload, $performance) {
+            $report = StudentWeeklyReport::query()
+                ->where('student_id', $studentId)
+                ->where('period_start', $periodStart->toDateString())
+                ->lockForUpdate()
+                ->first();
+
+            if ($report) {
+                return $report;
+            }
+
+            $report = StudentWeeklyReport::create([
+                'student_id' => $studentId,
+                'period_start' => $periodStart->toDateString(),
+                'period_end' => $periodEnd->toDateString(),
+                'payload' => $payload,
+                'generated_at' => now(),
+                'generation_status' => 'completed',
+                'pdf_status' => 'pending',
+                'calculation_version' => 'weekly-performance-v1',
+            ]);
+
+            foreach ($performance['question_appendix'] as $row) {
+                \\App\\Models\\StudentWeeklyReportQuestion::create([
+                    'weekly_report_id' => $report->id,
+                    'attempt_id' => $row['attempt_id'],
+                    'question_id' => $row['question_id'],
+                    'question_order' => $row['question_order'],
+                    'exam_name' => $row['exam_name'],
+                    'attempted_at' => $row['attempted_at'],
+                    'result' => $row['result'],
+                    'time_spent_seconds' => $row['time_spent_seconds'],
+                    'tags' => $row['tags'],
+                    'question_snapshot' => ['question_text' => $row['question_text']],
+                ]);
+            }
+
+            return $report;
+        });
     }
 
     protected function buildPayload(int $studentId, Carbon $periodStart, Carbon $periodEnd): array
