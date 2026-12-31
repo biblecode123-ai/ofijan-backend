@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Services\Performance;
+
+use App\Models\ExamAttempt;
+use App\Models\Question;
+use App\Models\QuestionRevision;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+class AttemptQuestionSnapshotService
+{
+    /**
+     * Freeze the full accessible question set and its taxonomy at attempt start.
+     * Existing snapshots are never overwritten.
+     */
+    public function captureForAttempt(ExamAttempt $attempt): int
+    {
+        $allowedIds = $attempt->access_question_ids;
+        $query = DB::table('exam_questions')
+            ->where('exam_id', $attempt->exam_id)
+            ->orderBy('order_number')
+            ->orderBy('question_id');
+
+        if (is_array($allowedIds) && count($allowedIds) > 0) {
+            $query->whereIn('question_id', array_map('intval', $allowedIds));
+        }
+
+        $pivotRows = $query->get(['question_id', 'order_number', 'points']);
+        if ($pivotRows->isEmpty()) {
+            return 0;
+        }
+
+        $questionIds = $pivotRows->pluck('question_id')->map(fn ($id) => (int) $id)->all();
+        $questions = Question::query()->whereIn('id', $questionIds)->get()->keyBy('id');
+
+        $revisionIds = $questions->pluck('current_revision_id')->filter()->unique()->values();
+        $revisions = $revisionIds->isEmpty()
+            ? collect()
+            : QuestionRevision::query()->whereIn('id', $revisionIds)->get()->keyBy('id');
+
+        $rows = [];
+        foreach ($pivotRows as $pivot) {
+            $questionId = (int) $pivot->question_id;
+            $question = $questions->get($questionId);
+            if (! $question) {
+                continue;
+            }
+
+            $revisionId = Schema::hasColumn('questions', 'current_revision_id')
+                ? ($question->current_revision_id ? (int) $question->current_revision_id : null)
+                : null;
+            $revision = $revisionId ? $revisions->get($revisionId) : null;
+            $revisionSnapshot = $revision?->snapshot ?? [];
+            $curriculum = is_array($revisionSnapshot['curriculum'] ?? null)
+                ? $revisionSnapshot['curriculum']
+                : [];
+
+            $rows[] = [
+                'attempt_id' => (int) $attempt->id,
+                'question_id' => $questionId,
+                'question_revision_id' => $revisionId,
+                'question_order' => $pivot->order_number !== null ? (int) $pivot->order_number : null,
+                'points' => max(1, (int) ($pivot->points ?? $question->points ?? 1)),
+                'course_id' => $curriculum['course_id'] ?? $question->course_id,
+                'chapter_id' => $curriculum['chapter_id'] ?? $question->chapter_id,
+                'topic_id' => $curriculum['topic_id'] ?? $question->topic_id,
+                'sub_topic_id' => $curriculum['sub_topic_id'] ?? $question->sub_topic_id,
+                'bloom_level' => $revisionSnapshot['bloom_level'] ?? $question->bloom_level,
+                'difficulty' => $revisionSnapshot['difficulty'] ?? $question->difficulty,
+                'snapshot_source' => $revision ? 'question_revision' : 'at_attempt_start',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+
+        foreach (array_chunk($rows, 500) as $chunk) {
+            DB::table('exam_attempt_question_snapshots')->insertOrIgnore($chunk);
+        }
+
+        return count($rows);
+    }
+}
