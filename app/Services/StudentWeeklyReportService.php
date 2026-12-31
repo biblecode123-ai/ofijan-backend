@@ -73,8 +73,11 @@ class StudentWeeklyReportService
             ->where('student_id', $studentId)
             ->where('period_start', $periodStart->toDateString())
             ->first();
-        if ($existing) {
+        if ($existing && $existing->generation_status === 'completed') {
             return $existing;
+        }
+        if ($existing) {
+            $existing->update(['generation_status' => 'generating', 'generation_error' => null]);
         }
 
         $payload = $this->buildPayload($studentId, $periodStart, $periodEnd);
@@ -83,17 +86,31 @@ class StudentWeeklyReportService
         $startUtc = $periodStart->copy()->timezone($this->tz())->startOfDay()->utc();
         $endUtc = $periodEnd->copy()->timezone($this->tz())->endOfDay()->utc();
         $practice = app(ValidAnswers::class)->quizActivity($studentId, $startUtc, $endUtc);
-        $practiceAnswered = $practice->count();
-        $practiceCorrect = $practice->where('is_correct', true)->count();
+        $studyQuizAnswers = DB::table('study_quiz_answers as answer')
+            ->join('study_quizzes as quiz', 'quiz.id', '=', 'answer.study_quiz_id')
+            ->where('quiz.student_id', $studentId)
+            ->whereBetween('answer.created_at', [$startUtc->toDateTimeString(), $endUtc->toDateTimeString()])
+            ->get(['answer.is_correct', 'answer.time_taken_seconds']);
+        $standaloneAnswered = $practice->count();
+        $studyPlanAnswered = $studyQuizAnswers->count();
+        $practiceAnswered = $standaloneAnswered + $studyPlanAnswered;
+        $practiceCorrect = $practice->where('is_correct', true)->count()
+            + $studyQuizAnswers->where('is_correct', true)->count();
         $performance['practice_activity'] = [
             'questions_answered' => $practiceAnswered,
             'correct' => $practiceCorrect,
             'incorrect' => $practiceAnswered - $practiceCorrect,
             'accuracy' => $practiceAnswered > 0 ? round($practiceCorrect / $practiceAnswered * 100, 2) : null,
-            'recorded_answer_seconds' => (int) $practice->sum('time_taken_seconds'),
+            'standalone_quiz_questions_answered' => $standaloneAnswered,
+            'study_plan_quiz_questions_answered' => $studyPlanAnswered,
+            'recorded_answer_seconds' => (int) $practice->sum('time_taken_seconds') + (int) $studyQuizAnswers->sum('time_taken_seconds'),
             'percentile_included' => false,
-            'note' => 'Practice quiz activity is reported separately and is not included in formal exam scores or percentiles.',
+            'note' => 'Standalone and study-plan quiz activity is reported separately and is not included in formal exam scores or percentiles.',
         ];
+        $performance['summary']['practice_answer_seconds'] = $performance['practice_activity']['recorded_answer_seconds'];
+        $performance['summary']['total_study_seconds'] = (int) ($performance['summary']['active_seconds'] ?? 0)
+            + (int) ($performance['summary']['study_session_seconds'] ?? 0)
+            + (int) $performance['practice_activity']['recorded_answer_seconds'];
         $appendix = $performance['question_appendix'] ?? [];
         unset($performance['question_appendix']);
         $payload['performance_report'] = $performance;
@@ -105,20 +122,27 @@ class StudentWeeklyReportService
                 ->lockForUpdate()
                 ->first();
 
-            if ($report) {
-                return $report;
-            }
-
-            $report = StudentWeeklyReport::create([
-                'student_id' => $studentId,
-                'period_start' => $periodStart->toDateString(),
+            $attributes = [
                 'period_end' => $periodEnd->toDateString(),
                 'payload' => $payload,
                 'generated_at' => now(),
                 'generation_status' => 'completed',
+                'generation_error' => null,
+                'pdf_path' => null,
                 'pdf_status' => 'pending',
+                'pdf_generated_at' => null,
                 'calculation_version' => 'weekly-performance-v1',
-            ]);
+            ];
+
+            if ($report) {
+                $report->update($attributes);
+                $report->questions()->delete();
+            } else {
+                $report = StudentWeeklyReport::create(array_merge($attributes, [
+                    'student_id' => $studentId,
+                    'period_start' => $periodStart->toDateString(),
+                ]));
+            }
 
             foreach ($appendix as $row) {
                 StudentWeeklyReportQuestion::create([
@@ -257,9 +281,33 @@ class StudentWeeklyReportService
                     $startUtc->toDateTimeString(), $endUtc->toDateTimeString(),
                 ])
                 ->distinct()->pluck('user_id'))
+            ->merge(DB::table('study_quiz_answers as answer')
+                ->join('study_quizzes as quiz', 'quiz.id', '=', 'answer.study_quiz_id')
+                ->whereBetween('answer.created_at', [$startUtc->toDateTimeString(), $endUtc->toDateTimeString()])
+                ->distinct()->pluck('quiz.student_id'))
             ->filter()->map(fn ($id) => (int) $id)->unique()->values();
 
         foreach ($studentIds as $studentId) {
+            $report = StudentWeeklyReport::query()->firstOrCreate(
+                ['student_id' => $studentId, 'period_start' => $periodStart->toDateString()],
+                [
+                    'period_end' => $periodEnd->toDateString(),
+                    'payload' => [],
+                    'generation_status' => 'queued',
+                    'pdf_status' => 'pending',
+                ]
+            );
+
+            if ($report->generation_status === 'completed') {
+                continue;
+            }
+
+            $report->update([
+                'period_end' => $periodEnd->toDateString(),
+                'generation_status' => 'queued',
+                'generation_error' => null,
+            ]);
+
             GenerateStudentWeeklyReportJob::dispatch(
                 $studentId,
                 $periodStart->toDateString(),

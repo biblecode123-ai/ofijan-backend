@@ -56,6 +56,8 @@ class AdminInsightController extends BaseController
             'sent' => StudentWeeklyReport::where('delivery_status', 'sent')->count(),
             'failed' => StudentWeeklyReport::where('delivery_status', 'failed')->count(),
             'skipped' => StudentWeeklyReport::where('delivery_status', 'skipped')->count(),
+            'generation_queued' => StudentWeeklyReport::where('generation_status', 'queued')->count(),
+            'generation_generating' => StudentWeeklyReport::where('generation_status', 'generating')->count(),
             'generation_failed' => StudentWeeklyReport::where('generation_status', 'failed')->count(),
             'pdf_pending' => StudentWeeklyReport::whereIn('pdf_status', ['pending', 'generating'])->count(),
             'pdf_failed' => StudentWeeklyReport::where('pdf_status', 'failed')->count(),
@@ -124,7 +126,7 @@ class AdminInsightController extends BaseController
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'metric' => ['required', 'string', 'max:80'],
+            'metric' => ['required', 'in:overall_score,course_accuracy,chapter_accuracy,topic_accuracy,subtopic_accuracy,bloom_accuracy,difficulty_accuracy'],
             'operator' => ['required', 'in:<,<=,=,>=,>'],
             'threshold' => ['required', 'numeric'],
             'minimum_questions' => ['required', 'integer', 'min:1', 'max:10000'],
@@ -147,7 +149,7 @@ class AdminInsightController extends BaseController
         $rule = \App\Models\RecommendationRule::query()->findOrFail($id);
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:120'],
-            'metric' => ['sometimes', 'required', 'string', 'max:80'],
+            'metric' => ['sometimes', 'required', 'in:overall_score,course_accuracy,chapter_accuracy,topic_accuracy,subtopic_accuracy,bloom_accuracy,difficulty_accuracy'],
             'operator' => ['sometimes', 'required', 'in:<,<=,=,>=,>'],
             'threshold' => ['sometimes', 'required', 'numeric'],
             'minimum_questions' => ['sometimes', 'required', 'integer', 'min:1', 'max:10000'],

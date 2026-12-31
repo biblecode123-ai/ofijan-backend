@@ -39,7 +39,6 @@ class GenerateStudentWeeklyReportJob implements ShouldQueue, ShouldBeUnique
             \Carbon\Carbon::parse($this->periodEnd, 'Africa/Addis_Ababa')
         );
 
-        GenerateWeeklyReportPdfJob::dispatch($report->id);
         EvaluateWeeklyRecommendationsJob::dispatch($report->id);
     }
 

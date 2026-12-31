@@ -104,6 +104,9 @@ class StudyQuizController extends Controller
         $recommendation = StudentRecommendation::query()
             ->where('student_id', auth()->id())
             ->findOrFail($recommendationId);
+        if ($recommendation->status === 'completed') {
+            return response()->json(['message' => 'This recommendation has already been completed.'], 409);
+        }
         $action = data_get($recommendation->numbers_used, 'action', []);
         $ids = collect($action['question_ids'] ?? [])->map(fn ($id) => (int) $id)->unique()->values();
 
@@ -172,6 +175,7 @@ class StudyQuizController extends Controller
             // A blank response is a valid incorrect answer; it must not
             // prevent the student from completing the assigned quiz.
             'answers.*.selected_option_id' => ['nullable', 'integer'],
+            'answers.*.time_taken_seconds' => ['sometimes', 'integer', 'min:0', 'max:3600'],
         ]);
 
         return DB::transaction(function () use ($validated, $quizId) {
@@ -300,6 +304,7 @@ class StudyQuizController extends Controller
                     'question_id' => $questionId,
                     'selected_option_id' => $selectedOptionId,
                     'is_correct' => $isCorrect,
+                    'time_taken_seconds' => (int) ($answerData['time_taken_seconds'] ?? 0),
                 ];
             }
 
@@ -320,15 +325,18 @@ class StudyQuizController extends Controller
             ]);
 
             if ($quiz->recommendation_id) {
-                StudentRecommendation::query()
+                $recommendation = StudentRecommendation::query()
                     ->where('id', $quiz->recommendation_id)
                     ->where('student_id', $quiz->student_id)
                     ->where('status', '!=', 'completed')
-                    ->update([
+                    ->first();
+                if ($recommendation) {
+                    $recommendation->update([
                         'status' => 'completed',
-                        'opened_at' => now(),
+                        'opened_at' => $recommendation->opened_at ?: now(),
                         'completed_at' => now(),
                     ]);
+                }
             }
 
             $task = StudyPlanTask::with('studyPlan')->find($quiz->study_plan_task_id);

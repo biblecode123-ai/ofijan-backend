@@ -30,5 +30,13 @@ class EvaluateWeeklyRecommendationsJob implements ShouldQueue, ShouldBeUnique
     {
         $report = StudentWeeklyReport::query()->findOrFail($this->reportId);
         $engine->evaluate($report);
+        GenerateWeeklyReportPdfJob::dispatch($report->id);
+    }
+
+    public function failed(\Throwable $exception): void
+    {
+        StudentWeeklyReport::query()->whereKey($this->reportId)->update([
+            'generation_error' => mb_substr('Recommendation evaluation failed: '.$exception->getMessage(), 0, 4000),
+        ]);
     }
 }

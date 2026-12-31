@@ -34,7 +34,7 @@ class WeeklyRecommendationEngine
                 $score = $summary['score'] ?? null;
                 if ($score !== null && $total >= (int) $rule->minimum_questions
                     && $this->matches((float) $score, $rule->operator, (float) $rule->threshold)) {
-                    $candidates[] = $this->candidate($rule, 'overall', 0, $total, (float) $score, $total - (int) ($summary['correct'] ?? 0), 0);
+                    $candidates[] = $this->candidate($rule, 'overall', 0, $total, (float) $score, $total - (int) ($summary['correct'] ?? 0), 0, null, 0);
                 }
                 continue;
             }
@@ -61,14 +61,15 @@ class WeeklyRecommendationEngine
                     (float) $score,
                     $missed,
                     $specificity,
-                    $row['label'] ?? null
+                    $row['label'] ?? null,
+                    $this->blueprintWeight($studentId, $areaType ?: $dimension, $areaId ? (int) $areaId : null, $row['label'] ?? null)
                 );
             }
         }
 
         usort($candidates, function ($a, $b) {
-            return [$a['priority'], -$a['missed'], -$a['specificity']]
-                <=> [$b['priority'], -$b['missed'], -$b['specificity']];
+            return [$a['priority'], -$a['missed'], -$a['blueprint_weight'], -$a['specificity']]
+                <=> [$b['priority'], -$b['missed'], -$b['blueprint_weight'], -$b['specificity']];
         });
 
         $selected = [];
@@ -103,6 +104,7 @@ class WeeklyRecommendationEngine
                 'threshold' => $candidate['threshold'],
                 'questions' => $candidate['total'],
                 'missed_questions' => $candidate['missed'],
+                'blueprint_weight' => $candidate['blueprint_weight'],
                 'area_label' => $candidate['area_label'],
                 'action' => $action,
             ];
@@ -161,7 +163,7 @@ class WeeklyRecommendationEngine
         }
     }
 
-    private function candidate($rule, string $areaType, int $areaId, int $total, float $score, int $missed, int $specificity, ?string $label = null): array
+    private function candidate($rule, string $areaType, int $areaId, int $total, float $score, int $missed, int $specificity, ?string $label = null, float $blueprintWeight = 0): array
     {
         return [
             'rule_id' => (int) $rule->id,
@@ -176,6 +178,7 @@ class WeeklyRecommendationEngine
             'score' => $score,
             'missed' => $missed,
             'specificity' => $specificity,
+            'blueprint_weight' => $blueprintWeight,
         ];
     }
 
@@ -194,6 +197,24 @@ class WeeklyRecommendationEngine
     private function isAncestor(array $possibleAncestor, array $child): bool
     {
         if ($possibleAncestor['specificity'] >= $child['specificity']) return false;
+        if ($possibleAncestor['area_type'] === 'course') {
+            if ($child['area_type'] === 'chapter') {
+                return DB::table('chapters')->where('id', $child['area_id'])->value('course_id') == $possibleAncestor['area_id'];
+            }
+            if ($child['area_type'] === 'topic') {
+                return DB::table('topics as topic')
+                    ->join('chapters as chapter', 'chapter.id', '=', 'topic.chapter_id')
+                    ->where('topic.id', $child['area_id'])
+                    ->value('chapter.course_id') == $possibleAncestor['area_id'];
+            }
+            if ($child['area_type'] === 'subtopic') {
+                return DB::table('sub_topics as subtopic')
+                    ->join('topics as topic', 'topic.id', '=', 'subtopic.topic_id')
+                    ->join('chapters as chapter', 'chapter.id', '=', 'topic.chapter_id')
+                    ->where('subtopic.id', $child['area_id'])
+                    ->value('chapter.course_id') == $possibleAncestor['area_id'];
+            }
+        }
         if ($possibleAncestor['area_type'] === 'chapter' && $child['area_type'] === 'topic') {
             return DB::table('topics')->where('id', $child['area_id'])->value('chapter_id') == $possibleAncestor['area_id'];
         }
@@ -205,6 +226,46 @@ class WeeklyRecommendationEngine
             return DB::table('sub_topics')->where('id', $child['area_id'])->value('topic_id') == $possibleAncestor['area_id'];
         }
         return false;
+    }
+
+
+    private function blueprintWeight(int $studentId, string $areaType, ?int $areaId, ?string $label): float
+    {
+        $departmentId = User::query()->whereKey($studentId)->value('department_id');
+        if (! $departmentId) return 0.0;
+
+        $blueprintId = DB::table('blueprints')
+            ->where('department_id', $departmentId)
+            ->where('is_active', true)
+            ->orderByDesc('academic_year_ec')
+            ->value('id');
+        if (! $blueprintId) return 0.0;
+
+        if ($areaType === 'course' && $areaId) {
+            return (float) DB::table('blueprint_areas')
+                ->where('blueprint_id', $blueprintId)
+                ->where('course_id', $areaId)
+                ->sum('weight_percentage');
+        }
+
+        if (in_array($areaType, ['chapter', 'topic', 'subtopic'], true) && $areaId) {
+            $query = DB::table('blueprint_competencies as competency')
+                ->join('blueprint_areas as area', 'area.id', '=', 'competency.blueprint_area_id')
+                ->where('area.blueprint_id', $blueprintId);
+            if ($areaType === 'chapter') {
+                $query->where('competency.chapter_id', $areaId);
+            } elseif ($areaType === 'topic') {
+                $query->where('competency.topic_id', $areaId);
+            } else {
+                $topicId = DB::table('sub_topics')->where('id', $areaId)->value('topic_id');
+                if (! $topicId) return 0.0;
+                $query->where('competency.topic_id', $topicId);
+            }
+
+            return (float) $query->sum('competency.question_count');
+        }
+
+        return 0.0;
     }
 
     private function resolveAction(int $studentId, array $candidate): array

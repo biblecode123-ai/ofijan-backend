@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -22,6 +23,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        DB::table('study_quizzes')->whereNotNull('recommendation_id')->delete();
         Schema::table('study_quizzes', function (Blueprint $table) {
             if (Schema::hasColumn('study_quizzes', 'recommendation_id')) {
                 $table->dropForeign(['recommendation_id']);
