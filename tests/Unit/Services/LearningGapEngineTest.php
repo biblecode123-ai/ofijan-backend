@@ -1,10 +1,10 @@
 <?php
 
-namespace Tests\\Unit\\Services;
+namespace Tests\Unit\Services;
 
-use App\\Services\\LearningGapEngine;
-use Illuminate\\Support\\Collection;
-use Tests\\TestCase;
+use App\Services\LearningGapEngine;
+use Illuminate\Support\Collection;
+use Tests\TestCase;
 
 class LearningGapEngineTest extends TestCase
 {
