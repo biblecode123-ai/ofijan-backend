@@ -72,10 +72,10 @@ Not enough data
 <h2>4. Performance breakdown</h2>
 @foreach(['course'=>'Course','chapter'=>'Chapter','topic'=>'Topic','subtopic'=>'Subtopic','bloom'=>'Bloom level','difficulty'=>'Difficulty'] as $key=>$label)
 <h3>{{ $label }}</h3>
-<table><thead><tr><th>Area</th><th>Total</th><th>Answered</th><th>Correct</th><th>Incorrect</th><th>Unanswered</th><th>Score</th></tr></thead><tbody>
+<table><thead><tr><th>Area</th><th>Total</th><th>Answered</th><th>Correct</th><th>Incorrect</th><th>Unanswered</th><th>Score</th><th>Change</th></tr></thead><tbody>
 @forelse(data_get($performance, 'breakdown.'.$key, []) as $row)
-<tr><td>{{ $row['label'] }}</td><td>{{ $row['total'] }}</td><td>{{ $row['answered'] }}</td><td>{{ $row['correct'] }}</td><td>{{ $row['incorrect'] }}</td><td>{{ $row['unanswered'] }}</td><td>{{ $row['score'] === null ? '—' : $row['score'].'%' }}</td></tr>
-@empty<tr><td colspan="7">No tagged question data.</td></tr>@endforelse
+<tr><td>{{ $row['label'] }}</td><td>{{ $row['total'] }}</td><td>{{ $row['answered'] }}</td><td>{{ $row['correct'] }}</td><td>{{ $row['incorrect'] }}</td><td>{{ $row['unanswered'] }}</td><td>{{ $row['score'] === null ? '—' : $row['score'].'%' }}</td><td>{{ $row['change_vs_previous'] }}</td></tr>
+@empty<tr><td colspan="8">No tagged question data.</td></tr>@endforelse
 </tbody></table>
 @endforeach
 
