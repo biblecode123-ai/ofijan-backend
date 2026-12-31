@@ -38,6 +38,7 @@ class ExamAttemptQuestionSnapshot extends Model
         'time_spent_seconds' => 'integer',
         'shown_at' => 'datetime',
         'time_tracking_updated_at' => 'datetime',
+        'content_snapshot' => 'encrypted:array',
         'course_id' => 'integer',
         'chapter_id' => 'integer',
         'topic_id' => 'integer',
