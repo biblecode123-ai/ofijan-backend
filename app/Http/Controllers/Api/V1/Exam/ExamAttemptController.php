@@ -231,7 +231,7 @@ class ExamAttemptController extends BaseController
 
         $hasResponse = function ($query) {
             $query->whereNotNull('selected_option_id')
-                ->orWhereRaw("TRIM(COALESCE(selected_option, '')) <> ''")
+                ->orWhereRaw("TRIM(COALESCE(selected_option, '')) NOT IN ('', '[]', '{}', 'null')")
                 ->orWhereRaw("TRIM(COALESCE(answer_text, '')) NOT IN ('', '[]', '{}', 'null')");
         };
 
