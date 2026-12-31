@@ -547,7 +547,10 @@ class StudentLearningInsightsService
         ];
         $hardForEveryoneCount = 0;
         $classifiedCount = 0;
-        $insufficientCount = 0;
+        // Questions with no graded responses are also explicitly counted as
+        // insufficient data rather than disappearing from the sample report.
+        $insufficientCount = max(0, $questions->count() - $answersByQuestion->count());
+        $sampleBands['not_enough_data'] += $insufficientCount;
 
         foreach ($answersByQuestion as $questionAnswers) {
             $attemptCount = $questionAnswers->count();
