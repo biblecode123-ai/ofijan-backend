@@ -426,24 +426,35 @@ class StudentLearningInsightsService
 
     private function buildEmpiricalDifficultyInsights($questions, ?int $departmentId): array
     {
+        $empty = [
+            'empirical_student_accuracy' => [
+                'status' => 'no_available_questions',
+                'minimum_students_per_question' => 5,
+                'questions_with_sufficient_data' => 0,
+                'questions_with_insufficient_data' => 0,
+                'by_level' => [],
+                'by_empirical_difficulty' => [],
+                'sample_confidence_bands' => [],
+                'method' => 'First graded answer per unique student and question across exam attempts and study quizzes; Bayesian smoothing with a neutral Beta(1,1) prior.',
+            ],
+            'hard_for_everyone' => [
+                'status' => 'no_available_questions',
+                'question_count' => 0,
+                'minimum_students_per_question' => 20,
+                'correct_rate_threshold_below_percentage' => 40,
+            ],
+        ];
+
         if ($questions->isEmpty()) {
-            return [
-                'empirical_student_accuracy' => [
-                    'status' => 'no_available_questions',
-                    'minimum_students_per_question' => 30,
-                    'questions_with_sufficient_data' => 0,
-                    'by_level' => [],
-                ],
-                'hard_for_everyone' => [
-                    'status' => 'no_available_questions',
-                    'question_count' => 0,
-                    'minimum_students_per_question' => 20,
-                    'correct_rate_threshold_below_percentage' => 40,
-                ],
-            ];
+            return $empty;
         }
 
-        $firstAnswers = DB::table('student_answers as sa')
+        $publishedIds = $this->publishedQuestionIdsQuery($departmentId);
+
+        // Keep one first graded answer per student/question in each source.
+        // We merge the two sources below and retain the chronologically first
+        // response, so retries never inflate the cohort denominator.
+        $firstExamAnswers = DB::table('student_answers as sa')
             ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
             ->join('users as student', 'student.id', '=', 'ea.user_id')
             ->join('roles as student_role', 'student_role.id', '=', 'student.role_id')
@@ -451,7 +462,7 @@ class StudentLearningInsightsService
             ->whereNotNull('sa.is_correct')
             ->whereNull('sa.deleted_at')
             ->whereNull('ea.deleted_at')
-            ->whereIn('sa.question_id', $this->publishedQuestionIdsQuery($departmentId))
+            ->whereIn('sa.question_id', $publishedIds)
             ->select([
                 'ea.user_id',
                 'sa.question_id',
@@ -459,68 +470,159 @@ class StudentLearningInsightsService
             ])
             ->groupBy('ea.user_id', 'sa.question_id');
 
-        // One cohort scan supports both thresholds: 20+ for hard-for-everyone,
-        // and 30+ for empirical item-difficulty classification.
-        $questionRates = DB::table('student_answers as first_answer')
-            ->joinSub($firstAnswers, 'first_answers', function ($join) {
-                $join->on('first_answer.id', '=', 'first_answers.first_answer_id');
+        $examAnswers = DB::table('student_answers as sa')
+            ->joinSub($firstExamAnswers, 'first_exam', function ($join) {
+                $join->on('sa.id', '=', 'first_exam.first_answer_id');
             })
-            ->groupBy('first_answers.question_id')
+            ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
             ->select([
-                'first_answers.question_id',
-                DB::raw('COUNT(DISTINCT first_answers.user_id) as student_count'),
-                DB::raw('SUM(CASE WHEN first_answer.is_correct = 1 THEN 1 ELSE 0 END) as correct_count'),
+                'first_exam.user_id',
+                'first_exam.question_id',
+                'sa.is_correct',
+                DB::raw('COALESCE(sa.answered_at, sa.first_answered_at, ea.start_time, ea.created_at) as event_at'),
+                'sa.id as answer_id',
+                DB::raw('0 as source_order'),
             ])
-            ->havingRaw('COUNT(DISTINCT first_answers.user_id) >= 20')
             ->get();
 
-        $levels = [
+        $firstStudyQuizAnswers = DB::table('study_quiz_answers as sqa')
+            ->join('study_quizzes as sq', 'sq.id', '=', 'sqa.study_quiz_id')
+            ->join('users as student', 'student.id', '=', 'sq.student_id')
+            ->join('roles as student_role', 'student_role.id', '=', 'student.role_id')
+            ->where('student_role.slug', 'student')
+            ->whereNotNull('sqa.is_correct')
+            ->whereIn('sqa.question_id', $publishedIds)
+            ->select([
+                'sq.student_id as user_id',
+                'sqa.question_id',
+                DB::raw('MIN(sqa.id) as first_answer_id'),
+            ])
+            ->groupBy('sq.student_id', 'sqa.question_id');
+
+        $studyQuizAnswers = DB::table('study_quiz_answers as sqa')
+            ->joinSub($firstStudyQuizAnswers, 'first_quiz', function ($join) {
+                $join->on('sqa.id', '=', 'first_quiz.first_answer_id');
+            })
+            ->select([
+                'first_quiz.user_id',
+                'first_quiz.question_id',
+                'sqa.is_correct',
+                'sqa.created_at as event_at',
+                'sqa.id as answer_id',
+                DB::raw('1 as source_order'),
+            ])
+            ->get();
+
+        $firstAnswerByStudentQuestion = [];
+        foreach ($examAnswers->concat($studyQuizAnswers)->sortBy([
+            ['event_at', 'asc'],
+            ['answer_id', 'asc'],
+            ['source_order', 'asc'],
+        ]) as $answer) {
+            $key = (int) $answer->user_id.':'.(int) $answer->question_id;
+            if (!array_key_exists($key, $firstAnswerByStudentQuestion)) {
+                $firstAnswerByStudentQuestion[$key] = $answer;
+            }
+        }
+
+        $answersByQuestion = collect($firstAnswerByStudentQuestion)->groupBy(
+            fn ($answer) => (int) $answer->question_id
+        );
+
+        $difficultyKeys = ['very_difficult', 'difficult', 'medium', 'easy'];
+        $difficultyCounts = array_fill_keys($difficultyKeys, 0);
+        $difficultyRates = array_fill_keys($difficultyKeys, []);
+        $legacyLevels = [
             'easy' => ['level' => 'easy', 'questions' => 0, 'average_correct_rate' => null],
             'medium' => ['level' => 'medium', 'questions' => 0, 'average_correct_rate' => null],
             'hard' => ['level' => 'hard', 'questions' => 0, 'average_correct_rate' => null],
         ];
-        $ratesByLevel = ['easy' => [], 'medium' => [], 'hard' => []];
+        $legacyRates = ['easy' => [], 'medium' => [], 'hard' => []];
+        $sampleBands = [
+            'not_enough_data' => 0,
+            'early_signal' => 0,
+            'preliminary_estimate' => 0,
+            'estimated' => 0,
+            'high_confidence' => 0,
+        ];
         $hardForEveryoneCount = 0;
-        $empiricalQuestionCount = 0;
+        $classifiedCount = 0;
+        $insufficientCount = 0;
 
-        foreach ($questionRates as $row) {
-            $rate = ((int) $row->correct_count / (int) $row->student_count) * 100;
+        foreach ($answersByQuestion as $questionAnswers) {
+            $attemptCount = $questionAnswers->count();
+            $correctCount = $questionAnswers->filter(fn ($answer) => (bool) $answer->is_correct)->count();
+            $estimate = QuestionDifficultyClassifier::classify(
+                $correctCount,
+                $attemptCount,
+                config('question_difficulty', [])
+            );
 
-            if ($rate < 40) {
-                $hardForEveryoneCount++;
-            }
-
-            if ((int) $row->student_count < 30) {
+            $sampleBands[$estimate['sample_status']]++;
+            if ($estimate['difficulty'] === null) {
+                $insufficientCount++;
                 continue;
             }
 
-            $level = $rate >= 80 ? 'easy' : ($rate >= 50 ? 'medium' : 'hard');
-            $levels[$level]['questions']++;
-            $ratesByLevel[$level][] = $rate;
-            $empiricalQuestionCount++;
+            $classifiedCount++;
+            $level = $estimate['difficulty'];
+            $difficultyCounts[$level]++;
+            $difficultyRates[$level][] = $estimate['adjusted_correct_rate'];
+
+            // Preserve the previous three-level summary for existing consumers.
+            $legacyLevel = in_array($level, ['very_difficult', 'difficult'], true)
+                ? 'hard'
+                : $level;
+            $legacyLevels[$legacyLevel]['questions']++;
+            $legacyRates[$legacyLevel][] = $estimate['adjusted_correct_rate'];
+
+            if ($attemptCount >= 20 && $estimate['raw_correct_rate'] < 40) {
+                $hardForEveryoneCount++;
+            }
         }
 
-        foreach ($levels as $level => &$row) {
-            $row['average_correct_rate'] = count($ratesByLevel[$level]) > 0
-                ? round(array_sum($ratesByLevel[$level]) / count($ratesByLevel[$level]), 1)
+        foreach ($legacyLevels as $level => &$row) {
+            $row['average_correct_rate'] = count($legacyRates[$level]) > 0
+                ? round(array_sum($legacyRates[$level]) / count($legacyRates[$level]), 1)
                 : null;
         }
         unset($row);
 
+        $byEmpiricalDifficulty = [];
+        foreach ($difficultyKeys as $level) {
+            $rates = $difficultyRates[$level];
+            $byEmpiricalDifficulty[] = [
+                'level' => $level,
+                'questions' => $difficultyCounts[$level],
+                'average_adjusted_correct_rate' => count($rates) > 0
+                    ? round(array_sum($rates) / count($rates), 1)
+                    : null,
+            ];
+        }
+
         return [
             'empirical_student_accuracy' => [
-                'status' => $empiricalQuestionCount > 0 ? 'available' : 'insufficient_cohort_data',
-                'minimum_students_per_question' => 30,
-                'questions_with_sufficient_data' => $empiricalQuestionCount,
-                'by_level' => array_values($levels),
-                'method' => 'First graded exam answer per student and question; study quiz answers are excluded from this cohort metric.',
+                'status' => $classifiedCount > 0 ? 'available' : 'insufficient_cohort_data',
+                'minimum_students_per_question' => 5,
+                'questions_with_sufficient_data' => $classifiedCount,
+                'questions_with_insufficient_data' => $insufficientCount,
+                'by_level' => array_values($legacyLevels),
+                'by_empirical_difficulty' => $byEmpiricalDifficulty,
+                'sample_confidence_bands' => $sampleBands,
+                'method' => 'One first graded answer per unique student/question across exam attempts and study quizzes. Difficulty uses a Bayesian-smoothed correct rate with a neutral Beta(1,1) prior; admin difficulty is not overwritten.',
+                'classification_thresholds' => [
+                    'very_difficult' => '0-19%',
+                    'difficult' => '20-39%',
+                    'medium' => '40-69%',
+                    'easy' => '70-100%',
+                ],
             ],
             'hard_for_everyone' => [
                 'status' => $hardForEveryoneCount > 0 ? 'available' : 'no_questions_meet_threshold',
                 'question_count' => $hardForEveryoneCount,
                 'minimum_students_per_question' => 20,
                 'correct_rate_threshold_below_percentage' => 40,
-                'method' => 'First graded exam answer per student/question; aggregate count only, no peer identities or answer histories.',
+                'method' => 'First graded answer per unique student/question; exam attempts and study quizzes are combined, retries are excluded.',
             ],
         ];
     }
