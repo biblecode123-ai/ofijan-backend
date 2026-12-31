@@ -87,7 +87,7 @@ class StudentWeeklyReportService
             ->join('study_quizzes as quiz', 'quiz.id', '=', 'answer.study_quiz_id')
             ->where('quiz.student_id', $studentId)
             ->whereBetween('answer.created_at', [$startUtc->toDateTimeString(), $endUtc->toDateTimeString()])
-            ->get(['answer.is_correct']);
+            ->get(['answer.is_correct', 'answer.time_taken_seconds']);
         $standaloneAnswered = $practice->count();
         $studyPlanAnswered = $studyQuizAnswers->count();
         $practiceAnswered = $standaloneAnswered + $studyPlanAnswered;
@@ -100,7 +100,7 @@ class StudentWeeklyReportService
             'accuracy' => $practiceAnswered > 0 ? round($practiceCorrect / $practiceAnswered * 100, 2) : null,
             'standalone_quiz_questions_answered' => $standaloneAnswered,
             'study_plan_quiz_questions_answered' => $studyPlanAnswered,
-            'recorded_answer_seconds' => (int) $practice->sum('time_taken_seconds'),
+            'recorded_answer_seconds' => (int) $practice->sum('time_taken_seconds') + (int) $studyQuizAnswers->sum('time_taken_seconds'),
             'percentile_included' => false,
             'note' => 'Standalone and study-plan quiz activity is reported separately and is not included in formal exam scores or percentiles.',
         ];
