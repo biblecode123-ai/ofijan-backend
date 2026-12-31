@@ -22,6 +22,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        DB::table('study_quizzes')->whereNotNull('recommendation_id')->delete();
         Schema::table('study_quizzes', function (Blueprint $table) {
             if (Schema::hasColumn('study_quizzes', 'recommendation_id')) {
                 $table->dropForeign(['recommendation_id']);
