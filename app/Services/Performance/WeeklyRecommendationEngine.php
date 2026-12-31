@@ -203,6 +203,43 @@ class WeeklyRecommendationEngine
 
     private function resolveAction(int $studentId, array $candidate): array
     {
+        if ($candidate['action_type'] === 'practice_set') {
+            $query = DB::table('questions')
+                ->where('approved', true)
+                ->whereRaw('(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id) >= 2')
+                ->whereRaw('(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id AND question_options.is_correct = 1) = 1');
+
+            $field = match ($candidate['area_type']) {
+                'course' => 'course_id',
+                'chapter' => 'chapter_id',
+                'topic' => 'topic_id',
+                'subtopic' => 'sub_topic_id',
+                'bloom' => 'bloom_level',
+                'difficulty' => 'difficulty',
+                default => null,
+            };
+            if (! $field) return ['type' => 'practice_set', 'available' => false, 'reason' => 'No question filter is available for this area.'];
+            $query->where($field, $candidate['area_id']);
+
+            $seen = DB::table('student_answers as answer')
+                ->join('exam_attempts as attempt', 'attempt.id', '=', 'answer.attempt_id')
+                ->where('attempt.user_id', $studentId)
+                ->whereNull('answer.deleted_at')
+                ->select('answer.question_id');
+
+            $unseenIds = (clone $query)->whereNotIn('id', $seen)->inRandomOrder()->limit(15)->pluck('id')->map(fn ($id) => (int) $id);
+            $ids = $unseenIds;
+            if ($ids->count() < 15) {
+                $seenIds = (clone $query)->whereIn('id', $seen)->whereNotIn('id', $ids)->inRandomOrder()
+                    ->limit(15 - $ids->count())->pluck('id')->map(fn ($id) => (int) $id);
+                $ids = $ids->concat($seenIds)->values();
+            }
+
+            return $ids->count() === 15
+                ? ['type' => 'practice_set', 'available' => true, 'question_count' => 15, 'unseen_count' => $unseenIds->count(), 'question_ids' => $ids->all()]
+                : ['type' => 'practice_set', 'available' => false, 'reason' => 'Fewer than 15 approved questions are available for this area.'];
+        }
+
         if ($candidate['action_type'] !== 'short_note' || ! in_array($candidate['area_type'], ['course', 'chapter', 'topic', 'subtopic'], true)) {
             return ['type' => $candidate['action_type'], 'available' => false, 'reason' => 'A supported action is not available for this area yet.'];
         }
