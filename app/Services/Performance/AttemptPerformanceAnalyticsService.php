@@ -121,7 +121,10 @@ class AttemptPerformanceAnalyticsService
         foreach ($snapshots as $snapshot) {
             $questionId = (int) $snapshot->question_id;
             $answer = $latestAnswers[$questionId] ?? null;
-            $status = AttemptPerformanceMath::answerStatus($answer);
+            $snapshotStatus = $snapshot->answer_status ?? null;
+            $status = in_array($snapshotStatus, ['correct', 'incorrect', 'skipped'], true)
+                ? $snapshotStatus
+                : AttemptPerformanceMath::answerStatus($answer);
 
             if ($status === 'correct') $correct++;
             elseif ($status === 'incorrect') $incorrect++;
