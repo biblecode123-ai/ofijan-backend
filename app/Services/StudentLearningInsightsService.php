@@ -36,6 +36,7 @@ class StudentLearningInsightsService
         ])->first());
 
         $labels = $this->curriculumLabels();
+        $learningGaps = app(LearningGapEngine::class)->build($events, $questions, $labels);
         $groups = $this->buildCurriculumGroups($questions, $latestByQuestion, $labels);
         $bloom = $this->buildBloomInsights($latestByQuestion, $labels);
         $difficulty = $this->buildDifficultyInsights($latestByQuestion);
@@ -103,6 +104,7 @@ class StudentLearningInsightsService
             'comparisons' => $comparisons,
             'readiness' => $readiness,
             'study_plan' => $plan,
+            'learning_gaps' => $learningGaps,
             'habits' => [
                 'current_streak_days' => $habitsAndTime['current_streak_days'],
                 'active_days_last_7_days' => $habitsAndTime['active_days_last_7_days'],
@@ -171,6 +173,7 @@ class StudentLearningInsightsService
             ->where('q.approved', true)
             ->select([
                 'sa.id',
+                'sa.question_revision_id',
                 DB::raw('0 as source_order'),
                 'sa.question_id',
                 'sa.is_correct',
@@ -202,7 +205,7 @@ class StudentLearningInsightsService
             ->whereNotNull('sqa.is_correct')
             ->where('q.approved', true)
             ->select([
-                'sqa.id', DB::raw('1 as source_order'), 'sqa.question_id', 'sqa.is_correct',
+                'sqa.id', DB::raw('NULL as question_revision_id'), DB::raw('1 as source_order'), 'sqa.question_id', 'sqa.is_correct',
                 DB::raw('NULL as time_taken_seconds'),
                 DB::raw('0 as answer_change_count'),
                 DB::raw('NULL as initial_selected_option_id'),
