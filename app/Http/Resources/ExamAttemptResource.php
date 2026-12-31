@@ -53,7 +53,9 @@ class ExamAttemptResource extends JsonResource
                     'total_time' => $this->exam->total_time,
                     'passing_percentage' => $this->pass_mark ?? $this->exam->passing_percentage ?? 50,
                     'pass_mark' => $this->pass_mark ?? $this->exam->passing_percentage ?? 50,
-                    'original_question_count' => $this->exam->questions_count !== null ? (int) $this->exam->questions_count : null,
+                    'original_question_count' => $this->original_exam_question_count !== null
+                        ? (int) $this->original_exam_question_count
+                        : null,
                 ];
             }),
 
