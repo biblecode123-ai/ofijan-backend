@@ -9,7 +9,7 @@ use App\Models\StudyMaterial;
 use App\Models\SubTopic;
 use App\Models\Topic;
 use App\Models\User;
-use App\Services\EntitlementService;
+use App\Services\ShortNote\ShortNoteFinder;
 use Illuminate\Support\Facades\DB;
 
 class AttemptPerformanceAnalyticsService
@@ -182,20 +182,42 @@ class AttemptPerformanceAnalyticsService
         $chapterIds = collect($missedSubtopics)->pluck('chapter_id')->filter()->unique()->values();
         $shortNotes = collect();
         if ($chapterIds->isNotEmpty()) {
-            $notesQuery = StudyMaterial::query()
-                ->where('type', 'short_note')
-                ->where('status', 'published')
-                ->where('is_active', true)
-                ->whereIn('chapter_id', $chapterIds);
-
-            // Reuse the existing short-note audience and entitlement filter;
-            // recommendations must not reveal notes the student cannot open.
             $student = User::find($studentId);
-            EntitlementService::applyAudienceFilter($notesQuery, $student);
+            $placeSets = [];
+            foreach ($snapshots as $snapshot) {
+                if (! $snapshot->chapter_id) continue;
+                $chapterId = (int) $snapshot->chapter_id;
+                $placeSets[$chapterId] ??= [[
+                    'course_id' => $snapshot->course_id ? (int) $snapshot->course_id : null,
+                    'chapter_id' => $chapterId,
+                    'topic_id' => null,
+                    'sub_topic_id' => null,
+                ]];
+            }
 
-            $shortNotes = $notesQuery
-                ->get(['id', 'title', 'chapter_id', 'level', 'audience'])
-                ->groupBy('chapter_id');
+            // Reuse the canonical short-note matcher and its protection checks.
+            $matchedNotes = app(ShortNoteFinder::class)->forPlaceSets($placeSets, $student, 10);
+            $candidateIds = collect($matchedNotes)->flatten(1)->pluck('id')->unique()->values();
+            $publishedIds = $candidateIds->isEmpty()
+                ? collect()
+                : StudyMaterial::query()
+                    ->whereIn('id', $candidateIds)
+                    ->where('status', 'published')
+                    ->where('is_active', true)
+                    ->pluck('id')
+                    ->flip();
+
+            foreach ($matchedNotes as $chapterId => $notes) {
+                $shortNotes[$chapterId] = collect($notes)
+                    ->filter(fn ($note) => ($note['match_level'] ?? null) === 'chapter'
+                        && (int) ($note['chapter_id'] ?? 0) === (int) $chapterId
+                        && $publishedIds->has((int) $note['id']))
+                    ->map(fn ($note) => [
+                        'id' => (int) $note['id'],
+                        'title' => $note['title'],
+                    ])
+                    ->values();
+            }
         }
 
         $chapterMisses = [];
