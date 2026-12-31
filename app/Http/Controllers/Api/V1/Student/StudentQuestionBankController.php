@@ -59,8 +59,26 @@ class StudentQuestionBankController extends BaseController
                         $query->selectRaw('1')
                             ->from('question_curriculum_mappings as qcm')
                             ->whereColumn('qcm.question_id', 'q.id')
-                            ->where('qcm.department_id', $departmentId)
-                            ->where('qcm.status', 'approved');
+                            ->where('qcm.status', 'approved')
+                            ->where(function ($departmentScope) use ($departmentId) {
+                                $departmentScope->where('qcm.department_id', $departmentId);
+                                if (Schema::hasTable('course_department')) {
+                                    $departmentScope->orWhereExists(function ($pivot) use ($departmentId) {
+                                        $pivot->selectRaw('1')
+                                            ->from('course_department as qcm_cd')
+                                            ->whereColumn('qcm_cd.course_id', DB::raw('COALESCE(qcm.course_id, q.course_id)'))
+                                            ->where('qcm_cd.department_id', $departmentId);
+                                    });
+                                }
+                                if (Schema::hasColumn('courses', 'department_id')) {
+                                    $departmentScope->orWhereExists(function ($course) use ($departmentId) {
+                                        $course->selectRaw('1')
+                                            ->from('courses as qcm_course')
+                                            ->whereColumn('qcm_course.id', DB::raw('COALESCE(qcm.course_id, q.course_id)'))
+                                            ->where('qcm_course.department_id', $departmentId);
+                                    });
+                                }
+                            });
                     })->orWhere(function ($legacy) use ($departmentId) {
                         $legacy->whereNotExists(function ($query) {
                             $query->selectRaw('1')
@@ -81,8 +99,12 @@ class StudentQuestionBankController extends BaseController
             $courseRows = (clone $questions)
                 ->leftJoin('courses as c', function ($join) use ($courseIdExpression) {
                     $join->on('c.id', '=', DB::raw($courseIdExpression))
-                        ->whereNull('c.deleted_at')
-                        ->where('c.is_active', 1);
+                        ->when(Schema::hasColumn('courses', 'deleted_at'), function ($query) {
+                            $query->whereNull('c.deleted_at');
+                        })
+                        ->when(Schema::hasColumn('courses', 'is_active'), function ($query) {
+                            $query->where('c.is_active', 1);
+                        });
                 })
                 ->selectRaw($courseIdExpression . ' as course_id, COALESCE(c.name, \'Unassigned\') as name, COUNT(DISTINCT q.id) as total')
                 ->groupBy(DB::raw($courseIdExpression), 'c.name')
