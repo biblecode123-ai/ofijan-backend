@@ -23,6 +23,7 @@ class WeeklyRecommendationEngine
     public function evaluate(StudentWeeklyReport $report): int
     {
         $performance = data_get($report->payload, 'performance_report', []);
+        $this->recordOutcomes($report, $performance);
         $candidates = [];
 
         foreach (RecommendationRule::query()->where('active', true)->orderBy('priority')->get() as $rule) {
@@ -124,6 +125,34 @@ class WeeklyRecommendationEngine
         }
 
         return $created;
+    }
+
+
+    private function recordOutcomes(StudentWeeklyReport $report, array $performance): void
+    {
+        $previous = StudentRecommendation::query()
+            ->with('rule')
+            ->where('student_id', $report->student_id)
+            ->whereNull('score_after')
+            ->whereHas('weeklyReport', fn ($query) => $query->where('period_end', '<', $report->period_start))
+            ->get();
+
+        foreach ($previous as $recommendation) {
+            $metric = strtolower((string) data_get($recommendation->numbers_used, 'metric'));
+            $score = null;
+            if ($metric === 'overall_score') {
+                $score = data_get($performance, 'summary.score');
+            } elseif (isset(self::DIMENSIONS[$metric])) {
+                [$dimension] = self::DIMENSIONS[$metric];
+                $areaId = (int) $recommendation->area_id;
+                $row = collect($performance['breakdown'][$dimension] ?? [])
+                    ->firstWhere('id', $areaId);
+                $score = $row['score'] ?? null;
+            }
+            if ($score !== null) {
+                $recommendation->forceFill(['score_after' => (float) $score])->save();
+            }
+        }
     }
 
     private function candidate($rule, string $areaType, int $areaId, int $total, float $score, int $missed, int $specificity, ?string $label = null): array
