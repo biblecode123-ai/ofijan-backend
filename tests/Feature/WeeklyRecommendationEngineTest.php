@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\RecommendationRule;
+use App\Models\Course;
+use App\Models\Chapter;
+use App\Models\Topic;
 use App\Models\StudentRecommendation;
 use App\Models\StudentWeeklyReport;
 use App\Models\User;
@@ -61,8 +64,9 @@ class WeeklyRecommendationEngineTest extends TestCase
     public function test_more_specific_topic_recommendation_replaces_overlapping_chapter_recommendation(): void
     {
         $student = User::factory()->create();
-        $chapter = \App\Models\Chapter::factory()->create();
-        $topic = \App\Models\Topic::factory()->create(['chapter_id' => $chapter->id]);
+        $course = Course::create(['code' => 'WEEKLY-'.uniqid(), 'name' => 'Weekly Recommendation Course', 'is_active' => true]);
+        $chapter = Chapter::create(['course_id' => $course->id, 'name' => 'Parent chapter', 'is_active' => true]);
+        $topic = Topic::create(['chapter_id' => $chapter->id, 'topic_name' => 'Specific topic', 'is_active' => true]);
 
         $report = StudentWeeklyReport::create([
             'student_id' => $student->id,
