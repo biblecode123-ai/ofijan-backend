@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api\\V1\\Student;
+namespace App\Http\Controllers\Api\V1\Student;
 
-use App\\Http\\Controllers\\Api\\V1\\BaseController;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Support\\Facades\\Auth;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Schema;
+use App\Http\Controllers\Api\V1\BaseController;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class StudentQuestionBankController extends BaseController
 {
@@ -144,7 +144,7 @@ class StudentQuestionBankController extends BaseController
                 'by_bloom_level' => $bloomRows->map(fn ($row) => ['name' => (string) $row->name, 'count' => (int) $row->total])->values(),
                 'has_department' => $department !== null,
             ]);
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             return $this->serverErrorResponse('Failed to load department question counts.', $exception);
         }
     }
