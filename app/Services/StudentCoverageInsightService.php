@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\User;
-use App\\Services\\StudentMasteryInsightService;
-use Illuminate\\Support\\Collection;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Schema;
+use App\Models\User;
+use App\Services\StudentMasteryInsightService;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Coverage = distinct questions attempted / distinct eligible published questions
@@ -252,7 +252,7 @@ class StudentCoverageInsightService
     public function courseInventory(?int $courseId = null): array
     {
         $target = (int) config('insights.thresholds.course_inventory_target', 10);
-        $courses = \\App\\Models\\Course::query();
+        $courses = \App\Models\Course::query();
         if ($courseId !== null) $courses->where('id', $courseId);
         $out = [];
         foreach ($courses->get() as $course) {
@@ -273,8 +273,8 @@ class StudentCoverageInsightService
                 ->where('approved', false)
                 ->whereNull('deleted_at')
                 ->count();
-            $chapterIds = \\App\\Models\\Chapter::query()->where('course_id', $course->id)->pluck('id');
-            $topicIds = \\App\\Models\\Topic::query()->whereIn('chapter_id', $chapterIds)->pluck('id');
+            $chapterIds = \App\Models\Chapter::query()->where('course_id', $course->id)->pluck('id');
+            $topicIds = \App\Models\Topic::query()->whereIn('chapter_id', $chapterIds)->pluck('id');
             $affected = [];
             foreach ($topicIds as $tid) {
                 $c = DB::table('questions')
