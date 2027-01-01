@@ -441,6 +441,11 @@ class ValidAnswersTest extends TestCase
         $bank->assertJsonPath('data.by_course.0.id', $secondaryCourse);
         $bank->assertJsonPath('data.by_course.0.chapters.0.topics.0.id', $topicId);
         $bank->assertJsonPath('data.by_course.0.chapters.0.topics.0.count', 1);
+
+        $performance = $this->getJson('/api/v1/student/performance/overview')->assertOk();
+        $performance->assertJsonPath('data.by_course.' . $secondaryCourse . '.course_id', $secondaryCourse);
+        $performance->assertJsonPath('data.by_topic.0.course_id', $secondaryCourse);
+        $performance->assertJsonPath('data.by_topic.0.topic_id', $topicId);
     }
 
 
