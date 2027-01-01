@@ -65,8 +65,14 @@ class BlueprintDiagnosticService
                 'name' => 'Diagnostic Assessment',
                 'description' => 'Private diagnostic assessment container. Not listed as a public mock exam.',
                 'is_real_exam' => false,
+                'is_active' => false,
             ]
         );
+
+        // This category is infrastructure, not a student-facing exam category.
+        if ((bool) $category->is_active) {
+            $category->forceFill(['is_active' => false])->save();
+        }
 
         $title = 'Ofijan Diagnostic Assessment - Department '.$departmentId;
         $exam = Exam::query()
@@ -89,8 +95,25 @@ class BlueprintDiagnosticService
                 'is_active' => true,
                 'is_premium' => false,
                 'audience' => 'specific',
+                'is_public' => false,
+                'is_featured' => false,
+                'show_in_public_list' => false,
+                'allow_student_access_without_login' => false,
+                'require_admin_approval_for_public' => true,
             ]);
             $exam->save();
+        } else {
+            // Enforce private visibility on legacy containers too.
+            $exam->forceFill([
+                'is_active' => true,
+                'is_premium' => false,
+                'audience' => 'specific',
+                'is_public' => false,
+                'is_featured' => false,
+                'show_in_public_list' => false,
+                'allow_student_access_without_login' => false,
+                'require_admin_approval_for_public' => true,
+            ])->save();
         }
 
         $exam->audienceAssignments()->firstOrCreate(['user_id' => $user->id]);
@@ -105,23 +128,31 @@ class BlueprintDiagnosticService
      */
     public function selectQuestions(Collection $courses): array
     {
+        $courseIds = $courses->pluck('id')->map(fn ($id) => (int) $id)->all();
+        // Fetch eligible candidates in one query. The former per-course query
+        // loaded every eligible question repeatedly and became expensive for
+        // departments with many blueprint courses.
+        $candidatesByCourse = Question::query()
+            ->where('approved', true)
+            ->whereIn('course_id', $courseIds)
+            ->whereNull('deleted_at')
+            ->whereIn('question_type', ['multiple_choice', 'mcq'])
+            ->withCount([
+                'options',
+                'options as correct_options_count' => fn ($query) => $query->where('is_correct', true),
+            ])
+            ->having('options_count', '=', 4)
+            ->having('correct_options_count', '=', 1)
+            ->get(['id', 'course_id', 'difficulty', 'bloom_level', 'points'])
+            ->groupBy('course_id');
+
         $selected = [];
         $coverage = [];
 
         foreach ($courses as $course) {
-            $question = Question::query()
-                ->where('approved', true)
-                ->where('course_id', $course->id)
-                ->whereNull('deleted_at')
-                ->whereIn('question_type', ['multiple_choice', 'mcq'])
-                ->withCount([
-                    'options',
-                    'options as correct_options_count' => fn ($query) => $query->where('is_correct', true),
-                ])
-                ->having('options_count', '=', 4)
-                ->having('correct_options_count', '=', 1)
-                ->inRandomOrder()
-                ->first(['id', 'course_id', 'difficulty', 'bloom_level', 'points']);
+            // Randomize within each course so every tested course contributes
+            // exactly one question; no course can replace a missing course.
+            $question = $candidatesByCourse->get($course->id, collect())->shuffle()->first();
 
             $coverage[] = [
                 'course_id' => (int) $course->id,
