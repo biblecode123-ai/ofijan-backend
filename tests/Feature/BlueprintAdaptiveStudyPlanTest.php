@@ -455,5 +455,72 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertFalse($summary['readiness']['evidence_sufficient']);
         $this->assertSame(30, $summary['readiness']['minimum_questions_required']);
         $this->assertSame(1, $summary['readiness']['minimum_assessed_topics_required']);
+    }    public function test_replan_marks_future_work_unscheduled_instead_of_missed_when_availability_is_insufficient(): void
+    {
+        $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
+        Carbon::setTestNow(Carbon::parse('2027-01-01 06:00:00', $timezone));
+
+        $student = User::factory()->create();
+        $department = Department::factory()->create();
+        $course = Course::create([
+            'code' => 'SCHED-' . uniqid(),
+            'name' => 'Scheduling Course',
+            'is_active' => true,
+        ]);
+        $department->courses()->attach($course->id);
+
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $student->id,
+            'department_id' => $department->id,
+            'purpose' => 'exit_exam',
+            'exam_date' => Carbon::now($timezone)->addDay()->toDateString(),
+            'status' => 'active',
+        ]);
+        $target = StudyPlanTarget::create([
+            'study_plan_id' => $plan->id,
+            'target_type' => 'course',
+            'course_id' => $course->id,
+        ]);
+        StudyPlanAvailability::create([
+            'study_plan_id' => $plan->id,
+            'day_of_week' => Carbon::now($timezone)->dayOfWeek,
+            'start_time' => '08:00:00',
+            'end_time' => '10:00:00',
+        ]);
+
+        $first = StudyPlanTask::factory()->create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $target->id,
+            'title' => 'First scheduled task',
+            'status' => 'pending',
+            'planned_minutes' => 30,
+        ]);
+        $second = StudyPlanTask::factory()->create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $target->id,
+            'title' => 'Task without enough availability',
+            'status' => 'pending',
+            'planned_minutes' => 30,
+        ]);
+
+        $result = app(AdaptiveStudyPlanService::class)->replan($plan->fresh());
+
+        $this->assertTrue($result['success']);
+        $this->assertSame(1, $result['rescheduled_tasks']);
+        $this->assertSame(1, $result['unplaced_tasks']);
+
+        $this->assertDatabaseHas('study_plan_tasks', [
+            'id' => $first->id,
+            'status' => 'pending',
+        ]);
+        $this->assertDatabaseHas('study_plan_tasks', [
+            'id' => $second->id,
+            'status' => 'unscheduled',
+            'scheduled_date' => null,
+            'start_time' => null,
+            'end_time' => null,
+        ]);
     }
+
+
 }
