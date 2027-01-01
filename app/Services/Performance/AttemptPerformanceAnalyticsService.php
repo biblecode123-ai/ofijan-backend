@@ -525,12 +525,26 @@ class AttemptPerformanceAnalyticsService
             }
         }
 
-        // Historical timing is based on the latest saved answer for each
-        // question, including legacy attempts that have no metadata snapshots.
-        foreach ($latestAnswers as $answersByAttempt) {
-            foreach ($answersByAttempt as $answer) {
-                $status = AttemptPerformanceMath::answerStatus($answer);
-                $seconds = max(0, (int) ($answer->time_taken_seconds ?? 0));
+        // Historical timing uses the same immutable answer classification
+        // as historical accuracy. Some legacy answer rows have timing but no
+        // selected_option_id, while their attempt snapshot still records that
+        // the question was answered correctly or incorrectly.
+        $snapshotByAttemptQuestion = [];
+        foreach ($snapshots as $snapshot) {
+            $snapshotByAttemptQuestion[(int) $snapshot->attempt_id][(int) $snapshot->question_id] = $snapshot;
+        }
+
+        foreach ($latestAnswers as $attemptId => $answersByAttempt) {
+            foreach ($answersByAttempt as $questionId => $answer) {
+                $snapshot = $snapshotByAttemptQuestion[(int) $attemptId][(int) $questionId] ?? null;
+                $snapshotStatus = $snapshot->answer_status ?? null;
+                $status = in_array($snapshotStatus, ['correct', 'incorrect', 'skipped'], true)
+                    ? $snapshotStatus
+                    : AttemptPerformanceMath::answerStatus($answer);
+                $answerSeconds = max(0, (int) ($answer->time_taken_seconds ?? 0));
+                $snapshotSeconds = max(0, (int) ($snapshot->time_spent_seconds ?? 0));
+                $seconds = $answerSeconds > 0 ? $answerSeconds : $snapshotSeconds;
+
                 if ($seconds > 0 && isset($timeTotals[$status])) {
                     $timeTotals[$status]['seconds'] += $seconds;
                     $timeTotals[$status]['count']++;

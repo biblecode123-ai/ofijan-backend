@@ -7,6 +7,15 @@ use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\Topic;
 use App\Models\ExamCategory;
+use App\Models\Department;
+use App\Models\Course;
+use App\Models\Chapter;
+use App\Models\StudyPlan;
+use App\Models\StudyPlanTarget;
+use App\Models\StudyPlanTask;
+use App\Models\StudyQuiz;
+use App\Models\StudyQuizAnswer;
+use App\Models\QuestionOption;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -220,5 +229,162 @@ class StudentLearningInsightsTest extends TestCase
             ->assertJsonPath('data.mock_exams.attempts.0.by_course.0.course_name', 'Mock Course')
             ->assertJsonPath('data.mock_exams.attempts.0.by_bloom_level.0.level', 'remember');
     }
+    public function test_unpractised_plan_targets_are_not_reported_as_zero_mastery_and_skipped_tasks_are_not_reordered(): void
+    {
+        $student = User::factory()->student()->create();
+        $creator = User::factory()->admin()->create();
+        $department = Department::factory()->create();
+        $course = Course::factory()->create();
+        $department->courses()->attach($course->id);
+        $chapter = \App\Models\Chapter::factory()->create(['course_id' => $course->id]);
+        $topic = Topic::factory()->create(['chapter_id' => $chapter->id]);
+
+        $questionId = (int) DB::table('questions')->insertGetId([
+            'course_id' => $course->id,
+            'chapter_id' => $chapter->id,
+            'topic_id' => $topic->id,
+            'question_text' => 'Unpractised study plan question',
+            'question_type' => 'multiple_choice',
+            'created_by' => $creator->id,
+            'approved' => true,
+            'points' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $student->id,
+            'department_id' => $department->id,
+            'purpose' => 'exit_exam',
+            'status' => 'active',
+            'exam_date' => now()->addDays(20)->toDateString(),
+        ]);
+        $target = StudyPlanTarget::create([
+            'study_plan_id' => $plan->id,
+            'target_type' => 'topic',
+            'course_id' => null,
+            'chapter_id' => null,
+            'topic_id' => $topic->id,
+            'sub_topic_id' => null,
+        ]);
+        StudyPlanTask::factory()->create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $target->id,
+            'title' => 'Learn the unpractised topic',
+            'status' => 'pending',
+            'blueprint_weight' => 10,
+        ]);
+        StudyPlanTask::factory()->skipped()->create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $target->id,
+            'title' => 'Student skipped this task',
+            'blueprint_weight' => 10,
+        ]);
+
+        $response = $this->actingAs($student, 'sanctum')
+            ->getJson('/api/v1/student/learning-insights');
+
+        $response->assertOk()
+            ->assertJsonPath('data.study_plan.plan_reorder.0.mastery_percentage', null)
+            ->assertJsonPath('data.study_plan.plan_reorder.0.evidence_status', 'not_practised')
+            ->assertJsonPath('data.study_plan.plan_reorder.0.attempted_questions', 0)
+            ->assertJsonPath('data.study_plan.plan_reorder.0.available_questions', 1)
+            ->assertJsonPath('data.study_plan.plan_reorder.0.priority_reason', 'This area has available questions but has not been practised yet. Start with learning and an initial assessment.');
+
+        $this->assertCount(1, $response->json('data.study_plan.plan_reorder'));
+    }
+
+    public function test_learning_insights_exclude_unanswered_and_uncompleted_study_quiz_answers(): void
+    {
+        $student = User::factory()->student()->create();
+        $creator = User::factory()->admin()->create();
+        $department = Department::factory()->create();
+        $course = Course::factory()->create();
+        $department->courses()->attach($course->id);
+        $chapter = \App\Models\Chapter::factory()->create(['course_id' => $course->id]);
+        $topic = Topic::factory()->create(['chapter_id' => $chapter->id]);
+
+        $questionIds = [];
+        foreach (['answered', 'skipped'] as $label) {
+            $questionIds[] = (int) DB::table('questions')->insertGetId([
+                'course_id' => $course->id,
+                'chapter_id' => $chapter->id,
+                'topic_id' => $topic->id,
+                'question_text' => 'Study quiz ' . $label . ' question',
+                'question_type' => 'multiple_choice',
+                'created_by' => $creator->id,
+                'approved' => true,
+                'points' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $student->id,
+            'department_id' => $department->id,
+            'purpose' => 'exit_exam',
+        ]);
+        $target = StudyPlanTarget::create([
+            'study_plan_id' => $plan->id,
+            'target_type' => 'topic',
+            'course_id' => null,
+            'chapter_id' => null,
+            'topic_id' => $topic->id,
+            'sub_topic_id' => null,
+        ]);
+        $task = StudyPlanTask::factory()->create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $target->id,
+        ]);
+
+        $validOption = QuestionOption::factory()->create([
+            'question_id' => $questionIds[0],
+            'is_correct' => true,
+        ]);
+        $completedQuiz = StudyQuiz::create([
+            'study_plan_task_id' => $task->id,
+            'student_id' => $student->id,
+            'size' => 2,
+            'question_ids' => $questionIds,
+            'score' => 1,
+            'status' => 'completed',
+        ]);
+        StudyQuizAnswer::create([
+            'study_quiz_id' => $completedQuiz->id,
+            'question_id' => $questionIds[0],
+            'selected_option_id' => $validOption->id,
+            'is_correct' => true,
+        ]);
+        StudyQuizAnswer::create([
+            'study_quiz_id' => $completedQuiz->id,
+            'question_id' => $questionIds[1],
+            'selected_option_id' => null,
+            'is_correct' => false,
+        ]);
+
+        $pendingQuiz = StudyQuiz::create([
+            'study_plan_task_id' => $task->id,
+            'student_id' => $student->id,
+            'size' => 1,
+            'question_ids' => [$questionIds[0]],
+            'status' => 'pending',
+        ]);
+        StudyQuizAnswer::create([
+            'study_quiz_id' => $pendingQuiz->id,
+            'question_id' => $questionIds[0],
+            'selected_option_id' => $validOption->id,
+            'is_correct' => true,
+        ]);
+
+        $response = $this->actingAs($student, 'sanctum')
+            ->getJson('/api/v1/student/learning-insights');
+
+        $response->assertOk()
+            ->assertJsonPath('data.data_quality.graded_answer_events', 1)
+            ->assertJsonPath('data.data_quality.distinct_questions_attempted', 1)
+            ->assertJsonPath('data.mastery.by_topic.0.attempted_questions', 1);
+    }
+
 
 }
