@@ -107,6 +107,9 @@ class TeacherStudentController extends Controller
     public function import(Request $request)
     {
         $teacher = $request->user();
+        if (! $teacher->department_id) {
+            return response()->json(['message' => 'Your account must be assigned a department by an administrator before importing students.'], 403);
+        }
 
         // Handle CSV file upload
         if ($request->hasFile('file')) {
@@ -122,7 +125,7 @@ class TeacherStudentController extends Controller
             'students' => 'required|array|min:1|max:500',
             'students.*.name' => 'required|string|max:255',
             'students.*.email' => 'required|email',
-            'students.*.password' => 'nullable|string|min:6',
+            'students.*.password' => 'nullable|string|min:8|max:255',
             'students.*.phone_number' => 'nullable|string|max:20',
         ]);
 
@@ -155,7 +158,7 @@ class TeacherStudentController extends Controller
 
             $name = trim($row[0]);
             $email = trim($row[1]);
-            $password = isset($row[2]) && !empty(trim($row[2])) ? trim($row[2]) : 'password123';
+            $password = isset($row[2]) && !empty(trim($row[2])) ? trim($row[2]) : null;
             $phone = isset($row[3]) ? trim($row[3]) : null;
 
             if (empty($name) || empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -194,7 +197,7 @@ class TeacherStudentController extends Controller
         foreach ($students as $index => $data) {
             $name = trim($data['name'] ?? '');
             $email = trim($data['email'] ?? '');
-            $password = $data['password'] ?? 'password123';
+            $password = $data['password'] ?? null;
             $phone = $data['phone_number'] ?? null;
 
             if (empty($name) || empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
