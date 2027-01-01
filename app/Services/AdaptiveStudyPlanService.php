@@ -1085,9 +1085,15 @@ class AdaptiveStudyPlanService
                 ->keyBy(fn ($gap) => ($gap['objective_type'] ?? 'topic') . ':' . (int) ($gap['objective_id'] ?? 0));
             $planPriorityByTask = collect(data_get($learningInsights, 'study_plan.plan_reorder', []))
                 ->keyBy('task_id');
+            $hasCanonicalEvidence = !empty($learningInsights['available']);
+
+            // Bloom performance is a course-level tie-breaker. It never adds
+            // extra readiness points or overrides a measured curriculum gap.
+            $bloomByCourse = collect(data_get($learningInsights, 'bloom.by_course', []))
+                ->keyBy('course_id');
 
             $taskRows = $tasks->all();
-            usort($taskRows, function ($a, $b) use ($masteryByTopic, $mockCourseScores, $revisionPriorityByTopic, $canonicalTopicMastery, $canonicalSubtopicMastery, $learningGapPriorityByObjective, $planPriorityByTask) {
+            usort($taskRows, function ($a, $b) use ($masteryByTopic, $mockCourseScores, $revisionPriorityByTopic, $canonicalTopicMastery, $canonicalSubtopicMastery, $learningGapPriorityByObjective, $planPriorityByTask, $hasCanonicalEvidence, $bloomByCourse) {
                 $missedA = $a->status === 'missed' ? 1 : 0;
                 $missedB = $b->status === 'missed' ? 1 : 0;
                 if ($missedA !== $missedB) return $missedB <=> $missedA;
@@ -1133,12 +1139,17 @@ class AdaptiveStudyPlanService
                     : ($topicIdB ? $canonicalTopicMastery->get($topicIdB) : null);
                 $masteryA = $canonicalA && (int) ($canonicalA['attempted_questions'] ?? 0) >= 10
                     ? (float) ($canonicalA['accuracy_percentage'] ?? 100)
-                    : ($topicIdA && isset($masteryByTopic[$topicIdA]) ? (float) $masteryByTopic[$topicIdA]->mastery_score : 100);
+                    : ($hasCanonicalEvidence
+                        ? null
+                        : ($topicIdA && isset($masteryByTopic[$topicIdA]) ? (float) $masteryByTopic[$topicIdA]->mastery_score : null));
                 $masteryB = $canonicalB && (int) ($canonicalB['attempted_questions'] ?? 0) >= 10
                     ? (float) ($canonicalB['accuracy_percentage'] ?? 100)
-                    : ($topicIdB && isset($masteryByTopic[$topicIdB]) ? (float) $masteryByTopic[$topicIdB]->mastery_score : 100);
-                $weaknessA = $masteryA < 65 ? $masteryA : 100;
-                $weaknessB = $masteryB < 65 ? $masteryB : 100;
+                    : ($hasCanonicalEvidence
+                        ? null
+                        : ($topicIdB && isset($masteryByTopic[$topicIdB]) ? (float) $masteryByTopic[$topicIdB]->mastery_score : null));
+                // Unknown/under-sampled topics are not labelled weak.
+                $weaknessA = $masteryA !== null && $masteryA < 65 ? $masteryA : 100;
+                $weaknessB = $masteryB !== null && $masteryB < 65 ? $masteryB : 100;
 
                 if (abs($weaknessA - $weaknessB) > 0.0001) {
                     return $weaknessA <=> $weaknessB;
@@ -1150,6 +1161,22 @@ class AdaptiveStudyPlanService
                 $courseIdB = $b->target?->course_id
                     ?? $b->target?->topic?->chapter?->course_id
                     ?? $b->target?->subTopic?->topic?->chapter?->course_id;
+
+                $bloomAccuracy = function ($courseId) use ($bloomByCourse) {
+                    $course = $courseId ? $bloomByCourse->get((int) $courseId) : null;
+                    $eligible = collect($course['levels'] ?? [])
+                        ->filter(fn ($level) => (int) ($level['attempted_questions'] ?? 0) >= 10);
+                    return $eligible->isNotEmpty()
+                        ? (float) $eligible->min('accuracy_percentage')
+                        : null;
+                };
+                $bloomA = $bloomAccuracy($courseIdA);
+                $bloomB = $bloomAccuracy($courseIdB);
+                if ($bloomA !== null && $bloomB !== null && abs($bloomA - $bloomB) > 0.0001) {
+                    return $bloomA <=> $bloomB;
+                }
+                if ($bloomA !== null && $bloomB === null) return -1;
+                if ($bloomA === null && $bloomB !== null) return 1;
                 $courseScoreA = $courseIdA && isset($mockCourseScores[$courseIdA])
                     ? (float) $mockCourseScores[$courseIdA]
                     : null;
