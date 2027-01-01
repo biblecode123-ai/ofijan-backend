@@ -16,6 +16,7 @@ class StudentDepartmentQuestionBankScope
     public function forDepartment(int $departmentId): Builder
     {
         $hasMappings = Schema::hasTable('question_curriculum_mappings');
+        $mappingHasDeletedAt = $hasMappings && Schema::hasColumn('question_curriculum_mappings', 'deleted_at');
         $hasCourseDepartment = Schema::hasTable('course_department');
         $coursesHaveDepartmentId = Schema::hasColumn('courses', 'department_id');
         $examsHaveDeletedAt = Schema::hasColumn('exams', 'deleted_at');
@@ -30,6 +31,7 @@ class StudentDepartmentQuestionBankScope
             $mappingLocations = DB::table('question_curriculum_mappings as m')
                 ->join('questions as mapped_q', 'mapped_q.id', '=', 'm.question_id')
                 ->where('m.status', 'approved')
+                ->when($mappingHasDeletedAt, fn ($query) => $query->whereNull('m.deleted_at'))
                 ->where(function ($departmentScope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
                     $departmentScope->where('m.department_id', $departmentId);
 
@@ -64,12 +66,13 @@ class StudentDepartmentQuestionBankScope
                 $join->on('department_mapping.question_id', '=', 'q.id');
             });
 
-            $questions->where(function ($scope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId, $examsHaveDeletedAt, $examsHaveIsActive) {
-                $scope->whereExists(function ($query) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
+            $questions->where(function ($scope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId, $examsHaveDeletedAt, $examsHaveIsActive, $mappingHasDeletedAt) {
+                $scope->whereExists(function ($query) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId, $mappingHasDeletedAt) {
                     $query->selectRaw('1')
                         ->from('question_curriculum_mappings as qcm')
                         ->whereColumn('qcm.question_id', 'q.id')
                         ->where('qcm.status', 'approved')
+                        ->when($mappingHasDeletedAt, fn ($mapping) => $mapping->whereNull('qcm.deleted_at'))
                         ->where(function ($departmentScope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
                             $departmentScope->where('qcm.department_id', $departmentId);
 
@@ -91,11 +94,14 @@ class StudentDepartmentQuestionBankScope
                                 });
                             }
                         });
-                })->orWhere(function ($legacy) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId, $examsHaveDeletedAt, $examsHaveIsActive) {
-                    $legacy->whereNotExists(function ($query) {
+                })->orWhere(function ($legacy) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId, $examsHaveDeletedAt, $examsHaveIsActive, $mappingHasDeletedAt) {
+                    $legacy->whereNotExists(function ($query) use ($mappingHasDeletedAt) {
                         $query->selectRaw('1')
                             ->from('question_curriculum_mappings as qcm_any')
                             ->whereColumn('qcm_any.question_id', 'q.id');
+                        if ($mappingHasDeletedAt) {
+                            $query->whereNull('qcm_any.deleted_at');
+                        }
                     });
                     $this->applyLegacyDepartmentScope(
                         $legacy,
