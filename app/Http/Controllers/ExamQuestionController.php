@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Department;
 use App\Models\Exam;
 use App\Models\Question;
+use App\Services\Question\QuestionAuthorizationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -24,7 +26,7 @@ class ExamQuestionController extends Controller
         $examId = $examId ?? $request->input('exam_id');
         $validator = Validator::make(array_merge($request->all(), ['exam_id' => $examId]), [
             'exam_id' => 'required|exists:exams,id',
-            'question_ids' => 'required|array|min:1',
+            'question_ids' => 'required|array|min:1|max:500',
             'question_ids.*' => 'integer|exists:questions,id',
         ]);
 
@@ -39,7 +41,38 @@ class ExamQuestionController extends Controller
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
-        $questionIds = $request->question_ids;
+        $questionIds = array_values(array_unique($validator->validated()['question_ids']));
+        $questions = Question::with('topic.chapter.course.departments')
+            ->whereIn('id', $questionIds)
+            ->get();
+
+        if ($questions->count() !== count($questionIds)) {
+            return response()->json(['message' => 'One or more questions were not found.'], 404);
+        }
+
+        $user = $request->user();
+        if ($user && $user->hasRole('teacher')) {
+            $examDepartment = $exam->department ?: Department::find($exam->department_id);
+            if (! $examDepartment) {
+                return response()->json(['message' => 'The exam must have a department before questions can be added.'], 422);
+            }
+
+            foreach ($questions as $question) {
+                $questionDepartments = $question->topic?->chapter?->course?->departments ?? collect();
+                $departmentMatches = $questionDepartments->contains(function ($department) use ($examDepartment) {
+                    return (int) $department->id === (int) $examDepartment->id
+                        || mb_strtolower(trim((string) $department->name)) === mb_strtolower(trim((string) $examDepartment->name));
+                });
+                $ownsQuestion = app(QuestionAuthorizationService::class)->canManage($user, $question);
+
+                if ($questionDepartments->isNotEmpty() && ! $departmentMatches) {
+                    return response()->json(['message' => 'Questions must belong to the exam department.'], 403);
+                }
+                if (! $ownsQuestion && (! $question->approved || ! $departmentMatches)) {
+                    return response()->json(['message' => 'You may add only approved questions from your department or questions you own.'], 403);
+                }
+            }
+        }
 
         $added = DB::transaction(function () use ($exam, $questionIds) {
             $lastOrder = DB::table('exam_questions')->where('exam_id', $exam->id)->max('order_number') ?? 0;
