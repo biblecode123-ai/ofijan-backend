@@ -152,9 +152,10 @@ class StudentInsightController extends BaseController
     public function readiness(Request $request)
     {
         $sid = $this->studentId($request);
-        $dept = $request->query('department_id') !== null ? (int) $request->query('department_id') : null;
+        // A student can only receive readiness for their own profile department.
+        // Do not let a query-string department override the student's data scope.
         $year = $request->query('year') !== null ? (int) $request->query('year') : null;
-        return $this->successResponse($this->readiness->readinessForStudent($sid, $dept, $year), 'Readiness');
+        return $this->successResponse($this->readiness->readinessForStudent($sid, null, $year), 'Readiness');
     }
 
     public function recommendations(Request $request)
@@ -293,8 +294,15 @@ class StudentInsightController extends BaseController
 
     public function courseInventory(Request $request)
     {
+        $departmentId = $request->user()?->department_id;
+        if (! $departmentId) {
+            return $this->successResponse([], 'No department is assigned to this student.');
+        }
         $courseId = $request->input('course_id');
-        return $this->successResponse($this->coverage->courseInventory($courseId ? (int) $courseId : null), 'Course inventory');
+        return $this->successResponse(
+            $this->coverage->courseInventory($courseId ? (int) $courseId : null, (int) $departmentId),
+            'Course inventory'
+        );
     }
 
     public function studyPlanProgress(Request $request)
