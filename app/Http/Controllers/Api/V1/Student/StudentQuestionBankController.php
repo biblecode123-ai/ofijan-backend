@@ -161,99 +161,133 @@ class StudentQuestionBankController extends BaseController
                 })
                 ->values();
 
-            // Build the nested curriculum tree from the same department-scoped
-            // question query used by the summary counts. Each question is counted
-            // once at each level, regardless of whether it has a subtopic.
-            $courseHierarchyRows = collect();
+            // Build independent distinct aggregates at each hierarchy level.
+            // Summing topic/subtopic counts can double-count a question mapped
+            // to more than one child location in the same chapter.
+            $chapterRows = collect();
+            $hierarchyTopicRows = collect();
+            $subTopicRows = collect();
+
             if (
                 Schema::hasTable('chapters')
                 && Schema::hasTable('topics')
-                && Schema::hasTable('sub_topics')
                 && Schema::hasColumn('questions', 'chapter_id')
                 && Schema::hasColumn('questions', 'topic_id')
-                && Schema::hasColumn('questions', 'sub_topic_id')
             ) {
-                $courseHierarchyRows = (clone $questions)
-                    ->leftJoin('sub_topics as st', function ($join) use ($subTopicIdExpression) {
-                        $join->on('st.id', '=', DB::raw($subTopicIdExpression))
-                            ->whereNull('st.deleted_at');
-                    })
-                    ->leftJoin('topics as ht', function ($join) use ($topicIdExpression) {
-                        $join->on('ht.id', '=', DB::raw('COALESCE(' . $topicIdExpression . ', st.topic_id)'))
-                            ->whereNull('ht.deleted_at');
-                    })
+                $chapterRows = (clone $questions)
                     ->leftJoin('chapters as ch', function ($join) use ($chapterIdExpression) {
-                        $join->on('ch.id', '=', DB::raw('COALESCE(' . $chapterIdExpression . ', ht.chapter_id)'))
+                        $join->on('ch.id', '=', DB::raw($chapterIdExpression))
                             ->whereNull('ch.deleted_at');
                     })
                     ->selectRaw(
-                        $courseIdExpression . ' as course_id, ' .
-                        'ch.id as chapter_id, ch.name as chapter_name, ' .
-                        'ht.id as topic_id, ht.topic_name as topic_name, ' .
-                        'st.id as sub_topic_id, COALESCE(NULLIF(st.title, \'\'), st.name) as sub_topic_name, ' .
-                        'COUNT(DISTINCT q.id) as total'
+                        $courseIdExpression . ' as course_id, ch.id as chapter_id, ' .
+                        'ch.name as chapter_name, COUNT(DISTINCT q.id) as total'
+                    )
+                    ->groupBy(DB::raw($courseIdExpression), 'ch.id', 'ch.name')
+                    ->get();
+
+                $hierarchyTopicRows = (clone $questions)
+                    ->leftJoin('chapters as ch', function ($join) use ($chapterIdExpression) {
+                        $join->on('ch.id', '=', DB::raw($chapterIdExpression))
+                            ->whereNull('ch.deleted_at');
+                    })
+                    ->leftJoin('topics as ht', function ($join) use ($topicIdExpression) {
+                        $join->on('ht.id', '=', DB::raw($topicIdExpression))
+                            ->whereNull('ht.deleted_at');
+                    })
+                    ->selectRaw(
+                        $courseIdExpression . ' as course_id, ch.id as chapter_id, ' .
+                        'ht.id as topic_id, ht.topic_name as topic_name, COUNT(DISTINCT q.id) as total'
                     )
                     ->groupBy(
                         DB::raw($courseIdExpression),
                         'ch.id',
-                        'ch.name',
                         'ht.id',
-                        'ht.topic_name',
-                        'st.id',
-                        'st.title',
-                        'st.name'
+                        'ht.topic_name'
                     )
                     ->get();
+
+                if (Schema::hasTable('sub_topics') && Schema::hasColumn('questions', 'sub_topic_id')) {
+                    $subTopicRows = (clone $questions)
+                        ->leftJoin('sub_topics as st', function ($join) use ($subTopicIdExpression) {
+                            $join->on('st.id', '=', DB::raw($subTopicIdExpression))
+                                ->whereNull('st.deleted_at');
+                        })
+                        ->leftJoin('topics as ht', function ($join) use ($topicIdExpression) {
+                            $join->on('ht.id', '=', DB::raw('COALESCE(' . $topicIdExpression . ', st.topic_id)'))
+                                ->whereNull('ht.deleted_at');
+                        })
+                        ->leftJoin('chapters as ch', function ($join) use ($chapterIdExpression) {
+                            $join->on('ch.id', '=', DB::raw('COALESCE(' . $chapterIdExpression . ', ht.chapter_id)'))
+                                ->whereNull('ch.deleted_at');
+                        })
+                        ->selectRaw(
+                            $courseIdExpression . ' as course_id, ch.id as chapter_id, ' .
+                            'ht.id as topic_id, st.id as sub_topic_id, ' .
+                            'COALESCE(NULLIF(st.title, \'\'), st.name) as sub_topic_name, ' .
+                            'COUNT(DISTINCT q.id) as total'
+                        )
+                        ->groupBy(
+                            DB::raw($courseIdExpression),
+                            'ch.id',
+                            'ht.id',
+                            'st.id',
+                            'st.title',
+                            'st.name'
+                        )
+                        ->get();
+                }
             }
 
-            $hierarchyByCourse = $courseHierarchyRows
+            $hierarchyByCourse = $chapterRows
                 ->groupBy(fn ($row) => $row->course_id === null ? 'null' : (string) $row->course_id)
-                ->map(function ($courseRows) {
-                    return $courseRows
-                        ->groupBy(fn ($row) => $row->chapter_id === null ? 'null' : (string) $row->chapter_id)
-                        ->map(function ($chapterRows) {
-                            $chapter = $chapterRows->first();
-                            $topics = $chapterRows
-                                ->filter(fn ($row) => $row->topic_id !== null)
-                                ->groupBy(fn ($row) => (string) $row->topic_id)
-                                ->map(function ($topicRows) {
-                                    $topic = $topicRows->first();
-                                    $subTopics = $topicRows
-                                        ->filter(fn ($row) => $row->sub_topic_id !== null)
-                                        ->groupBy(fn ($row) => (string) $row->sub_topic_id)
-                                        ->map(function ($subTopicRows) {
-                                            $subTopic = $subTopicRows->first();
-                                            return [
-                                                'id' => (int) $subTopic->sub_topic_id,
-                                                'name' => trim((string) $subTopic->sub_topic_name) !== ''
-                                                    ? (string) $subTopic->sub_topic_name
-                                                    : 'Untitled subtopic',
-                                                'count' => (int) $subTopicRows->sum('total'),
-                                            ];
-                                        })
-                                        ->values();
+                ->map(function ($courseChapters, $courseKey) use ($hierarchyTopicRows, $subTopicRows) {
+                    return $courseChapters->map(function ($chapter) use ($courseKey, $hierarchyTopicRows, $subTopicRows) {
+                        $chapterKey = $chapter->chapter_id === null ? 'null' : (string) $chapter->chapter_id;
+                        $topics = $hierarchyTopicRows
+                            ->filter(fn ($row) =>
+                                ($row->course_id === null ? 'null' : (string) $row->course_id) === $courseKey
+                                && ($row->chapter_id === null ? 'null' : (string) $row->chapter_id) === $chapterKey
+                                && $row->topic_id !== null
+                            )
+                            ->map(function ($topic) use ($courseKey, $chapterKey, $subTopicRows) {
+                                $topicKey = (string) $topic->topic_id;
+                                $subtopics = $subTopicRows
+                                    ->filter(fn ($row) =>
+                                        ($row->course_id === null ? 'null' : (string) $row->course_id) === $courseKey
+                                        && ($row->chapter_id === null ? 'null' : (string) $row->chapter_id) === $chapterKey
+                                        && (string) $row->topic_id === $topicKey
+                                        && $row->sub_topic_id !== null
+                                    )
+                                    ->map(fn ($row) => [
+                                        'id' => (int) $row->sub_topic_id,
+                                        'name' => trim((string) $row->sub_topic_name) !== ''
+                                            ? (string) $row->sub_topic_name
+                                            : 'Untitled subtopic',
+                                        'count' => (int) $row->total,
+                                    ])
+                                    ->values();
 
-                                    return [
-                                        'id' => (int) $topic->topic_id,
-                                        'name' => trim((string) $topic->topic_name) !== ''
-                                            ? (string) $topic->topic_name
-                                            : 'Untitled topic',
-                                        'count' => (int) $topicRows->sum('total'),
-                                        'subtopics' => $subTopics,
-                                    ];
-                                })
-                                ->values();
+                                return [
+                                    'id' => (int) $topic->topic_id,
+                                    'name' => trim((string) $topic->topic_name) !== ''
+                                        ? (string) $topic->topic_name
+                                        : 'Untitled topic',
+                                    'count' => (int) $topic->total,
+                                    'subtopics' => $subtopics,
+                                ];
+                            })
+                            ->values();
 
-                            return [
-                                'id' => $chapter->chapter_id === null ? null : (int) $chapter->chapter_id,
-                                'name' => trim((string) $chapter->chapter_name) !== ''
-                                    ? (string) $chapter->chapter_name
-                                    : 'Unassigned chapter',
-                                'count' => (int) $chapterRows->sum('total'),
-                                'topics' => $topics,
-                            ];
-                        })
-                        ->values();
+                        return [
+                            'id' => $chapter->chapter_id === null ? null : (int) $chapter->chapter_id,
+                            'name' => trim((string) $chapter->chapter_name) !== ''
+                                ? (string) $chapter->chapter_name
+                                : 'Unassigned chapter',
+                            'count' => (int) $chapter->total,
+                            'topics' => $topics,
+                        ];
+                    })->values();
                 });
 
             $byCourse = $courseRows->map(function ($course) use ($courseDifficultyRows, $courseBloomRows, $hierarchyByCourse) {
