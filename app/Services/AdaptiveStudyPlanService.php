@@ -702,8 +702,8 @@ class AdaptiveStudyPlanService
         // signals as a fallback if this read-only analysis is unavailable.
         try {
             $learningInsights = app(StudentLearningInsightsService::class)->getInsights((int) $plan->student_id);
-        } catch (\\Throwable $exception) {
-            \\Log::warning('Study plan replan could not load canonical learning insights.', [
+        } catch (\Throwable $exception) {
+            \Log::warning('Study plan replan could not load canonical learning insights.', [
                 'study_plan_id' => $plan->id,
                 'student_id' => $plan->student_id,
                 'error' => $exception->getMessage(),
