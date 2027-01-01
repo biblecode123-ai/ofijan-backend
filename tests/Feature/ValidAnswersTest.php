@@ -597,6 +597,7 @@ class ValidAnswersTest extends TestCase
             'chapter_id' => $chapterId,
             'topic_id' => $secondaryTopicId,
         ], $this->student->id);
+        $this->answer($question, true);
 
         $bank = $this->actingAs($this->student, 'sanctum')
             ->getJson('/api/v1/student/performance/question-bank')
@@ -609,6 +610,14 @@ class ValidAnswersTest extends TestCase
         $this->assertSame(
             [1, 1],
             collect($bank->json('data.by_course.0.chapters.0.topics'))->pluck('count')->sort()->values()->all()
+        );
+
+        $performance = $this->getJson('/api/v1/student/performance/overview')->assertOk();
+        $performance->assertJsonPath('data.by_course.' . $courseId . '.total', 1);
+        $this->assertCount(2, $performance->json('data.by_topic'));
+        $this->assertSame(
+            [1, 1],
+            collect($performance->json('data.by_topic'))->pluck('total')->sort()->values()->all()
         );
     }
 
