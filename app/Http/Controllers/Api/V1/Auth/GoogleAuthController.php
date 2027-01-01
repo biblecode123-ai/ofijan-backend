@@ -149,7 +149,6 @@ class GoogleAuthController extends BaseController
                 );
             }
             Auth::login($user);
-            $token = $this->issueStudentToken($user);
 
             UserActivityLog::create([
                 'user_id' => $user->id,
@@ -183,7 +182,6 @@ class GoogleAuthController extends BaseController
             ]);
 
             Auth::login($existingUser);
-            $token = $this->issueStudentToken($existingUser);
 
             UserActivityLog::create([
                 'user_id' => $existingUser->id,
