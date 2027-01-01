@@ -174,7 +174,8 @@ class StudentCoverageInsightService
         if ($departmentId !== null) {
             $publishedBase = $this->departmentScope->eligibleForPractice($departmentId);
             $awaitingBase = $this->departmentScope->forDepartment($departmentId)->where('q.approved', false);
-            $courseExpression = $this->departmentScope->courseIdExpression();
+            $courseExpression = $this->departmentScope->curriculumColumnExpression('course_id');
+            $topicExpression = $this->departmentScope->curriculumColumnExpression('topic_id');
         } else {
             $publishedBase = DB::table('questions as q')
                 ->where('q.approved', true)
@@ -189,6 +190,7 @@ class StudentCoverageInsightService
                 ->where('q.approved', false)
                 ->whereNull('q.deleted_at');
             $courseExpression = 'q.course_id';
+            $topicExpression = 'q.topic_id';
         }
 
         $out = [];
@@ -210,7 +212,7 @@ class StudentCoverageInsightService
             foreach ($topicIds as $topicId) {
                 $topicCount = (int) (clone $publishedBase)
                     ->whereRaw($courseExpression . ' = ?', [$course->id])
-                    ->where('q.topic_id', $topicId)
+                    ->whereRaw($topicExpression . ' = ?', [$topicId])
                     ->distinct()
                     ->count('q.id');
 
