@@ -1176,7 +1176,7 @@ class QuestionController extends BaseController
 
                 $latestProposal = $proposed->first();
                 foreach ($proposed->skip(1) as $olderProposal) {
-                    $revisionService->closeProposed($olderProposal, QuestionRevision::STATUS_REJECTED, (int) $request->user()->id);
+                    $revisionService->closeProposed($olderProposal, QuestionRevision::STATUS_SUPERSEDED, (int) $request->user()->id);
                 }
 
                 if ($latestProposal) {
