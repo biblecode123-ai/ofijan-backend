@@ -23,6 +23,7 @@ use App\Models\User;
 use App\Services\AdaptiveStudyPlanService;
 use App\Services\Curriculum\BlueprintStudyPlanGeneratorService;
 use App\Services\PerformanceAggregationService;
+use App\Services\StudentLearningInsightsService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -331,6 +332,97 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertNotNull($revisionTask);
         $this->assertSame('pending', $revisionTask->status);
         $this->assertGreaterThanOrEqual($today->toDateString(), $revisionTask->scheduled_date->toDateString());
+    }
+
+    public function test_replan_adds_revision_for_canonical_learning_gaps(): void
+    {
+        $student = User::factory()->create();
+        $department = Department::factory()->create();
+        $course = Course::create([
+            'code' => 'GAP-' . uniqid(),
+            'name' => 'Learning Gap Course',
+            'is_active' => true,
+        ]);
+        $department->courses()->attach($course->id);
+        $chapter = Chapter::create([
+            'course_id' => $course->id,
+            'name' => 'Learning Gap Chapter',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+        $topic = Topic::create([
+            'chapter_id' => $chapter->id,
+            'topic_name' => 'Evidence-backed Weak Topic',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+
+        $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
+        $today = Carbon::now($timezone)->startOfDay();
+        Carbon::setTestNow($today->copy()->setTime(6, 0));
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $student->id,
+            'department_id' => $department->id,
+            'purpose' => 'exit_exam',
+            'exam_date' => $today->copy()->addDays(3)->toDateString(),
+            'status' => 'active',
+        ]);
+        $courseTarget = StudyPlanTarget::create([
+            'study_plan_id' => $plan->id,
+            'target_type' => 'course',
+            'course_id' => $course->id,
+        ]);
+        StudyPlanAvailability::create([
+            'study_plan_id' => $plan->id,
+            'day_of_week' => $today->dayOfWeek,
+            'start_time' => '08:00:00',
+            'end_time' => '10:00:00',
+        ]);
+        StudyPlanTask::factory()->create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $courseTarget->id,
+            'title' => 'Existing course session',
+            'task_type' => 'learn',
+            'scheduled_date' => $today->toDateString(),
+            'start_time' => '08:00:00',
+            'end_time' => '09:00:00',
+            'planned_minutes' => 60,
+            'status' => 'pending',
+        ]);
+
+        $insights = \\Mockery::mock(StudentLearningInsightsService::class);
+        $insights->shouldReceive('getInsights')->once()->with((int) $student->id)->andReturn([
+            'learning_gaps' => [
+                'gaps' => [[
+                    'objective_type' => 'topic',
+                    'objective_id' => $topic->id,
+                    'objective_name' => 'Evidence-backed Weak Topic',
+                    'status' => 'found',
+                    'evidence' => [
+                        'detection_questions' => 5,
+                        'detection_accuracy_percentage' => 40.0,
+                    ],
+                ]],
+            ],
+            'mastery' => ['by_topic' => [], 'by_subtopic' => []],
+        ]);
+        $this->app->instance(StudentLearningInsightsService::class, $insights);
+
+        $result = app(AdaptiveStudyPlanService::class)->replan($plan->fresh());
+
+        $this->assertTrue($result['success']);
+        $this->assertSame(1, $result['learning_gap_tasks_added']);
+        $this->assertDatabaseHas('study_plan_tasks', [
+            'study_plan_id' => $plan->id,
+            'title' => 'Close learning gap: Evidence-backed Weak Topic',
+            'task_type' => 'revision',
+        ]);
+        $this->assertStringContainsString(
+            '5 distinct graded questions',
+            StudyPlanTask::where('study_plan_id', $plan->id)
+                ->where('title', 'Close learning gap: Evidence-backed Weak Topic')
+                ->value('description')
+        );
     }
 
     public function test_subtopic_quiz_answers_update_parent_topic_mastery(): void
