@@ -98,6 +98,9 @@ jobs:
       - name: Run blueprint diagnostic regression test
         run: php artisan test --filter=BlueprintDiagnosticServiceTest
 
+      - name: Run student performance data-integrity regression tests
+        run: php artisan test tests/Feature/ValidAnswersTest.php
+
       - name: Run full automated test suite
         run: php artisan test --stop-on-failure
 
