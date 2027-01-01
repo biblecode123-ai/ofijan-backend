@@ -37,12 +37,6 @@ class StudentPerformanceController extends BaseController
         try {
             $studentId = (int) $user->id;
             $departmentId = $user->department_id ? (int) $user->department_id : null;
-            $courseIdExpression = $departmentId
-                ? $this->departmentScope->curriculumColumnExpression('course_id')
-                : 'q.course_id';
-            $topicIdExpression = $departmentId
-                ? $this->departmentScope->curriculumColumnExpression('topic_id')
-                : 'q.topic_id';
             $departmentScopeQuery = $departmentId
                 ? $this->departmentScope->forDepartment($departmentId)
                 : null;
