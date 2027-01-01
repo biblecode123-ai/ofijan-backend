@@ -185,7 +185,7 @@ class StudyPlanResource extends JsonResource
                     'id' => $t->id,
                     'title' => $t->title,
                     'status' => $t->status,
-                    'scheduled_date' => $t->scheduled_date ? Carbon::parse($t->scheduled_date)->format('Y-m-d') : null,
+                    'scheduled_date' => $t->status === 'unscheduled' ? null : ($t->scheduled_date ? Carbon::parse($t->scheduled_date)->format('Y-m-d') : null),
                     'completed_at' => $t->completed_at ? Carbon::parse($t->completed_at)->format('Y-m-d H:i:s') : null,
                 ];
             }
