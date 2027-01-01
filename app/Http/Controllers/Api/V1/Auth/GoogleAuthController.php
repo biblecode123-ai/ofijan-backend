@@ -400,7 +400,7 @@ class GoogleAuthController extends BaseController
     {
         $user->loadMissing('role');
 
-        return (bool) $user->is_active && $user->role?->slug === 'student';
+        return (bool) $user->is_active && $user->hasRole('student');
     }
 
     private function issueStudentToken(User $user): string
