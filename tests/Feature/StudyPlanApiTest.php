@@ -684,4 +684,84 @@ class StudyPlanApiTest extends TestCase
             ->assertJsonPath('content_availability.practice_available', true);
     }
 
+
+
+    public function test_feasibility_reports_content_readiness_without_excluding_curriculum_targets(): void
+    {
+        $course = Course::create(['code' => 'READY1', 'name' => 'Readiness Course']);
+        $chapterId = DB::table('chapters')->insertGetId([
+            'course_id' => $course->id,
+            'name' => 'Readiness Chapter',
+            'is_active' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $topicId = DB::table('topics')->insertGetId([
+            'chapter_id' => $chapterId,
+            'course_id' => $course->id,
+            'topic_name' => 'Readiness Topic',
+            'is_active' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $this->student->id,
+            'department_id' => $this->department->id,
+            'purpose' => 'exit_exam',
+            'status' => 'active',
+        ]);
+        $target = $plan->targets()->create([
+            'target_type' => 'topic',
+            'topic_id' => $topicId,
+        ]);
+        StudyPlanTask::create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $target->id,
+            'title' => 'Study readiness topic',
+            'task_type' => 'learn',
+            'scheduled_date' => now()->toDateString(),
+            'start_time' => '18:00:00',
+            'end_time' => '18:30:00',
+            'status' => 'pending',
+            'planned_minutes' => 30,
+            'sort_order' => 1,
+        ]);
+
+        $questionId = DB::table('questions')->insertGetId([
+            'topic_id' => $topicId,
+            'question_text' => 'A valid readiness question?',
+            'question_type' => 'multiple_choice',
+            'created_by' => $this->student->id,
+            'approved' => true,
+            'points' => 1,
+            'order_number' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        foreach ([
+            ['option_text' => 'Correct', 'is_correct' => true],
+            ['option_text' => 'Incorrect', 'is_correct' => false],
+        ] as $option) {
+            DB::table('question_options')->insert([
+                'question_id' => $questionId,
+                'option_text' => $option['option_text'],
+                'is_correct' => $option['is_correct'],
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $assessment = app(\App\Services\Curriculum\StudyPlanFeasibilityService::class)->assess($plan->fresh());
+
+        $this->assertSame('partial', $assessment['content_readiness']['status']);
+        $this->assertSame(1, $assessment['content_readiness']['targets_assessed']);
+        $this->assertSame(0, $assessment['content_readiness']['learn_ready_count']);
+        $this->assertSame(1, $assessment['content_readiness']['practice_ready_count']);
+        $this->assertSame(1, $assessment['content_readiness']['no_materials_count']);
+        $this->assertSame(0, $assessment['content_readiness']['no_questions_count']);
+        $this->assertSame(1, $plan->targets()->count());
+        $this->assertSame(1, $plan->tasks()->count());
+    }
+
 }
