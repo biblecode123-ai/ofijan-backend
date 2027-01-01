@@ -89,8 +89,8 @@ class StudyQuizApiTest extends TestCase
         $student = User::factory()->create();
         $student->assignRole('student');
 
-        $course = \\App\\Models\\Course::factory()->create();
-        $chapter = \\App\\Models\\Chapter::factory()->create(['course_id' => $course->id]);
+        $course = \App\Models\Course::factory()->create();
+        $chapter = \App\Models\Chapter::factory()->create(['course_id' => $course->id]);
         $topic = Topic::factory()->create(['chapter_id' => $chapter->id]);
         $plan = StudyPlan::factory()->create([
             'student_id' => $student->id,
@@ -124,7 +124,7 @@ class StudyQuizApiTest extends TestCase
             }
         }
 
-        $insights = \\Mockery::mock(StudentLearningInsightsService::class);
+        $insights = \Mockery::mock(StudentLearningInsightsService::class);
         $insights->shouldReceive('getStudyPlanAdaptiveEvidence')
             ->once()
             ->with((int) $student->id, (int) $plan->id)
