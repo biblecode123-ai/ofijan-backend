@@ -49,15 +49,59 @@ class StudentPerformanceController extends BaseController
             $departmentQuestionIds = $departmentScopeQuery
                 ? (clone $departmentScopeQuery)->select('q.id')
                 : null;
-            $departmentLocations = $departmentScopeQuery && Schema::hasTable('question_curriculum_mappings')
-                ? (clone $departmentScopeQuery)->select([
-                    'q.id as question_id',
-                    'department_mapping.course_id',
-                    'department_mapping.chapter_id',
-                    'department_mapping.topic_id',
-                    'department_mapping.sub_topic_id',
-                ])
-                : null;
+            $departmentLocations = null;
+            if ($departmentScopeQuery && Schema::hasTable('question_curriculum_mappings')) {
+                $hasCourseDepartment = Schema::hasTable('course_department');
+                $coursesHaveDepartmentId = Schema::hasColumn('courses', 'department_id');
+
+                // Keep every approved curriculum location for this department.
+                // A question may legitimately belong to more than one course/topic.
+                $mappingLocations = DB::table('question_curriculum_mappings as qcm')
+                    ->join('questions as mapped_q', 'mapped_q.id', '=', 'qcm.question_id')
+                    ->where('qcm.status', 'approved')
+                    ->where(function ($departmentScope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
+                        $departmentScope->where('qcm.department_id', $departmentId);
+                        if ($hasCourseDepartment) {
+                            $departmentScope->orWhereExists(function ($pivot) use ($departmentId) {
+                                $pivot->selectRaw('1')
+                                    ->from('course_department as cd')
+                                    ->whereColumn('cd.course_id', DB::raw('COALESCE(qcm.course_id, mapped_q.course_id)'))
+                                    ->where('cd.department_id', $departmentId);
+                            });
+                        }
+                        if ($coursesHaveDepartmentId) {
+                            $departmentScope->orWhereExists(function ($course) use ($departmentId) {
+                                $course->selectRaw('1')
+                                    ->from('courses as cdept')
+                                    ->whereColumn('cdept.id', DB::raw('COALESCE(qcm.course_id, mapped_q.course_id)'))
+                                    ->where('cdept.department_id', $departmentId);
+                            });
+                        }
+                    })
+                    ->selectRaw(
+                        'qcm.question_id, ' .
+                        'COALESCE(qcm.course_id, mapped_q.course_id) as course_id, ' .
+                        'COALESCE(qcm.chapter_id, mapped_q.chapter_id) as chapter_id, ' .
+                        'COALESCE(qcm.topic_id, mapped_q.topic_id) as topic_id, ' .
+                        'COALESCE(qcm.sub_topic_id, mapped_q.sub_topic_id) as sub_topic_id'
+                    )
+                    ->distinct();
+
+                // Legacy questions without mapping rows retain their primary columns.
+                $legacyLocations = DB::table('questions as legacy_q')
+                    ->whereIn('legacy_q.id', $departmentQuestionIds)
+                    ->whereNotExists(function ($query) {
+                        $query->selectRaw('1')
+                            ->from('question_curriculum_mappings as qcm_any')
+                            ->whereColumn('qcm_any.question_id', 'legacy_q.id');
+                    })
+                    ->selectRaw(
+                        'legacy_q.id as question_id, legacy_q.course_id, legacy_q.chapter_id, ' .
+                        'legacy_q.topic_id, legacy_q.sub_topic_id'
+                    );
+
+                $departmentLocations = $mappingLocations->union($legacyLocations);
+            }
 
             $timeColumn = Schema::hasColumn('student_answers', 'time_taken_seconds')
                 ? 'sa.time_taken_seconds'
@@ -141,16 +185,29 @@ class StudentPerformanceController extends BaseController
             $skipped = (int) ($attemptTotals->total_skipped ?? 0);
             $accuracy = $total > 0 ? round(($correct / $total) * 100, 1) : 0.0;
 
-            $courseRows = (clone $answers)
+            $courseAttribution = $departmentLocations !== null ? 'department_mapping.course_id' : 'q.course_id';
+            $courseAnswerRows = (clone $answers)
                 ->when($departmentQuestionIds !== null, fn ($query) => $query->whereIn('sa.question_id', $departmentQuestionIds))
                 ->when($departmentLocations !== null, fn ($query) => $query->leftJoinSub($departmentLocations, 'department_mapping', function ($join) {
                     $join->on('department_mapping.question_id', '=', 'sa.question_id');
                 }))
-                ->leftJoin('courses as c', function ($join) use ($courseIdExpression) {
-                    $join->on('c.id', '=', DB::raw($courseIdExpression));
-                })
-                ->selectRaw($courseIdExpression . " as course_id, COALESCE(c.name, 'Unmapped course') as course_name, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct, AVG(".$timeColumn.") as avg_time_seconds")
-                ->groupBy(DB::raw($courseIdExpression), 'c.id', 'c.name')
+                ->selectRaw(
+                    'sa.id as answer_id, ' . $courseAttribution . ' as course_id, ' .
+                    'sa.is_correct, ' . $timeColumn . ' as time_taken_seconds'
+                )
+                ->distinct();
+
+            // Deduplicate by answer + course. Multiple topic mappings within one
+            // course must not inflate that course's answer count.
+            $courseRows = DB::query()
+                ->fromSub($courseAnswerRows, 'answer_course_rows')
+                ->leftJoin('courses as c', 'c.id', '=', 'answer_course_rows.course_id')
+                ->selectRaw(
+                    "answer_course_rows.course_id, COALESCE(c.name, 'Unmapped course') as course_name, " .
+                    'COUNT(*) as total, SUM(CASE WHEN answer_course_rows.is_correct = 1 THEN 1 ELSE 0 END) as correct, ' .
+                    'AVG(answer_course_rows.time_taken_seconds) as avg_time_seconds'
+                )
+                ->groupBy('answer_course_rows.course_id', 'c.id', 'c.name')
                 ->orderByDesc('total')
                 ->get();
 
@@ -171,15 +228,32 @@ class StudentPerformanceController extends BaseController
                 ];
             }
 
-            $topicRows = (clone $answers)
+            $topicCourseAttribution = $departmentLocations !== null ? 'department_mapping.course_id' : 'q.course_id';
+            $topicAttribution = $departmentLocations !== null ? 'department_mapping.topic_id' : 'q.topic_id';
+            $topicAnswerRows = (clone $answers)
                 ->when($departmentQuestionIds !== null, fn ($query) => $query->whereIn('sa.question_id', $departmentQuestionIds))
                 ->when($departmentLocations !== null, fn ($query) => $query->leftJoinSub($departmentLocations, 'department_mapping', function ($join) {
                     $join->on('department_mapping.question_id', '=', 'sa.question_id');
                 }))
-                ->leftJoin('topics as t', 't.id', '=', DB::raw($topicIdExpression))
-                ->leftJoin('courses as c', 'c.id', '=', DB::raw($courseIdExpression))
-                ->selectRaw($courseIdExpression . " as course_id, " . $topicIdExpression . " as topic_id, COALESCE(c.name, 'Unmapped course') as course_name, COALESCE(t.topic_name, 'Unmapped topic') as topic_name, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
-                ->groupBy(DB::raw($courseIdExpression), 'c.id', 'c.name', DB::raw($topicIdExpression), 't.topic_name')
+                ->selectRaw(
+                    'sa.id as answer_id, ' . $topicCourseAttribution . ' as course_id, ' .
+                    $topicAttribution . ' as topic_id, sa.is_correct'
+                )
+                ->distinct();
+
+            // One answer can support more than one approved curriculum topic,
+            // but duplicate mapping rows for the same topic count only once.
+            $topicRows = DB::query()
+                ->fromSub($topicAnswerRows, 'answer_topic_rows')
+                ->leftJoin('topics as t', 't.id', '=', 'answer_topic_rows.topic_id')
+                ->leftJoin('courses as c', 'c.id', '=', 'answer_topic_rows.course_id')
+                ->selectRaw(
+                    "answer_topic_rows.course_id, answer_topic_rows.topic_id, " .
+                    "COALESCE(c.name, 'Unmapped course') as course_name, " .
+                    "COALESCE(t.topic_name, 'Unmapped topic') as topic_name, " .
+                    'COUNT(*) as total, SUM(CASE WHEN answer_topic_rows.is_correct = 1 THEN 1 ELSE 0 END) as correct'
+                )
+                ->groupBy('answer_topic_rows.course_id', 'answer_topic_rows.topic_id', 'c.id', 'c.name', 't.id', 't.topic_name')
                 ->orderByDesc('total')
                 ->get();
 
