@@ -559,4 +559,105 @@ class StudyPlanApiTest extends TestCase
             'reminder_lead_minutes' => 30,
         ]);
     }
+
+
+    public function test_task_materials_endpoint_reports_only_quiz_eligible_practice_questions(): void
+    {
+        $course = Course::create(['code' => 'AVAIL1', 'name' => 'Availability Course']);
+        $chapterId = DB::table('chapters')->insertGetId([
+            'course_id' => $course->id,
+            'name' => 'Availability Chapter',
+            'is_active' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $topicId = DB::table('topics')->insertGetId([
+            'chapter_id' => $chapterId,
+            'course_id' => $course->id,
+            'topic_name' => 'Availability Topic',
+            'is_active' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $this->student->id,
+            'department_id' => $this->department->id,
+            'purpose' => 'exit_exam',
+            'status' => 'active',
+        ]);
+        $target = $plan->targets()->create([
+            'target_type' => 'topic',
+            'topic_id' => $topicId,
+        ]);
+        $task = StudyPlanTask::create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $target->id,
+            'title' => 'Learn availability topic',
+            'task_type' => 'learn',
+            'scheduled_date' => now()->toDateString(),
+            'start_time' => '18:00:00',
+            'end_time' => '18:30:00',
+            'status' => 'pending',
+            'planned_minutes' => 30,
+            'sort_order' => 1,
+        ]);
+
+        $validQuestionId = DB::table('questions')->insertGetId([
+            'topic_id' => $topicId,
+            'question_text' => 'A valid approved practice question?',
+            'question_type' => 'multiple_choice',
+            'created_by' => $this->student->id,
+            'approved' => true,
+            'points' => 1,
+            'order_number' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        foreach ([
+            ['option_text' => 'Correct', 'is_correct' => true],
+            ['option_text' => 'Incorrect', 'is_correct' => false],
+        ] as $option) {
+            DB::table('question_options')->insert([
+                'question_id' => $validQuestionId,
+                'option_text' => $option['option_text'],
+                'is_correct' => $option['is_correct'],
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $invalidQuestionId = DB::table('questions')->insertGetId([
+            'topic_id' => $topicId,
+            'question_text' => 'An unapproved question',
+            'question_type' => 'multiple_choice',
+            'created_by' => $this->student->id,
+            'approved' => false,
+            'points' => 1,
+            'order_number' => 2,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        foreach ([
+            ['option_text' => 'First correct', 'is_correct' => true],
+            ['option_text' => 'Second correct', 'is_correct' => true],
+        ] as $option) {
+            DB::table('question_options')->insert([
+                'question_id' => $invalidQuestionId,
+                'option_text' => $option['option_text'],
+                'is_correct' => $option['is_correct'],
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/study-plan-tasks/'.$task->id.'/materials')
+            ->assertOk()
+            ->assertJsonPath('content_availability.usable_materials_count', 0)
+            ->assertJsonPath('content_availability.approved_practice_questions_count', 1)
+            ->assertJsonPath('content_availability.learn_available', false)
+            ->assertJsonPath('content_availability.practice_available', true);
+    }
+
 }
