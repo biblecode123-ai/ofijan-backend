@@ -6,14 +6,15 @@ use App\Http\Controllers\Api\V1\BaseController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use App\Services\StudentDepartmentQuestionBankScope;
+use Illuminate\Support\Facades\Schema;
 
 class StudentQuestionBankController extends BaseController
 {
     public function __construct(private readonly StudentDepartmentQuestionBankScope $departmentScope)
     {
     }
+
     /**
      * GET /api/v1/student/performance/question-bank
      *
@@ -295,27 +296,5 @@ class StudentQuestionBankController extends BaseController
         }
     }
 
-    /**
-     * Legacy questions without curriculum mapping rows are scoped by their
-     * primary course's department or by an exam assigned to the department.
-     */
-    private function applyLegacyDepartmentScope($query, int $departmentId): void
-    {
-        $query->where(function ($scope) use ($departmentId) {
-            $scope->whereExists(function ($pivot) use ($departmentId) {
-                $pivot->selectRaw('1')
-                    ->from('course_department as cd')
-                    ->whereColumn('cd.course_id', 'q.course_id')
-                    ->where('cd.department_id', $departmentId);
-            })->orWhereExists(function ($exam) use ($departmentId) {
-                $exam->selectRaw('1')
-                    ->from('exam_questions as eq')
-                    ->join('exams as e', 'e.id', '=', 'eq.exam_id')
-                    ->whereColumn('eq.question_id', 'q.id')
-                    ->where('e.department_id', $departmentId)
-                    ->where('e.is_active', 1)
-                    ->whereNull('e.deleted_at');
-            });
-        });
-    }
+
 }
