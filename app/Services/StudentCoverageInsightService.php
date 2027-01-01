@@ -1,13 +1,20 @@
 <?php
 
-namespace App\Services;
+namespace App\\Services;
 
-use App\Models\Question;
-use App\Services\StudentMasteryInsightService;
-use Illuminate\Support\Facades\Config;
+use App\\Models\\User;
+use App\\Services\\StudentMasteryInsightService;
+use Illuminate\\Support\\Collection;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Support\\Facades\\Schema;
 
 /**
- * Coverage = distinct questions attempted / published questions available in scope.
+ * Coverage = distinct questions attempted / distinct eligible published questions
+ * in the authenticated student's department and optional curriculum scope.
+ *
+ * The numerator is intersected with the same question-id set as the denominator.
+ * This prevents global answers, secondary curriculum mappings, and legacy rows
+ * from making the two sides of the ratio describe different question banks.
  */
 class StudentCoverageInsightService
 {
@@ -18,49 +25,221 @@ class StudentCoverageInsightService
         $this->mastery = $mastery;
     }
 
-    public function publishedQuestionCount(?int $courseId = null, ?int $chapterId = null, ?int $topicId = null, ?int $subtopicId = null): int
+    /**
+     * Return the distinct eligible question IDs for one department and optional
+     * curriculum location. Question rows are counted once even when they have
+     * multiple approved curriculum mappings.
+     *
+     * @return Collection<int, int>
+     */
+    public function eligiblePublishedQuestionIds(
+        int $departmentId,
+        ?int $courseId = null,
+        ?int $chapterId = null,
+        ?int $topicId = null,
+        ?int $subtopicId = null
+    ): Collection {
+        $query = DB::table('questions as q')
+            ->where('q.approved', true);
+
+        // Question does not use Eloquent SoftDeletes, so this must be explicit.
+        if (Schema::hasColumn('questions', 'deleted_at')) {
+            $query->whereNull('q.deleted_at');
+        }
+
+        if (Schema::hasColumn('questions', 'question_type')) {
+            $query->where(function ($q) {
+                $q->whereNull('q.question_type')
+                    ->orWhereNotIn('q.question_type', ['image', 'view_only', 'view-only']);
+            });
+        }
+
+        if (Schema::hasColumn('questions', 'visualization_type')) {
+            $query->where(function ($q) {
+                $q->whereNull('q.visualization_type')
+                    ->orWhereNotIn('q.visualization_type', ['view_only', 'view-only']);
+            });
+        }
+
+        // A student's question bank is department-scoped. A course may be
+        // shared by departments, and questions may also belong through an
+        // approved secondary mapping or a department exam.
+        $query->where(function ($scope) use ($departmentId) {
+            $hasDepartmentSource = false;
+
+            if (Schema::hasTable('course_department')) {
+                $scope->whereIn('q.course_id', function ($sub) use ($departmentId) {
+                    $sub->select('course_id')
+                        ->from('course_department')
+                        ->where('department_id', $departmentId);
+                });
+                $hasDepartmentSource = true;
+            }
+
+            if (Schema::hasTable('question_curriculum_mappings')) {
+                $scope->orWhereIn('q.id', function ($sub) use ($departmentId) {
+                    $sub->select('m.question_id')
+                        ->from('question_curriculum_mappings as m')
+                        ->where('m.status', 'approved')
+                        ->where(function ($mappingScope) use ($departmentId) {
+                            $mappingScope->where('m.department_id', $departmentId);
+                            if (Schema::hasTable('course_department')) {
+                                $mappingScope->orWhereIn('m.course_id', function ($courses) use ($departmentId) {
+                                    $courses->select('course_id')
+                                        ->from('course_department')
+                                        ->where('department_id', $departmentId);
+                                });
+                            }
+                        });
+                    if (Schema::hasColumn('question_curriculum_mappings', 'deleted_at')) {
+                        $sub->whereNull('m.deleted_at');
+                    }
+                });
+                $hasDepartmentSource = true;
+            }
+
+            if (Schema::hasTable('exam_questions') && Schema::hasTable('exams')) {
+                $scope->orWhereIn('q.id', function ($sub) use ($departmentId) {
+                    $sub->select('eq.question_id')
+                        ->from('exam_questions as eq')
+                        ->join('exams as e', 'e.id', '=', 'eq.exam_id')
+                        ->where('e.department_id', $departmentId);
+                    if (Schema::hasColumn('exams', 'deleted_at')) {
+                        $sub->whereNull('e.deleted_at');
+                    }
+                });
+                $hasDepartmentSource = true;
+            }
+
+            // Never fall back to the entire bank if department relationships
+            // are unavailable. An empty result is safer than cross-department data.
+            if (! $hasDepartmentSource) {
+                $scope->whereRaw('1 = 0');
+            }
+        });
+
+        $this->applyCurriculumFilter($query, 'course_id', $courseId);
+        $this->applyCurriculumFilter($query, 'chapter_id', $chapterId);
+        $this->applyCurriculumFilter($query, 'topic_id', $topicId);
+        $this->applyCurriculumFilter($query, 'sub_topic_id', $subtopicId);
+
+        return $query->distinct()
+            ->orderBy('q.id')
+            ->pluck('q.id')
+            ->map(fn ($id) => (int) $id)
+            ->values();
+    }
+
+    private function applyCurriculumFilter($query, string $column, ?int $value): void
     {
-        $q = Question::query()->where('approved', true);
-        if ($courseId !== null) $q->where('course_id', $courseId);
-        if ($chapterId !== null) $q->where('chapter_id', $chapterId);
-        if ($topicId !== null) $q->where('topic_id', $topicId);
-        if ($subtopicId !== null) $q->where('sub_topic_id', $subtopicId);
-        // Exclude view-only image questions
-        $q->where(function ($qq) {
-            $qq->whereNull('question_type')
-                ->orWhereNotIn('question_type', ['image', 'view_only', 'view-only']);
+        if ($value === null) {
+            return;
+        }
+
+        $query->where(function ($scope) use ($column, $value) {
+            $hasSource = false;
+
+            if (Schema::hasColumn('questions', $column)) {
+                $scope->where('q.' . $column, $value);
+                $hasSource = true;
+            }
+
+            if (
+                Schema::hasTable('question_curriculum_mappings')
+                && Schema::hasColumn('question_curriculum_mappings', $column)
+            ) {
+                $scope->orWhereIn('q.id', function ($sub) use ($column, $value) {
+                    $sub->select('question_id')
+                        ->from('question_curriculum_mappings')
+                        ->where($column, $value)
+                        ->where('status', 'approved');
+                    if (Schema::hasColumn('question_curriculum_mappings', 'deleted_at')) {
+                        $sub->whereNull('deleted_at');
+                    }
+                });
+                $hasSource = true;
+            }
+
+            if (! $hasSource) {
+                $scope->whereRaw('1 = 0');
+            }
         });
-        $q->where(function ($qq) {
-            $qq->whereNull('visualization_type')
-                ->orWhereNotIn('visualization_type', ['view_only', 'view-only']);
-        });
-        return (int) $q->count();
+    }
+
+    public function publishedQuestionCount(
+        int $departmentId,
+        ?int $courseId = null,
+        ?int $chapterId = null,
+        ?int $topicId = null,
+        ?int $subtopicId = null
+    ): int {
+        return $this->eligiblePublishedQuestionIds(
+            $departmentId,
+            $courseId,
+            $chapterId,
+            $topicId,
+            $subtopicId
+        )->count();
     }
 
     /**
-     * @return array{attempted:int,available:int,coverage:float|null}
+     * @return array{attempted:int,available:int,coverage:float|null,department_id:int|null,scope:string,reason:?string}
      */
-    public function coverageForStudent(int $studentId, ?int $courseId = null, ?int $chapterId = null, ?int $topicId = null, ?int $subtopicId = null): array
-    {
+    public function coverageForStudent(
+        int $studentId,
+        ?int $courseId = null,
+        ?int $chapterId = null,
+        ?int $topicId = null,
+        ?int $subtopicId = null
+    ): array {
+        $departmentId = User::query()->whereKey($studentId)->value('department_id');
+
+        if (! $departmentId) {
+            return [
+                'attempted' => 0,
+                'available' => 0,
+                'coverage' => null,
+                'department_id' => null,
+                'scope' => 'department',
+                'reason' => 'Assign a department to your profile to calculate question-bank coverage.',
+            ];
+        }
+
+        $eligibleIds = $this->eligiblePublishedQuestionIds(
+            (int) $departmentId,
+            $courseId,
+            $chapterId,
+            $topicId,
+            $subtopicId
+        );
+        $available = $eligibleIds->count();
+
+        // Use exactly the same eligible question IDs for the numerator. The
+        // latest-answer collection is already distinct by question_id.
+        $eligibleLookup = array_fill_keys($eligibleIds->all(), true);
         $latest = $this->mastery->latestAnswersForStudent($studentId);
-        $filter = function ($r) use ($courseId, $chapterId, $topicId, $subtopicId) {
-            if ($courseId !== null && (int) $r['course_id'] !== (int) $courseId) return false;
-            if ($chapterId !== null && (int) $r['chapter_id'] !== (int) $chapterId) return false;
-            if ($topicId !== null && (int) $r['topic_id'] !== (int) $topicId) return false;
-            if ($subtopicId !== null && (int) $r['sub_topic_id'] !== (int) $subtopicId) return false;
-            return true;
-        };
-        $hasFilter = $courseId !== null || $chapterId !== null || $topicId !== null || $subtopicId !== null;
-        $attempted = $hasFilter ? $latest->filter($filter)->count() : $latest->count();
-        $available = $this->publishedQuestionCount($courseId, $chapterId, $topicId, $subtopicId);
+        $attempted = $latest->filter(
+            fn ($answer) => isset($eligibleLookup[(int) ($answer['question_id'] ?? 0)])
+        )->count();
 
         if ($available <= 0) {
-            return ['attempted' => $attempted, 'available' => 0, 'coverage' => null];
+            return [
+                'attempted' => 0,
+                'available' => 0,
+                'coverage' => null,
+                'department_id' => (int) $departmentId,
+                'scope' => 'department',
+                'reason' => 'No eligible published questions were found for your department and selected curriculum scope.',
+            ];
         }
+
         return [
             'attempted' => $attempted,
             'available' => $available,
             'coverage' => round(($attempted / $available) * 100, 2),
+            'department_id' => (int) $departmentId,
+            'scope' => 'department',
+            'reason' => null,
         ];
     }
 
@@ -73,37 +252,44 @@ class StudentCoverageInsightService
     public function courseInventory(?int $courseId = null): array
     {
         $target = (int) config('insights.thresholds.course_inventory_target', 10);
-        $courses = \App\Models\Course::query();
+        $courses = \\App\\Models\\Course::query();
         if ($courseId !== null) $courses->where('id', $courseId);
         $out = [];
         foreach ($courses->get() as $course) {
-            $published = (int) Question::query()
+            $published = (int) DB::table('questions')
                 ->where('course_id', $course->id)
                 ->where('approved', true)
+                ->whereNull('deleted_at')
                 ->where(function ($qq) {
                     $qq->whereNull('question_type')->orWhereNotIn('question_type', ['image', 'view_only', 'view-only']);
                 })
                 ->where(function ($qq) {
                     $qq->whereNull('visualization_type')->orWhereNotIn('visualization_type', ['view_only', 'view-only']);
                 })
-                ->count();
-            $awaiting = (int) Question::query()
+                ->distinct()
+                ->count('id');
+            $awaiting = (int) DB::table('questions')
                 ->where('course_id', $course->id)
                 ->where('approved', false)
+                ->whereNull('deleted_at')
                 ->count();
-            // affected topics: topics of this course with zero published questions
-            $chapterIds = \App\Models\Chapter::query()->where('course_id', $course->id)->pluck('id');
-            $topicIds = \App\Models\Topic::query()->whereIn('chapter_id', $chapterIds)->pluck('id');
+            $chapterIds = \\App\\Models\\Chapter::query()->where('course_id', $course->id)->pluck('id');
+            $topicIds = \\App\\Models\\Topic::query()->whereIn('chapter_id', $chapterIds)->pluck('id');
             $affected = [];
             foreach ($topicIds as $tid) {
-                $c = Question::query()
+                $c = DB::table('questions')
                     ->where('course_id', $course->id)
                     ->where('topic_id', $tid)
                     ->where('approved', true)
+                    ->whereNull('deleted_at')
                     ->where(function ($qq) {
                         $qq->whereNull('question_type')->orWhereNotIn('question_type', ['image', 'view_only', 'view-only']);
                     })
-                    ->count();
+                    ->where(function ($qq) {
+                        $qq->whereNull('visualization_type')->orWhereNotIn('visualization_type', ['view_only', 'view-only']);
+                    })
+                    ->distinct()
+                    ->count('id');
                 if ($c === 0) $affected[] = (int) $tid;
             }
             if ($published < $target) {
