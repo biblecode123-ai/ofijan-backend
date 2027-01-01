@@ -102,8 +102,8 @@ class StudyQuizController extends Controller
                             ->get();
                     }
                 }
-            } catch (\\Throwable $exception) {
-                \\Log::warning('Study quiz could not load Bloom focus; using balanced topic questions.', [
+            } catch (\Throwable $exception) {
+                \Log::warning('Study quiz could not load Bloom focus; using balanced topic questions.', [
                     'study_plan_id' => $task->study_plan_id,
                     'task_id' => $task->id,
                     'student_id' => auth()->id(),
