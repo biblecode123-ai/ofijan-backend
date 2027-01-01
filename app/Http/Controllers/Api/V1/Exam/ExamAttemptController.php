@@ -492,6 +492,7 @@ class ExamAttemptController extends BaseController
             'answers.*.question_id' => 'required|integer|exists:questions,id',
             'answers.*.selected_option_id' => 'nullable|integer|exists:question_options,id',
             'answers.*.answer_text' => 'nullable|string',
+            'answers.*.time_taken_seconds' => 'nullable|integer|min:0|max:86400',
             'time_taken' => 'nullable|integer|min:0',
         ]);
 
