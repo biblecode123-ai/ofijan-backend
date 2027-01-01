@@ -28,9 +28,18 @@ class StudyPlanTaskGeneratorTest extends TestCase
     {
         parent::setUp();
 
+        $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
+        Carbon::setTestNow(Carbon::now($timezone)->startOfDay()->setTime(6, 0));
+
         $this->service    = app(StudyPlanTaskGeneratorService::class);
         $this->student    = User::factory()->create(['role_id' => 3]);
         $this->department = Department::factory()->create();
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     // ------------------------------------------------------------------
@@ -164,7 +173,59 @@ class StudyPlanTaskGeneratorTest extends TestCase
     }
 
     // ------------------------------------------------------------------
-    // Test 5: Tasks are only scheduled on matching availability days
+    // Test 5: Multiple tasks in one availability window never overlap
+    // ------------------------------------------------------------------
+
+    /** @test */
+    public function it_splits_one_availability_window_into_sequential_non_overlapping_tasks(): void
+    {
+        $course = Course::factory()->create([
+            'department_id' => $this->department->id,
+            'is_active' => true,
+        ]);
+        $chapter = Chapter::factory()->create([
+            'course_id' => $course->id,
+            'is_active' => true,
+        ]);
+        $topics = Topic::factory()->count(3)->create([
+            'chapter_id' => $chapter->id,
+            'is_active' => true,
+        ]);
+
+        $today = Carbon::now(config('study_plan.timezone', 'Africa/Addis_Ababa'));
+        $plan = $this->makePlan([
+            'exam_date' => $today->copy()->addDays(7)->toDateString(),
+        ]);
+        $this->addAvailability($plan, $today->dayOfWeek, '08:00', '10:00');
+        $this->addTarget($plan, [
+            'target_type' => 'chapter',
+            'chapter_id' => $chapter->id,
+        ]);
+
+        $tasks = $this->service->generate($plan->fresh())
+            ->sortBy('start_time')
+            ->values();
+
+        $this->assertCount(3, $tasks);
+        $this->assertSame('08:00:00', $tasks[0]->start_time);
+        $this->assertSame('10:00:00', $tasks[2]->end_time);
+
+        for ($index = 1; $index < $tasks->count(); $index++) {
+            $this->assertSame(
+                $tasks[$index - 1]->end_time,
+                $tasks[$index]->start_time,
+                'Tasks in one availability window must be sequential and must not overlap.'
+            );
+        }
+
+        foreach ($tasks as $task) {
+            $this->assertGreaterThan(0, (int) $task->planned_minutes);
+            $this->assertSame($today->toDateString(), $task->scheduled_date->toDateString());
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Test 6: Tasks are only scheduled on matching availability days
     // ------------------------------------------------------------------
 
     /** @test */
