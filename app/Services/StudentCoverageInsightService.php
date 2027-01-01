@@ -46,7 +46,7 @@ class StudentCoverageInsightService
     }
 
     /**
-     * @return array{attempted:int,available:int,coverage:float|null,department_id:int|null,status:string}
+     * @return array{attempted:int|null,available:int|null,coverage:float|null,department_id:int|null,status:string}
      */
     public function coverageForStudent(
         int $studentId,
@@ -61,8 +61,8 @@ class StudentCoverageInsightService
         $departmentId = User::query()->whereKey($studentId)->value('department_id');
         if (!$departmentId) {
             return [
-                'attempted' => 0,
-                'available' => 0,
+                'attempted' => null,
+                'available' => null,
                 'coverage' => null,
                 'department_id' => null,
                 'status' => 'department_unavailable',
