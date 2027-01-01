@@ -66,9 +66,9 @@ class StudentStudyPlanInsightService
             $daysLeft = max(1, (int) $now->diffInDays($examDate, false));
             if ($daysLeft < 1) $daysLeft = 1;
         }
-        $remainingMinutes = (int) $tasks->whereIn('status', ['pending', 'in_progress', 'missed'])->sum('planned_minutes');
+        $remainingMinutes = (int) $tasks->whereIn('status', ['pending', 'in_progress', 'missed', 'unscheduled'])->sum('planned_minutes');
         $dailyTargetMinutes = $daysLeft ? (int) ceil($remainingMinutes / $daysLeft) : $remainingMinutes;
-        $remainingTasks = $total - $completed;
+        $remainingTasks = $tasks->whereIn('status', ['pending', 'in_progress', 'missed', 'unscheduled'])->count();
         $dailyTargetTasks = $daysLeft ? (int) ceil($remainingTasks / $daysLeft) : $remainingTasks;
 
         // Projected finish date based on recent completion rate
@@ -109,6 +109,7 @@ class StudentStudyPlanInsightService
                 'pending' => $pending,
                 'in_progress' => $inProgress,
                 'missed' => $missed,
+                'unscheduled' => $tasks->where('status', 'unscheduled')->count(),
                 'skipped' => $skipped,
                 'overdue' => $overdue,
             ],
@@ -140,7 +141,7 @@ class StudentStudyPlanInsightService
         $tz = $this->timezone();
         $now = Carbon::now($tz)->startOfDay();
         $tasks = $plan->tasks()
-            ->whereIn('status', ['pending', 'in_progress', 'missed'])
+            ->whereIn('status', ['pending', 'in_progress', 'missed', 'unscheduled'])
             ->with(['target.topic', 'target.subTopic.topic'])
             ->orderBy('scheduled_date')
             ->get();
@@ -149,7 +150,10 @@ class StudentStudyPlanInsightService
         foreach ($tasks as $task) {
             $priority = 'normal';
             $reason = '';
-            if ($task->status === 'missed') {
+            if ($task->status === 'unscheduled') {
+                $priority = 'high';
+                $reason = 'This task has no available time slot. Add study availability or extend the exam date, then replan.';
+            } elseif ($task->status === 'missed') {
                 $priority = 'high';
                 $reason = 'Missed task; reschedule soon.';
             } elseif ($task->scheduled_date && Carbon::parse($task->scheduled_date->format('Y-m-d'), $tz)->lt($now)) {
