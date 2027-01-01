@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class TeacherStudentController extends Controller
 {
@@ -48,7 +49,7 @@ class TeacherStudentController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
-            'password' => 'nullable|string|min:6',
+            'password' => 'nullable|string|min:8|max:255',
             'phone_number' => 'nullable|string|max:20',
             // The CMS sends the department the teacher picked. Without it the
             // account can sign in but never OPEN an exam: CheckDepartmentAccess
@@ -57,15 +58,22 @@ class TeacherStudentController extends Controller
         ]);
 
         $teacher = $request->user();
+        if (! $teacher->department_id) {
+            return response()->json(['message' => 'Your account must be assigned a department by an administrator before registering students.'], 403);
+        }
+        if (! empty($validated['department_id']) && (int) $validated['department_id'] !== (int) $teacher->department_id) {
+            return response()->json(['message' => 'You may register students only in your assigned department.'], 403);
+        }
 
-        $result = DB::transaction(function () use ($validated, $teacher) {
+        $temporaryPassword = $validated['password'] ?? Str::random(40);
+        $result = DB::transaction(function () use ($validated, $teacher, $temporaryPassword) {
             $student = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
-                'password' => Hash::make($validated['password'] ?? 'password123'),
+                'password' => Hash::make($temporaryPassword),
                 'role' => 'student',
                 'phone_number' => $validated['phone_number'] ?? null,
-                'department_id' => $validated['department_id'] ?? null,
+                'department_id' => $teacher->department_id,
                 'is_active' => true,
                 // Teacher-created students must set their own password on first
                 // login. The temporary value above is a throwaway; the real
@@ -86,6 +94,7 @@ class TeacherStudentController extends Controller
         return response()->json([
             'message' => 'Student registered successfully',
             'student' => $result->only(['id', 'name', 'email', 'phone_number', 'department_id', 'is_active']),
+            'temporary_password' => empty($validated['password']) ? $temporaryPassword : null,
         ], 201);
     }
 
