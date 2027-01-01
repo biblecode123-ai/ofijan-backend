@@ -1633,66 +1633,103 @@ class StudentLearningInsightsService
     private function buildReadiness(array $blueprint, array $courseGroups): array
     {
         if ($blueprint['status'] !== 'available') {
-            return ['status' => 'unavailable', 'reason' => $blueprint['reason'] ?? 'Blueprint weights are unavailable.'];
+            return [
+                'status' => 'unavailable',
+                'score' => null,
+                'readiness_percentage' => null,
+                'reason' => $blueprint['reason'] ?? 'Blueprint weights are unavailable.',
+                'course_breakdown' => [],
+            ];
         }
 
         $coursesById = collect($courseGroups)->keyBy('id');
         $availableQuestions = 0;
         $attemptedQuestions = 0;
         $weightedReadiness = 0.0;
+        $assessedWeightPercentage = 0.0;
         $courseBreakdown = [];
         $scoreGains = [];
+        $unassessedCourses = [];
 
         foreach ($blueprint['weights'] as $weight) {
             $course = $coursesById->get($weight['course_id']);
             if (!$course || (int) $course['available_questions'] === 0) {
                 return [
                     'status' => 'unavailable',
+                    'score' => null,
+                    'readiness_percentage' => null,
                     'reason' => 'A weighted blueprint course has no published questions in the student question bank; weights were not redistributed.',
+                    'course_breakdown' => $courseBreakdown,
                 ];
             }
 
             $attempted = (int) $course['attempted_questions'];
             $available = (int) $course['available_questions'];
-            $mastery = $attempted > 0 ? (float) $course['accuracy_percentage'] : 0.0;
             $weightPercentage = (float) $weight['weight_percentage'];
-            $weightedReadiness += ($mastery * $weightPercentage) / 100;
+            $hasEnoughEvidence = $attempted >= self::MIN_SAMPLE;
+            $mastery = $hasEnoughEvidence ? (float) $course['accuracy_percentage'] : null;
+
             $attemptedQuestions += $attempted;
             $availableQuestions += $available;
 
-            $row = [
+            if ($hasEnoughEvidence && $mastery !== null) {
+                $weightedReadiness += ($mastery * $weightPercentage) / 100;
+                $assessedWeightPercentage += $weightPercentage;
+                $scoreGains[] = [
+                    'course_id' => $weight['course_id'],
+                    'course_name' => $weight['course_name'],
+                    'weight_percentage' => round($weightPercentage, 2),
+                    'mastery_percentage' => round($mastery, 1),
+                    'coverage_percentage' => $this->percentage($attempted, $available),
+                    'potential_gain_points' => round((1 - ($mastery / 100)) * $weightPercentage, 2),
+                ];
+            } else {
+                $unassessedCourses[] = $weight['course_name'];
+            }
+
+            $courseBreakdown[] = [
                 'course_id' => $weight['course_id'],
                 'course_name' => $weight['course_name'],
                 'weight_percentage' => round($weightPercentage, 2),
-                'mastery_percentage' => round($mastery, 1),
+                'mastery_percentage' => $mastery !== null ? round($mastery, 1) : null,
                 'coverage_percentage' => $this->percentage($attempted, $available),
                 'attempted_questions' => $attempted,
                 'available_questions' => $available,
-                'sample_status' => $attempted >= self::MIN_SAMPLE ? 'sufficient_data' : 'insufficient_data',
-            ];
-            $courseBreakdown[] = $row;
-            $scoreGains[] = [
-                'course_id' => $weight['course_id'],
-                'course_name' => $weight['course_name'],
-                'weight_percentage' => round($weightPercentage, 2),
-                'mastery_percentage' => round($mastery, 1),
-                'coverage_percentage' => $row['coverage_percentage'],
-                'potential_gain_points' => round((1 - ($mastery / 100)) * $weightPercentage, 2),
+                'sample_status' => $hasEnoughEvidence ? 'sufficient_data' : 'insufficient_data',
+                'evidence_status' => $hasEnoughEvidence ? 'measured' : ($attempted > 0 ? 'insufficient_evidence' : 'not_practised'),
             ];
         }
 
+        $allCoursesAssessed = empty($unassessedCourses);
+        $score = $allCoursesAssessed ? round($weightedReadiness, 1) : null;
+        $measuredPortionMastery = $assessedWeightPercentage > 0
+            ? round($weightedReadiness / ($assessedWeightPercentage / 100), 1)
+            : null;
+
         return [
-            'status' => 'available',
-            'blueprint_id' => $blueprint['blueprint_id'],
-            'readiness_percentage' => round($weightedReadiness, 1),
+            'status' => $allCoursesAssessed ? 'available' : 'insufficient_evidence',
+            'score' => $score,
+            'readiness_percentage' => $score,
+            'measured_portion_mastery' => $measuredPortionMastery,
+            'assessed_blueprint_weight_percentage' => round($assessedWeightPercentage, 1),
+            'evidence_sufficient' => $allCoursesAssessed,
+            'minimum_questions_per_course' => self::MIN_SAMPLE,
+            'unassessed_courses' => $unassessedCourses,
             'coverage' => $this->coverage($attemptedQuestions, $availableQuestions),
+            'coverage_percentage' => $this->percentage($attemptedQuestions, $availableQuestions),
+            'questions_attempted' => $attemptedQuestions,
+            'assessed_courses' => count($blueprint['weights']) - count($unassessedCourses),
+            'total_courses' => count($blueprint['weights']),
             'course_breakdown' => $courseBreakdown,
             'biggest_score_gains' => collect($scoreGains)->sortByDesc('potential_gain_points')->take(5)->values()->all(),
+            'reason' => $allCoursesAssessed
+                ? 'This is a blueprint-weighted mastery summary based on at least ' . self::MIN_SAMPLE . ' distinct answered questions in every weighted course. It is not a pass probability.'
+                : 'A readiness score is withheld because some blueprint-weighted courses do not yet have at least ' . self::MIN_SAMPLE . ' distinct answered questions. Unpractised courses are unassessed, not zero mastery.',
             'interpretation' => 'Weighted mastery estimate, not a pass probability.',
         ];
     }
 
-    private function buildNextActions(array $groups, array $readiness): array
+        private function buildNextActions(array $groups, array $readiness): array
     {
         if ($readiness['status'] === 'available' && !empty($readiness['biggest_score_gains'])) {
             return collect($readiness['biggest_score_gains'])->take(3)->map(fn ($row) => [

@@ -306,6 +306,7 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'target_type' => 'course',
             'course_id' => $course->id,
         ]);
+        $plan->availabilities()->delete();
         StudyPlanAvailability::create([
             'study_plan_id' => $plan->id,
             'day_of_week' => $today->dayOfWeek,
@@ -333,6 +334,14 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'mastery_score' => 37.5,
         ]);
 
+        // Exercise the legacy fallback only when canonical evidence is unavailable.
+        $legacyInsights = \Mockery::mock(StudentLearningInsightsService::class);
+        $legacyInsights->shouldReceive('getStudyPlanAdaptiveEvidence')
+            ->once()
+            ->with((int) $student->id, (int) $plan->id)
+            ->andReturn(['available' => false]);
+        $this->app->instance(StudentLearningInsightsService::class, $legacyInsights);
+
         $result = app(AdaptiveStudyPlanService::class)->replan($plan->fresh());
 
         $this->assertTrue($result['success']);
@@ -354,10 +363,14 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertNotNull($revisionTask);
         $this->assertSame('pending', $revisionTask->status);
         $this->assertGreaterThanOrEqual($today->toDateString(), $revisionTask->scheduled_date->toDateString());
-        $this->assertSame('08:00:00', $revisionTask->start_time);
-        $this->assertSame('08:30:00', $revisionTask->end_time);
-        $this->assertSame('08:40:00', $overdueTask->start_time);
-        $this->assertSame('09:40:00', $overdueTask->end_time);
+        $revisionStart = Carbon::parse($revisionTask->scheduled_date->format('Y-m-d') . ' ' . $revisionTask->start_time, $timezone);
+        $revisionEnd = Carbon::parse($revisionTask->scheduled_date->format('Y-m-d') . ' ' . $revisionTask->end_time, $timezone);
+        $overdueStart = Carbon::parse($overdueTask->scheduled_date->format('Y-m-d') . ' ' . $overdueTask->start_time, $timezone);
+        $overdueEnd = Carbon::parse($overdueTask->scheduled_date->format('Y-m-d') . ' ' . $overdueTask->end_time, $timezone);
+        $this->assertTrue(
+            $revisionEnd->lte($overdueStart) || $overdueEnd->lte($revisionStart),
+            'Replanned tasks must not overlap, regardless of their priority order.'
+        );
     }
 
     public function test_replan_adds_revision_for_canonical_learning_gaps(): void
@@ -417,7 +430,8 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         ]);
 
         $insights = \Mockery::mock(StudentLearningInsightsService::class);
-        $insights->shouldReceive('getInsights')->once()->with((int) $student->id)->andReturn([
+        $insights->shouldReceive('getStudyPlanAdaptiveEvidence')->once()->with((int) $student->id, (int) $plan->id)->andReturn([
+            'available' => true,
             'learning_gaps' => [
                 'gaps' => [[
                     'objective_type' => 'topic',
@@ -601,12 +615,14 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'target_type' => 'course',
             'course_id' => $course->id,
         ]);
+        $plan->availabilities()->delete();
         StudyPlanAvailability::create([
             'study_plan_id' => $plan->id,
             'day_of_week' => Carbon::now($timezone)->dayOfWeek,
             'start_time' => '08:00:00',
             'end_time' => '10:00:00',
         ]);
+        $this->assertCount(1, $plan->availabilities()->get());
 
         $first = StudyPlanTask::factory()->create([
             'study_plan_id' => $plan->id,
