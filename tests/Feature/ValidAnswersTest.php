@@ -254,4 +254,53 @@ class ValidAnswersTest extends TestCase
         $this->answer($this->question(), true);
         $this->actingAs($this->student, 'sanctum')->getJson('/api/v1/student/learning-insights')->assertOk();
     }
+
+    /** @test */
+    public function practice_coverage_is_limited_to_the_students_department_and_excludes_ineligible_questions(): void
+    {
+        $ownDepartment = Department::factory()->create();
+        $otherDepartment = Department::factory()->create();
+        $this->student->update(['department_id' => $ownDepartment->id]);
+
+        $ownCourse = $this->course('Coverage own department');
+        $otherCourse = $this->course('Coverage other department');
+        DB::table('course_department')->insert([
+            ['course_id' => $ownCourse, 'department_id' => $ownDepartment->id, 'created_at' => now(), 'updated_at' => now()],
+            ['course_id' => $otherCourse, 'department_id' => $otherDepartment->id, 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        $attemptedOwnQuestion = $this->question(['course_id' => $ownCourse]);
+        $unattemptedOwnQuestion = $this->question(['course_id' => $ownCourse]);
+        $otherDepartmentQuestion = $this->question(['course_id' => $otherCourse]);
+        $deletedQuestion = $this->question(['course_id' => $ownCourse]);
+        DB::table('questions')->where('id', $deletedQuestion->id)->update(['deleted_at' => now()]);
+        $unapprovedQuestion = $this->question(['course_id' => $ownCourse, 'approved' => false]);
+        $viewOnlyQuestion = $this->question(['course_id' => $ownCourse, 'question_type' => 'view_only']);
+
+        $this->answer($attemptedOwnQuestion, true);
+        $this->answer($otherDepartmentQuestion, true);
+        $this->answer($deletedQuestion, true);
+
+        $coverage = app(StudentCoverageInsightService::class)->coverageForStudent($this->student->id);
+
+        $this->assertSame((int) $ownDepartment->id, $coverage['department_id']);
+        $this->assertSame('department', $coverage['scope']);
+        $this->assertSame(2, $coverage['available']);
+        $this->assertSame(1, $coverage['attempted']);
+        $this->assertSame(50.0, (float) $coverage['coverage']);
+    }
+
+    /** @test */
+    public function practice_coverage_does_not_fall_back_to_the_global_bank_without_a_student_department(): void
+    {
+        $this->student->update(['department_id' => null]);
+        $coverage = app(StudentCoverageInsightService::class)->coverageForStudent($this->student->id);
+
+        $this->assertSame(0, $coverage['attempted']);
+        $this->assertSame(0, $coverage['available']);
+        $this->assertNull($coverage['coverage']);
+        $this->assertNull($coverage['department_id']);
+        $this->assertNotEmpty($coverage['reason']);
+    }
+
 }
