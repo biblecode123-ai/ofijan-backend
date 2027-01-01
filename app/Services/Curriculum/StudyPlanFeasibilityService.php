@@ -229,9 +229,9 @@ class StudyPlanFeasibilityService
         $noContent = $details->filter(fn ($item) => !$item['learn_available'] && !$item['practice_available'])->count();
         $targetCount = $details->count();
 
-        $status = $noContent === 0 && $noMaterials === 0 && $noQuestions === 0
-            ? 'ready'
-            : ($bothReady === 0 ? 'needs_attention' : 'partial');
+        $status = $noContent === $targetCount
+            ? 'needs_attention'
+            : ($noMaterials === 0 && $noQuestions === 0 ? 'ready' : 'partial');
 
         return [
             'status' => $status,
