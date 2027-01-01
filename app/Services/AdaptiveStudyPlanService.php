@@ -701,7 +701,10 @@ class AdaptiveStudyPlanService
         // load the richer canonical answer evidence. Keep the legacy adaptive
         // signals as a fallback if this read-only analysis is unavailable.
         try {
-            $learningInsights = app(StudentLearningInsightsService::class)->getInsights((int) $plan->student_id);
+            $learningInsights = app(StudentLearningInsightsService::class)->getStudyPlanAdaptiveEvidence(
+                (int) $plan->student_id,
+                (int) $plan->id
+            );
         } catch (\Throwable $exception) {
             \Log::warning('Study plan replan could not load canonical learning insights.', [
                 'study_plan_id' => $plan->id,
