@@ -856,7 +856,7 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             ],
         ]);
 
-        $assessment = app(\\App\\Services\\Curriculum\\StudyPlanFeasibilityService::class)->assess($plan->fresh());
+        $assessment = app(\App\Services\Curriculum\StudyPlanFeasibilityService::class)->assess($plan->fresh());
 
         $this->assertSame('partial', $assessment['content_readiness']['status']);
         $this->assertSame(1, $assessment['content_readiness']['targets_assessed']);
