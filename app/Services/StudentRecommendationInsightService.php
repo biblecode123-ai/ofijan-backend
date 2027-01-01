@@ -37,7 +37,7 @@ class StudentRecommendationInsightService
         // 1. Overdue study plan tasks
         $overdue = StudyPlanTask::query()
             ->whereHas('studyPlan', fn ($q) => $q->where('student_id', $studentId))
-            ->where('status', '!=', 'completed')
+            ->whereIn('status', ['pending', 'in_progress', 'missed'])
             ->whereDate('scheduled_date', '<', now()->toDateString())
             ->orderBy('scheduled_date')
             ->first();
