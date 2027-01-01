@@ -42,7 +42,13 @@ class StudentPerformanceController extends BaseController
                 ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
                 ->join('questions as q', 'q.id', '=', 'sa.question_id')
                 ->where('ea.user_id', $studentId)
-                ->whereNull('ea.deleted_at');
+                ->whereNull('ea.deleted_at')
+                // Skip records are stored for some clients; they are not incorrect answers.
+                ->where(function ($query) {
+                    $query->whereNotNull('sa.selected_option_id')
+                        ->orWhereNotNull('sa.selected_option')
+                        ->orWhereRaw("TRIM(COALESCE(sa.answer_text, '')) <> ''");
+                });
 
             $summary = (clone $answers)->selectRaw(
                 'COUNT(*) as total_questions_attempted,
@@ -58,9 +64,13 @@ class StudentPerformanceController extends BaseController
                 ->where('status', 'completed');
 
             $totalAttempts = (clone $completedAttempts)->count();
-            $completedQuestionCount = (int) (clone $completedAttempts)
-                ->where('total_questions', '>', 0)
-                ->sum('total_questions');
+            $attemptTotals = (clone $completedAttempts)->selectRaw(
+                'COALESCE(SUM(total_questions), 0) as total_questions,
+                 COALESCE(SUM(correct_answers), 0) as total_correct,
+                 COALESCE(SUM(wrong_answers), 0) as total_incorrect,
+                 COALESCE(SUM(skipped_answers), 0) as total_skipped'
+            )->first();
+            $completedQuestionCount = (int) ($attemptTotals->total_questions ?? 0);
 
             // Older attempts set time_taken to 0 when started and never populated
             // it on submission. Recover their elapsed duration from server timestamps.
@@ -79,9 +89,18 @@ class StudentPerformanceController extends BaseController
                 ? (clone $answers)->where('sa.time_taken_seconds', '>', 0)->avg('sa.time_taken_seconds')
                 : null;
 
-            $total = (int) ($summary->total_questions_attempted ?? 0);
-            $correct = (int) ($summary->total_correct ?? 0);
-            $incorrect = (int) ($summary->total_incorrect ?? 0);
+            // Attempt-level grading totals are authoritative: answer rows may
+            // include explicit skips, which must not be labelled as wrong.
+            $hasAttemptTotals = $completedQuestionCount > 0;
+            $total = $hasAttemptTotals
+                ? $completedQuestionCount
+                : (int) ($summary->total_questions_attempted ?? 0);
+            $correct = $hasAttemptTotals
+                ? (int) ($attemptTotals->total_correct ?? 0)
+                : (int) ($summary->total_correct ?? 0);
+            $incorrect = $hasAttemptTotals
+                ? (int) ($attemptTotals->total_incorrect ?? 0)
+                : (int) ($summary->total_incorrect ?? 0);
             $accuracy = $total > 0 ? round(($correct / $total) * 100, 1) : 0.0;
 
             $courseRows = (clone $answers)
