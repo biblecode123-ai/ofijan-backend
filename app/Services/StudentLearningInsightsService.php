@@ -1321,7 +1321,7 @@ class StudentLearningInsightsService
         $overdue = $tasks->filter(function ($task) use ($today) {
             return $task->scheduled_date
                 && Carbon::parse($task->scheduled_date, self::TIMEZONE)->lt($today)
-                && $task->status !== 'completed';
+                && in_array($task->status, ['pending', 'in_progress', 'missed'], true);
         })->count();
         $examDate = $plan->exam_date ? Carbon::parse($plan->exam_date, self::TIMEZONE)->startOfDay() : null;
         $daysLeft = $examDate && $examDate->gte($today) ? max(1, $today->diffInDays($examDate)) : null;
