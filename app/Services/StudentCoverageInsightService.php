@@ -98,7 +98,7 @@ class StudentCoverageInsightService
     }
 
     /**
-     * @return array{attempted:int,available:int,coverage:float|null,department_id:int|null,scope:string,reason:?string}
+     * @return array{attempted:int|null,available:int|null,coverage:float|null,department_id:int|null,scope:string,reason:?string,status:string}
      */
     public function coverageForStudent(
         int $studentId,
@@ -111,12 +111,13 @@ class StudentCoverageInsightService
 
         if (! $departmentId) {
             return [
-                'attempted' => 0,
-                'available' => 0,
+                'attempted' => null,
+                'available' => null,
                 'coverage' => null,
                 'department_id' => null,
                 'scope' => 'department',
                 'reason' => 'Assign a department to your profile to calculate question-bank coverage.',
+                'status' => 'department_unavailable',
             ];
         }
 
@@ -145,6 +146,7 @@ class StudentCoverageInsightService
                 'department_id' => (int) $departmentId,
                 'scope' => 'department',
                 'reason' => 'No eligible published questions were found for your department and selected curriculum scope.',
+                'status' => 'no_eligible_questions',
             ];
         }
 
@@ -155,6 +157,7 @@ class StudentCoverageInsightService
             'department_id' => (int) $departmentId,
             'scope' => 'department',
             'reason' => null,
+            'status' => 'available',
         ];
     }
 
