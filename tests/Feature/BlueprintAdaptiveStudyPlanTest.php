@@ -325,11 +325,11 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertTrue($result['success']);
         $this->assertSame(1, $result['overdue_marked_missed']);
         $this->assertSame(1, $result['revision_tasks_added']);
-        $this->assertSame(1, $result['rescheduled_tasks']);
-        $this->assertSame(1, $result['unplaced_tasks']);
+        $this->assertSame(2, $result['rescheduled_tasks']);
+        $this->assertSame(0, $result['unplaced_tasks']);
         $this->assertDatabaseHas('study_plan_tasks', [
             'id' => $overdueTask->id,
-            'status' => 'missed',
+            'status' => 'pending',
         ]);
 
         $revisionTask = StudyPlanTask::where('study_plan_id', $plan->id)
@@ -337,9 +337,14 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             ->whereHas('target', fn ($query) => $query->where('topic_id', $topic->id))
             ->first();
 
+        $overdueTask->refresh();
         $this->assertNotNull($revisionTask);
         $this->assertSame('pending', $revisionTask->status);
         $this->assertGreaterThanOrEqual($today->toDateString(), $revisionTask->scheduled_date->toDateString());
+        $this->assertSame('08:00:00', $overdueTask->start_time);
+        $this->assertSame('09:00:00', $overdueTask->end_time);
+        $this->assertSame('09:10:00', $revisionTask->start_time);
+        $this->assertSame('09:40:00', $revisionTask->end_time);
     }
 
     public function test_replan_adds_revision_for_canonical_learning_gaps(): void
