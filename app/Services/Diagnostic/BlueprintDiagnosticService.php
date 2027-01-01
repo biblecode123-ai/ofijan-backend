@@ -161,6 +161,7 @@ class BlueprintDiagnosticService
 
         $selected = [];
         $coverage = [];
+        $usedQuestionIds = [];
 
         if ($settings['selection_mode'] === 'manual') {
             // Manual mode is strict: an unmapped or invalid course is reported
@@ -186,6 +187,7 @@ class BlueprintDiagnosticService
 
                 if ($question) {
                     $selected[] = $question;
+                    $usedQuestionIds[] = (int) $question->id;
                 }
             }
         } else {
@@ -208,7 +210,7 @@ class BlueprintDiagnosticService
                 foreach ($levels as $level) {
                     $aliases = $this->difficultyAliases($level);
                     $placeholders = implode(',', array_fill(0, count($aliases), '?'));
-                    $difficultyQuery = $this->eligibleQuestionQuery();
+                    $difficultyQuery = $this->eligibleQuestionQuery()->whereNotIn('questions.id', $usedQuestionIds);
                     $this->whereQuestionBelongsToCourse($difficultyQuery, (int) $course->id);
                     $question = $difficultyQuery
                         ->whereRaw('LOWER(difficulty) IN ('.$placeholders.')', $aliases)
@@ -224,7 +226,7 @@ class BlueprintDiagnosticService
                 // If this course has no question in any remaining target
                 // bucket, use any eligible question for that same course.
                 if (! $question) {
-                    $fallbackQuery = $this->eligibleQuestionQuery();
+                    $fallbackQuery = $this->eligibleQuestionQuery()->whereNotIn('questions.id', $usedQuestionIds);
                     $this->whereQuestionBelongsToCourse($fallbackQuery, (int) $course->id);
                     $question = $fallbackQuery->inRandomOrder()->first();
 
@@ -236,6 +238,7 @@ class BlueprintDiagnosticService
 
                 if ($question) {
                     $selectedByCourse[(int) $course->id] = $question;
+                    $usedQuestionIds[] = (int) $question->id;
                 }
             }
 
