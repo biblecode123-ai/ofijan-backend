@@ -747,55 +747,60 @@ class AdaptiveStudyPlanService
                 ->get();
 
             $revisionAdded = 0;
-            foreach ($weakPerformance as $performance) {
-                $target = $plan->targets()
-                    ->where('target_type', 'topic')
-                    ->where('topic_id', $performance->topic_id)
-                    ->first();
+            // StudentTopicPerformance is a legacy aggregate that can count
+            // repeated questions more than once. Use it only as a fallback
+            // when canonical distinct-question evidence could not be loaded.
+            if (empty($learningInsights['available'])) {
+                foreach ($weakPerformance as $performance) {
+                    $target = $plan->targets()
+                        ->where('target_type', 'topic')
+                        ->where('topic_id', $performance->topic_id)
+                        ->first();
 
-                if (!$target) {
-                    $target = $plan->targets()->create([
-                        'target_type' => 'topic',
-                        'topic_id' => $performance->topic_id,
+                    if (!$target) {
+                        $target = $plan->targets()->create([
+                            'target_type' => 'topic',
+                            'topic_id' => $performance->topic_id,
+                        ]);
+                    }
+
+                    $hasOpenRevision = $plan->tasks()
+                        ->where('study_plan_target_id', $target->id)
+                        ->where('task_type', 'revision')
+                        ->whereIn('status', ['pending', 'in_progress', 'missed'])
+                        ->exists();
+
+                    if ($hasOpenRevision) {
+                        continue;
+                    }
+
+                    $topic = Topic::with('chapter.course')->find($performance->topic_id);
+                    if (!$topic) {
+                        continue;
+                    }
+
+                    $weight = $plan->tasks()
+                        ->whereHas('target', fn ($query) => $query->where('topic_id', $topic->id))
+                        ->max('blueprint_weight');
+
+                    StudyPlanTask::create([
+                        'study_plan_id' => $plan->id,
+                        'study_plan_target_id' => $target->id,
+                        'title' => 'Targeted revision: ' . $topic->topic_name,
+                        'description' => 'Measured accuracy is ' . round((float) $performance->mastery_score, 1)
+                            . '% after ' . (int) $performance->total_questions
+                            . ' questions. Review the linked resources, then complete another topic question set.',
+                        'task_type' => 'revision',
+                        'blueprint_weight' => $weight,
+                        'scheduled_date' => $today->toDateString(),
+                        'start_time' => '08:00',
+                        'end_time' => '08:30',
+                        'planned_minutes' => 30,
+                        'status' => 'pending',
+                        'sort_order' => 1,
                     ]);
+                    $revisionAdded++;
                 }
-
-                $hasOpenRevision = $plan->tasks()
-                    ->where('study_plan_target_id', $target->id)
-                    ->where('task_type', 'revision')
-                    ->whereIn('status', ['pending', 'in_progress', 'missed'])
-                    ->exists();
-
-                if ($hasOpenRevision) {
-                    continue;
-                }
-
-                $topic = Topic::with('chapter.course')->find($performance->topic_id);
-                if (!$topic) {
-                    continue;
-                }
-
-                $weight = $plan->tasks()
-                    ->whereHas('target', fn ($query) => $query->where('topic_id', $topic->id))
-                    ->max('blueprint_weight');
-
-                StudyPlanTask::create([
-                    'study_plan_id' => $plan->id,
-                    'study_plan_target_id' => $target->id,
-                    'title' => 'Targeted revision: ' . $topic->topic_name,
-                    'description' => 'Measured accuracy is ' . round((float) $performance->mastery_score, 1)
-                        . '% after ' . (int) $performance->total_questions
-                        . ' questions. Review the linked resources, then complete another topic question set.',
-                    'task_type' => 'revision',
-                    'blueprint_weight' => $weight,
-                    'scheduled_date' => $today->toDateString(),
-                    'start_time' => '08:00',
-                    'end_time' => '08:30',
-                    'planned_minutes' => 30,
-                    'status' => 'pending',
-                    'sort_order' => 1,
-                ]);
-                $revisionAdded++;
             }
 
             // Add due spaced-review tasks from dated topic quiz evidence.
