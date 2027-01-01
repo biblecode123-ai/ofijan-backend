@@ -1256,7 +1256,7 @@ class AdaptiveStudyPlanService
                 if ($slot === null || $slotIndex === null || $start === null || $taskEnd === null) {
                     // This task is not overdue; it simply cannot fit into the
                     // student's remaining availability. Keep that distinction
-                    // visible and remove stale calendar coordinates.
+                    // visible without rewriting historical calendar coordinates.
                     // Keep required date/time columns intact for history.
                     // StudyPlanTaskResource hides these as an active schedule.
                     $task->status = 'unscheduled';
