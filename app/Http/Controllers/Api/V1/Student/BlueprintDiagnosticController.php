@@ -7,6 +7,7 @@ use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\ExamCategory;
 use App\Models\ExamMode;
+use App\Models\Course;
 use App\Models\Question;
 use App\Models\StudentAnswer;
 use App\Services\Diagnostic\BlueprintDiagnosticService;
@@ -14,6 +15,7 @@ use App\Services\Performance\AttemptQuestionSnapshotService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Crypt;
 use Throwable;
 
 class BlueprintDiagnosticController extends Controller
@@ -216,7 +218,7 @@ class BlueprintDiagnosticController extends Controller
         $snapshots = DB::table('exam_attempt_question_snapshots')
             ->where('attempt_id', $attempt->id)
             ->orderBy('question_order')
-            ->get(['question_id', 'course_id', 'bloom_level', 'difficulty', 'points']);
+            ->get(['question_id', 'course_id', 'bloom_level', 'difficulty', 'points', 'content_snapshot']);
 
         $ids = $snapshots->pluck('question_id')->map(fn ($id) => (int) $id)->all();
         $questions = Question::query()
@@ -230,30 +232,54 @@ class BlueprintDiagnosticController extends Controller
             ->get(['question_id', 'selected_option_id', 'selected_option', 'answer_text', 'version'])
             ->keyBy('question_id');
 
-        $items = $snapshots->map(function ($snapshot) use ($questions, $answers) {
+        $courseIds = $snapshots->pluck('course_id')->filter()->map(fn ($id) => (int) $id)->unique();
+        $courseNames = Course::query()->whereIn('id', $courseIds)->pluck('name', 'id');
+
+        $items = $snapshots->map(function ($snapshot) use ($questions, $answers, $courseNames) {
             $question = $questions->get((int) $snapshot->question_id);
             if (! $question) {
                 return null;
             }
             $answer = $answers->get((int) $snapshot->question_id);
 
-            return [
-                'id' => (int) $question->id,
-                'question_id' => (int) $question->id,
-                'question_text' => $question->question_text,
-                'question_type' => $question->question_type,
-                'points' => (int) $snapshot->points,
-                'course_id' => (int) ($snapshot->course_id ?? $question->course_id),
-                'course_name' => $question->course?->name,
-                'difficulty' => $snapshot->difficulty,
-                'bloom_level' => $snapshot->bloom_level,
-                'question_image' => $question->question_image,
-                'images' => $question->images->map(fn ($image) => ['url' => $image->image_url])->values(),
-                'options' => $question->options->map(fn ($option) => [
+            // Serve immutable content captured at attempt start. Correct
+            // answers and explanations are deliberately omitted pre-submit.
+            $content = [];
+            try {
+                $content = json_decode(Crypt::decryptString((string) $snapshot->content_snapshot), true) ?: [];
+            } catch (Throwable $exception) {
+                $content = [];
+            }
+
+            $snapshotOptions = collect($content['options'] ?? []);
+            $options = $snapshotOptions->isNotEmpty()
+                ? $snapshotOptions->map(fn ($option) => [
+                    'id' => (int) ($option['id'] ?? 0),
+                    'label' => $option['label'] ?? null,
+                    'text' => $option['text'] ?? '',
+                    'option_text' => $option['text'] ?? '',
+                ])->values()
+                : $question->options->map(fn ($option) => [
                     'id' => (int) $option->id,
                     'text' => $option->option_text,
                     'option_text' => $option->option_text,
-                ])->values(),
+                ])->values();
+
+            $courseId = (int) ($snapshot->course_id ?? data_get($content, 'curriculum.course_id') ?? $question->course_id);
+
+            return [
+                'id' => (int) $question->id,
+                'question_id' => (int) $question->id,
+                'question_text' => $content['question_text'] ?? $question->question_text,
+                'question_type' => $content['question_type'] ?? $question->question_type,
+                'points' => (int) $snapshot->points,
+                'course_id' => $courseId,
+                'course_name' => $courseNames->get($courseId) ?? $question->course?->name,
+                'difficulty' => $snapshot->difficulty,
+                'bloom_level' => $snapshot->bloom_level,
+                'question_image' => $content['question_image'] ?? $question->question_image,
+                'images' => $question->images->map(fn ($image) => ['url' => $image->image_url])->values(),
+                'options' => $options,
                 'student_answer' => $answer ? [
                     'selected_option_id' => $answer->selected_option_id,
                     'selected_option' => $answer->selected_option,
