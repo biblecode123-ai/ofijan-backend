@@ -21,6 +21,49 @@ class BlueprintDiagnosticController extends Controller
     }
 
     /**
+     * Read diagnostic onboarding state without creating an exam or attempt.
+     * GET /student/diagnostic/status
+     */
+    public function status(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        if (! $user || ! $user->department_id) {
+            return response()->json([
+                'success' => true,
+                'status' => 'department_required',
+            ]);
+        }
+
+        $categoryId = ExamCategory::query()
+            ->where('slug', 'ofijan-diagnostic')
+            ->value('id');
+
+        $exam = $categoryId
+            ? Exam::query()
+                ->where('department_id', $user->department_id)
+                ->where('category_id', $categoryId)
+                ->where('exam_title', 'Ofijan Diagnostic Assessment - Department '.(int) $user->department_id)
+                ->first()
+            : null;
+
+        $attempt = $exam
+            ? ExamAttempt::query()
+                ->where('user_id', $user->id)
+                ->where('exam_id', $exam->id)
+                ->where('source', 'diagnostic')
+                ->latest('id')
+                ->first()
+            : null;
+
+        return response()->json([
+            'success' => true,
+            'status' => ! $attempt ? 'not_started' : (in_array($attempt->status, ['started', 'in_progress'], true) ? 'in_progress' : 'completed'),
+            'attempt_id' => $attempt?->id,
+            'coverage' => $attempt?->diagnostic_course_coverage,
+        ]);
+    }
+
+    /**
      * Start or resume the student's one-time first-registration diagnostic.
      * POST /student/diagnostic/start
      */
