@@ -290,6 +290,11 @@ class ValidAnswersTest extends TestCase
         $this->assertSame(2, $coverage['available']);
         $this->assertSame(1, $coverage['attempted']);
         $this->assertSame(50.0, (float) $coverage['coverage']);
+
+        $bank = $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/performance/question-bank')
+            ->assertOk();
+        $bank->assertJsonPath('data.total', $coverage['available']);
     }
 
     /** @test */
