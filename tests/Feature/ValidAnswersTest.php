@@ -16,6 +16,7 @@ use App\Services\StudentMasteryInsightService;
 use App\Services\StudentMistakeInsightService;
 use App\Services\StudentPeerComparisonInsightService;
 use App\Services\StudentReadinessInsightService;
+use App\Services\StudentCoverageInsightService;
 use App\Services\StudentWeeklyReportDeliveryService;
 use App\Services\StudentWeeklyReportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -254,4 +255,69 @@ class ValidAnswersTest extends TestCase
         $this->answer($this->question(), true);
         $this->actingAs($this->student, 'sanctum')->getJson('/api/v1/student/learning-insights')->assertOk();
     }
+
+    /** @test */
+    public function practice_coverage_uses_the_same_distinct_department_question_population_for_both_counts(): void
+    {
+        $department = Department::factory()->create();
+        $otherDepartment = Department::factory()->create();
+        $courseA = $this->course('Coverage department course A');
+        $courseB = $this->course('Coverage other department course');
+        $courseC = $this->course('Coverage department course C');
+        $department->courses()->attach([$courseA, $courseC]);
+        $otherDepartment->courses()->attach($courseB);
+        $this->student->update(['department_id' => $department->id]);
+
+        $questionA = $this->question(['course_id' => $courseA]);
+        $questionB = $this->question(['course_id' => $courseB]);
+        $questionC = $this->question(['course_id' => $courseC]);
+        $deletedQuestion = $this->question(['course_id' => $courseA]);
+
+        if (DB::getSchemaBuilder()->hasTable('question_curriculum_mappings')) {
+            DB::table('question_curriculum_mappings')->insert([
+                'question_id' => $questionA->id,
+                'department_id' => $department->id,
+                'course_id' => $courseC,
+                'chapter_id' => null,
+                'topic_id' => null,
+                'sub_topic_id' => null,
+                'location_key' => 'c' . $courseC . ':ch0:t0:s0',
+                'role' => 'secondary',
+                'status' => 'approved',
+                'source' => 'manual',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        DB::table('questions')->where('id', $deletedQuestion->id)->update(['deleted_at' => now()]);
+
+        $this->answer($questionA, true);
+        $this->answer($questionA, false);
+        $this->answer($questionB, true);
+        $this->answer($questionC, true);
+        $this->answer($deletedQuestion, true);
+
+        $coverage = app(StudentCoverageInsightService::class)->coverageForStudent($this->student->id);
+
+        $this->assertSame('available', $coverage['status']);
+        $this->assertSame((int) $department->id, $coverage['department_id']);
+        $this->assertSame(2, $coverage['available']);
+        $this->assertSame(2, $coverage['attempted']);
+        $this->assertSame(100.0, (float) $coverage['coverage']);
+    }
+
+    /** @test */
+    public function practice_coverage_never_falls_back_to_a_global_count_without_a_student_department(): void
+    {
+        $this->student->update(['department_id' => null]);
+        $this->question();
+
+        $coverage = app(StudentCoverageInsightService::class)->coverageForStudent($this->student->id);
+
+        $this->assertSame('department_unavailable', $coverage['status']);
+        $this->assertNull($coverage['coverage']);
+        $this->assertSame(0, $coverage['available']);
+    }
+
 }
