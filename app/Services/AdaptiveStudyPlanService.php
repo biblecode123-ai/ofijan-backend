@@ -215,6 +215,23 @@ class AdaptiveStudyPlanService
         $mockExamInsights = $this->mockExamInsights($plan, $courseIds, $courseWeights);
         $learningPace = $this->learningPace($plan);
         $revisionInsights = $this->revisionInsights($plan);
+        try {
+            $learningEvidence = app(StudentLearningInsightsService::class)->getStudyPlanAdaptiveEvidence(
+                (int) $plan->student_id,
+                (int) $plan->id
+            );
+        } catch (\\Throwable $exception) {
+            \\Log::warning('Study plan summary could not load canonical learning evidence.', [
+                'study_plan_id' => $plan->id,
+                'student_id' => $plan->student_id,
+                'error' => $exception->getMessage(),
+            ]);
+            $learningEvidence = [
+                'available' => false,
+                'reason' => 'Canonical learning evidence is temporarily unavailable.',
+                'bloom' => ['levels' => [], 'by_course' => []],
+            ];
+        }
 
         return [
             'plan_id' => (int) $plan->id,
@@ -231,6 +248,7 @@ class AdaptiveStudyPlanService
             'learning_pace' => $learningPace,
             'revision_insights' => $revisionInsights,
             'readiness' => $readiness,
+            'learning_evidence' => $learningEvidence,
         ];
     }
 
