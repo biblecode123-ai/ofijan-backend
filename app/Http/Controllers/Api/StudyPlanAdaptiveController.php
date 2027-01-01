@@ -21,6 +21,28 @@ class StudyPlanAdaptiveController extends Controller
         ]);
     }
 
+    public function learningEvidence(StudyPlan $studyPlan, StudentLearningInsightsService $service): JsonResponse
+    {
+        if (!$this->canAccess($studyPlan)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        if ($studyPlan->purpose !== 'exit_exam') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Blueprint-aligned learning evidence is currently available for Exit Exam study plans.',
+            ], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $service->getStudyPlanAdaptiveEvidence(
+                (int) $studyPlan->student_id,
+                (int) $studyPlan->id
+            ),
+        ]);
+    }
+
     public function replan(StudyPlan $studyPlan, AdaptiveStudyPlanService $service): JsonResponse
     {
         if (!$this->canAccess($studyPlan)) {
