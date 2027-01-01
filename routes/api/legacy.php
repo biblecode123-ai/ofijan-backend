@@ -406,18 +406,21 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 
                 // Visualization Routes (backward compatibility)
                 Route::prefix('visualization')->group(function () {
-                    Route::post('/question/{id}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForQuestion']);
+                    Route::post('/question/{id}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForQuestion'])->middleware(['roles:admin,encoder', 'throttle:ai']);
                 });
 
                 Route::middleware(['auth:sanctum'])->prefix('visualization')->group(function () {
                     Route::get('/question/{id}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'getByQuestion']);
-                    Route::post('/question/{id}/regenerate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'regenerateForQuestion']);
-                    Route::delete('/question/{id}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'deleteForQuestion']);
-                    Route::post('/batch-generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'batchGenerate']);
-                    Route::post('/exam/{examId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForExam']);
-                    Route::post('/chapter/{chapterId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForChapter']);
-                    Route::post('/subject/{courseId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForSubject']);
-                    Route::post('/import/{documentId}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForImport']);
+
+                    Route::middleware('roles:admin,encoder')->group(function () {
+                        Route::post('/question/{id}/regenerate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'regenerateForQuestion'])->middleware('throttle:ai');
+                        Route::delete('/question/{id}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'deleteForQuestion']);
+                        Route::post('/batch-generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'batchGenerate'])->middleware('throttle:ai');
+                        Route::post('/exam/{examId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForExam'])->middleware('throttle:ai');
+                        Route::post('/chapter/{chapterId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForChapter'])->middleware('throttle:ai');
+                        Route::post('/subject/{courseId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForSubject'])->middleware('throttle:ai');
+                        Route::post('/import/{documentId}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForImport'])->middleware('throttle:ai');
+                    });
                 });
 
                 // Study Plans
@@ -457,7 +460,7 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 Route::post('study-plan-notifications/{id}/read', [\App\Http\Controllers\Api\StudyPlanNotificationController::class, 'markRead']);
 
                 // Study Materials
-                Route::post('study-materials/upload', [\App\Http\Controllers\StudyMaterialController::class, 'upload']);
+                Route::post('study-materials/upload', [\App\Http\Controllers\StudyMaterialController::class, 'upload'])->middleware('roles:admin,encoder,teacher');
                 Route::get('study-materials/search', [\App\Http\Controllers\StudyMaterialController::class, 'search']);
                 Route::get('study-materials/hierarchy', [\App\Http\Controllers\StudyMaterialController::class, 'getByHierarchy']);
                 Route::get('study-materials/short-notes', [\App\Http\Controllers\StudyMaterialController::class, 'getShortNotes']);
@@ -525,11 +528,11 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 Route::get('study-adaptive/summary', [\App\Http\Controllers\Api\AdaptiveLearningController::class, 'summary']);
 
                 // Document-based Study Plans
-                Route::post('study-plans/from-document/{materialId}', [\App\Http\Controllers\Api\DocumentPlanController::class, 'generate']);
+                Route::post('study-plans/from-document/{materialId}', [\App\Http\Controllers\Api\DocumentPlanController::class, 'generate'])->middleware('throttle:ai');
 
                 // Telegram Study Notifications
                 Route::post('study-telegram/daily-summary', [\App\Http\Controllers\Api\StudyTelegramController::class, 'dailySummary']);
-                Route::post('study-telegram/trigger-reminders', [\App\Http\Controllers\Api\StudyTelegramController::class, 'triggerReminders']);
+                Route::post('study-telegram/trigger-reminders', [\App\Http\Controllers\Api\StudyTelegramController::class, 'triggerReminders'])->middleware('role:admin');
 
                 // Student Analytics
                 Route::get('study-analytics', [\App\Http\Controllers\Api\StudentAnalyticsController::class, 'overview']);
@@ -544,13 +547,13 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 
 
                 // AI Learning Engine
-                Route::post('study-learning/analyze/{materialId}', [\App\Http\Controllers\Api\AILearningEngineController::class, 'analyze']);
+                Route::post('study-learning/analyze/{materialId}', [\App\Http\Controllers\Api\AILearningEngineController::class, 'analyze'])->middleware('throttle:ai');
                 Route::get('study-learning/material/{materialId}', [\App\Http\Controllers\Api\AILearningEngineController::class, 'show']);
                 Route::get('study-learning', [\App\Http\Controllers\Api\AILearningEngineController::class, 'index']);
-                Route::post('study-learning/summarize', [\App\Http\Controllers\Api\AILearningEngineController::class, 'summarize']);
-                Route::post('study-learning/flashcards', [\App\Http\Controllers\Api\AILearningEngineController::class, 'flashcards']);
-                Route::post('study-learning/concepts', [\App\Http\Controllers\Api\AILearningEngineController::class, 'concepts']);
-                Route::post('study-learning/objectives', [\App\Http\Controllers\Api\AILearningEngineController::class, 'objectives']);
+                Route::post('study-learning/summarize', [\App\Http\Controllers\Api\AILearningEngineController::class, 'summarize'])->middleware('throttle:ai');
+                Route::post('study-learning/flashcards', [\App\Http\Controllers\Api\AILearningEngineController::class, 'flashcards'])->middleware('throttle:ai');
+                Route::post('study-learning/concepts', [\App\Http\Controllers\Api\AILearningEngineController::class, 'concepts'])->middleware('throttle:ai');
+                Route::post('study-learning/objectives', [\App\Http\Controllers\Api\AILearningEngineController::class, 'objectives'])->middleware('throttle:ai');
                 Route::delete('study-learning/{analysisId}', [\App\Http\Controllers\Api\AILearningEngineController::class, 'destroy']);
 
                 // Admin Study Companion endpoints
@@ -643,7 +646,7 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 // ==============================================================
                 // CONTENT ROUTES (encoder/admin content management)
                 // ==============================================================
-                Route::prefix('content')->group(function () {
+                Route::prefix('content')->middleware('roles:admin,encoder,teacher')->group(function () {
                     Route::get('/questions', [\App\Http\Controllers\QuestionController::class, 'index']);
                     Route::post('/questions', [\App\Http\Controllers\QuestionController::class, 'store']);
                     Route::put('/questions/{id}', [\App\Http\Controllers\QuestionController::class, 'update']);
