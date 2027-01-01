@@ -46,14 +46,7 @@ class StudyQuizController extends Controller
 
         // Only single-answer objective questions are included. A usable study
         // question must have at least two options and exactly one correct one.
-        $query = Question::query()
-            ->where('approved', true)
-            ->whereRaw(
-                '(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id) >= 2'
-            )
-            ->whereRaw(
-                '(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id AND question_options.is_correct = 1) = 1'
-            );
+        $query = $this->eligibleStudyQuestionQuery();
 
         if (!$this->applyTargetScope($query, $target)) {
             return response()->json(['message' => 'The task target is not linked to a question-bearing curriculum unit.'], 422);
@@ -194,11 +187,9 @@ class StudyQuizController extends Controller
             ->where('status', 'pending')
             ->first();
 
-        $questions = Question::with(['options' => fn ($options) => $options->select('id', 'question_id', 'option_text')])
+        $questions = $this->eligibleStudyQuestionQuery()
+            ->with(['options' => fn ($options) => $options->select('id', 'question_id', 'option_text')])
             ->whereIn('id', $ids)
-            ->where('approved', true)
-            ->whereRaw('(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id) >= 2')
-            ->whereRaw('(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id AND question_options.is_correct = 1) = 1')
             ->get()
             ->keyBy('id');
 
@@ -333,15 +324,9 @@ class StudyQuizController extends Controller
             // Revalidate question eligibility at submission time. A question
             // removed from approval or edited into an ambiguous answer set
             // must not be scored or added to a student's mastery evidence.
-            $questions = Question::with('options')
+            $questions = $this->eligibleStudyQuestionQuery()
+                ->with('options')
                 ->whereIn('id', $expectedIds)
-                ->where('approved', true)
-                ->whereRaw(
-                    '(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id) >= 2'
-                )
-                ->whereRaw(
-                    '(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id AND question_options.is_correct = 1) = 1'
-                )
                 ->get()
                 ->keyBy('id');
 
@@ -465,6 +450,30 @@ class StudyQuizController extends Controller
             'create' => ['create', 'creating', 'creation', 'synthesis', 'creation/synthesis'],
             default => [],
         };
+    }
+
+    /**
+     * Shared eligibility rules for generated, submitted and recommended quizzes.
+     */
+    private function eligibleStudyQuestionQuery()
+    {
+        return Question::query()
+            ->where('approved', true)
+            ->whereNull('deleted_at')
+            ->where(function ($query) {
+                $query->whereNull('question_type')
+                    ->orWhereNotIn('question_type', ['image', 'view_only', 'view-only']);
+            })
+            ->where(function ($query) {
+                $query->whereNull('visualization_type')
+                    ->orWhereNotIn('visualization_type', ['view_only', 'view-only']);
+            })
+            ->whereRaw(
+                '(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id) >= 2'
+            )
+            ->whereRaw(
+                '(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id AND question_options.is_correct = 1) = 1'
+            );
     }
 
     private function applyTargetScope($query, $target): bool
