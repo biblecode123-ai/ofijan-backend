@@ -385,6 +385,14 @@ class ValidAnswersTest extends TestCase
             ['course_id' => $thirdCourse, 'department_id' => $studentDepartment->id, 'created_at' => now(), 'updated_at' => now()],
         ]);
 
+        $primaryChapterId = DB::table('chapters')->insertGetId($this->required('chapters', [
+            'course_id' => $primaryCourse,
+            'name' => 'Primary course chapter',
+        ]));
+        $primaryTopicId = DB::table('topics')->insertGetId($this->required('topics', [
+            'chapter_id' => $primaryChapterId,
+            'topic_name' => 'Primary course topic',
+        ]));
         $chapterId = DB::table('chapters')->insertGetId($this->required('chapters', [
             'course_id' => $secondaryCourse,
             'name' => 'Secondary course chapter',
@@ -394,7 +402,11 @@ class ValidAnswersTest extends TestCase
             'topic_name' => 'Secondary course topic',
         ]));
 
-        $question = $this->question(['course_id' => $primaryCourse]);
+        $question = $this->question([
+            'course_id' => $primaryCourse,
+            'chapter_id' => $primaryChapterId,
+            'topic_id' => $primaryTopicId,
+        ]);
         $departmentExam = Exam::factory()->create([
             'department_id' => $studentDepartment->id,
             'is_active' => true,
