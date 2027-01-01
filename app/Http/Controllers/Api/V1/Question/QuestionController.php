@@ -236,7 +236,7 @@ class QuestionController extends BaseController
     {
         $validator = Validator::make($request->all(), [
             'question_text' => 'required|string',
-            'question_image' => 'nullable|string',
+            'question_image' => 'nullable|string|max:7000000',
             'visualization_type' => 'nullable|string|max:50',
             'visualization_data' => 'nullable|array',
             'question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
@@ -261,7 +261,7 @@ class QuestionController extends BaseController
             'points' => 'nullable|integer|min:1',
             'approved' => 'nullable|boolean',
             'images' => 'nullable|array',
-            'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
+            'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp',
             'images_data' => 'nullable|array|max:20',
             'images_data.*' => 'required|string|max:7000000',
             'images_keep' => 'nullable|array',
@@ -277,7 +277,7 @@ class QuestionController extends BaseController
             'matching_data.right_options' => 'required_with:matching_data|array',
             'matching_data.right_options.*.text' => 'required_with:matching_data|string',
             'images' => 'nullable|array',
-            'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
+            'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp',
             'options' => 'nullable|array',
             'options.*.option_text' => 'required_with:options|string',
             'options.*.is_correct' => 'required_with:options|boolean',
@@ -392,19 +392,8 @@ class QuestionController extends BaseController
                     $questionData['course_id'] = $chapter->course_id;
                 }
 
-                if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
-                    try {
-                        $image_parts = explode(';base64,', $questionData['question_image']);
-                        $image_type_aux = explode('image/', $image_parts[0]);
-                        $image_type = $image_type_aux[1];
-                        $image_base64 = base64_decode($image_parts[1]);
-                        $fileName = 'questions/'.uniqid().'.'.$image_type;
-                        Storage::disk('public')->put($fileName, $image_base64);
-                        $questionData['question_image'] = $fileName;
-                    } catch (\Exception $e) {
-                        Log::error('Failed to decode base64 image on store: '.$e->getMessage());
-                        unset($questionData['question_image']);
-                    }
+                if (isset($questionData['question_image']) && str_starts_with($questionData['question_image'], 'data:image/')) {
+                    $questionData['question_image'] = $this->storeSafeInlineQuestionImage($questionData['question_image']);
                 }
 
                 if (empty($questionData['created_by']) && $request->user()) {
@@ -537,6 +526,11 @@ class QuestionController extends BaseController
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
+        $exam = Exam::findOrFail((int) $request->input('exam_id'));
+        if (! app(QuestionAuthorizationService::class)->canAttachToExam($request->user(), $exam)) {
+            return $this->errorResponse('You may only add image questions to exams you own.', 403);
+        }
+
         try {
             $result = DB::transaction(function () use ($request) {
                 $examId = $request->input('exam_id');
@@ -623,7 +617,7 @@ class QuestionController extends BaseController
                             'course_id' => $classification['course_id'],
                             'created_by' => $userId,
                             'points' => $points,
-                            'approved' => true,
+                            'approved' => $request->user()->hasRole('teacher') ? false : true,
                             'order_number' => $currentMaxOrder + $index + 1,
                         ]);
 
@@ -713,7 +707,7 @@ class QuestionController extends BaseController
     {
         $validator = Validator::make($request->all(), [
             'question_text' => 'sometimes|required|string',
-            'question_image' => 'nullable|string',
+            'question_image' => 'nullable|string|max:7000000',
             'visualization_type' => 'nullable|string|max:50',
             'visualization_data' => 'nullable|array',
             'question_type' => 'sometimes|required|in:multiple_choice,true_false,matching,essay,blank',
@@ -858,22 +852,11 @@ class QuestionController extends BaseController
                     unset($questionData['knowledge_domain']);
                 }
 
-                if (isset($questionData['question_image']) && strpos($questionData['question_image'], 'data:image') === 0) {
-                    try {
-                        $image_parts = explode(';base64,', $questionData['question_image']);
-                        $image_type_aux = explode('image/', $image_parts[0]);
-                        $image_type = $image_type_aux[1];
-                        $image_base64 = base64_decode($image_parts[1]);
-                        $fileName = 'questions/'.uniqid().'.'.$image_type;
-                        Storage::disk('public')->put($fileName, $image_base64);
-                        $questionData['question_image'] = $fileName;
-
-                        if ($question->question_image && ! filter_var($question->question_image, FILTER_VALIDATE_URL)) {
-                            Storage::disk('public')->delete($question->question_image);
-                        }
-                    } catch (\Exception $e) {
-                        Log::error('Failed to decode base64 image on update: '.$e->getMessage());
-                        unset($questionData['question_image']);
+                if (isset($questionData['question_image']) && str_starts_with($questionData['question_image'], 'data:image/')) {
+                    $oldImage = $question->question_image;
+                    $questionData['question_image'] = $this->storeSafeInlineQuestionImage($questionData['question_image']);
+                    if ($oldImage && ! filter_var($oldImage, FILTER_VALIDATE_URL)) {
+                        Storage::disk('public')->delete($oldImage);
                     }
                 }
 
@@ -1268,7 +1251,9 @@ class QuestionController extends BaseController
      */
     public function bulkReject(Request $request): JsonResponse
     {
-        $this->authorizeQuestionReview($request);
+        if ($denial = $this->authorizeQuestionReview($request)) {
+            return $denial;
+        }
         $validator = Validator::make($request->all(), [
             'question_ids' => 'required|array|min:1',
             'question_ids.*' => 'required|exists:questions,id',
@@ -1578,7 +1563,9 @@ class QuestionController extends BaseController
                     $question = Question::create([
                         'question_text' => $questionInput['question_text'],
                         'instruction' => $questionInput['instruction'] ?? null,
-                        'question_image' => $questionInput['question_image'] ?? null,
+                        'question_image' => isset($questionInput['question_image']) && str_starts_with($questionInput['question_image'], 'data:image/')
+                            ? $this->storeSafeInlineQuestionImage($questionInput['question_image'])
+                            : ($questionInput['question_image'] ?? null),
                         'question_type' => $questionInput['question_type'],
                         'topic_id' => $questionInput['topic_id'],
                         'exam_id' => $questionInput['exam_id'] ?? null,
@@ -1731,6 +1718,41 @@ class QuestionController extends BaseController
      * linked. Options without a matching id are created, and stored options
      * that are not in the list are removed.
      */
+    private function storeSafeInlineQuestionImage(string $dataUrl): string
+    {
+        if (! preg_match('/^data:image\/(png|jpe?g|gif|webp);base64,([A-Za-z0-9+\/=\s]+)$/i', $dataUrl, $matches)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'question_image' => ['Only PNG, JPG, GIF and WebP image data is accepted. SVG and executable formats are not allowed.'],
+            ]);
+        }
+
+        $bytes = base64_decode(preg_replace('/\s+/', '', $matches[2]), true);
+        if ($bytes === false || strlen($bytes) > 5 * 1024 * 1024) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'question_image' => ['The image data is invalid or exceeds 5 MB.'],
+            ]);
+        }
+
+        $info = @getimagesizefromstring($bytes);
+        $extensions = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+        ];
+        $mime = is_array($info) ? ($info['mime'] ?? '') : '';
+        if (! isset($extensions[$mime])) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'question_image' => ['The uploaded content is not a supported raster image.'],
+            ]);
+        }
+
+        $path = 'questions/' . bin2hex(random_bytes(12)) . '.' . $extensions[$mime];
+        Storage::disk('public')->put($path, $bytes);
+
+        return $path;
+    }
+
     private function authorizeQuestionManage(Request $request, Question $question): ?JsonResponse
     {
         $user = $request->user();
