@@ -142,9 +142,14 @@ class TeacherStudentController extends Controller
         $imported = [];
         $skipped = [];
         $rowNumber = 0;
+        $limitReached = false;
 
         while (($row = fgetcsv($handle)) !== false) {
             $rowNumber++;
+            if ($rowNumber > 501) {
+                $limitReached = true;
+                break;
+            }
 
             // Skip header row
             if ($rowNumber === 1 && strtolower(trim($row[0])) === 'name') {
@@ -183,6 +188,7 @@ class TeacherStudentController extends Controller
             'skipped_count' => count($skipped),
             'imported' => $imported,
             'skipped' => $skipped,
+            'limit_reached' => $limitReached,
         ]);
     }
 
