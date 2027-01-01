@@ -37,6 +37,8 @@ class CriticalRouteAuthorizationTest extends TestCase
             ['post', '/api/study-telegram/trigger-reminders'],
             ['get', '/api/v1/market-intelligence/dashboard'],
             ['post', '/api/v1/market-intelligence/competitors'],
+            ['post', '/api/v1/competitors'],
+            ['post', '/api/v1/market-intelligence/settings'],
             ['post', '/api/v1/market-intelligence/crawlers/trigger'],
             ['post', '/api/v1/visualization/question/1/generate'],
             ['post', '/api/v1/visualization/batch-generate'],
@@ -68,7 +70,9 @@ class CriticalRouteAuthorizationTest extends TestCase
         return [
             ['post', '/api/study-telegram/trigger-reminders'],
             ['post', '/api/v1/market-intelligence/settings'],
+            ['post', '/api/v1/market-intelligence/crawlers/trigger'],
             ['delete', '/api/v1/market-intelligence/competitors/1'],
+            ['delete', '/api/v1/competitors/1'],
         ];
     }
 
