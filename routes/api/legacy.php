@@ -8,7 +8,9 @@ use App\Http\Controllers\ExamAttemptController;
 use App\Http\Controllers\ExamCategoryController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\ExamShuffleController;
-use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\Api\V1\Auth\GoogleAuthController as V1GoogleAuthController;
+use App\Http\Controllers\Api\V1\Question\QuestionController as V1QuestionController;
+use App\Http\Controllers\Api\V1\Question\QuestionOptionController as V1QuestionOptionController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\MilestoneController;
 use App\Http\Controllers\PaymentAccountController;
@@ -216,7 +218,7 @@ Route::middleware('auth:sanctum')->group(function () {
 // ---------- GOOGLE OAUTH (Public) ----------
 Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
-Route::post('/auth/google/mobile', [GoogleAuthController::class, 'handleGoogleMobile']);
+Route::post('/auth/google/mobile', [V1GoogleAuthController::class, 'handleGoogleMobile'])->middleware('throttle:5,1');
 
 // ---------- GAMIFICATION - PUBLIC REFERRAL ----------
 Route::post('/referral/register', [GamificationController::class, 'registerWithReferral']);
@@ -252,8 +254,8 @@ Route::get('/exam-categories', [ExamCategoryController::class, 'index']);
 Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
     Route::get('/questions', [QuestionController::class, 'index']);
     Route::get('/questions/topic/{topicId}', [QuestionController::class, 'getByTopic']);
-    Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
-    Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destroy']);
+    Route::delete('/questions/{id}', [V1QuestionController::class, 'destroy']);
+    Route::delete('/question-options/{id}', [V1QuestionOptionController::class, 'destroy']);
 });
         Route::get('/admin/exams/{id}', [ExamController::class, 'show'])->middleware(['auth:sanctum', 'roles:admin,encoder']);
         Route::apiResource('exams', ExamController::class)->only(['show']);
