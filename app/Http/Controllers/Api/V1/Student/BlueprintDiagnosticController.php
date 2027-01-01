@@ -165,6 +165,7 @@ class BlueprintDiagnosticController extends Controller
                     'mode' => 'study',
                     'source' => 'diagnostic',
                     'start_time' => now(),
+                    'expires_at' => now()->addYear(),
                     'status' => 'started',
                     'attempt_status' => 'active',
                     'total_questions' => count($selectedIds),
