@@ -51,6 +51,7 @@ class StudentLearningInsightsService
         ])->first());
 
         $labels = $this->curriculumLabels();
+        $learningGaps = app(LearningGapEngine::class)->build($events, $questions, $labels);
         $groups = $this->buildCurriculumGroups($questions, $latestByQuestion, $labels);
         $blueprint = $this->blueprintWeights($departmentId, $labels['course']);
         $readiness = $this->buildReadiness($blueprint, $groups['course']);
@@ -80,6 +81,7 @@ class StudentLearningInsightsService
             ],
             'bloom' => $this->buildBloomInsights($latestByQuestion, $labels),
             'readiness' => $readiness,
+            'learning_gaps' => $learningGaps,
             'study_plan' => $planInsights,
         ];
     }
