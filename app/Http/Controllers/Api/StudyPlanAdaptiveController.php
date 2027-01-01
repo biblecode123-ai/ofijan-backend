@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\StudyPlan;
 use App\Services\AdaptiveStudyPlanService;
+use App\Services\StudentLearningInsightsService;
 use Illuminate\Http\JsonResponse;
 
 class StudyPlanAdaptiveController extends Controller
