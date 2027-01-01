@@ -5,6 +5,7 @@ namespace App\Services\Question;
 use App\Models\Exam;
 use App\Models\Question;
 use App\Models\User;
+use App\Support\ExamLifecycle;
 
 /**
  * Central authorization rules for question-bank content.
@@ -26,11 +27,21 @@ class QuestionAuthorizationService
             return false;
         }
 
-        return ! $question->exams()
+        $linkedToAnotherOwner = $question->exams()
             ->where(function ($query) use ($user) {
                 $query->whereNull('exams.created_by')
                     ->orWhere('exams.created_by', '!=', $user->id);
             })
+            ->exists();
+
+        if ($linkedToAnotherOwner) {
+            return false;
+        }
+
+        // Never allow a teacher to change content that may already have been
+        // served to students in a started or completed exam.
+        return ! $question->exams()
+            ->whereIn('exams.lifecycle_status', [ExamLifecycle::STARTED, ExamLifecycle::COMPLETED])
             ->exists();
     }
 
