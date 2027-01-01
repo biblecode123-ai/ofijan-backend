@@ -52,7 +52,14 @@ class AuthController extends Controller
             }
 
             // Create token for the user
-            $token = $user->createToken('auth_token')->plainTextToken;
+            $token = $user->createToken('auth_token', [
+                'read:profile',
+                'update:profile',
+                'read:exams',
+                'exams:attempt',
+                'read:questions',
+                'submit:answers',
+            ])->plainTextToken;
 
             // Log the registration (security monitoring)
             \Log::info('User registered successfully', [
