@@ -26,6 +26,7 @@ use App\Services\Curriculum\BlueprintStudyPlanGeneratorService;
 use App\Services\PerformanceAggregationService;
 use App\Services\StudentLearningInsightsService;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
@@ -785,5 +786,86 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertNull($resource['end_time']);
     }
 
+
+
+
+    public function test_feasibility_reports_missing_materials_without_dropping_practice_ready_topic(): void
+    {
+        $student = User::factory()->create();
+        $department = Department::factory()->create();
+        $course = Course::create([
+            'code' => 'CONTENT-' . uniqid(),
+            'name' => 'Content Readiness Course',
+            'is_active' => true,
+        ]);
+        $department->courses()->attach($course->id);
+        $chapter = Chapter::create([
+            'course_id' => $course->id,
+            'name' => 'Content Readiness Chapter',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+        $topic = Topic::create([
+            'chapter_id' => $chapter->id,
+            'topic_name' => 'Content Readiness Topic',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $student->id,
+            'department_id' => $department->id,
+            'purpose' => 'exit_exam',
+            'status' => 'active',
+        ]);
+        $target = StudyPlanTarget::create([
+            'study_plan_id' => $plan->id,
+            'target_type' => 'topic',
+            'topic_id' => $topic->id,
+        ]);
+        StudyPlanTask::factory()->create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $target->id,
+            'title' => 'Learn content readiness topic',
+            'task_type' => 'learn',
+            'status' => 'pending',
+        ]);
+
+        $question = Question::create([
+            'topic_id' => $topic->id,
+            'question_text' => 'A valid approved practice question?',
+            'question_type' => 'multiple_choice',
+            'created_by' => $student->id,
+            'approved' => true,
+            'points' => 1,
+            'order_number' => 1,
+        ]);
+        DB::table('question_options')->insert([
+            [
+                'question_id' => $question->id,
+                'option_text' => 'Correct',
+                'is_correct' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'question_id' => $question->id,
+                'option_text' => 'Incorrect',
+                'is_correct' => false,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ]);
+
+        $assessment = app(\\App\\Services\\Curriculum\\StudyPlanFeasibilityService::class)->assess($plan->fresh());
+
+        $this->assertSame('partial', $assessment['content_readiness']['status']);
+        $this->assertSame(1, $assessment['content_readiness']['targets_assessed']);
+        $this->assertSame(0, $assessment['content_readiness']['learn_ready_count']);
+        $this->assertSame(1, $assessment['content_readiness']['practice_ready_count']);
+        $this->assertSame(1, $assessment['content_readiness']['no_materials_count']);
+        $this->assertSame(0, $assessment['content_readiness']['no_questions_count']);
+        $this->assertSame(1, $plan->targets()->count());
+        $this->assertSame(1, $plan->tasks()->count());
+    }
 
 }
