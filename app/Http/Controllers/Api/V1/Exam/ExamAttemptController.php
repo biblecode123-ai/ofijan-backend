@@ -1170,11 +1170,16 @@ class ExamAttemptController extends BaseController
     public function getByDayOfWeek()
     {
         try {
-            $data = ExamAttempt::select(
+            $query = ExamAttempt::select(
                 DB::raw('DAYNAME(created_at) as day'),
                 DB::raw('COUNT(*) as count')
-            )
-                ->where('created_at', '>=', now()->subDays(30))
+            )->where('created_at', '>=', now()->subDays(30));
+
+            // Students see only their own activity; teachers see only their
+            // linked students' attempts for exams they own and assigned.
+            $this->limitToOwnAttemptsUnlessStaff($query);
+
+            $data = $query
                 ->groupBy('day')
                 ->orderBy(DB::raw('DAYOFWEEK(created_at)'))
                 ->get();
@@ -1241,7 +1246,11 @@ class ExamAttemptController extends BaseController
         $attempt = ExamAttempt::findOrFail($attemptId);
         $user = $request->user();
 
-        if ($attempt->user_id !== $user->id && !$user->hasRole(['admin', 'teacher'])) {
+        $isOwner = (int) $attempt->user_id === (int) $user->id;
+        $isAdmin = $user->hasRole('admin');
+        $isAuthorizedTeacher = $user->hasRole('teacher') && $this->teacherCanViewAttempt($user, $attempt);
+
+        if (! $isOwner && ! $isAdmin && ! $isAuthorizedTeacher) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
