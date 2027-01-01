@@ -455,7 +455,9 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertFalse($summary['readiness']['evidence_sufficient']);
         $this->assertSame(30, $summary['readiness']['minimum_questions_required']);
         $this->assertSame(1, $summary['readiness']['minimum_assessed_topics_required']);
-    }    public function test_replan_marks_future_work_unscheduled_instead_of_missed_when_availability_is_insufficient(): void
+    }
+
+    public function test_replan_marks_future_work_unscheduled_instead_of_missed_when_availability_is_insufficient(): void
     {
         $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
         Carbon::setTestNow(Carbon::parse('2027-01-01 06:00:00', $timezone));
