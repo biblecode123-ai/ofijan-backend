@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Course;
 use App\Models\Question;
+use App\Models\QuestionCurriculumMapping;
 use App\Models\SystemSetting;
 use App\Services\Diagnostic\BlueprintDiagnosticService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -117,5 +118,41 @@ class BlueprintDiagnosticServiceTest extends TestCase
         $this->assertSame(3, $selection['coverage']['difficulty_distribution']['medium']);
         $this->assertSame(1, $selection['coverage']['difficulty_distribution']['hard']);
         $this->assertSame(5, array_sum($selection['coverage']['bloom_distribution']));
+    }
+
+    public function test_approved_secondary_curriculum_mapping_can_supply_a_course_question(): void
+    {
+        $course = Course::factory()->create();
+        $question = Question::factory()->create([
+            'course_id' => null,
+            'approved' => true,
+            'question_type' => 'multiple_choice',
+        ]);
+
+        for ($index = 0; $index < 4; $index++) {
+            DB::table('question_options')->insert([
+                'question_id' => $question->id,
+                'option_text' => 'Mapped option '.($index + 1),
+                'is_correct' => $index === 0,
+            ]);
+        }
+
+        QuestionCurriculumMapping::create([
+            'question_id' => $question->id,
+            'course_id' => $course->id,
+            'chapter_id' => null,
+            'topic_id' => null,
+            'sub_topic_id' => null,
+            'location_key' => QuestionCurriculumMapping::locationKey($course->id, null, null, null),
+            'role' => QuestionCurriculumMapping::ROLE_SECONDARY,
+            'status' => QuestionCurriculumMapping::STATUS_APPROVED,
+            'source' => 'manual',
+        ]);
+
+        $selection = app(BlueprintDiagnosticService::class)->selectQuestions(collect([$course]));
+
+        $this->assertCount(1, $selection['questions']);
+        $this->assertSame($question->id, (int) $selection['questions']->first()->id);
+        $this->assertSame(1, $selection['coverage']['tested_courses']);
     }
 }
