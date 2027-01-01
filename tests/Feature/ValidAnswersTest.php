@@ -304,4 +304,61 @@ class ValidAnswersTest extends TestCase
         $this->assertNotEmpty($coverage['reason']);
     }
 
+
+    /** @test */
+    public function performance_overview_uses_graded_answers_and_reports_skips_separately(): void
+    {
+        $courseId = $this->course('Graded answer consistency');
+        $correctQuestion = $this->question(['course_id' => $courseId]);
+        $incorrectQuestion = $this->question(['course_id' => $courseId]);
+        $ungradedQuestion = $this->question(['course_id' => $courseId]);
+
+        $this->answer($correctQuestion, true);
+        $this->answer($incorrectQuestion, false);
+        $this->answer($ungradedQuestion, null);
+
+        $attempts = DB::table('exam_attempts')
+            ->where('user_id', $this->student->id)
+            ->orderBy('id')
+            ->get();
+        $attemptTotals = [
+            ['total_questions' => 1, 'correct_answers' => 1, 'wrong_answers' => 0, 'skipped_answers' => 0],
+            ['total_questions' => 1, 'correct_answers' => 0, 'wrong_answers' => 1, 'skipped_answers' => 0],
+            ['total_questions' => 1, 'correct_answers' => 0, 'wrong_answers' => 0, 'skipped_answers' => 1],
+        ];
+        foreach ($attempts as $index => $attempt) {
+            DB::table('exam_attempts')->where('id', $attempt->id)->update($attemptTotals[$index]);
+        }
+
+        $response = $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/performance/overview')
+            ->assertOk();
+
+        $response->assertJsonPath('data.overview.total_questions_attempted', 2);
+        $response->assertJsonPath('data.overview.total_correct', 1);
+        $response->assertJsonPath('data.overview.total_incorrect', 1);
+        $response->assertJsonPath('data.overview.total_skipped', 1);
+        $response->assertJsonPath('data.overview.overall_accuracy', 50.0);
+        $response->assertJsonPath('data.by_course.' . $courseId . '.total', 2);
+        $response->assertJsonPath('data.by_course.' . $courseId . '.accuracy', 50.0);
+    }
+
+    /** @test */
+    public function performance_overview_does_not_overwrite_courses_with_the_same_name(): void
+    {
+        $firstCourse = $this->course('Shared course name');
+        $secondCourse = $this->course('Shared course name');
+        $this->answer($this->question(['course_id' => $firstCourse]), true);
+        $this->answer($this->question(['course_id' => $secondCourse]), false);
+
+        $response = $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/performance/overview')
+            ->assertOk();
+
+        $byCourse = $response->json('data.by_course');
+        $this->assertArrayHasKey((string) $firstCourse, $byCourse);
+        $this->assertArrayHasKey((string) $secondCourse, $byCourse);
+        $this->assertCount(2, $byCourse);
+    }
+
 }
