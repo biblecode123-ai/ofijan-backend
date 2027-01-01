@@ -44,6 +44,10 @@ class AttemptPerformanceAnalyticsService
         // edited question metadata.
         $historicalMetadataAvailable = $snapshots->isNotEmpty();
         $latestAnswers = [];
+        $timingAnswers = [];
+        foreach ($answers as $answer) {
+            $timingAnswers[(int) $answer->question_id] = $answer;
+        }
         if (! $historicalMetadataAvailable) {
             $savedCorrect = 0;
             $savedIncorrect = 0;
@@ -181,19 +185,32 @@ class AttemptPerformanceAnalyticsService
             'correct' => ['seconds' => 0, 'count' => 0],
             'incorrect' => ['seconds' => 0, 'count' => 0],
         ];
-        foreach ($snapshots as $snapshot) {
-            $questionId = (int) $snapshot->question_id;
-            $answer = $latestAnswers[$questionId] ?? null;
-            $snapshotStatus = $snapshot->answer_status ?? null;
-            $status = in_array($snapshotStatus, ['correct', 'incorrect', 'skipped'], true)
-                ? $snapshotStatus
-                : AttemptPerformanceMath::answerStatus($answer);
-            $answerSeconds = (int) ($answer->time_taken_seconds ?? 0);
-            $snapshotSeconds = (int) ($snapshot->time_spent_seconds ?? 0);
-            $seconds = max(0, $answerSeconds > 0 ? $answerSeconds : $snapshotSeconds);
-            if ($seconds > 0 && isset($timeTotals[$status])) {
-                $timeTotals[$status]['seconds'] += $seconds;
-                $timeTotals[$status]['count']++;
+        if (! $historicalMetadataAvailable) {
+            // Older attempts may lack frozen metadata but still have real
+            // answer-level timing. Use those saved rows without inventing taxonomy.
+            foreach ($timingAnswers as $answer) {
+                $status = AttemptPerformanceMath::answerStatus($answer);
+                $seconds = max(0, (int) ($answer->time_taken_seconds ?? 0));
+                if ($seconds > 0 && isset($timeTotals[$status])) {
+                    $timeTotals[$status]['seconds'] += $seconds;
+                    $timeTotals[$status]['count']++;
+                }
+            }
+        } else {
+            foreach ($snapshots as $snapshot) {
+                $questionId = (int) $snapshot->question_id;
+                $answer = $latestAnswers[$questionId] ?? null;
+                $snapshotStatus = $snapshot->answer_status ?? null;
+                $status = in_array($snapshotStatus, ['correct', 'incorrect', 'skipped'], true)
+                    ? $snapshotStatus
+                    : AttemptPerformanceMath::answerStatus($answer);
+                $answerSeconds = (int) ($answer->time_taken_seconds ?? 0);
+                $snapshotSeconds = (int) ($snapshot->time_spent_seconds ?? 0);
+                $seconds = max(0, $answerSeconds > 0 ? $answerSeconds : $snapshotSeconds);
+                if ($seconds > 0 && isset($timeTotals[$status])) {
+                    $timeTotals[$status]['seconds'] += $seconds;
+                    $timeTotals[$status]['count']++;
+                }
             }
         }
 
@@ -484,14 +501,6 @@ class AttemptPerformanceAnalyticsService
             $attemptScores[$attemptId]['total']++;
             if ($status === 'correct') $attemptScores[$attemptId]['correct']++;
 
-            $answerSeconds = (int) ($answer->time_taken_seconds ?? 0);
-            $snapshotSeconds = (int) ($snapshot->time_spent_seconds ?? 0);
-            $seconds = max(0, $answerSeconds > 0 ? $answerSeconds : $snapshotSeconds);
-            if ($seconds > 0 && isset($timeTotals[$status])) {
-                $timeTotals[$status]['seconds'] += $seconds;
-                $timeTotals[$status]['count']++;
-            }
-
             foreach ($dimensions as $dimension => $column) {
                 $value = $snapshot->{$column} ?? null;
                 if ($value === null || trim((string) $value) === '') continue;
@@ -507,6 +516,19 @@ class AttemptPerformanceAnalyticsService
                 if ($status === 'correct' || $status === 'incorrect') {
                     $areas[$key]['answered']++;
                     if ($status === 'correct') $areas[$key]['correct']++;
+                }
+            }
+        }
+
+        // Historical timing is based on the latest saved answer for each
+        // question, including legacy attempts that have no metadata snapshots.
+        foreach ($latestAnswers as $answersByAttempt) {
+            foreach ($answersByAttempt as $answer) {
+                $status = AttemptPerformanceMath::answerStatus($answer);
+                $seconds = max(0, (int) ($answer->time_taken_seconds ?? 0));
+                if ($seconds > 0 && isset($timeTotals[$status])) {
+                    $timeTotals[$status]['seconds'] += $seconds;
+                    $timeTotals[$status]['count']++;
                 }
             }
         }
