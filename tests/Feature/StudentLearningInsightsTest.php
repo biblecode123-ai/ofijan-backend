@@ -16,6 +16,9 @@ use App\Models\StudyPlanTask;
 use App\Models\StudyQuiz;
 use App\Models\StudyQuizAnswer;
 use App\Models\QuestionOption;
+use App\Models\Blueprint;
+use App\Models\BlueprintTheme;
+use App\Models\BlueprintCourse;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -390,6 +393,62 @@ class StudentLearningInsightsTest extends TestCase
             ->assertJsonPath('data.data_quality.graded_answer_events', 1)
             ->assertJsonPath('data.data_quality.distinct_questions_attempted', 1)
             ->assertJsonPath('data.mastery.by_topic.0.attempted_questions', 1);
+    }
+
+    public function test_blueprint_readiness_withholds_score_when_a_weighted_course_has_insufficient_distinct_evidence(): void
+    {
+        $student = User::factory()->student()->create();
+        $creator = User::factory()->admin()->create();
+        $department = Department::factory()->create();
+        $course = Course::factory()->create();
+        $department->courses()->attach($course->id);
+        $chapter = \App\Models\Chapter::factory()->create(['course_id' => $course->id]);
+        $topic = Topic::factory()->create(['chapter_id' => $chapter->id]);
+
+        $blueprint = Blueprint::create([
+            'department_id' => $department->id,
+            'name' => 'Readiness evidence test blueprint',
+            'academic_year_ec' => '2018',
+            'published_date' => now()->toDateString(),
+            'compiled_by' => $creator->id,
+            'is_active' => true,
+        ]);
+        $theme = BlueprintTheme::create([
+            'blueprint_id' => $blueprint->id,
+            'name' => 'Test theme',
+            'theme_share_percentage' => 100,
+        ]);
+        BlueprintCourse::create([
+            'blueprint_theme_id' => $theme->id,
+            'course_id' => $course->id,
+            'weight_percentage' => 100,
+        ]);
+
+        Question::factory()->create([
+            'course_id' => $course->id,
+            'chapter_id' => $chapter->id,
+            'topic_id' => $topic->id,
+            'created_by' => $creator->id,
+            'approved' => true,
+        ]);
+
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $student->id,
+            'department_id' => $department->id,
+            'purpose' => 'exit_exam',
+            'status' => 'active',
+        ]);
+
+        $evidence = app(\App\Services\StudentLearningInsightsService::class)
+            ->getStudyPlanAdaptiveEvidence((int) $student->id, (int) $plan->id);
+
+        $this->assertSame('insufficient_evidence', $evidence['readiness']['status']);
+        $this->assertNull($evidence['readiness']['score']);
+        $this->assertNull($evidence['readiness']['course_breakdown'][0]['mastery_percentage']);
+        $this->assertSame('not_practised', $evidence['readiness']['course_breakdown'][0]['evidence_status']);
+        $this->assertSame(0, $evidence['readiness']['assessed_courses']);
+        $this->assertSame(1, $evidence['readiness']['total_courses']);
+        $this->assertSame(0.0, $evidence['readiness']['assessed_blueprint_weight_percentage']);
     }
 
 
