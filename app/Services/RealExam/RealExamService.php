@@ -218,10 +218,10 @@ final class RealExamService
 
             // Freeze the question taxonomy for later student performance analysis.
             try {
-                app(\App\Services\\Performance\\AttemptQuestionSnapshotService::class)
+                app(\App\Services\Performance\AttemptQuestionSnapshotService::class)
                     ->captureForAttempt($attempt);
             } catch (\Throwable $exception) {
-                \Illuminate\\Support\\Facades\\Log::error('Could not capture real-exam question metadata', [
+                \Illuminate\Support\Facades\Log::error('Could not capture real-exam question metadata', [
                     'attempt_id' => $attempt->id,
                     'error' => $exception->getMessage(),
                 ]);
