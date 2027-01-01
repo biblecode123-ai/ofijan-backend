@@ -1850,6 +1850,8 @@ class ExamAttemptController extends BaseController
                 'attempt' => [
                     'id' => $attempt->id,
                     'exam_id' => $attempt->exam_id,
+                    'source' => $attempt->source,
+                    'coverage' => $attempt->source === 'diagnostic' ? $attempt->diagnostic_course_coverage : null,
                     'exam_title' => $attempt->exam->exam_title,
                     'category' => $attempt->exam->category?->name,
                     'mode' => $attempt->examMode?->name,
