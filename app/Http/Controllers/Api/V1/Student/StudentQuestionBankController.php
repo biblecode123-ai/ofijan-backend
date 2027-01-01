@@ -7,9 +7,13 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use App\Services\StudentDepartmentQuestionBankScope;
 
 class StudentQuestionBankController extends BaseController
 {
+    public function __construct(private readonly StudentDepartmentQuestionBankScope $departmentScope)
+    {
+    }
     /**
      * GET /api/v1/student/performance/question-bank
      *
@@ -37,62 +41,9 @@ class StudentQuestionBankController extends BaseController
         }
 
         try {
-            $hasMappings = Schema::hasTable('question_curriculum_mappings');
-
-            $mappingCourses = $hasMappings
-                ? DB::table('question_curriculum_mappings')
-                    ->selectRaw("question_id, COALESCE(MIN(CASE WHEN role = 'primary' THEN course_id END), MIN(course_id)) as course_id")
-                    ->where('department_id', $departmentId)
-                    ->where('status', 'approved')
-                    ->groupBy('question_id')
-                : null;
-
-            $questions = DB::table('questions as q')
-                ->whereNull('q.deleted_at');
-
-            if ($hasMappings) {
-                $questions->leftJoinSub($mappingCourses, 'department_mapping', function ($join) {
-                    $join->on('department_mapping.question_id', '=', 'q.id');
-                });
-                $questions->where(function ($scope) use ($departmentId) {
-                    $scope->whereExists(function ($query) use ($departmentId) {
-                        $query->selectRaw('1')
-                            ->from('question_curriculum_mappings as qcm')
-                            ->whereColumn('qcm.question_id', 'q.id')
-                            ->where('qcm.status', 'approved')
-                            ->where(function ($departmentScope) use ($departmentId) {
-                                $departmentScope->where('qcm.department_id', $departmentId);
-                                if (Schema::hasTable('course_department')) {
-                                    $departmentScope->orWhereExists(function ($pivot) use ($departmentId) {
-                                        $pivot->selectRaw('1')
-                                            ->from('course_department as qcm_cd')
-                                            ->whereColumn('qcm_cd.course_id', DB::raw('COALESCE(qcm.course_id, q.course_id)'))
-                                            ->where('qcm_cd.department_id', $departmentId);
-                                    });
-                                }
-                                if (Schema::hasColumn('courses', 'department_id')) {
-                                    $departmentScope->orWhereExists(function ($course) use ($departmentId) {
-                                        $course->selectRaw('1')
-                                            ->from('courses as qcm_course')
-                                            ->whereColumn('qcm_course.id', DB::raw('COALESCE(qcm.course_id, q.course_id)'))
-                                            ->where('qcm_course.department_id', $departmentId);
-                                    });
-                                }
-                            });
-                    })->orWhere(function ($legacy) use ($departmentId) {
-                        $legacy->whereNotExists(function ($query) {
-                            $query->selectRaw('1')
-                                ->from('question_curriculum_mappings as qcm_any')
-                                ->whereColumn('qcm_any.question_id', 'q.id');
-                        });
-                        $this->applyLegacyDepartmentScope($legacy, $departmentId);
-                    });
-                });
-                $courseIdExpression = 'COALESCE(department_mapping.course_id, q.course_id)';
-            } else {
-                $this->applyLegacyDepartmentScope($questions, $departmentId);
-                $courseIdExpression = 'q.course_id';
-            }
+            // Share the exact department-membership rules with practice coverage.
+            $questions = $this->departmentScope->forDepartment($departmentId);
+            $courseIdExpression = $this->departmentScope->courseIdExpression();
 
             $total = (int) (clone $questions)->distinct('q.id')->count('q.id');
 
