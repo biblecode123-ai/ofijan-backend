@@ -175,8 +175,16 @@ class StudentQuestionBankController extends BaseController
                 && Schema::hasColumn('questions', 'topic_id')
             ) {
                 $chapterRows = (clone $questions)
+                    ->leftJoin('sub_topics as st', function ($join) use ($subTopicIdExpression) {
+                        $join->on('st.id', '=', DB::raw($subTopicIdExpression))
+                            ->whereNull('st.deleted_at');
+                    })
+                    ->leftJoin('topics as ht', function ($join) use ($topicIdExpression) {
+                        $join->on('ht.id', '=', DB::raw('COALESCE(' . $topicIdExpression . ', st.topic_id)'))
+                            ->whereNull('ht.deleted_at');
+                    })
                     ->leftJoin('chapters as ch', function ($join) use ($chapterIdExpression) {
-                        $join->on('ch.id', '=', DB::raw($chapterIdExpression))
+                        $join->on('ch.id', '=', DB::raw('COALESCE(' . $chapterIdExpression . ', ht.chapter_id)'))
                             ->whereNull('ch.deleted_at');
                     })
                     ->selectRaw(
@@ -187,13 +195,17 @@ class StudentQuestionBankController extends BaseController
                     ->get();
 
                 $hierarchyTopicRows = (clone $questions)
-                    ->leftJoin('chapters as ch', function ($join) use ($chapterIdExpression) {
-                        $join->on('ch.id', '=', DB::raw($chapterIdExpression))
-                            ->whereNull('ch.deleted_at');
+                    ->leftJoin('sub_topics as st', function ($join) use ($subTopicIdExpression) {
+                        $join->on('st.id', '=', DB::raw($subTopicIdExpression))
+                            ->whereNull('st.deleted_at');
                     })
                     ->leftJoin('topics as ht', function ($join) use ($topicIdExpression) {
-                        $join->on('ht.id', '=', DB::raw($topicIdExpression))
+                        $join->on('ht.id', '=', DB::raw('COALESCE(' . $topicIdExpression . ', st.topic_id)'))
                             ->whereNull('ht.deleted_at');
+                    })
+                    ->leftJoin('chapters as ch', function ($join) use ($chapterIdExpression) {
+                        $join->on('ch.id', '=', DB::raw('COALESCE(' . $chapterIdExpression . ', ht.chapter_id)'))
+                            ->whereNull('ch.deleted_at');
                     })
                     ->selectRaw(
                         $courseIdExpression . ' as course_id, ch.id as chapter_id, ' .
