@@ -808,7 +808,13 @@ class AttemptPerformanceAnalyticsService
             $node['children'] = $this->normaliseTreeNodes($node['children'] ?? []);
             $answered = (int) ($node['correct'] ?? 0) + (int) ($node['incorrect'] ?? 0);
             $total = (int) ($node['total'] ?? 0);
-            $accuracy = $answered > 0
+            // Readiness uses all questions assigned to this area, so skipped
+            // questions reduce the demonstrated score. The evidence threshold
+            // still requires at least three answered questions.
+            $accuracy = $total > 0
+                ? round(((int) ($node['correct'] ?? 0) / $total) * 100, 1)
+                : null;
+            $answeredAccuracy = $answered > 0
                 ? round(((int) ($node['correct'] ?? 0) / $answered) * 100, 1)
                 : null;
 
@@ -819,21 +825,22 @@ class AttemptPerformanceAnalyticsService
             } elseif ($accuracy >= 80) {
                 $status = 'strong';
                 $label = 'Strong in this exam';
-                $message = 'You answered '.$node['correct'].' of '.$answered.' questions correctly in this area in this exam.';
+                $message = 'You answered '.$node['correct'].' of '.$total.' questions correctly in this area in this exam.';
             } elseif ($accuracy >= 60) {
                 $status = 'developing';
                 $label = 'Developing';
-                $message = 'You answered '.$node['correct'].' of '.$answered.' questions correctly. Review the missed questions to improve.';
+                $message = 'You answered '.$node['correct'].' of '.$total.' questions correctly. Review the missed questions to improve.';
             } else {
                 $status = 'needs_focus';
                 $label = 'Needs attention';
-                $message = 'You answered '.$node['correct'].' of '.$answered.' questions correctly. Prioritise reviewing this area.';
+                $message = 'You answered '.$node['correct'].' of '.$total.' questions correctly. Prioritise reviewing this area.';
             }
 
             $node['readiness'] = [
                 'status' => $status,
                 'label' => $label,
                 'accuracy' => $accuracy,
+                'answered_accuracy' => $answeredAccuracy,
                 'answered' => $answered,
                 'total' => $total,
                 'skipped' => (int) ($node['skipped'] ?? 0),
