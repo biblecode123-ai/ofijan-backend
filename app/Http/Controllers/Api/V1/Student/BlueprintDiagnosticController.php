@@ -227,7 +227,7 @@ class BlueprintDiagnosticController extends Controller
 
         $answers = StudentAnswer::query()
             ->where('attempt_id', $attempt->id)
-            ->get(['question_id', 'selected_option_id', 'selected_option', 'answer_text'])
+            ->get(['question_id', 'selected_option_id', 'selected_option', 'answer_text', 'version'])
             ->keyBy('question_id');
 
         $items = $snapshots->map(function ($snapshot) use ($questions, $answers) {
