@@ -582,7 +582,7 @@ class AttemptPerformanceAnalyticsService
         $timedCount = $timeTotals['correct']['count'] + $timeTotals['incorrect']['count'];
 
         return [
-            'available' => $perAttemptAccuracy->isNotEmpty(),
+            'available' => $perAttemptAccuracy->isNotEmpty() || $timedCount > 0,
             'previous_attempts' => $priorAttempts->count(),
             'attempts_with_snapshot_data' => $perAttemptAccuracy->count(),
             'previous_average_accuracy' => $previousAverageAccuracy,
@@ -598,8 +598,8 @@ class AttemptPerformanceAnalyticsService
                 : null,
             'timed_questions' => $timedCount,
             'recurring_weak_areas' => $weakAreas,
-            'notice' => $perAttemptAccuracy->isEmpty()
-                ? 'Previous attempts exist, but saved question snapshots are unavailable for a reliable comparison.'
+            'notice' => $perAttemptAccuracy->isEmpty() && $timedCount === 0
+                ? 'Previous attempts exist, but saved question snapshots or question-level timing are unavailable for a reliable comparison.'
                 : null,
         ];
     }
