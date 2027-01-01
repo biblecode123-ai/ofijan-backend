@@ -1530,7 +1530,7 @@ class StudentLearningInsightsService
                 'weight_source' => $weightSource,
                 'priority_score' => round($priorityScore, 3),
                 'priority_reason' => $priorityReason,
-                'scheduled_date' => $task->scheduled_date,
+                'scheduled_date' => $task->status === 'unscheduled' ? null : $task->scheduled_date,
                 'overdue' => (bool) $isOverdue,
                 'needs_scheduling' => $task->status === 'unscheduled',
             ];
