@@ -273,6 +273,7 @@ class RealExamAttemptController extends BaseController
             'question_id' => 'required|integer',
             'option_id'   => 'nullable|integer',
             'answer_text' => 'nullable|string|max:10000',
+            'time_taken_seconds' => 'nullable|integer|min:0|max:86400',
         ]);
 
         [$status, $data, $error] = RealExamService::saveAnswer(
@@ -280,7 +281,8 @@ class RealExamAttemptController extends BaseController
             $request->user(),
             (int) $request->input('question_id'),
             $request->filled('option_id') ? (int) $request->input('option_id') : null,
-            $request->input('answer_text')
+            $request->input('answer_text'),
+            $request->filled('time_taken_seconds') ? (int) $request->input('time_taken_seconds') : null
         );
 
         if ($error !== null) {
