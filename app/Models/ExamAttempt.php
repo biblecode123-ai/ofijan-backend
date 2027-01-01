@@ -70,6 +70,7 @@ class ExamAttempt extends Model
         'exam_id',
         'exam_mode_id',
         'mode',
+        'mode',
         'score',
         'start_time',
         'expires_at',
