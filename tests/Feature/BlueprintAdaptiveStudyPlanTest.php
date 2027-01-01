@@ -333,6 +333,14 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'mastery_score' => 37.5,
         ]);
 
+        // Exercise the legacy fallback only when canonical evidence is unavailable.
+        $legacyInsights = \Mockery::mock(StudentLearningInsightsService::class);
+        $legacyInsights->shouldReceive('getStudyPlanAdaptiveEvidence')
+            ->once()
+            ->with((int) $student->id, (int) $plan->id)
+            ->andReturn(['available' => false]);
+        $this->app->instance(StudentLearningInsightsService::class, $legacyInsights);
+
         $result = app(AdaptiveStudyPlanService::class)->replan($plan->fresh());
 
         $this->assertTrue($result['success']);
@@ -417,7 +425,8 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         ]);
 
         $insights = \Mockery::mock(StudentLearningInsightsService::class);
-        $insights->shouldReceive('getInsights')->once()->with((int) $student->id)->andReturn([
+        $insights->shouldReceive('getStudyPlanAdaptiveEvidence')->once()->with((int) $student->id, (int) $plan->id)->andReturn([
+            'available' => true,
             'learning_gaps' => [
                 'gaps' => [[
                     'objective_type' => 'topic',
@@ -626,7 +635,7 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $result = app(AdaptiveStudyPlanService::class)->replan($plan->fresh());
 
         $this->assertTrue($result['success']);
-        $this->assertSame(1, $result['rescheduled_tasks']);
+        $this->assertSame(2, $result['rescheduled_tasks']);
         $this->assertSame(1, $result['unplaced_tasks']);
 
         $this->assertDatabaseHas('study_plan_tasks', [
