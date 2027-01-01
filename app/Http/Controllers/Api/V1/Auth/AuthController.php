@@ -80,7 +80,7 @@ class AuthController extends BaseController
                 \Log::warning('Verification email dispatch failed: '.$e->getMessage(), ['user_id' => $user->id]);
             }
 
-            $token = $user->createToken('auth_token')->plainTextToken;
+            $token = $this->issueStudentToken($user);
 
             \Log::info('User registered successfully', [
                 'user_id' => $user->id,
@@ -533,7 +533,7 @@ class AuthController extends BaseController
                 \Log::warning('Verification email dispatch failed: '.$e->getMessage(), ['user_id' => $user->id]);
             }
 
-            $token = $user->createToken('auth_token')->plainTextToken;
+            $token = $this->issuePromoterToken($user);
 
             \Log::info('Promoter registered successfully', [
                 'user_id' => $user->id,
@@ -601,6 +601,16 @@ class AuthController extends BaseController
             'password_set_at' => now(),
             'must_change_password' => false,
         ]);
+
+        // Revoke every other session after a password change. Keep only the
+        // token used for this request so the current browser/device remains
+        // signed in.
+        $currentToken = $user->currentAccessToken();
+        if ($currentToken instanceof \Laravel\Sanctum\PersonalAccessToken) {
+            $user->tokens()->where('id', '!=', $currentToken->getKey())->delete();
+        } else {
+            $user->tokens()->delete();
+        }
 
         return $this->successResponse(null, 'Password changed successfully');
     }
@@ -768,6 +778,27 @@ class AuthController extends BaseController
         }
 
         return $this->errorResponse('This password reset token is invalid or has expired.', 400);
+    }
+
+    private function issueStudentToken(User $user): string
+    {
+        return $user->createToken('auth_token', [
+            'read:profile',
+            'update:profile',
+            'read:exams',
+            'exams:attempt',
+            'read:questions',
+            'submit:answers',
+        ])->plainTextToken;
+    }
+
+    private function issuePromoterToken(User $user): string
+    {
+        return $user->createToken('promoter_auth_token', [
+            'read:profile',
+            'update:profile',
+            'affiliate:manage',
+        ])->plainTextToken;
     }
 
     /**
