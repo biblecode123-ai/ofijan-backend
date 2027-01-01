@@ -512,8 +512,8 @@ class AttemptPerformanceAnalyticsService
                     'answered' => 0,
                     'correct' => 0,
                 ];
-                $areas[$key]['attempt_ids'][$attemptId] = true;
                 if ($status === 'correct' || $status === 'incorrect') {
+                    $areas[$key]['attempt_ids'][$attemptId] = true;
                     $areas[$key]['answered']++;
                     if ($status === 'correct') $areas[$key]['correct']++;
                 }
