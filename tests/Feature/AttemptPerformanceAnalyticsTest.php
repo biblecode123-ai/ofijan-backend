@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\ExamAttempt;
 use App\Models\ExamCategory;
 use App\Models\Question;
+use App\Models\QuestionOption;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
