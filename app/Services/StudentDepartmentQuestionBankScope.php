@@ -24,13 +24,45 @@ class StudentDepartmentQuestionBankScope
         $questions = DB::table('questions as q')->whereNull('q.deleted_at');
 
         if ($hasMappings) {
-            $mappingCourses = DB::table('question_curriculum_mappings')
-                ->selectRaw("question_id, COALESCE(MIN(CASE WHEN role = 'primary' THEN course_id END), MIN(course_id)) as course_id")
-                ->where('department_id', $departmentId)
-                ->where('status', 'approved')
-                ->groupBy('question_id');
+            $mappingCandidates = DB::table('question_curriculum_mappings as m')
+                ->join('questions as mapped_q', 'mapped_q.id', '=', 'm.question_id')
+                ->where('m.status', 'approved')
+                ->where(function ($departmentScope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
+                    $departmentScope->where('m.department_id', $departmentId);
 
-            $questions->leftJoinSub($mappingCourses, 'department_mapping', function ($join) {
+                    if ($hasCourseDepartment) {
+                        $departmentScope->orWhereExists(function ($pivot) use ($departmentId) {
+                            $pivot->selectRaw('1')
+                                ->from('course_department as qcm_cd')
+                                ->whereColumn('qcm_cd.course_id', DB::raw('COALESCE(m.course_id, mapped_q.course_id)'))
+                                ->where('qcm_cd.department_id', $departmentId);
+                        });
+                    }
+
+                    if ($coursesHaveDepartmentId) {
+                        $departmentScope->orWhereExists(function ($course) use ($departmentId) {
+                            $course->selectRaw('1')
+                                ->from('courses as qcm_course')
+                                ->whereColumn('qcm_course.id', DB::raw('COALESCE(m.course_id, mapped_q.course_id)'))
+                                ->where('qcm_course.department_id', $departmentId);
+                        });
+                    }
+                })
+                ->selectRaw(
+                    "m.question_id, " .
+                    "COALESCE(m.course_id, mapped_q.course_id) as course_id, " .
+                    "COALESCE(m.chapter_id, mapped_q.chapter_id) as chapter_id, " .
+                    "COALESCE(m.topic_id, mapped_q.topic_id) as topic_id, " .
+                    "COALESCE(m.sub_topic_id, mapped_q.sub_topic_id) as sub_topic_id, " .
+                    "ROW_NUMBER() OVER (PARTITION BY m.question_id ORDER BY CASE WHEN m.role = 'primary' THEN 0 ELSE 1 END, m.id ASC) as location_rank"
+                );
+
+            $mappingLocations = DB::query()
+                ->fromSub($mappingCandidates, 'ranked_locations')
+                ->where('location_rank', 1)
+                ->select('question_id', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id');
+
+            $questions->leftJoinSub($mappingLocations, 'department_mapping', function ($join) {
                 $join->on('department_mapping.question_id', '=', 'q.id');
             });
 
@@ -115,6 +147,23 @@ class StudentDepartmentQuestionBankScope
         }
 
         return $query;
+    }
+
+    /**
+     * Curriculum field attribution for the selected department-specific mapping.
+     *
+     * @param string $column course_id|chapter_id|topic_id|sub_topic_id
+     */
+    public function curriculumColumnExpression(string $column): string
+    {
+        $allowed = ['course_id', 'chapter_id', 'topic_id', 'sub_topic_id'];
+        if (! in_array($column, $allowed, true)) {
+            throw new \\InvalidArgumentException('Unsupported curriculum column.');
+        }
+
+        return Schema::hasTable('question_curriculum_mappings')
+            ? 'COALESCE(department_mapping.' . $column . ', q.' . $column . ')'
+            : 'q.' . $column;
     }
 
     /**
