@@ -42,7 +42,7 @@ class StudentCoverageInsightService
         ?int $subtopicId = null,
         ?int $departmentId = null
     ): int {
-        $q = Question::query()->where('approved', true);
+        $q = Question::query()->where('approved', true)->whereNull('deleted_at');
 
         if ($departmentId !== null) {
             $courseIds = $this->departmentCourseIds($departmentId);
