@@ -99,7 +99,9 @@ class StudentReadinessInsightService
 
         $weightedSum = 0.0;
         $courses = [];
-        $coverageVals = [];
+        $weightedCoverageSum = 0.0;
+        $coverageWeight = 0.0;
+        $coverageComplete = true;
         $insufficientCourses = [];
         $lowInventoryCourses = [];
         foreach ($weights as $courseId => $w) {
@@ -124,12 +126,20 @@ class StudentReadinessInsightService
                 'insufficient_evidence' => ! $m['enough_data'],
             ];
             if ($cov['coverage'] !== null) {
-                $coverageVals[] = $cov['coverage'];
+                $weightedCoverageSum += (float) $cov['coverage'] * $w;
+                $coverageWeight += $w;
+            } else {
+                $coverageComplete = false;
             }
         }
 
         $readiness = round($weightedSum / $totalWeight, 2);
-        $overallCoverage = count($coverageVals) ? round(array_sum($coverageVals) / count($coverageVals), 2) : null;
+        // Keep the department coverage figure on the same blueprint weighting
+        // as readiness. Do not show a partial average if any blueprint course
+        // has no measurable question-bank denominator.
+        $overallCoverage = $coverageComplete && $coverageWeight > 0
+            ? round($weightedCoverageSum / $coverageWeight, 2)
+            : null;
 
         return [
             'available' => true,
