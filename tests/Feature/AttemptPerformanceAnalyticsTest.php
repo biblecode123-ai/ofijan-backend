@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Exam;
+use App\Models\Course;
 use App\Models\ExamAttempt;
 use App\Models\ExamCategory;
 use App\Models\Question;
@@ -100,6 +101,54 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.0.exam.original_question_count', 100)
             ->assertJsonPath('data.0.total_questions', 3);
+    }
+
+    public function test_curriculum_readiness_is_exam_specific_and_includes_skipped_questions(): void
+    {
+        $course = Course::factory()->create(['name' => 'Marketing']);
+        $attempt = ExamAttempt::create([
+            'user_id' => $this->student->id,
+            'exam_id' => $this->exam->id,
+            'status' => 'completed',
+            'total_questions' => 4,
+            'start_time' => now()->subHour(),
+            'end_time' => now(),
+            'completed_at' => now(),
+        ]);
+
+        foreach ([401, 402, 403, 404] as $index => $questionId) {
+            DB::table('exam_attempt_question_snapshots')->insert([
+                'attempt_id' => $attempt->id,
+                'question_id' => $questionId,
+                'question_order' => $index + 1,
+                'points' => 1,
+                'course_id' => $course->id,
+                'snapshot_source' => 'at_attempt_start',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        foreach ([401, 402, 403] as $questionId) {
+            DB::table('student_answers')->insert([
+                'attempt_id' => $attempt->id,
+                'question_id' => $questionId,
+                'answer_text' => 'student response',
+                'is_correct' => true,
+                'answered_at' => now(),
+            ]);
+        }
+
+        $response = $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/exams/attempts/'.$attempt->id.'/performance-detail');
+
+        $response->assertOk()
+            ->assertJsonPath('data.curriculum_tree.0.name', 'Marketing')
+            ->assertJsonPath('data.curriculum_tree.0.readiness.status', 'developing')
+            ->assertJsonPath('data.curriculum_tree.0.readiness.accuracy', 75)
+            ->assertJsonPath('data.curriculum_tree.0.readiness.answered_accuracy', 100)
+            ->assertJsonPath('data.curriculum_tree.0.readiness.answered', 3)
+            ->assertJsonPath('data.curriculum_tree.0.readiness.skipped', 1);
     }
 
     public function test_attempt_detail_separates_correct_incorrect_and_skipped_answers(): void
