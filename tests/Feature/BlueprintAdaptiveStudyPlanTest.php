@@ -620,7 +620,7 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'study_plan_id' => $plan->id,
             'day_of_week' => Carbon::now($timezone)->dayOfWeek,
             'start_time' => '08:00:00',
-            'end_time' => '10:00:00',
+            'end_time' => '09:00:00',
         ]);
         $this->assertCount(1, $plan->availabilities()->get());
 
