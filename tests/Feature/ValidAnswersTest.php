@@ -303,10 +303,11 @@ class ValidAnswersTest extends TestCase
         $this->student->update(['department_id' => null]);
         $coverage = app(StudentCoverageInsightService::class)->coverageForStudent($this->student->id);
 
-        $this->assertSame(0, $coverage['attempted']);
-        $this->assertSame(0, $coverage['available']);
+        $this->assertNull($coverage['attempted']);
+        $this->assertNull($coverage['available']);
         $this->assertNull($coverage['coverage']);
         $this->assertNull($coverage['department_id']);
+        $this->assertSame('department_unavailable', $coverage['status']);
         $this->assertNotEmpty($coverage['reason']);
     }
 
@@ -432,6 +433,65 @@ class ValidAnswersTest extends TestCase
         $this->assertSame(100.0, (float) $coverage['coverage']);
         $this->assertCount(1, $inventory);
         $this->assertSame(1, $inventory[0]['published']);
+    }
+
+
+    /** @test */
+    public function blueprint_question_coverage_is_weighted_by_question_inventory_not_equal_course_percentages(): void
+    {
+        $department = Department::factory()->create();
+        $courseA = $this->course('Small coverage course');
+        $courseB = $this->course('Large coverage course');
+        DB::table('course_department')->insert([
+            ['course_id' => $courseA, 'department_id' => $department->id, 'created_at' => now(), 'updated_at' => now()],
+            ['course_id' => $courseB, 'department_id' => $department->id, 'created_at' => now(), 'updated_at' => now()],
+        ]);
+        $this->student->update(['department_id' => $department->id]);
+
+        $blueprintId = DB::table('blueprints')->insertGetId($this->required('blueprints', [
+            'department_id' => $department->id,
+            'academic_year_ec' => '2026',
+            'is_active' => true,
+        ]));
+        $themeId = DB::table('blueprint_themes')->insertGetId($this->required('blueprint_themes', [
+            'blueprint_id' => $blueprintId,
+            'name' => 'Coverage weighting',
+            'theme_share_percentage' => 100,
+        ]));
+        DB::table('blueprint_courses')->insert([
+            $this->required('blueprint_courses', [
+                'blueprint_theme_id' => $themeId,
+                'course_id' => $courseA,
+                'weight_percentage' => 50,
+            ]),
+            $this->required('blueprint_courses', [
+                'blueprint_theme_id' => $themeId,
+                'course_id' => $courseB,
+                'weight_percentage' => 50,
+            ]),
+        ]);
+
+        $attemptedQuestion = $this->question(['course_id' => $courseA]);
+        $this->answer($attemptedQuestion, true);
+
+        $creator = User::factory()->admin()->create();
+        $questionRow = $this->required('questions', [
+            'course_id' => $courseB,
+            'question_text' => 'Large course eligible question 1',
+            'question_type' => 'mcq',
+            'created_by' => $creator->id,
+            'approved' => true,
+            'points' => 1,
+        ]);
+        for ($i = 1; $i <= 100; $i++) {
+            $questionRow['question_text'] = 'Large course eligible question ' . $i;
+            DB::table('questions')->insert($questionRow);
+        }
+
+        $readiness = app(StudentReadinessInsightService::class)
+            ->readinessForStudent($this->student->id);
+
+        $this->assertSame(0.99, (float) $readiness['coverage']);
     }
 
 }
