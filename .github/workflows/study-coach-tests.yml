@@ -216,9 +216,10 @@ jobs:
           php -l tests/Feature/StudentActivityLogOwnershipTest.php
           php -l tests/Feature/TeacherResultsAssignmentAuthorizationTest.php
 
-      - name: Run Study Coach regression tests
+      - name: Run Study Coach and security regression tests
         run: |
-          php artisan test \
+          set -euo pipefail
+          for test_file in \
             tests/Feature/BlueprintAdaptiveStudyPlanTest.php \
             tests/Feature/StudyMaterialApiTest.php \
             tests/Feature/StudyQuizApiTest.php \
@@ -231,3 +232,7 @@ jobs:
             tests/Feature/TeacherResultsAssignmentAuthorizationTest.php \
             tests/Feature/StudySessionApiTest.php \
             tests/Feature/CriticalRouteAuthorizationTest.php
+          do
+            echo "Running ${test_file}"
+            php artisan test "${test_file}"
+          done
