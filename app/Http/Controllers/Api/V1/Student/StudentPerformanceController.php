@@ -45,7 +45,8 @@ class StudentPerformanceController extends BaseController
                 ->whereNull('ea.deleted_at')
                 ->whereNull('sa.deleted_at')
                 ->where('ea.status', 'completed')
-                // Skip records are stored for some clients; they are not incorrect answers.
+                ->whereNotNull('sa.is_correct')
+                // Only graded, actually answered rows contribute to accuracy.
                 ->where(function ($query) {
                     $query->whereNotNull('sa.selected_option_id')
                         ->orWhereNotNull('sa.selected_option')
@@ -91,18 +92,13 @@ class StudentPerformanceController extends BaseController
                 ? (clone $answers)->where('sa.time_taken_seconds', '>', 0)->avg('sa.time_taken_seconds')
                 : null;
 
-            // Attempt-level grading totals are authoritative: answer rows may
-            // include explicit skips, which must not be labelled as wrong.
-            $hasAttemptTotals = $completedQuestionCount > 0;
-            $total = $hasAttemptTotals
-                ? $completedQuestionCount
-                : (int) ($summary->total_questions_attempted ?? 0);
-            $correct = $hasAttemptTotals
-                ? (int) ($attemptTotals->total_correct ?? 0)
-                : (int) ($summary->total_correct ?? 0);
-            $incorrect = $hasAttemptTotals
-                ? (int) ($attemptTotals->total_incorrect ?? 0)
-                : (int) ($summary->total_incorrect ?? 0);
+            // All overview breakdowns use the same graded answer rows above.
+            // Attempt-level totals are retained only for the separate skipped
+            // count and legacy duration estimate; they must not inflate accuracy.
+            $total = (int) ($summary->total_questions_attempted ?? 0);
+            $correct = (int) ($summary->total_correct ?? 0);
+            $incorrect = (int) ($summary->total_incorrect ?? 0);
+            $skipped = (int) ($attemptTotals->total_skipped ?? 0);
             $accuracy = $total > 0 ? round(($correct / $total) * 100, 1) : 0.0;
 
             $courseRows = (clone $answers)
@@ -175,10 +171,18 @@ class StudentPerformanceController extends BaseController
                 ->leftJoin('exams as e', 'e.id', '=', 'ea.exam_id')
                 ->leftJoin('exam_categories as ec', 'ec.id', '=', 'e.category_id')
                 ->leftJoin('student_answers as sa', function ($join) {
-                    $join->on('sa.attempt_id', '=', 'ea.id');
+                    $join->on('sa.attempt_id', '=', 'ea.id')
+                        ->whereNull('sa.deleted_at')
+                        ->whereNotNull('sa.is_correct')
+                        ->where(function ($answered) {
+                            $answered->whereNotNull('sa.selected_option_id')
+                                ->orWhereNotNull('sa.selected_option')
+                                ->orWhereRaw("TRIM(COALESCE(sa.answer_text, '')) <> ''");
+                        });
                 })
                 ->where('ea.user_id', $studentId)
                 ->whereNull('ea.deleted_at')
+                ->where('ea.status', 'completed')
                 ->selectRaw("ea.id, COALESCE(e.exam_title, 'Practice exam') as exam_title, COALESCE(ec.name, 'Exam') as category, COALESCE(ea.completed_at, ea.end_time, ea.created_at) as activity_date, COUNT(sa.id) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
                 ->groupBy('ea.id', 'e.exam_title', 'ec.name', 'ea.completed_at', 'ea.end_time', 'ea.created_at')
                 ->orderByRaw('COALESCE(ea.completed_at, ea.end_time, ea.created_at) DESC')
@@ -188,7 +192,7 @@ class StudentPerformanceController extends BaseController
                 'date' => $row->activity_date,
                 'exam_title' => $row->exam_title,
                 'category' => $row->category,
-                'score' => 0,
+                'score' => (int) $row->total > 0 ? round(((int) $row->correct / (int) $row->total) * 100, 1) : 0,
                 'correct' => (int) $row->correct,
                 'total' => (int) $row->total,
             ])->values()->all();
@@ -219,6 +223,7 @@ class StudentPerformanceController extends BaseController
                     'total_questions_attempted' => $total,
                     'total_correct' => $correct,
                     'total_incorrect' => $incorrect,
+                    'total_skipped' => $skipped,
                     'overall_accuracy' => $accuracy,
                     'average_time_per_question' => $avgTime,
                     'average_time_per_question_source' => $avgTimeSource,
