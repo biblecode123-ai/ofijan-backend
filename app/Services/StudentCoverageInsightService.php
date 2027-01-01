@@ -43,30 +43,9 @@ class StudentCoverageInsightService
         ?int $topicId = null,
         ?int $subtopicId = null
     ): Collection {
-        $query = $this->departmentScope->forDepartment($departmentId)
-            ->where('q.approved', true);
-
-        // Question does not use Eloquent SoftDeletes, so this must be explicit.
-        if (Schema::hasColumn('questions', 'deleted_at')) {
-            $query->whereNull('q.deleted_at');
-        }
-
-        if (Schema::hasColumn('questions', 'question_type')) {
-            $query->where(function ($q) {
-                $q->whereNull('q.question_type')
-                    ->orWhereNotIn('q.question_type', ['image', 'view_only', 'view-only']);
-            });
-        }
-
-        if (Schema::hasColumn('questions', 'visualization_type')) {
-            $query->where(function ($q) {
-                $q->whereNull('q.visualization_type')
-                    ->orWhereNotIn('q.visualization_type', ['view_only', 'view-only']);
-            });
-        }
-
-        // Department membership is shared with StudentQuestionBankController.
-        // Only the eligibility filters and optional curriculum filters are added here.
+        // This is the exact same eligible bank used by the student's
+        // question-bank summary. Only optional curriculum filters are added.
+        $query = $this->departmentScope->eligibleForPractice($departmentId);
         $this->applyCurriculumFilter($query, 'course_id', $courseId);
         $this->applyCurriculumFilter($query, 'chapter_id', $chapterId);
         $this->applyCurriculumFilter($query, 'topic_id', $topicId);
