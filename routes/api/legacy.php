@@ -372,8 +372,8 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 
                     // Students CRUD
                     Route::get('/students', [\App\Http\Controllers\TeacherStudentController::class, 'index']);
-                    Route::post('/students', [\App\Http\Controllers\TeacherStudentController::class, 'store']);
-                    Route::post('/students/import', [\App\Http\Controllers\TeacherStudentController::class, 'import']);
+                    Route::post('/students', [\App\Http\Controllers\TeacherStudentController::class, 'store'])->middleware('throttle:20,1');
+                    Route::post('/students/import', [\App\Http\Controllers\TeacherStudentController::class, 'import'])->middleware('throttle:5,1');
                     Route::delete('/students/{studentId}', [\App\Http\Controllers\TeacherStudentController::class, 'destroy']);
                     Route::get('/students/search', [\App\Http\Controllers\TeacherStudentController::class, 'search']);
 
