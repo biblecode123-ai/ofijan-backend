@@ -418,7 +418,7 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'task_type' => 'revision',
         ]);
         $this->assertStringContainsString(
-            '5 distinct graded questions',
+            '5 distinct graded question versions',
             StudyPlanTask::where('study_plan_id', $plan->id)
                 ->where('title', 'Close learning gap: Evidence-backed Weak Topic')
                 ->value('description')
