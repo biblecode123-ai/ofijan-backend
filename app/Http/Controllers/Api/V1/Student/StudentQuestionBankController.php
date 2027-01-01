@@ -31,6 +31,7 @@ class StudentQuestionBankController extends BaseController
                 'by_course' => [],
                 'by_difficulty' => [],
                 'by_bloom_level' => [],
+                'by_topic' => [],
                 'has_department' => false,
             ]);
         }
@@ -144,6 +145,27 @@ class StudentQuestionBankController extends BaseController
                 ->sortBy('name')
                 ->values();
 
+            $topicRows = Schema::hasTable('topics') && Schema::hasColumn('questions', 'topic_id')
+                ? (clone $questions)
+                    ->leftJoin('topics as t', function ($join) {
+                        $join->on('t.id', '=', 'q.topic_id')
+                            ->whereNull('t.deleted_at');
+                    })
+                    ->selectRaw("q.topic_id as topic_id, t.topic_name as raw_name, COUNT(DISTINCT q.id) as total")
+                    ->groupBy('q.topic_id', 't.topic_name')
+                    ->get()
+                    ->groupBy(function ($row) {
+                        $name = trim((string) $row->raw_name);
+                        return $name !== '' ? $name : 'Unassigned';
+                    })
+                    ->map(fn ($rows, $name) => (object) [
+                        'name' => $name,
+                        'total' => (int) $rows->sum('total'),
+                    ])
+                    ->sortBy('name')
+                    ->values()
+                : collect([(object) ['name' => 'Unassigned', 'total' => $total]]);
+
             $courseDifficultyRows = (clone $questions)
                 ->selectRaw($courseIdExpression . ' as course_id, q.difficulty as raw_name, COUNT(DISTINCT q.id) as total')
                 ->groupBy(DB::raw($courseIdExpression), 'q.difficulty')
@@ -215,6 +237,7 @@ class StudentQuestionBankController extends BaseController
                 'by_course' => $byCourse,
                 'by_difficulty' => $difficultyRows->map(fn ($row) => ['name' => (string) $row->name, 'count' => (int) $row->total])->values(),
                 'by_bloom_level' => $bloomRows->map(fn ($row) => ['name' => (string) $row->name, 'count' => (int) $row->total])->values(),
+                'by_topic' => $topicRows->map(fn ($row) => ['name' => (string) $row->name, 'count' => (int) $row->total])->values(),
                 'has_department' => $department !== null,
             ]);
         } catch (\Throwable $exception) {
