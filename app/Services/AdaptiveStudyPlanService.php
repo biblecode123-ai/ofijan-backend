@@ -242,6 +242,11 @@ class AdaptiveStudyPlanService
         // Legacy aggregates can include repeated attempts and inflate evidence.
         if (!empty($learningEvidence['available'])) {
             $canonicalTopics = collect(data_get($learningEvidence, 'mastery.by_topic', []));
+            $canonicalTopicsById = $canonicalTopics->keyBy('id');
+            $topicsById = $topics->keyBy('id');
+            $topicsByCourse = $topics->groupBy(
+                fn ($topic) => (int) ($topic->chapter?->course_id ?? 0)
+            );
             $canonicalAssessedTopics = $canonicalTopics->filter(
                 fn ($row) => (int) ($row['attempted_questions'] ?? 0) >= 10
             );
@@ -250,8 +255,8 @@ class AdaptiveStudyPlanService
                 ->sortBy('accuracy_percentage')
                 ->values();
 
-            $weakTopics = $canonicalWeakTopics->map(function ($row) use ($topics) {
-                $topic = $topics->firstWhere('id', (int) $row['id']);
+            $weakTopics = $canonicalWeakTopics->map(function ($row) use ($topicsById) {
+                $topic = $topicsById->get((int) $row['id']);
                 return [
                     'topic_id' => (int) $row['id'],
                     'topic_name' => $row['name'] ?? $topic?->topic_name ?? 'Curriculum topic',
@@ -269,7 +274,10 @@ class AdaptiveStudyPlanService
                 $questionsAttempted
             );
             $assessedTopics = $canonicalAssessedTopics;
-            $topicsCount = $canonicalTopics->count();
+            // Keep the curriculum denominator independent from question-bank
+            // availability. A topic with no usable questions is still part of
+            // the curriculum and must not disappear from coverage reporting.
+            $topicsCount = $topics->count();
             $coveragePercentage = $topicsCount > 0
                 ? round(($canonicalAssessedTopics->count() / $topicsCount) * 100, 1)
                 : 0.0;
@@ -287,14 +295,12 @@ class AdaptiveStudyPlanService
             $courseBreakdown = collect(data_get($learningEvidence, 'readiness.course_breakdown', []))
                 ->keyBy('course_id');
             $canonicalCourses = collect(data_get($learningEvidence, 'mastery.by_course', []));
-            $courseReadiness = $canonicalCourses->mapWithKeys(function ($course) use ($courseBreakdown, $canonicalTopics, $topics) {
+            $courseReadiness = $canonicalCourses->mapWithKeys(function ($course) use ($courseBreakdown, $canonicalTopicsById, $topicsByCourse) {
                 $courseId = (int) $course['id'];
                 $breakdown = $courseBreakdown->get($courseId, []);
-                $courseTopics = $topics->filter(
-                    fn ($topic) => (int) ($topic->chapter?->course_id ?? 0) === $courseId
-                );
-                $assessedCourseTopics = $courseTopics->filter(function ($topic) use ($canonicalTopics) {
-                    $evidence = $canonicalTopics->firstWhere('id', (int) $topic->id);
+                $courseTopics = $topicsByCourse->get($courseId, collect());
+                $assessedCourseTopics = $courseTopics->filter(function ($topic) use ($canonicalTopicsById) {
+                    $evidence = $canonicalTopicsById->get((int) $topic->id);
                     return (int) ($evidence['attempted_questions'] ?? 0) >= 10;
                 });
 
@@ -314,7 +320,7 @@ class AdaptiveStudyPlanService
             $courseWeights = $courseBreakdown->mapWithKeys(fn ($row, $courseId) => [
                 (int) $courseId => (float) ($row['weight_percentage'] ?? 0),
             ])->all();
-            $curriculumTopicCount = $topicsCount;
+            $curriculumTopicCount = $topics->count();
         } else {
             $curriculumTopicCount = $topics->count();
         }
