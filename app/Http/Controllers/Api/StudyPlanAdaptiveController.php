@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\StudyPlan;
 use App\Services\AdaptiveStudyPlanService;
+use App\Services\StudentLearningInsightsService;
 use Illuminate\Http\JsonResponse;
 
 class StudyPlanAdaptiveController extends Controller
@@ -18,6 +19,21 @@ class StudyPlanAdaptiveController extends Controller
         return response()->json([
             'success' => true,
             'data' => $service->summary($studyPlan),
+        ]);
+    }
+
+    public function learningEvidence(StudyPlan $studyPlan, StudentLearningInsightsService $service): JsonResponse
+    {
+        if (!$this->canAccess($studyPlan)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $service->getStudyPlanAdaptiveEvidence(
+                (int) $studyPlan->student_id,
+                (int) $studyPlan->id
+            ),
         ]);
     }
 
