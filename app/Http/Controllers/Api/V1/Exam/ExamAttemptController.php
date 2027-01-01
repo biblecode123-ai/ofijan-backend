@@ -1108,6 +1108,13 @@ class ExamAttemptController extends BaseController
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $user = request()->user();
+        $exam = Exam::findOrFail($examId);
+        if (! $user || (! $user->hasRole('admin')
+            && (! $user->hasRole('teacher') || (int) $exam->created_by !== (int) $user->id))) {
+            return response()->json(['message' => 'You may only view analytics for exams you own.'], 403);
+        }
+
         $statistics = QuestionStat::where('exam_id', $examId)
             ->with(['question:id,question_text,question_type'])
             ->paginate(10);
@@ -1144,6 +1151,11 @@ class ExamAttemptController extends BaseController
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $user = request()->user();
+        if (! $user || ! $user->hasRole('admin')) {
+            return response()->json(['message' => 'Only administrators may view cross-exam option analytics.'], 403);
         }
 
         $optionStats = OptionStatistic::where('question_id', $questionId)
