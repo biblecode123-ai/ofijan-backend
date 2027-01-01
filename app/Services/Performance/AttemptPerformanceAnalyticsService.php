@@ -321,9 +321,9 @@ class AttemptPerformanceAnalyticsService
         $chapterRecommendations = [];
         foreach ($chapterMisses as $chapterId => $missedCount) {
             $notes = $shortNotes->get($chapterId, collect())->map(fn ($note) => [
-                'id' => (int) $note->id,
-                'title' => $note->title,
-            ])->values();
+                'id' => (int) ($note['id'] ?? 0),
+                'title' => (string) ($note['title'] ?? ''),
+            ])->filter(fn ($note) => $note['id'] > 0 && $note['title'] !== '')->values();
             $chapterRecommendations[] = [
                 'chapter_id' => (int) $chapterId,
                 'chapter_name' => $names['chapters']->get($chapterId, 'Chapter'),
@@ -799,6 +799,40 @@ class AttemptPerformanceAnalyticsService
         $result = [];
         foreach ($nodes as $node) {
             $node['children'] = $this->normaliseTreeNodes($node['children'] ?? []);
+            $answered = (int) ($node['correct'] ?? 0) + (int) ($node['incorrect'] ?? 0);
+            $total = (int) ($node['total'] ?? 0);
+            $accuracy = $answered > 0
+                ? round(((int) ($node['correct'] ?? 0) / $answered) * 100, 1)
+                : null;
+
+            if (($node['name'] ?? null) === 'Unclassified' || $answered < 3) {
+                $status = 'insufficient_data';
+                $label = 'Not enough evidence';
+                $message = 'At least 3 answered questions in this area are needed for a meaningful readiness estimate.';
+            } elseif ($accuracy >= 80) {
+                $status = 'strong';
+                $label = 'Strong in this exam';
+                $message = 'You answered '.$node['correct'].' of '.$answered.' questions correctly in this area in this exam.';
+            } elseif ($accuracy >= 60) {
+                $status = 'developing';
+                $label = 'Developing';
+                $message = 'You answered '.$node['correct'].' of '.$answered.' questions correctly. Review the missed questions to improve.';
+            } else {
+                $status = 'needs_focus';
+                $label = 'Needs attention';
+                $message = 'You answered '.$node['correct'].' of '.$answered.' questions correctly. Prioritise reviewing this area.';
+            }
+
+            $node['readiness'] = [
+                'status' => $status,
+                'label' => $label,
+                'accuracy' => $accuracy,
+                'answered' => $answered,
+                'total' => $total,
+                'skipped' => (int) ($node['skipped'] ?? 0),
+                'message' => $message,
+                'scope' => 'This exam only; based on questions mapped to this curriculum area.',
+            ];
             $result[] = $node;
         }
 
