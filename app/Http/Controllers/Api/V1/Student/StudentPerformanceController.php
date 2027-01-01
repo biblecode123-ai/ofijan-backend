@@ -46,6 +46,18 @@ class StudentPerformanceController extends BaseController
                 ->whereNull('sa.deleted_at')
                 ->where('ea.status', 'completed')
                 ->whereNotNull('sa.is_correct')
+                // Match the canonical valid-answer rules: approved, non-deleted,
+                // scoreable questions only. Question has no SoftDeletes global scope.
+                ->where('q.approved', true)
+                ->whereNull('q.deleted_at')
+                ->where(function ($type) {
+                    $type->whereNull('q.question_type')
+                        ->orWhereNotIn('q.question_type', ['image', 'view_only', 'view-only']);
+                })
+                ->where(function ($visualization) {
+                    $visualization->whereNull('q.visualization_type')
+                        ->orWhereNotIn('q.visualization_type', ['view_only', 'view-only']);
+                })
                 // Only graded, actually answered rows contribute to accuracy.
                 ->where(function ($query) {
                     $query->whereNotNull('sa.selected_option_id')
@@ -174,6 +186,21 @@ class StudentPerformanceController extends BaseController
                     $join->on('sa.attempt_id', '=', 'ea.id')
                         ->whereNull('sa.deleted_at')
                         ->whereNotNull('sa.is_correct')
+                        ->whereExists(function ($validQuestion) {
+                            $validQuestion->selectRaw('1')
+                                ->from('questions as q')
+                                ->whereColumn('q.id', 'sa.question_id')
+                                ->where('q.approved', true)
+                                ->whereNull('q.deleted_at')
+                                ->where(function ($type) {
+                                    $type->whereNull('q.question_type')
+                                        ->orWhereNotIn('q.question_type', ['image', 'view_only', 'view-only']);
+                                })
+                                ->where(function ($visualization) {
+                                    $visualization->whereNull('q.visualization_type')
+                                        ->orWhereNotIn('q.visualization_type', ['view_only', 'view-only']);
+                                });
+                        })
                         ->where(function ($answered) {
                             $answered->whereNotNull('sa.selected_option_id')
                                 ->orWhereNotNull('sa.selected_option')
