@@ -216,8 +216,6 @@ class BlueprintDiagnosticService
                 'question_id' => $question->id,
                 'order_number' => ++$order,
                 'points' => max(1, (int) ($question->points ?? 1)),
-                'created_at' => $now,
-                'updated_at' => $now,
             ];
         }
 
