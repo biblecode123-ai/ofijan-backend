@@ -318,6 +318,73 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             ->assertJsonPath('data.curriculum_tree.0.total', 5);
     }
 
+    public function test_attempt_detail_reports_correct_incorrect_timing_and_previous_exam_patterns(): void
+    {
+        $questions = Question::factory()->count(7)->create();
+        $makeAttempt = function (int $questionOffset, array $statuses, array $times, int $minutesAgo) use ($questions) {
+            $attempt = ExamAttempt::create([
+                'user_id' => $this->student->id,
+                'exam_id' => $this->exam->id,
+                'status' => 'completed',
+                'total_questions' => count($statuses),
+                'start_time' => now()->subMinutes($minutesAgo + 30),
+                'end_time' => now()->subMinutes($minutesAgo),
+                'completed_at' => now()->subMinutes($minutesAgo),
+            ]);
+
+            foreach ($statuses as $index => $status) {
+                $questionId = $questions[$questionOffset + $index]->id;
+                DB::table('exam_attempt_question_snapshots')->insert([
+                    'attempt_id' => $attempt->id,
+                    'question_id' => $questionId,
+                    'question_order' => $index + 1,
+                    'points' => 1,
+                    'answer_status' => $status,
+                    'snapshot_source' => 'at_attempt_start',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                DB::table('student_answers')->insert([
+                    'attempt_id' => $attempt->id,
+                    'question_id' => $questionId,
+                    'selected_option_id' => 1,
+                    'is_correct' => $status === 'correct',
+                    'time_taken_seconds' => $times[$index],
+                    'answered_at' => now(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            return $attempt;
+        };
+
+        // Two previous exams: 1/2 correct in each (50% historical average).
+        $makeAttempt(0, ['correct', 'incorrect'], [60, 30], 120);
+        $makeAttempt(2, ['correct', 'incorrect'], [80, 40], 60);
+
+        // Current exam: 2/3 correct. Correct answers average 105s; incorrect 15s.
+        $current = $makeAttempt(4, ['correct', 'correct', 'incorrect'], [90, 120, 15], 5);
+
+        $response = $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/exams/attempts/'.$current->id.'/performance-detail');
+
+        $response->assertOk()
+            ->assertJsonPath('data.time_analysis.available', true)
+            ->assertJsonPath('data.time_analysis.correct.timed_questions', 2)
+            ->assertJsonPath('data.time_analysis.correct.average_seconds', 105)
+            ->assertJsonPath('data.time_analysis.incorrect.timed_questions', 1)
+            ->assertJsonPath('data.time_analysis.incorrect.average_seconds', 15)
+            ->assertJsonPath('data.time_analysis.allocated_seconds_per_question', 1200)
+            ->assertJsonPath('data.historical_patterns.available', true)
+            ->assertJsonPath('data.historical_patterns.previous_attempts', 2)
+            ->assertJsonPath('data.historical_patterns.previous_average_accuracy', 50)
+            ->assertJsonPath('data.historical_patterns.accuracy_change_points', 16.7)
+            ->assertJsonPath('data.historical_patterns.average_correct_answer_seconds', 70)
+            ->assertJsonPath('data.historical_patterns.average_incorrect_answer_seconds', 35)
+            ->assertJsonPath('data.historical_patterns.timed_questions', 4);
+    }
+
     public function test_student_cannot_view_another_students_attempt_analytics(): void
     {
         $otherStudent = User::create([
