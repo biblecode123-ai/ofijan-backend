@@ -101,6 +101,7 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
 
         $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
         $today = Carbon::now($timezone)->startOfDay();
+        Carbon::setTestNow($today->copy()->setTime(6, 0));
         $plan = StudyPlan::factory()->create([
             'student_id' => $student->id,
             'department_id' => $department->id,
@@ -132,6 +133,26 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertTrue($tasks->every(fn ($task) => (int) $task->study_plan_target_id === (int) $topicTarget->id));
         $this->assertSame(['learn', 'practice', 'revision'], $tasks->pluck('task_type')->unique()->sort()->values()->all());
         $this->assertGreaterThan(0, (float) $tasks->first()->blueprint_weight);
+
+        $firstDayTasks = $tasks->filter(
+            fn ($task) => $task->scheduled_date?->toDateString() === $today->toDateString()
+        )->sortBy('start_time')->values();
+        $this->assertCount(2, $firstDayTasks, 'A two-hour availability window should become two focused study blocks.');
+        $this->assertSame('08:00:00', $firstDayTasks[0]->start_time);
+        $this->assertSame('08:50:00', $firstDayTasks[0]->end_time);
+        $this->assertSame('09:00:00', $firstDayTasks[1]->start_time);
+        $this->assertSame('09:50:00', $firstDayTasks[1]->end_time);
+
+        foreach ($tasks->groupBy(fn ($task) => $task->scheduled_date->toDateString()) as $dayTasks) {
+            $ordered = $dayTasks->sortBy('start_time')->values();
+            for ($index = 1; $index < $ordered->count(); $index++) {
+                $this->assertLessThanOrEqual(
+                    $ordered[$index]->start_time,
+                    $ordered[$index - 1]->end_time,
+                    'Blueprint-generated study sessions must never overlap.'
+                );
+            }
+        }
     }
 
     public function test_exit_exam_regeneration_keeps_completed_history_and_uses_blueprint_topics(): void
@@ -312,7 +333,6 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'mastery_score' => 37.5,
         ]);
 
-        // Exercise the legacy fallback only when canonical evidence is unavailable.
         $legacyInsights = \Mockery::mock(StudentLearningInsightsService::class);
         $legacyInsights->shouldReceive('getStudyPlanAdaptiveEvidence')
             ->once()
@@ -341,10 +361,10 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertNotNull($revisionTask);
         $this->assertSame('pending', $revisionTask->status);
         $this->assertGreaterThanOrEqual($today->toDateString(), $revisionTask->scheduled_date->toDateString());
-        $this->assertSame('08:00:00', $overdueTask->start_time);
-        $this->assertSame('09:00:00', $overdueTask->end_time);
-        $this->assertSame('09:10:00', $revisionTask->start_time);
-        $this->assertSame('09:40:00', $revisionTask->end_time);
+        $this->assertSame('08:00:00', $revisionTask->start_time);
+        $this->assertSame('08:30:00', $revisionTask->end_time);
+        $this->assertSame('08:40:00', $overdueTask->start_time);
+        $this->assertSame('09:40:00', $overdueTask->end_time);
     }
 
     public function test_replan_adds_revision_for_canonical_learning_gaps(): void
@@ -562,4 +582,73 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertSame(30, $summary['readiness']['minimum_questions_required']);
         $this->assertSame(1, $summary['readiness']['minimum_assessed_topics_required']);
     }
+
+    public function test_replan_marks_future_work_unscheduled_instead_of_missed_when_availability_is_insufficient(): void
+    {
+        $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
+        Carbon::setTestNow(Carbon::parse('2027-01-01 06:00:00', $timezone));
+
+        $student = User::factory()->create();
+        $department = Department::factory()->create();
+        $course = Course::create([
+            'code' => 'SCHED-' . uniqid(),
+            'name' => 'Scheduling Course',
+            'is_active' => true,
+        ]);
+        $department->courses()->attach($course->id);
+
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $student->id,
+            'department_id' => $department->id,
+            'purpose' => 'exit_exam',
+            'exam_date' => Carbon::now($timezone)->addDay()->toDateString(),
+            'status' => 'active',
+        ]);
+        $target = StudyPlanTarget::create([
+            'study_plan_id' => $plan->id,
+            'target_type' => 'course',
+            'course_id' => $course->id,
+        ]);
+        StudyPlanAvailability::create([
+            'study_plan_id' => $plan->id,
+            'day_of_week' => Carbon::now($timezone)->dayOfWeek,
+            'start_time' => '08:00:00',
+            'end_time' => '09:00:00',
+        ]);
+
+        $first = StudyPlanTask::factory()->create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $target->id,
+            'title' => 'First scheduled task',
+            'status' => 'pending',
+            'planned_minutes' => 30,
+        ]);
+        $second = StudyPlanTask::factory()->create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $target->id,
+            'title' => 'Task without enough availability',
+            'status' => 'pending',
+            'planned_minutes' => 30,
+        ]);
+
+        $result = app(AdaptiveStudyPlanService::class)->replan($plan->fresh());
+
+        $this->assertTrue($result['success']);
+        $this->assertSame(1, $result['rescheduled_tasks']);
+        $this->assertSame(1, $result['unplaced_tasks']);
+
+        $this->assertDatabaseHas('study_plan_tasks', [
+            'id' => $first->id,
+            'status' => 'pending',
+        ]);
+        $this->assertDatabaseHas('study_plan_tasks', [
+            'id' => $second->id,
+            'status' => 'unscheduled',
+            'scheduled_date' => null,
+            'start_time' => null,
+            'end_time' => null,
+        ]);
+    }
+
+
 }
