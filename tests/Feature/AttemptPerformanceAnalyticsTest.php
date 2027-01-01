@@ -92,6 +92,7 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             ->assertJsonPath('data.summary.skipped', 3)
             ->assertJsonPath('data.summary.missed', 3)
             ->assertJsonPath('data.summary.percent', 0)
+            ->assertJsonPath('data.time_analysis.allocated_seconds_per_question', 36)
             ->assertJsonPath('data.historical_metadata_available', true);
 
         $this->actingAs($this->student, 'sanctum')
