@@ -14,12 +14,14 @@ class BlueprintDiagnosticServiceTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function addEligibleQuestion(Course $course, int $correctOptions = 1, int $optionCount = 4): Question
+    private function addEligibleQuestion(Course $course, int $correctOptions = 1, int $optionCount = 4, ?string $difficulty = null, ?string $bloomLevel = null): Question
     {
         $question = Question::factory()->create([
             'course_id' => $course->id,
             'approved' => true,
             'question_type' => 'multiple_choice',
+            'difficulty' => $difficulty,
+            'bloom_level' => $bloomLevel,
         ]);
 
         for ($index = 0; $index < $optionCount; $index++) {
@@ -97,5 +99,23 @@ class BlueprintDiagnosticServiceTest extends TestCase
         $this->assertSame($manualQuestion->id, (int) $selection['questions']->first()->id);
         $this->assertSame('manual', $selection['coverage']['selection_mode']);
         $this->assertSame(1, $selection['coverage']['untested_courses']);
+    }
+
+    public function test_automatic_selection_targets_sixty_percent_medium_and_twenty_percent_easy_and_hard(): void
+    {
+        $courses = Course::factory()->count(5)->create();
+        foreach ($courses as $course) {
+            $this->addEligibleQuestion($course, difficulty: 'easy', bloomLevel: 'Remember');
+            $this->addEligibleQuestion($course, difficulty: 'medium', bloomLevel: 'Apply');
+            $this->addEligibleQuestion($course, difficulty: 'hard', bloomLevel: 'Analyze');
+        }
+
+        $selection = app(BlueprintDiagnosticService::class)->selectQuestions($courses);
+
+        $this->assertCount(5, $selection['questions']);
+        $this->assertSame(1, $selection['coverage']['difficulty_distribution']['easy']);
+        $this->assertSame(3, $selection['coverage']['difficulty_distribution']['medium']);
+        $this->assertSame(1, $selection['coverage']['difficulty_distribution']['hard']);
+        $this->assertSame(5, array_sum($selection['coverage']['bloom_distribution']));
     }
 }
