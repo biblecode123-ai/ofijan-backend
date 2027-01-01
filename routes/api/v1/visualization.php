@@ -1,7 +1,7 @@
 <?php
 
-use App\\Http\\Controllers\\Api\\V1\\Visualization\\VisualizationController;
-use Illuminate\\Support\\Facades\\Route;
+use App\Http\Controllers\Api\V1\Visualization\VisualizationController;
+use Illuminate\Support\Facades\Route;
 
 // Read-only visualization access is available to authenticated learners and staff.
 Route::middleware(['auth:sanctum'])->prefix('visualization')->group(function () {
