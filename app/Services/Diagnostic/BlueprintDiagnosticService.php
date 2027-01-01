@@ -92,28 +92,25 @@ class BlueprintDiagnosticService
             ]
         );
 
-        // This category is infrastructure, not a student-facing exam category.
-        if ((bool) $category->is_active) {
-            $category->forceFill(['is_active' => false])->save();
-        }
+        return DB::transaction(function () use ($user, $departmentId, $category) {
+            // The category row serializes creation of the one shared internal
+            // container per department, even when different students start
+            // their first diagnostic at the same time.
+            DB::table('exam_categories')->where('id', $category->id)->lockForUpdate()->first();
+            DB::table('users')->where('id', $user->id)->lockForUpdate()->first();
 
-        $title = 'Ofijan Diagnostic Assessment - Department '.$departmentId;
-        $exam = Exam::query()
-            ->where('department_id', $departmentId)
-            ->where('category_id', $category->id)
-            ->where('exam_title', $title)
-            ->first();
+            if ((bool) $category->fresh()->is_active) {
+                $category->forceFill(['is_active' => false])->save();
+            }
 
-        if (! $exam) {
-            $exam = new Exam();
-            $exam->forceFill([
-                'exam_title' => $title,
-                'description' => 'Internal question pool for the first-registration blueprint diagnostic.',
-                'category_id' => $category->id,
-                'department_id' => $departmentId,
-                'total_time' => 10080,
-                'passing_percentage' => 50,
-                'created_by' => $user->id,
+            $title = 'Ofijan Diagnostic Assessment - Department '.$departmentId;
+            $exam = Exam::query()
+                ->where('department_id', $departmentId)
+                ->where('category_id', $category->id)
+                ->where('exam_title', $title)
+                ->first();
+
+            $visibility = [
                 'is_active' => true,
                 'is_premium' => false,
                 'audience' => 'specific',
@@ -122,25 +119,29 @@ class BlueprintDiagnosticService
                 'show_in_public_list' => false,
                 'allow_student_access_without_login' => false,
                 'require_admin_approval_for_public' => true,
-            ]);
-            $exam->save();
-        } else {
-            // Enforce private visibility on legacy containers too.
-            $exam->forceFill([
-                'is_active' => true,
-                'is_premium' => false,
-                'audience' => 'specific',
-                'is_public' => false,
-                'is_featured' => false,
-                'show_in_public_list' => false,
-                'allow_student_access_without_login' => false,
-                'require_admin_approval_for_public' => true,
-            ])->save();
-        }
+            ];
 
-        $exam->audienceAssignments()->firstOrCreate(['user_id' => $user->id]);
+            if (! $exam) {
+                $exam = new Exam();
+                $exam->forceFill($visibility + [
+                    'exam_title' => $title,
+                    'description' => 'Internal question pool for the first-registration blueprint diagnostic.',
+                    'category_id' => $category->id,
+                    'department_id' => $departmentId,
+                    'total_time' => 10080,
+                    'passing_percentage' => 50,
+                    'created_by' => $user->id,
+                ]);
+                $exam->save();
+            } else {
+                // Enforce private visibility on legacy containers too.
+                $exam->forceFill($visibility)->save();
+            }
 
-        return $exam;
+            $exam->audienceAssignments()->firstOrCreate(['user_id' => $user->id]);
+
+            return $exam;
+        });
     }
 
     /**
