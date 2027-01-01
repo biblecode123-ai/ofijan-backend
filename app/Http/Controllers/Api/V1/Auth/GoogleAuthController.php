@@ -345,6 +345,7 @@ class GoogleAuthController extends BaseController
             'email_verified' => true,
             'password' => Hash::make(Str::random(24)),
             'role_id' => $studentRole ? $studentRole->id : null,
+            'is_active' => true,
         ]);
 
         // Attribute only newly created Google accounts. Existing Google
