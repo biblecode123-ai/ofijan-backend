@@ -93,7 +93,7 @@ class QuestionCurriculumController extends Controller
         ]);
 
         if ($request->user()?->hasRole('teacher')) {
-            if (array_key_exists('role', $data) || (isset($data['status']) && $data['status'] !== Mapping::STATUS_SUGGESTED)) {
+            if (array_key_exists('role', $data) || array_key_exists('status', $data)) {
                 return response()->json(['success' => false, 'message' => 'Teachers may submit mapping suggestions but cannot approve, remove or promote mappings.'], 403);
             }
         }
