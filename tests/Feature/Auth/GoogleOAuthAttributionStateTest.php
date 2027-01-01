@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use Illuminate\Support\Facades\Crypt;
 use Tests\TestCase;
 
 class GoogleOAuthAttributionStateTest extends TestCase
@@ -11,7 +12,7 @@ class GoogleOAuthAttributionStateTest extends TestCase
         $state = str_repeat('a', 64);
         $wrongBrowserState = str_repeat('b', 64);
 
-        $response = $this->withCookie('ofijan_google_oauth_state', $wrongBrowserState)
+        $response = $this->withCookie('ofijan_google_oauth_state', Crypt::encryptString($wrongBrowserState))
             ->get('/api/v1/auth/google/callback?state='.$state);
 
         $response->assertStatus(302);
@@ -25,7 +26,7 @@ class GoogleOAuthAttributionStateTest extends TestCase
     {
         $state = str_repeat('c', 64);
 
-        $response = $this->withCookie('ofijan_google_oauth_state', $state)
+        $response = $this->withCookie('ofijan_google_oauth_state', Crypt::encryptString($state))
             ->get('/api/v1/auth/google/callback?state='.$state);
 
         $response->assertStatus(302);
