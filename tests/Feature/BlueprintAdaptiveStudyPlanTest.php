@@ -390,7 +390,7 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $insights = \\Mockery::mock(StudentLearningInsightsService::class);
+        $insights = \Mockery::mock(StudentLearningInsightsService::class);
         $insights->shouldReceive('getInsights')->once()->with((int) $student->id)->andReturn([
             'learning_gaps' => [
                 'gaps' => [[
