@@ -24,7 +24,7 @@ class StaffContentAuthorizationTest extends TestCase
         $roleId = DB::table('roles')->where('slug', $slug)->value('id');
         $this->assertNotNull($roleId, "Missing role {$slug}; RolesAndPermissionsSeeder must run.");
 
-        return User::factory()->create(['role_id' => (int) $roleId]);
+        return User::factory()->create(['role_id' => (int) $roleId, 'is_active' => true]);
     }
 
     private function question(int $creatorId, bool $approved = true): Question
