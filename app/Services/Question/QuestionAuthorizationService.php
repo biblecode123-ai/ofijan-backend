@@ -36,6 +36,12 @@ class QuestionAuthorizationService
         return $user->hasAnyRole(['admin', 'encoder']);
     }
 
+    public function canManageExam(User $user, Exam $exam): bool
+    {
+        return $user->hasAnyRole(['admin', 'encoder'])
+            || ($user->hasRole('teacher') && (int) $exam->created_by === (int) $user->id);
+    }
+
     public function canAttachToExam(User $user, Exam $exam): bool
     {
         return $user->hasAnyRole(['admin', 'encoder'])
