@@ -97,6 +97,17 @@ class StudentPerformanceController extends BaseController
                 $departmentLocations = $mappingLocations->union($legacyLocations);
             }
 
+            $departmentCourseLocations = $departmentLocations
+                ? DB::query()->fromSub(clone $departmentLocations, 'course_locations')
+                    ->select('question_id', 'course_id')
+                    ->distinct()
+                : null;
+            $departmentTopicLocations = $departmentLocations
+                ? DB::query()->fromSub(clone $departmentLocations, 'topic_locations')
+                    ->select('question_id', 'course_id', 'topic_id')
+                    ->distinct()
+                : null;
+
             $timeColumn = Schema::hasColumn('student_answers', 'time_taken_seconds')
                 ? 'sa.time_taken_seconds'
                 : 'NULL';
@@ -182,7 +193,7 @@ class StudentPerformanceController extends BaseController
             $courseAttribution = $departmentLocations !== null ? 'department_mapping.course_id' : 'q.course_id';
             $courseAnswerRows = (clone $answers)
                 ->when($departmentQuestionIds !== null, fn ($query) => $query->whereIn('sa.question_id', $departmentQuestionIds))
-                ->when($departmentLocations !== null, fn ($query) => $query->leftJoinSub($departmentLocations, 'department_mapping', function ($join) {
+                ->when($departmentCourseLocations !== null, fn ($query) => $query->leftJoinSub($departmentCourseLocations, 'department_mapping', function ($join) {
                     $join->on('department_mapping.question_id', '=', 'sa.question_id');
                 }))
                 ->selectRaw(
@@ -226,7 +237,7 @@ class StudentPerformanceController extends BaseController
             $topicAttribution = $departmentLocations !== null ? 'department_mapping.topic_id' : 'q.topic_id';
             $topicAnswerRows = (clone $answers)
                 ->when($departmentQuestionIds !== null, fn ($query) => $query->whereIn('sa.question_id', $departmentQuestionIds))
-                ->when($departmentLocations !== null, fn ($query) => $query->leftJoinSub($departmentLocations, 'department_mapping', function ($join) {
+                ->when($departmentTopicLocations !== null, fn ($query) => $query->leftJoinSub($departmentTopicLocations, 'department_mapping', function ($join) {
                     $join->on('department_mapping.question_id', '=', 'sa.question_id');
                 }))
                 ->selectRaw(
