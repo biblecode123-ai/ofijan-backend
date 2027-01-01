@@ -342,6 +342,17 @@ class ExamAttemptController extends BaseController
         $exam = Exam::with(['category', 'allowedModes'])->findOrFail($request->exam_id);
         $category = $exam->category;
 
+        // Internal diagnostic containers are not normal student exams. They
+        // are served only through the per-attempt endpoint that enforces the
+        // student's saved one-question-per-course allowlist.
+        if ($category?->slug === 'ofijan-diagnostic') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Open your diagnostic from the student diagnostic page.',
+                'error_code' => 'DIAGNOSTIC_ROUTE_REQUIRED',
+            ], 403);
+        }
+
         // Normalize any client alias (real-exam / real_exam / real_state ...) to
         // the canonical catalog name, then resolve the catalog row. The mode
         // column on attempts is the exam_mode_id FK — it must be persisted,
