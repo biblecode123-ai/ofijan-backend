@@ -11,6 +11,7 @@ use App\Models\StudentWeeklyReport;
 use App\Models\Topic;
 use App\Models\User;
 use App\Services\Analytics\ValidAnswers;
+use App\Services\StudentCoverageInsightService;
 use App\Services\StudentDifficultyInsightService;
 use App\Services\StudentMasteryInsightService;
 use App\Services\StudentMistakeInsightService;
