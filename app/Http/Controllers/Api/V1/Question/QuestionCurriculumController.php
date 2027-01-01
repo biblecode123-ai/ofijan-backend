@@ -69,7 +69,8 @@ class QuestionCurriculumController extends Controller
             'note' => 'nullable|string|max:500',
         ]);
 
-        $row = $this->mappings->add($question, $data, $request->user()?->id, 'manual', Mapping::STATUS_APPROVED, null, null, $data['note'] ?? null);
+        $mappingStatus = $request->user()?->hasRole('teacher') ? Mapping::STATUS_SUGGESTED : Mapping::STATUS_APPROVED;
+        $row = $this->mappings->add($question, $data, $request->user()?->id, 'manual', $mappingStatus, null, null, $data['note'] ?? null);
 
         return response()->json(['success' => true, 'data' => $this->withNames(collect([$row]))[0]], 201);
     }
@@ -90,6 +91,12 @@ class QuestionCurriculumController extends Controller
             'status' => ['nullable', Rule::in(Mapping::STATUSES)],
             'note' => 'nullable|string|max:500',
         ]);
+
+        if ($request->user()?->hasRole('teacher')) {
+            if (array_key_exists('role', $data) || (isset($data['status']) && $data['status'] !== Mapping::STATUS_SUGGESTED)) {
+                return response()->json(['success' => false, 'message' => 'Teachers may submit mapping suggestions but cannot approve, remove or promote mappings.'], 403);
+            }
+        }
 
         $row = $this->mappings->update($mapping, array_filter($data, fn ($v, $k) => $v !== null || $k === 'note', ARRAY_FILTER_USE_BOTH), $request->user()?->id);
 
