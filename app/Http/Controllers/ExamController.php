@@ -987,6 +987,14 @@ class ExamController extends Controller
                 return response()->json(['message' => 'Exam not found'], 404);
             }
 
+            // Internal diagnostic pools must never be delivered through the
+            // general exam-question endpoint. Staff can still inspect content
+            // through the separately protected CMS route.
+            if ($exam->category?->slug === 'ofijan-diagnostic'
+                && ! \App\Services\EntitlementService::isStaff($request->user())) {
+                return response()->json(['message' => 'Use your own diagnostic attempt to access these questions.'], 404);
+            }
+
             // ── ACCESS: guest budget / department / premium preview ──────
             // The `exam.access` middleware already refused anyone who may not
             // open this exam; the same decision now caps the payload, so
