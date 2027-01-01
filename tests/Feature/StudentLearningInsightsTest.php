@@ -293,7 +293,7 @@ class StudentLearningInsightsTest extends TestCase
 
         $this->assertCount(1, $response->json('data.study_plan.plan_reorder'));
 
-        $planEvidence = app(\App\\Services\\StudentLearningInsightsService::class)
+        $planEvidence = app(\App\Services\StudentLearningInsightsService::class)
             ->getStudyPlanAdaptiveEvidence((int) $student->id, (int) $plan->id);
         $this->assertTrue($planEvidence['available']);
         $this->assertSame('not_practised', $planEvidence['study_plan']['plan_reorder'][0]['evidence_status']);
