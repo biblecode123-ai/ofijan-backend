@@ -402,7 +402,6 @@ class AttemptPerformanceAnalyticsTest extends TestCase
                 DB::table('student_answers')->insert([
                     'attempt_id' => $attempt->id,
                     'question_id' => $questionId,
-                    'selected_option_id' => $optionIds[$questionId],
                     'is_correct' => $status === 'correct',
                     'time_taken_seconds' => $times[$index],
                     'answered_at' => now(),
