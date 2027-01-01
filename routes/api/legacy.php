@@ -217,7 +217,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // ---------- GOOGLE OAUTH (Public) ----------
 Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
-Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
+Route::get('/auth/google/callback', [V1GoogleAuthController::class, 'handleGoogleCallback']);
+Route::post('/auth/google/exchange', [V1GoogleAuthController::class, 'exchangeWebCode'])->middleware('throttle:5,1');
 Route::post('/auth/google/mobile', [V1GoogleAuthController::class, 'handleGoogleMobile'])->middleware('throttle:5,1');
 
 // ---------- GAMIFICATION - PUBLIC REFERRAL ----------
