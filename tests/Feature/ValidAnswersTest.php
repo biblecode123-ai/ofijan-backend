@@ -317,7 +317,7 @@ class ValidAnswersTest extends TestCase
 
         $this->assertSame('department_unavailable', $coverage['status']);
         $this->assertNull($coverage['coverage']);
-        $this->assertSame(0, $coverage['available']);
+        $this->assertNull($coverage['available']);
     }
 
 }
