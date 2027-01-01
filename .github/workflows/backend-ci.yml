@@ -95,6 +95,9 @@ jobs:
       - name: Validate fresh database migrations
         run: php artisan migrate --force --no-interaction
 
+      - name: Run blueprint diagnostic regression test
+        run: php artisan test --filter=BlueprintDiagnosticServiceTest
+
       - name: Run full automated test suite
         run: php artisan test --stop-on-failure
 
