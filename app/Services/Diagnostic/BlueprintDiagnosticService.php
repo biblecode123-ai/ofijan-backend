@@ -17,6 +17,8 @@ use RuntimeException;
 
 class BlueprintDiagnosticService
 {
+    private ?bool $hasCurriculumMappings = null;
+
     /**
      * Diagnostic availability and question selection controls configured by
      * administrators in the CMS.
@@ -334,6 +336,15 @@ class BlueprintDiagnosticService
         return null;
     }
 
+    private function hasCurriculumMappings(): bool
+    {
+        if ($this->hasCurriculumMappings === null) {
+            $this->hasCurriculumMappings = Schema::hasTable('question_curriculum_mappings');
+        }
+
+        return $this->hasCurriculumMappings;
+    }
+
     /**
      * Match the direct primary course column and approved secondary curriculum
      * mappings. Legacy questions may have a null/stale course_id but a valid
@@ -344,7 +355,7 @@ class BlueprintDiagnosticService
         $query->where(function ($courseQuery) use ($courseId) {
             $courseQuery->where('questions.course_id', $courseId);
 
-            if (Schema::hasTable('question_curriculum_mappings')) {
+            if ($this->hasCurriculumMappings()) {
                 $courseQuery->orWhereIn('questions.id', DB::table('question_curriculum_mappings')
                     ->select('question_id')
                     ->where('course_id', $courseId)
