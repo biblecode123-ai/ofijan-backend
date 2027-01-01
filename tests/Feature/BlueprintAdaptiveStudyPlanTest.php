@@ -618,6 +618,12 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'order_index' => 1,
             'is_active' => true,
         ]);
+        Topic::create([
+            'chapter_id' => $chapter->id,
+            'topic_name' => 'Curriculum Topic Without Questions',
+            'order_index' => 2,
+            'is_active' => true,
+        ]);
         $plan = StudyPlan::factory()->create([
             'student_id' => $student->id,
             'department_id' => $department->id,
@@ -694,7 +700,9 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $summary = app(AdaptiveStudyPlanService::class)->summary($plan->fresh());
 
         $this->assertSame(10, $summary['questions_attempted']);
+        $this->assertSame(2, $summary['curriculum_topics']);
         $this->assertSame(1, $summary['assessed_topics']);
+        $this->assertSame(50.0, $summary['readiness']['topic_assessment_coverage_percentage']);
         $this->assertSame(1, $summary['weak_topic_count']);
         $this->assertSame(40.0, $summary['weak_topics'][0]['accuracy']);
         $this->assertSame('insufficient_evidence', $summary['readiness']['status']);
