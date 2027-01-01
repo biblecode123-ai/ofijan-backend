@@ -133,7 +133,26 @@ class BlueprintDiagnosticController extends Controller
 
             $selectedIds = $selected->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
 
-            $attempt = DB::transaction(function () use ($user, $exam, $studyMode, $selectedIds, $selection, $poolCount) {
+            $result = DB::transaction(function () use ($user, $exam, $studyMode, $selectedIds, $selection, $poolCount) {
+                // Serialize simultaneous start requests for the same student.
+                // This prevents two browser tabs from creating separate first
+                // diagnostics with different question sets.
+                DB::table('users')->where('id', $user->id)->lockForUpdate()->first();
+
+                $existing = ExamAttempt::query()
+                    ->where('user_id', $user->id)
+                    ->where('exam_id', $exam->id)
+                    ->where('source', 'diagnostic')
+                    ->latest('id')
+                    ->first();
+
+                if ($existing) {
+                    return [
+                        'attempt' => $existing,
+                        'resumed' => in_array($existing->status, ['started', 'in_progress'], true),
+                    ];
+                }
+
                 $attempt = ExamAttempt::create([
                     'user_id' => $user->id,
                     'exam_id' => $exam->id,
@@ -153,14 +172,24 @@ class BlueprintDiagnosticController extends Controller
 
                 app(AttemptQuestionSnapshotService::class)->captureForAttempt($attempt);
 
-                return $attempt;
+                return ['attempt' => $attempt, 'resumed' => false];
             });
+
+            $attempt = $result['attempt'];
+            if (! $result['resumed'] && ! in_array($attempt->status, ['started', 'in_progress'], true)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Your initial diagnostic has already been completed.',
+                    'error_code' => 'DIAGNOSTIC_ALREADY_COMPLETED',
+                    'attempt_id' => $attempt->id,
+                ], 409);
+            }
 
             return response()->json([
                 'success' => true,
-                'resumed' => false,
+                'resumed' => $result['resumed'],
                 'attempt' => $this->attemptPayload($attempt),
-            ], 201);
+            ], $result['resumed'] ? 200 : 201);
         } catch (Throwable $exception) {
             report($exception);
 
