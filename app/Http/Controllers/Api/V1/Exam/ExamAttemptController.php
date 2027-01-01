@@ -204,14 +204,30 @@ class ExamAttemptController extends BaseController
             return response()->json(['message' => 'Authentication required.'], 401);
         }
 
-        $data = app(\App\Services\Performance\AttemptPerformanceAnalyticsService::class)
-            ->getAttemptDetail((int) $user->id, $attemptId);
+        try {
+            $data = app(\App\Services\Performance\AttemptPerformanceAnalyticsService::class)
+                ->getAttemptDetail((int) $user->id, $attemptId);
 
-        if ($data === null) {
-            return response()->json(['message' => 'Attempt not found.'], 404);
+            if ($data === null) {
+                return response()->json(['message' => 'Attempt not found.'], 404);
+            }
+
+            return response()->json(['success' => true, 'data' => $data]);
+        } catch (\Throwable $exception) {
+            \Illuminate\Support\Facades\Log::error('Student attempt performance detail failed', [
+                'attempt_id' => $attemptId,
+                'student_id' => (int) $user->id,
+                'exception' => get_class($exception),
+                'message' => $exception->getMessage(),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'The attempt performance report could not be loaded. Please try again.',
+            ], 500);
         }
-
-        return response()->json(['success' => true, 'data' => $data]);
     }
 
     /**
