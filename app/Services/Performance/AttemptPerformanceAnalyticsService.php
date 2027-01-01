@@ -30,7 +30,7 @@ class AttemptPerformanceAnalyticsService
             ->where('attempt_id', $attempt->id)
             ->whereNull('deleted_at')
             ->orderBy('id')
-            ->get(['id', 'question_id', 'selected_option_id', 'selected_option', 'answer_text', 'is_correct']);
+            ->get(['id', 'question_id', 'selected_option_id', 'selected_option', 'answer_text', 'is_correct', 'time_taken_seconds']);
 
         $snapshots = DB::table('exam_attempt_question_snapshots')
             ->where('attempt_id', $attempt->id)
@@ -175,9 +175,56 @@ class AttemptPerformanceAnalyticsService
             }
         }
 
+        // Prefer persisted per-answer timing; use snapshot active time only as fallback.
+        // Do not infer per-question time from the whole-exam wall clock.
+        $timeTotals = [
+            'correct' => ['seconds' => 0, 'count' => 0],
+            'incorrect' => ['seconds' => 0, 'count' => 0],
+        ];
+        foreach ($snapshots as $snapshot) {
+            $questionId = (int) $snapshot->question_id;
+            $answer = $latestAnswers[$questionId] ?? null;
+            $snapshotStatus = $snapshot->answer_status ?? null;
+            $status = in_array($snapshotStatus, ['correct', 'incorrect', 'skipped'], true)
+                ? $snapshotStatus
+                : AttemptPerformanceMath::answerStatus($answer);
+            $answerSeconds = (int) ($answer->time_taken_seconds ?? 0);
+            $snapshotSeconds = (int) ($snapshot->time_spent_seconds ?? 0);
+            $seconds = max(0, $answerSeconds > 0 ? $answerSeconds : $snapshotSeconds);
+            if ($seconds > 0 && isset($timeTotals[$status])) {
+                $timeTotals[$status]['seconds'] += $seconds;
+                $timeTotals[$status]['count']++;
+            }
+        }
+
+        $allowedMinutes = max(0, (int) ($attempt->exam?->total_time ?? 0));
+        $timeAnalysis = [
+            'available' => ($timeTotals['correct']['count'] + $timeTotals['incorrect']['count']) > 0,
+            'correct' => [
+                'timed_questions' => $timeTotals['correct']['count'],
+                'average_seconds' => $timeTotals['correct']['count'] > 0
+                    ? round($timeTotals['correct']['seconds'] / $timeTotals['correct']['count'], 1)
+                    : null,
+            ],
+            'incorrect' => [
+                'timed_questions' => $timeTotals['incorrect']['count'],
+                'average_seconds' => $timeTotals['incorrect']['count'] > 0
+                    ? round($timeTotals['incorrect']['seconds'] / $timeTotals['incorrect']['count'], 1)
+                    : null,
+            ],
+            'allocated_seconds_per_question' => $allowedMinutes > 0 && $total > 0
+                ? round(($allowedMinutes * 60) / $total, 1)
+                : null,
+            'allocated_duration_minutes' => $allowedMinutes > 0 ? $allowedMinutes : null,
+            'notice' => ($timeTotals['correct']['count'] + $timeTotals['incorrect']['count']) > 0
+                ? null
+                : 'Question-level timing was not saved for this attempt. Time averages are unavailable.',
+        ];
+
         $answered = $correct + $incorrect;
         $percent = AttemptPerformanceMath::percent($correct, $total);
         $missed = $incorrect + $skipped;
+        $historicalPatterns = $this->getHistoricalPatterns($studentId, (int) $attempt->id, $percent);
 
         $chapterIds = collect($missedSubtopics)->pluck('chapter_id')->filter()->unique()->values();
         $shortNotes = collect();
@@ -276,6 +323,8 @@ class AttemptPerformanceAnalyticsService
             'chapter_short_notes' => $chapterRecommendations,
             'historical_metadata_available' => $historicalMetadataAvailable,
             'metadata_notice' => $historicalMetadataAvailable ? null : 'This older attempt has no saved question metadata snapshot. Curriculum and classification history cannot be verified.',
+            'time_analysis' => $timeAnalysis,
+            'historical_patterns' => $historicalPatterns,
             'comparison' => $this->getComparison($attempt, $studentId, $percent),
         ];
     }
@@ -285,6 +334,183 @@ class AttemptPerformanceAnalyticsService
      * attempt for this exam. Cohort rows are cached briefly and never expose
      * individual student records.
      */
+    /**
+     * Compare the current attempt with up to 30 previous completed attempts.
+     * Taxonomy is read from immutable attempt snapshots, never current question rows.
+     */
+    private function getHistoricalPatterns(int $studentId, int $currentAttemptId, float $currentPercent): array
+    {
+        $priorAttempts = DB::table('exam_attempts')
+            ->where('user_id', $studentId)
+            ->where('id', '!=', $currentAttemptId)
+            ->whereIn('status', ['completed', 'submitted', 'graded'])
+            ->whereNull('deleted_at')
+            ->orderByRaw('COALESCE(completed_at, end_time, created_at) DESC')
+            ->limit(30)
+            ->get(['id']);
+
+        if ($priorAttempts->isEmpty()) {
+            return [
+                'available' => false,
+                'previous_attempts' => 0,
+                'previous_average_accuracy' => null,
+                'latest_previous_accuracy' => null,
+                'accuracy_change_points' => null,
+                'average_correct_answer_seconds' => null,
+                'average_incorrect_answer_seconds' => null,
+                'timed_questions' => 0,
+                'recurring_weak_areas' => [],
+                'notice' => 'Complete more exams to unlock comparisons across your exam history.',
+            ];
+        }
+
+        $attemptIds = $priorAttempts->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $snapshots = DB::table('exam_attempt_question_snapshots')
+            ->whereIn('attempt_id', $attemptIds)
+            ->orderBy('id')
+            ->get([
+                'attempt_id', 'question_id', 'course_id', 'chapter_id',
+                'topic_id', 'sub_topic_id', 'bloom_level', 'difficulty',
+                'answer_status', 'time_spent_seconds',
+            ]);
+        $answers = DB::table('student_answers')
+            ->whereIn('attempt_id', $attemptIds)
+            ->whereNull('deleted_at')
+            ->orderBy('id')
+            ->get([
+                'id', 'attempt_id', 'question_id', 'selected_option_id',
+                'selected_option', 'answer_text', 'is_correct', 'time_taken_seconds',
+            ]);
+
+        $latestAnswers = [];
+        foreach ($answers as $answer) {
+            $latestAnswers[(int) $answer->attempt_id][(int) $answer->question_id] = $answer;
+        }
+
+        $attemptScores = [];
+        $timeTotals = [
+            'correct' => ['seconds' => 0, 'count' => 0],
+            'incorrect' => ['seconds' => 0, 'count' => 0],
+        ];
+        $areas = [];
+        $dimensions = [
+            'course' => 'course_id',
+            'chapter' => 'chapter_id',
+            'topic' => 'topic_id',
+            'subtopic' => 'sub_topic_id',
+            'bloom_level' => 'bloom_level',
+            'difficulty' => 'difficulty',
+        ];
+
+        foreach ($snapshots as $snapshot) {
+            $attemptId = (int) $snapshot->attempt_id;
+            $questionId = (int) $snapshot->question_id;
+            $answer = $latestAnswers[$attemptId][$questionId] ?? null;
+            $snapshotStatus = $snapshot->answer_status ?? null;
+            $status = in_array($snapshotStatus, ['correct', 'incorrect', 'skipped'], true)
+                ? $snapshotStatus
+                : AttemptPerformanceMath::answerStatus($answer);
+
+            $attemptScores[$attemptId] ??= ['total' => 0, 'correct' => 0];
+            $attemptScores[$attemptId]['total']++;
+            if ($status === 'correct') $attemptScores[$attemptId]['correct']++;
+
+            $answerSeconds = (int) ($answer->time_taken_seconds ?? 0);
+            $snapshotSeconds = (int) ($snapshot->time_spent_seconds ?? 0);
+            $seconds = max(0, $answerSeconds > 0 ? $answerSeconds : $snapshotSeconds);
+            if ($seconds > 0 && isset($timeTotals[$status])) {
+                $timeTotals[$status]['seconds'] += $seconds;
+                $timeTotals[$status]['count']++;
+            }
+
+            foreach ($dimensions as $dimension => $column) {
+                $value = $snapshot->{$column} ?? null;
+                if ($value === null || trim((string) $value) === '') continue;
+                $key = $dimension . ':' . (string) $value;
+                $areas[$key] ??= [
+                    'dimension' => $dimension,
+                    'value' => $value,
+                    'attempt_ids' => [],
+                    'answered' => 0,
+                    'correct' => 0,
+                ];
+                $areas[$key]['attempt_ids'][$attemptId] = true;
+                if ($status === 'correct' || $status === 'incorrect') {
+                    $areas[$key]['answered']++;
+                    if ($status === 'correct') $areas[$key]['correct']++;
+                }
+            }
+        }
+
+        $perAttemptAccuracy = collect($attemptScores)
+            ->filter(fn ($row) => $row['total'] > 0)
+            ->map(fn ($row) => round(($row['correct'] / $row['total']) * 100, 2));
+        $latestPreviousAccuracy = $perAttemptAccuracy->first();
+        $previousAverageAccuracy = $perAttemptAccuracy->isNotEmpty()
+            ? round($perAttemptAccuracy->avg(), 2)
+            : null;
+
+        $idsByDimension = [];
+        foreach ($areas as $area) {
+            if (is_numeric($area['value']) && in_array($area['dimension'], ['course', 'chapter', 'topic', 'subtopic'], true)) {
+                $idsByDimension[$area['dimension']][] = (int) $area['value'];
+            }
+        }
+        $names = [
+            'course' => empty($idsByDimension['course']) ? collect() : Course::whereIn('id', array_unique($idsByDimension['course']))->pluck('name', 'id'),
+            'chapter' => empty($idsByDimension['chapter']) ? collect() : Chapter::whereIn('id', array_unique($idsByDimension['chapter']))->pluck('name', 'id'),
+            'topic' => empty($idsByDimension['topic']) ? collect() : Topic::whereIn('id', array_unique($idsByDimension['topic']))->pluck('topic_name', 'id'),
+            'subtopic' => empty($idsByDimension['subtopic']) ? collect() : SubTopic::whereIn('id', array_unique($idsByDimension['subtopic']))->get(['id', 'name', 'title'])->mapWithKeys(fn ($row) => [$row->id => ($row->name ?: $row->title)]),
+        ];
+
+        $weakAreas = [];
+        foreach ($areas as $area) {
+            $attemptCount = count($area['attempt_ids']);
+            if ($attemptCount < 2 || $area['answered'] < 3) continue;
+            $accuracy = round(($area['correct'] / $area['answered']) * 100, 1);
+            if ($accuracy >= 60) continue;
+            $dimension = $area['dimension'];
+            $value = $area['value'];
+            $label = in_array($dimension, ['course', 'chapter', 'topic', 'subtopic'], true)
+                ? (string) ($names[$dimension]->get((int) $value) ?? ucfirst($dimension))
+                : (string) $value;
+            $weakAreas[] = [
+                'dimension' => $dimension,
+                'name' => $label,
+                'attempts' => $attemptCount,
+                'answered' => $area['answered'],
+                'correct' => $area['correct'],
+                'incorrect' => $area['answered'] - $area['correct'],
+                'accuracy' => $accuracy,
+            ];
+        }
+        usort($weakAreas, fn ($a, $b) => $a['accuracy'] <=> $b['accuracy']);
+        $weakAreas = array_slice($weakAreas, 0, 8);
+        $timedCount = $timeTotals['correct']['count'] + $timeTotals['incorrect']['count'];
+
+        return [
+            'available' => $perAttemptAccuracy->isNotEmpty(),
+            'previous_attempts' => $priorAttempts->count(),
+            'attempts_with_snapshot_data' => $perAttemptAccuracy->count(),
+            'previous_average_accuracy' => $previousAverageAccuracy,
+            'latest_previous_accuracy' => $latestPreviousAccuracy,
+            'accuracy_change_points' => $previousAverageAccuracy !== null
+                ? round($currentPercent - $previousAverageAccuracy, 1)
+                : null,
+            'average_correct_answer_seconds' => $timeTotals['correct']['count'] > 0
+                ? round($timeTotals['correct']['seconds'] / $timeTotals['correct']['count'], 1)
+                : null,
+            'average_incorrect_answer_seconds' => $timeTotals['incorrect']['count'] > 0
+                ? round($timeTotals['incorrect']['seconds'] / $timeTotals['incorrect']['count'], 1)
+                : null,
+            'timed_questions' => $timedCount,
+            'recurring_weak_areas' => $weakAreas,
+            'notice' => $perAttemptAccuracy->isEmpty()
+                ? 'Previous attempts exist, but saved question snapshots are unavailable for a reliable comparison.'
+                : null,
+        ];
+    }
+
     private function getComparison(ExamAttempt $attempt, int $studentId, float $studentPercent): array
     {
         $cohort = \Illuminate\Support\Facades\Cache::remember(
