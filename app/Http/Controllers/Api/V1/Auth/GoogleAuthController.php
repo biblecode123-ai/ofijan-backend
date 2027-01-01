@@ -470,7 +470,7 @@ class GoogleAuthController extends BaseController
         }
 
         try {
-            $payload = Cache::pull($key);
+            $payload = Cache::get($key);
             if (
                 ! is_array($payload) ||
                 empty($payload['user_id']) ||
@@ -478,6 +478,13 @@ class GoogleAuthController extends BaseController
                 ! hash_equals((string) $payload['binding_hash'], hash('sha256', $binding))
             ) {
                 return $this->errorResponse('Google sign-in code is invalid or expired. Please try again.', 401);
+            }
+
+            // Consume only after the browser-binding proof succeeds. The lock
+            // makes this one-time redemption atomic across concurrent requests.
+            $payload = Cache::pull($key);
+            if (! is_array($payload)) {
+                return $this->errorResponse('Google sign-in code has already been used.', 409);
             }
 
             $user = User::with('role')->find($payload['user_id']);
