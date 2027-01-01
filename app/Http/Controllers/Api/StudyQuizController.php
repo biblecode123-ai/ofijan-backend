@@ -8,6 +8,7 @@ use App\Models\StudyPlanTask;
 use App\Models\StudyQuiz;
 use App\Models\StudyQuizAnswer;
 use App\Models\StudentRecommendation;
+use App\Services\StudentLearningInsightsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -67,7 +68,7 @@ class StudyQuizController extends Controller
         $bloomFocusAccuracy = null;
         $focusedQuestions = collect();
 
-        if ($courseId > 0 && $task->studyPlan) {
+        if ($courseId > 0 && $task->studyPlan && $task->studyPlan->purpose === 'exit_exam') {
             try {
                 $evidence = app(StudentLearningInsightsService::class)->getStudyPlanAdaptiveEvidence(
                     (int) auth()->id(),
