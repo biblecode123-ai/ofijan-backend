@@ -11,6 +11,7 @@ use App\Models\Milestone;
 use App\Models\Question;
 use App\Models\QuestionImage;
 use App\Models\QuestionOption;
+use App\Models\QuestionRevision;
 use App\Models\Topic;
 use App\Services\AIAutoFillService;
 use App\Services\QuestionImprovementService;
@@ -860,9 +861,14 @@ class QuestionController extends BaseController
                     }
                 }
 
-                // Keep the question as it was before its first tracked change.
+                // Preserve the last approved version before changing content.
                 $revisionService = app(\App\Services\Question\QuestionRevisionService::class);
                 $revisionService->captureOriginal($question, $request->user()?->id);
+                $currentRevisionId = DB::table('questions')
+                    ->where('id', $question->id)
+                    ->value('current_revision_id');
+                $currentRevision = $currentRevisionId ? QuestionRevision::find($currentRevisionId) : null;
+                $beforeApprovedSnapshot = $currentRevision?->snapshot ?? $revisionService->snapshot($question);
 
                 $question->update($questionData);
 
@@ -915,8 +921,31 @@ class QuestionController extends BaseController
                     $this->syncQuestionOptions($question, (array) $request->input('options', []));
                 }
 
-                // Save the new content as a revision (skipped when nothing changed).
-                $revisionService->recordApproved($question, 'manual', $request->user()?->id, $request->input('revision_reason'));
+                // Teacher edits are proposals, not approved revisions. Admins and
+                // encoders may publish a new approved revision immediately.
+                if ($request->user()?->hasRole('teacher')) {
+                    if ($revisionService->available()) {
+                        $freshQuestion = $question->fresh();
+                        $afterSnapshot = $revisionService->snapshot($freshQuestion);
+                        $changedFields = \App\Services\Question\QuestionRevisionService::changedFields(
+                            $beforeApprovedSnapshot,
+                            $afterSnapshot
+                        );
+                        if ($changedFields !== []) {
+                            $revisionService->createProposed(
+                                $freshQuestion,
+                                $afterSnapshot,
+                                $changedFields,
+                                'manual',
+                                null,
+                                (int) $request->user()->id,
+                                $request->input('revision_reason') ?: 'Teacher edit requires review'
+                            );
+                        }
+                    }
+                } else {
+                    $revisionService->recordApproved($question, 'manual', $request->user()?->id, $request->input('revision_reason'));
+                }
 
                 $question->load(['topic', 'options', 'createdBy', 'images', 'exam', 'matchingPairs', 'passage.instructions', 'group.instructions', 'instructions']);
 
