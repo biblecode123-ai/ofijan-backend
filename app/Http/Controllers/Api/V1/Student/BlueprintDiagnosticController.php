@@ -36,6 +36,10 @@ class BlueprintDiagnosticController extends Controller
             ]);
         }
 
+        if (! $this->diagnostics->settings()['enabled']) {
+            return response()->json(['success' => true, 'status' => 'disabled']);
+        }
+
         $categoryId = ExamCategory::query()
             ->where('slug', 'ofijan-diagnostic')
             ->value('id');
@@ -81,6 +85,7 @@ class BlueprintDiagnosticController extends Controller
         }
 
         try {
+            $this->diagnostics->assertEnabled();
             $courses = $this->diagnostics->blueprintCourses((int) $user->department_id);
             $exam = $this->diagnostics->getOrCreatePrivateExam($user);
             $existing = ExamAttempt::query()
@@ -227,7 +232,7 @@ class BlueprintDiagnosticController extends Controller
 
         $answers = StudentAnswer::query()
             ->where('attempt_id', $attempt->id)
-            ->get(['question_id', 'selected_option_id', 'selected_option', 'answer_text'])
+            ->get(['question_id', 'selected_option_id', 'selected_option', 'answer_text', 'version'])
             ->keyBy('question_id');
 
         $items = $snapshots->map(function ($snapshot) use ($questions, $answers) {
@@ -258,6 +263,7 @@ class BlueprintDiagnosticController extends Controller
                     'selected_option_id' => $answer->selected_option_id,
                     'selected_option' => $answer->selected_option,
                     'answer_text' => $answer->answer_text,
+                    'version' => (int) ($answer->version ?? 1),
                 ] : null,
             ];
         })->filter()->values();

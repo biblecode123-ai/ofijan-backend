@@ -8,6 +8,7 @@ use App\Models\Exam;
 use App\Models\ExamCategory;
 use App\Models\ExamMode;
 use App\Models\Question;
+use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,28 @@ use RuntimeException;
 
 class BlueprintDiagnosticService
 {
+    /**
+     * Diagnostic availability and question selection controls configured by
+     * administrators in the CMS.
+     */
+    public function settings(): array
+    {
+        $manualMap = json_decode((string) SystemSetting::get('diagnostic_manual_question_map', '{}'), true);
+
+        return [
+            'enabled' => filter_var(SystemSetting::get('diagnostic_enabled', true), FILTER_VALIDATE_BOOLEAN),
+            'selection_mode' => SystemSetting::get('diagnostic_selection_mode', 'random') === 'manual' ? 'manual' : 'random',
+            'manual_question_map' => is_array($manualMap) ? $manualMap : [],
+        ];
+    }
+
+    public function assertEnabled(): void
+    {
+        if (! $this->settings()['enabled']) {
+            throw new RuntimeException('The first-registration diagnostic is temporarily disabled.');
+        }
+    }
+
     /**
      * Resolve the latest active official blueprint and merge its modern
      * course areas with legacy theme/course rows without double-counting.
@@ -88,7 +111,6 @@ class BlueprintDiagnosticService
                 'description' => 'Internal question pool for the first-registration blueprint diagnostic.',
                 'category_id' => $category->id,
                 'department_id' => $departmentId,
-                'exam_type' => 'normal',
                 'total_time' => 10080,
                 'passing_percentage' => 50,
                 'created_by' => $user->id,
@@ -128,40 +150,65 @@ class BlueprintDiagnosticService
      */
     public function selectQuestions(Collection $courses): array
     {
-        $courseIds = $courses->pluck('id')->map(fn ($id) => (int) $id)->all();
-        // Fetch eligible candidates in one query. The former per-course query
-        // loaded every eligible question repeatedly and became expensive for
-        // departments with many blueprint courses.
-        $candidatesByCourse = Question::query()
-            ->where('approved', true)
-            ->whereIn('course_id', $courseIds)
-            ->whereNull('deleted_at')
-            ->whereIn('question_type', ['multiple_choice', 'mcq'])
-            ->withCount([
-                'options',
-                'options as correct_options_count' => fn ($query) => $query->where('is_correct', true),
-            ])
-            ->having('options_count', '=', 4)
-            ->having('correct_options_count', '=', 1)
-            ->get(['id', 'course_id', 'difficulty', 'bloom_level', 'points'])
-            ->groupBy('course_id');
+        $settings = $this->settings();
+        if (! $settings['enabled']) {
+            throw new RuntimeException('The first-registration diagnostic is temporarily disabled.');
+        }
 
         $selected = [];
         $coverage = [];
 
-        foreach ($courses as $course) {
-            // Randomize within each course so every tested course contributes
-            // exactly one question; no course can replace a missing course.
-            $question = $candidatesByCourse->get($course->id, collect())->shuffle()->first();
+        if ($settings['selection_mode'] === 'manual') {
+            // Manual mode is strict: an unmapped or invalid course is reported
+            // as not tested. It never silently falls back to random selection.
+            foreach ($courses as $course) {
+                $manualQuestionId = $settings['manual_question_map'][(string) $course->id]
+                    ?? $settings['manual_question_map'][(int) $course->id]
+                    ?? null;
 
-            $coverage[] = [
-                'course_id' => (int) $course->id,
-                'course_name' => $course->name,
-                'status' => $question ? 'tested' : 'not_tested',
-            ];
+                $question = $manualQuestionId
+                    ? $this->eligibleQuestionQuery()
+                        ->whereKey((int) $manualQuestionId)
+                        ->where('course_id', $course->id)
+                        ->first(['id', 'course_id', 'difficulty', 'bloom_level', 'points'])
+                    : null;
 
-            if ($question) {
-                $selected[] = $question;
+                $coverage[] = [
+                    'course_id' => (int) $course->id,
+                    'course_name' => $course->name,
+                    'status' => $question ? 'tested' : 'not_tested',
+                    'selection_mode' => 'manual',
+                ];
+
+                if ($question) {
+                    $selected[] = $question;
+                }
+            }
+        } else {
+            $courseIds = $courses->pluck('id')->map(fn ($id) => (int) $id)->all();
+            // Fetch eligible candidates in one query. The former per-course
+            // query loaded every eligible question repeatedly and became
+            // expensive for departments with many blueprint courses.
+            $candidatesByCourse = $this->eligibleQuestionQuery()
+                ->whereIn('course_id', $courseIds)
+                ->get(['id', 'course_id', 'difficulty', 'bloom_level', 'points'])
+                ->groupBy('course_id');
+
+            foreach ($courses as $course) {
+                // Randomize within each course so every tested course contributes
+                // exactly one question; no course can replace a missing course.
+                $question = $candidatesByCourse->get($course->id, collect())->shuffle()->first();
+
+                $coverage[] = [
+                    'course_id' => (int) $course->id,
+                    'course_name' => $course->name,
+                    'status' => $question ? 'tested' : 'not_tested',
+                    'selection_mode' => 'random',
+                ];
+
+                if ($question) {
+                    $selected[] = $question;
+                }
             }
         }
 
@@ -171,9 +218,29 @@ class BlueprintDiagnosticService
                 'total_courses' => count($coverage),
                 'tested_courses' => collect($coverage)->where('status', 'tested')->count(),
                 'untested_courses' => collect($coverage)->where('status', 'not_tested')->count(),
+                'selection_mode' => $settings['selection_mode'],
                 'courses' => $coverage,
             ],
         ];
+    }
+
+    /**
+     * Shared eligibility contract for random and manual selection.
+     * Every diagnostic question must be approved, active, four-option MCQ,
+     * and have exactly one correct option.
+     */
+    private function eligibleQuestionQuery()
+    {
+        return Question::query()
+            ->where('approved', true)
+            ->whereNull('deleted_at')
+            ->whereIn('question_type', ['multiple_choice', 'mcq'])
+            ->withCount([
+                'options',
+                'options as correct_options_count' => fn ($query) => $query->where('is_correct', true),
+            ])
+            ->having('options_count', '=', 4)
+            ->having('correct_options_count', '=', 1);
     }
 
     /**
@@ -216,6 +283,8 @@ class BlueprintDiagnosticService
                 'question_id' => $question->id,
                 'order_number' => ++$order,
                 'points' => max(1, (int) ($question->points ?? 1)),
+                'created_at' => $now,
+                'updated_at' => $now,
             ];
         }
 

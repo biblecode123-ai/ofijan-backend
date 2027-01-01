@@ -1,0 +1,101 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Course;
+use App\Models\Question;
+use App\Models\SystemSetting;
+use App\Services\Diagnostic\BlueprintDiagnosticService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class BlueprintDiagnosticServiceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function addEligibleQuestion(Course $course, int $correctOptions = 1, int $optionCount = 4): Question
+    {
+        $question = Question::factory()->create([
+            'course_id' => $course->id,
+            'approved' => true,
+            'question_type' => 'multiple_choice',
+        ]);
+
+        for ($index = 0; $index < $optionCount; $index++) {
+            DB::table('question_options')->insert([
+                'question_id' => $question->id,
+                'option_text' => 'Option '.($index + 1),
+                'is_correct' => $index < $correctOptions,
+            ]);
+        }
+
+        return $question;
+    }
+
+    public function test_selects_at_most_one_random_approved_four_option_question_per_blueprint_course(): void
+    {
+        $firstCourse = Course::factory()->create();
+        $secondCourse = Course::factory()->create();
+
+        $firstQuestion = $this->addEligibleQuestion($firstCourse);
+        $secondQuestion = $this->addEligibleQuestion($firstCourse);
+        // Excluded: exactly four options are required and exactly one must be correct.
+        $this->addEligibleQuestion($firstCourse, correctOptions: 2);
+        $this->addEligibleQuestion($firstCourse, correctOptions: 1, optionCount: 3);
+
+        $selection = app(BlueprintDiagnosticService::class)->selectQuestions(collect([
+            $firstCourse,
+            $secondCourse,
+        ]));
+
+        $this->assertCount(1, $selection['questions']);
+        $this->assertSame(
+            $firstCourse->id,
+            (int) $selection['questions']->first()->course_id
+        );
+        $this->assertContains(
+            (int) $selection['questions']->first()->id,
+            [$firstQuestion->id, $secondQuestion->id]
+        );
+        $this->assertSame(2, $selection['coverage']['total_courses']);
+        $this->assertSame(1, $selection['coverage']['tested_courses']);
+        $this->assertSame(1, $selection['coverage']['untested_courses']);
+        $this->assertSame('not_tested', $selection['coverage']['courses'][1]['status']);
+    }
+
+    public function test_unapproved_questions_are_never_selected(): void
+    {
+        $course = Course::factory()->create();
+        $question = $this->addEligibleQuestion($course);
+        $question->update(['approved' => false]);
+
+        $selection = app(BlueprintDiagnosticService::class)->selectQuestions(collect([$course]));
+
+        $this->assertCount(0, $selection['questions']);
+        $this->assertSame(1, $selection['coverage']['untested_courses']);
+    }
+
+    public function test_manual_selection_uses_the_configured_question_for_each_course_without_random_fallback(): void
+    {
+        $firstCourse = Course::factory()->create();
+        $secondCourse = Course::factory()->create();
+        $manualQuestion = $this->addEligibleQuestion($firstCourse);
+        $this->addEligibleQuestion($secondCourse);
+
+        SystemSetting::set('diagnostic_selection_mode', 'manual');
+        SystemSetting::set('diagnostic_manual_question_map', json_encode([
+            (string) $firstCourse->id => $manualQuestion->id,
+        ]));
+
+        $selection = app(BlueprintDiagnosticService::class)->selectQuestions(collect([
+            $firstCourse,
+            $secondCourse,
+        ]));
+
+        $this->assertCount(1, $selection['questions']);
+        $this->assertSame($manualQuestion->id, (int) $selection['questions']->first()->id);
+        $this->assertSame('manual', $selection['coverage']['selection_mode']);
+        $this->assertSame(1, $selection['coverage']['untested_courses']);
+    }
+}

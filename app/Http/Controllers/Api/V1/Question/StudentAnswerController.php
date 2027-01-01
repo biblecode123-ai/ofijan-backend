@@ -61,6 +61,16 @@ class StudentAnswerController extends BaseController
             return $this->forbiddenResponse('Unauthorized. You can only submit answers for your own exam attempts.');
         }
 
+        // Diagnostic answers must not reveal correctness or explanations one
+        // question at a time. They are saved through the batch endpoint and
+        // graded only when the full diagnostic is submitted.
+        if ($attempt->source === 'diagnostic') {
+            return $this->errorResponse(
+                'Diagnostic answers are reviewed only after you submit the full assessment.',
+                403
+            );
+        }
+
         // SECURITY: no answers after the attempt is finished or expired.
         if (! in_array($attempt->status, ['started', 'in_progress'], true)) {
             return $this->errorResponse('This exam attempt is not active and cannot accept new answers.', 423);
