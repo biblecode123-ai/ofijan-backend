@@ -185,14 +185,60 @@ class BlueprintDiagnosticService
                 }
             }
         } else {
-            foreach ($courses as $course) {
-                // A limited random query per course avoids loading the entire
-                // department question bank into PHP memory.
-                $question = $this->eligibleQuestionQuery()
-                    ->where('course_id', $course->id)
-                    ->inRandomOrder()
-                    ->first();
+            // Aim for 60% medium, 20% easy and 20% hard questions across the
+            // assessment. For small blueprints, largest-remainder rounding
+            // keeps the total exact. Missing difficulty levels fall back to
+            // another available level without ever changing course coverage.
+            $remainingTargets = $this->difficultyTargets($courses->count());
+            $selectedByCourse = [];
+            $randomCourseOrder = $courses->shuffle()->values();
 
+            foreach ($randomCourseOrder as $course) {
+                $question = null;
+                $levels = collect($remainingTargets)
+                    ->filter(fn ($count) => $count > 0)
+                    ->sortDesc()
+                    ->keys()
+                    ->all();
+
+                foreach ($levels as $level) {
+                    $aliases = $this->difficultyAliases($level);
+                    $placeholders = implode(',', array_fill(0, count($aliases), '?'));
+                    $question = $this->eligibleQuestionQuery()
+                        ->where('course_id', $course->id)
+                        ->whereRaw('LOWER(COALESCE(difficulty, "")) IN ('.$placeholders.')', $aliases)
+                        ->inRandomOrder()
+                        ->first();
+
+                    if ($question) {
+                        $remainingTargets[$level]--;
+                        break;
+                    }
+                }
+
+                // If this course has no question in any remaining target
+                // bucket, use any eligible question for that same course.
+                if (! $question) {
+                    $question = $this->eligibleQuestionQuery()
+                        ->where('course_id', $course->id)
+                        ->inRandomOrder()
+                        ->first();
+
+                    $actualLevel = $question ? $this->normalizeDifficulty($question->difficulty) : null;
+                    if ($actualLevel && ($remainingTargets[$actualLevel] ?? 0) > 0) {
+                        $remainingTargets[$actualLevel]--;
+                    }
+                }
+
+                if ($question) {
+                    $selectedByCourse[(int) $course->id] = $question;
+                }
+            }
+
+            // Present questions in the official course order, not the random
+            // order used internally to allocate difficulty targets.
+            foreach ($courses as $course) {
+                $question = $selectedByCourse[(int) $course->id] ?? null;
                 $coverage[] = [
                     'course_id' => (int) $course->id,
                     'course_name' => $course->name,
@@ -206,6 +252,16 @@ class BlueprintDiagnosticService
             }
         }
 
+        $difficultyCounts = ['easy' => 0, 'medium' => 0, 'hard' => 0, 'unclassified' => 0];
+        $bloomCounts = [];
+        foreach ($selected as $question) {
+            $level = $this->normalizeDifficulty($question->difficulty);
+            $difficultyCounts[$level ?? 'unclassified']++;
+            $bloom = trim((string) ($question->bloom_level ?? ''));
+            $bloomKey = $bloom !== '' ? $bloom : 'Unassigned';
+            $bloomCounts[$bloomKey] = ($bloomCounts[$bloomKey] ?? 0) + 1;
+        }
+
         return [
             'questions' => collect($selected),
             'coverage' => [
@@ -213,9 +269,67 @@ class BlueprintDiagnosticService
                 'tested_courses' => collect($coverage)->where('status', 'tested')->count(),
                 'untested_courses' => collect($coverage)->where('status', 'not_tested')->count(),
                 'selection_mode' => $settings['selection_mode'],
+                'difficulty_distribution' => $difficultyCounts,
+                'bloom_distribution' => $bloomCounts,
                 'courses' => $coverage,
             ],
         ];
+    }
+
+    /**
+     * Largest-remainder allocation for the diagnostic's 20/60/20 difficulty
+     * mix. Medium is prioritized when a small blueprint creates a tie.
+     */
+    private function difficultyTargets(int $courseCount): array
+    {
+        $weights = ['medium' => 60, 'easy' => 20, 'hard' => 20];
+        $targets = [];
+        $remainders = [];
+        $allocated = 0;
+
+        foreach ($weights as $level => $weight) {
+            $raw = $courseCount * $weight / 100;
+            $targets[$level] = (int) floor($raw);
+            $remainders[$level] = $raw - $targets[$level];
+            $allocated += $targets[$level];
+        }
+
+        $priority = ['medium' => 0, 'easy' => 1, 'hard' => 2];
+        $levels = array_keys($weights);
+        usort($levels, function ($a, $b) use ($remainders, $priority) {
+            return ($remainders[$b] <=> $remainders[$a]) ?: ($priority[$a] <=> $priority[$b]);
+        });
+
+        for ($left = $courseCount - $allocated, $i = 0; $left > 0; $left--, $i++) {
+            $targets[$levels[$i % count($levels)]]++;
+        }
+
+        return $targets;
+    }
+
+    private function difficultyAliases(string $level): array
+    {
+        return [
+            'easy' => ['easy', 'basic', 'low'],
+            'medium' => ['medium', 'moderate', 'intermediate'],
+            'hard' => ['hard', 'difficult', 'advanced'],
+        ][$level] ?? [$level];
+    }
+
+    private function normalizeDifficulty(?string $difficulty): ?string
+    {
+        $value = strtolower(trim((string) $difficulty));
+        foreach ([
+            'easy' => ['easy', 'basic', 'low'],
+            'medium' => ['medium', 'moderate', 'intermediate'],
+            'hard' => ['hard', 'difficult', 'advanced'],
+        ] as $level => $aliases) {
+            if (in_array($value, $aliases, true)) {
+                return $level;
+            }
+        }
+
+        return null;
     }
 
     /**
