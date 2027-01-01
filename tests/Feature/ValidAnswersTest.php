@@ -320,4 +320,40 @@ class ValidAnswersTest extends TestCase
         $this->assertNull($coverage['available']);
     }
 
+
+    /** @test */
+    public function course_mastery_includes_questions_with_an_approved_secondary_curriculum_mapping(): void
+    {
+        $department = Department::factory()->create();
+        $primaryCourse = $this->course('Primary mapped course');
+        $secondaryCourse = $this->course('Secondary mapped course');
+        $department->courses()->attach([$primaryCourse, $secondaryCourse]);
+
+        foreach (range(1, 10) as $index) {
+            $question = $this->question(['course_id' => $primaryCourse]);
+            DB::table('question_curriculum_mappings')->insert([
+                'question_id' => $question->id,
+                'department_id' => $department->id,
+                'course_id' => $secondaryCourse,
+                'chapter_id' => null,
+                'topic_id' => null,
+                'sub_topic_id' => null,
+                'location_key' => 'c' . $secondaryCourse . ':ch0:t0:s0',
+                'role' => 'secondary',
+                'status' => 'approved',
+                'source' => 'manual',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $this->answer($question, true);
+        }
+
+        $mastery = app(StudentMasteryInsightService::class)
+            ->studentMastery($this->student->id, $secondaryCourse);
+
+        $this->assertSame(10, $mastery['answered']);
+        $this->assertSame(10, $mastery['correct']);
+        $this->assertSame(100.0, (float) $mastery['mastery']);
+    }
+
 }
