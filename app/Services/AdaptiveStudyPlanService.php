@@ -696,7 +696,21 @@ class AdaptiveStudyPlanService
         $paceByType = $learningPace['task_type_estimates'] ?? [];
         $revisionInsights = $this->revisionInsights($plan);
 
-        return DB::transaction(function () use ($plan, $today, $timezone, $slots, $paceByType, $revisionInsights) {
+        // Replanning is an explicit student action, so it is the right time to
+        // load the richer canonical answer evidence. Keep the legacy adaptive
+        // signals as a fallback if this read-only analysis is unavailable.
+        try {
+            $learningInsights = app(StudentLearningInsightsService::class)->getInsights((int) $plan->student_id);
+        } catch (\\Throwable $exception) {
+            \\Log::warning('Study plan replan could not load canonical learning insights.', [
+                'study_plan_id' => $plan->id,
+                'student_id' => $plan->student_id,
+                'error' => $exception->getMessage(),
+            ]);
+            $learningInsights = [];
+        }
+
+        return DB::transaction(function () use ($plan, $today, $timezone, $slots, $paceByType, $revisionInsights, $learningInsights) {
             $slotCount = count($slots);
             $overdue = $plan->tasks()
                 ->whereIn('status', ['pending', 'in_progress'])
@@ -833,6 +847,79 @@ class AdaptiveStudyPlanService
                 $revisionAdded++;
             }
 
+            // Add revision sessions for confirmed topic/subtopic learning gaps
+            // from the canonical, distinct-question evidence engine. This is
+            // separate from the older StudentTopicPerformance fallback above.
+            $learningGapTasksAdded = 0;
+            $learningGapRows = collect(data_get($learningInsights, 'learning_gaps.gaps', []))
+                ->filter(fn ($gap) => in_array($gap['status'] ?? null, ['found', 'practising'], true))
+                ->take(10);
+
+            foreach ($learningGapRows as $gap) {
+                $objectiveType = $gap['objective_type'] ?? null;
+                $objectiveId = (int) ($gap['objective_id'] ?? 0);
+                if (!$objectiveId || !in_array($objectiveType, ['topic', 'subtopic'], true)) {
+                    continue;
+                }
+
+                $targetType = $objectiveType === 'subtopic' ? 'sub_topic' : 'topic';
+                $targetColumn = $objectiveType === 'subtopic' ? 'sub_topic_id' : 'topic_id';
+                $target = $plan->targets()
+                    ->where('target_type', $targetType)
+                    ->where($targetColumn, $objectiveId)
+                    ->first();
+
+                if (!$target) {
+                    $target = $plan->targets()->create([
+                        'target_type' => $targetType,
+                        $targetColumn => $objectiveId,
+                    ]);
+                }
+
+                $hasOpenRevision = $plan->tasks()
+                    ->where('study_plan_target_id', $target->id)
+                    ->where('task_type', 'revision')
+                    ->whereIn('status', ['pending', 'in_progress', 'missed'])
+                    ->exists();
+                if ($hasOpenRevision) {
+                    continue;
+                }
+
+                $topicId = $objectiveType === 'topic'
+                    ? $objectiveId
+                    : (int) (SubTopic::query()->whereKey($objectiveId)->value('topic_id') ?? 0);
+                $topic = $topicId ? Topic::with('chapter.course')->find($topicId) : null;
+                if (!$topic) {
+                    continue;
+                }
+
+                $detectionCount = (int) data_get($gap, 'evidence.detection_questions', 0);
+                $detectionAccuracy = data_get($gap, 'evidence.detection_accuracy_percentage');
+                $gapName = (string) ($gap['objective_name'] ?? $topic->topic_name);
+                $weight = $plan->tasks()
+                    ->whereHas('target', fn ($query) => $query->where('topic_id', $topicId))
+                    ->max('blueprint_weight');
+
+                StudyPlanTask::create([
+                    'study_plan_id' => $plan->id,
+                    'study_plan_target_id' => $target->id,
+                    'title' => 'Close learning gap: ' . $gapName,
+                    'description' => 'Ofijan identified a learning gap from '
+                        . $detectionCount . ' distinct graded questions'
+                        . ($detectionAccuracy !== null ? ' with ' . round((float) $detectionAccuracy, 1) . '% accuracy' : '')
+                        . '. Review the linked material, then complete a fresh question set for this exact curriculum area.',
+                    'task_type' => 'revision',
+                    'blueprint_weight' => $weight,
+                    'scheduled_date' => $today->toDateString(),
+                    'start_time' => '08:00',
+                    'end_time' => '08:30',
+                    'planned_minutes' => 30,
+                    'status' => 'pending',
+                    'sort_order' => 1,
+                ]);
+                $learningGapTasksAdded++;
+            }
+
             $tasks = $plan->tasks()
                 ->whereIn('status', ['pending', 'in_progress', 'missed'])
                 ->with(['target.topic.chapter', 'target.subTopic.topic.chapter'])
@@ -872,13 +959,23 @@ class AdaptiveStudyPlanService
             $revisionPriorityByTopic = collect($revisionInsights['recommendations'] ?? [])
                 ->filter(fn ($row) => !empty($row['due']))
                 ->keyBy('topic_id');
+            $canonicalTopicMastery = collect(data_get($learningInsights, 'mastery.by_topic', []))->keyBy('id');
+            $canonicalSubtopicMastery = collect(data_get($learningInsights, 'mastery.by_subtopic', []))->keyBy('id');
+            $learningGapPriorityByObjective = collect(data_get($learningInsights, 'learning_gaps.gaps', []))
+                ->filter(fn ($gap) => in_array($gap['status'] ?? null, ['found', 'practising'], true))
+                ->keyBy(fn ($gap) => ($gap['objective_type'] ?? 'topic') . ':' . (int) ($gap['objective_id'] ?? 0));
 
             $taskRows = $tasks->all();
-            usort($taskRows, function ($a, $b) use ($masteryByTopic, $mockCourseScores, $revisionPriorityByTopic) {
+            usort($taskRows, function ($a, $b) use ($masteryByTopic, $mockCourseScores, $revisionPriorityByTopic, $canonicalTopicMastery, $canonicalSubtopicMastery, $learningGapPriorityByObjective) {
                 $topicIdA = $a->target?->topic_id ?? $a->target?->subTopic?->topic_id;
                 $topicIdB = $b->target?->topic_id ?? $b->target?->subTopic?->topic_id;
                 $revisionDueA = $topicIdA && isset($revisionPriorityByTopic[$topicIdA]) ? 1 : 0;
                 $revisionDueB = $topicIdB && isset($revisionPriorityByTopic[$topicIdB]) ? 1 : 0;
+                $gapKeyA = ($a->target?->sub_topic_id ? 'subtopic:' . (int) $a->target->sub_topic_id : 'topic:' . (int) ($topicIdA ?? 0));
+                $gapKeyB = ($b->target?->sub_topic_id ? 'subtopic:' . (int) $b->target->sub_topic_id : 'topic:' . (int) ($topicIdB ?? 0));
+                $gapPriorityA = isset($learningGapPriorityByObjective[$gapKeyA]) ? 1 : 0;
+                $gapPriorityB = isset($learningGapPriorityByObjective[$gapKeyB]) ? 1 : 0;
+                if ($gapPriorityA !== $gapPriorityB) return $gapPriorityB <=> $gapPriorityA;
                 if ($revisionDueA !== $revisionDueB) return $revisionDueB <=> $revisionDueA;
                 if ($revisionDueA && $revisionDueB) {
                     $trendA = $revisionPriorityByTopic[$topicIdA]['accuracy_trend'] ?? 'stable';
@@ -891,12 +988,22 @@ class AdaptiveStudyPlanService
                     $accuracyB = (float) $revisionPriorityByTopic[$topicIdB]['latest_accuracy'];
                     if (abs($accuracyA - $accuracyB) > 0.0001) return $accuracyA <=> $accuracyB;
                 }
-                $masteryA = $topicIdA && isset($masteryByTopic[$topicIdA])
-                    ? (float) $masteryByTopic[$topicIdA]->mastery_score
-                    : 100;
-                $masteryB = $topicIdB && isset($masteryByTopic[$topicIdB])
-                    ? (float) $masteryByTopic[$topicIdB]->mastery_score
-                    : 100;
+                $subtopicIdA = (int) ($a->target?->sub_topic_id ?? 0);
+                $subtopicIdB = (int) ($b->target?->sub_topic_id ?? 0);
+                $canonicalA = $subtopicIdA ? $canonicalSubtopicMastery->get($subtopicIdA) : null;
+                $canonicalB = $subtopicIdB ? $canonicalSubtopicMastery->get($subtopicIdB) : null;
+                $canonicalA = $canonicalA && (int) ($canonicalA['attempted_questions'] ?? 0) >= 10
+                    ? $canonicalA
+                    : ($topicIdA ? $canonicalTopicMastery->get($topicIdA) : null);
+                $canonicalB = $canonicalB && (int) ($canonicalB['attempted_questions'] ?? 0) >= 10
+                    ? $canonicalB
+                    : ($topicIdB ? $canonicalTopicMastery->get($topicIdB) : null);
+                $masteryA = $canonicalA && (int) ($canonicalA['attempted_questions'] ?? 0) >= 10
+                    ? (float) ($canonicalA['accuracy_percentage'] ?? 100)
+                    : ($topicIdA && isset($masteryByTopic[$topicIdA]) ? (float) $masteryByTopic[$topicIdA]->mastery_score : 100);
+                $masteryB = $canonicalB && (int) ($canonicalB['attempted_questions'] ?? 0) >= 10
+                    ? (float) ($canonicalB['accuracy_percentage'] ?? 100)
+                    : ($topicIdB && isset($masteryByTopic[$topicIdB]) ? (float) $masteryByTopic[$topicIdB]->mastery_score : 100);
                 $weaknessA = $masteryA < 65 ? $masteryA : 100;
                 $weaknessB = $masteryB < 65 ? $masteryB : 100;
 
@@ -996,11 +1103,12 @@ class AdaptiveStudyPlanService
                 'success' => true,
                 'message' => $unplacedTasks > 0
                     ? "{$rescheduled} sessions were rescheduled. {$unplacedTasks} sessions remain unscheduled because your saved availability does not yet have enough future time slots."
-                    : ($revisionAdded > 0
-                        ? "{$rescheduled} sessions were reorganized and {$revisionAdded} evidence-based revision tasks were added."
-                        : 'Your remaining study sessions have been reorganized around your available time and measured weak topics.'),
+                    : (($revisionAdded + $learningGapTasksAdded) > 0
+                        ? "{$rescheduled} sessions were reorganized, {$revisionAdded} weak/review revision tasks and {$learningGapTasksAdded} confirmed learning-gap tasks were added."
+                        : 'Your remaining study sessions have been reorganized around your available time and measured learning evidence.'),
                 'overdue_marked_missed' => (int) $overdue,
                 'revision_tasks_added' => $revisionAdded,
+                'learning_gap_tasks_added' => $learningGapTasksAdded,
                 'rescheduled_tasks' => $rescheduled,
                 'unplaced_tasks' => $unplacedTasks,
                 'weak_topics_found' => $weakPerformance->count(),
