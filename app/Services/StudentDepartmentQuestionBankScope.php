@@ -154,7 +154,7 @@ class StudentDepartmentQuestionBankScope
     }
 
     /**
-     * Curriculum field attribution for the selected department-specific mapping.
+     * Curriculum field attribution for every approved mapping in the department.
      *
      * @param string $column course_id|chapter_id|topic_id|sub_topic_id
      */
