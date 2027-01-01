@@ -1254,7 +1254,13 @@ class AdaptiveStudyPlanService
                 }
 
                 if ($slot === null || $slotIndex === null || $start === null || $taskEnd === null) {
-                    $task->status = 'missed';
+                    // This task is not overdue; it simply cannot fit into the
+                    // student's remaining availability. Keep that distinction
+                    // visible and remove stale calendar coordinates.
+                    $task->status = 'unscheduled';
+                    $task->scheduled_date = null;
+                    $task->start_time = null;
+                    $task->end_time = null;
                     $task->save();
                     $unplacedTasks++;
                     continue;
