@@ -1257,10 +1257,11 @@ class AdaptiveStudyPlanService
                     // This task is not overdue; it simply cannot fit into the
                     // student's remaining availability. Keep that distinction
                     // visible and remove stale calendar coordinates.
+                    // The legacy schema requires calendar columns to remain
+                    // non-null. The unscheduled status is authoritative; the
+                    // student UI excludes it from calendar views and displays
+                    // it in the dedicated unscheduled-work list.
                     $task->status = 'unscheduled';
-                    $task->scheduled_date = null;
-                    $task->start_time = null;
-                    $task->end_time = null;
                     $task->save();
                     $unplacedTasks++;
                     continue;
