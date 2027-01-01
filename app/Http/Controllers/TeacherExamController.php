@@ -578,9 +578,39 @@ class TeacherExamController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $teacher = $request->user();
+        $isAdminOrEncoder = $teacher && $teacher->hasAnyRole(['admin', 'encoder']);
+
+        if (! $isAdminOrEncoder) {
+            [$allowedIds, $allowedNames] = $this->teacherDepartmentScope($teacher->id);
+            if ($allowedIds === [] && $allowedNames === []) {
+                return response()->json(['message' => 'Your account must be assigned a department by an administrator.'], 403);
+            }
+
+            $topic = Topic::with('chapter.course.departments')->findOrFail($topicId);
+            $topicDepartments = $topic->chapter?->course?->departments ?? collect();
+            $topicIsInScope = $topicDepartments->contains(function ($department) use ($allowedIds, $allowedNames) {
+                return in_array((int) $department->id, $allowedIds, true)
+                    || in_array(mb_strtolower(trim((string) $department->name)), $allowedNames, true);
+            });
+
+            if (! $topicIsInScope) {
+                return response()->json(['message' => 'You may only view questions in your assigned department.'], 403);
+            }
+        }
+
         $perPage = min(max((int) $request->input('per_page', 50), 1), 100);
-        $questions = Question::where('topic_id', $topicId)
-            ->with(['topic', 'options', 'createdBy'])
+        $questionQuery = Question::where('topic_id', $topicId)
+            ->with(['topic', 'options', 'createdBy']);
+
+        if (! $isAdminOrEncoder) {
+            $questionQuery->where(function ($query) use ($teacher) {
+                $query->where('approved', true)
+                    ->orWhere('created_by', $teacher->id);
+            });
+        }
+
+        $questions = $questionQuery
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);
 
