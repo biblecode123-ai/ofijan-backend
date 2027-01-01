@@ -18,6 +18,72 @@ class StudentLearningInsightsService
     private const BLOOM_ORDER = ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'];
     private const DIFFICULTY_ORDER = ['easy', 'medium', 'hard'];
 
+    /**
+     * Build the evidence subset required by the adaptive study planner.
+     * This intentionally skips peer comparisons, empirical cohort difficulty,
+     * reports and other expensive dashboard-only calculations.
+     */
+    public function getStudyPlanAdaptiveEvidence(int $studentId, int $studyPlanId): array
+    {
+        $plan = DB::table('study_plans')
+            ->where('id', $studyPlanId)
+            ->where('student_id', $studentId)
+            ->where('status', 'active')
+            ->first(['id', 'department_id']);
+
+        if (! $plan) {
+            return [
+                'available' => false,
+                'reason' => 'The requested active study plan was not found.',
+                'study_plan' => ['plan_reorder' => []],
+            ];
+        }
+
+        $departmentId = $plan->department_id ? (int) $plan->department_id : null;
+        $questions = $this->publishedQuestions($departmentId);
+        $events = $this->gradedAnswerEvents($studentId);
+        $questionById = $questions->keyBy('id');
+        $events = $events->filter(fn ($event) => $questionById->has((int) $event->question_id))->values();
+        $latestByQuestion = $events->groupBy('question_id')->map(fn ($rows) => $rows->sortBy([
+            ['event_at', 'desc'],
+            ['id', 'desc'],
+            ['source_order', 'desc'],
+        ])->first());
+
+        $labels = $this->curriculumLabels();
+        $groups = $this->buildCurriculumGroups($questions, $latestByQuestion, $labels);
+        $blueprint = $this->blueprintWeights($departmentId, $labels['course']);
+        $readiness = $this->buildReadiness($blueprint, $groups['course']);
+        $planInsights = $this->buildStudyPlanInsights(
+            $studentId,
+            [],
+            $groups,
+            $readiness,
+            $studyPlanId
+        );
+
+        return [
+            'available' => true,
+            'data_quality' => [
+                'graded_answer_events' => $events->count(),
+                'distinct_questions_attempted' => $latestByQuestion->count(),
+                'published_questions_available' => $questions->count(),
+                'scope_department_id' => $departmentId,
+                'scope' => $departmentId ? 'study_plan_department' : 'all_departments_no_plan_department',
+                'study_quiz_data_included' => true,
+            ],
+            'mastery' => [
+                'by_course' => $groups['course'],
+                'by_chapter' => $groups['chapter'],
+                'by_topic' => $groups['topic'],
+                'by_subtopic' => $groups['subtopic'],
+            ],
+            'bloom' => $this->buildBloomInsights($latestByQuestion, $labels),
+            'readiness' => $readiness,
+            'study_plan' => $planInsights,
+        ];
+    }
+
     public function getInsights(int $studentId): array
     {
         $studentProfile = DB::table('users')->where('id', $studentId)->first(['department_id', 'university_id']);
@@ -1319,13 +1385,17 @@ class StudentLearningInsightsService
         ];
     }
 
-    private function buildStudyPlanInsights(int $studentId, array $activeDates, array $groups, array $readiness): array
+    private function buildStudyPlanInsights(int $studentId, array $activeDates, array $groups, array $readiness, ?int $studyPlanId = null): array
     {
-        $plan = DB::table('study_plans')
+        $planQuery = DB::table('study_plans')
             ->where('student_id', $studentId)
-            ->where('status', 'active')
-            ->orderByDesc('created_at')
-            ->first();
+            ->where('status', 'active');
+
+        if ($studyPlanId !== null) {
+            $planQuery->where('id', $studyPlanId);
+        }
+
+        $plan = $planQuery->orderByDesc('created_at')->first();
         if (!$plan) {
             return ['status' => 'no_active_plan', 'plan_reorder' => [], 'last_week_plan' => []];
         }
