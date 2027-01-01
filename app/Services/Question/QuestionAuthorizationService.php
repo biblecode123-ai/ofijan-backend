@@ -27,7 +27,10 @@ class QuestionAuthorizationService
         }
 
         return ! $question->exams()
-            ->where('exams.created_by', '!=', $user->id)
+            ->where(function ($query) use ($user) {
+                $query->whereNull('exams.created_by')
+                    ->orWhere('exams.created_by', '!=', $user->id);
+            })
             ->exists();
     }
 
