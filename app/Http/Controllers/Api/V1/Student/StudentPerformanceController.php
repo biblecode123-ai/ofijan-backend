@@ -107,7 +107,7 @@ class StudentPerformanceController extends BaseController
 
             $courseRows = (clone $answers)
                 ->leftJoin('courses as c', 'c.id', '=', 'q.course_id')
-                ->selectRaw("COALESCE(c.name, 'Unmapped course') as course_name, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct, AVG(".$timeColumn.") as avg_time_seconds")
+                ->selectRaw("c.id as course_id, COALESCE(c.name, 'Unmapped course') as course_name, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct, AVG(".$timeColumn.") as avg_time_seconds")
                 ->groupBy('c.id', 'c.name')
                 ->orderByDesc('total')
                 ->get();
@@ -115,7 +115,11 @@ class StudentPerformanceController extends BaseController
             $byCourse = [];
             foreach ($courseRows as $row) {
                 $courseAccuracy = (int) $row->total > 0 ? round(((int) $row->correct / (int) $row->total) * 100, 1) : 0.0;
-                $byCourse[$row->course_name] = [
+                // Course names are not unique. Key by stable course ID so
+                // two departments' identically named courses cannot overwrite each other.
+                $courseKey = $row->course_id !== null ? (string) $row->course_id : 'unmapped';
+                $byCourse[$courseKey] = [
+                    'course_id' => $row->course_id !== null ? (int) $row->course_id : null,
                     'name' => $row->course_name,
                     'total' => (int) $row->total,
                     'correct' => (int) $row->correct,
@@ -128,14 +132,16 @@ class StudentPerformanceController extends BaseController
             $topicRows = (clone $answers)
                 ->leftJoin('topics as t', 't.id', '=', 'q.topic_id')
                 ->leftJoin('courses as c', 'c.id', '=', 'q.course_id')
-                ->selectRaw("COALESCE(c.name, 'Unmapped course') as course_name, COALESCE(t.topic_name, 'Unmapped topic') as topic_name, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
-                ->groupBy('c.name', 't.id', 't.topic_name')
+                ->selectRaw("c.id as course_id, t.id as topic_id, COALESCE(c.name, 'Unmapped course') as course_name, COALESCE(t.topic_name, 'Unmapped topic') as topic_name, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
+                ->groupBy('c.id', 'c.name', 't.id', 't.topic_name')
                 ->orderByDesc('total')
                 ->get();
 
             $byTopic = $topicRows->map(function ($row) {
                 $topicAccuracy = (int) $row->total > 0 ? round(((int) $row->correct / (int) $row->total) * 100, 1) : 0.0;
                 return [
+                    'course_id' => $row->course_id !== null ? (int) $row->course_id : null,
+                    'topic_id' => $row->topic_id !== null ? (int) $row->topic_id : null,
                     'course' => $row->course_name,
                     'topic' => $row->topic_name,
                     'total' => (int) $row->total,
