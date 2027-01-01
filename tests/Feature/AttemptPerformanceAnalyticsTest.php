@@ -368,7 +368,14 @@ class AttemptPerformanceAnalyticsTest extends TestCase
     public function test_attempt_detail_reports_correct_incorrect_timing_and_previous_exam_patterns(): void
     {
         $questions = Question::factory()->count(7)->create();
-        $makeAttempt = function (int $questionOffset, array $statuses, array $times, int $minutesAgo) use ($questions) {
+        $optionIds = [];
+        foreach ($questions as $question) {
+            $optionIds[$question->id] = QuestionOption::factory()->create([
+                'question_id' => $question->id,
+            ])->id;
+        }
+
+        $makeAttempt = function (int $questionOffset, array $statuses, array $times, int $minutesAgo) use ($questions, $optionIds) {
             $attempt = ExamAttempt::create([
                 'user_id' => $this->student->id,
                 'exam_id' => $this->exam->id,
@@ -394,7 +401,7 @@ class AttemptPerformanceAnalyticsTest extends TestCase
                 DB::table('student_answers')->insert([
                     'attempt_id' => $attempt->id,
                     'question_id' => $questionId,
-                    'selected_option_id' => 1,
+                    'selected_option_id' => $optionIds[$questionId],
                     'is_correct' => $status === 'correct',
                     'time_taken_seconds' => $times[$index],
                     'answered_at' => now(),
