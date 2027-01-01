@@ -82,14 +82,37 @@ class StudentMasteryInsightService
     public function studentMastery(int $studentId, ?int $courseId = null, ?int $chapterId = null, ?int $topicId = null, ?int $subtopicId = null): array
     {
         $latest = $this->latestAnswersForStudent($studentId);
-        $filter = function ($r) use ($courseId, $chapterId, $topicId, $subtopicId) {
-            if ($courseId !== null && (int) $r['course_id'] !== (int) $courseId) return false;
-            if ($chapterId !== null && (int) $r['chapter_id'] !== (int) $chapterId) return false;
-            if ($topicId !== null && (int) $r['topic_id'] !== (int) $topicId) return false;
-            if ($subtopicId !== null && (int) $r['sub_topic_id'] !== (int) $subtopicId) return false;
-            return true;
-        };
         $hasFilter = $courseId !== null || $chapterId !== null || $topicId !== null || $subtopicId !== null;
+
+        // Match either the question's legacy primary columns or an approved
+        // secondary curriculum place. Both represent valid curriculum ownership.
+        $mappedQuestionIds = [];
+        if ($hasFilter && Schema::hasTable('question_curriculum_mappings')) {
+            $mappingQuery = DB::table('question_curriculum_mappings')
+                ->where('status', 'approved');
+            if ($courseId !== null) $mappingQuery->where('course_id', $courseId);
+            if ($chapterId !== null) $mappingQuery->where('chapter_id', $chapterId);
+            if ($topicId !== null) $mappingQuery->where('topic_id', $topicId);
+            if ($subtopicId !== null) $mappingQuery->where('sub_topic_id', $subtopicId);
+            if (Schema::hasColumn('question_curriculum_mappings', 'deleted_at')) {
+                $mappingQuery->whereNull('deleted_at');
+            }
+            $mappedQuestionIds = array_fill_keys(
+                $mappingQuery->pluck('question_id')->map(fn ($id) => (int) $id)->all(),
+                true
+            );
+        }
+
+        $filter = function ($r) use ($courseId, $chapterId, $topicId, $subtopicId, $mappedQuestionIds) {
+            $matchesPrimary = true;
+            if ($courseId !== null && (int) ($r['course_id'] ?? 0) !== $courseId) $matchesPrimary = false;
+            if ($chapterId !== null && (int) ($r['chapter_id'] ?? 0) !== $chapterId) $matchesPrimary = false;
+            if ($topicId !== null && (int) ($r['topic_id'] ?? 0) !== $topicId) $matchesPrimary = false;
+            if ($subtopicId !== null && (int) ($r['sub_topic_id'] ?? 0) !== $subtopicId) $matchesPrimary = false;
+
+            return $matchesPrimary || isset($mappedQuestionIds[(int) ($r['question_id'] ?? 0)]);
+        };
+
         return $this->aggregate($latest, $hasFilter ? $filter : null);
     }
 }
