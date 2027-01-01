@@ -55,6 +55,7 @@ class StudentStudyPlanInsightService
         // Expected completed by today (tasks scheduled <= today)
         $expectedByToday = $tasks->filter(function ($t) use ($now) {
             if (! $t->scheduled_date) return false;
+            if (in_array($t->status, ['skipped', 'unscheduled'], true)) return false;
             return Carbon::parse($t->scheduled_date->format('Y-m-d'), $this->timezone())->lte($now);
         })->count();
         $aheadOrBehindDays = $completed - $expectedByToday;
