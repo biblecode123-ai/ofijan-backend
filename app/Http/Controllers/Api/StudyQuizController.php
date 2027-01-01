@@ -8,6 +8,7 @@ use App\Models\StudyPlanTask;
 use App\Models\StudyQuiz;
 use App\Models\StudyQuizAnswer;
 use App\Models\StudentRecommendation;
+use App\Services\StudentLearningInsightsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
