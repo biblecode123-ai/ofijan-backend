@@ -243,7 +243,7 @@ class TeacherStudentController extends Controller
         if ($existingUser) {
             $existingUser->loadMissing('role');
 
-            if ($existingUser->role?->slug !== 'student' || ! $existingUser->is_active) {
+            if (! $existingUser->hasRole('student') || ! $existingUser->is_active) {
                 return ['created' => false, 'reason' => 'Email does not belong to an active student account'];
             }
 
