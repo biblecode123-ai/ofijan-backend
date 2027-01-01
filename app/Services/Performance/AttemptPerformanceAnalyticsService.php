@@ -818,7 +818,11 @@ class AttemptPerformanceAnalyticsService
                 ? round(((int) ($node['correct'] ?? 0) / $answered) * 100, 1)
                 : null;
 
-            if (($node['name'] ?? null) === 'Unclassified' || $answered < 3) {
+            if (($node['name'] ?? null) === 'Unclassified') {
+                $status = 'insufficient_data';
+                $label = 'Curriculum not classified';
+                $message = 'The questions in this group are not linked to a verified course or curriculum area, so readiness cannot be assigned.';
+            } elseif ($answered < 3) {
                 $status = 'insufficient_data';
                 $label = 'Not enough evidence';
                 $message = 'At least 3 answered questions in this area are needed for a meaningful readiness estimate.';
