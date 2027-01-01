@@ -1667,6 +1667,16 @@ class ExamAttemptController extends BaseController
           ->get()
           ->keyBy('question_id');
 
+        $diagnosticCourseByQuestion = [];
+        if ($attempt->source === 'diagnostic') {
+            foreach (($attempt->diagnostic_course_coverage['courses'] ?? []) as $courseCoverage) {
+                $questionId = (int) ($courseCoverage['question_id'] ?? 0);
+                if ($questionId > 0 && ($courseCoverage['status'] ?? null) === 'tested') {
+                    $diagnosticCourseByQuestion[$questionId] = $courseCoverage;
+                }
+            }
+        }
+
         // Version answered, every curriculum place, and related published
         // notes, per question. Never blocks the review if it fails.
         $reviewExtra = [];
@@ -1795,13 +1805,13 @@ class ExamAttemptController extends BaseController
 
                 // Academic context
                 'academic_alignment' => [
-                    'course_id' => $question->course_id,
-                    'course_name' => $question->course?->name,
-                    'chapter_id' => $question->chapter_id,
+                    'course_id' => $diagnosticCourseByQuestion[$questionId]['course_id'] ?? $question->course_id,
+                    'course_name' => $diagnosticCourseByQuestion[$questionId]['course_name'] ?? $question->course?->name,
+                    'chapter_id' => $diagnosticCourseByQuestion[$questionId]['chapter_id'] ?? $question->chapter_id,
                     'chapter_name' => $question->chapter?->name,
-                    'topic_id' => $question->topic_id,
+                    'topic_id' => $diagnosticCourseByQuestion[$questionId]['topic_id'] ?? $question->topic_id,
                     'topic_name' => $question->topic?->name ?? $question->topic?->topic_name,
-                    'subtopic_id' => $question->sub_topic_id,
+                    'subtopic_id' => $diagnosticCourseByQuestion[$questionId]['sub_topic_id'] ?? $question->sub_topic_id,
                     'subtopic_name' => $question->subTopic?->name,
                 ],
 
