@@ -11,6 +11,7 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Services\ShortNote\ShortNoteFinder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class AttemptPerformanceAnalyticsService
 {
@@ -32,11 +33,13 @@ class AttemptPerformanceAnalyticsService
             ->orderBy('id')
             ->get(['id', 'question_id', 'selected_option_id', 'selected_option', 'answer_text', 'is_correct', 'time_taken_seconds']);
 
-        $snapshots = DB::table('exam_attempt_question_snapshots')
-            ->where('attempt_id', $attempt->id)
-            ->orderBy('question_order')
-            ->orderBy('question_id')
-            ->get();
+        $snapshots = Schema::hasTable('exam_attempt_question_snapshots')
+            ? DB::table('exam_attempt_question_snapshots')
+                ->where('attempt_id', $attempt->id)
+                ->orderBy('question_order')
+                ->orderBy('question_id')
+                ->get()
+            : collect();
 
         // Legacy attempts have no immutable question set. Reconcile saved
         // answer rows with the completed attempt counters, then keep all
@@ -450,14 +453,16 @@ class AttemptPerformanceAnalyticsService
         }
 
         $attemptIds = $priorAttempts->pluck('id')->map(fn ($id) => (int) $id)->all();
-        $snapshots = DB::table('exam_attempt_question_snapshots')
-            ->whereIn('attempt_id', $attemptIds)
-            ->orderBy('id')
-            ->get([
-                'attempt_id', 'question_id', 'course_id', 'chapter_id',
-                'topic_id', 'sub_topic_id', 'bloom_level', 'difficulty',
-                'answer_status', 'time_spent_seconds',
-            ]);
+        $snapshots = Schema::hasTable('exam_attempt_question_snapshots')
+            ? DB::table('exam_attempt_question_snapshots')
+                ->whereIn('attempt_id', $attemptIds)
+                ->orderBy('id')
+                ->get([
+                    'attempt_id', 'question_id', 'course_id', 'chapter_id',
+                    'topic_id', 'sub_topic_id', 'bloom_level', 'difficulty',
+                    'answer_status', 'time_spent_seconds',
+                ])
+            : collect();
         $answers = DB::table('student_answers')
             ->whereIn('attempt_id', $attemptIds)
             ->whereNull('deleted_at')
@@ -644,34 +649,36 @@ class AttemptPerformanceAnalyticsService
                 }
 
                 $attemptIds = $firstAttempts->pluck('id')->all();
-                $snapshotScores = DB::table('exam_attempt_question_snapshots as snapshots')
-                    ->leftJoin('student_answers as answers', function ($join) {
-                        $join->on('answers.attempt_id', '=', 'snapshots.attempt_id')
-                            ->on('answers.question_id', '=', 'snapshots.question_id')
-                            ->whereNull('answers.deleted_at');
-                    })
-                    ->whereIn('snapshots.attempt_id', $attemptIds)
-                    ->groupBy('snapshots.attempt_id')
-                    ->selectRaw("
-                        snapshots.attempt_id,
-                        COUNT(DISTINCT snapshots.id) AS total_questions,
-                        SUM(
-                            CASE
-                                WHEN snapshots.answer_status = 'correct' THEN 1
-                                WHEN snapshots.answer_status IS NULL
-                                    AND answers.is_correct = 1
-                                    AND (
-                                        answers.selected_option_id IS NOT NULL
-                                        OR TRIM(COALESCE(answers.selected_option, '')) NOT IN ('', '[]', '{}', 'null')
-                                        OR TRIM(COALESCE(answers.answer_text, '')) NOT IN ('', '[]', '{}', 'null')
-                                    )
-                                    THEN 1
-                                ELSE 0
-                            END
-                        ) AS correct_answers
-                    ")
-                    ->get()
-                    ->keyBy('attempt_id');
+                $snapshotScores = Schema::hasTable('exam_attempt_question_snapshots')
+                    ? DB::table('exam_attempt_question_snapshots as snapshots')
+                        ->leftJoin('student_answers as answers', function ($join) {
+                            $join->on('answers.attempt_id', '=', 'snapshots.attempt_id')
+                                ->on('answers.question_id', '=', 'snapshots.question_id')
+                                ->whereNull('answers.deleted_at');
+                        })
+                        ->whereIn('snapshots.attempt_id', $attemptIds)
+                        ->groupBy('snapshots.attempt_id')
+                        ->selectRaw("
+                            snapshots.attempt_id,
+                            COUNT(DISTINCT snapshots.id) AS total_questions,
+                            SUM(
+                                CASE
+                                    WHEN snapshots.answer_status = 'correct' THEN 1
+                                    WHEN snapshots.answer_status IS NULL
+                                        AND answers.is_correct = 1
+                                        AND (
+                                            answers.selected_option_id IS NOT NULL
+                                            OR TRIM(COALESCE(answers.selected_option, '')) NOT IN ('', '[]', '{}', 'null')
+                                            OR TRIM(COALESCE(answers.answer_text, '')) NOT IN ('', '[]', '{}', 'null')
+                                        )
+                                        THEN 1
+                                    ELSE 0
+                                END
+                            ) AS correct_answers
+                        ")
+                        ->get()
+                        ->keyBy('attempt_id')
+                    : collect();
 
                 $legacyIds = $firstAttempts
                     ->reject(fn ($row) => $snapshotScores->has($row->id))
