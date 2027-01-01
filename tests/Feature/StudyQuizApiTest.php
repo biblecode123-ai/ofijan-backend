@@ -11,6 +11,7 @@ use App\Models\StudyQuiz;
 use App\Models\SubTopic;
 use App\Models\Topic;
 use App\Models\User;
+use App\Services\StudentLearningInsightsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -81,6 +82,79 @@ class StudyQuizApiTest extends TestCase
         $this->assertCount(5, $generatedQuiz->question_ids);
         $response->assertJsonMissingPath('data.questions.0.options.0.is_correct');
         $response->assertJsonMissingPath('data.questions.0.options.0.answer');
+    }
+
+    public function test_study_quiz_prioritizes_the_weakest_measured_bloom_level_for_its_course(): void
+    {
+        $student = User::factory()->create();
+        $student->assignRole('student');
+
+        $course = \\App\\Models\\Course::factory()->create();
+        $chapter = \\App\\Models\\Chapter::factory()->create(['course_id' => $course->id]);
+        $topic = Topic::factory()->create(['chapter_id' => $chapter->id]);
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $student->id,
+            'purpose' => 'exit_exam',
+        ]);
+        $target = StudyPlanTarget::factory()->create([
+            'study_plan_id' => $plan->id,
+            'target_type' => 'topic',
+            'course_id' => null,
+            'chapter_id' => null,
+            'topic_id' => $topic->id,
+            'sub_topic_id' => null,
+        ]);
+        $task = StudyPlanTask::factory()->create([
+            'study_plan_id' => $plan->id,
+            'study_plan_target_id' => $target->id,
+            'status' => 'pending',
+        ]);
+
+        $analysisQuestions = collect();
+        foreach (['analysis', 'analysis', 'analysis', 'analysis', 'analysis', 'remembering', 'remembering'] as $level) {
+            $question = Question::factory()->create([
+                'topic_id' => $topic->id,
+                'bloom_level' => $level,
+                'approved' => true,
+            ]);
+            QuestionOption::factory()->create(['question_id' => $question->id, 'is_correct' => true]);
+            QuestionOption::factory()->count(3)->create(['question_id' => $question->id, 'is_correct' => false]);
+            if ($level === 'analysis') {
+                $analysisQuestions->push($question->id);
+            }
+        }
+
+        $insights = \\Mockery::mock(StudentLearningInsightsService::class);
+        $insights->shouldReceive('getStudyPlanAdaptiveEvidence')
+            ->once()
+            ->with((int) $student->id, (int) $plan->id)
+            ->andReturn([
+                'available' => true,
+                'bloom' => [
+                    'by_course' => [[
+                        'course_id' => $course->id,
+                        'levels' => [
+                            ['level' => 'analyze', 'attempted_questions' => 12, 'accuracy_percentage' => 40.0, 'sample_status' => 'sufficient_data'],
+                            ['level' => 'remember', 'attempted_questions' => 12, 'accuracy_percentage' => 90.0, 'sample_status' => 'sufficient_data'],
+                        ],
+                    ]],
+                ],
+            ]);
+        $this->app->instance(StudentLearningInsightsService::class, $insights);
+
+        $response = $this->actingAs($student, 'sanctum')->postJson(
+            "/api/study-plan-tasks/{$task->id}/generate-quiz",
+            ['size' => 5]
+        );
+
+        $response->assertCreated()
+            ->assertJsonPath('data.selection.bloom_focus', 'analyze')
+            ->assertJsonPath('data.selection.bloom_focus_accuracy', 40)
+            ->assertJsonPath('data.selection.bloom_focus_questions', 5);
+
+        $selectedIds = collect($response->json('data.questions'))->pluck('id')->all();
+        $this->assertCount(5, $selectedIds);
+        $this->assertEqualsCanonicalizing($analysisQuestions->all(), $selectedIds);
     }
 
     public function test_topic_quiz_includes_questions_mapped_only_to_child_subtopics()
