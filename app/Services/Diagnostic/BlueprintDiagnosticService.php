@@ -185,19 +185,13 @@ class BlueprintDiagnosticService
                 }
             }
         } else {
-            $courseIds = $courses->pluck('id')->map(fn ($id) => (int) $id)->all();
-            // Fetch eligible candidates in one query. The former per-course
-            // query loaded every eligible question repeatedly and became
-            // expensive for departments with many blueprint courses.
-            $candidatesByCourse = $this->eligibleQuestionQuery()
-                ->whereIn('course_id', $courseIds)
-                ->get(['id', 'course_id', 'difficulty', 'bloom_level', 'points'])
-                ->groupBy('course_id');
-
             foreach ($courses as $course) {
-                // Randomize within each course so every tested course contributes
-                // exactly one question; no course can replace a missing course.
-                $question = $candidatesByCourse->get($course->id, collect())->shuffle()->first();
+                // A limited random query per course avoids loading the entire
+                // department question bank into PHP memory.
+                $question = $this->eligibleQuestionQuery()
+                    ->where('course_id', $course->id)
+                    ->inRandomOrder()
+                    ->first(['id', 'course_id', 'difficulty', 'bloom_level', 'points']);
 
                 $coverage[] = [
                     'course_id' => (int) $course->id,
@@ -251,47 +245,53 @@ class BlueprintDiagnosticService
     public function attachQuestionPool(Exam $exam, Collection $courses): int
     {
         $courseIds = $courses->pluck('id')->map(fn ($id) => (int) $id)->all();
-        $questions = Question::query()
-            ->where('approved', true)
-            ->whereIn('course_id', $courseIds)
-            ->whereNull('deleted_at')
-            ->whereIn('question_type', ['multiple_choice', 'mcq'])
-            ->withCount([
-                'options',
-                'options as correct_options_count' => fn ($query) => $query->where('is_correct', true),
-            ])
-            ->having('options_count', '=', 4)
-            ->having('correct_options_count', '=', 1)
-            ->get(['id', 'points']);
 
-        $existing = DB::table('exam_questions')
-            ->where('exam_id', $exam->id)
-            ->pluck('question_id')
-            ->map(fn ($id) => (int) $id)
-            ->flip();
+        return DB::transaction(function () use ($exam, $courseIds) {
+            // Serialize pool updates per department so pivot order numbers do
+            // not collide when two students start at the same time.
+            DB::table('exams')->where('id', $exam->id)->lockForUpdate()->first();
 
-        $order = (int) DB::table('exam_questions')->where('exam_id', $exam->id)->max('order_number');
-        $now = now();
-        $rows = [];
+            $order = (int) DB::table('exam_questions')
+                ->where('exam_id', $exam->id)
+                ->max('order_number');
+            $now = now();
+            $eligibleCount = 0;
 
-        foreach ($questions as $question) {
-            if ($existing->has((int) $question->id)) {
-                continue;
-            }
-            $rows[] = [
-                'exam_id' => $exam->id,
-                'question_id' => $question->id,
-                'order_number' => ++$order,
-                'points' => max(1, (int) ($question->points ?? 1)),
-                'created_at' => $now,
-                'updated_at' => $now,
-            ];
-        }
+            $this->eligibleQuestionQuery()
+                ->whereIn('course_id', $courseIds)
+                ->select(['id', 'points'])
+                ->chunkById(500, function ($questions) use ($exam, &$order, $now, &$eligibleCount) {
+                    $eligibleCount += $questions->count();
+                    $ids = $questions->pluck('id')->map(fn ($id) => (int) $id)->all();
+                    $existing = DB::table('exam_questions')
+                        ->where('exam_id', $exam->id)
+                        ->whereIn('question_id', $ids)
+                        ->pluck('question_id')
+                        ->map(fn ($id) => (int) $id)
+                        ->flip();
 
-        foreach (array_chunk($rows, 500) as $chunk) {
-            DB::table('exam_questions')->insertOrIgnore($chunk);
-        }
+                    $rows = [];
+                    foreach ($questions as $question) {
+                        if ($existing->has((int) $question->id)) {
+                            continue;
+                        }
 
-        return $questions->count();
+                        $rows[] = [
+                            'exam_id' => $exam->id,
+                            'question_id' => $question->id,
+                            'order_number' => ++$order,
+                            'points' => max(1, (int) ($question->points ?? 1)),
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ];
+                    }
+
+                    foreach (array_chunk($rows, 500) as $chunk) {
+                        DB::table('exam_questions')->insertOrIgnore($chunk);
+                    }
+                }, 'questions.id');
+
+            return $eligibleCount;
+        });
     }
 }
