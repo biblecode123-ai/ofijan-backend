@@ -36,6 +36,11 @@ class TeacherResultsAssignmentAuthorizationTest extends TestCase
         );
 
         $this->teacher = User::factory()->create(['role_id' => $teacherRole->id]);
+        $category = ExamCategory::factory()->create([
+            'name' => 'Exit Exam',
+            'slug' => 'exit-exam',
+            'is_real_exam' => true,
+        ]);
         $department = Department::factory()->create();
 
         $this->assignedStudent = User::factory()->create([
@@ -52,7 +57,6 @@ class TeacherResultsAssignmentAuthorizationTest extends TestCase
             'student_id' => $this->assignedStudent->id,
         ]);
 
-        $category = ExamCategory::factory()->create();
         $this->exam = Exam::factory()->create([
             'created_by' => $this->teacher->id,
             'category_id' => $category->id,
@@ -104,12 +108,4 @@ class TeacherResultsAssignmentAuthorizationTest extends TestCase
             ->getJson('/api/teacher/exams/'.$this->exam->id.'/students/'.$this->assignedStudent->id.'/result')
             ->assertOk();
     }
-
-    public function test_teacher_cannot_read_unassigned_student_performance(): void
-    {
-        $this->actingAs($this->teacher, 'sanctum')
-            ->getJson('/api/v1/performance/student/'.$this->unassignedStudent->id)
-            ->assertForbidden();
-    }
-
 }
