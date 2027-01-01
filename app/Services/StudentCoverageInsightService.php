@@ -249,49 +249,112 @@ class StudentCoverageInsightService
      *
      * @return array<int, array{course_id:int,published:int,target:int,missing:int,affected_topics:array,awaiting_approval:int}>
      */
-    public function courseInventory(?int $courseId = null): array
+    public function courseInventory(?int $courseId = null, ?int $departmentId = null): array
     {
         $target = (int) config('insights.thresholds.course_inventory_target', 10);
         $courses = \App\Models\Course::query();
-        if ($courseId !== null) $courses->where('id', $courseId);
+        if ($courseId !== null) {
+            $courses->where('id', $courseId);
+        }
+        if ($departmentId !== null) {
+            $courses->whereHas('departments', fn ($q) => $q->where('departments.id', $departmentId));
+        }
+        if (Schema::hasColumn('courses', 'deleted_at')) {
+            $courses->whereNull('deleted_at');
+        }
+
         $out = [];
         foreach ($courses->get() as $course) {
-            $published = (int) DB::table('questions')
-                ->where('course_id', $course->id)
-                ->where('approved', true)
-                ->whereNull('deleted_at')
-                ->where(function ($qq) {
-                    $qq->whereNull('question_type')->orWhereNotIn('question_type', ['image', 'view_only', 'view-only']);
-                })
-                ->where(function ($qq) {
-                    $qq->whereNull('visualization_type')->orWhereNotIn('visualization_type', ['view_only', 'view-only']);
-                })
-                ->distinct()
-                ->count('id');
-            $awaiting = (int) DB::table('questions')
-                ->where('course_id', $course->id)
-                ->where('approved', false)
-                ->whereNull('deleted_at')
-                ->count();
+            $courseQuestionScope = function ($query) use ($course) {
+                $query->where('q.course_id', $course->id);
+                if (Schema::hasTable('question_curriculum_mappings')) {
+                    $query->orWhereIn('q.id', function ($sub) use ($course) {
+                        $sub->select('question_id')
+                            ->from('question_curriculum_mappings')
+                            ->where('course_id', $course->id)
+                            ->where('status', 'approved');
+                        if (Schema::hasColumn('question_curriculum_mappings', 'deleted_at')) {
+                            $sub->whereNull('deleted_at');
+                        }
+                    });
+                }
+            };
+
+            $publishedQuery = DB::table('questions as q')
+                ->where('q.approved', true)
+                ->where($courseQuestionScope);
+            if (Schema::hasColumn('questions', 'deleted_at')) {
+                $publishedQuery->whereNull('q.deleted_at');
+            }
+            if (Schema::hasColumn('questions', 'question_type')) {
+                $publishedQuery->where(function ($q) {
+                    $q->whereNull('q.question_type')->orWhereNotIn('q.question_type', ['image', 'view_only', 'view-only']);
+                });
+            }
+            if (Schema::hasColumn('questions', 'visualization_type')) {
+                $publishedQuery->where(function ($q) {
+                    $q->whereNull('q.visualization_type')->orWhereNotIn('q.visualization_type', ['view_only', 'view-only']);
+                });
+            }
+            $published = (int) (clone $publishedQuery)->distinct()->count('q.id');
+
+            $awaitingQuery = DB::table('questions as q')
+                ->where('q.approved', false)
+                ->where($courseQuestionScope);
+            if (Schema::hasColumn('questions', 'deleted_at')) {
+                $awaitingQuery->whereNull('q.deleted_at');
+            }
+            $awaiting = (int) (clone $awaitingQuery)->distinct()->count('q.id');
+
             $chapterIds = \App\Models\Chapter::query()->where('course_id', $course->id)->pluck('id');
             $topicIds = \App\Models\Topic::query()->whereIn('chapter_id', $chapterIds)->pluck('id');
-            $affected = [];
-            foreach ($topicIds as $tid) {
-                $c = DB::table('questions')
+            if (Schema::hasTable('question_curriculum_mappings')) {
+                $mappedTopicIds = DB::table('question_curriculum_mappings')
                     ->where('course_id', $course->id)
-                    ->where('topic_id', $tid)
-                    ->where('approved', true)
-                    ->whereNull('deleted_at')
-                    ->where(function ($qq) {
-                        $qq->whereNull('question_type')->orWhereNotIn('question_type', ['image', 'view_only', 'view-only']);
-                    })
-                    ->where(function ($qq) {
-                        $qq->whereNull('visualization_type')->orWhereNotIn('visualization_type', ['view_only', 'view-only']);
-                    })
-                    ->distinct()
-                    ->count('id');
-                if ($c === 0) $affected[] = (int) $tid;
+                    ->where('status', 'approved')
+                    ->whereNotNull('topic_id')
+                    ->pluck('topic_id');
+                $topicIds = $topicIds->merge($mappedTopicIds)->unique()->values();
             }
+
+            $affected = [];
+            foreach ($topicIds as $topicId) {
+                $topicQuestionScope = function ($query) use ($course, $topicId) {
+                    $query->where('q.course_id', $course->id)->where('q.topic_id', $topicId);
+                    if (Schema::hasTable('question_curriculum_mappings')) {
+                        $query->orWhereIn('q.id', function ($sub) use ($course, $topicId) {
+                            $sub->select('question_id')
+                                ->from('question_curriculum_mappings')
+                                ->where('course_id', $course->id)
+                                ->where('topic_id', $topicId)
+                                ->where('status', 'approved');
+                            if (Schema::hasColumn('question_curriculum_mappings', 'deleted_at')) {
+                                $sub->whereNull('deleted_at');
+                            }
+                        });
+                    }
+                };
+                $topicQuery = DB::table('questions as q')
+                    ->where('q.approved', true)
+                    ->where($topicQuestionScope);
+                if (Schema::hasColumn('questions', 'deleted_at')) {
+                    $topicQuery->whereNull('q.deleted_at');
+                }
+                if (Schema::hasColumn('questions', 'question_type')) {
+                    $topicQuery->where(function ($q) {
+                        $q->whereNull('q.question_type')->orWhereNotIn('q.question_type', ['image', 'view_only', 'view-only']);
+                    });
+                }
+                if (Schema::hasColumn('questions', 'visualization_type')) {
+                    $topicQuery->where(function ($q) {
+                        $q->whereNull('q.visualization_type')->orWhereNotIn('q.visualization_type', ['view_only', 'view-only']);
+                    });
+                }
+                if ((int) (clone $topicQuery)->distinct()->count('q.id') === 0) {
+                    $affected[] = (int) $topicId;
+                }
+            }
+
             if ($published < $target) {
                 $out[] = [
                     'course_id' => (int) $course->id,
@@ -303,6 +366,8 @@ class StudentCoverageInsightService
                 ];
             }
         }
+
         return $out;
     }
+
 }
