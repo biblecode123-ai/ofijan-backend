@@ -232,7 +232,7 @@ class AttemptPerformanceAnalyticsService
         }
 
         $timeAnalysis = [
-            'available' => ($timeTotals['correct']['count'] + $timeTotals['incorrect']['count']) > 0,
+            'available' => ($timeTotals['correct']['count'] + $timeTotals['incorrect']['count'] + $timeTotals['skipped']['count']) > 0,
             'correct' => [
                 'timed_questions' => $timeTotals['correct']['count'],
                 'average_seconds' => $averageCorrectSeconds,
@@ -249,8 +249,8 @@ class AttemptPerformanceAnalyticsService
             ],
             'allocated_seconds_per_question' => $allocatedSeconds,
             'insights' => $timeInsights,
-            'allocated_duration_minutes' => $allowedMinutes > 0 ? $allowedMinutes : null,
-            'notice' => ($timeTotals['correct']['count'] + $timeTotals['incorrect']['count']) > 0
+            'allocated_duration_minutes' => $allowedSeconds > 0 ? round($allowedSeconds / 60, 1) : null,
+            'notice' => ($timeTotals['correct']['count'] + $timeTotals['incorrect']['count'] + $timeTotals['skipped']['count']) > 0
                 ? null
                 : 'Question-level timing was not saved for this attempt. Time averages are unavailable.',
         ];
