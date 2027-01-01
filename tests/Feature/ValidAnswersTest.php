@@ -611,6 +611,15 @@ class ValidAnswersTest extends TestCase
             'chapter_id' => $chapterId,
             'topic_id' => $secondaryTopicId,
         ], $this->student->id);
+        $mappedTopicIds = DB::table('question_curriculum_mappings')
+            ->where('question_id', $question->id)
+            ->where('status', 'approved')
+            ->pluck('topic_id')
+            ->map(fn ($id) => (int) $id)
+            ->sort()
+            ->values()
+            ->all();
+        $this->assertSame([$primaryTopicId, $secondaryTopicId], $mappedTopicIds);
         $this->answer($question, true);
 
         $bank = $this->actingAs($this->student, 'sanctum')
