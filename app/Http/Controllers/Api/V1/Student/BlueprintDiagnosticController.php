@@ -36,10 +36,6 @@ class BlueprintDiagnosticController extends Controller
             ]);
         }
 
-        if (! $this->diagnostics->settings()['enabled']) {
-            return response()->json(['success' => true, 'status' => 'disabled']);
-        }
-
         $categoryId = ExamCategory::query()
             ->where('slug', 'ofijan-diagnostic')
             ->value('id');
@@ -61,9 +57,13 @@ class BlueprintDiagnosticController extends Controller
                 ->first()
             : null;
 
+        $status = ! $attempt
+            ? ($this->diagnostics->settings()['enabled'] ? 'not_started' : 'disabled')
+            : (in_array($attempt->status, ['started', 'in_progress'], true) ? 'in_progress' : 'completed');
+
         return response()->json([
             'success' => true,
-            'status' => ! $attempt ? 'not_started' : (in_array($attempt->status, ['started', 'in_progress'], true) ? 'in_progress' : 'completed'),
+            'status' => $status,
             'attempt_id' => $attempt?->id,
             'coverage' => $attempt?->diagnostic_course_coverage,
         ]);
@@ -85,8 +85,6 @@ class BlueprintDiagnosticController extends Controller
         }
 
         try {
-            $this->diagnostics->assertEnabled();
-            $courses = $this->diagnostics->blueprintCourses((int) $user->department_id);
             $exam = $this->diagnostics->getOrCreatePrivateExam($user);
             $existing = ExamAttempt::query()
                 ->where('user_id', $user->id)
@@ -112,6 +110,10 @@ class BlueprintDiagnosticController extends Controller
                 ], 409);
             }
 
+            // Existing attempts remain resumable even if an administrator
+            // temporarily disables new diagnostics or edits the blueprint.
+            $this->diagnostics->assertEnabled();
+            $courses = $this->diagnostics->blueprintCourses((int) $user->department_id);
             $selection = $this->diagnostics->selectQuestions($courses);
             $selected = $selection['questions'];
 
