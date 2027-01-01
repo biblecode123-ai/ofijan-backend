@@ -75,7 +75,7 @@ class StudyQuizController extends Controller
         $bloomFocusAccuracy = null;
         $focusedQuestions = collect();
 
-        if ($courseId > 0 && $task->studyPlan) {
+        if ($courseId > 0 && $task->studyPlan && $task->studyPlan->purpose === 'exit_exam') {
             try {
                 $evidence = app(StudentLearningInsightsService::class)->getStudyPlanAdaptiveEvidence(
                     (int) auth()->id(),
