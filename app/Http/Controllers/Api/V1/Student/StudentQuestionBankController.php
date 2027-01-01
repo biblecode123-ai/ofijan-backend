@@ -44,7 +44,10 @@ class StudentQuestionBankController extends BaseController
         try {
             // Share the exact department-membership rules with practice coverage.
             $questions = $this->departmentScope->eligibleForPractice($departmentId);
-            $courseIdExpression = $this->departmentScope->courseIdExpression();
+            $courseIdExpression = $this->departmentScope->curriculumColumnExpression('course_id');
+            $chapterIdExpression = $this->departmentScope->curriculumColumnExpression('chapter_id');
+            $topicIdExpression = $this->departmentScope->curriculumColumnExpression('topic_id');
+            $subTopicIdExpression = $this->departmentScope->curriculumColumnExpression('sub_topic_id');
 
             $total = (int) (clone $questions)->distinct('q.id')->count('q.id');
 
@@ -99,12 +102,12 @@ class StudentQuestionBankController extends BaseController
 
             $topicRows = Schema::hasTable('topics') && Schema::hasColumn('questions', 'topic_id')
                 ? (clone $questions)
-                    ->leftJoin('topics as t', function ($join) {
-                        $join->on('t.id', '=', 'q.topic_id')
+                    ->leftJoin('topics as t', function ($join) use ($topicIdExpression) {
+                        $join->on('t.id', '=', DB::raw($topicIdExpression))
                             ->whereNull('t.deleted_at');
                     })
-                    ->selectRaw("q.topic_id as topic_id, t.topic_name as raw_name, COUNT(DISTINCT q.id) as total")
-                    ->groupBy('q.topic_id', 't.topic_name')
+                    ->selectRaw($topicIdExpression . " as topic_id, t.topic_name as raw_name, COUNT(DISTINCT q.id) as total")
+                    ->groupBy(DB::raw($topicIdExpression), 't.topic_name')
                     ->get()
                     ->groupBy(function ($row) {
                         $name = trim((string) $row->raw_name);
@@ -171,16 +174,16 @@ class StudentQuestionBankController extends BaseController
                 && Schema::hasColumn('questions', 'sub_topic_id')
             ) {
                 $courseHierarchyRows = (clone $questions)
-                    ->leftJoin('sub_topics as st', function ($join) {
-                        $join->on('st.id', '=', 'q.sub_topic_id')
+                    ->leftJoin('sub_topics as st', function ($join) use ($subTopicIdExpression) {
+                        $join->on('st.id', '=', DB::raw($subTopicIdExpression))
                             ->whereNull('st.deleted_at');
                     })
-                    ->leftJoin('topics as ht', function ($join) {
-                        $join->on('ht.id', '=', DB::raw('COALESCE(q.topic_id, st.topic_id)'))
+                    ->leftJoin('topics as ht', function ($join) use ($topicIdExpression) {
+                        $join->on('ht.id', '=', DB::raw('COALESCE(' . $topicIdExpression . ', st.topic_id)'))
                             ->whereNull('ht.deleted_at');
                     })
-                    ->leftJoin('chapters as ch', function ($join) {
-                        $join->on('ch.id', '=', DB::raw('COALESCE(q.chapter_id, ht.chapter_id)'))
+                    ->leftJoin('chapters as ch', function ($join) use ($chapterIdExpression) {
+                        $join->on('ch.id', '=', DB::raw('COALESCE(' . $chapterIdExpression . ', ht.chapter_id)'))
                             ->whereNull('ch.deleted_at');
                     })
                     ->selectRaw(
