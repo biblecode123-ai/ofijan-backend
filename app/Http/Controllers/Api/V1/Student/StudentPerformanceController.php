@@ -58,6 +58,9 @@ class StudentPerformanceController extends BaseController
                 ->where('status', 'completed');
 
             $totalAttempts = (clone $completedAttempts)->count();
+            $completedQuestionCount = (int) (clone $completedAttempts)
+                ->where('total_questions', '>', 0)
+                ->sum('total_questions');
 
             // Older attempts set time_taken to 0 when started and never populated
             // it on submission. Recover their elapsed duration from server timestamps.
@@ -176,7 +179,9 @@ class StudentPerformanceController extends BaseController
             // estimate the average from completed exam duration / answered questions.
             $avgTime = $averageTrackedAnswerTime !== null
                 ? (int) round((float) $averageTrackedAnswerTime)
-                : ($total > 0 && $studySeconds > 0 ? (int) round($studySeconds / $total) : 0);
+                : (($completedQuestionCount > 0 && $studySeconds > 0)
+                    ? (int) round($studySeconds / $completedQuestionCount)
+                    : 0);
 
             return $this->successResponse([
                 'overview' => [
