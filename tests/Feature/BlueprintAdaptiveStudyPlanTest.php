@@ -313,7 +313,7 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         ]);
 
         // Exercise the legacy fallback only when canonical evidence is unavailable.
-        $legacyInsights = \\Mockery::mock(StudentLearningInsightsService::class);
+        $legacyInsights = \Mockery::mock(StudentLearningInsightsService::class);
         $legacyInsights->shouldReceive('getStudyPlanAdaptiveEvidence')
             ->once()
             ->with((int) $student->id, (int) $plan->id)
