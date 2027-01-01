@@ -180,7 +180,6 @@ class AttemptPerformanceAnalyticsService
         $timeTotals = [
             'correct' => ['seconds' => 0, 'count' => 0],
             'incorrect' => ['seconds' => 0, 'count' => 0],
-            'skipped' => ['seconds' => 0, 'count' => 0],
         ];
         foreach ($snapshots as $snapshot) {
             $questionId = (int) $snapshot->question_id;
@@ -232,7 +231,7 @@ class AttemptPerformanceAnalyticsService
         }
 
         $timeAnalysis = [
-            'available' => ($timeTotals['correct']['count'] + $timeTotals['incorrect']['count'] + $timeTotals['skipped']['count']) > 0,
+            'available' => ($timeTotals['correct']['count'] + $timeTotals['incorrect']['count']) > 0,
             'correct' => [
                 'timed_questions' => $timeTotals['correct']['count'],
                 'average_seconds' => $averageCorrectSeconds,
@@ -241,16 +240,10 @@ class AttemptPerformanceAnalyticsService
                 'timed_questions' => $timeTotals['incorrect']['count'],
                 'average_seconds' => $averageIncorrectSeconds,
             ],
-            'skipped' => [
-                'timed_questions' => $timeTotals['skipped']['count'],
-                'average_seconds' => $timeTotals['skipped']['count'] > 0
-                    ? round($timeTotals['skipped']['seconds'] / $timeTotals['skipped']['count'], 1)
-                    : null,
-            ],
             'allocated_seconds_per_question' => $allocatedSeconds,
             'insights' => $timeInsights,
             'allocated_duration_minutes' => $allowedSeconds > 0 ? round($allowedSeconds / 60, 1) : null,
-            'notice' => ($timeTotals['correct']['count'] + $timeTotals['incorrect']['count'] + $timeTotals['skipped']['count']) > 0
+            'notice' => ($timeTotals['correct']['count'] + $timeTotals['incorrect']['count']) > 0
                 ? null
                 : 'Question-level timing was not saved for this attempt. Time averages are unavailable.',
         ];
@@ -580,10 +573,7 @@ class AttemptPerformanceAnalyticsService
             'average_incorrect_answer_seconds' => $timeTotals['incorrect']['count'] > 0
                 ? round($timeTotals['incorrect']['seconds'] / $timeTotals['incorrect']['count'], 1)
                 : null,
-            'average_skipped_question_seconds' => $timeTotals['skipped']['count'] > 0
-                ? round($timeTotals['skipped']['seconds'] / $timeTotals['skipped']['count'], 1)
-                : null,
-            'timed_questions' => $timedCount + $timeTotals['skipped']['count'],
+            'timed_questions' => $timedCount,
             'recurring_weak_areas' => $weakAreas,
             'notice' => $perAttemptAccuracy->isEmpty()
                 ? 'Previous attempts exist, but saved question snapshots are unavailable for a reliable comparison.'
