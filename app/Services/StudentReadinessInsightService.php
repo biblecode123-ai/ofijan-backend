@@ -103,7 +103,7 @@ class StudentReadinessInsightService
         $insufficientCourses = [];
         $lowInventoryCourses = [];
         foreach ($weights as $courseId => $w) {
-            $m = $this->mastery->studentMastery($studentId, $courseId);
+            $m = $this->mastery->studentMastery($studentId, $courseId, null, null, null, (int) $departmentId);
             $courseMastery = $m['enough_data'] ? (float) $m['mastery'] : 0.0;
             $weightedSum += $courseMastery * $w;
             $cov = $this->coverage->coverageForStudent($studentId, $courseId);
