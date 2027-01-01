@@ -1478,7 +1478,7 @@ class QuestionController extends BaseController
             'questions' => 'required|array|min:1|max:100',
             'questions.*.question_text' => 'required|string',
             'questions.*.instruction' => 'nullable|string',
-            'questions.*.question_image' => 'nullable|string',
+            'questions.*.question_image' => 'nullable|string|max:7000000',
             'questions.*.question_type' => 'required|in:multiple_choice,true_false,matching,essay,blank',
             'questions.*.topic_id' => 'nullable|exists:topics,id',
             'questions.*.exam_id' => 'nullable|exists:exams,id',
@@ -1518,7 +1518,7 @@ class QuestionController extends BaseController
         try {
             $duplicateService = app(\App\Services\Question\DuplicateQuestionDetectionService::class);
             $seenInBatch = [];
-            foreach ($request->input('questions', []) as $questionInput) {
+            foreach ($validated['questions'] as $questionInput) {
                 $destinationExamId = (int) ($questionInput['exam_id'] ?? 0);
                 if (! $destinationExamId) {
                     continue;
