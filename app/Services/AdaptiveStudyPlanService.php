@@ -7,6 +7,7 @@ use App\Models\BlueprintArea;
 use App\Models\Course;
 use App\Models\ExamAttempt;
 use App\Models\StudentTopicPerformance;
+use App\Models\SubTopic;
 use App\Models\StudyPlan;
 use App\Models\StudyPlanTask;
 use App\Models\StudyQuizAnswer;
