@@ -134,8 +134,6 @@ class AttemptPerformanceAnalyticsTest extends TestCase
                 'answer_text' => 'student response',
                 'is_correct' => true,
                 'answered_at' => now(),
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
             [
                 'attempt_id' => $attempt->id,
@@ -143,8 +141,6 @@ class AttemptPerformanceAnalyticsTest extends TestCase
                 'answer_text' => 'student response',
                 'is_correct' => false,
                 'answered_at' => now(),
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
         ]);
 
@@ -352,8 +348,6 @@ class AttemptPerformanceAnalyticsTest extends TestCase
                     'is_correct' => $status === 'correct',
                     'time_taken_seconds' => $times[$index],
                     'answered_at' => now(),
-                    'created_at' => now(),
-                    'updated_at' => now(),
                 ]);
             }
 
