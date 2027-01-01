@@ -933,21 +933,18 @@ class AdaptiveStudyPlanService
             });
             $tasks = collect($taskRows);
 
-            // Never overbook a student's saved availability. Replan at most
-            // one study task per real time slot and leave overflow visible as
-            // missed until the student adds time or extends the exam window.
+            // Pack multiple sessions sequentially into each saved availability
+            // window. Keep the full measured/planned duration, add a ten-minute
+            // break between tasks, and never overlap or silently compress work.
             $orderedTasks = $tasks->values();
-            $scheduledTasks = $orderedTasks->take($slotCount)->values();
-            $unplacedCollection = $orderedTasks->slice($scheduledTasks->count())->values();
-            $unplacedTasks = $unplacedCollection->count();
-            foreach ($unplacedCollection as $task) {
-                $task->status = 'missed';
-                $task->save();
-            }
             $rescheduled = 0;
+            $unplacedTasks = 0;
             $slotCursor = 0;
+            $cursorStart = null;
+            $cursorEnd = null;
+            $slotOrders = array_fill(0, $slotCount, 0);
 
-            foreach ($scheduledTasks as $task) {
+            foreach ($orderedTasks as $task) {
                 $baselineMinutes = max(1, (int) ($task->baseline_planned_minutes ?: $task->planned_minutes ?: 30));
                 $taskType = in_array($task->task_type, ['learn', 'practice', 'revision'], true) ? $task->task_type : null;
                 $typeEstimate = $taskType ? ($paceByType[$taskType] ?? null) : null;
@@ -956,40 +953,58 @@ class AdaptiveStudyPlanService
                     : 1.0;
                 $plannedMinutes = max(5, (int) round($baselineMinutes * $timeRatio));
 
-                // Find the next real availability window that can hold the full
-                // personalized task. Never silently compress a task to fit.
                 $slot = null;
+                $slotIndex = null;
                 $start = null;
                 $taskEnd = null;
+
                 while ($slotCursor < $slotCount) {
-                    $candidate = $slots[$slotCursor++];
-                    $candidateStart = Carbon::parse($candidate['date'] . ' ' . $candidate['start_time'], $timezone);
-                    $candidateEnd = Carbon::parse($candidate['date'] . ' ' . $candidate['end_time'], $timezone);
-                    $candidateMinutes = max(1, $candidateStart->diffInMinutes($candidateEnd));
-                    if ($plannedMinutes <= $candidateMinutes) {
-                        $slot = $candidate;
-                        $start = $candidateStart;
-                        $taskEnd = $candidateStart->copy()->addMinutes($plannedMinutes);
+                    if ($cursorStart === null || $cursorEnd === null) {
+                        $candidate = $slots[$slotCursor];
+                        $cursorStart = Carbon::parse($candidate['date'] . ' ' . $candidate['start_time'], $timezone);
+                        $cursorEnd = Carbon::parse($candidate['date'] . ' ' . $candidate['end_time'], $timezone);
+                    }
+
+                    if ($cursorStart->gte($cursorEnd)) {
+                        $slotCursor++;
+                        $cursorStart = null;
+                        $cursorEnd = null;
+                        continue;
+                    }
+
+                    $availableMinutes = (int) floor(($cursorEnd->getTimestamp() - $cursorStart->getTimestamp()) / 60);
+                    if ($plannedMinutes <= $availableMinutes) {
+                        $slot = $slots[$slotCursor];
+                        $slotIndex = $slotCursor;
+                        $start = $cursorStart->copy();
+                        $taskEnd = $start->copy()->addMinutes($plannedMinutes);
                         break;
                     }
+
+                    $slotCursor++;
+                    $cursorStart = null;
+                    $cursorEnd = null;
                 }
 
-                if ($slot === null) {
+                if ($slot === null || $slotIndex === null || $start === null || $taskEnd === null) {
                     $task->status = 'missed';
                     $task->save();
                     $unplacedTasks++;
                     continue;
                 }
 
+                $slotOrders[$slotIndex]++;
                 $task->scheduled_date = $slot['date'];
                 $task->start_time = $start->format('H:i:s');
                 $task->end_time = $taskEnd->format('H:i:s');
                 $task->planned_minutes = $plannedMinutes;
                 $task->status = 'pending';
                 $task->completed_at = null;
-                $task->sort_order = 1;
+                $task->sort_order = $slotOrders[$slotIndex];
                 $task->save();
+
                 $rescheduled++;
+                $cursorStart = $taskEnd->copy()->addMinutes(10);
             }
 
             return [

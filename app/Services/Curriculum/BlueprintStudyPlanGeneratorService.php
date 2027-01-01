@@ -687,20 +687,18 @@ class BlueprintStudyPlanGeneratorService
         }
 
         $slots = collect();
-        $date  = $start->copy();
+        $date = $start->copy();
         $now = Carbon::now($timezone);
 
         while ($date->lte($end)) {
+            $intervals = [];
             $dayOfWeek = $date->dayOfWeek;
 
             if ($availabilities->has($dayOfWeek)) {
-                foreach ($availabilities[$dayOfWeek] as $avail) {
-                    $slotStart = Carbon::parse($date->toDateString() . ' ' . $avail->start_time, $timezone);
-                    $slotEnd = Carbon::parse($date->toDateString() . ' ' . $avail->end_time, $timezone);
+                foreach ($availabilities[$dayOfWeek] as $availability) {
+                    $slotStart = Carbon::parse($date->toDateString() . ' ' . $availability->start_time, $timezone);
+                    $slotEnd = Carbon::parse($date->toDateString() . ' ' . $availability->end_time, $timezone);
 
-                    // Do not schedule work in a session that has already
-                    // ended today. A partially elapsed window may be used
-                    // from the current local time onward.
                     if ($date->isSameDay($now)) {
                         if ($slotEnd->lte($now)) {
                             continue;
@@ -710,15 +708,57 @@ class BlueprintStudyPlanGeneratorService
                         }
                     }
 
-                    if ($slotEnd->lte($slotStart)) {
-                        continue;
+                    if ($slotEnd->gt($slotStart)) {
+                        $intervals[] = [$slotStart, $slotEnd];
+                    }
+                }
+            }
+
+            // Merge duplicate or overlapping availability records first. The
+            // same minute must never be allocated to two study tasks.
+            usort($intervals, fn ($a, $b) => $a[0]->getTimestamp() <=> $b[0]->getTimestamp());
+            $merged = [];
+            foreach ($intervals as [$slotStart, $slotEnd]) {
+                $last = count($merged) - 1;
+                if ($last >= 0 && $slotStart->lte($merged[$last][1])) {
+                    if ($slotEnd->gt($merged[$last][1])) {
+                        $merged[$last][1] = $slotEnd;
+                    }
+                    continue;
+                }
+                $merged[] = [$slotStart, $slotEnd];
+            }
+
+            // A long availability window becomes manageable study blocks,
+            // separated by a ten-minute break. Very short leftover fragments
+            // are intentionally left unscheduled instead of creating tiny tasks.
+            foreach ($merged as [$windowStart, $windowEnd]) {
+                $cursor = $windowStart->copy();
+                $remainingMinutes = (int) $cursor->diffInMinutes($windowEnd);
+
+                while ($remainingMinutes >= 25) {
+                    $blockMinutes = min(50, $remainingMinutes);
+                    if ($remainingMinutes > 50) {
+                        $blockMinutes = 50;
                     }
 
+                    $blockEnd = $cursor->copy()->addMinutes($blockMinutes);
                     $slots->push([
                         'date' => $date->toDateString(),
-                        'start_time' => $slotStart->format('H:i:s'),
-                        'end_time' => $slotEnd->format('H:i:s'),
+                        'start_time' => $cursor->format('H:i:s'),
+                        'end_time' => $blockEnd->format('H:i:s'),
                     ]);
+
+                    $remainingMinutes -= $blockMinutes;
+                    $cursor = $blockEnd;
+
+                    if ($remainingMinutes >= 25) {
+                        $breakMinutes = min(10, max(0, $remainingMinutes - 25));
+                        $cursor->addMinutes($breakMinutes);
+                        $remainingMinutes -= $breakMinutes;
+                    } else {
+                        break;
+                    }
                 }
             }
 
