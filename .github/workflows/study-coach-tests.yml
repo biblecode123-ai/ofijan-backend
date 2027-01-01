@@ -49,6 +49,7 @@ on:
       - "app/Http/Controllers/TeacherResultsController.php"
       - "app/Http/Controllers/Api/StudyAdminController.php"
       - "app/Http/Controllers/Api/StudentAnalyticsController.php"
+      - "app/Http/Controllers/Api/V1/Student/StudentPerformanceController.php"
       - "app/Http/Controllers/Api/MasteryController.php"
       - "app/Http/Controllers/Api/LearningProfileController.php"
       - "tests/Feature/LegacyAdminStudentDataAuthorizationTest.php"
@@ -105,6 +106,7 @@ on:
       - "app/Http/Controllers/TeacherResultsController.php"
       - "app/Http/Controllers/Api/StudyAdminController.php"
       - "app/Http/Controllers/Api/StudentAnalyticsController.php"
+      - "app/Http/Controllers/Api/V1/Student/StudentPerformanceController.php"
       - "app/Http/Controllers/Api/MasteryController.php"
       - "app/Http/Controllers/Api/LearningProfileController.php"
       - "tests/Feature/LegacyAdminStudentDataAuthorizationTest.php"
@@ -209,6 +211,7 @@ jobs:
           php -l app/Http/Controllers/TeacherResultsController.php
           php -l app/Http/Controllers/Api/StudyAdminController.php
           php -l app/Http/Controllers/Api/StudentAnalyticsController.php
+          php -l app/Http/Controllers/Api/V1/Student/StudentPerformanceController.php
           php -l app/Http/Controllers/Api/MasteryController.php
           php -l app/Http/Controllers/Api/LearningProfileController.php
           php -l tests/Feature/LegacyAdminStudentDataAuthorizationTest.php
