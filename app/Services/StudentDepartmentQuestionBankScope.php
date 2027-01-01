@@ -24,7 +24,10 @@ class StudentDepartmentQuestionBankScope
         $questions = DB::table('questions as q')->whereNull('q.deleted_at');
 
         if ($hasMappings) {
-            $mappingCandidates = DB::table('question_curriculum_mappings as m')
+            // Preserve every approved curriculum location in this department.
+            // Aggregations use COUNT(DISTINCT q.id), so department totals remain
+            // unique while course/topic breakdowns can reflect secondary places.
+            $mappingLocations = DB::table('question_curriculum_mappings as m')
                 ->join('questions as mapped_q', 'mapped_q.id', '=', 'm.question_id')
                 ->where('m.status', 'approved')
                 ->where(function ($departmentScope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
@@ -53,14 +56,9 @@ class StudentDepartmentQuestionBankScope
                     "COALESCE(m.course_id, mapped_q.course_id) as course_id, " .
                     "COALESCE(m.chapter_id, mapped_q.chapter_id) as chapter_id, " .
                     "COALESCE(m.topic_id, mapped_q.topic_id) as topic_id, " .
-                    "COALESCE(m.sub_topic_id, mapped_q.sub_topic_id) as sub_topic_id, " .
-                    "ROW_NUMBER() OVER (PARTITION BY m.question_id ORDER BY CASE WHEN m.role = 'primary' THEN 0 ELSE 1 END, m.id ASC) as location_rank"
-                );
-
-            $mappingLocations = DB::query()
-                ->fromSub($mappingCandidates, 'ranked_locations')
-                ->where('location_rank', 1)
-                ->select('question_id', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id');
+                    "COALESCE(m.sub_topic_id, mapped_q.sub_topic_id) as sub_topic_id"
+                )
+                ->distinct();
 
             $questions->leftJoinSub($mappingLocations, 'department_mapping', function ($join) {
                 $join->on('department_mapping.question_id', '=', 'q.id');
@@ -167,9 +165,9 @@ class StudentDepartmentQuestionBankScope
     }
 
     /**
-     * Course attribution for the department question-bank summary. A question
-     * is attributed to its approved primary mapping, or first approved place
-     * when it has no primary place; legacy questions use q.course_id.
+     * Course attribution for the department question-bank summary. Every
+     * approved curriculum location in the department is retained; legacy
+     * questions fall back to q.course_id.
      */
     public function courseIdExpression(): string
     {
