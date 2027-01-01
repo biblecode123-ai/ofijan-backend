@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\V1\Question;
 
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Http\Resources\QuestionOptionResource;
+use App\Models\Question;
 use App\Models\QuestionOption;
+use App\Services\Question\QuestionAuthorizationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -36,7 +38,13 @@ class QuestionOptionController extends BaseController
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
-        $option = QuestionOption::create($request->all());
+        $validated = $validator->validated();
+        $question = Question::findOrFail((int) $validated['question_id']);
+        if ($denial = $this->authorizeQuestion($request, $question)) {
+            return $denial;
+        }
+
+        $option = QuestionOption::create($validated);
         return $this->createdResponse(new QuestionOptionResource($option), 'Option created successfully');
     }
 
@@ -70,7 +78,17 @@ class QuestionOptionController extends BaseController
 
         try {
             $option = QuestionOption::findOrFail($id);
-            $option->update($request->all());
+            if ($denial = $this->authorizeQuestion($request, $option->question)) {
+                return $denial;
+            }
+            $validated = $validator->validated();
+            if (isset($validated['question_id'])) {
+                $destinationQuestion = Question::findOrFail((int) $validated['question_id']);
+                if ($denial = $this->authorizeQuestion($request, $destinationQuestion)) {
+                    return $denial;
+                }
+            }
+            $option->update($validated);
             return $this->successResponse(new QuestionOptionResource($option), 'Option updated successfully');
         } catch (\Exception $e) {
             return $this->notFoundResponse('Option not found');
@@ -80,10 +98,13 @@ class QuestionOptionController extends BaseController
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy($id): JsonResponse
+    public function destroy(Request $request, $id): JsonResponse
     {
         try {
             $option = QuestionOption::findOrFail($id);
+            if ($denial = $this->authorizeQuestion($request, $option->question)) {
+                return $denial;
+            }
             $option->delete();
             return $this->noContentResponse('Option deleted successfully');
         } catch (\Exception $e) {
@@ -393,6 +414,20 @@ class QuestionOptionController extends BaseController
     /**
      * Get options with images.
      */
+    private function authorizeQuestion(Request $request, Question $question): ?JsonResponse
+    {
+        $user = $request->user();
+        if (! $user) {
+            return $this->unauthorizedResponse('Authentication required.');
+        }
+
+        if (! app(QuestionAuthorizationService::class)->canManage($user, $question)) {
+            return $this->errorResponse('You are not allowed to manage options for this question.', 403);
+        }
+
+        return null;
+    }
+
     public function getWithImages(Request $request): JsonResponse
     {
         $perPage = min(max((int) $request->query('per_page', 50), 1), 200);
