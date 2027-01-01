@@ -43,6 +43,8 @@ class StudentPerformanceController extends BaseController
                 ->join('questions as q', 'q.id', '=', 'sa.question_id')
                 ->where('ea.user_id', $studentId)
                 ->whereNull('ea.deleted_at')
+                ->whereNull('sa.deleted_at')
+                ->where('ea.status', 'completed')
                 // Skip records are stored for some clients; they are not incorrect answers.
                 ->where(function ($query) {
                     $query->whereNotNull('sa.selected_option_id')
@@ -195,7 +197,7 @@ class StudentPerformanceController extends BaseController
             $weakTopics = array_values(array_filter($byTopic, fn ($row) => $row['total'] >= 5 && $row['accuracy'] < 60));
             $strongTopics = array_values(array_filter($byTopic, fn ($row) => $row['total'] >= 5 && $row['accuracy'] >= 80));
             // Prefer actual per-question timings. If legacy answers have no timing,
-            // estimate the average from completed exam duration / answered questions.
+            // estimate the average from completed exam duration / exam question count.
             $avgTime = $averageTrackedAnswerTime !== null
                 ? (int) round((float) $averageTrackedAnswerTime)
                 : (($completedQuestionCount > 0 && $studySeconds > 0)
