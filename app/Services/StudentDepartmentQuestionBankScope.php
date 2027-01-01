@@ -92,6 +92,32 @@ class StudentDepartmentQuestionBankScope
     }
 
     /**
+     * Questions actually eligible for student practice. This is the shared
+     * denominator used by both the question-bank summary and coverage insight.
+     */
+    public function eligibleForPractice(int $departmentId): Builder
+    {
+        $query = $this->forDepartment($departmentId)
+            ->where('q.approved', true);
+
+        if (Schema::hasColumn('questions', 'question_type')) {
+            $query->where(function ($scope) {
+                $scope->whereNull('q.question_type')
+                    ->orWhereNotIn('q.question_type', ['image', 'view_only', 'view-only']);
+            });
+        }
+
+        if (Schema::hasColumn('questions', 'visualization_type')) {
+            $query->where(function ($scope) {
+                $scope->whereNull('q.visualization_type')
+                    ->orWhereNotIn('q.visualization_type', ['view_only', 'view-only']);
+            });
+        }
+
+        return $query;
+    }
+
+    /**
      * Course attribution for the department question-bank summary. A question
      * is attributed to its approved primary mapping, or first approved place
      * when it has no primary place; legacy questions use q.course_id.
