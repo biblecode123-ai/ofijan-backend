@@ -369,16 +369,17 @@ class ValidAnswersTest extends TestCase
 
 
     /** @test */
-    public function course_mastery_coverage_and_inventory_include_approved_secondary_curriculum_mappings(): void
+    public function course_mastery_coverage_and_inventory_include_department_specific_secondary_mappings(): void
     {
-        $department = Department::factory()->create();
-        $this->student->update(['department_id' => $department->id]);
+        $primaryDepartment = Department::factory()->create();
+        $studentDepartment = Department::factory()->create();
+        $this->student->update(['department_id' => $studentDepartment->id]);
         $primaryCourse = $this->course('Primary curriculum course');
         $secondaryCourse = $this->course('Secondary curriculum course');
 
         DB::table('course_department')->insert([
-            ['course_id' => $primaryCourse, 'department_id' => $department->id, 'created_at' => now(), 'updated_at' => now()],
-            ['course_id' => $secondaryCourse, 'department_id' => $department->id, 'created_at' => now(), 'updated_at' => now()],
+            ['course_id' => $primaryCourse, 'department_id' => $primaryDepartment->id, 'created_at' => now(), 'updated_at' => now()],
+            ['course_id' => $secondaryCourse, 'department_id' => $studentDepartment->id, 'created_at' => now(), 'updated_at' => now()],
         ]);
 
         $chapterId = DB::table('chapters')->insertGetId($this->required('chapters', [
@@ -391,17 +392,39 @@ class ValidAnswersTest extends TestCase
         ]));
 
         $question = $this->question(['course_id' => $primaryCourse]);
+        $departmentExam = Exam::factory()->create([
+            'department_id' => $studentDepartment->id,
+            'is_active' => true,
+        ]);
+        DB::table('exam_questions')->insert($this->required('exam_questions', [
+            'exam_id' => $departmentExam->id,
+            'question_id' => $question->id,
+        ]));
+
         app(QuestionMappingService::class)->add($question, [
-            'department_id' => $department->id,
+            'department_id' => $studentDepartment->id,
             'course_id' => $secondaryCourse,
             'chapter_id' => $chapterId,
             'topic_id' => $topicId,
         ], $this->student->id);
         $this->answer($question, true);
 
-        $mastery = app(StudentMasteryInsightService::class)->studentMastery($this->student->id, $secondaryCourse);
-        $coverage = app(StudentCoverageInsightService::class)->coverageForStudent($this->student->id, $secondaryCourse);
-        $inventory = app(StudentCoverageInsightService::class)->courseInventory($secondaryCourse, (int) $department->id);
+        $mastery = app(StudentMasteryInsightService::class)->studentMastery(
+            $this->student->id,
+            $secondaryCourse,
+            null,
+            null,
+            null,
+            (int) $studentDepartment->id
+        );
+        $coverage = app(StudentCoverageInsightService::class)->coverageForStudent(
+            $this->student->id,
+            $secondaryCourse
+        );
+        $inventory = app(StudentCoverageInsightService::class)->courseInventory(
+            $secondaryCourse,
+            (int) $studentDepartment->id
+        );
 
         $this->assertSame(1, $mastery['answered']);
         $this->assertSame(1, $coverage['available']);
