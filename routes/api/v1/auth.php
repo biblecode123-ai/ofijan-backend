@@ -34,6 +34,8 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword'])
 // ---------- GOOGLE OAUTH ----------
 Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
+Route::post('/auth/google/exchange', [GoogleAuthController::class, 'exchangeWebCode'])
+    ->middleware('throttle:5,1');
 Route::post('/auth/google/mobile', [GoogleAuthController::class, 'handleGoogleMobile'])
     ->middleware('throttle:5,1');
 
