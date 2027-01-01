@@ -559,4 +559,57 @@ class ValidAnswersTest extends TestCase
         $this->assertSame([], $response->json('data.by_topic'));
     }
 
+
+    /** @test */
+    public function department_question_hierarchy_counts_a_question_once_at_each_level_with_multiple_topic_mappings(): void
+    {
+        $department = Department::factory()->create();
+        $this->student->update(['department_id' => $department->id]);
+        $courseId = $this->course('Multiple topic mapping course');
+        DB::table('course_department')->insert([
+            'course_id' => $courseId,
+            'department_id' => $department->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $chapterId = DB::table('chapters')->insertGetId($this->required('chapters', [
+            'course_id' => $courseId,
+            'name' => 'Shared chapter',
+        ]));
+        $primaryTopicId = DB::table('topics')->insertGetId($this->required('topics', [
+            'chapter_id' => $chapterId,
+            'topic_name' => 'Primary topic',
+        ]));
+        $secondaryTopicId = DB::table('topics')->insertGetId($this->required('topics', [
+            'chapter_id' => $chapterId,
+            'topic_name' => 'Secondary topic',
+        ]));
+
+        $question = $this->question([
+            'course_id' => $courseId,
+            'chapter_id' => $chapterId,
+            'topic_id' => $primaryTopicId,
+        ]);
+        app(QuestionMappingService::class)->add($question, [
+            'department_id' => $department->id,
+            'course_id' => $courseId,
+            'chapter_id' => $chapterId,
+            'topic_id' => $secondaryTopicId,
+        ], $this->student->id);
+
+        $bank = $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/performance/question-bank')
+            ->assertOk();
+
+        $bank->assertJsonPath('data.total', 1);
+        $bank->assertJsonPath('data.by_course.0.total', 1);
+        $bank->assertJsonPath('data.by_course.0.chapters.0.count', 1);
+        $this->assertCount(2, $bank->json('data.by_course.0.chapters.0.topics'));
+        $this->assertSame(
+            [1, 1],
+            collect($bank->json('data.by_course.0.chapters.0.topics'))->pluck('count')->sort()->values()->all()
+        );
+    }
+
 }
