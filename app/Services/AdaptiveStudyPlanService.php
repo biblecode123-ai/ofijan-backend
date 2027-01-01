@@ -745,7 +745,7 @@ class AdaptiveStudyPlanService
                 $hasOpenRevision = $plan->tasks()
                     ->where('study_plan_target_id', $target->id)
                     ->where('task_type', 'revision')
-                    ->whereIn('status', ['pending', 'in_progress', 'missed'])
+                    ->whereIn('status', ['pending', 'in_progress', 'missed', 'unscheduled'])
                     ->exists();
 
                 if ($hasOpenRevision) {
@@ -834,7 +834,7 @@ class AdaptiveStudyPlanService
             }
 
             $tasks = $plan->tasks()
-                ->whereIn('status', ['pending', 'in_progress', 'missed'])
+                ->whereIn('status', ['pending', 'in_progress', 'missed', 'unscheduled'])
                 ->with(['target.topic.chapter', 'target.subTopic.topic.chapter'])
                 ->get();
 
@@ -941,8 +941,16 @@ class AdaptiveStudyPlanService
             $unplacedCollection = $orderedTasks->slice($scheduledTasks->count())->values();
             $unplacedTasks = $unplacedCollection->count();
             foreach ($unplacedCollection as $task) {
-                $task->status = 'missed';
-                $task->save();
+                // A task that was not given a future slot is not a missed
+                // session. Preserve genuine missed history, but mark other
+                // unplaced work separately and clear its stale calendar slot.
+                if ($task->status !== 'missed') {
+                    $task->status = 'unscheduled';
+                    $task->scheduled_date = null;
+                    $task->start_time = null;
+                    $task->end_time = null;
+                    $task->save();
+                }
             }
             $rescheduled = 0;
             $slotCursor = 0;
@@ -975,8 +983,13 @@ class AdaptiveStudyPlanService
                 }
 
                 if ($slot === null) {
-                    $task->status = 'missed';
-                    $task->save();
+                    if ($task->status !== 'missed') {
+                        $task->status = 'unscheduled';
+                        $task->scheduled_date = null;
+                        $task->start_time = null;
+                        $task->end_time = null;
+                        $task->save();
+                    }
                     $unplacedTasks++;
                     continue;
                 }
