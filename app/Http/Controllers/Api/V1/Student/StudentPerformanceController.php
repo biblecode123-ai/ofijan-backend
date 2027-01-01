@@ -43,8 +43,20 @@ class StudentPerformanceController extends BaseController
             $topicIdExpression = $departmentId
                 ? $this->departmentScope->curriculumColumnExpression('topic_id')
                 : 'q.topic_id';
-            $departmentQuestionIds = $departmentId
-                ? $this->departmentScope->forDepartment($departmentId)->select('q.id')
+            $departmentScopeQuery = $departmentId
+                ? $this->departmentScope->forDepartment($departmentId)
+                : null;
+            $departmentQuestionIds = $departmentScopeQuery
+                ? (clone $departmentScopeQuery)->select('q.id')
+                : null;
+            $departmentLocations = $departmentScopeQuery && Schema::hasTable('question_curriculum_mappings')
+                ? (clone $departmentScopeQuery)->select([
+                    'q.id as question_id',
+                    'department_mapping.course_id',
+                    'department_mapping.chapter_id',
+                    'department_mapping.topic_id',
+                    'department_mapping.sub_topic_id',
+                ])
                 : null;
 
             $timeColumn = Schema::hasColumn('student_answers', 'time_taken_seconds')
@@ -131,6 +143,9 @@ class StudentPerformanceController extends BaseController
 
             $courseRows = (clone $answers)
                 ->when($departmentQuestionIds !== null, fn ($query) => $query->whereIn('sa.question_id', $departmentQuestionIds))
+                ->when($departmentLocations !== null, fn ($query) => $query->leftJoinSub($departmentLocations, 'department_mapping', function ($join) {
+                    $join->on('department_mapping.question_id', '=', 'sa.question_id');
+                }))
                 ->leftJoin('courses as c', function ($join) use ($courseIdExpression) {
                     $join->on('c.id', '=', DB::raw($courseIdExpression));
                 })
@@ -158,6 +173,9 @@ class StudentPerformanceController extends BaseController
 
             $topicRows = (clone $answers)
                 ->when($departmentQuestionIds !== null, fn ($query) => $query->whereIn('sa.question_id', $departmentQuestionIds))
+                ->when($departmentLocations !== null, fn ($query) => $query->leftJoinSub($departmentLocations, 'department_mapping', function ($join) {
+                    $join->on('department_mapping.question_id', '=', 'sa.question_id');
+                }))
                 ->leftJoin('topics as t', 't.id', '=', DB::raw($topicIdExpression))
                 ->leftJoin('courses as c', 'c.id', '=', DB::raw($courseIdExpression))
                 ->selectRaw($courseIdExpression . " as course_id, " . $topicIdExpression . " as topic_id, COALESCE(c.name, 'Unmapped course') as course_name, COALESCE(t.topic_name, 'Unmapped topic') as topic_name, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
