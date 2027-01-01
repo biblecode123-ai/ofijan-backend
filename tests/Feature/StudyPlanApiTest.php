@@ -651,6 +651,30 @@ class StudyPlanApiTest extends TestCase
             ]);
         }
 
+        $ambiguousQuestionId = DB::table('questions')->insertGetId([
+            'topic_id' => $topicId,
+            'question_text' => 'An approved question with ambiguous correct answers',
+            'question_type' => 'multiple_choice',
+            'created_by' => $this->student->id,
+            'approved' => true,
+            'points' => 1,
+            'order_number' => 3,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        foreach ([
+            ['option_text' => 'First correct', 'is_correct' => true],
+            ['option_text' => 'Second correct', 'is_correct' => true],
+        ] as $option) {
+            DB::table('question_options')->insert([
+                'question_id' => $ambiguousQuestionId,
+                'option_text' => $option['option_text'],
+                'is_correct' => $option['is_correct'],
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
         $this->actingAs($this->student, 'sanctum')
             ->getJson('/api/v1/study-plan-tasks/'.$task->id.'/materials')
             ->assertOk()
