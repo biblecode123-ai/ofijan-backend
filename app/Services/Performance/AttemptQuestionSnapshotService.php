@@ -41,6 +41,26 @@ class AttemptQuestionSnapshotService
         }
         $questions = $questionQuery->get()->keyBy('id');
 
+        // A diagnostic question may be linked to the blueprint course by
+        // an approved secondary curriculum mapping while questions.course_id
+        // still points elsewhere (or is null). Freeze the exact course that
+        // this student's diagnostic measured.
+        $diagnosticPlaces = [];
+        if ($attempt->source === 'diagnostic') {
+            $coverage = $attempt->diagnostic_course_coverage;
+            foreach (($coverage['courses'] ?? []) as $courseCoverage) {
+                $questionId = (int) ($courseCoverage['question_id'] ?? 0);
+                if ($questionId > 0 && ($courseCoverage['status'] ?? null) === 'tested') {
+                    $diagnosticPlaces[$questionId] = [
+                        'course_id' => (int) ($courseCoverage['course_id'] ?? 0) ?: null,
+                        'chapter_id' => isset($courseCoverage['chapter_id']) ? (int) $courseCoverage['chapter_id'] : null,
+                        'topic_id' => isset($courseCoverage['topic_id']) ? (int) $courseCoverage['topic_id'] : null,
+                        'sub_topic_id' => isset($courseCoverage['sub_topic_id']) ? (int) $courseCoverage['sub_topic_id'] : null,
+                    ];
+                }
+            }
+        }
+
         $revisionIds = $questions->pluck('current_revision_id')->filter()->unique()->values();
         $revisions = $revisionIds->isEmpty()
             ? collect()
@@ -66,16 +86,18 @@ class AttemptQuestionSnapshotService
                 : [];
             $contentSnapshot = $revisionSnapshot ?: $revisionService->snapshot($question);
 
+            $diagnosticPlace = $diagnosticPlaces[$questionId] ?? [];
+
             $rows[] = [
                 'attempt_id' => (int) $attempt->id,
                 'question_id' => $questionId,
                 'question_revision_id' => $revisionId,
                 'question_order' => $pivot->order_number !== null ? (int) $pivot->order_number : null,
                 'points' => max(1, (int) ($pivot->points ?? $question->points ?? 1)),
-                'course_id' => $curriculum['course_id'] ?? $question->course_id,
-                'chapter_id' => $curriculum['chapter_id'] ?? $question->chapter_id,
-                'topic_id' => $curriculum['topic_id'] ?? $question->topic_id,
-                'sub_topic_id' => $curriculum['sub_topic_id'] ?? $question->sub_topic_id,
+                'course_id' => $diagnosticPlace['course_id'] ?? ($curriculum['course_id'] ?? $question->course_id),
+                'chapter_id' => $diagnosticPlace['chapter_id'] ?? ($curriculum['chapter_id'] ?? $question->chapter_id),
+                'topic_id' => $diagnosticPlace['topic_id'] ?? ($curriculum['topic_id'] ?? $question->topic_id),
+                'sub_topic_id' => $diagnosticPlace['sub_topic_id'] ?? ($curriculum['sub_topic_id'] ?? $question->sub_topic_id),
                 'bloom_level' => $revisionSnapshot['bloom_level'] ?? $question->bloom_level,
                 'difficulty' => $this->difficultyAtAttempt($revisionSnapshot, $question, $hasQuestionStats),
                 'snapshot_source' => $revision ? 'question_revision' : 'at_attempt_start',
