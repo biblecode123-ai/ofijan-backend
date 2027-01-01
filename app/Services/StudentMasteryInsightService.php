@@ -17,10 +17,12 @@ use Illuminate\Support\Facades\Config;
 class StudentMasteryInsightService
 {
     /** @var array<int, Collection> latest answers, kept while one request or job runs */
-    private array $latest = [];
+    private array $latest = [];\n    /** @var array<int, array<int, array<int, array>>> */\n    private array $locations = [];
 
-    public function __construct(private readonly ValidAnswers $answers)
-    {
+    public function __construct(
+        private readonly ValidAnswers $answers,
+        private readonly QuestionMappingService $questionMappings
+    ) {
     }
 
     /**
@@ -82,14 +84,31 @@ class StudentMasteryInsightService
     public function studentMastery(int $studentId, ?int $courseId = null, ?int $chapterId = null, ?int $topicId = null, ?int $subtopicId = null): array
     {
         $latest = $this->latestAnswersForStudent($studentId);
-        $filter = function ($r) use ($courseId, $chapterId, $topicId, $subtopicId) {
-            if ($courseId !== null && (int) $r['course_id'] !== (int) $courseId) return false;
-            if ($chapterId !== null && (int) $r['chapter_id'] !== (int) $chapterId) return false;
-            if ($topicId !== null && (int) $r['topic_id'] !== (int) $topicId) return false;
-            if ($subtopicId !== null && (int) $r['sub_topic_id'] !== (int) $subtopicId) return false;
-            return true;
-        };
         $hasFilter = $courseId !== null || $chapterId !== null || $topicId !== null || $subtopicId !== null;
-        return $this->aggregate($latest, $hasFilter ? $filter : null);
+        if (!$hasFilter) {
+            return $this->aggregate($latest);
+        }
+
+        // Questions may have approved secondary curriculum locations. Filtering
+        // the answer's legacy questions.course_id/topic_id columns alone drops
+        // valid evidence for those courses/topics. Load every approved location
+        // once per student and match all requested dimensions on the same place.
+        if (!array_key_exists($studentId, $this->locations)) {
+            $questionIds = $latest->pluck('question_id')->map(fn ($id) => (int) $id)->unique()->values()->all();
+            $this->locations[$studentId] = $this->questionMappings->locationsForQuestions($questionIds);
+        }
+        $locations = $this->locations[$studentId];
+        $filter = function ($answer) use ($locations, $courseId, $chapterId, $topicId, $subtopicId) {
+            foreach ($locations[(int) $answer['question_id']] ?? [] as $location) {
+                if ($courseId !== null && (int) ($location['course_id'] ?? 0) !== $courseId) continue;
+                if ($chapterId !== null && (int) ($location['chapter_id'] ?? 0) !== $chapterId) continue;
+                if ($topicId !== null && (int) ($location['topic_id'] ?? 0) !== $topicId) continue;
+                if ($subtopicId !== null && (int) ($location['sub_topic_id'] ?? 0) !== $subtopicId) continue;
+                return true;
+            }
+            return false;
+        };
+
+        return $this->aggregate($latest, $filter);
     }
 }
