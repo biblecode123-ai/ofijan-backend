@@ -432,7 +432,7 @@ class AuthFlowsTest extends TestCase
 
     public function test_telegram_unlink_allowed_when_password_login_exists(): void
     {
-        $user = User::factory()->create(); // has a password -> another method exists
+        $user = User::factory()->create(['password_set_at' => now()]); // a user-chosen password is a recovery method
         TelegramAccount::create([
             'user_id' => $user->id,
             'telegram_user_id' => '777888999',
