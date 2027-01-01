@@ -19,4 +19,6 @@ Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
 
     Route::get('/admin/settings', [SettingsController::class, 'getSettings']);
     Route::put('/admin/settings', [SettingsController::class, 'updateSettings']);
+    Route::get('/admin/diagnostic-settings', [SettingsController::class, 'getDiagnosticSettings']);
+    Route::put('/admin/diagnostic-settings', [SettingsController::class, 'updateDiagnosticSettings']);
 });

@@ -59,9 +59,13 @@ class BlueprintDiagnosticController extends Controller
                 ->first()
             : null;
 
+        $status = ! $attempt
+            ? ($this->diagnostics->settings()['enabled'] ? 'not_started' : 'disabled')
+            : (in_array($attempt->status, ['started', 'in_progress'], true) ? 'in_progress' : 'completed');
+
         return response()->json([
             'success' => true,
-            'status' => ! $attempt ? 'not_started' : (in_array($attempt->status, ['started', 'in_progress'], true) ? 'in_progress' : 'completed'),
+            'status' => $status,
             'attempt_id' => $attempt?->id,
             'coverage' => $attempt?->diagnostic_course_coverage,
         ]);
@@ -83,7 +87,6 @@ class BlueprintDiagnosticController extends Controller
         }
 
         try {
-            $courses = $this->diagnostics->blueprintCourses((int) $user->department_id);
             $exam = $this->diagnostics->getOrCreatePrivateExam($user);
             $existing = ExamAttempt::query()
                 ->where('user_id', $user->id)
@@ -109,6 +112,10 @@ class BlueprintDiagnosticController extends Controller
                 ], 409);
             }
 
+            // Existing attempts remain resumable even if an administrator
+            // temporarily disables new diagnostics or edits the blueprint.
+            $this->diagnostics->assertEnabled();
+            $courses = $this->diagnostics->blueprintCourses((int) $user->department_id);
             $selection = $this->diagnostics->selectQuestions($courses);
             $selected = $selection['questions'];
 
@@ -160,6 +167,7 @@ class BlueprintDiagnosticController extends Controller
                     'mode' => 'study',
                     'source' => 'diagnostic',
                     'start_time' => now(),
+                    'expires_at' => now()->addYear(),
                     'status' => 'started',
                     'attempt_status' => 'active',
                     'total_questions' => count($selectedIds),
@@ -232,10 +240,11 @@ class BlueprintDiagnosticController extends Controller
             ->get(['question_id', 'selected_option_id', 'selected_option', 'answer_text', 'version'])
             ->keyBy('question_id');
 
-        $courseIds = $snapshots->pluck('course_id')->filter()->map(fn ($id) => (int) $id)->unique();
-        $courseNames = Course::query()->whereIn('id', $courseIds)->pluck('name', 'id');
+        $courseNamesByQuestion = collect($attempt->diagnostic_course_coverage['courses'] ?? [])
+            ->filter(fn ($course) => ($course['status'] ?? null) === 'tested' && ! empty($course['question_id']))
+            ->mapWithKeys(fn ($course) => [(int) $course['question_id'] => $course['course_name'] ?? null]);
 
-        $items = $snapshots->map(function ($snapshot) use ($questions, $answers, $courseNames) {
+        $items = $snapshots->map(function ($snapshot) use ($questions, $answers, $courseNamesByQuestion) {
             $question = $questions->get((int) $snapshot->question_id);
             if (! $question) {
                 return null;
@@ -273,8 +282,8 @@ class BlueprintDiagnosticController extends Controller
                 'question_text' => $content['question_text'] ?? $question->question_text,
                 'question_type' => $content['question_type'] ?? $question->question_type,
                 'points' => (int) $snapshot->points,
-                'course_id' => $courseId,
-                'course_name' => $courseNames->get($courseId) ?? $question->course?->name,
+                'course_id' => (int) ($snapshot->course_id ?? $question->course_id),
+                'course_name' => $courseNamesByQuestion->get((int) $snapshot->question_id) ?: $question->course?->name,
                 'difficulty' => $snapshot->difficulty,
                 'bloom_level' => $snapshot->bloom_level,
                 'question_image' => $content['question_image'] ?? $question->question_image,
@@ -284,7 +293,7 @@ class BlueprintDiagnosticController extends Controller
                     'selected_option_id' => $answer->selected_option_id,
                     'selected_option' => $answer->selected_option,
                     'answer_text' => $answer->answer_text,
-                    'version' => (int) $answer->version,
+                    'version' => (int) ($answer->version ?? 1),
                 ] : null,
             ];
         })->filter()->values();
