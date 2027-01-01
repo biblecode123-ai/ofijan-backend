@@ -35,6 +35,12 @@ on:
       - "tests/Feature/StudyPlanTaskGeneratorTest.php"
       - ".github/workflows/study-coach-tests.yml"
       - "routes/api/legacy.php"
+      - "routes/api/v1/common.php"
+      - "routes/api/v1/market-intelligence.php"
+      - "routes/api/v1/visualization.php"
+      - "app/Http/Controllers/StudySessionController.php"
+      - "tests/Feature/StudySessionApiTest.php"
+      - "tests/Feature/CriticalRouteAuthorizationTest.php"
       - "database/migrations/2026_12_25_000002_add_soft_deletes_to_teacher_students_table.php"
       - "routes/api/v1/auth.php"
       - "app/Http/Controllers/ExamAttemptController.php"
@@ -85,6 +91,12 @@ on:
       - "tests/Feature/StudyPlanTaskGeneratorTest.php"
       - ".github/workflows/study-coach-tests.yml"
       - "routes/api/legacy.php"
+      - "routes/api/v1/common.php"
+      - "routes/api/v1/market-intelligence.php"
+      - "routes/api/v1/visualization.php"
+      - "app/Http/Controllers/StudySessionController.php"
+      - "tests/Feature/StudySessionApiTest.php"
+      - "tests/Feature/CriticalRouteAuthorizationTest.php"
       - "database/migrations/2026_12_25_000002_add_soft_deletes_to_teacher_students_table.php"
       - "routes/api/v1/auth.php"
       - "app/Http/Controllers/ExamAttemptController.php"
@@ -186,6 +198,9 @@ jobs:
           php -l tests/Feature/StudyQuizApiTest.php
           php -l tests/Feature/StudyPlanTaskGeneratorTest.php
           php -l routes/api/legacy.php
+          php -l app/Http/Controllers/StudySessionController.php
+          php -l tests/Feature/StudySessionApiTest.php
+          php -l tests/Feature/CriticalRouteAuthorizationTest.php
           php -l database/migrations/2026_12_25_000002_add_soft_deletes_to_teacher_students_table.php
           php -l routes/api/v1/auth.php
           php -l app/Http/Controllers/ExamAttemptController.php
@@ -213,4 +228,6 @@ jobs:
             tests/Feature/LegacyAdminStudentDataAuthorizationTest.php \
             tests/Feature/ExamAttemptDepartmentAuthorizationTest.php \
             tests/Feature/StudentActivityLogOwnershipTest.php \
-            tests/Feature/TeacherResultsAssignmentAuthorizationTest.php
+            tests/Feature/TeacherResultsAssignmentAuthorizationTest.php \
+            tests/Feature/StudySessionApiTest.php \
+            tests/Feature/CriticalRouteAuthorizationTest.php
