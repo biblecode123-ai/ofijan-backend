@@ -19,10 +19,14 @@ use Illuminate\Support\Facades\Schema;
 class StudentCoverageInsightService
 {
     protected StudentMasteryInsightService $mastery;
+    protected StudentDepartmentQuestionBankScope $departmentScope;
 
-    public function __construct(StudentMasteryInsightService $mastery)
-    {
+    public function __construct(
+        StudentMasteryInsightService $mastery,
+        StudentDepartmentQuestionBankScope $departmentScope
+    ) {
         $this->mastery = $mastery;
+        $this->departmentScope = $departmentScope;
     }
 
     /**
@@ -39,7 +43,7 @@ class StudentCoverageInsightService
         ?int $topicId = null,
         ?int $subtopicId = null
     ): Collection {
-        $query = DB::table('questions as q')
+        $query = $this->departmentScope->forDepartment($departmentId)
             ->where('q.approved', true);
 
         // Question does not use Eloquent SoftDeletes, so this must be explicit.
@@ -61,63 +65,8 @@ class StudentCoverageInsightService
             });
         }
 
-        // A student's question bank is department-scoped. A course may be
-        // shared by departments, and questions may also belong through an
-        // approved secondary mapping or a department exam.
-        $query->where(function ($scope) use ($departmentId) {
-            $hasDepartmentSource = false;
-
-            if (Schema::hasTable('course_department')) {
-                $scope->whereIn('q.course_id', function ($sub) use ($departmentId) {
-                    $sub->select('course_id')
-                        ->from('course_department')
-                        ->where('department_id', $departmentId);
-                });
-                $hasDepartmentSource = true;
-            }
-
-            if (Schema::hasTable('question_curriculum_mappings')) {
-                $scope->orWhereIn('q.id', function ($sub) use ($departmentId) {
-                    $sub->select('m.question_id')
-                        ->from('question_curriculum_mappings as m')
-                        ->where('m.status', 'approved')
-                        ->where(function ($mappingScope) use ($departmentId) {
-                            $mappingScope->where('m.department_id', $departmentId);
-                            if (Schema::hasTable('course_department')) {
-                                $mappingScope->orWhereIn('m.course_id', function ($courses) use ($departmentId) {
-                                    $courses->select('course_id')
-                                        ->from('course_department')
-                                        ->where('department_id', $departmentId);
-                                });
-                            }
-                        });
-                    if (Schema::hasColumn('question_curriculum_mappings', 'deleted_at')) {
-                        $sub->whereNull('m.deleted_at');
-                    }
-                });
-                $hasDepartmentSource = true;
-            }
-
-            if (Schema::hasTable('exam_questions') && Schema::hasTable('exams')) {
-                $scope->orWhereIn('q.id', function ($sub) use ($departmentId) {
-                    $sub->select('eq.question_id')
-                        ->from('exam_questions as eq')
-                        ->join('exams as e', 'e.id', '=', 'eq.exam_id')
-                        ->where('e.department_id', $departmentId);
-                    if (Schema::hasColumn('exams', 'deleted_at')) {
-                        $sub->whereNull('e.deleted_at');
-                    }
-                });
-                $hasDepartmentSource = true;
-            }
-
-            // Never fall back to the entire bank if department relationships
-            // are unavailable. An empty result is safer than cross-department data.
-            if (! $hasDepartmentSource) {
-                $scope->whereRaw('1 = 0');
-            }
-        });
-
+        // Department membership is shared with StudentQuestionBankController.
+        // Only the eligibility filters and optional curriculum filters are added here.
         $this->applyCurriculumFilter($query, 'course_id', $courseId);
         $this->applyCurriculumFilter($query, 'chapter_id', $chapterId);
         $this->applyCurriculumFilter($query, 'topic_id', $topicId);
