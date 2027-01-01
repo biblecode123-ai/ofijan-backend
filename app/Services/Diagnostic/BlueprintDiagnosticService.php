@@ -110,7 +110,7 @@ class BlueprintDiagnosticService
         $coverage = [];
 
         foreach ($courses as $course) {
-            $candidates = Question::query()
+            $question = Question::query()
                 ->where('approved', true)
                 ->where('course_id', $course->id)
                 ->whereNull('deleted_at')
@@ -122,16 +122,16 @@ class BlueprintDiagnosticService
                 ->having('options_count', '=', 4)
                 ->having('correct_options_count', '=', 1)
                 ->inRandomOrder()
-                ->get(['id', 'course_id', 'difficulty', 'bloom_level', 'points']);
+                ->first(['id', 'course_id', 'difficulty', 'bloom_level', 'points']);
 
             $coverage[] = [
                 'course_id' => (int) $course->id,
                 'course_name' => $course->name,
-                'status' => $candidates->isEmpty() ? 'not_tested' : 'tested',
+                'status' => $question ? 'tested' : 'not_tested',
             ];
 
-            if ($candidates->isNotEmpty()) {
-                $selected[] = $candidates->first();
+            if ($question) {
+                $selected[] = $question;
             }
         }
 
