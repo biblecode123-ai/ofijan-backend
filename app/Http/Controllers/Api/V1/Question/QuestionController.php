@@ -1166,7 +1166,27 @@ class QuestionController extends BaseController
         try {
             $question = Question::findOrFail($id);
             $question->update(['approved' => true]);
-            return $this->successResponse(new QuestionResource($question), 'Question approved successfully');
+
+            $revisionService = app(\App\Services\Question\QuestionRevisionService::class);
+            if ($revisionService->available()) {
+                $proposed = QuestionRevision::where('question_id', $question->id)
+                    ->where('status', QuestionRevision::STATUS_PROPOSED)
+                    ->orderByDesc('revision_number')
+                    ->get();
+
+                $latestProposal = $proposed->first();
+                foreach ($proposed->skip(1) as $olderProposal) {
+                    $revisionService->closeProposed($olderProposal, QuestionRevision::STATUS_REJECTED, (int) $request->user()->id);
+                }
+
+                if ($latestProposal) {
+                    $revisionService->markProposedApproved($latestProposal, $question, (int) $request->user()->id);
+                } else {
+                    $revisionService->recordApproved($question, 'manual', (int) $request->user()->id, 'Approved by staff');
+                }
+            }
+
+            return $this->successResponse(new QuestionResource($question->fresh()), 'Question approved successfully');
         } catch (\Exception $e) {
             return $this->notFoundResponse('Question not found');
         }
@@ -1183,7 +1203,19 @@ class QuestionController extends BaseController
         try {
             $question = Question::findOrFail($id);
             $question->update(['approved' => false]);
-            return $this->successResponse(new QuestionResource($question), 'Question rejected successfully');
+
+            $revisionService = app(\App\Services\Question\QuestionRevisionService::class);
+            if ($revisionService->available()) {
+                $proposed = QuestionRevision::where('question_id', $question->id)
+                    ->where('status', QuestionRevision::STATUS_PROPOSED)
+                    ->get();
+
+                foreach ($proposed as $proposal) {
+                    $revisionService->closeProposed($proposal, QuestionRevision::STATUS_REJECTED, (int) $request->user()->id);
+                }
+            }
+
+            return $this->successResponse(new QuestionResource($question->fresh()), 'Question rejected successfully');
         } catch (\Exception $e) {
             return $this->notFoundResponse('Question not found');
         }
