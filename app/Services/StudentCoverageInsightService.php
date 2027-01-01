@@ -259,21 +259,21 @@ class StudentCoverageInsightService
         if ($departmentId !== null) {
             $courses->whereHas('departments', fn ($q) => $q->where('departments.id', $departmentId));
         }
-        if (Schema::hasColumn('courses', 'deleted_at')) {
+        if ($courseHasDeletedAt) {
             $courses->whereNull('deleted_at');
         }
 
         $out = [];
         foreach ($courses->get() as $course) {
-            $courseQuestionScope = function ($query) use ($course) {
+            $courseQuestionScope = function ($query) use ($course, $hasMappings, $mappingHasDeletedAt) {
                 $query->where('q.course_id', $course->id);
-                if (Schema::hasTable('question_curriculum_mappings')) {
-                    $query->orWhereIn('q.id', function ($sub) use ($course) {
+                if ($hasMappings) {
+                    $query->orWhereIn('q.id', function ($sub) use ($course, $mappingHasDeletedAt) {
                         $sub->select('question_id')
                             ->from('question_curriculum_mappings')
                             ->where('course_id', $course->id)
                             ->where('status', 'approved');
-                        if (Schema::hasColumn('question_curriculum_mappings', 'deleted_at')) {
+                        if ($mappingHasDeletedAt) {
                             $sub->whereNull('deleted_at');
                         }
                     });
@@ -283,15 +283,15 @@ class StudentCoverageInsightService
             $publishedQuery = DB::table('questions as q')
                 ->where('q.approved', true)
                 ->where($courseQuestionScope);
-            if (Schema::hasColumn('questions', 'deleted_at')) {
+            if ($questionHasDeletedAt) {
                 $publishedQuery->whereNull('q.deleted_at');
             }
-            if (Schema::hasColumn('questions', 'question_type')) {
+            if ($questionHasType) {
                 $publishedQuery->where(function ($q) {
                     $q->whereNull('q.question_type')->orWhereNotIn('q.question_type', ['image', 'view_only', 'view-only']);
                 });
             }
-            if (Schema::hasColumn('questions', 'visualization_type')) {
+            if ($questionHasVisualization) {
                 $publishedQuery->where(function ($q) {
                     $q->whereNull('q.visualization_type')->orWhereNotIn('q.visualization_type', ['view_only', 'view-only']);
                 });
@@ -319,10 +319,10 @@ class StudentCoverageInsightService
 
             $affected = [];
             foreach ($topicIds as $topicId) {
-                $topicQuestionScope = function ($query) use ($course, $topicId) {
+                $topicQuestionScope = function ($query) use ($course, $topicId, $hasMappings, $mappingHasDeletedAt) {
                     $query->where('q.course_id', $course->id)->where('q.topic_id', $topicId);
                     if (Schema::hasTable('question_curriculum_mappings')) {
-                        $query->orWhereIn('q.id', function ($sub) use ($course, $topicId) {
+                        $query->orWhereIn('q.id', function ($sub) use ($course, $topicId, $mappingHasDeletedAt) {
                             $sub->select('question_id')
                                 ->from('question_curriculum_mappings')
                                 ->where('course_id', $course->id)
