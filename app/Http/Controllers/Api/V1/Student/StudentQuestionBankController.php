@@ -111,27 +111,79 @@ class StudentQuestionBankController extends BaseController
                 ->orderBy('name')
                 ->get();
 
+            // Group by the underlying columns, then normalize labels in PHP.
+            // MySQL ONLY_FULL_GROUP_BY can reject SELECT expressions that wrap
+            // grouped columns (for example TRIM/COALESCE), even when the same
+            // expression appears in GROUP BY.
             $difficultyRows = (clone $questions)
-                ->selectRaw("COALESCE(NULLIF(TRIM(q.difficulty), ''), 'Unassigned') as name, COUNT(DISTINCT q.id) as total")
-                ->groupBy(DB::raw("COALESCE(NULLIF(TRIM(q.difficulty), ''), 'Unassigned')"))
-                ->orderBy('name')
-                ->get();
+                ->selectRaw("q.difficulty as raw_name, COUNT(DISTINCT q.id) as total")
+                ->groupBy('q.difficulty')
+                ->get()
+                ->groupBy(function ($row) {
+                    $name = trim((string) $row->raw_name);
+                    return $name !== '' ? $name : 'Unassigned';
+                })
+                ->map(fn ($rows, $name) => (object) [
+                    'name' => $name,
+                    'total' => (int) $rows->sum('total'),
+                ])
+                ->sortBy('name')
+                ->values();
 
             $bloomRows = (clone $questions)
-                ->selectRaw("COALESCE(NULLIF(TRIM(q.bloom_level), ''), 'Unassigned') as name, COUNT(DISTINCT q.id) as total")
-                ->groupBy(DB::raw("COALESCE(NULLIF(TRIM(q.bloom_level), ''), 'Unassigned')"))
-                ->orderBy('name')
-                ->get();
+                ->selectRaw("q.bloom_level as raw_name, COUNT(DISTINCT q.id) as total")
+                ->groupBy('q.bloom_level')
+                ->get()
+                ->groupBy(function ($row) {
+                    $name = trim((string) $row->raw_name);
+                    return $name !== '' ? $name : 'Unassigned';
+                })
+                ->map(fn ($rows, $name) => (object) [
+                    'name' => $name,
+                    'total' => (int) $rows->sum('total'),
+                ])
+                ->sortBy('name')
+                ->values();
 
             $courseDifficultyRows = (clone $questions)
-                ->selectRaw($courseIdExpression . " as course_id, COALESCE(NULLIF(TRIM(q.difficulty), ''), 'Unassigned') as name, COUNT(DISTINCT q.id) as total")
-                ->groupBy(DB::raw($courseIdExpression), DB::raw("COALESCE(NULLIF(TRIM(q.difficulty), ''), 'Unassigned')"))
-                ->get();
+                ->selectRaw($courseIdExpression . ' as course_id, q.difficulty as raw_name, COUNT(DISTINCT q.id) as total')
+                ->groupBy(DB::raw($courseIdExpression), 'q.difficulty')
+                ->get()
+                ->groupBy(function ($row) {
+                    $name = trim((string) $row->raw_name);
+                    $courseId = $row->course_id === null ? 'null' : (string) $row->course_id;
+                    return $courseId . '|' . ($name !== '' ? $name : 'Unassigned');
+                })
+                ->map(function ($rows) {
+                    $first = $rows->first();
+                    $name = trim((string) $first->raw_name);
+                    return (object) [
+                        'course_id' => $first->course_id,
+                        'name' => $name !== '' ? $name : 'Unassigned',
+                        'total' => (int) $rows->sum('total'),
+                    ];
+                })
+                ->values();
 
             $courseBloomRows = (clone $questions)
-                ->selectRaw($courseIdExpression . " as course_id, COALESCE(NULLIF(TRIM(q.bloom_level), ''), 'Unassigned') as name, COUNT(DISTINCT q.id) as total")
-                ->groupBy(DB::raw($courseIdExpression), DB::raw("COALESCE(NULLIF(TRIM(q.bloom_level), ''), 'Unassigned')"))
-                ->get();
+                ->selectRaw($courseIdExpression . ' as course_id, q.bloom_level as raw_name, COUNT(DISTINCT q.id) as total')
+                ->groupBy(DB::raw($courseIdExpression), 'q.bloom_level')
+                ->get()
+                ->groupBy(function ($row) {
+                    $name = trim((string) $row->raw_name);
+                    $courseId = $row->course_id === null ? 'null' : (string) $row->course_id;
+                    return $courseId . '|' . ($name !== '' ? $name : 'Unassigned');
+                })
+                ->map(function ($rows) {
+                    $first = $rows->first();
+                    $name = trim((string) $first->raw_name);
+                    return (object) [
+                        'course_id' => $first->course_id,
+                        'name' => $name !== '' ? $name : 'Unassigned',
+                        'total' => (int) $rows->sum('total'),
+                    ];
+                })
+                ->values();
 
             $byCourse = $courseRows->map(function ($course) use ($courseDifficultyRows, $courseBloomRows) {
                 $courseId = $course->course_id === null ? null : (int) $course->course_id;
