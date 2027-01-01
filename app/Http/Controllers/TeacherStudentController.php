@@ -228,10 +228,23 @@ class TeacherStudentController extends Controller
      */
     private function createStudentIfNotExists($name, $email, $password, $phone, $teacherId)
     {
-        $existingUser = User::where('email', $email)->first();
+        $teacher = User::find($teacherId);
+        if (! $teacher || ! $teacher->department_id) {
+            return ['created' => false, 'reason' => 'Teacher must be assigned a department by an administrator'];
+        }
 
+        $existingUser = User::where('email', $email)->first();
         if ($existingUser) {
-            // If user exists and is already linked to this teacher
+            $existingUser->loadMissing('role');
+
+            if ($existingUser->role?->slug !== 'student' || ! $existingUser->is_active) {
+                return ['created' => false, 'reason' => 'Email does not belong to an active student account'];
+            }
+
+            if ((int) $existingUser->department_id !== (int) $teacher->department_id) {
+                return ['created' => false, 'reason' => 'Student belongs to a different department'];
+            }
+
             $alreadyLinked = TeacherStudent::where('teacher_id', $teacherId)
                 ->where('student_id', $existingUser->id)
                 ->exists();
@@ -240,7 +253,6 @@ class TeacherStudentController extends Controller
                 return ['created' => false, 'reason' => 'Student already registered by this teacher'];
             }
 
-            // Link existing user as student
             TeacherStudent::create([
                 'teacher_id' => $teacherId,
                 'student_id' => $existingUser->id,
@@ -248,17 +260,25 @@ class TeacherStudentController extends Controller
 
             return [
                 'created' => true,
-                'student' => $existingUser->only(['id', 'name', 'email', 'phone_number', 'is_active']),
+                'student' => $existingUser->only(['id', 'name', 'email', 'phone_number', 'is_active', 'department_id']),
             ];
         }
 
-        $student = DB::transaction(function () use ($name, $email, $password, $phone, $teacherId) {
+        if (is_string($password) && $password !== '' && strlen($password) < 8) {
+            return ['created' => false, 'reason' => 'Temporary passwords must be at least 8 characters'];
+        }
+
+        $generatedPassword = ! is_string($password) || $password === '';
+        $temporaryPassword = $generatedPassword ? Str::random(40) : $password;
+
+        $student = DB::transaction(function () use ($name, $email, $temporaryPassword, $phone, $teacherId, $teacher) {
             $student = User::create([
                 'name' => $name,
                 'email' => $email,
-                'password' => Hash::make($password),
+                'password' => Hash::make($temporaryPassword),
                 'role' => 'student',
                 'phone_number' => $phone,
+                'department_id' => $teacher->department_id,
                 'is_active' => true,
                 'must_change_password' => true,
                 'password_set_at' => now(),
@@ -272,9 +292,14 @@ class TeacherStudentController extends Controller
             return $student;
         });
 
+        $studentData = $student->only(['id', 'name', 'email', 'phone_number', 'is_active', 'department_id']);
+        if ($generatedPassword) {
+            $studentData['temporary_password'] = $temporaryPassword;
+        }
+
         return [
             'created' => true,
-            'student' => $student->only(['id', 'name', 'email', 'phone_number', 'is_active']),
+            'student' => $studentData,
         ];
     }
 
