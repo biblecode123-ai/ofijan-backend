@@ -1405,8 +1405,10 @@ class StudentLearningInsightsService
             ->leftJoin('courses as target_course', 'target_course.id', '=', 'target.course_id')
             ->leftJoin('chapters as target_chapter', 'target_chapter.id', '=', 'target.chapter_id')
             ->leftJoin('topics as target_topic', 'target_topic.id', '=', 'target.topic_id')
+            ->leftJoin('chapters as target_topic_chapter', 'target_topic_chapter.id', '=', 'target_topic.chapter_id')
             ->leftJoin('sub_topics as target_subtopic', 'target_subtopic.id', '=', 'target.sub_topic_id')
             ->leftJoin('topics as subtopic_parent', 'subtopic_parent.id', '=', 'target_subtopic.topic_id')
+            ->leftJoin('chapters as subtopic_parent_chapter', 'subtopic_parent_chapter.id', '=', 'subtopic_parent.chapter_id')
             ->select([
                 'task.*',
                 'target.target_type',
@@ -1414,7 +1416,7 @@ class StudentLearningInsightsService
                 'target.chapter_id as target_chapter_id',
                 'target.topic_id as target_topic_id',
                 'target.sub_topic_id as target_sub_topic_id',
-                DB::raw('COALESCE(target_course.id, target_chapter.course_id, target_topic.course_id, subtopic_parent.course_id) as resolved_course_id'),
+                DB::raw('COALESCE(target_course.id, target_chapter.course_id, target_topic_chapter.course_id, subtopic_parent_chapter.course_id) as resolved_course_id'),
             ])
             ->where('task.study_plan_id', $plan->id)
             ->get();
