@@ -6,6 +6,7 @@ use App\Models\Question;
 use App\Models\StandaloneQuizAttempt;
 use App\Models\ExamAttempt;
 use App\Services\Analytics\ValidAnswers;
+use App\Services\Question\QuestionMappingService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Config;
 
@@ -17,7 +18,9 @@ use Illuminate\Support\Facades\Config;
 class StudentMasteryInsightService
 {
     /** @var array<int, Collection> latest answers, kept while one request or job runs */
-    private array $latest = [];\n    /** @var array<int, array<int, array<int, array>>> */\n    private array $locations = [];
+    private array $latest = [];
+    /** @var array<int, array<int, array<int, array>>> */
+    private array $locations = [];
 
     public function __construct(
         private readonly ValidAnswers $answers,
