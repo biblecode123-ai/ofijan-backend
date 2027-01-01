@@ -99,7 +99,7 @@ jobs:
         run: php artisan test --filter=BlueprintDiagnosticServiceTest
 
       - name: Run student performance data-integrity regression tests
-        run: php artisan test tests/Feature/ValidAnswersTest.php
+        run: php artisan test --filter='practice_coverage|performance_overview|course_mastery_coverage|blueprint_question_coverage'
 
       - name: Run full automated test suite
         run: php artisan test --stop-on-failure
