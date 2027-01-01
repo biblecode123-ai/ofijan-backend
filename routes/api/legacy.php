@@ -406,21 +406,31 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 Route::post('/exam-shuffle/{examId}/rules', [ExamShuffleController::class, 'saveQuestionRule']);
                 Route::get('/questions/{question}/shuffle-rule', [\App\Http\Controllers\QuestionController::class, 'getShuffleRule']);
 
-                // Visualization Routes (backward compatibility)
-                Route::prefix('visualization')->group(function () {
-                    Route::post('/question/{id}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForQuestion']);
-                });
-
+                // Read-only visualization data is available to authenticated users.
                 Route::middleware(['auth:sanctum'])->prefix('visualization')->group(function () {
                     Route::get('/question/{id}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'getByQuestion']);
-                    Route::post('/question/{id}/regenerate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'regenerateForQuestion']);
-                    Route::delete('/question/{id}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'deleteForQuestion']);
-                    Route::post('/batch-generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'batchGenerate']);
-                    Route::post('/exam/{examId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForExam']);
-                    Route::post('/chapter/{chapterId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForChapter']);
-                    Route::post('/subject/{courseId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForSubject']);
-                    Route::post('/import/{documentId}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForImport']);
                 });
+
+                // Visualization generation/deletion mutates shared content and can incur AI costs.
+                Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])
+                    ->prefix('visualization')->group(function () {
+                        Route::post('/question/{id}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForQuestion'])
+                            ->middleware('throttle:ai');
+                        Route::post('/question/{id}/regenerate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'regenerateForQuestion'])
+                            ->middleware('throttle:ai');
+                        Route::delete('/question/{id}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'deleteForQuestion'])
+                            ->middleware('throttle:ai');
+                        Route::post('/batch-generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'batchGenerate'])
+                            ->middleware('throttle:ai');
+                        Route::post('/exam/{examId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForExam'])
+                            ->middleware('throttle:ai');
+                        Route::post('/chapter/{chapterId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForChapter'])
+                            ->middleware('throttle:ai');
+                        Route::post('/subject/{courseId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForSubject'])
+                            ->middleware('throttle:ai');
+                        Route::post('/import/{documentId}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForImport'])
+                            ->middleware(['roles:admin,encoder', 'throttle:ai']);
+                    });
 
                 // Study Plans
                 // IMPORTANT: Literal routes must come BEFORE apiResource to prevent
