@@ -198,23 +198,46 @@ class AttemptPerformanceAnalyticsService
         }
 
         $allowedMinutes = max(0, (int) ($attempt->exam?->total_time ?? 0));
+        $allocatedSeconds = $allowedMinutes > 0 && $total > 0
+            ? round(($allowedMinutes * 60) / $total, 1)
+            : null;
+        $averageCorrectSeconds = $timeTotals['correct']['count'] > 0
+            ? round($timeTotals['correct']['seconds'] / $timeTotals['correct']['count'], 1)
+            : null;
+        $averageIncorrectSeconds = $timeTotals['incorrect']['count'] > 0
+            ? round($timeTotals['incorrect']['seconds'] / $timeTotals['incorrect']['count'], 1)
+            : null;
+        $timeInsights = [];
+        if ($timeTotals['incorrect']['count'] >= 3 && $allocatedSeconds !== null
+            && $averageIncorrectSeconds !== null && $averageIncorrectSeconds < ($allocatedSeconds * 0.5)) {
+            $timeInsights[] = [
+                'type' => 'possible_rushing',
+                'title' => 'Possible rushing pattern',
+                'message' => 'Your incorrect answers were completed in less than half the allocated average time. Slow down, read the full question, and compare the answer choices before submitting.',
+                'evidence' => $timeTotals['incorrect']['count'].' timed incorrect answers; average '.$averageIncorrectSeconds.' seconds versus '.$allocatedSeconds.' seconds allocated.',
+            ];
+        } elseif ($timeTotals['incorrect']['count'] >= 3 && $averageCorrectSeconds !== null
+            && $averageIncorrectSeconds !== null && $averageIncorrectSeconds < ($averageCorrectSeconds * 0.6)) {
+            $timeInsights[] = [
+                'type' => 'answer_time_difference',
+                'title' => 'Review your answering pace',
+                'message' => 'Your incorrect answers were answered much faster than your correct answers. Take a moment to check the question wording and all available choices.',
+                'evidence' => $timeTotals['incorrect']['count'].' timed incorrect answers; '.$averageIncorrectSeconds.' seconds average incorrect versus '.$averageCorrectSeconds.' seconds average correct.',
+            ];
+        }
+
         $timeAnalysis = [
             'available' => ($timeTotals['correct']['count'] + $timeTotals['incorrect']['count']) > 0,
             'correct' => [
                 'timed_questions' => $timeTotals['correct']['count'],
-                'average_seconds' => $timeTotals['correct']['count'] > 0
-                    ? round($timeTotals['correct']['seconds'] / $timeTotals['correct']['count'], 1)
-                    : null,
+                'average_seconds' => $averageCorrectSeconds,
             ],
             'incorrect' => [
                 'timed_questions' => $timeTotals['incorrect']['count'],
-                'average_seconds' => $timeTotals['incorrect']['count'] > 0
-                    ? round($timeTotals['incorrect']['seconds'] / $timeTotals['incorrect']['count'], 1)
-                    : null,
+                'average_seconds' => $averageIncorrectSeconds,
             ],
-            'allocated_seconds_per_question' => $allowedMinutes > 0 && $total > 0
-                ? round(($allowedMinutes * 60) / $total, 1)
-                : null,
+            'allocated_seconds_per_question' => $allocatedSeconds,
+            'insights' => $timeInsights,
             'allocated_duration_minutes' => $allowedMinutes > 0 ? $allowedMinutes : null,
             'notice' => ($timeTotals['correct']['count'] + $timeTotals['incorrect']['count']) > 0
                 ? null
@@ -292,6 +315,50 @@ class AttemptPerformanceAnalyticsService
         $missedSubtopics = array_values($missedSubtopics);
         usort($missedSubtopics, fn ($a, $b) => $b['missed'] <=> $a['missed']);
 
+        // Surface only categories with enough answered questions to avoid
+        // making strong claims from one or two mistakes.
+        $classificationInsights = [];
+        foreach (['bloom_level' => $bloom, 'difficulty' => $difficulty] as $dimension => $buckets) {
+            foreach ($buckets as $name => $values) {
+                $answeredInBucket = $values['correct'] + $values['incorrect'];
+                if ($answeredInBucket < 3) continue;
+                $accuracy = round(($values['correct'] / $answeredInBucket) * 100, 1);
+                if ($accuracy >= 60) continue;
+                $classificationInsights[] = [
+                    'dimension' => $dimension,
+                    'name' => (string) $name,
+                    'answered' => $answeredInBucket,
+                    'correct' => $values['correct'],
+                    'incorrect' => $values['incorrect'],
+                    'accuracy' => $accuracy,
+                ];
+            }
+        }
+
+        $walkCurriculum = function (array $nodes, int $depth = 0) use (&$walkCurriculum, &$classificationInsights) {
+            $dimensions = ['course', 'chapter', 'topic', 'subtopic'];
+            foreach ($nodes as $node) {
+                $answeredInNode = (int) ($node['correct'] ?? 0) + (int) ($node['incorrect'] ?? 0);
+                if ($answeredInNode >= 3) {
+                    $accuracy = round(($node['correct'] / $answeredInNode) * 100, 1);
+                    if ($accuracy < 60) {
+                        $classificationInsights[] = [
+                            'dimension' => $dimensions[min($depth, 3)],
+                            'name' => (string) $node['name'],
+                            'answered' => $answeredInNode,
+                            'correct' => (int) $node['correct'],
+                            'incorrect' => (int) $node['incorrect'],
+                            'accuracy' => $accuracy,
+                        ];
+                    }
+                }
+                $walkCurriculum($node['children'] ?? [], min($depth + 1, 3));
+            }
+        };
+        $walkCurriculum($tree);
+        usort($classificationInsights, fn ($a, $b) => $a['accuracy'] <=> $b['accuracy']);
+        $classificationInsights = array_slice($classificationInsights, 0, 10);
+
         return [
             'attempt' => [
                 'id' => (int) $attempt->id,
@@ -324,6 +391,7 @@ class AttemptPerformanceAnalyticsService
             'historical_metadata_available' => $historicalMetadataAvailable,
             'metadata_notice' => $historicalMetadataAvailable ? null : 'This older attempt has no saved question metadata snapshot. Curriculum and classification history cannot be verified.',
             'time_analysis' => $timeAnalysis,
+            'classification_insights' => $classificationInsights,
             'historical_patterns' => $historicalPatterns,
             'comparison' => $this->getComparison($attempt, $studentId, $percent),
         ];
