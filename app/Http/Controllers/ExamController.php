@@ -2221,7 +2221,21 @@ class ExamController extends Controller
         ]);
     }
 
-${helper}    /**
+    private function examManagementDenial(Exam $exam): ?\Illuminate\Http\JsonResponse
+    {
+        $user = request()->user();
+        if (! $user) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+
+        if (! app(QuestionAuthorizationService::class)->canManageExam($user, $exam)) {
+            return response()->json(['message' => 'You are not allowed to manage this exam.'], 403);
+        }
+
+        return null;
+    }
+
+    /**
      * Get student's exam attempt progress with question details.
      * Shows how many questions in exam the student attempted and related details.
      *
