@@ -3,6 +3,9 @@
 namespace App\Services\Curriculum;
 
 use App\Models\Chapter;
+use App\Models\Question;
+use App\Services\StudyMaterialService;
+use App\Http\Resources\StudyTaskMaterialResource;
 use App\Models\StudyPlan;
 use App\Models\Topic;
 use Carbon\Carbon;
@@ -20,7 +23,15 @@ class StudyPlanFeasibilityService
      */
     public function assess(StudyPlan $plan): array
     {
-        $plan->loadMissing(['targets', 'availabilities']);
+        $plan->loadMissing([
+            'targets',
+            'availabilities',
+            'student',
+            'tasks.target.course',
+            'tasks.target.chapter',
+            'tasks.target.topic',
+            'tasks.target.subTopic',
+        ]);
         $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
         $now = Carbon::now($timezone);
         $today = $now->copy()->startOfDay();
@@ -149,6 +160,137 @@ class StudyPlanFeasibilityService
             'recommendation' => $status === 'insufficient' || $status === 'at_risk'
                 ? 'Increase weekly availability, start earlier, or narrow the selected curriculum.'
                 : 'Keep the schedule and review actual progress weekly.',
+            'content_readiness' => $this->assessContentReadiness($plan),
         ];
+    }
+
+    /**
+     * Check whether the actual generated curriculum tasks have usable materials
+     * and eligible questions. This is a content inventory, not a mastery score.
+     */
+    private function assessContentReadiness(StudyPlan $plan): array
+    {
+        $tasks = $plan->tasks
+            ->filter(fn ($task) => $task->target !== null)
+            ->unique('study_plan_target_id')
+            ->values();
+
+        if ($tasks->isEmpty()) {
+            return [
+                'status' => 'not_assessed',
+                'message' => 'No generated curriculum tasks are available to assess yet.',
+                'targets_assessed' => 0,
+                'learn_ready_count' => 0,
+                'practice_ready_count' => 0,
+                'both_ready_count' => 0,
+                'no_materials_count' => 0,
+                'no_questions_count' => 0,
+                'no_content_count' => 0,
+                'gaps' => [],
+            ];
+        }
+
+        $materialService = app(StudyMaterialService::class);
+        $request = app('request');
+        $details = $tasks->map(function ($task) use ($materialService, $request, $plan) {
+            $target = $task->target;
+            $materials = $materialService->getRecommendedMaterials($target, 10, $plan->student);
+            $usableMaterials = $materials->filter(function ($material) use ($request) {
+                $payload = (new StudyTaskMaterialResource($material))->resolve($request);
+                return !empty($payload['open_url']);
+            })->count();
+
+            $questions = $this->eligibleQuestionsForTarget($target)->count();
+            $learnAvailable = $usableMaterials > 0;
+            $practiceAvailable = $questions > 0;
+
+            $name = $target->subTopic?->name
+                ?? $target->topic?->topic_name
+                ?? $target->chapter?->name
+                ?? $target->course?->name
+                ?? 'Curriculum unit';
+
+            return [
+                'target_id' => (int) $target->id,
+                'target_type' => $target->target_type,
+                'name' => $name,
+                'usable_materials_count' => $usableMaterials,
+                'approved_practice_questions_count' => $questions,
+                'learn_available' => $learnAvailable,
+                'practice_available' => $practiceAvailable,
+            ];
+        });
+
+        $learnReady = $details->where('learn_available', true)->count();
+        $practiceReady = $details->where('practice_available', true)->count();
+        $bothReady = $details->filter(fn ($item) => $item['learn_available'] && $item['practice_available'])->count();
+        $noMaterials = $details->where('learn_available', false)->count();
+        $noQuestions = $details->where('practice_available', false)->count();
+        $noContent = $details->filter(fn ($item) => !$item['learn_available'] && !$item['practice_available'])->count();
+        $targetCount = $details->count();
+
+        $status = $noContent === 0 && $noMaterials === 0 && $noQuestions === 0
+            ? 'ready'
+            : ($bothReady === 0 ? 'needs_attention' : 'partial');
+
+        return [
+            'status' => $status,
+            'message' => $status === 'ready'
+                ? 'Every generated curriculum target has usable learning material and approved practice questions.'
+                : 'Some curriculum targets are missing learning materials, approved practice questions, or both. These gaps do not remove the topics from your Exit Exam coverage.',
+            'targets_assessed' => $targetCount,
+            'learn_ready_count' => $learnReady,
+            'practice_ready_count' => $practiceReady,
+            'both_ready_count' => $bothReady,
+            'no_materials_count' => $noMaterials,
+            'no_questions_count' => $noQuestions,
+            'no_content_count' => $noContent,
+            'gaps' => $details->filter(fn ($item) => !$item['learn_available'] || !$item['practice_available'])
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /**
+     * Match the exact single-answer question eligibility and target hierarchy
+     * used by StudyQuizController so the readiness count cannot overstate quiz
+     * availability.
+     */
+    private function eligibleQuestionsForTarget($target)
+    {
+        $query = Question::query()
+            ->where('approved', true)
+            ->whereNull('deleted_at')
+            ->where(function ($questions) {
+                $questions->whereNull('question_type')
+                    ->orWhereNotIn('question_type', ['image', 'view_only', 'view-only']);
+            })
+            ->where(function ($questions) {
+                $questions->whereNull('visualization_type')
+                    ->orWhereNotIn('visualization_type', ['view_only', 'view-only']);
+            })
+            ->whereRaw('(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id) >= 2')
+            ->whereRaw('(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id AND question_options.is_correct = 1) = 1');
+
+        if ($target->sub_topic_id) {
+            $query->where('sub_topic_id', $target->sub_topic_id);
+        } elseif ($target->topic_id) {
+            $query->where(function ($questions) use ($target) {
+                $questions->where('topic_id', $target->topic_id)
+                    ->orWhereHas('subTopic', fn ($subTopics) => $subTopics->where('topic_id', $target->topic_id));
+            });
+        } elseif ($target->chapter_id) {
+            $query->where(function ($questions) use ($target) {
+                $questions->whereHas('topic', fn ($topics) => $topics->where('chapter_id', $target->chapter_id))
+                    ->orWhereHas('subTopic.topic', fn ($topics) => $topics->where('chapter_id', $target->chapter_id));
+            });
+        } elseif ($target->course_id) {
+            $query->where(function ($questions) use ($target) {
+                $questions->whereHas('topic.chapter', fn ($chapters) => $chapters->where('course_id', $target->course_id))
+                    ->orWhereHas('subTopic.topic.chapter', fn ($chapters) => $chapters->where('course_id', $target->course_id));
+            });
+        }
+
+        return $query;
     }
 }
