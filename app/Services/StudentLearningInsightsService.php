@@ -155,6 +155,15 @@ class StudentLearningInsightsService
     {
         return DB::table('questions')
             ->whereIn('id', $this->publishedQuestionIdsQuery($departmentId))
+            ->whereNull('deleted_at')
+            ->where(function ($query) {
+                $query->whereNull('question_type')
+                    ->orWhereNotIn('question_type', ['image', 'view_only', 'view-only']);
+            })
+            ->where(function ($query) {
+                $query->whereNull('visualization_type')
+                    ->orWhereNotIn('visualization_type', ['view_only', 'view-only']);
+            })
             ->select([
                 'id', 'course_id', 'chapter_id', 'topic_id', 'sub_topic_id',
                 'bloom_level', 'difficulty', DB::raw($this->oldDifficultyColumn('')),
@@ -170,7 +179,22 @@ class StudentLearningInsightsService
             ->where('ea.user_id', $studentId)
             ->whereNotNull('sa.is_correct')
             ->whereNull('sa.deleted_at')
-            ->where('q.approved', true);
+            ->whereNull('ea.deleted_at')
+            ->where('q.approved', true)
+            ->whereNull('q.deleted_at')
+            ->where(function ($answer) {
+                $answer->whereNotNull('sa.selected_option_id')
+                    ->orWhere('sa.selected_option', '!=', '')
+                    ->orWhere('sa.answer_text', '!=', '');
+            })
+            ->where(function ($question) {
+                $question->whereNull('q.question_type')
+                    ->orWhereNotIn('q.question_type', ['image', 'view_only', 'view-only']);
+            })
+            ->where(function ($question) {
+                $question->whereNull('q.visualization_type')
+                    ->orWhereNotIn('q.visualization_type', ['view_only', 'view-only']);
+            });
 
         // Prefer the curriculum and question revision captured when the exam
         // question was presented. Current question tags can change later and
@@ -216,8 +240,19 @@ class StudentLearningInsightsService
             ->join('study_quizzes as sq', 'sq.id', '=', 'sqa.study_quiz_id')
             ->join('questions as q', 'q.id', '=', 'sqa.question_id')
             ->where('sq.student_id', $studentId)
+            ->where('sq.status', 'completed')
             ->whereNotNull('sqa.is_correct')
+            ->whereNotNull('sqa.selected_option_id')
             ->where('q.approved', true)
+            ->whereNull('q.deleted_at')
+            ->where(function ($question) {
+                $question->whereNull('q.question_type')
+                    ->orWhereNotIn('q.question_type', ['image', 'view_only', 'view-only']);
+            })
+            ->where(function ($question) {
+                $question->whereNull('q.visualization_type')
+                    ->orWhereNotIn('q.visualization_type', ['view_only', 'view-only']);
+            })
             ->select([
                 'sqa.id', DB::raw('NULL as question_revision_id'), DB::raw('1 as source_order'), 'sqa.question_id', 'sqa.is_correct',
                 DB::raw('NULL as time_taken_seconds'),
@@ -1316,12 +1351,13 @@ class StudentLearningInsightsService
 
         $total = $tasks->count();
         $completed = $tasks->where('status', 'completed')->count();
-        $remaining = max(0, $total - $completed);
+        // Skipped tasks are historical decisions, not outstanding work.
+        $remaining = $tasks->whereIn('status', ['pending', 'in_progress', 'missed'])->count();
         $today = Carbon::now(self::TIMEZONE)->startOfDay();
         $overdue = $tasks->filter(function ($task) use ($today) {
             return $task->scheduled_date
                 && Carbon::parse($task->scheduled_date, self::TIMEZONE)->lt($today)
-                && $task->status !== 'completed';
+                && in_array($task->status, ['pending', 'in_progress', 'missed'], true);
         })->count();
         $examDate = $plan->exam_date ? Carbon::parse($plan->exam_date, self::TIMEZONE)->startOfDay() : null;
         $daysLeft = $examDate && $examDate->gte($today) ? max(1, $today->diffInDays($examDate)) : null;
@@ -1353,7 +1389,7 @@ class StudentLearningInsightsService
         $reorder = [];
 
         foreach ($tasks as $task) {
-            if ($task->status === 'completed') {
+            if (in_array($task->status, ['completed', 'skipped'], true)) {
                 continue;
             }
             $targetType = (string) ($task->target_type ?? '');
@@ -1367,14 +1403,40 @@ class StudentLearningInsightsService
             $stat = $targetId && isset($groupMaps[$targetType])
                 ? $groupMaps[$targetType]->get((int) $targetId)
                 : null;
-            $mastery = $stat && $stat['attempted_questions'] > 0 ? (float) $stat['accuracy_percentage'] : 0.0;
+            $attemptedQuestions = (int) ($stat['attempted_questions'] ?? 0);
+            $availableQuestions = (int) ($stat['available_questions'] ?? 0);
+            $mastery = $attemptedQuestions > 0 && $stat
+                ? (float) $stat['accuracy_percentage']
+                : null;
+            $evidenceStatus = $availableQuestions <= 0
+                ? 'no_question_bank_evidence'
+                : ($attemptedQuestions === 0
+                    ? 'not_practised'
+                    : ($attemptedQuestions < self::MIN_SAMPLE ? 'insufficient_evidence' : 'measured'));
+
             $courseWeight = $task->resolved_course_id ? $courseWeights->get((int) $task->resolved_course_id) : null;
             $taskWeight = $courseWeight['weight_percentage'] ?? ($task->blueprint_weight ? (float) $task->blueprint_weight : 1.0);
             $weightSource = $courseWeight ? 'validated_department_blueprint' : ($task->blueprint_weight ? 'stored_task_blueprint_weight' : 'equal_weight_fallback');
-            $priorityScore = (1 - ($mastery / 100)) * (float) $taskWeight;
+
+            // No practice is an unassessed coverage gap, not zero mastery.
+            // Keep it actionable without telling the student they are weak.
+            $priorityBase = match ($evidenceStatus) {
+                'not_practised' => 1.0,
+                'no_question_bank_evidence' => 0.25,
+                default => max(0.0, 1 - ((float) ($mastery ?? 50.0) / 100)),
+            };
+            $priorityScore = $priorityBase * (float) $taskWeight;
+            $priorityReason = match ($evidenceStatus) {
+                'not_practised' => 'This area has available questions but has not been practised yet. Start with learning and an initial assessment.',
+                'no_question_bank_evidence' => 'No eligible published questions are mapped to this area. Use available learning materials and review the question-bank mapping.',
+                'insufficient_evidence' => 'There are not yet enough distinct answered questions to classify mastery. Continue focused practice.',
+                default => $mastery < 80
+                    ? 'Measured practice shows a mastery gap. Review the material and practise fresh questions.'
+                    : 'Measured practice is strong. Keep this area through spaced revision rather than repeated basic practice.',
+            };
             $isOverdue = $task->scheduled_date
                 && Carbon::parse($task->scheduled_date, self::TIMEZONE)->lt($today)
-                && $task->status !== 'completed';
+                && in_array($task->status, ['pending', 'in_progress', 'missed'], true);
 
             $reorder[] = [
                 'task_id' => (int) $task->id,
@@ -1382,11 +1444,15 @@ class StudentLearningInsightsService
                 'status' => $task->status,
                 'target_type' => $targetType ?: null,
                 'target_id' => $targetId ? (int) $targetId : null,
-                'mastery_percentage' => round($mastery, 1),
+                'mastery_percentage' => $mastery !== null ? round($mastery, 1) : null,
+                'evidence_status' => $evidenceStatus,
+                'attempted_questions' => $attemptedQuestions,
+                'available_questions' => $availableQuestions,
                 'coverage_percentage' => $stat['coverage_percentage'] ?? null,
                 'weight' => round((float) $taskWeight, 2),
                 'weight_source' => $weightSource,
                 'priority_score' => round($priorityScore, 3),
+                'priority_reason' => $priorityReason,
                 'scheduled_date' => $task->scheduled_date,
                 'overdue' => (bool) $isOverdue,
             ];
