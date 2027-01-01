@@ -889,7 +889,10 @@ class AdaptiveStudyPlanService
                 $topicId = $objectiveType === 'topic'
                     ? $objectiveId
                     : (int) (SubTopic::query()->whereKey($objectiveId)->value('topic_id') ?? 0);
-                $topic = $topicId ? Topic::with('chapter.course')->find($topicId) : null;
+                if (!$topicId || !$topicIds->contains($topicId)) {
+                    continue;
+                }
+                $topic = Topic::with('chapter.course')->find($topicId);
                 if (!$topic) {
                     continue;
                 }
