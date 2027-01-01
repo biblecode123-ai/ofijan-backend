@@ -18,7 +18,7 @@ class StudentQuestionBankController extends BaseController
     /**
      * GET /api/v1/student/performance/question-bank
      *
-     * Counts non-deleted questions associated with the authenticated
+     * Counts eligible published questions available to the authenticated
      * student's department. The department is never accepted from input.
      */
     public function index(): JsonResponse
@@ -43,7 +43,7 @@ class StudentQuestionBankController extends BaseController
 
         try {
             // Share the exact department-membership rules with practice coverage.
-            $questions = $this->departmentScope->forDepartment($departmentId);
+            $questions = $this->departmentScope->eligibleForPractice($departmentId);
             $courseIdExpression = $this->departmentScope->courseIdExpression();
 
             $total = (int) (clone $questions)->distinct('q.id')->count('q.id');
