@@ -155,4 +155,43 @@ class BlueprintDiagnosticServiceTest extends TestCase
         $this->assertSame($question->id, (int) $selection['questions']->first()->id);
         $this->assertSame(1, $selection['coverage']['tested_courses']);
     }
+
+    public function test_same_question_mapped_to_two_courses_is_not_reused_twice_in_one_diagnostic(): void
+    {
+        $firstCourse = Course::factory()->create();
+        $secondCourse = Course::factory()->create();
+        $question = Question::factory()->create([
+            'course_id' => null,
+            'approved' => true,
+            'question_type' => 'multiple_choice',
+        ]);
+
+        for ($index = 0; $index < 4; $index++) {
+            DB::table('question_options')->insert([
+                'question_id' => $question->id,
+                'option_text' => 'Shared option '.($index + 1),
+                'is_correct' => $index === 0,
+            ]);
+        }
+
+        foreach ([$firstCourse, $secondCourse] as $course) {
+            QuestionCurriculumMapping::create([
+                'question_id' => $question->id,
+                'course_id' => $course->id,
+                'location_key' => QuestionCurriculumMapping::locationKey($course->id, null, null, null),
+                'role' => QuestionCurriculumMapping::ROLE_SECONDARY,
+                'status' => QuestionCurriculumMapping::STATUS_APPROVED,
+                'source' => 'manual',
+            ]);
+        }
+
+        $selection = app(BlueprintDiagnosticService::class)->selectQuestions(collect([
+            $firstCourse,
+            $secondCourse,
+        ]));
+
+        $this->assertCount(1, $selection['questions']);
+        $this->assertSame(1, $selection['coverage']['tested_courses']);
+        $this->assertSame(1, $selection['coverage']['untested_courses']);
+    }
 }
