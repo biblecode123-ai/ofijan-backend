@@ -111,7 +111,7 @@ class StudentReadinessInsightService
                 $insufficientCourses[] = (int) $courseId;
             }
             // low inventory check
-            $inv = $this->coverage->courseInventory($courseId);
+            $inv = $this->coverage->courseInventory($courseId, (int) $departmentId);
             if (! empty($inv)) {
                 $lowInventoryCourses[] = (int) $courseId;
             }
