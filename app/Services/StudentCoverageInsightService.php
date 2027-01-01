@@ -46,10 +46,10 @@ class StudentCoverageInsightService
         // This is the exact same eligible bank used by the student's
         // question-bank summary. Only optional curriculum filters are added.
         $query = $this->departmentScope->eligibleForPractice($departmentId);
-        $this->applyCurriculumFilter($query, 'course_id', $courseId);
-        $this->applyCurriculumFilter($query, 'chapter_id', $chapterId);
-        $this->applyCurriculumFilter($query, 'topic_id', $topicId);
-        $this->applyCurriculumFilter($query, 'sub_topic_id', $subtopicId);
+        $this->applyCurriculumFilter($query, 'course_id', $courseId, $departmentId);
+        $this->applyCurriculumFilter($query, 'chapter_id', $chapterId, $departmentId);
+        $this->applyCurriculumFilter($query, 'topic_id', $topicId, $departmentId);
+        $this->applyCurriculumFilter($query, 'sub_topic_id', $subtopicId, $departmentId);
 
         return $query->distinct()
             ->orderBy('q.id')
@@ -58,40 +58,27 @@ class StudentCoverageInsightService
             ->values();
     }
 
-    private function applyCurriculumFilter($query, string $column, ?int $value): void
+    private function applyCurriculumFilter($query, string $column, ?int $value, int $departmentId): void
     {
         if ($value === null) {
             return;
         }
 
-        $query->where(function ($scope) use ($column, $value) {
-            $hasSource = false;
+        // Course attribution follows the department-specific primary mapping
+        // selected by StudentQuestionBankController, not arbitrary mappings
+        // belonging to another department.
+        if ($column === 'course_id') {
+            $query->whereRaw($this->departmentScope->courseIdExpression() . ' = ?', [$value]);
+            return;
+        }
 
-            if (Schema::hasColumn('questions', $column)) {
-                $scope->where('q.' . $column, $value);
-                $hasSource = true;
-            }
-
-            if (
-                Schema::hasTable('question_curriculum_mappings')
-                && Schema::hasColumn('question_curriculum_mappings', $column)
-            ) {
-                $scope->orWhereIn('q.id', function ($sub) use ($column, $value) {
-                    $sub->select('question_id')
-                        ->from('question_curriculum_mappings')
-                        ->where($column, $value)
-                        ->where('status', 'approved');
-                    if (Schema::hasColumn('question_curriculum_mappings', 'deleted_at')) {
-                        $sub->whereNull('deleted_at');
-                    }
-                });
-                $hasSource = true;
-            }
-
-            if (! $hasSource) {
-                $scope->whereRaw('1 = 0');
-            }
-        });
+        // Chapter/topic/subtopic performance uses the question's primary
+        // curriculum columns, matching the student question-bank hierarchy.
+        if (Schema::hasColumn('questions', $column)) {
+            $query->where('q.' . $column, $value);
+        } else {
+            $query->whereRaw('1 = 0');
+        }
     }
 
     public function publishedQuestionCount(
