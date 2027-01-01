@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\StudyPlanTask;
+use App\Models\Question;
 use App\Models\StudySession;
 use App\Services\StudyPlanService;
 use Illuminate\Http\Request;
@@ -140,9 +141,15 @@ class StudyPlanTaskController extends Controller
         }
 
         $result = $this->studyPlanService->getTaskRecommendedMaterials($task, 10, $request->user());
+        // A database row is not necessarily a usable learning resource: a file
+        // may be missing, a .link placeholder may have no viewer, or a URL may
+        // be absent. Only count and return resources with a real open_url.
         $materials = $result['materials']
             ->map(fn ($material) => (new \App\Http\Resources\StudyTaskMaterialResource($material))->resolve($request))
+            ->filter(fn ($material) => !empty($material['open_url']))
             ->values();
+
+        $practiceQuestionCount = $this->countEligiblePracticeQuestions($task);
 
         return response()->json([
             'success' => true,
@@ -150,7 +157,62 @@ class StudyPlanTaskController extends Controller
             'task_id' => $result['task_id'],
             'target_type' => $result['target_type'],
             'count' => $materials->count(),
+            'content_availability' => [
+                'usable_materials_count' => $materials->count(),
+                'approved_practice_questions_count' => $practiceQuestionCount,
+                'learn_available' => $materials->isNotEmpty(),
+                'practice_available' => $practiceQuestionCount > 0,
+            ],
         ], 200);
+    }
+
+    /**
+     * Count only questions that the Study Coach quiz generator can actually use.
+     * Keep these rules aligned with StudyQuizController::eligibleStudyQuestionQuery.
+     */
+    private function countEligiblePracticeQuestions(StudyPlanTask $task): int
+    {
+        $target = $task->target;
+        if (!$target) {
+            return 0;
+        }
+
+        $query = Question::query()
+            ->where('approved', true)
+            ->whereNull('deleted_at')
+            ->where(function ($questions) {
+                $questions->whereNull('question_type')
+                    ->orWhereNotIn('question_type', ['image', 'view_only', 'view-only']);
+            })
+            ->where(function ($questions) {
+                $questions->whereNull('visualization_type')
+                    ->orWhereNotIn('visualization_type', ['view_only', 'view-only']);
+            })
+            ->whereRaw('(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id) >= 2')
+            ->whereRaw('(SELECT COUNT(*) FROM question_options WHERE question_options.question_id = questions.id AND question_options.is_correct = 1) = 1');
+
+        if ($target->sub_topic_id) {
+            $query->where('sub_topic_id', $target->sub_topic_id);
+        } elseif ($target->topic_id) {
+            $query->where(function ($questions) use ($target) {
+                $questions->where('topic_id', $target->topic_id)
+                    ->orWhereHas('subTopic', fn ($subTopics) => $subTopics->where('topic_id', $target->topic_id));
+            });
+        } elseif ($target->chapter_id) {
+            $query->where(function ($questions) use ($target) {
+                $questions->whereHas('topic', fn ($topics) => $topics->where('chapter_id', $target->chapter_id))
+                    ->orWhereHas('subTopic.topic', fn ($topics) => $topics->where('chapter_id', $target->chapter_id));
+            });
+        } elseif ($target->course_id) {
+            $query->where(function ($questions) use ($target) {
+                $questions->whereHas('topic.chapter', fn ($chapters) => $chapters->where('course_id', $target->course_id))
+                    ->orWhereHas('subTopic.topic.chapter', fn ($chapters) => $chapters->where('course_id', $target->course_id));
+            });
+        } else {
+            return 0;
+        }
+
+        return (int) $query->count();
     }
 
     /**
