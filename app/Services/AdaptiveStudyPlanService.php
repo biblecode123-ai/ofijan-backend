@@ -976,9 +976,15 @@ class AdaptiveStudyPlanService
             $learningGapPriorityByObjective = collect(data_get($learningInsights, 'learning_gaps.gaps', []))
                 ->filter(fn ($gap) => in_array($gap['status'] ?? null, ['found', 'practising'], true))
                 ->keyBy(fn ($gap) => ($gap['objective_type'] ?? 'topic') . ':' . (int) ($gap['objective_id'] ?? 0));
+            $planPriorityByTask = collect(data_get($learningInsights, 'study_plan.plan_reorder', []))
+                ->keyBy('task_id');
 
             $taskRows = $tasks->all();
-            usort($taskRows, function ($a, $b) use ($masteryByTopic, $mockCourseScores, $revisionPriorityByTopic, $canonicalTopicMastery, $canonicalSubtopicMastery, $learningGapPriorityByObjective) {
+            usort($taskRows, function ($a, $b) use ($masteryByTopic, $mockCourseScores, $revisionPriorityByTopic, $canonicalTopicMastery, $canonicalSubtopicMastery, $learningGapPriorityByObjective, $planPriorityByTask) {
+                $missedA = $a->status === 'missed' ? 1 : 0;
+                $missedB = $b->status === 'missed' ? 1 : 0;
+                if ($missedA !== $missedB) return $missedB <=> $missedA;
+
                 $topicIdA = $a->target?->topic_id ?? $a->target?->subTopic?->topic_id;
                 $topicIdB = $b->target?->topic_id ?? $b->target?->subTopic?->topic_id;
                 $revisionDueA = $topicIdA && isset($revisionPriorityByTopic[$topicIdA]) ? 1 : 0;
@@ -1000,6 +1006,14 @@ class AdaptiveStudyPlanService
                     $accuracyB = (float) $revisionPriorityByTopic[$topicIdB]['latest_accuracy'];
                     if (abs($accuracyA - $accuracyB) > 0.0001) return $accuracyA <=> $accuracyB;
                 }
+                $priorityA = $planPriorityByTask->get((int) $a->id)['priority_score'] ?? null;
+                $priorityB = $planPriorityByTask->get((int) $b->id)['priority_score'] ?? null;
+                if (is_numeric($priorityA) && is_numeric($priorityB) && abs((float) $priorityA - (float) $priorityB) > 0.0001) {
+                    return (float) $priorityB <=> (float) $priorityA;
+                }
+                if (is_numeric($priorityA) && !is_numeric($priorityB)) return -1;
+                if (!is_numeric($priorityA) && is_numeric($priorityB)) return 1;
+
                 $subtopicIdA = (int) ($a->target?->sub_topic_id ?? 0);
                 $subtopicIdB = (int) ($b->target?->sub_topic_id ?? 0);
                 $canonicalA = $subtopicIdA ? $canonicalSubtopicMastery->get($subtopicIdA) : null;
