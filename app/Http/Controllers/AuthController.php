@@ -299,6 +299,15 @@ class AuthController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
+        // Revoke other sessions after a password change; retain the token
+        // used for this request when the caller is using a Sanctum PAT.
+        $currentToken = $user->currentAccessToken();
+        if ($currentToken instanceof \Laravel\Sanctum\PersonalAccessToken) {
+            $user->tokens()->where('id', '!=', $currentToken->getKey())->delete();
+        } else {
+            $user->tokens()->delete();
+        }
+
         return response()->json([
             'message' => 'Password changed successfully',
         ]);
