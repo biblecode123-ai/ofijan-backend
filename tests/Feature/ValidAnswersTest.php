@@ -12,6 +12,7 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Services\Analytics\ValidAnswers;
 use App\Services\StudentCoverageInsightService;
+use App\Services\Question\QuestionMappingService;
 use App\Services\StudentDifficultyInsightService;
 use App\Services\StudentMasteryInsightService;
 use App\Services\StudentMistakeInsightService;
@@ -359,6 +360,50 @@ class ValidAnswersTest extends TestCase
         $this->assertArrayHasKey((string) $firstCourse, $byCourse);
         $this->assertArrayHasKey((string) $secondCourse, $byCourse);
         $this->assertCount(2, $byCourse);
+    }
+
+
+    /** @test */
+    public function course_mastery_coverage_and_inventory_include_approved_secondary_curriculum_mappings(): void
+    {
+        $department = Department::factory()->create();
+        $this->student->update(['department_id' => $department->id]);
+        $primaryCourse = $this->course('Primary curriculum course');
+        $secondaryCourse = $this->course('Secondary curriculum course');
+
+        DB::table('course_department')->insert([
+            ['course_id' => $primaryCourse, 'department_id' => $department->id, 'created_at' => now(), 'updated_at' => now()],
+            ['course_id' => $secondaryCourse, 'department_id' => $department->id, 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        $chapterId = DB::table('chapters')->insertGetId($this->required('chapters', [
+            'course_id' => $secondaryCourse,
+            'name' => 'Secondary course chapter',
+        ]));
+        $topicId = DB::table('topics')->insertGetId($this->required('topics', [
+            'chapter_id' => $chapterId,
+            'topic_name' => 'Secondary course topic',
+        ]));
+
+        $question = $this->question(['course_id' => $primaryCourse]);
+        app(QuestionMappingService::class)->add($question, [
+            'department_id' => $department->id,
+            'course_id' => $secondaryCourse,
+            'chapter_id' => $chapterId,
+            'topic_id' => $topicId,
+        ], $this->student->id);
+        $this->answer($question, true);
+
+        $mastery = app(StudentMasteryInsightService::class)->studentMastery($this->student->id, $secondaryCourse);
+        $coverage = app(StudentCoverageInsightService::class)->coverageForStudent($this->student->id, $secondaryCourse);
+        $inventory = app(StudentCoverageInsightService::class)->courseInventory($secondaryCourse, (int) $department->id);
+
+        $this->assertSame(1, $mastery['answered']);
+        $this->assertSame(1, $coverage['available']);
+        $this->assertSame(1, $coverage['attempted']);
+        $this->assertSame(100.0, (float) $coverage['coverage']);
+        $this->assertCount(1, $inventory);
+        $this->assertSame(1, $inventory[0]['published']);
     }
 
 }
