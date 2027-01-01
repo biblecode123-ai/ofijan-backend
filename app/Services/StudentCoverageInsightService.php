@@ -64,21 +64,10 @@ class StudentCoverageInsightService
             return;
         }
 
-        // Course attribution follows the department-specific primary mapping
-        // selected by StudentQuestionBankController, not arbitrary mappings
-        // belonging to another department.
-        if ($column === 'course_id') {
-            $query->whereRaw($this->departmentScope->courseIdExpression() . ' = ?', [$value]);
-            return;
-        }
-
-        // Chapter/topic/subtopic performance uses the question's primary
-        // curriculum columns, matching the student question-bank hierarchy.
-        if (Schema::hasColumn('questions', $column)) {
-            $query->where('q.' . $column, $value);
-        } else {
-            $query->whereRaw('1 = 0');
-        }
+        $query->whereRaw(
+            $this->departmentScope->curriculumColumnExpression($column) . ' = ?',
+            [$value]
+        );
     }
 
     public function publishedQuestionCount(
