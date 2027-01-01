@@ -99,11 +99,17 @@ class StudentMasteryInsightService
             // as question-bank counts and practice coverage.
             $query = $this->departmentScope->eligibleForPractice($departmentId);
             if ($courseId !== null) {
-                $query->whereRaw($this->departmentScope->courseIdExpression() . ' = ?', [$courseId]);
+                $query->whereRaw($this->departmentScope->curriculumColumnExpression('course_id') . ' = ?', [$courseId]);
             }
-            if ($chapterId !== null) $query->where('q.chapter_id', $chapterId);
-            if ($topicId !== null) $query->where('q.topic_id', $topicId);
-            if ($subtopicId !== null) $query->where('q.sub_topic_id', $subtopicId);
+            if ($chapterId !== null) {
+                $query->whereRaw($this->departmentScope->curriculumColumnExpression('chapter_id') . ' = ?', [$chapterId]);
+            }
+            if ($topicId !== null) {
+                $query->whereRaw($this->departmentScope->curriculumColumnExpression('topic_id') . ' = ?', [$topicId]);
+            }
+            if ($subtopicId !== null) {
+                $query->whereRaw($this->departmentScope->curriculumColumnExpression('sub_topic_id') . ' = ?', [$subtopicId]);
+            }
 
             $eligibleLookup = array_fill_keys(
                 $query->distinct()->pluck('q.id')->map(fn ($id) => (int) $id)->all(),
