@@ -191,7 +191,7 @@ class BlueprintDiagnosticService
                 $question = $this->eligibleQuestionQuery()
                     ->where('course_id', $course->id)
                     ->inRandomOrder()
-                    ->first(['id', 'course_id', 'difficulty', 'bloom_level', 'points']);
+                    ->first();
 
                 $coverage[] = [
                     'course_id' => (int) $course->id,
