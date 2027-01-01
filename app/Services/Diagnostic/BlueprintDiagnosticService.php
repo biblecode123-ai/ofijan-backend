@@ -206,7 +206,7 @@ class BlueprintDiagnosticService
                     $placeholders = implode(',', array_fill(0, count($aliases), '?'));
                     $question = $this->eligibleQuestionQuery()
                         ->where('course_id', $course->id)
-                        ->whereRaw('LOWER(COALESCE(difficulty, "")) IN ('.$placeholders.')', $aliases)
+                        ->whereRaw('LOWER(difficulty) IN ('.$placeholders.')', $aliases)
                         ->inRandomOrder()
                         ->first();
 
