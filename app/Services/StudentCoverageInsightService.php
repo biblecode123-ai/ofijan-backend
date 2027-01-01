@@ -252,6 +252,13 @@ class StudentCoverageInsightService
     public function courseInventory(?int $courseId = null, ?int $departmentId = null): array
     {
         $target = (int) config('insights.thresholds.course_inventory_target', 10);
+        $hasMappings = Schema::hasTable('question_curriculum_mappings');
+        $mappingHasDeletedAt = $hasMappings && Schema::hasColumn('question_curriculum_mappings', 'deleted_at');
+        $questionHasDeletedAt = Schema::hasColumn('questions', 'deleted_at');
+        $questionHasType = Schema::hasColumn('questions', 'question_type');
+        $questionHasVisualization = Schema::hasColumn('questions', 'visualization_type');
+        $courseHasDeletedAt = Schema::hasColumn('courses', 'deleted_at');
+
         $courses = \App\Models\Course::query();
         if ($courseId !== null) {
             $courses->where('id', $courseId);
@@ -301,18 +308,19 @@ class StudentCoverageInsightService
             $awaitingQuery = DB::table('questions as q')
                 ->where('q.approved', false)
                 ->where($courseQuestionScope);
-            if (Schema::hasColumn('questions', 'deleted_at')) {
+            if ($questionHasDeletedAt) {
                 $awaitingQuery->whereNull('q.deleted_at');
             }
             $awaiting = (int) (clone $awaitingQuery)->distinct()->count('q.id');
 
             $chapterIds = \App\Models\Chapter::query()->where('course_id', $course->id)->pluck('id');
             $topicIds = \App\Models\Topic::query()->whereIn('chapter_id', $chapterIds)->pluck('id');
-            if (Schema::hasTable('question_curriculum_mappings')) {
+            if ($hasMappings) {
                 $mappedTopicIds = DB::table('question_curriculum_mappings')
                     ->where('course_id', $course->id)
                     ->where('status', 'approved')
                     ->whereNotNull('topic_id')
+                    ->when($mappingHasDeletedAt, fn ($q) => $q->whereNull('deleted_at'))
                     ->pluck('topic_id');
                 $topicIds = $topicIds->merge($mappedTopicIds)->unique()->values();
             }
@@ -321,14 +329,14 @@ class StudentCoverageInsightService
             foreach ($topicIds as $topicId) {
                 $topicQuestionScope = function ($query) use ($course, $topicId, $hasMappings, $mappingHasDeletedAt) {
                     $query->where('q.course_id', $course->id)->where('q.topic_id', $topicId);
-                    if (Schema::hasTable('question_curriculum_mappings')) {
+                    if ($hasMappings) {
                         $query->orWhereIn('q.id', function ($sub) use ($course, $topicId, $mappingHasDeletedAt) {
                             $sub->select('question_id')
                                 ->from('question_curriculum_mappings')
                                 ->where('course_id', $course->id)
                                 ->where('topic_id', $topicId)
                                 ->where('status', 'approved');
-                            if (Schema::hasColumn('question_curriculum_mappings', 'deleted_at')) {
+                            if ($mappingHasDeletedAt) {
                                 $sub->whereNull('deleted_at');
                             }
                         });
@@ -337,15 +345,15 @@ class StudentCoverageInsightService
                 $topicQuery = DB::table('questions as q')
                     ->where('q.approved', true)
                     ->where($topicQuestionScope);
-                if (Schema::hasColumn('questions', 'deleted_at')) {
+                if ($questionHasDeletedAt) {
                     $topicQuery->whereNull('q.deleted_at');
                 }
-                if (Schema::hasColumn('questions', 'question_type')) {
+                if ($questionHasType) {
                     $topicQuery->where(function ($q) {
                         $q->whereNull('q.question_type')->orWhereNotIn('q.question_type', ['image', 'view_only', 'view-only']);
                     });
                 }
-                if (Schema::hasColumn('questions', 'visualization_type')) {
+                if ($questionHasVisualization) {
                     $topicQuery->where(function ($q) {
                         $q->whereNull('q.visualization_type')->orWhereNotIn('q.visualization_type', ['view_only', 'view-only']);
                     });
