@@ -71,28 +71,46 @@ class StudyPlanTaskGeneratorService
      */
     private function buildSlots(StudyPlan $plan): Collection
     {
-        $availabilities = $plan->availabilities->keyBy(null)->groupBy('day_of_week');
-        $start          = Carbon::today();
-        $end            = $plan->exam_date
-            ? Carbon::parse($plan->exam_date)->subDay()  // exclude exam day itself
-            : Carbon::today()->addDays(30);
+        $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
+        $availabilities = $plan->availabilities->groupBy('day_of_week');
+        $start = Carbon::now($timezone)->startOfDay();
+        $end = $plan->exam_date
+            ? Carbon::parse($plan->exam_date->format('Y-m-d'), $timezone)->subDay()->startOfDay()
+            : $start->copy()->addDays(30);
 
         if ($end->lt($start)) {
             return collect();
         }
 
         $slots = collect();
-        $date  = $start->copy();
+        $date = $start->copy();
+        $now = Carbon::now($timezone);
 
         while ($date->lte($end)) {
-            $dayOfWeek = $date->dayOfWeek; // 0=Sun … 6=Sat
+            $dayOfWeek = $date->dayOfWeek;
 
             if ($availabilities->has($dayOfWeek)) {
-                foreach ($availabilities[$dayOfWeek] as $avail) {
+                foreach ($availabilities[$dayOfWeek] as $availability) {
+                    $slotStart = Carbon::parse($date->toDateString() . ' ' . $availability->start_time, $timezone);
+                    $slotEnd = Carbon::parse($date->toDateString() . ' ' . $availability->end_time, $timezone);
+
+                    if ($date->isSameDay($now)) {
+                        if ($slotEnd->lte($now)) {
+                            continue;
+                        }
+                        if ($slotStart->lt($now)) {
+                            $slotStart = $now->copy();
+                        }
+                    }
+
+                    if ($slotEnd->lte($slotStart)) {
+                        continue;
+                    }
+
                     $slots->push([
-                        'date'       => $date->toDateString(),
-                        'start_time' => $avail->start_time,
-                        'end_time'   => $avail->end_time,
+                        'date' => $date->toDateString(),
+                        'start_time' => $slotStart->format('H:i:s'),
+                        'end_time' => $slotEnd->format('H:i:s'),
                     ]);
                 }
             }
@@ -209,36 +227,62 @@ class StudyPlanTaskGeneratorService
      */
     private function distributeUnitsToSlots(Collection $units, Collection $slots, int $studyPlanId): array
     {
-        $now      = now()->toDateTimeString();
-        $rows     = [];
         $unitList = $units->values()->all();
-        $unitCount = count($unitList);
         $slotCount = $slots->count();
+        if ($slotCount === 0 || empty($unitList)) {
+            return [];
+        }
 
-        // Iterate over units and assign each to a slot using round-robin.
-        // If units > slots: multiple units packed into the same slot (differentiated by `order`).
-        // If slots > units: only the first N slots are used (one unit each).
-        $slotOrders = array_fill(0, $slotCount, 0);
+        // Round-robin keeps units distributed across the calendar, but each
+        // task receives its own sequential part of the availability window.
+        // This prevents several tasks from appearing at the exact same time.
+        $unitsBySlot = array_fill(0, $slotCount, []);
+        foreach ($unitList as $index => $unit) {
+            $unitsBySlot[$index % $slotCount][] = $unit;
+        }
 
-        for ($i = 0; $i < $unitCount; $i++) {
-            $slotIndex = $i % $slotCount;
-            $slot      = $slots[$slotIndex];
-            $unit      = $unitList[$i];
-            $slotOrders[$slotIndex]++;
+        $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
+        $now = Carbon::now($timezone)->toDateTimeString();
+        $rows = [];
 
-            $rows[] = [
-                'study_plan_id'        => $studyPlanId,
-                'study_plan_target_id' => $unit['target_id'],
-                'title'                => $unit['title'],
-                'description'          => $unit['description'],
-                'scheduled_date'       => $slot['date'],
-                'start_time'           => $slot['start_time'],
-                'end_time'             => $slot['end_time'],
-                'status'               => 'pending',
-                'sort_order'            => $slotOrders[$slotIndex],
-                'created_at'           => $now,
-                'updated_at'           => $now,
-            ];
+        foreach ($slots as $slotIndex => $slot) {
+            $slotUnits = $unitsBySlot[$slotIndex] ?? [];
+            $count = count($slotUnits);
+            if ($count === 0) {
+                continue;
+            }
+
+            $slotStart = Carbon::parse($slot['date'] . ' ' . $slot['start_time'], $timezone);
+            $slotEnd = Carbon::parse($slot['date'] . ' ' . $slot['end_time'], $timezone);
+            $availableSeconds = $slotStart->diffInSeconds($slotEnd);
+            if ($availableSeconds <= 0) {
+                continue;
+            }
+
+            foreach ($slotUnits as $unitIndex => $unit) {
+                $startOffset = (int) floor(($availableSeconds * $unitIndex) / $count);
+                $endOffset = (int) floor(($availableSeconds * ($unitIndex + 1)) / $count);
+                if ($endOffset <= $startOffset) {
+                    continue;
+                }
+
+                $taskStart = $slotStart->copy()->addSeconds($startOffset);
+                $taskEnd = $slotStart->copy()->addSeconds($endOffset);
+                $rows[] = [
+                    'study_plan_id' => $studyPlanId,
+                    'study_plan_target_id' => $unit['target_id'],
+                    'title' => $unit['title'],
+                    'description' => $unit['description'],
+                    'scheduled_date' => $slot['date'],
+                    'start_time' => $taskStart->format('H:i:s'),
+                    'end_time' => $taskEnd->format('H:i:s'),
+                    'planned_minutes' => max(1, (int) ceil(($endOffset - $startOffset) / 60)),
+                    'status' => 'pending',
+                    'sort_order' => $unitIndex + 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
         }
 
         return $rows;

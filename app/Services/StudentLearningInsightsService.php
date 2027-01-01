@@ -1452,7 +1452,7 @@ class StudentLearningInsightsService
             : ['status' => 'suppressed', 'reason' => 'The active plan has no tasks to compare.', 'minimum_eligible_students' => 20];
         $finishDate = $finishDays !== null ? $today->copy()->addDays($finishDays)->toDateString() : null;
 
-        $dueThroughToday = $tasks->filter(fn ($task) => $task->scheduled_date && Carbon::parse($task->scheduled_date, self::TIMEZONE)->lte($today))->count();
+        $dueThroughToday = $tasks->filter(fn ($task) => !in_array($task->status, ['skipped', 'unscheduled'], true) && $task->scheduled_date && Carbon::parse($task->scheduled_date, self::TIMEZONE)->lte($today))->count();
         $completedThroughToday = $tasks->filter(fn ($task) => $task->status === 'completed' && $task->completed_at
             && $this->localTimestamp($task->completed_at)->lte($today->copy()->endOfDay()))->count();
 
@@ -1532,11 +1532,13 @@ class StudentLearningInsightsService
                 'priority_reason' => $priorityReason,
                 'scheduled_date' => $task->scheduled_date,
                 'overdue' => (bool) $isOverdue,
+                'needs_scheduling' => $task->status === 'unscheduled',
             ];
         }
 
         $orderedTasks = collect($reorder)->sortBy([
             ['overdue', 'desc'],
+            ['needs_scheduling', 'desc'],
             ['priority_score', 'desc'],
             ['scheduled_date', 'asc'],
         ])->values()->all();

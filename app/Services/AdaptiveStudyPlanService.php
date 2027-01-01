@@ -1138,15 +1138,8 @@ class AdaptiveStudyPlanService
                 }
 
                 if ($slot === null || $slotIndex === null || $start === null || $taskEnd === null) {
-                    // Pending work that cannot fit is unscheduled, not missed.
-                    // Preserve genuine missed-session history and its original date.
-                    if ($task->status !== 'missed') {
-                        $task->status = 'unscheduled';
-                        $task->scheduled_date = null;
-                        $task->start_time = null;
-                        $task->end_time = null;
-                        $task->save();
-                    }
+                    $task->status = 'missed';
+                    $task->save();
                     $unplacedTasks++;
                     continue;
                 }
