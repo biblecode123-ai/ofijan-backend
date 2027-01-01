@@ -725,6 +725,7 @@ class ExamAttemptController extends BaseController
             'answers.*.selected_option_id' => 'nullable|integer|exists:question_options,id',
             'answers.*.answer_text' => 'nullable|string|max:10000',
             'answers.*.version' => 'nullable|integer|min:1',
+            'answers.*.is_skipped' => 'sometimes|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -830,6 +831,8 @@ class ExamAttemptController extends BaseController
                 $optionId = $answerData['selected_option_id'] ?? null;
                 $answerText = $answerData['answer_text'] ?? null;
                 $clientVersion = $answerData['version'] ?? 1;
+                $isExplicitDiagnosticSkip = $attempt->source === 'diagnostic'
+                    && filter_var($answerData['is_skipped'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
                 if (isset($lockedIds[(int) $questionId])) {
                     $lockedAnswers[] = $questionId;
@@ -837,7 +840,7 @@ class ExamAttemptController extends BaseController
                 }
 
                 // Skip if no value provided
-                if ($optionId === null && $answerText === null) {
+                if ($optionId === null && $answerText === null && ! $isExplicitDiagnosticSkip) {
                     $skippedAnswers[] = $questionId;
                     continue;
                 }
