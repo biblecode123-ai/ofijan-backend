@@ -17,6 +17,7 @@ use App\Models\SubTopic;
 use App\Models\StudyPlan;
 use App\Models\StudyPlanAvailability;
 use App\Models\StudyPlanTarget;
+use App\Http\Resources\StudyPlanTaskResource;
 use App\Models\StudyPlanTask;
 use App\Models\Topic;
 use App\Models\User;
@@ -733,7 +734,7 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'study_plan_id' => $plan->id,
             'day_of_week' => Carbon::now($timezone)->dayOfWeek,
             'start_time' => '08:00:00',
-            'end_time' => '10:00:00',
+            'end_time' => '09:00:00',
         ]);
         $this->assertCount(1, $plan->availabilities()->get());
 
@@ -743,13 +744,15 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'title' => 'First scheduled task',
             'status' => 'pending',
             'planned_minutes' => 60,
+            'baseline_planned_minutes' => 60,
         ]);
         $second = StudyPlanTask::factory()->create([
             'study_plan_id' => $plan->id,
             'study_plan_target_id' => $target->id,
             'title' => 'Task without enough availability',
             'status' => 'pending',
-            'planned_minutes' => 60,
+            'planned_minutes' => 120,
+            'baseline_planned_minutes' => 120,
         ]);
 
         $result = app(AdaptiveStudyPlanService::class)->replan($plan->fresh());
@@ -762,11 +765,16 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertSame(1, $plan->tasks()->where('status', 'unscheduled')->count());
 
         $unscheduledTask = $plan->tasks()->where('status', 'unscheduled')->firstOrFail();
-        // The current schema requires these legacy calendar columns to remain
-        // populated; the unscheduled status keeps the row out of calendar views.
+        // Required database columns retain historical coordinates; API resources
+        // must not expose those coordinates as an active calendar schedule.
         $this->assertNotNull($unscheduledTask->scheduled_date);
         $this->assertNotNull($unscheduledTask->start_time);
         $this->assertNotNull($unscheduledTask->end_time);
+
+        $resource = (new StudyPlanTaskResource($unscheduledTask))->resolve();
+        $this->assertNull($resource['scheduled_date']);
+        $this->assertNull($resource['start_time']);
+        $this->assertNull($resource['end_time']);
     }
 
 
