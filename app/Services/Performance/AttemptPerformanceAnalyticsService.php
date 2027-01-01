@@ -324,6 +324,7 @@ class AttemptPerformanceAnalyticsService
         $classificationInsights = [];
         foreach (['bloom_level' => $bloom, 'difficulty' => $difficulty] as $dimension => $buckets) {
             foreach ($buckets as $name => $values) {
+                if (trim((string) $name) === 'Unclassified') continue;
                 $answeredInBucket = $values['correct'] + $values['incorrect'];
                 if ($answeredInBucket < 3) continue;
                 $accuracy = round(($values['correct'] / $answeredInBucket) * 100, 1);
@@ -343,7 +344,7 @@ class AttemptPerformanceAnalyticsService
             $dimensions = ['course', 'chapter', 'topic', 'subtopic'];
             foreach ($nodes as $node) {
                 $answeredInNode = (int) ($node['correct'] ?? 0) + (int) ($node['incorrect'] ?? 0);
-                if ($answeredInNode >= 3) {
+                if ($answeredInNode >= 3 && ($node['name'] ?? null) !== 'Unclassified') {
                     $accuracy = round(($node['correct'] / $answeredInNode) * 100, 1);
                     if ($accuracy < 60) {
                         $classificationInsights[] = [
