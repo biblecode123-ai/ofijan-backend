@@ -802,7 +802,7 @@ class AdaptiveStudyPlanService
                 $hasOpenRevision = $plan->tasks()
                     ->where('study_plan_target_id', $target->id)
                     ->where('task_type', 'revision')
-                    ->whereIn('status', ['pending', 'in_progress', 'missed'])
+                    ->whereIn('status', ['pending', 'in_progress', 'missed', 'unscheduled'])
                     ->exists();
                 if ($hasOpenRevision) continue;
 
@@ -934,8 +934,8 @@ class AdaptiveStudyPlanService
             $tasks = collect($taskRows);
 
             // Never overbook a student's saved availability. Replan at most
-            // one study task per real time slot and leave overflow visible as
-            // missed until the student adds time or extends the exam window.
+            // one study task per real time slot and keep overflow explicitly
+            // unscheduled until the student adds time or extends the exam window.
             $orderedTasks = $tasks->values();
             $scheduledTasks = $orderedTasks->take($slotCount)->values();
             $unplacedCollection = $orderedTasks->slice($scheduledTasks->count())->values();
