@@ -220,8 +220,8 @@ class AdaptiveStudyPlanService
                 (int) $plan->student_id,
                 (int) $plan->id
             );
-        } catch (\\Throwable $exception) {
-            \\Log::warning('Study plan summary could not load canonical learning evidence.', [
+        } catch (\Throwable $exception) {
+            \Log::warning('Study plan summary could not load canonical learning evidence.', [
                 'study_plan_id' => $plan->id,
                 'student_id' => $plan->student_id,
                 'error' => $exception->getMessage(),
