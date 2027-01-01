@@ -83,6 +83,7 @@ class StudentLearningInsightsService
             'readiness' => $readiness,
             'learning_gaps' => $learningGaps,
             'study_plan' => $planInsights,
+            'next_actions' => $this->buildNextActions($groups, $readiness),
         ];
     }
 
