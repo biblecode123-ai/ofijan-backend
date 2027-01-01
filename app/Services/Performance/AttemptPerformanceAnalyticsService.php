@@ -180,6 +180,7 @@ class AttemptPerformanceAnalyticsService
         $timeTotals = [
             'correct' => ['seconds' => 0, 'count' => 0],
             'incorrect' => ['seconds' => 0, 'count' => 0],
+            'skipped' => ['seconds' => 0, 'count' => 0],
         ];
         foreach ($snapshots as $snapshot) {
             $questionId = (int) $snapshot->question_id;
@@ -198,8 +199,12 @@ class AttemptPerformanceAnalyticsService
         }
 
         $allowedMinutes = max(0, (int) ($attempt->exam?->total_time ?? 0));
-        $allocatedSeconds = $allowedMinutes > 0 && $total > 0
-            ? round(($allowedMinutes * 60) / $total, 1)
+        $allowedSeconds = ($attempt->start_time && $attempt->expires_at)
+            ? max(0, (int) $attempt->start_time->diffInSeconds($attempt->expires_at))
+            : ($allowedMinutes * 60);
+        $budgetQuestionCount = max(0, (int) ($attempt->original_exam_question_count ?: $total));
+        $allocatedSeconds = $allowedSeconds > 0 && $budgetQuestionCount > 0
+            ? round($allowedSeconds / $budgetQuestionCount, 1)
             : null;
         $averageCorrectSeconds = $timeTotals['correct']['count'] > 0
             ? round($timeTotals['correct']['seconds'] / $timeTotals['correct']['count'], 1)
@@ -235,6 +240,12 @@ class AttemptPerformanceAnalyticsService
             'incorrect' => [
                 'timed_questions' => $timeTotals['incorrect']['count'],
                 'average_seconds' => $averageIncorrectSeconds,
+            ],
+            'skipped' => [
+                'timed_questions' => $timeTotals['skipped']['count'],
+                'average_seconds' => $timeTotals['skipped']['count'] > 0
+                    ? round($timeTotals['skipped']['seconds'] / $timeTotals['skipped']['count'], 1)
+                    : null,
             ],
             'allocated_seconds_per_question' => $allocatedSeconds,
             'insights' => $timeInsights,
@@ -398,11 +409,6 @@ class AttemptPerformanceAnalyticsService
     }
 
     /**
-     * Anonymous comparison against each other student's first completed
-     * attempt for this exam. Cohort rows are cached briefly and never expose
-     * individual student records.
-     */
-    /**
      * Compare the current attempt with up to 30 previous completed attempts.
      * Taxonomy is read from immutable attempt snapshots, never current question rows.
      */
@@ -459,6 +465,7 @@ class AttemptPerformanceAnalyticsService
         $timeTotals = [
             'correct' => ['seconds' => 0, 'count' => 0],
             'incorrect' => ['seconds' => 0, 'count' => 0],
+            'skipped' => ['seconds' => 0, 'count' => 0],
         ];
         $areas = [];
         $dimensions = [
@@ -573,7 +580,10 @@ class AttemptPerformanceAnalyticsService
             'average_incorrect_answer_seconds' => $timeTotals['incorrect']['count'] > 0
                 ? round($timeTotals['incorrect']['seconds'] / $timeTotals['incorrect']['count'], 1)
                 : null,
-            'timed_questions' => $timedCount,
+            'average_skipped_question_seconds' => $timeTotals['skipped']['count'] > 0
+                ? round($timeTotals['skipped']['seconds'] / $timeTotals['skipped']['count'], 1)
+                : null,
+            'timed_questions' => $timedCount + $timeTotals['skipped']['count'],
             'recurring_weak_areas' => $weakAreas,
             'notice' => $perAttemptAccuracy->isEmpty()
                 ? 'Previous attempts exist, but saved question snapshots are unavailable for a reliable comparison.'
@@ -581,6 +591,11 @@ class AttemptPerformanceAnalyticsService
         ];
     }
 
+    /**
+     * Anonymous comparison against each other student's first completed
+     * attempt for this exam. Cohort rows are cached briefly and never expose
+     * individual student records.
+     */
     private function getComparison(ExamAttempt $attempt, int $studentId, float $studentPercent): array
     {
         $cohort = \Illuminate\Support\Facades\Cache::remember(
