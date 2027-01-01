@@ -293,10 +293,10 @@ class AdaptiveStudyPlanService
                 $courseTopics = $topics->filter(
                     fn ($topic) => (int) ($topic->chapter?->course_id ?? 0) === $courseId
                 );
-                $assessedCourseTopics = $canonicalTopics->filter(
-                    fn ($topic) => (int) ($topic['course_id'] ?? 0) === $courseId
-                        && (int) ($topic['attempted_questions'] ?? 0) >= 10
-                );
+                $assessedCourseTopics = $courseTopics->filter(function ($topic) use ($canonicalTopics) {
+                    $evidence = $canonicalTopics->firstWhere('id', (int) $topic->id);
+                    return (int) ($evidence['attempted_questions'] ?? 0) >= 10;
+                });
 
                 return [$courseId => [
                     'total_topics' => $courseTopics->count(),
