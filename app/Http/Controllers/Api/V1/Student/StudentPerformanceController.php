@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Student;
 
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Services\StudentPerformanceService;
+use App\Models\TeacherStudent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -264,6 +265,14 @@ class StudentPerformanceController extends BaseController
 
         if (!$user->hasRole('admin') && !$user->hasRole('teacher')) {
             return $this->forbiddenResponse('Admin or teacher access required');
+        }
+
+        // Teachers may view only students explicitly assigned to them.
+        if ($user->hasRole('teacher') && !TeacherStudent::query()
+            ->where('teacher_id', $user->id)
+            ->where('student_id', $studentId)
+            ->exists()) {
+            return $this->forbiddenResponse('You can only view performance for assigned students');
         }
 
         try {
