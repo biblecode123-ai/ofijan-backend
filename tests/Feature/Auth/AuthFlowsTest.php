@@ -355,10 +355,10 @@ class AuthFlowsTest extends TestCase
         $response = $this->postJson('/api/v1/auth/telegram', ['telegram' => $this->telegramPayload()]);
 
         $response->assertOk()
-            ->assertJsonPath('telegram_known', true)
-            ->assertJsonStructure(['token', 'user']);
+            ->assertJsonPath('data.telegram_known', true)
+            ->assertJsonStructure(['data' => ['token', 'user']]);
 
-        $this->assertSame($user->id, $response->json('user.id'));
+        $this->assertSame($user->id, $response->json('data.user.id'));
     }
 
     public function test_telegram_login_is_blocked_for_privileged_roles(): void
