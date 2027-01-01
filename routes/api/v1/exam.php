@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Exam\PublicExamController;
 use App\Http\Controllers\Api\V1\Exam\ExamAttemptController;
 use App\Http\Controllers\Api\V1\Exam\RealExamAttemptController;
 use App\Http\Controllers\Api\V1\Exam\ExamSectionController;
+use App\Http\Controllers\Api\V1\Student\BlueprintDiagnosticController;
 use App\Http\Controllers\Api\V1\Question\StudentAnswerController;
 use App\Http\Controllers\ExamQuestionController;
 use Illuminate\Support\Facades\Route;
