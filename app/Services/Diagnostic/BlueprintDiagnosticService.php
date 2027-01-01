@@ -12,6 +12,7 @@ use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 
 class BlueprintDiagnosticService
@@ -205,8 +206,9 @@ class BlueprintDiagnosticService
                 foreach ($levels as $level) {
                     $aliases = $this->difficultyAliases($level);
                     $placeholders = implode(',', array_fill(0, count($aliases), '?'));
-                    $question = $this->eligibleQuestionQuery()
-                        ->where('course_id', $course->id)
+                    $difficultyQuery = $this->eligibleQuestionQuery();
+                    $this->whereQuestionBelongsToCourse($difficultyQuery, (int) $course->id);
+                    $question = $difficultyQuery
                         ->whereRaw('LOWER(difficulty) IN ('.$placeholders.')', $aliases)
                         ->inRandomOrder()
                         ->first();
@@ -220,10 +222,9 @@ class BlueprintDiagnosticService
                 // If this course has no question in any remaining target
                 // bucket, use any eligible question for that same course.
                 if (! $question) {
-                    $question = $this->eligibleQuestionQuery()
-                        ->where('course_id', $course->id)
-                        ->inRandomOrder()
-                        ->first();
+                    $fallbackQuery = $this->eligibleQuestionQuery();
+                    $this->whereQuestionBelongsToCourse($fallbackQuery, (int) $course->id);
+                    $question = $fallbackQuery->inRandomOrder()->first();
 
                     $actualLevel = $question ? $this->normalizeDifficulty($question->difficulty) : null;
                     if ($actualLevel && ($remainingTargets[$actualLevel] ?? 0) > 0) {
@@ -334,6 +335,25 @@ class BlueprintDiagnosticService
     }
 
     /**
+     * Match the direct primary course column and approved secondary curriculum
+     * mappings. Legacy questions may have a null/stale course_id but a valid
+     * approved mapping to the blueprint course.
+     */
+    private function whereQuestionBelongsToCourse($query, int $courseId): void
+    {
+        $query->where(function ($courseQuery) use ($courseId) {
+            $courseQuery->where('questions.course_id', $courseId);
+
+            if (Schema::hasTable('question_curriculum_mappings')) {
+                $courseQuery->orWhereIn('questions.id', DB::table('question_curriculum_mappings')
+                    ->select('question_id')
+                    ->where('course_id', $courseId)
+                    ->where('status', 'approved'));
+            }
+        });
+    }
+
+    /**
      * Shared eligibility contract for random and manual selection.
      * Every diagnostic question must be approved, active, four-option MCQ,
      * and have exactly one correct option.
@@ -373,9 +393,19 @@ class BlueprintDiagnosticService
             $now = now();
             $eligibleCount = 0;
 
-            $this->eligibleQuestionQuery()
-                ->whereIn('course_id', $courseIds)
-                ->chunkById(500, function ($questions) use ($exam, &$order, $now, &$eligibleCount) {
+            $poolQuery = $this->eligibleQuestionQuery();
+            $poolQuery->where(function ($courseQuery) use ($courseIds) {
+                $courseQuery->whereIn('questions.course_id', $courseIds);
+
+                if (Schema::hasTable('question_curriculum_mappings')) {
+                    $courseQuery->orWhereIn('questions.id', DB::table('question_curriculum_mappings')
+                        ->select('question_id')
+                        ->whereIn('course_id', $courseIds)
+                        ->where('status', 'approved'));
+                }
+            });
+
+            $poolQuery->chunkById(500, function ($questions) use ($exam, &$order, $now, &$eligibleCount) {
                     $eligibleCount += $questions->count();
                     $ids = $questions->pluck('id')->map(fn ($id) => (int) $id)->all();
                     $existing = DB::table('exam_questions')
