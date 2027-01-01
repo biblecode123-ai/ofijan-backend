@@ -41,7 +41,7 @@ class StudyPlanTask extends Model
      */
     public static function getStatusValues(): array
     {
-        return ['pending', 'in_progress', 'completed', 'skipped', 'missed'];
+        return ['pending', 'in_progress', 'completed', 'skipped', 'missed', 'unscheduled'];
     }
 
     /**
