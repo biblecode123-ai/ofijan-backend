@@ -377,10 +377,12 @@ class ValidAnswersTest extends TestCase
         $this->student->update(['department_id' => $studentDepartment->id]);
         $primaryCourse = $this->course('Primary curriculum course');
         $secondaryCourse = $this->course('Secondary curriculum course');
+        $thirdCourse = $this->course('Another secondary curriculum course');
 
         DB::table('course_department')->insert([
             ['course_id' => $primaryCourse, 'department_id' => $primaryDepartment->id, 'created_at' => now(), 'updated_at' => now()],
             ['course_id' => $secondaryCourse, 'department_id' => $studentDepartment->id, 'created_at' => now(), 'updated_at' => now()],
+            ['course_id' => $thirdCourse, 'department_id' => $studentDepartment->id, 'created_at' => now(), 'updated_at' => now()],
         ]);
 
         $chapterId = DB::table('chapters')->insertGetId($this->required('chapters', [
@@ -408,6 +410,22 @@ class ValidAnswersTest extends TestCase
             'chapter_id' => $chapterId,
             'topic_id' => $topicId,
         ], $this->student->id);
+
+        $thirdChapterId = DB::table('chapters')->insertGetId($this->required('chapters', [
+            'course_id' => $thirdCourse,
+            'name' => 'Third course chapter',
+        ]));
+        $thirdTopicId = DB::table('topics')->insertGetId($this->required('topics', [
+            'chapter_id' => $thirdChapterId,
+            'topic_name' => 'Third course topic',
+        ]));
+        app(QuestionMappingService::class)->add($question, [
+            'department_id' => $studentDepartment->id,
+            'course_id' => $thirdCourse,
+            'chapter_id' => $thirdChapterId,
+            'topic_id' => $thirdTopicId,
+        ], $this->student->id);
+
         $this->answer($question, true);
 
         $mastery = app(StudentMasteryInsightService::class)->studentMastery(
@@ -422,6 +440,10 @@ class ValidAnswersTest extends TestCase
             $this->student->id,
             $secondaryCourse
         );
+        $thirdCoverage = app(StudentCoverageInsightService::class)->coverageForStudent(
+            $this->student->id,
+            $thirdCourse
+        );
         $inventory = app(StudentCoverageInsightService::class)->courseInventory(
             $secondaryCourse,
             (int) $studentDepartment->id
@@ -431,6 +453,9 @@ class ValidAnswersTest extends TestCase
         $this->assertSame(1, $coverage['available']);
         $this->assertSame(1, $coverage['attempted']);
         $this->assertSame(100.0, (float) $coverage['coverage']);
+        $this->assertSame(1, $thirdCoverage['available']);
+        $this->assertSame(1, $thirdCoverage['attempted']);
+        $this->assertSame(100.0, (float) $thirdCoverage['coverage']);
         $this->assertCount(1, $inventory);
         $this->assertSame(1, $inventory[0]['published']);
 
@@ -444,8 +469,10 @@ class ValidAnswersTest extends TestCase
 
         $performance = $this->getJson('/api/v1/student/performance/overview')->assertOk();
         $performance->assertJsonPath('data.by_course.' . $secondaryCourse . '.course_id', $secondaryCourse);
-        $performance->assertJsonPath('data.by_topic.0.course_id', $secondaryCourse);
-        $performance->assertJsonPath('data.by_topic.0.topic_id', $topicId);
+        $performance->assertJsonPath('data.by_course.' . $thirdCourse . '.course_id', $thirdCourse);
+        $performanceTopics = collect($performance->json('data.by_topic'));
+        $this->assertTrue($performanceTopics->contains(fn ($row) => (int) $row['course_id'] === $secondaryCourse && (int) $row['topic_id'] === $topicId));
+        $this->assertTrue($performanceTopics->contains(fn ($row) => (int) $row['course_id'] === $thirdCourse && (int) $row['topic_id'] === $thirdTopicId));
     }
 
 
