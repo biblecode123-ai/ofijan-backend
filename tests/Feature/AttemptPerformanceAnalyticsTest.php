@@ -116,10 +116,11 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             'completed_at' => now(),
         ]);
 
-        foreach ([401, 402, 403, 404] as $index => $questionId) {
+        $questions = Question::factory()->count(4)->create();
+        foreach ($questions as $index => $question) {
             DB::table('exam_attempt_question_snapshots')->insert([
                 'attempt_id' => $attempt->id,
-                'question_id' => $questionId,
+                'question_id' => $question->id,
                 'question_order' => $index + 1,
                 'points' => 1,
                 'course_id' => $course->id,
@@ -129,10 +130,10 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             ]);
         }
 
-        foreach ([401, 402, 403] as $questionId) {
+        foreach ($questions->take(3) as $question) {
             DB::table('student_answers')->insert([
                 'attempt_id' => $attempt->id,
-                'question_id' => $questionId,
+                'question_id' => $question->id,
                 'answer_text' => 'student response',
                 'is_correct' => true,
                 'answered_at' => now(),
