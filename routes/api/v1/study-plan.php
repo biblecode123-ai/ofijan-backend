@@ -67,7 +67,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('study-plans/dashboard', [StudyPlanController::class, 'dashboard']);
     Route::get('study-plans/{studyPlan}/feasibility', [StudyPlanController::class, 'feasibility']);
     Route::get('study-plans/{studyPlan}/adaptive-summary', [\App\Http\Controllers\Api\StudyPlanAdaptiveController::class, 'summary']);
-    Route::get('study-plans/{studyPlan}/learning-evidence', [\App\Http\Controllers\Api\StudyPlanAdaptiveController::class, 'learningEvidence']);
     Route::post('study-plans/{studyPlan}/replan', [\App\Http\Controllers\Api\StudyPlanAdaptiveController::class, 'replan']);
 
     // Student plans alias (for frontend routing)
