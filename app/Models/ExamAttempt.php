@@ -69,6 +69,8 @@ class ExamAttempt extends Model
         'user_id',
         'exam_id',
         'exam_mode_id',
+        'mode',
+        'mode',
         'score',
         'start_time',
         'expires_at',
@@ -101,6 +103,7 @@ class ExamAttempt extends Model
         // Set when the access rules cap the attempt, e.g. a non-Premium
         // student on a Premium exam in a Premium-eligible department.
         'access_question_ids',
+        'diagnostic_course_coverage',
     ];
 
     protected $casts = [
@@ -120,6 +123,7 @@ class ExamAttempt extends Model
         'auto_submitted_at' => 'datetime',
         'question_order' => 'array',
         'access_question_ids' => 'array',
+        'diagnostic_course_coverage' => 'array',
         'violation_count' => 'integer',
         'violation_score' => 'integer',
         'attempt_number' => 'integer',
