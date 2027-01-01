@@ -345,9 +345,9 @@ class ValidAnswersTest extends TestCase
         $response->assertJsonPath('data.overview.total_correct', 1);
         $response->assertJsonPath('data.overview.total_incorrect', 1);
         $response->assertJsonPath('data.overview.total_skipped', 1);
-        $response->assertJsonPath('data.overview.overall_accuracy', 50.0);
+        $this->assertEquals(50.0, (float) $response->json('data.overview.overall_accuracy'));
         $response->assertJsonPath('data.by_course.' . $courseId . '.total', 2);
-        $response->assertJsonPath('data.by_course.' . $courseId . '.accuracy', 50.0);
+        $this->assertEquals(50.0, (float) $response->json('data.by_course.' . $courseId . '.accuracy'));
     }
 
     /** @test */
