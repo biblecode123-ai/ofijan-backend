@@ -198,6 +198,9 @@ class StudentPerformanceController extends BaseController
             $strongTopics = array_values(array_filter($byTopic, fn ($row) => $row['total'] >= 5 && $row['accuracy'] >= 80));
             // Prefer actual per-question timings. If legacy answers have no timing,
             // estimate the average from completed exam duration / exam question count.
+            $avgTimeSource = $averageTrackedAnswerTime !== null
+                ? 'measured'
+                : (($completedQuestionCount > 0 && $studySeconds > 0) ? 'estimated' : 'unavailable');
             $avgTime = $averageTrackedAnswerTime !== null
                 ? (int) round((float) $averageTrackedAnswerTime)
                 : (($completedQuestionCount > 0 && $studySeconds > 0)
@@ -212,6 +215,7 @@ class StudentPerformanceController extends BaseController
                     'total_incorrect' => $incorrect,
                     'overall_accuracy' => $accuracy,
                     'average_time_per_question' => $avgTime,
+                    'average_time_per_question_source' => $avgTimeSource,
                     'total_study_time_seconds' => max(0, $studySeconds),
                     'mastery' => $accuracy >= 90 ? 'mastery' : ($accuracy >= 80 ? 'proficient' : ($accuracy >= 60 ? 'developing' : ($total > 0 ? 'emerging' : 'insufficient'))),
                 ],
