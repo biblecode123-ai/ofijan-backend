@@ -13,7 +13,7 @@ class StudentQuestionBankController extends BaseController
     /**
      * GET /api/v1/student/performance/question-bank
      *
-     * Counts the active, approved question bank for the authenticated
+     * Counts non-deleted questions associated with the authenticated
      * student's department. The department is never accepted from input.
      */
     public function index(): JsonResponse
@@ -47,7 +47,6 @@ class StudentQuestionBankController extends BaseController
                 : null;
 
             $questions = DB::table('questions as q')
-                ->where('q.approved', 1)
                 ->whereNull('q.deleted_at');
 
             if ($hasMappings) {
