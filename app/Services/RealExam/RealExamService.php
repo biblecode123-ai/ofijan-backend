@@ -216,6 +216,17 @@ final class RealExamService
             $order = self::questionOrderFor($lockedExam, $settings);
             $attempt->forceFill(['question_order' => $order])->save();
 
+            // Freeze the question taxonomy for later student performance analysis.
+            try {
+                app(\\App\\Services\\Performance\\AttemptQuestionSnapshotService::class)
+                    ->captureForAttempt($attempt);
+            } catch (\\Throwable $exception) {
+                \\Illuminate\\Support\\Facades\\Log::error('Could not capture real-exam question metadata', [
+                    'attempt_id' => $attempt->id,
+                    'error' => $exception->getMessage(),
+                ]);
+            }
+
             self::logEvent($attempt, $user, RealExamEventTypes::EXAM_STARTED, [
                 'attempt_number' => $attempt->attempt_number,
             ]);
@@ -300,7 +311,7 @@ final class RealExamService
     /**
      * Idempotent answer autosave. Network retries cannot duplicate rows.
      */
-    public static function saveAnswer(ExamAttempt $attempt, $user, int $questionId, ?int $optionId, ?string $answerText): array
+    public static function saveAnswer(ExamAttempt $attempt, $user, int $questionId, ?int $optionId, ?string $answerText, ?int $timeTakenSeconds = null): array
     {
         if ((int) $attempt->user_id !== (int) $user->id) {
             return [403, null, 'Unauthorized'];
@@ -338,7 +349,7 @@ final class RealExamService
             }
         }
 
-        return DB::transaction(function () use ($attempt, $user, $questionId, $optionId, $answerText) {
+        return DB::transaction(function () use ($attempt, $user, $questionId, $optionId, $answerText, $timeTakenSeconds) {
             $attempt->lockForUpdate();
 
             $existing = \App\Models\StudentAnswer::where('attempt_id', $attempt->id)
@@ -351,6 +362,7 @@ final class RealExamService
                 $existing->forceFill([
                     'selected_option_id' => $optionId,
                     'answer_text' => $answerText,
+                    'time_taken_seconds' => $timeTakenSeconds ?? $existing->time_taken_seconds,
                     'answered_at' => $now,
                 ])->saveQuietly();
             } else {
@@ -359,6 +371,7 @@ final class RealExamService
                     'question_id' => $questionId,
                     'selected_option_id' => $optionId,
                     'answer_text' => $answerText,
+                    'time_taken_seconds' => $timeTakenSeconds,
                     'answered_at' => $now,
                 ]);
             }
