@@ -17,7 +17,7 @@ class AttemptPerformanceAnalyticsService
     public function getAttemptDetail(int $studentId, int $attemptId): ?array
     {
         $attempt = ExamAttempt::query()
-            ->with(['exam:id,exam_title,passing_percentage', 'examMode:id,name'])
+            ->with(['exam:id,exam_title,passing_percentage,total_time', 'examMode:id,name'])
             ->where('id', $attemptId)
             ->where('user_id', $studentId)
             ->first();
@@ -442,8 +442,10 @@ class AttemptPerformanceAnalyticsService
             }
         }
 
+        $attemptOrder = array_flip($attemptIds); // IDs are newest-first from the query.
         $perAttemptAccuracy = collect($attemptScores)
             ->filter(fn ($row) => $row['total'] > 0)
+            ->sortBy(fn ($row, $id) => $attemptOrder[$id] ?? PHP_INT_MAX)
             ->map(fn ($row) => round(($row['correct'] / $row['total']) * 100, 2));
         $latestPreviousAccuracy = $perAttemptAccuracy->first();
         $previousAverageAccuracy = $perAttemptAccuracy->isNotEmpty()
