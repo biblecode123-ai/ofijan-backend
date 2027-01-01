@@ -258,6 +258,7 @@ class BlueprintDiagnosticController extends Controller
                     'selected_option_id' => $answer->selected_option_id,
                     'selected_option' => $answer->selected_option,
                     'answer_text' => $answer->answer_text,
+                    'version' => (int) $answer->version,
                 ] : null,
             ];
         })->filter()->values();
