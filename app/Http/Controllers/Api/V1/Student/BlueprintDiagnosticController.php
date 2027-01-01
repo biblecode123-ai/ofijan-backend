@@ -238,7 +238,11 @@ class BlueprintDiagnosticController extends Controller
             ->get(['question_id', 'selected_option_id', 'selected_option', 'answer_text', 'version'])
             ->keyBy('question_id');
 
-        $items = $snapshots->map(function ($snapshot) use ($questions, $answers) {
+        $courseNamesByQuestion = collect($attempt->diagnostic_course_coverage['courses'] ?? [])
+            ->filter(fn ($course) => ($course['status'] ?? null) === 'tested' && ! empty($course['question_id']))
+            ->mapWithKeys(fn ($course) => [(int) $course['question_id'] => $course['course_name'] ?? null]);
+
+        $items = $snapshots->map(function ($snapshot) use ($questions, $answers, $courseNamesByQuestion) {
             $question = $questions->get((int) $snapshot->question_id);
             if (! $question) {
                 return null;
@@ -252,7 +256,7 @@ class BlueprintDiagnosticController extends Controller
                 'question_type' => $question->question_type,
                 'points' => (int) $snapshot->points,
                 'course_id' => (int) ($snapshot->course_id ?? $question->course_id),
-                'course_name' => $question->course?->name,
+                'course_name' => $courseNamesByQuestion->get((int) $snapshot->question_id) ?: $question->course?->name,
                 'difficulty' => $snapshot->difficulty,
                 'bloom_level' => $snapshot->bloom_level,
                 'question_image' => $question->question_image,
