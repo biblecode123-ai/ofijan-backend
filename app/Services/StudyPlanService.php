@@ -287,18 +287,21 @@ class StudyPlanService
             ->withCount('tasks')
             ->get();
 
+        $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
+        $today = \Carbon\Carbon::now($timezone)->toDateString();
+
         $todayTasks = StudyPlanTask::whereHas('studyPlan', function ($query) use ($userId) {
-            $query->where('student_id', $userId);
+            $query->where('student_id', $userId)->where('status', 'active');
         })
-            ->where('scheduled_date', today()->toDateString())
-            ->where('status', 'pending')
+            ->whereDate('scheduled_date', $today)
+            ->whereIn('status', ['pending', 'in_progress'])
             ->count();
 
         $upcomingTasks = StudyPlanTask::whereHas('studyPlan', function ($query) use ($userId) {
-            $query->where('student_id', $userId);
+            $query->where('student_id', $userId)->where('status', 'active');
         })
-            ->where('scheduled_date', '>', today()->toDateString())
-            ->where('status', 'pending')
+            ->whereDate('scheduled_date', '>', $today)
+            ->whereIn('status', ['pending', 'in_progress'])
             ->orderBy('scheduled_date')
             ->limit(5)
             ->get();
@@ -311,9 +314,14 @@ class StudyPlanService
                 ->count()
             : 0;
 
+        $unscheduledTasks = StudyPlanTask::whereHas('studyPlan', function ($query) use ($userId) {
+            $query->where('student_id', $userId)->where('status', 'active');
+        })->where('status', 'unscheduled')->count();
+
         return [
             'active_study_plans' => $activePlans->count(),
             'today_tasks' => $todayTasks,
+            'unscheduled_tasks' => $unscheduledTasks,
             'upcoming_tasks' => StudyPlanTaskResource::collection($upcomingTasks),
             'unread_notifications' => $unreadNotifications,
         ];
