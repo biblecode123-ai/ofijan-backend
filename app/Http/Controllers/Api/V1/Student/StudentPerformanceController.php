@@ -53,6 +53,7 @@ class StudentPerformanceController extends BaseController
                 $mappingLocations = DB::table('question_curriculum_mappings as qcm')
                     ->join('questions as mapped_q', 'mapped_q.id', '=', 'qcm.question_id')
                     ->where('qcm.status', 'approved')
+                    ->when(Schema::hasColumn('question_curriculum_mappings', 'deleted_at'), fn ($query) => $query->whereNull('qcm.deleted_at'))
                     ->where(function ($departmentScope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
                         $departmentScope->where('qcm.department_id', $departmentId);
                         if ($hasCourseDepartment) {
@@ -88,6 +89,9 @@ class StudentPerformanceController extends BaseController
                         $query->selectRaw('1')
                             ->from('question_curriculum_mappings as qcm_any')
                             ->whereColumn('qcm_any.question_id', 'legacy_q.id');
+                        if (Schema::hasColumn('question_curriculum_mappings', 'deleted_at')) {
+                            $query->whereNull('qcm_any.deleted_at');
+                        }
                     })
                     ->selectRaw(
                         'legacy_q.id as question_id, legacy_q.course_id, legacy_q.chapter_id, ' .
