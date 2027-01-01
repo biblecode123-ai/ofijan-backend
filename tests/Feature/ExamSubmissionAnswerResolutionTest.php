@@ -198,6 +198,26 @@ class ExamSubmissionAnswerResolutionTest extends TestCase
         }
     }
 
+    public function test_per_question_answering_time_is_persisted_on_submission(): void
+    {
+        $data = $this->examWithQuestions();
+        $owner = $this->student();
+        $attempt = $this->makeAttempt($owner->id, $data['exam_id']);
+        $questionIds = array_keys($data['correct']);
+        $q1 = $questionIds[0];
+        $q2 = $questionIds[1];
+
+        $this->actingAs($owner, 'sanctum')
+            ->postJson($this->attemptUrl($attempt->id), ['answers' => [
+                ['question_id' => $q1, 'selected_option_id' => $data['correct'][$q1], 'time_taken_seconds' => 47],
+                ['question_id' => $q2, 'answer_text' => 'wrong answer', 'time_taken_seconds' => 18],
+            ]])
+            ->assertOk();
+
+        $this->assertSame(47, (int) StudentAnswer::where('attempt_id', $attempt->id)->where('question_id', $q1)->value('time_taken_seconds'));
+        $this->assertSame(18, (int) StudentAnswer::where('attempt_id', $attempt->id)->where('question_id', $q2)->value('time_taken_seconds'));
+    }
+
     public function test_label_only_answers_resolve_via_option_label(): void
     {
         $data = $this->examWithQuestions();
