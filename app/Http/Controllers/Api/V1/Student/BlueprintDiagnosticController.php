@@ -4,9 +4,7 @@ namespace App\Http\Controllers\Api\V1\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\Exam;
-use App\Models\Exam;
 use App\Models\ExamAttempt;
-use App\Models\ExamCategory;
 use App\Models\ExamCategory;
 use App\Models\ExamMode;
 use App\Models\Question;
