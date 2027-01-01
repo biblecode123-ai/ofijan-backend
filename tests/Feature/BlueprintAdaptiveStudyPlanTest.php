@@ -361,10 +361,10 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertNotNull($revisionTask);
         $this->assertSame('pending', $revisionTask->status);
         $this->assertGreaterThanOrEqual($today->toDateString(), $revisionTask->scheduled_date->toDateString());
-        $this->assertSame('08:00:00', $revisionTask->start_time);
-        $this->assertSame('08:30:00', $revisionTask->end_time);
-        $this->assertSame('08:40:00', $overdueTask->start_time);
-        $this->assertSame('09:40:00', $overdueTask->end_time);
+        $this->assertSame('08:00:00', $overdueTask->start_time);
+        $this->assertSame('09:00:00', $overdueTask->end_time);
+        $this->assertSame('09:10:00', $revisionTask->start_time);
+        $this->assertSame('09:40:00', $revisionTask->end_time);
     }
 
     public function test_replan_adds_revision_for_canonical_learning_gaps(): void
