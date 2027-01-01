@@ -206,7 +206,102 @@ class StudentQuestionBankController extends BaseController
                 })
                 ->values();
 
-            $byCourse = $courseRows->map(function ($course) use ($courseDifficultyRows, $courseBloomRows) {
+            // Build the nested curriculum tree from the same department-scoped
+            // question query used by the summary counts. Each question is counted
+            // once at each level, regardless of whether it has a subtopic.
+            $courseHierarchyRows = collect();
+            if (
+                Schema::hasTable('chapters')
+                && Schema::hasTable('topics')
+                && Schema::hasTable('sub_topics')
+                && Schema::hasColumn('questions', 'chapter_id')
+                && Schema::hasColumn('questions', 'topic_id')
+                && Schema::hasColumn('questions', 'sub_topic_id')
+            ) {
+                $courseHierarchyRows = (clone $questions)
+                    ->leftJoin('sub_topics as st', function ($join) {
+                        $join->on('st.id', '=', 'q.sub_topic_id')
+                            ->whereNull('st.deleted_at');
+                    })
+                    ->leftJoin('topics as ht', function ($join) {
+                        $join->on('ht.id', '=', DB::raw('COALESCE(q.topic_id, st.topic_id)'))
+                            ->whereNull('ht.deleted_at');
+                    })
+                    ->leftJoin('chapters as ch', function ($join) {
+                        $join->on('ch.id', '=', DB::raw('COALESCE(q.chapter_id, ht.chapter_id)'))
+                            ->whereNull('ch.deleted_at');
+                    })
+                    ->selectRaw(
+                        $courseIdExpression . ' as course_id, ' .
+                        'ch.id as chapter_id, ch.name as chapter_name, ' .
+                        'ht.id as topic_id, ht.topic_name as topic_name, ' .
+                        'st.id as sub_topic_id, COALESCE(NULLIF(st.title, \'\'), st.name) as sub_topic_name, ' .
+                        'COUNT(DISTINCT q.id) as total'
+                    )
+                    ->groupBy(
+                        DB::raw($courseIdExpression),
+                        'ch.id',
+                        'ch.name',
+                        'ht.id',
+                        'ht.topic_name',
+                        'st.id',
+                        'st.title',
+                        'st.name'
+                    )
+                    ->get();
+            }
+
+            $hierarchyByCourse = $courseHierarchyRows
+                ->groupBy(fn ($row) => $row->course_id === null ? 'null' : (string) $row->course_id)
+                ->map(function ($courseRows) {
+                    return $courseRows
+                        ->groupBy(fn ($row) => $row->chapter_id === null ? 'null' : (string) $row->chapter_id)
+                        ->map(function ($chapterRows) {
+                            $chapter = $chapterRows->first();
+                            $topics = $chapterRows
+                                ->filter(fn ($row) => $row->topic_id !== null)
+                                ->groupBy(fn ($row) => (string) $row->topic_id)
+                                ->map(function ($topicRows) {
+                                    $topic = $topicRows->first();
+                                    $subTopics = $topicRows
+                                        ->filter(fn ($row) => $row->sub_topic_id !== null)
+                                        ->groupBy(fn ($row) => (string) $row->sub_topic_id)
+                                        ->map(function ($subTopicRows) {
+                                            $subTopic = $subTopicRows->first();
+                                            return [
+                                                'id' => (int) $subTopic->sub_topic_id,
+                                                'name' => trim((string) $subTopic->sub_topic_name) !== ''
+                                                    ? (string) $subTopic->sub_topic_name
+                                                    : 'Untitled subtopic',
+                                                'count' => (int) $subTopicRows->sum('total'),
+                                            ];
+                                        })
+                                        ->values();
+
+                                    return [
+                                        'id' => (int) $topic->topic_id,
+                                        'name' => trim((string) $topic->topic_name) !== ''
+                                            ? (string) $topic->topic_name
+                                            : 'Untitled topic',
+                                        'count' => (int) $topicRows->sum('total'),
+                                        'subtopics' => $subTopics,
+                                    ];
+                                })
+                                ->values();
+
+                            return [
+                                'id' => $chapter->chapter_id === null ? null : (int) $chapter->chapter_id,
+                                'name' => trim((string) $chapter->chapter_name) !== ''
+                                    ? (string) $chapter->chapter_name
+                                    : 'Unassigned chapter',
+                                'count' => (int) $chapterRows->sum('total'),
+                                'topics' => $topics,
+                            ];
+                        })
+                        ->values();
+                });
+
+            $byCourse = $courseRows->map(function ($course) use ($courseDifficultyRows, $courseBloomRows, $hierarchyByCourse) {
                 $courseId = $course->course_id === null ? null : (int) $course->course_id;
                 $difficulty = $courseDifficultyRows
                     ->filter(fn ($row) => ($row->course_id === null ? null : (int) $row->course_id) === $courseId)
@@ -217,10 +312,14 @@ class StudentQuestionBankController extends BaseController
                     ->map(fn ($row) => ['name' => (string) $row->name, 'count' => (int) $row->total])
                     ->values();
 
+                $courseKey = $courseId === null ? 'null' : (string) $courseId;
+                $chapters = $hierarchyByCourse->get($courseKey, collect());
+
                 return [
                     'id' => $courseId,
                     'name' => (string) $course->name,
                     'total' => (int) $course->total,
+                    'chapters' => $chapters,
                     'by_difficulty' => $difficulty,
                     'by_bloom_level' => $bloom,
                 ];
