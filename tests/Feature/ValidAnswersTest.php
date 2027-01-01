@@ -494,4 +494,29 @@ class ValidAnswersTest extends TestCase
         $this->assertSame(0.99, (float) $readiness['coverage']);
     }
 
+
+    /** @test */
+    public function performance_overview_excludes_deleted_unapproved_and_view_only_questions(): void
+    {
+        $courseId = $this->course('Only eligible questions count');
+        $deleted = $this->question(['course_id' => $courseId]);
+        $unapproved = $this->question(['course_id' => $courseId, 'approved' => false]);
+        $viewOnly = $this->question(['course_id' => $courseId, 'question_type' => 'view_only']);
+
+        $this->answer($deleted, true);
+        $this->answer($unapproved, true);
+        $this->answer($viewOnly, true);
+        DB::table('questions')->where('id', $deleted->id)->update(['deleted_at' => now()]);
+
+        $response = $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/performance/overview')
+            ->assertOk();
+
+        $response->assertJsonPath('data.overview.total_questions_attempted', 0);
+        $response->assertJsonPath('data.overview.total_correct', 0);
+        $response->assertJsonPath('data.overview.total_incorrect', 0);
+        $this->assertSame([], $response->json('data.by_course'));
+        $this->assertSame([], $response->json('data.by_topic'));
+    }
+
 }
