@@ -66,7 +66,7 @@ class StudentDepartmentQuestionBankScope
                 $join->on('department_mapping.question_id', '=', 'q.id');
             });
 
-            $questions->where(function ($scope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
+            $questions->where(function ($scope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId, $examsHaveDeletedAt, $examsHaveIsActive) {
                 $scope->whereExists(function ($query) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
                     $query->selectRaw('1')
                         ->from('question_curriculum_mappings as qcm')
