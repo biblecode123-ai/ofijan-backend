@@ -27,7 +27,7 @@ class StaffContentAuthorizationTest extends TestCase
 
     private function question(int $creatorId, bool $approved = true): Question
     {
-        return Question::create([
+        return Question::factory()->create([
             'question_text' => 'What is the purpose of a balance sheet?',
             'question_type' => 'multiple_choice',
             'created_by' => $creatorId,
