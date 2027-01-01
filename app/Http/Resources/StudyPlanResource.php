@@ -21,6 +21,11 @@ class StudyPlanResource extends JsonResource
         // Calculate progress
         $totalTasks = $tasks ? $tasks->count() : 0;
         $completedTasks = $tasks ? $tasks->where('status', 'completed')->count() : 0;
+        $pendingTasks = $tasks ? $tasks->whereIn('status', ['pending', 'in_progress'])->count() : 0;
+        $missedTasks = $tasks ? $tasks->where('status', 'missed')->count() : 0;
+        $unscheduledTasks = $tasks ? $tasks->where('status', 'unscheduled')->count() : 0;
+        $skippedTasks = $tasks ? $tasks->where('status', 'skipped')->count() : 0;
+        $remainingTasks = $tasks ? $tasks->whereIn('status', ['pending', 'in_progress', 'missed', 'unscheduled'])->count() : 0;
         $progress = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100, 1) : 0;
 
         // Only report a duration when the student supplied an exam date.
@@ -218,7 +223,11 @@ class StudyPlanResource extends JsonResource
             'progress' => $progress,
             'total_tasks' => $totalTasks,
             'completed_tasks' => $completedTasks,
-            'remaining_tasks' => max(0, $totalTasks - $completedTasks),
+            'remaining_tasks' => $remainingTasks,
+            'pending_tasks' => $pendingTasks,
+            'missed_tasks' => $missedTasks,
+            'unscheduled_tasks' => $unscheduledTasks,
+            'skipped_tasks' => $skippedTasks,
             'topics_completed' => $topicsCompleted,
             'topics_remaining' => $topicsRemaining,
             'total_topics' => $totalTopics,
