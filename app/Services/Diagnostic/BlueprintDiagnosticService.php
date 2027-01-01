@@ -181,6 +181,10 @@ class BlueprintDiagnosticService
                 $coverage[] = [
                     'course_id' => (int) $course->id,
                     'course_name' => $course->name,
+                    'question_id' => $question ? (int) $question->id : null,
+                    'chapter_id' => $question ? $this->curriculumPlaceForCourse($question, (int) $course->id)['chapter_id'] : null,
+                    'topic_id' => $question ? $this->curriculumPlaceForCourse($question, (int) $course->id)['topic_id'] : null,
+                    'sub_topic_id' => $question ? $this->curriculumPlaceForCourse($question, (int) $course->id)['sub_topic_id'] : null,
                     'status' => $question ? 'tested' : 'not_tested',
                     'selection_mode' => 'manual',
                 ];
@@ -249,6 +253,10 @@ class BlueprintDiagnosticService
                 $coverage[] = [
                     'course_id' => (int) $course->id,
                     'course_name' => $course->name,
+                    'question_id' => $question ? (int) $question->id : null,
+                    'chapter_id' => $question ? $this->curriculumPlaceForCourse($question, (int) $course->id)['chapter_id'] : null,
+                    'topic_id' => $question ? $this->curriculumPlaceForCourse($question, (int) $course->id)['topic_id'] : null,
+                    'sub_topic_id' => $question ? $this->curriculumPlaceForCourse($question, (int) $course->id)['sub_topic_id'] : null,
                     'status' => $question ? 'tested' : 'not_tested',
                     'selection_mode' => 'random',
                 ];
@@ -339,6 +347,49 @@ class BlueprintDiagnosticService
         return null;
     }
 
+    /**
+     * Resolve the curriculum path for the exact course this question represents
+     * in the diagnostic. This matters when a question has approved secondary
+     * mappings and its legacy primary course_id points elsewhere or is null.
+     */
+    private function curriculumPlaceForCourse(Question $question, int $courseId): array
+    {
+        if ((int) $question->course_id === $courseId) {
+            return [
+                'course_id' => $courseId,
+                'chapter_id' => $question->chapter_id ? (int) $question->chapter_id : null,
+                'topic_id' => $question->topic_id ? (int) $question->topic_id : null,
+                'sub_topic_id' => $question->sub_topic_id ? (int) $question->sub_topic_id : null,
+            ];
+        }
+
+        if ($this->hasCurriculumMappings()) {
+            $mapping = DB::table('question_curriculum_mappings')
+                ->where('question_id', $question->id)
+                ->where('course_id', $courseId)
+                ->where('status', 'approved')
+                ->orderByRaw("CASE WHEN role = 'primary' THEN 0 ELSE 1 END")
+                ->orderBy('id')
+                ->first(['course_id', 'chapter_id', 'topic_id', 'sub_topic_id']);
+
+            if ($mapping) {
+                return [
+                    'course_id' => (int) $mapping->course_id,
+                    'chapter_id' => $mapping->chapter_id ? (int) $mapping->chapter_id : null,
+                    'topic_id' => $mapping->topic_id ? (int) $mapping->topic_id : null,
+                    'sub_topic_id' => $mapping->sub_topic_id ? (int) $mapping->sub_topic_id : null,
+                ];
+            }
+        }
+
+        return [
+            'course_id' => $courseId,
+            'chapter_id' => $question->chapter_id ? (int) $question->chapter_id : null,
+            'topic_id' => $question->topic_id ? (int) $question->topic_id : null,
+            'sub_topic_id' => $question->sub_topic_id ? (int) $question->sub_topic_id : null,
+        ];
+    }
+
     private function hasCurriculumMappings(): bool
     {
         if ($this->hasCurriculumMappings === null) {
@@ -378,7 +429,7 @@ class BlueprintDiagnosticService
             ->where('approved', true)
             ->whereNull('deleted_at')
             ->whereIn('question_type', ['multiple_choice', 'mcq'])
-            ->select(['questions.id', 'questions.course_id', 'questions.difficulty', 'questions.bloom_level', 'questions.points'])
+            ->select(['questions.id', 'questions.course_id', 'questions.chapter_id', 'questions.topic_id', 'questions.sub_topic_id', 'questions.difficulty', 'questions.bloom_level', 'questions.points'])
             ->withCount([
                 'options',
                 'options as correct_options_count' => fn ($query) => $query->where('is_correct', true),
