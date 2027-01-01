@@ -391,7 +391,7 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         ]);
 
         $insights = \Mockery::mock(StudentLearningInsightsService::class);
-        $insights->shouldReceive('getInsights')->once()->with((int) $student->id)->andReturn([
+        $insights->shouldReceive('getStudyPlanAdaptiveEvidence')->once()->with((int) $student->id, (int) $plan->id)->andReturn([
             'learning_gaps' => [
                 'gaps' => [[
                     'objective_type' => 'topic',
