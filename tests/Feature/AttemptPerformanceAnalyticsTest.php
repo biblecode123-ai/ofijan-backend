@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\ExamAttempt;
 use App\Models\ExamCategory;
 use App\Models\Question;
+use App\Models\QuestionOption;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -116,10 +117,11 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             'completed_at' => now(),
         ]);
 
-        foreach ([401, 402, 403, 404] as $index => $questionId) {
+        $questions = Question::factory()->count(4)->create();
+        foreach ($questions as $index => $question) {
             DB::table('exam_attempt_question_snapshots')->insert([
                 'attempt_id' => $attempt->id,
-                'question_id' => $questionId,
+                'question_id' => $question->id,
                 'question_order' => $index + 1,
                 'points' => 1,
                 'course_id' => $course->id,
@@ -129,10 +131,10 @@ class AttemptPerformanceAnalyticsTest extends TestCase
             ]);
         }
 
-        foreach ([401, 402, 403] as $questionId) {
+        foreach ($questions->take(3) as $question) {
             DB::table('student_answers')->insert([
                 'attempt_id' => $attempt->id,
-                'question_id' => $questionId,
+                'question_id' => $question->id,
                 'answer_text' => 'student response',
                 'is_correct' => true,
                 'answered_at' => now(),
@@ -367,7 +369,14 @@ class AttemptPerformanceAnalyticsTest extends TestCase
     public function test_attempt_detail_reports_correct_incorrect_timing_and_previous_exam_patterns(): void
     {
         $questions = Question::factory()->count(7)->create();
-        $makeAttempt = function (int $questionOffset, array $statuses, array $times, int $minutesAgo) use ($questions) {
+        $optionIds = [];
+        foreach ($questions as $question) {
+            $optionIds[$question->id] = QuestionOption::factory()->create([
+                'question_id' => $question->id,
+            ])->id;
+        }
+
+        $makeAttempt = function (int $questionOffset, array $statuses, array $times, int $minutesAgo) use ($questions, $optionIds) {
             $attempt = ExamAttempt::create([
                 'user_id' => $this->student->id,
                 'exam_id' => $this->exam->id,
