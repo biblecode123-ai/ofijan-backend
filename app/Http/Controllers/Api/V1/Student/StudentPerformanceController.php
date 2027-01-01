@@ -12,10 +12,14 @@ use Illuminate\Support\Facades\Schema;
 class StudentPerformanceController extends BaseController
 {
     private StudentPerformanceService $performanceService;
+    private StudentDepartmentQuestionBankScope $departmentScope;
 
-    public function __construct(StudentPerformanceService $performanceService)
-    {
+    public function __construct(
+        StudentPerformanceService $performanceService,
+        StudentDepartmentQuestionBankScope $departmentScope
+    ) {
         $this->performanceService = $performanceService;
+        $this->departmentScope = $departmentScope;
     }
 
     /**
@@ -31,6 +35,17 @@ class StudentPerformanceController extends BaseController
 
         try {
             $studentId = (int) $user->id;
+            $departmentId = $user->department_id ? (int) $user->department_id : null;
+            $courseIdExpression = $departmentId
+                ? $this->departmentScope->curriculumColumnExpression('course_id')
+                : 'q.course_id';
+            $topicIdExpression = $departmentId
+                ? $this->departmentScope->curriculumColumnExpression('topic_id')
+                : 'q.topic_id';
+            $departmentQuestionIds = $departmentId
+                ? $this->departmentScope->forDepartment($departmentId)->select('q.id')
+                : null;
+
             $timeColumn = Schema::hasColumn('student_answers', 'time_taken_seconds')
                 ? 'sa.time_taken_seconds'
                 : 'NULL';
@@ -114,9 +129,12 @@ class StudentPerformanceController extends BaseController
             $accuracy = $total > 0 ? round(($correct / $total) * 100, 1) : 0.0;
 
             $courseRows = (clone $answers)
-                ->leftJoin('courses as c', 'c.id', '=', 'q.course_id')
-                ->selectRaw("c.id as course_id, COALESCE(c.name, 'Unmapped course') as course_name, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct, AVG(".$timeColumn.") as avg_time_seconds")
-                ->groupBy('c.id', 'c.name')
+                ->when($departmentQuestionIds !== null, fn ($query) => $query->whereIn('sa.question_id', $departmentQuestionIds))
+                ->leftJoin('courses as c', function ($join) use ($courseIdExpression) {
+                    $join->on('c.id', '=', DB::raw($courseIdExpression));
+                })
+                ->selectRaw($courseIdExpression . " as course_id, COALESCE(c.name, 'Unmapped course') as course_name, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct, AVG(".$timeColumn.") as avg_time_seconds")
+                ->groupBy(DB::raw($courseIdExpression), 'c.id', 'c.name')
                 ->orderByDesc('total')
                 ->get();
 
@@ -138,10 +156,11 @@ class StudentPerformanceController extends BaseController
             }
 
             $topicRows = (clone $answers)
-                ->leftJoin('topics as t', 't.id', '=', 'q.topic_id')
-                ->leftJoin('courses as c', 'c.id', '=', 'q.course_id')
-                ->selectRaw("c.id as course_id, t.id as topic_id, COALESCE(c.name, 'Unmapped course') as course_name, COALESCE(t.topic_name, 'Unmapped topic') as topic_name, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
-                ->groupBy('c.id', 'c.name', 't.id', 't.topic_name')
+                ->when($departmentQuestionIds !== null, fn ($query) => $query->whereIn('sa.question_id', $departmentQuestionIds))
+                ->leftJoin('topics as t', 't.id', '=', DB::raw($topicIdExpression))
+                ->leftJoin('courses as c', 'c.id', '=', DB::raw($courseIdExpression))
+                ->selectRaw($courseIdExpression . " as course_id, " . $topicIdExpression . " as topic_id, COALESCE(c.name, 'Unmapped course') as course_name, COALESCE(t.topic_name, 'Unmapped topic') as topic_name, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
+                ->groupBy(DB::raw($courseIdExpression), 'c.id', 'c.name', DB::raw($topicIdExpression), 't.topic_name')
                 ->orderByDesc('total')
                 ->get();
 
