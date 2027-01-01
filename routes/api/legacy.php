@@ -216,7 +216,7 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 // ---------- GOOGLE OAUTH (Public) ----------
-Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
+Route::get('/auth/google', [V1GoogleAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [V1GoogleAuthController::class, 'handleGoogleCallback']);
 Route::post('/auth/google/exchange', [V1GoogleAuthController::class, 'exchangeWebCode'])->middleware('throttle:5,1');
 Route::post('/auth/google/mobile', [V1GoogleAuthController::class, 'handleGoogleMobile'])->middleware('throttle:5,1');
@@ -658,9 +658,9 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 // ==============================================================
                 Route::prefix('content')->group(function () {
                     Route::get('/questions', [\App\Http\Controllers\QuestionController::class, 'index']);
-                    Route::post('/questions', [\App\Http\Controllers\QuestionController::class, 'store']);
-                    Route::put('/questions/{id}', [\App\Http\Controllers\QuestionController::class, 'update']);
-                    Route::delete('/questions/{id}', [\App\Http\Controllers\QuestionController::class, 'destroy']);
+                    Route::post('/questions', [V1QuestionController::class, 'store']);
+                    Route::put('/questions/{id}', [V1QuestionController::class, 'update']);
+                    Route::delete('/questions/{id}', [V1QuestionController::class, 'destroy']);
                     Route::get('/exams', [\App\Http\Controllers\ExamController::class, 'index']);
                 });
             }
@@ -826,14 +826,14 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 // ==============================================================
                 // QUESTIONS CRUD
                 // ==============================================================
-                Route::post('/questions', [\App\Http\Controllers\QuestionController::class, 'store']);
-                Route::put('/questions/{id}', [\App\Http\Controllers\QuestionController::class, 'update']);
-                Route::post('/questions/multiple', [\App\Http\Controllers\QuestionController::class, 'storeMultiple']);
-                Route::put('/questions/{id}/approve', [\App\Http\Controllers\QuestionController::class, 'approve']);
-                Route::put('/questions/{id}/reject', [\App\Http\Controllers\QuestionController::class, 'reject']);
-                Route::post('/questions/bulk-approve', [\App\Http\Controllers\QuestionController::class, 'bulkApprove']);
-                Route::post('/questions/bulk-reject', [\App\Http\Controllers\QuestionController::class, 'bulkReject']);
-                Route::post('/questions/bulk-update-metadata', [\App\Http\Controllers\QuestionController::class, 'bulkUpdateMetadata']);
+                Route::post('/questions', [V1QuestionController::class, 'store']);
+                Route::put('/questions/{id}', [V1QuestionController::class, 'update']);
+                Route::post('/questions/multiple', [V1QuestionController::class, 'storeMultiple']);
+                Route::put('/questions/{id}/approve', [V1QuestionController::class, 'approve']);
+                Route::put('/questions/{id}/reject', [V1QuestionController::class, 'reject']);
+                Route::post('/questions/bulk-approve', [V1QuestionController::class, 'bulkApprove']);
+                Route::post('/questions/bulk-reject', [V1QuestionController::class, 'bulkReject']);
+                Route::post('/questions/bulk-update-metadata', [V1QuestionController::class, 'bulkUpdateMetadata']);
 
                 // ==============================================================
                 // TOPICS CRUD
