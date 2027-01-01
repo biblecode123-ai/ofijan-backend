@@ -46,11 +46,35 @@ class StudentPerformanceController extends BaseController
 
             $summary = (clone $answers)->selectRaw(
                 'COUNT(*) as total_questions_attempted,
-                 COUNT(DISTINCT ea.id) as total_attempts,
                  SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as total_correct,
-                 SUM(CASE WHEN sa.is_correct = 0 THEN 1 ELSE 0 END) as total_incorrect,
-                 AVG('.$timeColumn.') as average_time_per_question'
+                 SUM(CASE WHEN sa.is_correct = 0 THEN 1 ELSE 0 END) as total_incorrect'
             )->first();
+
+            // Count completed exams independently of answer rows. An exam can
+            // be completed with zero saved answers and must still count as an attempt.
+            $completedAttempts = DB::table('exam_attempts')
+                ->where('user_id', $studentId)
+                ->whereNull('deleted_at')
+                ->where('status', 'completed');
+
+            $totalAttempts = (clone $completedAttempts)->count();
+
+            // Older attempts set time_taken to 0 when started and never populated
+            // it on submission. Recover their elapsed duration from server timestamps.
+            $studySeconds = (int) (clone $completedAttempts)->selectRaw(
+                'COALESCE(SUM(
+                    CASE
+                        WHEN COALESCE(time_taken, 0) > 0 THEN time_taken
+                        WHEN start_time IS NOT NULL AND COALESCE(completed_at, end_time) IS NOT NULL
+                            THEN GREATEST(TIMESTAMPDIFF(SECOND, start_time, COALESCE(completed_at, end_time)), 0)
+                        ELSE 0
+                    END
+                ), 0) as total_seconds'
+            )->value('total_seconds');
+
+            $averageTrackedAnswerTime = Schema::hasColumn('student_answers', 'time_taken_seconds')
+                ? (clone $answers)->where('sa.time_taken_seconds', '>', 0)->avg('sa.time_taken_seconds')
+                : null;
 
             $total = (int) ($summary->total_questions_attempted ?? 0);
             $correct = (int) ($summary->total_correct ?? 0);
@@ -148,12 +172,15 @@ class StudentPerformanceController extends BaseController
             }
             $weakTopics = array_values(array_filter($byTopic, fn ($row) => $row['total'] >= 5 && $row['accuracy'] < 60));
             $strongTopics = array_values(array_filter($byTopic, fn ($row) => $row['total'] >= 5 && $row['accuracy'] >= 80));
-            $studySeconds = (int) DB::table('exam_attempts')->where('user_id', $studentId)->whereNull('deleted_at')->sum('time_taken');
-            $avgTime = $summary->average_time_per_question !== null ? (int) round((float) $summary->average_time_per_question) : 0;
+            // Prefer actual per-question timings. If legacy answers have no timing,
+            // estimate the average from completed exam duration / answered questions.
+            $avgTime = $averageTrackedAnswerTime !== null
+                ? (int) round((float) $averageTrackedAnswerTime)
+                : ($total > 0 && $studySeconds > 0 ? (int) round($studySeconds / $total) : 0);
 
             return $this->successResponse([
                 'overview' => [
-                    'total_attempts' => (int) ($summary->total_attempts ?? 0),
+                    'total_attempts' => $totalAttempts,
                     'total_questions_attempted' => $total,
                     'total_correct' => $correct,
                     'total_incorrect' => $incorrect,
