@@ -577,6 +577,12 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'mastery_score' => 37.5,
         ]);
 
+        $legacyInsights = \Mockery::mock(StudentLearningInsightsService::class);
+        $legacyInsights->shouldReceive('getStudyPlanAdaptiveEvidence')
+            ->once()
+            ->andReturn(['available' => false]);
+        $this->app->instance(StudentLearningInsightsService::class, $legacyInsights);
+
         $summary = app(AdaptiveStudyPlanService::class)->summary($plan->fresh());
 
         $this->assertSame(8, $summary['questions_attempted']);
@@ -587,6 +593,113 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertFalse($summary['readiness']['evidence_sufficient']);
         $this->assertSame(30, $summary['readiness']['minimum_questions_required']);
         $this->assertSame(1, $summary['readiness']['minimum_assessed_topics_required']);
+    }
+
+    public function test_adaptive_summary_prefers_canonical_distinct_question_and_bloom_evidence(): void
+    {
+        $student = User::factory()->create();
+        $department = Department::factory()->create();
+        $course = Course::create([
+            'code' => 'CANON-' . uniqid(),
+            'name' => 'Canonical Evidence Course',
+            'is_active' => true,
+        ]);
+        $department->courses()->attach($course->id);
+        $chapter = Chapter::create([
+            'course_id' => $course->id,
+            'name' => 'Canonical Chapter',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+        $topic = Topic::create([
+            'chapter_id' => $chapter->id,
+            'topic_name' => 'Canonical Topic',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $student->id,
+            'department_id' => $department->id,
+            'purpose' => 'exit_exam',
+            'status' => 'active',
+        ]);
+        StudyPlanTarget::create([
+            'study_plan_id' => $plan->id,
+            'target_type' => 'course',
+            'course_id' => $course->id,
+        ]);
+
+        // Deliberately conflicting legacy aggregate: canonical evidence must win.
+        StudentTopicPerformance::create([
+            'student_id' => $student->id,
+            'topic_id' => $topic->id,
+            'total_questions' => 100,
+            'correct_answers' => 95,
+            'wrong_answers' => 5,
+            'mastery_score' => 95,
+        ]);
+
+        $insights = \Mockery::mock(StudentLearningInsightsService::class);
+        $insights->shouldReceive('getStudyPlanAdaptiveEvidence')
+            ->once()
+            ->andReturn([
+                'available' => true,
+                'data_quality' => ['distinct_questions_attempted' => 10],
+                'mastery' => [
+                    'by_topic' => [[
+                        'id' => $topic->id,
+                        'name' => 'Canonical Topic',
+                        'available_questions' => 20,
+                        'attempted_questions' => 10,
+                        'correct_latest' => 4,
+                        'accuracy_percentage' => 40.0,
+                        'coverage_percentage' => 50.0,
+                    ]],
+                    'by_course' => [[
+                        'id' => $course->id,
+                        'name' => 'Canonical Evidence Course',
+                        'available_questions' => 20,
+                        'attempted_questions' => 10,
+                        'correct_latest' => 4,
+                        'accuracy_percentage' => 40.0,
+                    ]],
+                ],
+                'readiness' => [
+                    'status' => 'insufficient_evidence',
+                    'score' => null,
+                    'evidence_sufficient' => false,
+                    'coverage_percentage' => 50.0,
+                    'course_breakdown' => [[
+                        'course_id' => $course->id,
+                        'weight_percentage' => 100.0,
+                        'evidence_status' => 'measured',
+                    ]],
+                    'reason' => 'More distinct question evidence is required.',
+                ],
+                'bloom' => [
+                    'by_level' => [[
+                        'level' => 'apply',
+                        'attempted_questions' => 10,
+                        'correct' => 4,
+                        'accuracy_percentage' => 40.0,
+                        'sample_status' => 'sufficient_data',
+                    ]],
+                    'by_course' => [],
+                ],
+                'next_actions' => [['topic_id' => $topic->id, 'reason' => 'Practise this topic.']],
+            ]);
+        $this->app->instance(StudentLearningInsightsService::class, $insights);
+
+        $summary = app(AdaptiveStudyPlanService::class)->summary($plan->fresh());
+
+        $this->assertSame(10, $summary['questions_attempted']);
+        $this->assertSame(1, $summary['assessed_topics']);
+        $this->assertSame(1, $summary['weak_topic_count']);
+        $this->assertSame(40.0, $summary['weak_topics'][0]['accuracy']);
+        $this->assertSame('insufficient_evidence', $summary['readiness']['status']);
+        $this->assertSame('canonical_distinct_question_evidence', $summary['readiness_source']);
+        $this->assertSame('apply', $summary['bloom_insights']['by_level'][0]['level']);
+        $this->assertSame($topic->id, $summary['next_actions'][0]['topic_id']);
     }
 
     public function test_replan_marks_future_work_unscheduled_instead_of_missed_when_availability_is_insufficient(): void

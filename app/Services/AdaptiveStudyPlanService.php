@@ -233,10 +233,96 @@ class AdaptiveStudyPlanService
             ];
         }
 
+        $bloomInsights = data_get($learningEvidence, 'bloom', ['by_level' => [], 'by_course' => []]);
+        $nextActions = data_get($learningEvidence, 'next_actions', []);
+
+        // The canonical learning-insights engine counts the latest graded
+        // answer per distinct published question. Prefer it over legacy
+        // StudentTopicPerformance aggregates whenever it is available.
+        // Legacy aggregates can include repeated attempts and inflate evidence.
+        if (!empty($learningEvidence['available'])) {
+            $canonicalTopics = collect(data_get($learningEvidence, 'mastery.by_topic', []));
+            $canonicalAssessedTopics = $canonicalTopics->filter(
+                fn ($row) => (int) ($row['attempted_questions'] ?? 0) >= 10
+            );
+            $canonicalWeakTopics = $canonicalAssessedTopics
+                ->filter(fn ($row) => (float) ($row['accuracy_percentage'] ?? 100) < 65)
+                ->sortBy('accuracy_percentage')
+                ->values();
+
+            $weakTopics = $canonicalWeakTopics->map(function ($row) use ($topics) {
+                $topic = $topics->firstWhere('id', (int) $row['id']);
+                return [
+                    'topic_id' => (int) $row['id'],
+                    'topic_name' => $row['name'] ?? $topic?->topic_name ?? 'Curriculum topic',
+                    'chapter_name' => $topic?->chapter?->name,
+                    'course_name' => $topic?->chapter?->course?->name,
+                    'accuracy' => round((float) ($row['accuracy_percentage'] ?? 0), 1),
+                    'questions_attempted' => (int) ($row['attempted_questions'] ?? 0),
+                    'correct_answers' => (int) ($row['correct_latest'] ?? 0),
+                ];
+            });
+
+            $questionsAttempted = (int) data_get(
+                $learningEvidence,
+                'data_quality.distinct_questions_attempted',
+                $questionsAttempted
+            );
+            $assessedTopics = $canonicalAssessedTopics;
+            $topicsCount = $canonicalTopics->count();
+            $coveragePercentage = $topicsCount > 0
+                ? round(($canonicalAssessedTopics->count() / $topicsCount) * 100, 1)
+                : 0.0;
+
+            $canonicalReadiness = data_get($learningEvidence, 'readiness', []);
+            $readiness = array_merge($canonicalReadiness, [
+                'assessed_topics' => $canonicalAssessedTopics->count(),
+                'total_topics' => $topicsCount,
+                'topic_assessment_coverage_percentage' => $coveragePercentage,
+                'minimum_questions_required' => 10,
+                'minimum_assessed_topics_required' => null,
+                'reason' => $canonicalReadiness['reason'] ?? 'Blueprint-aligned evidence is not available.',
+            ]);
+
+            $courseBreakdown = collect(data_get($learningEvidence, 'readiness.course_breakdown', []))
+                ->keyBy('course_id');
+            $canonicalCourses = collect(data_get($learningEvidence, 'mastery.by_course', []));
+            $courseReadiness = $canonicalCourses->mapWithKeys(function ($course) use ($courseBreakdown, $canonicalTopics, $topics) {
+                $courseId = (int) $course['id'];
+                $breakdown = $courseBreakdown->get($courseId, []);
+                $courseTopics = $topics->filter(
+                    fn ($topic) => (int) ($topic->chapter?->course_id ?? 0) === $courseId
+                );
+                $assessedCourseTopics = $courseTopics->filter(function ($topic) use ($canonicalTopics) {
+                    $evidence = $canonicalTopics->firstWhere('id', (int) $topic->id);
+                    return (int) ($evidence['attempted_questions'] ?? 0) >= 10;
+                });
+
+                return [$courseId => [
+                    'total_topics' => $courseTopics->count(),
+                    'assessed_topics' => $assessedCourseTopics->count(),
+                    'average_mastery' => (int) ($course['attempted_questions'] ?? 0) >= 10
+                        ? round((float) ($course['accuracy_percentage'] ?? 0), 1)
+                        : null,
+                    'weight' => (float) ($breakdown['weight_percentage'] ?? 0),
+                    'attempted_questions' => (int) ($course['attempted_questions'] ?? 0),
+                    'available_questions' => (int) ($course['available_questions'] ?? 0),
+                    'evidence_status' => $breakdown['evidence_status'] ?? 'unavailable',
+                ]];
+            })->all();
+
+            $courseWeights = $courseBreakdown->mapWithKeys(fn ($row, $courseId) => [
+                (int) $courseId => (float) ($row['weight_percentage'] ?? 0),
+            ])->all();
+            $curriculumTopicCount = $topicsCount;
+        } else {
+            $curriculumTopicCount = $topics->count();
+        }
+
         return [
             'plan_id' => (int) $plan->id,
             'department_id' => (int) $plan->department_id,
-            'curriculum_topics' => $topics->count(),
+            'curriculum_topics' => $curriculumTopicCount,
             'assessed_topics' => $assessedTopics->count(),
             'questions_attempted' => $questionsAttempted,
             'weak_topics' => $weakTopics,
@@ -248,6 +334,9 @@ class AdaptiveStudyPlanService
             'learning_pace' => $learningPace,
             'revision_insights' => $revisionInsights,
             'readiness' => $readiness,
+            'bloom_insights' => $bloomInsights,
+            'next_actions' => $nextActions,
+            'readiness_source' => !empty($learningEvidence['available']) ? 'canonical_distinct_question_evidence' : 'legacy_topic_performance_fallback',
             'learning_evidence' => $learningEvidence,
         ];
     }
@@ -996,9 +1085,15 @@ class AdaptiveStudyPlanService
                 ->keyBy(fn ($gap) => ($gap['objective_type'] ?? 'topic') . ':' . (int) ($gap['objective_id'] ?? 0));
             $planPriorityByTask = collect(data_get($learningInsights, 'study_plan.plan_reorder', []))
                 ->keyBy('task_id');
+            $hasCanonicalEvidence = !empty($learningInsights['available']);
+
+            // Bloom performance is a course-level tie-breaker. It never adds
+            // extra readiness points or overrides a measured curriculum gap.
+            $bloomByCourse = collect(data_get($learningInsights, 'bloom.by_course', []))
+                ->keyBy('course_id');
 
             $taskRows = $tasks->all();
-            usort($taskRows, function ($a, $b) use ($masteryByTopic, $mockCourseScores, $revisionPriorityByTopic, $canonicalTopicMastery, $canonicalSubtopicMastery, $learningGapPriorityByObjective, $planPriorityByTask) {
+            usort($taskRows, function ($a, $b) use ($masteryByTopic, $mockCourseScores, $revisionPriorityByTopic, $canonicalTopicMastery, $canonicalSubtopicMastery, $learningGapPriorityByObjective, $planPriorityByTask, $hasCanonicalEvidence, $bloomByCourse) {
                 $missedA = $a->status === 'missed' ? 1 : 0;
                 $missedB = $b->status === 'missed' ? 1 : 0;
                 if ($missedA !== $missedB) return $missedB <=> $missedA;
@@ -1044,12 +1139,17 @@ class AdaptiveStudyPlanService
                     : ($topicIdB ? $canonicalTopicMastery->get($topicIdB) : null);
                 $masteryA = $canonicalA && (int) ($canonicalA['attempted_questions'] ?? 0) >= 10
                     ? (float) ($canonicalA['accuracy_percentage'] ?? 100)
-                    : ($topicIdA && isset($masteryByTopic[$topicIdA]) ? (float) $masteryByTopic[$topicIdA]->mastery_score : 100);
+                    : ($hasCanonicalEvidence
+                        ? null
+                        : ($topicIdA && isset($masteryByTopic[$topicIdA]) ? (float) $masteryByTopic[$topicIdA]->mastery_score : null));
                 $masteryB = $canonicalB && (int) ($canonicalB['attempted_questions'] ?? 0) >= 10
                     ? (float) ($canonicalB['accuracy_percentage'] ?? 100)
-                    : ($topicIdB && isset($masteryByTopic[$topicIdB]) ? (float) $masteryByTopic[$topicIdB]->mastery_score : 100);
-                $weaknessA = $masteryA < 65 ? $masteryA : 100;
-                $weaknessB = $masteryB < 65 ? $masteryB : 100;
+                    : ($hasCanonicalEvidence
+                        ? null
+                        : ($topicIdB && isset($masteryByTopic[$topicIdB]) ? (float) $masteryByTopic[$topicIdB]->mastery_score : null));
+                // Unknown/under-sampled topics are not labelled weak.
+                $weaknessA = $masteryA !== null && $masteryA < 65 ? $masteryA : 100;
+                $weaknessB = $masteryB !== null && $masteryB < 65 ? $masteryB : 100;
 
                 if (abs($weaknessA - $weaknessB) > 0.0001) {
                     return $weaknessA <=> $weaknessB;
@@ -1061,6 +1161,22 @@ class AdaptiveStudyPlanService
                 $courseIdB = $b->target?->course_id
                     ?? $b->target?->topic?->chapter?->course_id
                     ?? $b->target?->subTopic?->topic?->chapter?->course_id;
+
+                $bloomAccuracy = function ($courseId) use ($bloomByCourse) {
+                    $course = $courseId ? $bloomByCourse->get((int) $courseId) : null;
+                    $eligible = collect($course['levels'] ?? [])
+                        ->filter(fn ($level) => (int) ($level['attempted_questions'] ?? 0) >= 10);
+                    return $eligible->isNotEmpty()
+                        ? (float) $eligible->min('accuracy_percentage')
+                        : null;
+                };
+                $bloomA = $bloomAccuracy($courseIdA);
+                $bloomB = $bloomAccuracy($courseIdB);
+                if ($bloomA !== null && $bloomB !== null && abs($bloomA - $bloomB) > 0.0001) {
+                    return $bloomA <=> $bloomB;
+                }
+                if ($bloomA !== null && $bloomB === null) return -1;
+                if ($bloomA === null && $bloomB !== null) return 1;
                 $courseScoreA = $courseIdA && isset($mockCourseScores[$courseIdA])
                     ? (float) $mockCourseScores[$courseIdA]
                     : null;
@@ -1138,7 +1254,13 @@ class AdaptiveStudyPlanService
                 }
 
                 if ($slot === null || $slotIndex === null || $start === null || $taskEnd === null) {
-                    $task->status = 'missed';
+                    // This task is not overdue; it simply cannot fit into the
+                    // student's remaining availability. Keep that distinction
+                    // visible and remove stale calendar coordinates.
+                    $task->status = 'unscheduled';
+                    $task->scheduled_date = null;
+                    $task->start_time = null;
+                    $task->end_time = null;
                     $task->save();
                     $unplacedTasks++;
                     continue;
