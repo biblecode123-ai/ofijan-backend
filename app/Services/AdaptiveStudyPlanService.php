@@ -287,14 +287,15 @@ class AdaptiveStudyPlanService
             $courseBreakdown = collect(data_get($learningEvidence, 'readiness.course_breakdown', []))
                 ->keyBy('course_id');
             $canonicalCourses = collect(data_get($learningEvidence, 'mastery.by_course', []));
-            $courseReadiness = $canonicalCourses->mapWithKeys(function ($course) use ($courseBreakdown, $topics) {
+            $courseReadiness = $canonicalCourses->mapWithKeys(function ($course) use ($courseBreakdown, $canonicalTopics, $topics) {
                 $courseId = (int) $course['id'];
                 $breakdown = $courseBreakdown->get($courseId, []);
                 $courseTopics = $topics->filter(
                     fn ($topic) => (int) ($topic->chapter?->course_id ?? 0) === $courseId
                 );
-                $assessedCourseTopics = $courseTopics->filter(
-                    fn ($topic) => (int) ($topic->id ? ($course['attempted_questions'] ?? 0) : 0) >= 10
+                $assessedCourseTopics = $canonicalTopics->filter(
+                    fn ($topic) => (int) ($topic['course_id'] ?? 0) === $courseId
+                        && (int) ($topic['attempted_questions'] ?? 0) >= 10
                 );
 
                 return [$courseId => [
