@@ -170,7 +170,7 @@ class BlueprintDiagnosticService
                     ? $this->eligibleQuestionQuery()
                         ->whereKey((int) $manualQuestionId)
                         ->where('course_id', $course->id)
-                        ->first(['id', 'course_id', 'difficulty', 'bloom_level', 'points'])
+                        ->first()
                     : null;
 
                 $coverage[] = [
@@ -229,6 +229,7 @@ class BlueprintDiagnosticService
             ->where('approved', true)
             ->whereNull('deleted_at')
             ->whereIn('question_type', ['multiple_choice', 'mcq'])
+            ->select(['questions.id', 'questions.course_id', 'questions.difficulty', 'questions.bloom_level', 'questions.points'])
             ->withCount([
                 'options',
                 'options as correct_options_count' => fn ($query) => $query->where('is_correct', true),
@@ -259,7 +260,6 @@ class BlueprintDiagnosticService
 
             $this->eligibleQuestionQuery()
                 ->whereIn('course_id', $courseIds)
-                ->select(['id', 'points'])
                 ->chunkById(500, function ($questions) use ($exam, &$order, $now, &$eligibleCount) {
                     $eligibleCount += $questions->count();
                     $ids = $questions->pluck('id')->map(fn ($id) => (int) $id)->all();
@@ -289,7 +289,7 @@ class BlueprintDiagnosticService
                     foreach (array_chunk($rows, 500) as $chunk) {
                         DB::table('exam_questions')->insertOrIgnore($chunk);
                     }
-                }, 'questions.id');
+                }, 'id');
 
             return $eligibleCount;
         });
