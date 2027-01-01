@@ -171,12 +171,14 @@ class BlueprintDiagnosticService
                     ?? $settings['manual_question_map'][(int) $course->id]
                     ?? null;
 
-                $question = $manualQuestionId
-                    ? $this->eligibleQuestionQuery()
-                        ->whereKey((int) $manualQuestionId)
-                        ->where('course_id', $course->id)
-                        ->first()
-                    : null;
+                $manualQuery = $this->eligibleQuestionQuery()
+                    ->whereNotIn('questions.id', $usedQuestionIds);
+                if ($manualQuestionId) {
+                    $manualQuery->whereKey((int) $manualQuestionId);
+                    $this->whereQuestionBelongsToCourse($manualQuery, (int) $course->id);
+                }
+                $question = $manualQuestionId ? $manualQuery->first() : null;
+                $place = $question ? $this->curriculumPlaceForCourse($question, (int) $course->id) : [];
 
                 $coverage[] = [
                     'course_id' => (int) $course->id,
