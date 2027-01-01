@@ -158,7 +158,7 @@ class StudentDepartmentQuestionBankScope
     {
         $allowed = ['course_id', 'chapter_id', 'topic_id', 'sub_topic_id'];
         if (! in_array($column, $allowed, true)) {
-            throw new \\InvalidArgumentException('Unsupported curriculum column.');
+            throw new \InvalidArgumentException('Unsupported curriculum column.');
         }
 
         return Schema::hasTable('question_curriculum_mappings')
