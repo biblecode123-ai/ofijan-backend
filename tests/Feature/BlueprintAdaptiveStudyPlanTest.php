@@ -100,6 +100,7 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
 
         $timezone = config('study_plan.timezone', 'Africa/Addis_Ababa');
         $today = Carbon::now($timezone)->startOfDay();
+        Carbon::setTestNow($today->copy()->setTime(6, 0));
         $plan = StudyPlan::factory()->create([
             'student_id' => $student->id,
             'department_id' => $department->id,
@@ -131,6 +132,26 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         $this->assertTrue($tasks->every(fn ($task) => (int) $task->study_plan_target_id === (int) $topicTarget->id));
         $this->assertSame(['learn', 'practice', 'revision'], $tasks->pluck('task_type')->unique()->sort()->values()->all());
         $this->assertGreaterThan(0, (float) $tasks->first()->blueprint_weight);
+
+        $firstDayTasks = $tasks->where('scheduled_date', $today->toDateString())
+            ->sortBy('start_time')
+            ->values();
+        $this->assertCount(2, $firstDayTasks, 'A two-hour availability window should become two focused study blocks.');
+        $this->assertSame('08:00:00', $firstDayTasks[0]->start_time);
+        $this->assertSame('08:50:00', $firstDayTasks[0]->end_time);
+        $this->assertSame('09:00:00', $firstDayTasks[1]->start_time);
+        $this->assertSame('09:50:00', $firstDayTasks[1]->end_time);
+
+        foreach ($tasks->groupBy(fn ($task) => $task->scheduled_date->toDateString()) as $dayTasks) {
+            $ordered = $dayTasks->sortBy('start_time')->values();
+            for ($index = 1; $index < $ordered->count(); $index++) {
+                $this->assertLessThanOrEqual(
+                    $ordered[$index]->start_time,
+                    $ordered[$index - 1]->end_time,
+                    'Blueprint-generated study sessions must never overlap.'
+                );
+            }
+        }
     }
 
     public function test_exit_exam_regeneration_keeps_completed_history_and_uses_blueprint_topics(): void
