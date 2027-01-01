@@ -295,6 +295,12 @@ class StudentLearningInsightsTest extends TestCase
             ->assertJsonPath('data.study_plan.plan_reorder.0.priority_reason', 'This area has available questions but has not been practised yet. Start with learning and an initial assessment.');
 
         $this->assertCount(1, $response->json('data.study_plan.plan_reorder'));
+
+        $planEvidence = app(\App\Services\StudentLearningInsightsService::class)
+            ->getStudyPlanAdaptiveEvidence((int) $student->id, (int) $plan->id);
+        $this->assertTrue($planEvidence['available']);
+        $this->assertSame('not_practised', $planEvidence['study_plan']['plan_reorder'][0]['evidence_status']);
+        $this->assertNull($planEvidence['study_plan']['plan_reorder'][0]['mastery_percentage']);
     }
 
     public function test_learning_insights_exclude_unanswered_and_uncompleted_study_quiz_answers(): void

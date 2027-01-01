@@ -78,11 +78,14 @@ class StudentLearningInsightsService
                 'by_chapter' => $groups['chapter'],
                 'by_topic' => $groups['topic'],
                 'by_subtopic' => $groups['subtopic'],
+                'weakest_topics' => $groups['weakest_topics'],
+                'hidden_weak_subtopics' => $groups['hidden_weak_subtopics'],
             ],
             'bloom' => $this->buildBloomInsights($latestByQuestion, $labels),
             'readiness' => $readiness,
             'learning_gaps' => $learningGaps,
             'study_plan' => $planInsights,
+            'next_actions' => $this->buildNextActions($groups, $readiness),
         ];
     }
 

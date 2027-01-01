@@ -18,7 +18,13 @@ class StudyQuizController extends Controller
      */
     public function generateQuiz(Request $request, $taskId)
     {
-        $task = StudyPlanTask::with('target')->findOrFail($taskId);
+        $task = StudyPlanTask::with([
+            'studyPlan',
+            'target.course',
+            'target.chapter',
+            'target.topic.chapter',
+            'target.subTopic.topic.chapter',
+        ])->findOrFail($taskId);
 
         if (!$task->studyPlan || (int) $task->studyPlan->student_id !== (int) auth()->id()) {
             return response()->json(['message' => 'Unauthorized'], 403);
@@ -53,10 +59,70 @@ class StudyQuizController extends Controller
             return response()->json(['message' => 'The task target is not linked to a question-bearing curriculum unit.'], 422);
         }
 
-        $questions = $query->inRandomOrder()
-            ->limit($size)
-            ->with(['options' => fn ($options) => $options->select('id', 'question_id', 'option_text')])
-            ->get();
+        // Use the plan-scoped Bloom evidence to focus practice on the
+        // weakest cognitive level for this task's course when the sample is
+        // sufficient. If the focus has too few approved questions, fill the
+        // remaining quiz slots with other questions from the same target.
+        $courseId = (int) (
+            $target->course_id
+            ?? $target->chapter?->course_id
+            ?? $target->topic?->chapter?->course_id
+            ?? $target->subTopic?->topic?->chapter?->course_id
+            ?? 0
+        );
+        $bloomFocus = null;
+        $bloomFocusAccuracy = null;
+        $focusedQuestions = collect();
+
+        if ($courseId > 0 && $task->studyPlan) {
+            try {
+                $evidence = app(StudentLearningInsightsService::class)->getStudyPlanAdaptiveEvidence(
+                    (int) auth()->id(),
+                    (int) $task->study_plan_id
+                );
+                $courseBloom = collect(data_get($evidence, 'bloom.by_course', []))
+                    ->firstWhere('course_id', $courseId);
+                $weakestLevel = collect(data_get($courseBloom, 'levels', []))
+                    ->filter(fn ($level) => (int) ($level['attempted_questions'] ?? 0) >= 10
+                        && is_numeric($level['accuracy_percentage'] ?? null)
+                        && (float) $level['accuracy_percentage'] < 80)
+                    ->sortBy('accuracy_percentage')
+                    ->first();
+
+                if ($weakestLevel) {
+                    $bloomFocus = (string) $weakestLevel['level'];
+                    $bloomFocusAccuracy = (float) $weakestLevel['accuracy_percentage'];
+                    $bloomAliases = $this->bloomQuestionAliases($bloomFocus);
+                    if ($bloomAliases) {
+                        $focusedQuestions = (clone $query)
+                            ->whereIn('bloom_level', $bloomAliases)
+                            ->inRandomOrder()
+                            ->limit($size)
+                            ->with(['options' => fn ($options) => $options->select('id', 'question_id', 'option_text')])
+                            ->get();
+                    }
+                }
+            } catch (\Throwable $exception) {
+                \Log::warning('Study quiz could not load Bloom focus; using balanced topic questions.', [
+                    'study_plan_id' => $task->study_plan_id,
+                    'task_id' => $task->id,
+                    'student_id' => auth()->id(),
+                    'error' => $exception->getMessage(),
+                ]);
+            }
+        }
+
+        $remaining = max(0, $size - $focusedQuestions->count());
+        $questions = $focusedQuestions;
+        if ($remaining > 0) {
+            $fallback = (clone $query)
+                ->whereNotIn('id', $focusedQuestions->pluck('id')->all())
+                ->inRandomOrder()
+                ->limit($remaining)
+                ->with(['options' => fn ($options) => $options->select('id', 'question_id', 'option_text')])
+                ->get();
+            $questions = $questions->concat($fallback)->values();
+        }
 
         if ($questions->isEmpty()) {
             return response()->json(['message' => 'No approved single-answer questions are available for this topic yet.'], 404);
@@ -89,6 +155,14 @@ class StudyQuizController extends Controller
                     'size' => $quiz->size,
                     'status' => $quiz->status,
                     'task_id' => $task->id,
+                ],
+                'selection' => [
+                    'bloom_focus' => $bloomFocus,
+                    'bloom_focus_accuracy' => $bloomFocusAccuracy,
+                    'bloom_focus_questions' => $focusedQuestions->count(),
+                    'note' => $bloomFocus
+                        ? 'Questions from your weakest measured thinking level were prioritized when available.'
+                        : 'Questions were selected from this curriculum target using balanced topic practice.',
                 ],
                 'questions' => $quizQuestions,
             ],
@@ -380,6 +454,19 @@ class StudyQuizController extends Controller
     /**
      * Limit a question query to the curriculum unit that owns a study task.
      */
+    private function bloomQuestionAliases(string $level): array
+    {
+        return match (strtolower(trim($level))) {
+            'remember' => ['remember', 'remembering', 'knowledge'],
+            'understand' => ['understand', 'understanding', 'comprehension'],
+            'apply' => ['apply', 'applying', 'application'],
+            'analyze' => ['analyze', 'analyzing', 'analysis'],
+            'evaluate' => ['evaluate', 'evaluating', 'evaluation'],
+            'create' => ['create', 'creating', 'creation', 'synthesis', 'creation/synthesis'],
+            default => [],
+        };
+    }
+
     private function applyTargetScope($query, $target): bool
     {
         if (!$target) {

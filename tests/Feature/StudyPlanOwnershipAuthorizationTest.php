@@ -62,6 +62,7 @@ class StudyPlanOwnershipAuthorizationTest extends TestCase
             ->getJson('/api/v1/study-plans/'.$plan->id.'/adaptive-summary')
             ->assertForbidden();
 
+
         $this->actingAs($teacher, 'sanctum')
             ->deleteJson('/api/v1/study-plans/'.$plan->id)
             ->assertForbidden();
@@ -85,9 +86,11 @@ class StudyPlanOwnershipAuthorizationTest extends TestCase
             ->getJson('/api/v1/study-plans/'.$plan->id)
             ->assertOk();
 
+
         $this->actingAs($otherStudent, 'sanctum')
             ->getJson('/api/v1/study-plans/'.$plan->id)
             ->assertForbidden();
+
     }
 
 
