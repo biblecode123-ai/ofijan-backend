@@ -642,5 +642,56 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
         ]);
     }
 
+    public function test_study_plan_learning_evidence_endpoint_is_scoped_to_the_plan_owner_and_department(): void
+    {
+        $student = User::factory()->create();
+        $otherStudent = User::factory()->create();
+        $department = Department::factory()->create();
+        $course = Course::create([
+            'code' => 'EVIDENCE-' . uniqid(),
+            'name' => 'Learning Evidence Course',
+            'is_active' => true,
+        ]);
+        $department->courses()->attach($course->id);
+        $chapter = Chapter::create([
+            'course_id' => $course->id,
+            'name' => 'Learning Evidence Chapter',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+        $topic = Topic::create([
+            'chapter_id' => $chapter->id,
+            'topic_name' => 'Learning Evidence Topic',
+            'order_index' => 1,
+            'is_active' => true,
+        ]);
+        Question::factory()->create([
+            'course_id' => $course->id,
+            'chapter_id' => $chapter->id,
+            'topic_id' => $topic->id,
+            'approved' => true,
+        ]);
+
+        $plan = StudyPlan::factory()->create([
+            'student_id' => $student->id,
+            'department_id' => $department->id,
+            'purpose' => 'exit_exam',
+            'status' => 'active',
+        ]);
+
+        $response = $this->actingAs($student, 'sanctum')
+            ->getJson("/api/v1/study-plans/{$plan->id}/learning-evidence");
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.available', true)
+            ->assertJsonPath('data.data_quality.scope_department_id', $department->id)
+            ->assertJsonPath('data.study_plan.plan_id', $plan->id);
+
+        $this->actingAs($otherStudent, 'sanctum')
+            ->getJson("/api/v1/study-plans/{$plan->id}/learning-evidence")
+            ->assertForbidden();
+    }
+
 
 }
