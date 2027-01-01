@@ -46,10 +46,7 @@ class StudentCoverageInsightService
         // This is the exact same eligible bank used by the student's
         // question-bank summary. Only optional curriculum filters are added.
         $query = $this->departmentScope->eligibleForPractice($departmentId);
-        $this->applyCurriculumFilter($query, 'course_id', $courseId, $departmentId);
-        $this->applyCurriculumFilter($query, 'chapter_id', $chapterId, $departmentId);
-        $this->applyCurriculumFilter($query, 'topic_id', $topicId, $departmentId);
-        $this->applyCurriculumFilter($query, 'sub_topic_id', $subtopicId, $departmentId);
+        $this->applyCurriculumFilters($query, $departmentId, $courseId, $chapterId, $topicId, $subtopicId);
 
         return $query->distinct()
             ->orderBy('q.id')
@@ -58,16 +55,82 @@ class StudentCoverageInsightService
             ->values();
     }
 
-    private function applyCurriculumFilter($query, string $column, ?int $value, int $departmentId): void
-    {
-        if ($value === null) {
+    private function applyCurriculumFilters(
+        $query,
+        int $departmentId,
+        ?int $courseId,
+        ?int $chapterId,
+        ?int $topicId,
+        ?int $subtopicId
+    ): void {
+        $filters = array_filter([
+            'course_id' => $courseId,
+            'chapter_id' => $chapterId,
+            'topic_id' => $topicId,
+            'sub_topic_id' => $subtopicId,
+        ], fn ($value) => $value !== null);
+
+        if (empty($filters)) {
             return;
         }
 
-        $query->whereRaw(
-            $this->departmentScope->curriculumColumnExpression($column) . ' = ?',
-            [$value]
-        );
+        // Match all requested dimensions against one curriculum location. The
+        // selected department mapping handles the primary location; the
+        // mapping subquery adds any approved secondary location in this same
+        // department. This avoids mixing a course from one mapping with a topic
+        // from another mapping or another department.
+        $query->where(function ($scope) use ($departmentId, $filters) {
+            $scope->where(function ($primary) use ($filters) {
+                foreach ($filters as $column => $value) {
+                    $primary->whereRaw(
+                        $this->departmentScope->curriculumColumnExpression($column) . ' = ?',
+                        [$value]
+                    );
+                }
+            });
+
+            if (! Schema::hasTable('question_curriculum_mappings')) {
+                return;
+            }
+
+            $hasCourseDepartment = Schema::hasTable('course_department');
+            $coursesHaveDepartmentId = Schema::hasColumn('courses', 'department_id');
+
+            $scope->orWhereIn('q.id', function ($mapping) use (
+                $departmentId,
+                $filters,
+                $hasCourseDepartment,
+                $coursesHaveDepartmentId
+            ) {
+                $mapping->select('qcm.question_id')
+                    ->from('question_curriculum_mappings as qcm')
+                    ->join('questions as mapped_q', 'mapped_q.id', '=', 'qcm.question_id')
+                    ->where('qcm.status', 'approved')
+                    ->where(function ($department) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
+                        $department->where('qcm.department_id', $departmentId);
+                        if ($hasCourseDepartment) {
+                            $department->orWhereExists(function ($pivot) use ($departmentId) {
+                                $pivot->selectRaw('1')
+                                    ->from('course_department as cd')
+                                    ->whereColumn('cd.course_id', DB::raw('COALESCE(qcm.course_id, mapped_q.course_id)'))
+                                    ->where('cd.department_id', $departmentId);
+                            });
+                        }
+                        if ($coursesHaveDepartmentId) {
+                            $department->orWhereExists(function ($course) use ($departmentId) {
+                                $course->selectRaw('1')
+                                    ->from('courses as cdept')
+                                    ->whereColumn('cdept.id', DB::raw('COALESCE(qcm.course_id, mapped_q.course_id)'))
+                                    ->where('cdept.department_id', $departmentId);
+                            });
+                        }
+                    });
+
+                foreach ($filters as $column => $value) {
+                    $mapping->whereRaw('COALESCE(qcm.' . $column . ', mapped_q.' . $column . ') = ?', [$value]);
+                }
+            });
+        });
     }
 
     public function publishedQuestionCount(
