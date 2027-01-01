@@ -760,7 +760,9 @@ class QuestionController extends BaseController
 
         try {
             $question = Question::findOrFail($id);
-            $this->authorizeQuestionManage($request, $question);
+            if ($denial = $this->authorizeQuestionManage($request, $question)) {
+                return $denial;
+            }
             if ($request->filled('exam_id')) {
                 $destinationExam = Exam::findOrFail((int) $request->input('exam_id'));
                 if (! app(QuestionAuthorizationService::class)->canAttachToExam($request->user(), $destinationExam)) {
@@ -953,7 +955,9 @@ class QuestionController extends BaseController
     {
         try {
             $question = Question::findOrFail($id);
-            $this->authorizeQuestionManage($request, $question);
+            if ($denial = $this->authorizeQuestionManage($request, $question)) {
+                return $denial;
+            }
             $question->delete();
             return $this->noContentResponse('Question deleted successfully');
         } catch (\Exception $e) {
@@ -1140,8 +1144,10 @@ class QuestionController extends BaseController
      */
     public function approve(Request $request, $id): JsonResponse
     {
+        if ($denial = $this->authorizeQuestionReview($request)) {
+            return $denial;
+        }
         try {
-            $this->authorizeQuestionReview($request);
             $question = Question::findOrFail($id);
             $question->update(['approved' => true]);
             return $this->successResponse(new QuestionResource($question), 'Question approved successfully');
@@ -1155,8 +1161,10 @@ class QuestionController extends BaseController
      */
     public function reject(Request $request, $id): JsonResponse
     {
+        if ($denial = $this->authorizeQuestionReview($request)) {
+            return $denial;
+        }
         try {
-            $this->authorizeQuestionReview($request);
             $question = Question::findOrFail($id);
             $question->update(['approved' => false]);
             return $this->successResponse(new QuestionResource($question), 'Question rejected successfully');
@@ -1235,7 +1243,9 @@ class QuestionController extends BaseController
      */
     public function bulkApprove(Request $request): JsonResponse
     {
-        $this->authorizeQuestionReview($request);
+        if ($denial = $this->authorizeQuestionReview($request)) {
+            return $denial;
+        }
         $validator = Validator::make($request->all(), [
             'question_ids' => 'required|array|min:1',
             'question_ids.*' => 'required|exists:questions,id',
@@ -1721,7 +1731,31 @@ class QuestionController extends BaseController
      * linked. Options without a matching id are created, and stored options
      * that are not in the list are removed.
      */
-${helper}    /**
+    private function authorizeQuestionManage(Request $request, Question $question): ?JsonResponse
+    {
+        $user = $request->user();
+        if (! $user) {
+            return $this->unauthorizedResponse('Authentication required.');
+        }
+        if (! app(QuestionAuthorizationService::class)->canManage($user, $question)) {
+            return $this->errorResponse('You are not allowed to manage this question.', 403);
+        }
+        return null;
+    }
+
+    private function authorizeQuestionReview(Request $request): ?JsonResponse
+    {
+        $user = $request->user();
+        if (! $user) {
+            return $this->unauthorizedResponse('Authentication required.');
+        }
+        if (! app(QuestionAuthorizationService::class)->canReview($user)) {
+            return $this->errorResponse('Only admins and encoders may approve or reject questions.', 403);
+        }
+        return null;
+    }
+
+    /**
      * Sanitize only authored HTML fragments. Plain text (including comparison
      * operators and LaTeX) is preserved byte-for-byte.
      */
