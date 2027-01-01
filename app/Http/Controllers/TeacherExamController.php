@@ -61,13 +61,13 @@ class TeacherExamController extends Controller
             'total_time' => 'required|integer|min:1',
             'password' => 'required|string|min:4|max:255',
             'is_active' => 'boolean',
-            'questions' => 'nullable|array',
+            'questions' => 'nullable|array|max:100',
             'questions.*.question_text' => 'required_with:questions|string',
             'questions.*.question_type' => 'required_with:questions|in:multiple_choice,true_false,matching,essay,blank',
             'questions.*.topic_id' => 'nullable|exists:topics,id',
             'questions.*.explanation' => 'nullable|string',
             'questions.*.points' => 'integer|min:1',
-            'questions.*.options' => 'required_if:questions.*.question_type,multiple_choice|required_if:questions.*.question_type,true_false|array',
+            'questions.*.options' => 'required_if:questions.*.question_type,multiple_choice|required_if:questions.*.question_type,true_false|array|max:10',
             'questions.*.options.*.option_text' => 'required_with:questions.*.options|string',
             'questions.*.options.*.is_correct' => 'required_with:questions.*.options|boolean',
             'questions.*.answer' => 'required_if:questions.*.question_type,blank|string',
@@ -257,12 +257,10 @@ class TeacherExamController extends Controller
     }
 
     /**
-     * Departments the teacher is allowed to target: the departments of the
-     * students registered on their list. Matching is done by id *and* by
-     * name, because the same department exists once per exam category (a
-     * teacher whose students sit in "Computer Science" of the Study category
-     * may still create a Real Exam for "Computer Science" of the Real Exam
-     * category).
+     * Department authority comes from the teacher's profile assignment, which
+     * must be set by an administrator. Matching by id and name supports the
+     * same department appearing in multiple exam categories without allowing
+     * student enrollment to grant a teacher new department privileges.
      *
      * @return array{0: array<int, int>, 1: array<int, string>}
      */
