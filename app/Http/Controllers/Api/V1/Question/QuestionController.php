@@ -863,12 +863,16 @@ class QuestionController extends BaseController
 
                 // Preserve the last approved version before changing content.
                 $revisionService = app(\App\Services\Question\QuestionRevisionService::class);
-                $revisionService->captureOriginal($question, $request->user()?->id);
-                $currentRevisionId = DB::table('questions')
-                    ->where('id', $question->id)
-                    ->value('current_revision_id');
-                $currentRevision = $currentRevisionId ? QuestionRevision::find($currentRevisionId) : null;
-                $beforeApprovedSnapshot = $currentRevision?->snapshot ?? $revisionService->snapshot($question);
+                if ($revisionService->available()) {
+                    $revisionService->captureOriginal($question, $request->user()?->id);
+                    $currentRevisionId = DB::table('questions')
+                        ->where('id', $question->id)
+                        ->value('current_revision_id');
+                    $currentRevision = $currentRevisionId ? QuestionRevision::find($currentRevisionId) : null;
+                    $beforeApprovedSnapshot = $currentRevision?->snapshot ?? $revisionService->snapshot($question);
+                } else {
+                    $beforeApprovedSnapshot = $revisionService->snapshot($question);
+                }
 
                 $question->update($questionData);
 
