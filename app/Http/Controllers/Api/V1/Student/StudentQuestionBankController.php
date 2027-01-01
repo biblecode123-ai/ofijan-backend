@@ -171,8 +171,10 @@ class StudentQuestionBankController extends BaseController
             if (
                 Schema::hasTable('chapters')
                 && Schema::hasTable('topics')
+                && Schema::hasTable('sub_topics')
                 && Schema::hasColumn('questions', 'chapter_id')
                 && Schema::hasColumn('questions', 'topic_id')
+                && Schema::hasColumn('questions', 'sub_topic_id')
             ) {
                 $chapterRows = (clone $questions)
                     ->leftJoin('sub_topics as st', function ($join) use ($subTopicIdExpression) {
