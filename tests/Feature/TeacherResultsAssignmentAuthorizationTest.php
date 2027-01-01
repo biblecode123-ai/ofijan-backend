@@ -104,4 +104,12 @@ class TeacherResultsAssignmentAuthorizationTest extends TestCase
             ->getJson('/api/teacher/exams/'.$this->exam->id.'/students/'.$this->assignedStudent->id.'/result')
             ->assertOk();
     }
+
+    public function test_teacher_cannot_read_unassigned_student_performance(): void
+    {
+        $this->actingAs($this->teacher, 'sanctum')
+            ->getJson('/api/v1/performance/student/'.$this->unassignedStudent->id)
+            ->assertForbidden();
+    }
+
 }
