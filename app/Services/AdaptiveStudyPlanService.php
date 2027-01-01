@@ -1257,7 +1257,7 @@ class AdaptiveStudyPlanService
                     // This task is not overdue; it simply cannot fit into the
                     // student's remaining availability. Keep that distinction
                     // visible and remove stale calendar coordinates.
-                    // Keep the required date/time columns intact for history.
+                    // Keep required date/time columns intact for history.
                     // StudyPlanTaskResource hides these as an active schedule.
                     $task->status = 'unscheduled';
                     $task->save();
