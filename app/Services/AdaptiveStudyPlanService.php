@@ -863,6 +863,17 @@ class AdaptiveStudyPlanService
                     continue;
                 }
 
+                $topicId = $objectiveType === 'topic'
+                    ? $objectiveId
+                    : (int) (SubTopic::query()->whereKey($objectiveId)->value('topic_id') ?? 0);
+                if (!$topicId || !$topicIds->contains($topicId)) {
+                    continue;
+                }
+                $topic = Topic::with('chapter.course')->find($topicId);
+                if (!$topic) {
+                    continue;
+                }
+
                 $targetType = $objectiveType === 'subtopic' ? 'sub_topic' : 'topic';
                 $targetColumn = $objectiveType === 'subtopic' ? 'sub_topic_id' : 'topic_id';
                 $target = $plan->targets()
@@ -886,17 +897,6 @@ class AdaptiveStudyPlanService
                     continue;
                 }
 
-                $topicId = $objectiveType === 'topic'
-                    ? $objectiveId
-                    : (int) (SubTopic::query()->whereKey($objectiveId)->value('topic_id') ?? 0);
-                if (!$topicId || !$topicIds->contains($topicId)) {
-                    continue;
-                }
-                $topic = Topic::with('chapter.course')->find($topicId);
-                if (!$topic) {
-                    continue;
-                }
-
                 $detectionCount = (int) data_get($gap, 'evidence.detection_questions', 0);
                 $detectionAccuracy = data_get($gap, 'evidence.detection_accuracy_percentage');
                 $gapName = (string) ($gap['objective_name'] ?? $topic->topic_name);
@@ -909,7 +909,7 @@ class AdaptiveStudyPlanService
                     'study_plan_target_id' => $target->id,
                     'title' => 'Close learning gap: ' . $gapName,
                     'description' => 'Ofijan identified a learning gap from '
-                        . $detectionCount . ' distinct graded questions'
+                        . $detectionCount . ' distinct graded question versions'
                         . ($detectionAccuracy !== null ? ' with ' . round((float) $detectionAccuracy, 1) . '% accuracy' : '')
                         . '. Review the linked material, then complete a fresh question set for this exact curriculum area.',
                     'task_type' => 'revision',
