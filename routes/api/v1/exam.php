@@ -118,6 +118,9 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 Route::middleware('auth:sanctum')->group(function () {
     // Student exam attempts
     Route::middleware('role:student')->group(function () {
+        // First-registration diagnostic: one randomized approved question per official blueprint course.
+        Route::post('/student/diagnostic/start', [BlueprintDiagnosticController::class, 'start']);
+        Route::get('/student/diagnostic/attempts/{attemptId}/questions', [BlueprintDiagnosticController::class, 'questions'])->whereNumber('attemptId');
         Route::post('/student/exams/{examId}/start', [ExamAttemptController::class, 'startExam'])->middleware('department');
         Route::post('/student/exams/attempts/{attemptId}/answer', [\App\Http\Controllers\Api\V1\Question\StudentAnswerController::class, 'submitAnswer'])
             ->middleware('throttle:30,1'); // 30 answers per minute
