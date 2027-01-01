@@ -2,11 +2,13 @@
 
 namespace Tests\Feature\Security;
 
+use App\Models\Department;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 /**
@@ -209,4 +211,147 @@ class StaffContentAuthorizationTest extends TestCase
             ->putJson("/api/v1/questions/{$question->id}", ['question_text' => 'Shared question edit'])
             ->assertForbidden();
     }
+
+    public function test_student_cannot_trigger_ai_visualization_generation(): void
+    {
+        $student = $this->userWithRole('student');
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson('/api/v1/visualization/question/1/generate')
+            ->assertForbidden();
+
+        $this->postJson('/api/visualization/question/1/generate')
+            ->assertForbidden();
+    }
+
+    public function test_unauthenticated_user_cannot_trigger_ai_visualization_generation(): void
+    {
+        $this->postJson('/api/v1/visualization/question/1/generate')
+            ->assertUnauthorized();
+    }
+
+    public function test_legacy_question_delete_route_uses_teacher_ownership_checks(): void
+    {
+        $owner = $this->userWithRole('teacher');
+        $actor = $this->userWithRole('teacher');
+        $question = $this->question($owner->id);
+
+        $this->actingAs($actor, 'sanctum')
+            ->deleteJson("/api/questions/{$question->id}")
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('questions', ['id' => $question->id]);
+    }
+
+    public function test_legacy_question_option_delete_route_uses_teacher_ownership_checks(): void
+    {
+        $owner = $this->userWithRole('teacher');
+        $actor = $this->userWithRole('teacher');
+        $question = $this->question($owner->id);
+        $option = QuestionOption::create([
+            'question_id' => $question->id,
+            'option_label' => 'A',
+            'option_text' => 'Original answer',
+            'is_correct' => true,
+        ]);
+
+        $this->actingAs($actor, 'sanctum')
+            ->deleteJson("/api/question-options/{$option->id}")
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('question_options', ['id' => $option->id]);
+    }
+
+    public function test_teacher_can_register_students_only_in_their_assigned_department(): void
+    {
+        $ownDepartment = Department::factory()->create();
+        $otherDepartment = Department::factory()->create();
+        $teacher = $this->userWithRole('teacher');
+        $teacher->update(['department_id' => $ownDepartment->id]);
+
+        $this->actingAs($teacher, 'sanctum')
+            ->postJson('/api/teacher/students', [
+                'name' => 'Out of Department Student',
+                'email' => 'outside.department@example.test',
+                'department_id' => $otherDepartment->id,
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('users', ['email' => 'outside.department@example.test']);
+    }
+
+    public function test_teacher_student_import_cannot_link_non_student_accounts(): void
+    {
+        $department = Department::factory()->create();
+        $teacher = $this->userWithRole('teacher');
+        $teacher->update(['department_id' => $department->id]);
+        $admin = $this->userWithRole('admin');
+        $admin->update(['department_id' => $department->id]);
+
+        $this->actingAs($teacher, 'sanctum')
+            ->postJson('/api/teacher/students/import', [
+                'students' => [[
+                    'name' => $admin->name,
+                    'email' => $admin->email,
+                ]],
+            ])
+            ->assertOk()
+            ->assertJsonPath('imported_count', 0)
+            ->assertJsonPath('skipped_count', 1);
+
+        $this->assertDatabaseMissing('teacher_students', [
+            'teacher_id' => $teacher->id,
+            'student_id' => $admin->id,
+        ]);
+    }
+
+    public function test_google_exchange_requires_browser_binding_and_is_one_time(): void
+    {
+        $student = $this->userWithRole('student');
+        $code = str_repeat('a', 64);
+        $binding = str_repeat('b', 64);
+        $key = 'google_oauth_exchange:' . hash('sha256', $code);
+
+        Cache::put($key, [
+            'user_id' => $student->id,
+            'action' => 'login',
+            'binding_hash' => hash('sha256', $binding),
+        ], now()->addMinute());
+
+        $this->postJson('/api/v1/auth/google/exchange', ['code' => $code])
+            ->assertUnauthorized();
+
+        $this->assertNotNull(Cache::get($key), 'An invalid browser binding must not consume the one-time code.');
+
+        $this->withCookie('ofijan_google_exchange', $binding)
+            ->postJson('/api/v1/auth/google/exchange', ['code' => $code])
+            ->assertOk()
+            ->assertJsonStructure(['data' => ['token', 'token_type']]);
+
+        $this->withCookie('ofijan_google_exchange', $binding)
+            ->postJson('/api/v1/auth/google/exchange', ['code' => $code])
+            ->assertUnauthorized();
+    }
+
+    public function test_google_exchange_refuses_admin_accounts(): void
+    {
+        $admin = $this->userWithRole('admin');
+        $code = str_repeat('c', 64);
+        $binding = str_repeat('d', 64);
+        $key = 'google_oauth_exchange:' . hash('sha256', $code);
+
+        Cache::put($key, [
+            'user_id' => $admin->id,
+            'action' => 'login',
+            'binding_hash' => hash('sha256', $binding),
+        ], now()->addMinute());
+
+        $this->withCookie('ofijan_google_exchange', $binding)
+            ->postJson('/api/v1/auth/google/exchange', ['code' => $code])
+            ->assertForbidden();
+
+        $this->assertSame(0, $admin->tokens()->count());
+    }
+
+
 }
