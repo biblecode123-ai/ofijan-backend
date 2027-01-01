@@ -30,6 +30,9 @@ class CriticalRouteAuthorizationTest extends TestCase
     {
         return [
             ['get', '/api/content/questions'],
+            ['get', '/api/passages'],
+            ['get', '/api/passages/list-all'],
+            ['get', '/api/passages/1'],
             ['post', '/api/content/questions'],
             ['put', '/api/content/questions/1'],
             ['delete', '/api/content/questions/1'],
