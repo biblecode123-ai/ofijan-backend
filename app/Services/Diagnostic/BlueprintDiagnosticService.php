@@ -11,7 +11,6 @@ use App\Models\Question;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use RuntimeException;
 
 class BlueprintDiagnosticService
