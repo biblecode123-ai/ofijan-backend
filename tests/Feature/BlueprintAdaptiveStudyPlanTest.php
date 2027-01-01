@@ -743,8 +743,8 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'study_plan_target_id' => $target->id,
             'title' => 'First scheduled task',
             'status' => 'pending',
-            'planned_minutes' => 120,
-            'baseline_planned_minutes' => 120,
+            'planned_minutes' => 60,
+            'baseline_planned_minutes' => 60,
         ]);
         $second = StudyPlanTask::factory()->create([
             'study_plan_id' => $plan->id,
