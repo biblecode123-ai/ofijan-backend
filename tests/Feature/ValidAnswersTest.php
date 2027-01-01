@@ -463,9 +463,11 @@ class ValidAnswersTest extends TestCase
             ->getJson('/api/v1/student/performance/question-bank')
             ->assertOk();
         $bank->assertJsonPath('data.total', 1);
-        $bank->assertJsonPath('data.by_course.0.id', $secondaryCourse);
-        $bank->assertJsonPath('data.by_course.0.chapters.0.topics.0.id', $topicId);
-        $bank->assertJsonPath('data.by_course.0.chapters.0.topics.0.count', 1);
+        $secondaryCourseRow = collect($bank->json('data.by_course'))
+            ->firstWhere('id', (int) $secondaryCourse);
+        $this->assertNotNull($secondaryCourseRow);
+        $this->assertSame($topicId, $secondaryCourseRow['chapters'][0]['topics'][0]['id']);
+        $this->assertSame(1, $secondaryCourseRow['chapters'][0]['topics'][0]['count']);
 
         $performance = $this->getJson('/api/v1/student/performance/overview')->assertOk();
         $performance->assertJsonPath('data.by_course.' . $secondaryCourse . '.course_id', $secondaryCourse);
@@ -604,12 +606,14 @@ class ValidAnswersTest extends TestCase
             ->assertOk();
 
         $bank->assertJsonPath('data.total', 1);
-        $bank->assertJsonPath('data.by_course.0.total', 1);
-        $bank->assertJsonPath('data.by_course.0.chapters.0.count', 1);
-        $this->assertCount(2, $bank->json('data.by_course.0.chapters.0.topics'));
+        $courseRow = collect($bank->json('data.by_course'))->firstWhere('id', (int) $courseId);
+        $this->assertNotNull($courseRow);
+        $this->assertSame(1, $courseRow['total']);
+        $this->assertSame(1, $courseRow['chapters'][0]['count']);
+        $this->assertCount(2, $courseRow['chapters'][0]['topics']);
         $this->assertSame(
             [1, 1],
-            collect($bank->json('data.by_course.0.chapters.0.topics'))->pluck('count')->sort()->values()->all()
+            collect($courseRow['chapters'][0]['topics'])->pluck('count')->sort()->values()->all()
         );
 
         $performance = $this->getJson('/api/v1/student/performance/overview')->assertOk();
