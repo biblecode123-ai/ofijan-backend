@@ -99,7 +99,8 @@ class StudentReadinessInsightService
 
         $weightedSum = 0.0;
         $courses = [];
-        $coverageVals = [];
+        $coverageAttempted = 0;
+        $coverageAvailable = 0;
         $insufficientCourses = [];
         $lowInventoryCourses = [];
         foreach ($weights as $courseId => $w) {
@@ -123,13 +124,16 @@ class StudentReadinessInsightService
                 'coverage' => $cov['coverage'],
                 'insufficient_evidence' => ! $m['enough_data'],
             ];
-            if ($cov['coverage'] !== null) {
-                $coverageVals[] = $cov['coverage'];
-            }
+            $coverageAttempted += (int) ($cov['attempted'] ?? 0);
+            $coverageAvailable += (int) ($cov['available'] ?? 0);
         }
 
         $readiness = round($weightedSum / $totalWeight, 2);
-        $overallCoverage = count($coverageVals) ? round(array_sum($coverageVals) / count($coverageVals), 2) : null;
+        // Weight by actual eligible question counts. Averaging course percentages
+        // equally would let a 1-question course count as much as a 100-question course.
+        $overallCoverage = $coverageAvailable > 0
+            ? round(($coverageAttempted / $coverageAvailable) * 100, 2)
+            : null;
 
         return [
             'available' => true,
