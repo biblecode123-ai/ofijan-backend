@@ -759,8 +759,8 @@ class BlueprintAdaptiveStudyPlanTest extends TestCase
             'study_plan_target_id' => $target->id,
             'title' => 'Task without enough availability',
             'status' => 'pending',
-            'planned_minutes' => 120,
-            'baseline_planned_minutes' => 120,
+            'planned_minutes' => 60,
+            'baseline_planned_minutes' => 60,
         ]);
 
         $result = app(AdaptiveStudyPlanService::class)->replan($plan->fresh());
