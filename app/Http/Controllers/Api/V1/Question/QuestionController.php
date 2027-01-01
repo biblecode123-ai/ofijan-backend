@@ -14,6 +14,7 @@ use App\Models\QuestionOption;
 use App\Models\Topic;
 use App\Services\AIAutoFillService;
 use App\Services\QuestionImprovementService;
+use App\Services\Question\QuestionAuthorizationService;
 use App\Services\ImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -258,7 +259,6 @@ class QuestionController extends BaseController
             'answer' => 'nullable|string',
             'explanation' => 'nullable|string',
             'points' => 'nullable|integer|min:1',
-            'created_by' => 'sometimes|nullable|exists:users,id',
             'approved' => 'nullable|boolean',
             'images' => 'nullable|array',
             'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
@@ -294,6 +294,21 @@ class QuestionController extends BaseController
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
+        $validated = $validator->validated();
+        $user = $request->user();
+        if (! $user) {
+            return $this->unauthorizedResponse('Authentication required.');
+        }
+        if ($request->filled('exam_id')) {
+            $destinationExam = Exam::findOrFail((int) $request->input('exam_id'));
+            if (! app(QuestionAuthorizationService::class)->canAttachToExam($user, $destinationExam)) {
+                return $this->errorResponse('You may only add questions to exams you own.', 403);
+            }
+        }
+        if ($user->hasRole('teacher') && $request->boolean('approved')) {
+            return $this->errorResponse('Only admins and encoders may approve questions.', 403);
+        }
+
         // Block exact duplicates within the destination department.
         // Near matches are returned by the check endpoint as review warnings.
         try {
@@ -316,8 +331,12 @@ class QuestionController extends BaseController
         }
 
         try {
-            $result = DB::transaction(function () use ($request) {
-                $questionData = $request->except(['images', 'images_data', 'images_keep', 'replace_images', 'topic', 'matching_pairs', 'options', 'matching_data']);
+            $result = DB::transaction(function () use ($request, $validated) {
+                $questionData = collect($validated)->except(['images', 'images_data', 'images_keep', 'replace_images', 'topic', 'matching_pairs', 'options', 'matching_data'])->all();
+                $questionData['created_by'] = $request->user()->id;
+                if ($request->user()->hasRole('teacher')) {
+                    $questionData['approved'] = false;
+                }
                 if (array_key_exists('question_text', $questionData)) {
                     $questionData['question_text'] = $this->sanitizeRichContent($questionData['question_text']);
                 }
@@ -703,7 +722,6 @@ class QuestionController extends BaseController
             'domain' => 'nullable|in:cognitive,affective,psychomotor',
             'bloom_level' => 'nullable|in:remember,understand,apply,analyze,evaluate,create',
             'passage_id' => 'nullable|integer',
-            'approved' => 'nullable|boolean',
             'points' => 'nullable|integer|min:1',
             'matching_pairs' => 'nullable|array',
             'matching_pairs.*.left_item' => 'required_with:matching_pairs|string',
@@ -715,7 +733,13 @@ class QuestionController extends BaseController
             'matching_data.right_options' => 'required_with:matching_data|array',
             'matching_data.right_options.*.text' => 'required_with:matching_data|string',
             'images' => 'nullable|array',
-            'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp,svg',
+            'images.*' => 'nullable|image|max:5120|mimes:jpg,jpeg,png,gif,webp',
+            'images_data' => 'nullable|array|max:20',
+            'images_data.*' => 'required|string|max:7000000',
+            'images_keep' => 'nullable|array',
+            'images_keep.*' => 'string|max:1024',
+            'replace_images' => 'nullable|boolean',
+            'revision_reason' => 'nullable|string|max:500',
             'options' => 'nullable|array',
             'options.*.option_text' => 'required_with:options|string',
             'options.*.is_correct' => 'required_with:options|boolean',
@@ -736,6 +760,14 @@ class QuestionController extends BaseController
 
         try {
             $question = Question::findOrFail($id);
+            $this->authorizeQuestionManage($request, $question);
+            if ($request->filled('exam_id')) {
+                $destinationExam = Exam::findOrFail((int) $request->input('exam_id'));
+                if (! app(QuestionAuthorizationService::class)->canAttachToExam($request->user(), $destinationExam)) {
+                    return $this->errorResponse('You may only move questions into exams you own.', 403);
+                }
+            }
+            $validated = $validator->validated();
             $duplicates = app(\App\Services\Question\DuplicateQuestionDetectionService::class);
             // Only a changed text can create a new duplicate. Re-sending the
             // current text (bulk imports always send it, also when only the
@@ -768,8 +800,11 @@ class QuestionController extends BaseController
                 }
             }
 
-            $result = DB::transaction(function () use ($request, $question) {
-                $questionData = $request->except(['images', 'images_data', 'images_keep', 'replace_images', 'matching_pairs', 'options', 'matching_data']);
+            $result = DB::transaction(function () use ($request, $question, $validated) {
+                $questionData = collect($validated)->except(['images', 'images_data', 'images_keep', 'replace_images', 'matching_pairs', 'options', 'matching_data', 'revision_reason'])->all();
+                if ($request->user()->hasRole('teacher') && $question->approved) {
+                    $questionData['approved'] = false;
+                }
                 if (array_key_exists('question_text', $questionData)) {
                     $questionData['question_text'] = $this->sanitizeRichContent($questionData['question_text']);
                 }
@@ -914,10 +949,11 @@ class QuestionController extends BaseController
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy($id): JsonResponse
+    public function destroy(Request $request, $id): JsonResponse
     {
         try {
             $question = Question::findOrFail($id);
+            $this->authorizeQuestionManage($request, $question);
             $question->delete();
             return $this->noContentResponse('Question deleted successfully');
         } catch (\Exception $e) {
@@ -1102,9 +1138,10 @@ class QuestionController extends BaseController
     /**
      * Approve a question.
      */
-    public function approve($id): JsonResponse
+    public function approve(Request $request, $id): JsonResponse
     {
         try {
+            $this->authorizeQuestionReview($request);
             $question = Question::findOrFail($id);
             $question->update(['approved' => true]);
             return $this->successResponse(new QuestionResource($question), 'Question approved successfully');
@@ -1116,9 +1153,10 @@ class QuestionController extends BaseController
     /**
      * Reject a question.
      */
-    public function reject($id): JsonResponse
+    public function reject(Request $request, $id): JsonResponse
     {
         try {
+            $this->authorizeQuestionReview($request);
             $question = Question::findOrFail($id);
             $question->update(['approved' => false]);
             return $this->successResponse(new QuestionResource($question), 'Question rejected successfully');
@@ -1197,6 +1235,7 @@ class QuestionController extends BaseController
      */
     public function bulkApprove(Request $request): JsonResponse
     {
+        $this->authorizeQuestionReview($request);
         $validator = Validator::make($request->all(), [
             'question_ids' => 'required|array|min:1',
             'question_ids.*' => 'required|exists:questions,id',
@@ -1219,6 +1258,7 @@ class QuestionController extends BaseController
      */
     public function bulkReject(Request $request): JsonResponse
     {
+        $this->authorizeQuestionReview($request);
         $validator = Validator::make($request->all(), [
             'question_ids' => 'required|array|min:1',
             'question_ids.*' => 'required|exists:questions,id',
@@ -1504,16 +1544,27 @@ class QuestionController extends BaseController
             return $this->serverErrorResponse('Failed to verify imported question uniqueness', $e);
         }
 
-        try {
-            $result = DB::transaction(function () use ($request) {
-                $createdQuestions = [];
-                $questionData = $request->all();
-
-                if (empty($questionData['created_by']) && $request->user()) {
-                    $questionData['created_by'] = $request->user()->id;
+        $user = $request->user();
+        if (! $user) {
+            return $this->unauthorizedResponse('Authentication required.');
+        }
+        $validated = $validator->validated();
+        foreach ($validated['questions'] as $questionInput) {
+            if (! empty($questionInput['exam_id'])) {
+                $destinationExam = Exam::findOrFail((int) $questionInput['exam_id']);
+                if (! app(QuestionAuthorizationService::class)->canAttachToExam($user, $destinationExam)) {
+                    return $this->errorResponse('You may only add questions to exams you own.', 403);
                 }
+            }
+            if ($user->hasRole('teacher') && ! empty($questionInput['approved'])) {
+                return $this->errorResponse('Only admins and encoders may approve questions.', 403);
+            }
+        }
 
-                foreach ($questionData['questions'] as $index => $questionInput) {
+        try {
+            $result = DB::transaction(function () use ($request, $validated) {
+                $createdQuestions = [];
+                foreach ($validated['questions'] as $index => $questionInput) {
                     $question = Question::create([
                         'question_text' => $questionInput['question_text'],
                         'instruction' => $questionInput['instruction'] ?? null,
@@ -1524,9 +1575,9 @@ class QuestionController extends BaseController
                         'passage_id' => $questionInput['passage_id'] ?? null,
                         'points' => $questionInput['points'] ?? 1,
                         'explanation' => $questionInput['explanation'] ?? null,
-                        'approved' => $questionInput['approved'] ?? true,
-                        'order_number' => $questionInput['exam_id'] ? $index + 1 : 0,
-                        'created_by' => $questionData['created_by'] ?? $questionInput['created_by'] ?? null,
+                        'approved' => $request->user()->hasRole('teacher') ? false : ($questionInput['approved'] ?? false),
+                        'order_number' => ! empty($questionInput['exam_id']) ? $index + 1 : 0,
+                        'created_by' => $request->user()->id,
                     ]);
 
                     if ($question->created_by) {
@@ -1670,7 +1721,7 @@ class QuestionController extends BaseController
      * linked. Options without a matching id are created, and stored options
      * that are not in the list are removed.
      */
-    /**
+${helper}    /**
      * Sanitize only authored HTML fragments. Plain text (including comparison
      * operators and LaTeX) is preserved byte-for-byte.
      */
