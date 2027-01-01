@@ -182,9 +182,9 @@ class BlueprintDiagnosticService
                     'course_id' => (int) $course->id,
                     'course_name' => $course->name,
                     'question_id' => $question ? (int) $question->id : null,
-                    'chapter_id' => $question ? $this->curriculumPlaceForCourse($question, (int) $course->id)['chapter_id'] : null,
-                    'topic_id' => $question ? $this->curriculumPlaceForCourse($question, (int) $course->id)['topic_id'] : null,
-                    'sub_topic_id' => $question ? $this->curriculumPlaceForCourse($question, (int) $course->id)['sub_topic_id'] : null,
+                    'chapter_id' => $place['chapter_id'] ?? null,
+                    'topic_id' => $place['topic_id'] ?? null,
+                    'sub_topic_id' => $place['sub_topic_id'] ?? null,
                     'status' => $question ? 'tested' : 'not_tested',
                     'selection_mode' => 'manual',
                 ];
@@ -250,13 +250,14 @@ class BlueprintDiagnosticService
             // order used internally to allocate difficulty targets.
             foreach ($courses as $course) {
                 $question = $selectedByCourse[(int) $course->id] ?? null;
+                $place = $question ? $this->curriculumPlaceForCourse($question, (int) $course->id) : [];
                 $coverage[] = [
                     'course_id' => (int) $course->id,
                     'course_name' => $course->name,
                     'question_id' => $question ? (int) $question->id : null,
-                    'chapter_id' => $question ? $this->curriculumPlaceForCourse($question, (int) $course->id)['chapter_id'] : null,
-                    'topic_id' => $question ? $this->curriculumPlaceForCourse($question, (int) $course->id)['topic_id'] : null,
-                    'sub_topic_id' => $question ? $this->curriculumPlaceForCourse($question, (int) $course->id)['sub_topic_id'] : null,
+                    'chapter_id' => $place['chapter_id'] ?? null,
+                    'topic_id' => $place['topic_id'] ?? null,
+                    'sub_topic_id' => $place['sub_topic_id'] ?? null,
                     'status' => $question ? 'tested' : 'not_tested',
                     'selection_mode' => 'random',
                 ];
