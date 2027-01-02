@@ -22,3 +22,6 @@ Route::post('/practice/questions/start', [PracticeController::class, 'startSelec
 
 Route::post('/practice/course/{courseId}/start', [PracticeController::class, 'start'])
     ->middleware('throttle:exam-content');
+
+Route::post('/practice/course/{courseId}/new/start', [PracticeController::class, 'startNewQuestionsForCourse'])
+    ->middleware('throttle:exam-content');
