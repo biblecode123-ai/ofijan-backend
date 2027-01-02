@@ -298,6 +298,60 @@ class ValidAnswersTest extends TestCase
     }
 
     /** @test */
+    public function practice_coverage_department_question_bank_keeps_primary_course_questions_with_mappings_for_another_department(): void
+    {
+        $ownDepartment = Department::factory()->create();
+        $otherDepartment = Department::factory()->create();
+        $this->student->update(['department_id' => $ownDepartment->id]);
+
+        $ownCourse = $this->course('Question bank primary course');
+        $emptyOwnCourse = $this->course('Question bank course without questions');
+        $otherCourse = $this->course('Question bank mapped course');
+        DB::table('course_department')->insert([
+            ['course_id' => $ownCourse, 'department_id' => $ownDepartment->id, 'created_at' => now(), 'updated_at' => now()],
+            ['course_id' => $emptyOwnCourse, 'department_id' => $ownDepartment->id, 'created_at' => now(), 'updated_at' => now()],
+            ['course_id' => $otherCourse, 'department_id' => $otherDepartment->id, 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        $question = $this->question([
+            'course_id' => $ownCourse,
+            'difficulty' => 'Easy',
+            'bloom_level' => 'Remember',
+        ]);
+        $unassignedQuestion = $this->question([
+            'course_id' => $ownCourse,
+            'difficulty' => null,
+            'bloom_level' => null,
+        ]);
+        if (DB::getSchemaBuilder()->hasTable('question_curriculum_mappings')) {
+            // Remove the model-created primary mapping so this fixture has only
+            // an approved mapping in the other department.
+            DB::table('question_curriculum_mappings')->where('question_id', $question->id)->delete();
+            DB::table('question_curriculum_mappings')->insert($this->required('question_curriculum_mappings', [
+                'question_id' => $question->id,
+                'department_id' => $otherDepartment->id,
+                'course_id' => $otherCourse,
+                'status' => 'approved',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]));
+        }
+
+        $response = $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/performance/question-bank')
+            ->assertOk();
+
+        $response->assertJsonPath('data.total', 2);
+        $courseRows = collect($response->json('data.by_course'));
+        $this->assertSame(2, (int) $courseRows->firstWhere('id', $ownCourse)['total']);
+        $this->assertSame(0, (int) $courseRows->firstWhere('id', $emptyOwnCourse)['total']);
+        $this->assertSame(1, (int) collect($response->json('data.by_difficulty'))->firstWhere('name', 'Easy')['count']);
+        $this->assertSame(1, (int) collect($response->json('data.by_difficulty'))->firstWhere('name', 'Unassigned')['count']);
+        $this->assertSame(1, (int) collect($response->json('data.by_bloom_level'))->firstWhere('name', 'Remember')['count']);
+        $this->assertSame(1, (int) collect($response->json('data.by_bloom_level'))->firstWhere('name', 'Unassigned')['count']);
+    }
+
+    /** @test */
     public function practice_coverage_does_not_fall_back_to_the_global_bank_without_a_student_department(): void
     {
         $this->student->update(['department_id' => null]);
