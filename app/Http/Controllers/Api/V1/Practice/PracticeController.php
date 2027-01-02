@@ -263,7 +263,7 @@ class PracticeController extends BaseController
         ]);
 
         $user = $request->user();
-        $report = app(\\App\\Services\\StudentDifficultyInsightService::class)->studentReport((int) $user->id);
+        $report = app(\App\Services\StudentDifficultyInsightService::class)->studentReport((int) $user->id);
         $level = $data['level'];
         $allowedIds = $level === 'Easy'
             ? collect($report['easy_missed']['question_ids'] ?? [])
@@ -320,7 +320,7 @@ class PracticeController extends BaseController
                 'level' => $level,
                 'url' => '/student/exam/'.$exam->id.'/study',
             ], 'Targeted practice set created');
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             Log::error('Targeted difficulty practice creation failed: '.$e->getMessage(), [
                 'student_id' => $user->id,
                 'level' => $level,
