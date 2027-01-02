@@ -124,6 +124,8 @@ class StudentDifficultyInsightService
         }
         unset($course);
 
+        ksort($monthlyRows);
+
         foreach ($monthlyRows as &$month) {
             foreach (self::LEVELS as $level) {
                 $month[$level]['accuracy'] = $this->accuracy($month[$level]['answered'], $month[$level]['correct']);
@@ -135,7 +137,7 @@ class StudentDifficultyInsightService
         $easy = $summary['Easy'];
         $medium = $summary['Medium'];
         if ($easy['answered'] >= $minAnswers && (float) $easy['accuracy'] < (float) config('insights.difficulty.easy_practice_below', 70)) {
-            $nextStep = ['level' => 'Easy', 'reason' => 'Build confidence with easy questions.', 'question_ids' => $easyMissed];
+            $nextStep = ['level' => 'Easy', 'reason' => 'Build confidence with easy questions.', 'question_ids' => array_slice($easyMissed, 0, 60)];
         } elseif ($medium['answered'] >= $minAnswers && (float) $medium['accuracy'] < (float) config('insights.difficulty.medium_practice_below', 60)) {
             $nextStep = ['level' => 'Medium', 'reason' => 'Strengthen your understanding with medium questions.', 'question_ids' => array_slice($ratedQuestionIds['Medium'], 0, 60)];
         } else {
@@ -151,7 +153,7 @@ class StudentDifficultyInsightService
             ])->values()->all(),
             'by_course' => array_values($courseRows),
             'monthly_trend' => collect($monthlyRows)->map(fn ($levels, $month) => ['month' => $month, 'levels' => $levels])->values()->all(),
-            'easy_missed' => ['count' => count($easyMissed), 'question_ids' => $easyMissed],
+            'easy_missed' => ['count' => count($easyMissed), 'question_ids' => array_slice($easyMissed, 0, 60)],
             'practice_question_ids' => array_map(fn ($ids) => array_slice($ids, 0, 60), $ratedQuestionIds),
             'difficult_solved' => ['count' => count($difficultSolved), 'question_ids' => $difficultSolved],
             'level_question_ids' => array_map(fn ($ids) => array_slice($ids, 0, 60), $ratedQuestionIds),
