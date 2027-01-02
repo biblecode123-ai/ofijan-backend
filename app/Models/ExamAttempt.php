@@ -210,6 +210,18 @@ class ExamAttempt extends Model
     }
     public function hasTimeExpired(): bool
     {
+        // Study Mode is untimed practice. Never expire a Study attempt, including
+        // legacy attempts that were incorrectly assigned an expires_at timestamp.
+        // Prefer the exam_modes relationship because it is authoritative for
+        // attempts created before/after the legacy mode column was normalized.
+        $this->loadMissing('examMode');
+        $effectiveMode = Exam::normalizeModeName(
+            $this->examMode?->name ?: $this->mode
+        );
+        if ($effectiveMode === 'study') {
+            return false;
+        }
+
         if ($this->expires_at) {
             return now()->gte($this->expires_at);
         }
