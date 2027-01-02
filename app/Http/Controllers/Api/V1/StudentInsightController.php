@@ -156,10 +156,14 @@ class StudentInsightController extends BaseController
         $allowedIds = $requestedIds->filter(function ($questionId) use ($latest, $classifications, $validated) {
             $answer = $latest->get($questionId);
             $classification = $classifications->get($questionId);
-            if (!$answer || ($classification['level'] ?? null) !== $validated['level']) return false;
+            if (($classification['level'] ?? null) !== $validated['level']) return false;
 
-            // Easy retry is specifically for Easy questions the student missed.
-            if ($validated['level'] === 'Easy' && (bool) ($answer['is_correct'] ?? false)) return false;
+            // Easy retry is specifically for Easy questions this student has
+            // answered incorrectly. Medium/Difficult sets may introduce new
+            // rated questions the student has not yet attempted.
+            if ($validated['level'] === 'Easy') {
+                return $answer && !(bool) ($answer['is_correct'] ?? false);
+            }
 
             return true;
         })->values();
@@ -172,6 +176,7 @@ class StudentInsightController extends BaseController
             ->whereIn('id', $allowedIds)
             ->where('approved', true)
             ->whereNull('deleted_at')
+            ->whereHas('options')
             ->with(['options', 'topic'])
             ->get();
 
