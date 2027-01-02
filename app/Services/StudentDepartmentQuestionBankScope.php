@@ -277,8 +277,9 @@ class StudentDepartmentQuestionBankScope
                     });
             })
             ->selectRaw(
-                'legacy_q.id as question_id, legacy_q.course_id, legacy_q.chapter_id, ' .
-                'legacy_q.topic_id, legacy_q.sub_topic_id'
+                'legacy_q.id as question_id, ' .
+                'CASE WHEN (EXISTS (SELECT 1 FROM course_department AS legacy_cd WHERE legacy_cd.course_id = legacy_q.course_id AND legacy_cd.department_id = ' . $departmentId . ') OR EXISTS (SELECT 1 FROM courses AS legacy_course WHERE legacy_course.id = legacy_q.course_id AND legacy_course.department_id = ' . $departmentId . ')) THEN legacy_q.course_id ELSE NULL END as course_id, ' .
+                'legacy_q.chapter_id, legacy_q.topic_id, legacy_q.sub_topic_id'
             );
 
         return $mappingLocations->union($legacyLocations);
