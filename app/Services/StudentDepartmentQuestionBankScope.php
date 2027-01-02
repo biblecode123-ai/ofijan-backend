@@ -95,13 +95,42 @@ class StudentDepartmentQuestionBankScope
                             }
                         });
                 })->orWhere(function ($legacy) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId, $examsHaveDeletedAt, $examsHaveIsActive, $mappingHasDeletedAt) {
-                    $legacy->whereNotExists(function ($query) use ($mappingHasDeletedAt) {
+                    // A question may have approved mappings in another department. That
+                    // must not suppress its legacy primary-course membership here.
+                    // Fall back to q.course_id unless an approved mapping actually
+                    // assigns this question to the student's department.
+                    $legacy->whereNotExists(function ($query) use (
+                        $departmentId,
+                        $hasCourseDepartment,
+                        $coursesHaveDepartmentId,
+                        $mappingHasDeletedAt
+                    ) {
                         $query->selectRaw('1')
                             ->from('question_curriculum_mappings as qcm_any')
-                            ->whereColumn('qcm_any.question_id', 'q.id');
-                        if ($mappingHasDeletedAt) {
-                            $query->whereNull('qcm_any.deleted_at');
-                        }
+                            ->whereColumn('qcm_any.question_id', 'q.id')
+                            ->where('qcm_any.status', 'approved')
+                            ->when($mappingHasDeletedAt, fn ($mapping) => $mapping->whereNull('qcm_any.deleted_at'))
+                            ->where(function ($departmentScope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
+                                $departmentScope->where('qcm_any.department_id', $departmentId);
+
+                                if ($hasCourseDepartment) {
+                                    $departmentScope->orWhereExists(function ($pivot) use ($departmentId) {
+                                        $pivot->selectRaw('1')
+                                            ->from('course_department as qcm_cd')
+                                            ->whereColumn('qcm_cd.course_id', DB::raw('COALESCE(qcm_any.course_id, q.course_id)'))
+                                            ->where('qcm_cd.department_id', $departmentId);
+                                    });
+                                }
+
+                                if ($coursesHaveDepartmentId) {
+                                    $departmentScope->orWhereExists(function ($course) use ($departmentId) {
+                                        $course->selectRaw('1')
+                                            ->from('courses as qcm_course')
+                                            ->whereColumn('qcm_course.id', DB::raw('COALESCE(qcm_any.course_id, q.course_id)'))
+                                            ->where('qcm_course.department_id', $departmentId);
+                                    });
+                                }
+                            });
                     });
                     $this->applyLegacyDepartmentScope(
                         $legacy,
@@ -183,13 +212,33 @@ class StudentDepartmentQuestionBankScope
 
         $legacyLocations = DB::table('questions as legacy_q')
             ->whereIn('legacy_q.id', $this->forDepartment($departmentId)->select('q.id'))
-            ->whereNotExists(function ($query) use ($mappingHasDeletedAt) {
+            ->whereNotExists(function ($query) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId, $mappingHasDeletedAt) {
                 $query->selectRaw('1')
                     ->from('question_curriculum_mappings as qcm_any')
-                    ->whereColumn('qcm_any.question_id', 'legacy_q.id');
-                if ($mappingHasDeletedAt) {
-                    $query->whereNull('qcm_any.deleted_at');
-                }
+                    ->whereColumn('qcm_any.question_id', 'legacy_q.id')
+                    ->where('qcm_any.status', 'approved')
+                    ->when($mappingHasDeletedAt, fn ($mapping) => $mapping->whereNull('qcm_any.deleted_at'))
+                    ->where(function ($departmentScope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
+                        $departmentScope->where('qcm_any.department_id', $departmentId);
+
+                        if ($hasCourseDepartment) {
+                            $departmentScope->orWhereExists(function ($pivot) use ($departmentId) {
+                                $pivot->selectRaw('1')
+                                    ->from('course_department as qcm_cd')
+                                    ->whereColumn('qcm_cd.course_id', DB::raw('COALESCE(qcm_any.course_id, legacy_q.course_id)'))
+                                    ->where('qcm_cd.department_id', $departmentId);
+                            });
+                        }
+
+                        if ($coursesHaveDepartmentId) {
+                            $departmentScope->orWhereExists(function ($course) use ($departmentId) {
+                                $course->selectRaw('1')
+                                    ->from('courses as qcm_course')
+                                    ->whereColumn('qcm_course.id', DB::raw('COALESCE(qcm_any.course_id, legacy_q.course_id)'))
+                                    ->where('qcm_course.department_id', $departmentId);
+                            });
+                        }
+                    });
             })
             ->selectRaw(
                 'legacy_q.id as question_id, legacy_q.course_id, legacy_q.chapter_id, ' .
