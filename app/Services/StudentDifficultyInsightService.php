@@ -41,6 +41,13 @@ class StudentDifficultyInsightService
         $easyMissed = [];
         $difficultSolved = [];
         $levelQuestionIds = ['Easy' => [], 'Medium' => [], 'Difficult' => []];
+        $ratedQuestionIds = ['Easy' => [], 'Medium' => [], 'Difficult' => []];
+        foreach ($classifications as $questionId => $classification) {
+            $level = $classification['level'] ?? null;
+            if (in_array($level, self::LEVELS, true)) {
+                $ratedQuestionIds[$level][] = (int) $questionId;
+            }
+        }
         $notRated = 0;
 
         foreach ($latest as $answer) {
@@ -130,9 +137,9 @@ class StudentDifficultyInsightService
         if ($easy['answered'] >= $minAnswers && (float) $easy['accuracy'] < (float) config('insights.difficulty.easy_practice_below', 70)) {
             $nextStep = ['level' => 'Easy', 'reason' => 'Build confidence with easy questions.', 'question_ids' => $easyMissed];
         } elseif ($medium['answered'] >= $minAnswers && (float) $medium['accuracy'] < (float) config('insights.difficulty.medium_practice_below', 60)) {
-            $nextStep = ['level' => 'Medium', 'reason' => 'Strengthen your understanding with medium questions.', 'question_ids' => $levelQuestionIds['Medium']];
+            $nextStep = ['level' => 'Medium', 'reason' => 'Strengthen your understanding with medium questions.', 'question_ids' => array_slice($ratedQuestionIds['Medium'], 0, 60)];
         } else {
-            $nextStep = ['level' => 'Difficult', 'reason' => 'You are ready to challenge yourself with difficult questions.', 'question_ids' => $levelQuestionIds['Difficult']];
+            $nextStep = ['level' => 'Difficult', 'reason' => 'You are ready to challenge yourself with difficult questions.', 'question_ids' => array_slice($ratedQuestionIds['Difficult'], 0, 60)];
         }
 
         return [
@@ -145,9 +152,9 @@ class StudentDifficultyInsightService
             'by_course' => array_values($courseRows),
             'monthly_trend' => collect($monthlyRows)->map(fn ($levels, $month) => ['month' => $month, 'levels' => $levels])->values()->all(),
             'easy_missed' => ['count' => count($easyMissed), 'question_ids' => $easyMissed],
-            'practice_question_ids' => $levelQuestionIds,
+            'practice_question_ids' => array_map(fn ($ids) => array_slice($ids, 0, 60), $ratedQuestionIds),
             'difficult_solved' => ['count' => count($difficultSolved), 'question_ids' => $difficultSolved],
-            'level_question_ids' => $levelQuestionIds,
+            'level_question_ids' => array_map(fn ($ids) => array_slice($ids, 0, 60), $ratedQuestionIds),
             'not_rated_answered' => $notRated,
             'rated_answered' => $ratedAnswered,
             'next_step' => $nextStep,
