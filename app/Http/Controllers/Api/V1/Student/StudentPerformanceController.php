@@ -76,11 +76,16 @@ class StudentPerformanceController extends BaseController
 
             // A retried question counts once: use the latest graded answer per
             // question (latest attempt, then latest answer time, then row id).
+            // Some production database snapshots predate student_answers.answered_at;
+            // fall back to attempt timestamps instead of generating an invalid SQL query.
+            $answerTimeOrder = Schema::hasColumn('student_answers', 'answered_at')
+                ? 'COALESCE(sa.answered_at, ea.completed_at, ea.end_time, ea.created_at)'
+                : 'COALESCE(ea.completed_at, ea.end_time, ea.created_at)';
             $latestAnswerIds = DB::query()->fromSub(
                 (clone $answers)->selectRaw(
                     'sa.id as id, ROW_NUMBER() OVER (PARTITION BY sa.question_id ORDER BY ' .
                     'COALESCE(ea.completed_at, ea.end_time, ea.created_at) DESC, ' .
-                    'COALESCE(sa.answered_at, ea.completed_at, ea.created_at) DESC, sa.id DESC) as answer_rank'
+                    $answerTimeOrder . ' DESC, sa.id DESC) as answer_rank'
                 ),
                 'ranked_answers'
             )->where('answer_rank', 1)->select('id');
@@ -219,9 +224,15 @@ class StudentPerformanceController extends BaseController
                 ];
             })->values()->all();
 
+            // Bloom tagging was added after the original question schema.
+            // Treat it as unclassified on older installations where the column
+            // has not been migrated, rather than failing the entire overview.
+            $bloomColumn = Schema::hasColumn('questions', 'bloom_level')
+                ? "NULLIF(q.bloom_level, '')"
+                : 'NULL';
             $bloomRows = (clone $latestAnswers)
-                ->selectRaw("COALESCE(NULLIF(q.bloom_level, ''), 'Unclassified') as level, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
-                ->groupBy('q.bloom_level')->get();
+                ->selectRaw("COALESCE(" . $bloomColumn . ", 'Unclassified') as level, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
+                ->groupBy(DB::raw($bloomColumn))->get();
             $byBloom = [];
             foreach ($bloomRows as $row) {
                 $key = ucfirst(strtolower((string) $row->level));
