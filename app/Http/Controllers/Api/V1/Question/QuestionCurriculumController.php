@@ -8,6 +8,7 @@ use App\Models\QuestionCurriculumMapping as Mapping;
 use App\Models\QuestionRevision;
 use App\Services\Question\QuestionMappingService;
 use App\Services\Question\QuestionRevisionService;
+use App\Services\Question\QuestionAuthorizationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +31,9 @@ class QuestionCurriculumController extends Controller
     public function index(Request $request, int $id): JsonResponse
     {
         $question = Question::findOrFail($id);
+        if ($denial = $this->authorizeQuestion($request, $question)) {
+            return $denial;
+        }
         if (! $this->mappings->available()) {
             return $this->unavailable('question_curriculum_mappings');
         }
@@ -50,6 +54,9 @@ class QuestionCurriculumController extends Controller
     public function store(Request $request, int $id): JsonResponse
     {
         $question = Question::findOrFail($id);
+        if ($denial = $this->authorizeQuestion($request, $question)) {
+            return $denial;
+        }
         if (! $this->mappings->available()) {
             return $this->unavailable('question_curriculum_mappings');
         }
@@ -62,7 +69,8 @@ class QuestionCurriculumController extends Controller
             'note' => 'nullable|string|max:500',
         ]);
 
-        $row = $this->mappings->add($question, $data, $request->user()?->id, 'manual', Mapping::STATUS_APPROVED, null, null, $data['note'] ?? null);
+        $mappingStatus = $request->user()?->hasRole('teacher') ? Mapping::STATUS_SUGGESTED : Mapping::STATUS_APPROVED;
+        $row = $this->mappings->add($question, $data, $request->user()?->id, 'manual', $mappingStatus, null, null, $data['note'] ?? null);
 
         return response()->json(['success' => true, 'data' => $this->withNames(collect([$row]))[0]], 201);
     }
@@ -70,6 +78,10 @@ class QuestionCurriculumController extends Controller
     /** PATCH /questions/{id}/curriculum-mappings/{mappingId}  {role?: primary, status?, note?} */
     public function update(Request $request, int $id, int $mappingId): JsonResponse
     {
+        $question = Question::findOrFail($id);
+        if ($denial = $this->authorizeQuestion($request, $question)) {
+            return $denial;
+        }
         if (! $this->mappings->available()) {
             return $this->unavailable('question_curriculum_mappings');
         }
@@ -80,15 +92,24 @@ class QuestionCurriculumController extends Controller
             'note' => 'nullable|string|max:500',
         ]);
 
+        if ($request->user()?->hasRole('teacher')) {
+            if (array_key_exists('role', $data) || array_key_exists('status', $data)) {
+                return response()->json(['success' => false, 'message' => 'Teachers may submit mapping suggestions but cannot approve, remove or promote mappings.'], 403);
+            }
+        }
+
         $row = $this->mappings->update($mapping, array_filter($data, fn ($v, $k) => $v !== null || $k === 'note', ARRAY_FILTER_USE_BOTH), $request->user()?->id);
 
         return response()->json(['success' => true, 'data' => $this->withNames(collect([$row]))[0]]);
     }
 
     /** GET /questions/{id}/revisions */
-    public function revisions(int $id): JsonResponse
+    public function revisions(Request $request, int $id): JsonResponse
     {
         $question = Question::findOrFail($id);
+        if ($denial = $this->authorizeQuestion($request, $question)) {
+            return $denial;
+        }
         if (! $this->revisions->available()) {
             return $this->unavailable('question_revisions');
         }
@@ -106,8 +127,12 @@ class QuestionCurriculumController extends Controller
     }
 
     /** GET /questions/{id}/revisions/{revisionId} (with the full content) */
-    public function showRevision(int $id, int $revisionId): JsonResponse
+    public function showRevision(Request $request, int $id, int $revisionId): JsonResponse
     {
+        $question = Question::findOrFail($id);
+        if ($denial = $this->authorizeQuestion($request, $question)) {
+            return $denial;
+        }
         if (! $this->revisions->available()) {
             return $this->unavailable('question_revisions');
         }
@@ -120,6 +145,9 @@ class QuestionCurriculumController extends Controller
     public function compare(Request $request, int $id): JsonResponse
     {
         $question = Question::findOrFail($id);
+        if ($denial = $this->authorizeQuestion($request, $question)) {
+            return $denial;
+        }
         if (! $this->revisions->available()) {
             return $this->unavailable('question_revisions');
         }
@@ -145,6 +173,20 @@ class QuestionCurriculumController extends Controller
                 'changed_fields' => QuestionRevisionService::changedFields($from->snapshot ?? [], $toSnapshot),
             ],
         ]);
+    }
+
+    private function authorizeQuestion(Request $request, Question $question): ?JsonResponse
+    {
+        $user = $request->user();
+        if (! $user) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+
+        if (! app(QuestionAuthorizationService::class)->canManage($user, $question)) {
+            return response()->json(['message' => 'You are not allowed to access this question.'], 403);
+        }
+
+        return null;
     }
 
     private function withNames($rows): array

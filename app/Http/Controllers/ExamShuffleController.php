@@ -61,7 +61,7 @@ class ExamShuffleController extends Controller
             'shuffle_questions' => 'boolean',
             'shuffle_options' => 'boolean',
             'shuffle_type' => 'required|in:all,specific,none',
-            'shuffle_specific_questions' => 'array',
+            'shuffle_specific_questions' => 'array|max:500',
             'shuffle_specific_questions.*' => 'integer|exists:questions,id',
             'enabled' => 'boolean',
         ]);
@@ -69,6 +69,7 @@ class ExamShuffleController extends Controller
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
+        $validated = $validator->validated();
 
         $exam = Exam::findOrFail($examId);
         
@@ -78,9 +79,9 @@ class ExamShuffleController extends Controller
         }
 
         // Validate that specific questions belong to this exam
-        if ($request->shuffle_type === 'specific' && !empty($request->shuffle_specific_questions)) {
+        if (($validated['shuffle_type'] ?? null) === 'specific' && ! empty($validated['shuffle_specific_questions'])) {
             $examQuestionIds = $exam->questions->pluck('id')->toArray();
-            $invalidQuestions = array_diff($request->shuffle_specific_questions, $examQuestionIds);
+            $invalidQuestions = array_diff($validated['shuffle_specific_questions'], $examQuestionIds);
             
             if (!empty($invalidQuestions)) {
                 return response()->json([
@@ -93,7 +94,7 @@ class ExamShuffleController extends Controller
 
         $settings = ExamShuffleSettings::updateOrCreate(
             ['exam_id' => $examId],
-            array_merge($request->all(), [
+            array_merge($validated, [
                 'created_by' => $request->user()->id,
             ])
         );
@@ -159,28 +160,29 @@ class ExamShuffleController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'shuffle_options' => 'boolean',
-            'option_groups' => 'array',
-            'option_groups.*' => 'array',
+            'option_groups' => 'array|max:20',
+            'option_groups.*' => 'array|max:10',
             'option_groups.*.*' => 'integer|exists:question_options,id',
             'keep_correct_position' => 'boolean',
             'shuffle_notes' => 'nullable|string|max:500',
-            'choice_positions' => 'array',
+            'choice_positions' => 'array|max:50',
             'choice_positions.*' => 'integer|min:0',
-            'position_constraints' => 'array',
+            'position_constraints' => 'array|max:50',
             'shuffle_strategy' => 'in:random,weighted,pattern,fixed',
-            'shuffle_weights' => 'array',
+            'shuffle_weights' => 'array|max:50',
             'shuffle_weights.*' => 'integer|min:1',
-            'position_patterns' => 'array',
+            'position_patterns' => 'array|max:50',
             'preserve_relative_order' => 'boolean',
-            'fixed_positions' => 'array',
+            'fixed_positions' => 'array|max:50',
             'fixed_positions.*' => 'integer|min:0',
             'enable_adaptive_shuffling' => 'boolean',
-            'adaptive_rules' => 'array',
+            'adaptive_rules' => 'array|max:50',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
         }
+        $validated = $validator->validated();
 
         $exam = Exam::findOrFail($examId);
         
@@ -195,10 +197,10 @@ class ExamShuffleController extends Controller
         }
 
         // Validate option groups if provided
-        if (!empty($request->option_groups)) {
+        if (! empty($validated['option_groups'])) {
             $questionOptionIds = \App\Models\QuestionOption::where('question_id', $questionId)->pluck('id')->toArray();
             
-            foreach ($request->option_groups as $groupName => $optionIds) {
+            foreach ($validated['option_groups'] as $groupName => $optionIds) {
                 $invalidOptions = array_diff($optionIds, $questionOptionIds);
                 if (!empty($invalidOptions)) {
                     return response()->json([
@@ -212,7 +214,7 @@ class ExamShuffleController extends Controller
 
         $rule = QuestionShuffleRule::updateOrCreate(
             ['exam_id' => $examId, 'question_id' => $questionId],
-            array_merge($request->all(), [
+            array_merge($validated, [
                 'created_by' => $request->user()->id,
             ])
         );

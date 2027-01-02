@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class TeacherStudentController extends Controller
 {
@@ -48,7 +49,7 @@ class TeacherStudentController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
-            'password' => 'nullable|string|min:6',
+            'password' => 'nullable|string|min:8|max:255',
             'phone_number' => 'nullable|string|max:20',
             // The CMS sends the department the teacher picked. Without it the
             // account can sign in but never OPEN an exam: CheckDepartmentAccess
@@ -57,15 +58,22 @@ class TeacherStudentController extends Controller
         ]);
 
         $teacher = $request->user();
+        if (! $teacher->department_id) {
+            return response()->json(['message' => 'Your account must be assigned a department by an administrator before registering students.'], 403);
+        }
+        if (! empty($validated['department_id']) && (int) $validated['department_id'] !== (int) $teacher->department_id) {
+            return response()->json(['message' => 'You may register students only in your assigned department.'], 403);
+        }
 
-        $result = DB::transaction(function () use ($validated, $teacher) {
+        $temporaryPassword = $validated['password'] ?? Str::random(40);
+        $result = DB::transaction(function () use ($validated, $teacher, $temporaryPassword) {
             $student = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
-                'password' => Hash::make($validated['password'] ?? 'password123'),
+                'password' => Hash::make($temporaryPassword),
                 'role' => 'student',
                 'phone_number' => $validated['phone_number'] ?? null,
-                'department_id' => $validated['department_id'] ?? null,
+                'department_id' => $teacher->department_id,
                 'is_active' => true,
                 // Teacher-created students must set their own password on first
                 // login. The temporary value above is a throwaway; the real
@@ -86,6 +94,7 @@ class TeacherStudentController extends Controller
         return response()->json([
             'message' => 'Student registered successfully',
             'student' => $result->only(['id', 'name', 'email', 'phone_number', 'department_id', 'is_active']),
+            'temporary_password' => empty($validated['password']) ? $temporaryPassword : null,
         ], 201);
     }
 
@@ -98,6 +107,9 @@ class TeacherStudentController extends Controller
     public function import(Request $request)
     {
         $teacher = $request->user();
+        if (! $teacher->department_id) {
+            return response()->json(['message' => 'Your account must be assigned a department by an administrator before importing students.'], 403);
+        }
 
         // Handle CSV file upload
         if ($request->hasFile('file')) {
@@ -113,7 +125,7 @@ class TeacherStudentController extends Controller
             'students' => 'required|array|min:1|max:500',
             'students.*.name' => 'required|string|max:255',
             'students.*.email' => 'required|email',
-            'students.*.password' => 'nullable|string|min:6',
+            'students.*.password' => 'nullable|string|min:8|max:255',
             'students.*.phone_number' => 'nullable|string|max:20',
         ]);
 
@@ -130,9 +142,14 @@ class TeacherStudentController extends Controller
         $imported = [];
         $skipped = [];
         $rowNumber = 0;
+        $limitReached = false;
 
         while (($row = fgetcsv($handle)) !== false) {
             $rowNumber++;
+            if ($rowNumber > 501) {
+                $limitReached = true;
+                break;
+            }
 
             // Skip header row
             if ($rowNumber === 1 && strtolower(trim($row[0])) === 'name') {
@@ -146,7 +163,7 @@ class TeacherStudentController extends Controller
 
             $name = trim($row[0]);
             $email = trim($row[1]);
-            $password = isset($row[2]) && !empty(trim($row[2])) ? trim($row[2]) : 'password123';
+            $password = isset($row[2]) && !empty(trim($row[2])) ? trim($row[2]) : null;
             $phone = isset($row[3]) ? trim($row[3]) : null;
 
             if (empty($name) || empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -171,6 +188,7 @@ class TeacherStudentController extends Controller
             'skipped_count' => count($skipped),
             'imported' => $imported,
             'skipped' => $skipped,
+            'limit_reached' => $limitReached,
         ]);
     }
 
@@ -185,7 +203,7 @@ class TeacherStudentController extends Controller
         foreach ($students as $index => $data) {
             $name = trim($data['name'] ?? '');
             $email = trim($data['email'] ?? '');
-            $password = $data['password'] ?? 'password123';
+            $password = $data['password'] ?? null;
             $phone = $data['phone_number'] ?? null;
 
             if (empty($name) || empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -216,10 +234,23 @@ class TeacherStudentController extends Controller
      */
     private function createStudentIfNotExists($name, $email, $password, $phone, $teacherId)
     {
-        $existingUser = User::where('email', $email)->first();
+        $teacher = User::find($teacherId);
+        if (! $teacher || ! $teacher->department_id) {
+            return ['created' => false, 'reason' => 'Teacher must be assigned a department by an administrator'];
+        }
 
+        $existingUser = User::where('email', $email)->first();
         if ($existingUser) {
-            // If user exists and is already linked to this teacher
+            $existingUser->loadMissing('role');
+
+            if (! $existingUser->hasRole('student') || ! $existingUser->is_active) {
+                return ['created' => false, 'reason' => 'Email does not belong to an active student account'];
+            }
+
+            if ((int) $existingUser->department_id !== (int) $teacher->department_id) {
+                return ['created' => false, 'reason' => 'Student belongs to a different department'];
+            }
+
             $alreadyLinked = TeacherStudent::where('teacher_id', $teacherId)
                 ->where('student_id', $existingUser->id)
                 ->exists();
@@ -228,7 +259,6 @@ class TeacherStudentController extends Controller
                 return ['created' => false, 'reason' => 'Student already registered by this teacher'];
             }
 
-            // Link existing user as student
             TeacherStudent::create([
                 'teacher_id' => $teacherId,
                 'student_id' => $existingUser->id,
@@ -236,17 +266,25 @@ class TeacherStudentController extends Controller
 
             return [
                 'created' => true,
-                'student' => $existingUser->only(['id', 'name', 'email', 'phone_number', 'is_active']),
+                'student' => $existingUser->only(['id', 'name', 'email', 'phone_number', 'is_active', 'department_id']),
             ];
         }
 
-        $student = DB::transaction(function () use ($name, $email, $password, $phone, $teacherId) {
+        if (is_string($password) && $password !== '' && strlen($password) < 8) {
+            return ['created' => false, 'reason' => 'Temporary passwords must be at least 8 characters'];
+        }
+
+        $generatedPassword = ! is_string($password) || $password === '';
+        $temporaryPassword = $generatedPassword ? Str::random(40) : $password;
+
+        $student = DB::transaction(function () use ($name, $email, $temporaryPassword, $phone, $teacherId, $teacher) {
             $student = User::create([
                 'name' => $name,
                 'email' => $email,
-                'password' => Hash::make($password),
+                'password' => Hash::make($temporaryPassword),
                 'role' => 'student',
                 'phone_number' => $phone,
+                'department_id' => $teacher->department_id,
                 'is_active' => true,
                 'must_change_password' => true,
                 'password_set_at' => now(),
@@ -260,9 +298,14 @@ class TeacherStudentController extends Controller
             return $student;
         });
 
+        $studentData = $student->only(['id', 'name', 'email', 'phone_number', 'is_active', 'department_id']);
+        if ($generatedPassword) {
+            $studentData['temporary_password'] = $temporaryPassword;
+        }
+
         return [
             'created' => true,
-            'student' => $student->only(['id', 'name', 'email', 'phone_number', 'is_active']),
+            'student' => $studentData,
         ];
     }
 

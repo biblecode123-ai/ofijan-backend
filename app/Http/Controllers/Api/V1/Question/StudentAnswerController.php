@@ -343,6 +343,10 @@ class StudentAnswerController extends BaseController
      */
     public function index(): JsonResponse
     {
+        if (! auth()->user()?->hasRole('admin')) {
+            return $this->forbiddenResponse('Only administrators may list all student answers.');
+        }
+
         $studentAnswers = StudentAnswer::with(['question', 'attempt.user'])->orderBy('created_at', 'desc')->paginate(10);
         return $this->paginatedResponse($studentAnswers, 'Student answers retrieved successfully');
     }
@@ -352,6 +356,10 @@ class StudentAnswerController extends BaseController
      */
     public function store(Request $request): JsonResponse
     {
+        if (! $request->user()?->hasRole('admin')) {
+            return $this->forbiddenResponse('Direct student-answer creation is restricted to administrators.');
+        }
+
         $validator = Validator::make($request->all(), [
             'user_id' => 'required|exists:users,id',
             'question_id' => 'required|exists:questions,id',
@@ -423,6 +431,10 @@ class StudentAnswerController extends BaseController
      */
     public function update(Request $request, $id): JsonResponse
     {
+        if (! $request->user()?->hasRole('admin')) {
+            return $this->forbiddenResponse('Only administrators may edit stored student answers.');
+        }
+
         $validator = Validator::make($request->all(), [
             'selected_option_id' => 'nullable|exists:question_options,id',
             'answer_text' => 'nullable|string|max:1000',
@@ -450,6 +462,10 @@ class StudentAnswerController extends BaseController
      */
     public function destroy($id): JsonResponse
     {
+        if (! auth()->user()?->hasRole('admin')) {
+            return $this->forbiddenResponse('Only administrators may delete stored student answers.');
+        }
+
         try {
             $studentAnswer = StudentAnswer::findOrFail($id);
             $studentAnswer->delete();
@@ -459,7 +475,7 @@ class StudentAnswerController extends BaseController
         }
     }
 
-    /**
+${helper}    /**
      * Get answers for a specific user.
      */
     public function getStudentAnswers($userId): JsonResponse
@@ -473,12 +489,38 @@ class StudentAnswerController extends BaseController
         }
 
         $user = auth()->user();
-        if ($user && $user->role()?->first()?->slug === 'student' && (int)$userId !== $user->id) {
+        if (! $user) {
+            return $this->forbiddenResponse('Unauthenticated');
+        }
+
+        if ($user->hasRole('student')) {
+            if ((int) $userId !== (int) $user->id) {
+                return $this->forbiddenResponse('Unauthorized');
+            }
+        } elseif ($user->hasRole('teacher')) {
+            $isLinked = \App\Models\TeacherStudent::where('teacher_id', $user->id)
+                ->where('student_id', $userId)
+                ->exists();
+            if (! $isLinked) {
+                return $this->forbiddenResponse('You may only view students assigned to you.');
+            }
+        } elseif (! $user->hasRole('admin')) {
             return $this->forbiddenResponse('Unauthorized');
         }
 
-        $studentAnswers = StudentAnswer::whereHas('attempt', function ($query) use ($userId) {
+        $studentAnswers = StudentAnswer::whereHas('attempt', function ($query) use ($userId, $user) {
             $query->where('user_id', $userId);
+            if ($user->hasRole('teacher')) {
+                $query->whereHas('exam', function ($examQuery) use ($user) {
+                    $examQuery->where('created_by', $user->id);
+                })->whereExists(function ($assignment) {
+                    $assignment->select(\Illuminate\Support\Facades\DB::raw(1))
+                        ->from('exam_students')
+                        ->whereColumn('exam_students.student_id', 'exam_attempts.user_id')
+                        ->whereColumn('exam_students.exam_id', 'exam_attempts.exam_id')
+                        ->where('exam_students.is_active', true);
+                });
+            }
         })
             ->with(['attempt', 'question', 'attempt.user'])
             ->orderBy('created_at', 'desc')
@@ -517,6 +559,10 @@ class StudentAnswerController extends BaseController
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
+        if (! auth()->user()?->hasRole('admin')) {
+            return $this->forbiddenResponse('Only administrators may view cross-student answers for a question.');
+        }
+
         $studentAnswers = StudentAnswer::where('question_id', $questionId)
             ->with(['user', 'question', 'attempt'])
             ->orderBy('created_at', 'desc')
@@ -545,7 +591,11 @@ class StudentAnswerController extends BaseController
         }
 
         $user = auth()->user();
-        if ($user && $user->role()?->first()?->slug === 'student' && $attempt->user_id !== $user->id) {
+        $isOwner = $user && (int) $attempt->user_id === (int) $user->id;
+        $isAdmin = $user && $user->hasRole('admin');
+        $isAuthorizedTeacher = $user && $user->hasRole('teacher') && $this->teacherCanViewAttempt($user, $attempt);
+
+        if (! $isOwner && ! $isAdmin && ! $isAuthorizedTeacher) {
             return $this->forbiddenResponse('Unauthorized');
         }
 

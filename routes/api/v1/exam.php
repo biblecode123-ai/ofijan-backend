@@ -60,7 +60,6 @@ Route::middleware(['auth:sanctum', 'department'])->group(function () {
 });
 
 // ---------- MULTI-ROLE EXAM CRUD ----------
-Route::post('/exams/test', function() { return 'ok'; });
 Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
     Route::post('/exams/validate-json', [ExamImportExportController::class, 'validateNew']);
     Route::post('/exams/create-json', [ExamImportExportController::class, 'createNew']);
@@ -69,12 +68,12 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
     Route::put('/exams/{id}', [ExamController::class, 'update']);
     Route::patch('/exams/{id}/settings', [ExamController::class, 'updateSettings']);
     Route::delete('/exams/{id}', [ExamController::class, 'destroy']);
-    Route::post('/exams/{id}/send-telegram', [ExamController::class, 'sendViaTelegram']);
+    Route::post('/exams/{id}/send-telegram', [ExamController::class, 'sendViaTelegram'])->middleware('throttle:5,1');
     Route::post('/exams/{id}/activate', [ExamController::class, 'activate']);
     Route::post('/exams/{id}/deactivate', [ExamController::class, 'deactivate']);
     Route::post('/exams/{id}/toggle-status', [ExamController::class, 'toggleStatus']);
     Route::post('/exams/{id}/inherit-curriculum', [ExamController::class, 'inheritCurriculum']);
-    Route::get('/exams/{id}/detect-duplicates', [ExamController::class, 'detectDuplicates']);
+    Route::get('/exams/{id}/detect-duplicates', [ExamController::class, 'detectDuplicates'])->middleware('throttle:10,1');
     Route::get('/exams/topics-with-counts', [ExamController::class, 'getTopicsWithExamCounts']);
 
     Route::post('/exams/from-topic', [ExamController::class, 'createFromTopic']);

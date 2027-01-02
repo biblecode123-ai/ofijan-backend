@@ -12,11 +12,10 @@ Route::get('/regions', [RegionController::class, 'index']);
 
 // CURRICULUM HIERARCHY ROUTES
 // Read routes are public (the website reads the curriculum without a login).
-// Every write route needs a signed-in admin, encoder or teacher, the same
-// rule the /api/v1 curriculum writes use. Before this, anyone could create,
-// change or delete curriculum records here because the file is mounted with
-// only the 'api' middleware group (see RouteServiceProvider).
-$curriculumWriters = ['auth:sanctum', 'roles:admin,encoder,teacher'];
+// Shared curriculum is a platform-wide source of truth. Only admins and
+// encoders may create, change or delete it; teachers author their own exams
+// and questions without being able to alter the curriculum tree.
+$curriculumWriters = ['auth:sanctum', 'roles:admin,encoder'];
 
 // Course curriculum tree
 Route::get('/courses/{courseId}/curriculum', [CurriculumController::class, 'courseTree']);

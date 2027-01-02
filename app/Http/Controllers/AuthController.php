@@ -52,7 +52,14 @@ class AuthController extends Controller
             }
 
             // Create token for the user
-            $token = $user->createToken('auth_token')->plainTextToken;
+            $token = $user->createToken('auth_token', [
+                'read:profile',
+                'update:profile',
+                'read:exams',
+                'exams:attempt',
+                'read:questions',
+                'submit:answers',
+            ])->plainTextToken;
 
             // Log the registration (security monitoring)
             \Log::info('User registered successfully', [
@@ -291,6 +298,15 @@ class AuthController extends Controller
         $user->update([
             'password' => Hash::make($request->password),
         ]);
+
+        // Revoke other sessions after a password change; retain the token
+        // used for this request when the caller is using a Sanctum PAT.
+        $currentToken = $user->currentAccessToken();
+        if ($currentToken instanceof \Laravel\Sanctum\PersonalAccessToken) {
+            $user->tokens()->where('id', '!=', $currentToken->getKey())->delete();
+        } else {
+            $user->tokens()->delete();
+        }
 
         return response()->json([
             'message' => 'Password changed successfully',

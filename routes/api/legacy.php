@@ -4,11 +4,13 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DeltaSyncController;
-use App\Http\Controllers\ExamAttemptController;
+use App\Http\Controllers\Api\V1\Exam\ExamAttemptController;
 use App\Http\Controllers\ExamCategoryController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\ExamShuffleController;
-use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\Api\V1\Auth\GoogleAuthController as V1GoogleAuthController;
+use App\Http\Controllers\Api\V1\Question\QuestionController as V1QuestionController;
+use App\Http\Controllers\Api\V1\Question\QuestionOptionController as V1QuestionOptionController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\MilestoneController;
 use App\Http\Controllers\PaymentAccountController;
@@ -23,7 +25,7 @@ use App\Http\Controllers\AIExplanationController;
 use App\Http\Controllers\QuestionOptionController;
 use App\Http\Controllers\QuestionStatisticsController;
 use App\Http\Controllers\UserActivityLogController;
-use App\Http\Controllers\StudentAnswerController;
+use App\Http\Controllers\Api\V1\Question\StudentAnswerController;
 use App\Http\Controllers\StudentExamPreferenceController;
 use App\Http\Controllers\StudentPerformanceController;
 use App\Http\Controllers\StudentTestimonialController;
@@ -214,9 +216,10 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 // ---------- GOOGLE OAUTH (Public) ----------
-Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle']);
-Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
-Route::post('/auth/google/mobile', [GoogleAuthController::class, 'handleGoogleMobile']);
+Route::get('/auth/google', [V1GoogleAuthController::class, 'redirectToGoogle']);
+Route::get('/auth/google/callback', [V1GoogleAuthController::class, 'handleGoogleCallback']);
+Route::post('/auth/google/exchange', [V1GoogleAuthController::class, 'exchangeWebCode'])->middleware('throttle:5,1');
+Route::post('/auth/google/mobile', [V1GoogleAuthController::class, 'handleGoogleMobile'])->middleware('throttle:5,1');
 
 // ---------- GAMIFICATION - PUBLIC REFERRAL ----------
 Route::post('/referral/register', [GamificationController::class, 'registerWithReferral']);
@@ -252,8 +255,8 @@ Route::get('/exam-categories', [ExamCategoryController::class, 'index']);
 Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(function () {
     Route::get('/questions', [QuestionController::class, 'index']);
     Route::get('/questions/topic/{topicId}', [QuestionController::class, 'getByTopic']);
-    Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
-    Route::delete('/question-options/{id}', [QuestionOptionController::class, 'destroy']);
+    Route::delete('/questions/{id}', [V1QuestionController::class, 'destroy']);
+    Route::delete('/question-options/{id}', [V1QuestionOptionController::class, 'destroy']);
 });
         Route::get('/admin/exams/{id}', [ExamController::class, 'show'])->middleware(['auth:sanctum', 'roles:admin,encoder']);
         Route::apiResource('exams', ExamController::class)->only(['show']);
@@ -369,8 +372,8 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 
                     // Students CRUD
                     Route::get('/students', [\App\Http\Controllers\TeacherStudentController::class, 'index']);
-                    Route::post('/students', [\App\Http\Controllers\TeacherStudentController::class, 'store']);
-                    Route::post('/students/import', [\App\Http\Controllers\TeacherStudentController::class, 'import']);
+                    Route::post('/students', [\App\Http\Controllers\TeacherStudentController::class, 'store'])->middleware('throttle:20,1');
+                    Route::post('/students/import', [\App\Http\Controllers\TeacherStudentController::class, 'import'])->middleware('throttle:5,1');
                     Route::delete('/students/{studentId}', [\App\Http\Controllers\TeacherStudentController::class, 'destroy']);
                     Route::get('/students/search', [\App\Http\Controllers\TeacherStudentController::class, 'search']);
 
@@ -404,21 +407,31 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 Route::post('/exam-shuffle/{examId}/rules', [ExamShuffleController::class, 'saveQuestionRule']);
                 Route::get('/questions/{question}/shuffle-rule', [\App\Http\Controllers\QuestionController::class, 'getShuffleRule']);
 
-                // Visualization Routes (backward compatibility)
-                Route::prefix('visualization')->group(function () {
-                    Route::post('/question/{id}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForQuestion']);
-                });
-
+                // Read-only visualization data is available to authenticated users.
                 Route::middleware(['auth:sanctum'])->prefix('visualization')->group(function () {
                     Route::get('/question/{id}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'getByQuestion']);
-                    Route::post('/question/{id}/regenerate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'regenerateForQuestion']);
-                    Route::delete('/question/{id}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'deleteForQuestion']);
-                    Route::post('/batch-generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'batchGenerate']);
-                    Route::post('/exam/{examId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForExam']);
-                    Route::post('/chapter/{chapterId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForChapter']);
-                    Route::post('/subject/{courseId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForSubject']);
-                    Route::post('/import/{documentId}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForImport']);
                 });
+
+                // Visualization generation/deletion mutates shared content and can incur AI costs.
+                Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])
+                    ->prefix('visualization')->group(function () {
+                        Route::post('/question/{id}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForQuestion'])
+                            ->middleware('throttle:ai');
+                        Route::post('/question/{id}/regenerate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'regenerateForQuestion'])
+                            ->middleware('throttle:ai');
+                        Route::delete('/question/{id}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'deleteForQuestion'])
+                            ->middleware('throttle:ai');
+                        Route::post('/batch-generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'batchGenerate'])
+                            ->middleware('throttle:ai');
+                        Route::post('/exam/{examId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForExam'])
+                            ->middleware('throttle:ai');
+                        Route::post('/chapter/{chapterId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForChapter'])
+                            ->middleware('throttle:ai');
+                        Route::post('/subject/{courseId}/generate', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForSubject'])
+                            ->middleware('throttle:ai');
+                        Route::post('/import/{documentId}', [\App\Http\Controllers\Api\V1\Visualization\VisualizationController::class, 'generateForImport'])
+                            ->middleware(['roles:admin,encoder', 'throttle:ai']);
+                    });
 
                 // Study Plans
                 // IMPORTANT: Literal routes must come BEFORE apiResource to prevent
@@ -645,9 +658,9 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 // ==============================================================
                 Route::prefix('content')->group(function () {
                     Route::get('/questions', [\App\Http\Controllers\QuestionController::class, 'index']);
-                    Route::post('/questions', [\App\Http\Controllers\QuestionController::class, 'store']);
-                    Route::put('/questions/{id}', [\App\Http\Controllers\QuestionController::class, 'update']);
-                    Route::delete('/questions/{id}', [\App\Http\Controllers\QuestionController::class, 'destroy']);
+                    Route::post('/questions', [V1QuestionController::class, 'store']);
+                    Route::put('/questions/{id}', [V1QuestionController::class, 'update']);
+                    Route::delete('/questions/{id}', [V1QuestionController::class, 'destroy']);
                     Route::get('/exams', [\App\Http\Controllers\ExamController::class, 'index']);
                 });
             }
@@ -813,14 +826,14 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
                 // ==============================================================
                 // QUESTIONS CRUD
                 // ==============================================================
-                Route::post('/questions', [\App\Http\Controllers\QuestionController::class, 'store']);
-                Route::put('/questions/{id}', [\App\Http\Controllers\QuestionController::class, 'update']);
-                Route::post('/questions/multiple', [\App\Http\Controllers\QuestionController::class, 'storeMultiple']);
-                Route::put('/questions/{id}/approve', [\App\Http\Controllers\QuestionController::class, 'approve']);
-                Route::put('/questions/{id}/reject', [\App\Http\Controllers\QuestionController::class, 'reject']);
-                Route::post('/questions/bulk-approve', [\App\Http\Controllers\QuestionController::class, 'bulkApprove']);
-                Route::post('/questions/bulk-reject', [\App\Http\Controllers\QuestionController::class, 'bulkReject']);
-                Route::post('/questions/bulk-update-metadata', [\App\Http\Controllers\QuestionController::class, 'bulkUpdateMetadata']);
+                Route::post('/questions', [V1QuestionController::class, 'store']);
+                Route::put('/questions/{id}', [V1QuestionController::class, 'update']);
+                Route::post('/questions/multiple', [V1QuestionController::class, 'storeMultiple']);
+                Route::put('/questions/{id}/approve', [V1QuestionController::class, 'approve']);
+                Route::put('/questions/{id}/reject', [V1QuestionController::class, 'reject']);
+                Route::post('/questions/bulk-approve', [V1QuestionController::class, 'bulkApprove']);
+                Route::post('/questions/bulk-reject', [V1QuestionController::class, 'bulkReject']);
+                Route::post('/questions/bulk-update-metadata', [V1QuestionController::class, 'bulkUpdateMetadata']);
 
                 // ==============================================================
                 // TOPICS CRUD

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\V1\Visualization;
 
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Jobs\GenerateVisualizationJob;
+use App\Models\Exam;
 use App\Models\Question;
+use App\Services\Question\QuestionAuthorizationService;
 use App\Models\SourceDocument;
 use App\Services\AIImport\VisualizationService;
 use Illuminate\Http\JsonResponse;
@@ -43,6 +45,9 @@ class VisualizationController extends BaseController
         try {
             $question = Question::with(['options', 'topic', 'chapter', 'course'])
                 ->findOrFail($id);
+            if ($denial = $this->questionManagementDenial($question)) {
+                return $denial;
+            }
 
             $service = (new VisualizationService())
                 ->setUserContext(auth()->id());
@@ -62,6 +67,9 @@ class VisualizationController extends BaseController
         try {
             $question = Question::with(['options', 'topic', 'chapter', 'course'])
                 ->findOrFail($id);
+            if ($denial = $this->questionManagementDenial($question)) {
+                return $denial;
+            }
 
             $service = (new VisualizationService())
                 ->setUserContext(auth()->id());
@@ -79,6 +87,9 @@ class VisualizationController extends BaseController
     {
         try {
             $question = Question::findOrFail($id);
+            if ($denial = $this->questionManagementDenial($question)) {
+                return $denial;
+            }
 
             $service = new VisualizationService();
             $deleted = $service->deleteForQuestion($question);
@@ -101,8 +112,22 @@ class VisualizationController extends BaseController
             'async' => 'nullable|boolean',
         ]);
 
-        $questionIds = $request->input('question_ids');
+        $questionIds = array_values(array_unique($request->input('question_ids')));
         $async = $request->boolean('async', false);
+
+        $questions = Question::with(['options', 'topic', 'chapter', 'course'])
+            ->whereIn('id', $questionIds)
+            ->get();
+
+        if ($questions->count() !== count($questionIds)) {
+            return $this->errorResponse('One or more questions were not found.', 404);
+        }
+
+        foreach ($questions as $question) {
+            if ($denial = $this->questionManagementDenial($question)) {
+                return $denial;
+            }
+        }
 
         if ($async) {
             foreach ($questionIds as $questionId) {
@@ -110,10 +135,6 @@ class VisualizationController extends BaseController
             }
             return $this->acceptedResponse(null, 'Visualization generation queued for ' . count($questionIds) . ' questions');
         }
-
-        $questions = Question::with(['options', 'topic', 'chapter', 'course'])
-            ->whereIn('id', $questionIds)
-            ->get();
 
         $service = (new VisualizationService())
             ->setUserContext(auth()->id());
@@ -124,6 +145,10 @@ class VisualizationController extends BaseController
 
     public function generateForExam(int $examId, Request $request): JsonResponse
     {
+        $exam = Exam::findOrFail($examId);
+        if ($denial = $this->examManagementDenial($exam)) {
+            return $denial;
+        }
         $async = $request->boolean('async', true);
 
         $service = (new VisualizationService())
@@ -139,6 +164,9 @@ class VisualizationController extends BaseController
 
     public function generateForChapter(int $chapterId, Request $request): JsonResponse
     {
+        if ($denial = $this->adminOrEncoderDenial()) {
+            return $denial;
+        }
         $async = $request->boolean('async', true);
 
         $service = (new VisualizationService())
@@ -154,6 +182,9 @@ class VisualizationController extends BaseController
 
     public function generateForSubject(int $courseId, Request $request): JsonResponse
     {
+        if ($denial = $this->adminOrEncoderDenial()) {
+            return $denial;
+        }
         $async = $request->boolean('async', true);
 
         $service = (new VisualizationService())
@@ -169,6 +200,9 @@ class VisualizationController extends BaseController
 
     public function generateForImport(int $documentId): JsonResponse
     {
+        if ($denial = $this->adminOrEncoderDenial()) {
+            return $denial;
+        }
         try {
             $document = SourceDocument::findOrFail($documentId);
 
@@ -195,6 +229,48 @@ class VisualizationController extends BaseController
         } catch (\Throwable $e) {
             return $this->serverErrorResponse('Failed to queue visualization for import', $e);
         }
+    }
+
+    private function questionManagementDenial(Question $question): ?JsonResponse
+    {
+        $user = request()->user();
+        if (! $user) {
+            return $this->errorResponse('Unauthenticated.', 401);
+        }
+
+        if (! app(QuestionAuthorizationService::class)->canManage($user, $question)) {
+            return $this->errorResponse('You are not allowed to generate or delete this question visualization.', 403);
+        }
+
+        return null;
+    }
+
+    private function examManagementDenial(Exam $exam): ?JsonResponse
+    {
+        $user = request()->user();
+        if (! $user) {
+            return $this->errorResponse('Unauthenticated.', 401);
+        }
+
+        if (! app(QuestionAuthorizationService::class)->canManageExam($user, $exam)) {
+            return $this->errorResponse('You are not allowed to generate visualizations for this exam.', 403);
+        }
+
+        return null;
+    }
+
+    private function adminOrEncoderDenial(): ?JsonResponse
+    {
+        $user = request()->user();
+        if (! $user) {
+            return $this->errorResponse('Unauthenticated.', 401);
+        }
+
+        if (! $user->hasAnyRole(['admin', 'encoder'])) {
+            return $this->errorResponse('Only admins and encoders may generate chapter, subject or import visualizations.', 403);
+        }
+
+        return null;
     }
 
     protected function acceptedResponse($data = null, string $message = 'Accepted'): JsonResponse
