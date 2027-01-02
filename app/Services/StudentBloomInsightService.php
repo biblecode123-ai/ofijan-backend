@@ -19,6 +19,27 @@ class StudentBloomInsightService
     ) {
     }
 
+    public function statusFor(int $available, int $answered, int $correct): string
+    {
+        if ($available <= 0) return 'No questions yet';
+        if ($answered < 10) return 'Not enough data';
+
+        $accuracy = ($correct / max(1, $answered)) * 100;
+        if ($accuracy < 50) return 'Needs work';
+        if ($accuracy < 70) return 'Fair';
+        return 'Good';
+    }
+
+    public function accuracyFor(int $answered, int $correct): ?float
+    {
+        return $answered >= 10 ? round(($correct / max(1, $answered)) * 100, 1) : null;
+    }
+
+    public function practiceBalanceFor(int $answered, int $totalAnswered): float
+    {
+        return $totalAnswered > 0 ? round(($answered / $totalAnswered) * 100, 1) : 0.0;
+    }
+
     /**
      * Backwards-compatible summary used by older consumers.
      */
@@ -87,13 +108,7 @@ class StudentBloomInsightService
             $answered = $group->count();
             $correct = $group->where('is_correct', true)->count();
             $accuracy = $answered > 0 ? round(($correct / $answered) * 100, 1) : null;
-            $hasAvailable = $available[$level] > 0;
-
-            $status = !$hasAvailable
-                ? 'No questions yet'
-                : ($answered < 10
-                    ? 'Not enough data'
-                    : ($accuracy < 50 ? 'Needs work' : ($accuracy < 70 ? 'Fair' : 'Good')));
+            $status = $this->statusFor($available[$level], $answered, $correct);
 
             $byCourse = $group->groupBy(fn ($answer) => (int) ($answer['course_id'] ?? 0))
                 ->map(function (Collection $courseAnswers, $courseId) use ($courseNames) {
@@ -117,7 +132,7 @@ class StudentBloomInsightService
                 'available' => $available[$level],
                 'answered' => $answered,
                 'correct' => $correct,
-                'accuracy' => $answered >= 10 ? $accuracy : null,
+                'accuracy' => $this->accuracyFor($answered, $correct),
                 'status' => $status,
                 'enough_data' => $answered >= 10,
                 'latest_answer_at' => $group->sortByDesc('answered_at')->first()['answered_at'] ?? null,
