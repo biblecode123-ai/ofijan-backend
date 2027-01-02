@@ -168,14 +168,14 @@ class StudentInsightController extends BaseController
             return $this->successResponse(['questions' => []], 'No eligible questions are available for this practice set');
         }
 
-        $questions = \\App\\Models\\Question::query()
+        $questions = \App\Models\Question::query()
             ->whereIn('id', $allowedIds)
             ->where('approved', true)
             ->whereNull('deleted_at')
             ->with(['options', 'topic'])
             ->get();
 
-        $courseNames = \\Illuminate\\Support\\Facades\\DB::table('courses')
+        $courseNames = \Illuminate\Support\Facades\DB::table('courses')
             ->whereIn('id', $questions->pluck('course_id')->filter()->unique())
             ->pluck('name', 'id');
 
