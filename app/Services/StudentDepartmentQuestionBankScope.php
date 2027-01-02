@@ -128,6 +128,78 @@ class StudentDepartmentQuestionBankScope
     }
 
     /**
+     * Approved curriculum locations for every question in a department.
+     *
+     * Returns question_id, course_id, chapter_id, topic_id, sub_topic_id rows.
+     * A question can have several locations (one per approved mapping). Legacy
+     * questions without mapping rows keep their primary curriculum columns.
+     */
+    public function locationsForDepartment(int $departmentId): Builder
+    {
+        $mappingHasDeletedAt = Schema::hasTable('question_curriculum_mappings')
+            && Schema::hasColumn('question_curriculum_mappings', 'deleted_at');
+        $hasCourseDepartment = Schema::hasTable('course_department');
+        $coursesHaveDepartmentId = Schema::hasColumn('courses', 'department_id');
+
+        if (! Schema::hasTable('question_curriculum_mappings')) {
+            return $this->forDepartment($departmentId)
+                ->selectRaw('q.id as question_id, q.course_id, q.chapter_id, q.topic_id, q.sub_topic_id')
+                ->distinct();
+        }
+
+        $mappingLocations = DB::table('question_curriculum_mappings as qcm')
+            ->join('questions as mapped_q', 'mapped_q.id', '=', 'qcm.question_id')
+            ->where('qcm.status', 'approved')
+            ->when($mappingHasDeletedAt, fn ($query) => $query->whereNull('qcm.deleted_at'))
+            ->where(function ($departmentScope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
+                $departmentScope->where('qcm.department_id', $departmentId);
+
+                if ($hasCourseDepartment) {
+                    $departmentScope->orWhereExists(function ($pivot) use ($departmentId) {
+                        $pivot->selectRaw('1')
+                            ->from('course_department as cd')
+                            ->whereColumn('cd.course_id', DB::raw('COALESCE(qcm.course_id, mapped_q.course_id)'))
+                            ->where('cd.department_id', $departmentId);
+                    });
+                }
+
+                if ($coursesHaveDepartmentId) {
+                    $departmentScope->orWhereExists(function ($course) use ($departmentId) {
+                        $course->selectRaw('1')
+                            ->from('courses as cdept')
+                            ->whereColumn('cdept.id', DB::raw('COALESCE(qcm.course_id, mapped_q.course_id)'))
+                            ->where('cdept.department_id', $departmentId);
+                    });
+                }
+            })
+            ->selectRaw(
+                'qcm.question_id, ' .
+                'COALESCE(qcm.course_id, mapped_q.course_id) as course_id, ' .
+                'COALESCE(qcm.chapter_id, mapped_q.chapter_id) as chapter_id, ' .
+                'COALESCE(qcm.topic_id, mapped_q.topic_id) as topic_id, ' .
+                'COALESCE(qcm.sub_topic_id, mapped_q.sub_topic_id) as sub_topic_id'
+            )
+            ->distinct();
+
+        $legacyLocations = DB::table('questions as legacy_q')
+            ->whereIn('legacy_q.id', $this->forDepartment($departmentId)->select('q.id'))
+            ->whereNotExists(function ($query) use ($mappingHasDeletedAt) {
+                $query->selectRaw('1')
+                    ->from('question_curriculum_mappings as qcm_any')
+                    ->whereColumn('qcm_any.question_id', 'legacy_q.id');
+                if ($mappingHasDeletedAt) {
+                    $query->whereNull('qcm_any.deleted_at');
+                }
+            })
+            ->selectRaw(
+                'legacy_q.id as question_id, legacy_q.course_id, legacy_q.chapter_id, ' .
+                'legacy_q.topic_id, legacy_q.sub_topic_id'
+            );
+
+        return $mappingLocations->union($legacyLocations);
+    }
+
+    /**
      * Questions actually eligible for student practice. This is the shared
      * denominator used by both the question-bank summary and coverage insight.
      */

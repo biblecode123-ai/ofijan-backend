@@ -53,7 +53,6 @@ Route::middleware(['auth:sanctum', 'roles:admin,student,teacher'])->group(functi
     Route::get('/performance/challenge', [StudentPerformanceController::class, 'getMyChallengeQuestions']);
     Route::get('/performance/topics/search', [StudentPerformanceController::class, 'searchMyTopicPerformance']);
     Route::get('/performance/question-types', [StudentPerformanceController::class, 'getQuestionTypeAnalysis']);
-    Route::get('/performance/study-analytics', [StudentPerformanceController::class, 'getStudyAnalytics']);
 });
 
 // ---------- REAL EXAM PERFORMANCE (student only) ----------
