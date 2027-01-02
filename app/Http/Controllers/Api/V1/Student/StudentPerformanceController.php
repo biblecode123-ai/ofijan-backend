@@ -228,15 +228,17 @@ class StudentPerformanceController extends BaseController
             // Treat it as unclassified on older installations where the column
             // has not been migrated, rather than failing the entire overview.
             $bloomColumn = Schema::hasColumn('questions', 'bloom_level')
-                ? "NULLIF(q.bloom_level, '')"
+                ? 'q.bloom_level'
                 : 'NULL';
-            $bloomLevelExpression = "COALESCE(" . $bloomColumn . ", 'Unclassified')";
+            // Group by the underlying column only. MariaDB strict mode does not
+            // reliably accept a COALESCE/NULLIF expression around a grouped column.
             $bloomRows = (clone $latestAnswers)
-                ->selectRaw($bloomLevelExpression . " as level, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
-                ->groupBy(DB::raw($bloomLevelExpression))->get();
+                ->selectRaw($bloomColumn . " as level, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
+                ->groupBy(DB::raw($bloomColumn))->get();
             $byBloom = [];
             foreach ($bloomRows as $row) {
-                $key = ucfirst(strtolower((string) $row->level));
+                $rawLevel = trim((string) ($row->level ?? ''));
+                $key = $rawLevel !== '' ? ucfirst(strtolower($rawLevel)) : 'Unclassified';
                 $n = (int) $row->total;
                 $c = (int) $row->correct;
                 $byBloom[$key] ??= ['total' => 0, 'correct' => 0];
@@ -248,13 +250,13 @@ class StudentPerformanceController extends BaseController
             }
             unset($bloomStat);
 
-            $difficultyLevelExpression = "COALESCE(NULLIF(" . $difficultyColumn . ", ''), 'Unclassified')";
             $difficultyRows = (clone $latestAnswers)
-                ->selectRaw($difficultyLevelExpression . " as level, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
-                ->groupBy(DB::raw($difficultyLevelExpression))->get();
+                ->selectRaw($difficultyColumn . " as level, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
+                ->groupBy(DB::raw($difficultyColumn))->get();
             $byDifficulty = [];
             foreach ($difficultyRows as $row) {
-                $key = ucfirst(strtolower((string) $row->level));
+                $rawLevel = trim((string) ($row->level ?? ''));
+                $key = $rawLevel !== '' ? ucfirst(strtolower($rawLevel)) : 'Unclassified';
                 $n = (int) $row->total;
                 $c = (int) $row->correct;
                 $byDifficulty[$key] ??= ['total' => 0, 'correct' => 0];
