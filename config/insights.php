@@ -75,6 +75,8 @@ return [
     'difficulty' => [
         'easy_at' => 70,
         'medium_at' => 40,
+        'easy_practice_below' => 70,
+        'medium_practice_below' => 60,
     ],
 
     /*
