@@ -304,25 +304,9 @@ class StudentDepartmentQuestionBankScope
      */
     public function eligibleForPractice(int $departmentId): Builder
     {
-        // The department question bank includes every non-deleted question.
-        // Approval is not a membership/counting rule.
-        $query = $this->forDepartment($departmentId);
-
-        if (Schema::hasColumn('questions', 'question_type')) {
-            $query->where(function ($scope) {
-                $scope->whereNull('q.question_type')
-                    ->orWhereNotIn('q.question_type', ['image', 'view_only', 'view-only']);
-            });
-        }
-
-        if (Schema::hasColumn('questions', 'visualization_type')) {
-            $query->where(function ($scope) {
-                $scope->whereNull('q.visualization_type')
-                    ->orWhereNotIn('q.visualization_type', ['view_only', 'view-only']);
-            });
-        }
-
-        return $query;
+        // Include every non-deleted question in the department. Approval,
+        // question type, and visualization type do not change bank membership.
+        return $this->forDepartment($departmentId);
     }
 
     /**
