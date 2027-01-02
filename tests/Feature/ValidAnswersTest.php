@@ -646,4 +646,132 @@ class ValidAnswersTest extends TestCase
         );
     }
 
+    /** @test */
+    public function trends_and_monthly_attempts_use_valid_answers_and_department_scope(): void
+    {
+        $ownDepartment = Department::factory()->create();
+        $otherDepartment = Department::factory()->create();
+        $this->student->update(['department_id' => $ownDepartment->id]);
+
+        $ownCourse = $this->course('Trends own course');
+        $otherCourse = $this->course('Trends other course');
+        DB::table('course_department')->insert([
+            ['course_id' => $ownCourse, 'department_id' => $ownDepartment->id, 'created_at' => now(), 'updated_at' => now()],
+            ['course_id' => $otherCourse, 'department_id' => $otherDepartment->id, 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        $qOwnA = $this->question(['course_id' => $ownCourse]);
+        $qOwnB = $this->question(['course_id' => $ownCourse]);
+        $qOther = $this->question(['course_id' => $otherCourse]);
+        $qUnapproved = $this->question(['course_id' => $ownCourse, 'approved' => false]);
+        $qViewOnly = $this->question(['course_id' => $ownCourse, 'question_type' => 'view_only']);
+
+        $examId = Exam::factory()->create(['department_id' => $ownDepartment->id])->id;
+
+        $makeAttempt = function (Carbon $when, string $status = 'completed') use ($examId) {
+            return ExamAttempt::factory()->create([
+                'user_id' => $this->student->id,
+                'exam_id' => $examId,
+                'status' => $status,
+                'start_time' => $when->copy()->subMinutes(30),
+                'end_time' => $when,
+                'completed_at' => $when,
+                'total_questions' => 99,
+                'correct_answers' => 99,
+                'wrong_answers' => 0,
+                'skipped_answers' => 0,
+                'score' => 75,
+                'passed' => true,
+                'pass_mark' => 50,
+            ]);
+        };
+        $addAnswer = function (ExamAttempt $attempt, Question $question, ?bool $correct, bool $answered = true) {
+            DB::table('student_answers')->insert([
+                'attempt_id' => $attempt->id,
+                'question_id' => $question->id,
+                'selected_option_id' => $answered ? $question->options()->value('id') : null,
+                'is_correct' => $correct,
+                'answered_at' => $attempt->completed_at,
+            ]);
+        };
+
+        $lastMonth = now()->copy()->subMonthNoOverflow()->startOfDay();
+        $thisMonth = now()->copy()->startOfDay();
+
+        $lastAttempt = $makeAttempt($lastMonth);
+        $addAnswer($lastAttempt, $qOwnA, true);
+        $addAnswer($lastAttempt, $qOther, true);
+        $addAnswer($lastAttempt, $qUnapproved, true);
+        $addAnswer($lastAttempt, $qOwnB, false, false); // skipped
+
+        $thisAttempt = $makeAttempt($thisMonth);
+        $addAnswer($thisAttempt, $qOwnA, false);
+        $addAnswer($thisAttempt, $qOwnB, true);
+        $addAnswer($thisAttempt, $qViewOnly, true);
+        $addAnswer($thisAttempt, $qOther, false);
+
+        $activeAttempt = $makeAttempt($thisMonth, 'in_progress');
+        $addAnswer($activeAttempt, $qOwnB, true);
+
+        $trendsResponse = $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/performance/trends')
+            ->assertOk();
+
+        $trends = collect($trendsResponse->json('data.trends'))->keyBy('month');
+        $lastRow = $trends->get($lastMonth->format('Y-m'));
+        $thisRow = $trends->get($thisMonth->format('Y-m'));
+        $this->assertNotNull($lastRow);
+        $this->assertNotNull($thisRow);
+        $this->assertSame([1, 1, 1], [(int) $lastRow['total_attempts'], (int) $lastRow['total_questions'], (int) $lastRow['total_correct']]);
+        $this->assertSame([1, 2, 1], [(int) $thisRow['total_attempts'], (int) $thisRow['total_questions'], (int) $thisRow['total_correct']]);
+        $this->assertEquals(100.0, (float) $lastRow['accuracy']);
+        $this->assertEquals(50.0, (float) $thisRow['accuracy']);
+
+        $subjects = $trendsResponse->json('data.subject_trends');
+        $this->assertArrayHasKey('Trends own course', $subjects);
+        $this->assertArrayNotHasKey('Trends other course', $subjects);
+        $this->assertSame([3, 2], [(int) $subjects['Trends own course']['total'], (int) $subjects['Trends own course']['correct']]);
+
+        $monthResponse = $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/performance/attempts-by-month?month=' . $thisMonth->format('Y-m'))
+            ->assertOk()
+            ->assertJsonPath('data.total_attempts', 1);
+
+        $attemptRow = collect($monthResponse->json('data.attempts'))->firstWhere('attempt_id', $thisAttempt->id);
+        $this->assertNotNull($attemptRow);
+        $this->assertSame([1, 2], [(int) $attemptRow['correct'], (int) $attemptRow['total']]);
+        $this->assertTrue((bool) $attemptRow['passed']);
+    }
+
+    /** @test */
+    public function retried_questions_count_once_in_overview_but_each_attempt_keeps_its_activity_total(): void
+    {
+        $retried = $this->question();
+        $once = $this->question();
+        $missed = $this->question();
+
+        $this->answer($retried, false, now()->subDays(2));
+        $this->answer($retried, true, now()->subDay());
+        $this->answer($once, true, now()->subDay());
+        $this->answer($missed, false, now()->subDay());
+
+        $response = $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/performance/overview')
+            ->assertOk();
+
+        // The retried question uses its latest answer only.
+        $response->assertJsonPath('data.overview.total_questions_attempted', 3);
+        $response->assertJsonPath('data.overview.total_correct', 2);
+        $response->assertJsonPath('data.overview.total_incorrect', 1);
+        $this->assertEquals(66.7, (float) $response->json('data.overview.overall_accuracy'));
+
+        // Every completed attempt still counts its own answers in activity.
+        $response->assertJsonPath('data.overview.total_attempts', 4);
+        $activity = collect($response->json('data.recent_activity'));
+        $this->assertCount(4, $activity);
+        $this->assertSame([1, 1, 1, 1], $activity->pluck('total')->sort()->values()->all());
+        $this->assertSame(2, $activity->where('correct', 1)->count());
+        $this->assertSame(2, $activity->where('correct', 0)->count());
+    }
+
 }

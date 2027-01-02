@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\ExamAttempt;
 use App\Models\Question;
 use App\Models\QuestionOption;
+use App\Models\StudentAnswer;
 use App\Models\StudyPlan;
 use App\Models\StudyPlanTask;
 use App\Models\StudyQuiz;
@@ -92,15 +94,37 @@ class StudentTopicPerformanceTest extends TestCase
         $student = User::factory()->create();
         $student->assignRole('student');
 
-        $topic1 = Topic::factory()->create(['topic_name' => 'Math']);
+        $topic = Topic::factory()->create(['topic_name' => 'Math']);
+        $attempt = ExamAttempt::factory()->create([
+            'user_id' => $student->id,
+            'status' => 'completed',
+        ]);
 
-        \App\Models\StudentTopicPerformance::create([
-            'student_id' => $student->id,
-            'topic_id' => $topic1->id,
-            'total_questions' => 10,
-            'correct_answers' => 8,
-            'wrong_answers' => 2,
-            'mastery_score' => 80.00,
+        $questions = collect(range(1, 3))->map(fn () => Question::factory()->create([
+            'topic_id' => $topic->id,
+            'approved' => true,
+        ]));
+
+        StudentAnswer::create([
+            'attempt_id' => $attempt->id,
+            'question_id' => $questions[0]->id,
+            'selected_option' => 'A',
+            'is_correct' => true,
+            'answered_at' => now(),
+        ]);
+        StudentAnswer::create([
+            'attempt_id' => $attempt->id,
+            'question_id' => $questions[1]->id,
+            'selected_option' => 'B',
+            'is_correct' => true,
+            'answered_at' => now(),
+        ]);
+        StudentAnswer::create([
+            'attempt_id' => $attempt->id,
+            'question_id' => $questions[2]->id,
+            'selected_option' => 'C',
+            'is_correct' => false,
+            'answered_at' => now(),
         ]);
 
         $responseOverview = $this->actingAs($student, 'sanctum')->getJson('/api/student/performance');
@@ -108,12 +132,19 @@ class StudentTopicPerformanceTest extends TestCase
             ->assertJson([
                 'success' => true,
                 'data' => [
-                    'total_questions' => 10,
-                    'correct_answers' => 8,
-                    'wrong_answers' => 2,
-                    'mastery_score' => 80.00,
+                    'total_questions' => 3,
+                    'correct_answers' => 2,
+                    'wrong_answers' => 1,
+                    'mastery_score' => 66.7,
                 ]
             ]);
+
+        // The legacy path and the v1 path must report the same data.
+        $v1Overview = $this->actingAs($student, 'sanctum')->getJson('/api/v1/student/performance');
+        $v1Overview->assertOk()
+            ->assertJsonPath('data.overall_performance.total_questions_attempted', 3)
+            ->assertJsonPath('data.overall_performance.correct_answers', 2)
+            ->assertJsonPath('data.overall_performance.wrong_answers', 1);
 
         $responseTopics = $this->actingAs($student, 'sanctum')->getJson('/api/student/performance/topics');
         $responseTopics->assertStatus(200)
@@ -123,6 +154,8 @@ class StudentTopicPerformanceTest extends TestCase
                     '*' => [
                         'topic_id',
                         'total_questions',
+                        'correct_answers',
+                        'wrong_answers',
                         'mastery_score',
                         'topic' => [
                             'id',
@@ -130,7 +163,11 @@ class StudentTopicPerformanceTest extends TestCase
                         ]
                     ]
                 ]
-            ]);
+            ])
+            ->assertJsonPath('data.0.topic_id', $topic->id)
+            ->assertJsonPath('data.0.total_questions', 3)
+            ->assertJsonPath('data.0.correct_answers', 2)
+            ->assertJsonPath('data.0.topic.topic_name', 'Math');
     }
 
 }

@@ -18,9 +18,12 @@ use App\Models\UserActivityLog;
 use App\Services\DepartmentPremiumService;
 use App\Services\ExamAttempt\GamingAnswerLock;
 use App\Services\ExamSubmissionService;
+use App\Services\Performance\ValidPerformanceAnswers;
+use App\Services\StudentDepartmentQuestionBankScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 
 class ExamAttemptController extends BaseController
@@ -2396,10 +2399,11 @@ class ExamAttemptController extends BaseController
      */
     public function getPerformanceTrends(Request $request)
     {
-        $userId = auth()->id();
+        $userId = (int) auth()->id();
 
         // Get all completed attempts grouped by month
         $attempts = ExamAttempt::where('user_id', $userId)
+            ->whereNull('deleted_at')
             ->where('status', 'completed')
             ->whereNotNull('completed_at');
 
@@ -2424,6 +2428,9 @@ class ExamAttemptController extends BaseController
             ]);
         }
 
+        // Same valid-answer rules and department scope as the overview.
+        $answerTotals = $this->validAnswerTotalsByAttempt($userId, $attempts->pluck('id')->all());
+
         // Group by month
         $monthlyData = [];
         foreach ($attempts as $attempt) {
@@ -2438,9 +2445,10 @@ class ExamAttemptController extends BaseController
                     'scores' => [],
                 ];
             }
+            $totals = $answerTotals->get((int) $attempt->id);
             $monthlyData[$month]['total_attempts']++;
-            $monthlyData[$month]['total_questions'] += $attempt->total_questions ?? 0;
-            $monthlyData[$month]['total_correct'] += $attempt->correct_answers ?? 0;
+            $monthlyData[$month]['total_questions'] += (int) ($totals->total ?? 0);
+            $monthlyData[$month]['total_correct'] += (int) ($totals->correct ?? 0);
             $monthlyData[$month]['scores'][] = $attempt->score ?? 0;
         }
 
@@ -2488,8 +2496,13 @@ class ExamAttemptController extends BaseController
                 return $attempt->completed_at->between($weekStart, $weekEnd);
             });
 
-            $weekQuestions = $weekAttempts->sum('total_questions');
-            $weekCorrect = $weekAttempts->sum('correct_answers');
+            $weekQuestions = 0;
+            $weekCorrect = 0;
+            foreach ($weekAttempts as $attempt) {
+                $totals = $answerTotals->get((int) $attempt->id);
+                $weekQuestions += (int) ($totals->total ?? 0);
+                $weekCorrect += (int) ($totals->correct ?? 0);
+            }
 
             $weeklyTrends[] = [
                 'week' => $weekStart->format('M d'),
@@ -2499,34 +2512,13 @@ class ExamAttemptController extends BaseController
             ];
         }
 
-        // Subject trends (last 3 months by course)
-        $recentAttempts = $attempts->filter(fn($a) => $a->completed_at->subMonths(3)->isPast());
-        $subjectTrends = [];
-
-        if ($recentAttempts->isNotEmpty()) {
-            $attemptIds = $recentAttempts->pluck('id')->toArray();
-            $answers = StudentAnswer::with('question.course')
-                ->whereIn('attempt_id', $attemptIds)
-                ->get();
-
-            $bySubject = [];
-            foreach ($answers as $answer) {
-                $courseName = $answer->question?->course?->name ?? 'Unknown';
-                if (!isset($bySubject[$courseName])) {
-                    $bySubject[$courseName] = ['total' => 0, 'correct' => 0];
-                }
-                $bySubject[$courseName]['total']++;
-                if ($answer->is_correct) $bySubject[$courseName]['correct']++;
-            }
-
-            foreach ($bySubject as $subject => $data) {
-                $subjectTrends[$subject] = [
-                    'total' => $data['total'],
-                    'correct' => $data['correct'],
-                    'accuracy' => $data['total'] > 0 ? round(($data['correct'] / $data['total']) * 100, 2) : 0,
-                ];
-            }
-        }
+        // Subject trends (last 3 months by course), valid answers only.
+        $threeMonthsAgo = now()->subMonths(3);
+        $recentAttemptIds = $attempts
+            ->filter(fn ($attempt) => $attempt->completed_at->greaterThanOrEqualTo($threeMonthsAgo))
+            ->pluck('id')
+            ->all();
+        $subjectTrends = $this->subjectTrendsForAttempts($userId, $recentAttemptIds);
 
         return response()->json([
             'success' => true,
@@ -2545,6 +2537,109 @@ class ExamAttemptController extends BaseController
     }
 
     /**
+     * Valid graded answers per attempt (same rules as the overview).
+     */
+    private function validAnswerTotalsByAttempt(int $userId, array $attemptIds)
+    {
+        if (empty($attemptIds)) {
+            return collect();
+        }
+
+        $query = ValidPerformanceAnswers::query($userId)
+            ->whereIn('ea.id', $attemptIds);
+
+        $departmentId = $this->studentDepartmentId($userId);
+        if ($departmentId > 0) {
+            $query->whereIn(
+                'sa.question_id',
+                app(StudentDepartmentQuestionBankScope::class)
+                    ->forDepartment($departmentId)
+                    ->select('q.id')
+                    ->distinct()
+            );
+        }
+
+        return $query
+            ->groupBy('ea.id')
+            ->selectRaw(
+                'ea.id as attempt_id, COUNT(*) as total, ' .
+                'SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct'
+            )
+            ->get()
+            ->keyBy(fn ($row) => (int) $row->attempt_id);
+    }
+
+    /**
+     * Subject accuracy for the given attempts, with department curriculum attribution.
+     */
+    private function subjectTrendsForAttempts(int $userId, array $attemptIds): array
+    {
+        if (empty($attemptIds)) {
+            return [];
+        }
+
+        $departmentId = $this->studentDepartmentId($userId);
+        $scope = app(StudentDepartmentQuestionBankScope::class);
+
+        $query = ValidPerformanceAnswers::query($userId)
+            ->whereIn('ea.id', $attemptIds);
+
+        $courseAttribution = 'q.course_id';
+        $courseLocations = null;
+
+        if ($departmentId > 0) {
+            $query->whereIn(
+                'sa.question_id',
+                $scope->forDepartment($departmentId)->select('q.id')->distinct()
+            );
+
+            if (Schema::hasTable('question_curriculum_mappings')) {
+                $locations = $scope->locationsForDepartment($departmentId);
+                $courseLocations = DB::query()
+                    ->fromSub(clone $locations, 'locations')
+                    ->select('question_id', 'course_id')
+                    ->distinct();
+                $courseAttribution = 'department_mapping.course_id';
+            }
+        }
+
+        $answerRows = (clone $query)
+            ->when($courseLocations !== null, fn ($q) => $q->leftJoinSub($courseLocations, 'department_mapping', function ($join) {
+                $join->on('department_mapping.question_id', '=', 'sa.question_id');
+            }))
+            ->selectRaw('sa.id as answer_id, ' . $courseAttribution . ' as course_id, sa.is_correct')
+            ->distinct();
+
+        $rows = DB::query()
+            ->fromSub($answerRows, 'answer_course_rows')
+            ->leftJoin('courses as c', 'c.id', '=', 'answer_course_rows.course_id')
+            ->selectRaw(
+                "COALESCE(c.name, 'Unknown') as course_name, COUNT(*) as total, " .
+                'SUM(CASE WHEN answer_course_rows.is_correct = 1 THEN 1 ELSE 0 END) as correct'
+            )
+            ->groupBy('answer_course_rows.course_id', 'c.id', 'c.name')
+            ->get();
+
+        $subjectTrends = [];
+        foreach ($rows as $row) {
+            $total = (int) $row->total;
+            $correct = (int) $row->correct;
+            $subjectTrends[$row->course_name] = [
+                'total' => $total,
+                'correct' => $correct,
+                'accuracy' => $total > 0 ? round(($correct / $total) * 100, 2) : 0,
+            ];
+        }
+
+        return $subjectTrends;
+    }
+
+    private function studentDepartmentId(int $userId): int
+    {
+        return (int) (DB::table('users')->where('id', $userId)->value('department_id') ?? 0);
+    }
+
+    /**
      * Attempt list for one month (Y-m) — powers trend drill-down.
      * Same category-scoping semantics as overview/trends.
      */
@@ -2552,7 +2647,10 @@ class ExamAttemptController extends BaseController
     {
         $request->validate(['month' => ['required', 'date_format:Y-m']]);
 
-        $attempts = ExamAttempt::where('user_id', auth()->id())
+        $userId = (int) auth()->id();
+
+        $attempts = ExamAttempt::where('user_id', $userId)
+            ->whereNull('deleted_at')
             ->where('status', 'completed')
             ->whereNotNull('completed_at')
             ->whereRaw("DATE_FORMAT(completed_at, '%Y-%m') = ?", [$request->query('month')])
@@ -2566,22 +2664,29 @@ class ExamAttemptController extends BaseController
             $attempts = $attempts->filter(fn ($a) => $a->exam?->category?->slug === $categorySlug)->values();
         }
 
+        // Same valid-answer rules and department scope as the overview.
+        $answerTotals = $this->validAnswerTotalsByAttempt($userId, $attempts->pluck('id')->all());
+
         return response()->json([
             'success' => true,
             'data' => [
                 'month' => $request->query('month'),
                 'total_attempts' => $attempts->count(),
-                'attempts' => $attempts->map(fn ($attempt) => [
-                    'attempt_id' => $attempt->id,
-                    'date' => $attempt->completed_at->format('Y-m-d'),
-                    'exam_title' => $attempt->exam->exam_title ?? 'Unknown exam',
-                    'category' => $attempt->exam->category?->name,
-                    'mode' => $attempt->examMode?->name,
-                    'score' => $attempt->score,
-                    'passed' => ((float) ($attempt->score ?? 0)) >= (float) ($attempt->exam->passing_percentage ?? 50),
-                    'correct' => $attempt->correct_answers,
-                    'total' => $attempt->total_questions,
-                ]),
+                'attempts' => $attempts->map(function ($attempt) use ($answerTotals) {
+                    $totals = $answerTotals->get((int) $attempt->id);
+
+                    return [
+                        'attempt_id' => $attempt->id,
+                        'date' => $attempt->completed_at->format('Y-m-d'),
+                        'exam_title' => $attempt->exam->exam_title ?? 'Unknown exam',
+                        'category' => $attempt->exam->category?->name,
+                        'mode' => $attempt->examMode?->name,
+                        'score' => $attempt->score,
+                        'passed' => $attempt->getEffectivePassed(),
+                        'correct' => (int) ($totals->correct ?? 0),
+                        'total' => (int) ($totals->total ?? 0),
+                    ];
+                }),
             ],
         ]);
     }

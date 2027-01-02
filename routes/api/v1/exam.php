@@ -134,7 +134,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/student/exams/attempts/{attemptId}/complete', [ExamAttemptController::class, 'submitExam']);
         Route::post('/student/exams/attempts/{attemptId}/submit', [ExamAttemptController::class, 'submitExam']);
         Route::get('/student/exam-attempts', [ExamAttemptController::class, 'getMyAttempts']);
-        Route::get('/student/performance/overview', [ExamAttemptController::class, 'getStudentPerformanceOverview']);
+        // /student/performance/overview is owned by StudentPerformanceController
+        // (routes/api/v1/student.php). This file loads first, so registering it
+        // here only created a shadowed duplicate route.
         Route::get('/student/performance/trends', [ExamAttemptController::class, 'getPerformanceTrends']);
         Route::get('/student/performance/attempts-by-month', [ExamAttemptController::class, 'getAttemptsByMonth']);
         Route::get('/student/exams/attempts/{attemptId}/result', [ExamAttemptController::class, 'getAttemptResult']);

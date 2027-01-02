@@ -5,9 +5,20 @@ namespace App\Services;
 use App\Models\ExamAttempt;
 use App\Models\Question;
 use App\Models\StudentAnswer;
-use App\Models\Topic;
+use App\Services\Performance\LatestAnswerSelector;
+use App\Services\Performance\ValidPerformanceAnswers;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
+/**
+ * Performance data for the student Performance page.
+ *
+ * Every metric uses the same rules as GET /student/performance/overview:
+ * valid graded answers from completed, non-deleted attempts, approved and
+ * scoreable questions, department-scoped curriculum attribution, and one
+ * latest answer per question (retries do not double count).
+ */
 class StudentPerformanceService
 {
     private ?int $studentId;
@@ -28,138 +39,202 @@ class StudentPerformanceService
     public function getPerformance(?int $studentId = null): array
     {
         $studentId = $studentId ?? $this->studentId;
-        
+
         if (!$studentId) {
             return ['error' => 'Student ID required'];
         }
 
+        $answers = $this->latestValidAnswers($studentId);
+        $topicAnalysis = $this->buildTopicAnalysis($studentId, $answers);
+        $questionTypeAnalysis = $this->buildQuestionTypeAnalysis($answers);
+        $weakTopics = array_values(array_filter($topicAnalysis, fn ($topic) =>
+            $topic['classification'] === 'weak' && $topic['total_attempted'] >= $this->minAttemptsThreshold
+        ));
+        $strongTopics = array_values(array_filter($topicAnalysis, fn ($topic) =>
+            $topic['classification'] === 'strong' && $topic['total_attempted'] >= $this->minAttemptsThreshold
+        ));
+
         return [
-            'overall_performance' => $this->getOverallPerformance($studentId),
-            'topic_analysis' => $this->getTopicAnalysis($studentId),
-            'weak_topics' => $this->getWeakTopics($studentId),
-            'strong_topics' => $this->getStrongTopics($studentId),
-            'question_type_analysis' => $this->getQuestionTypeAnalysis($studentId),
-            'recommendations' => $this->generateRecommendations($studentId),
+            'overall_performance' => $this->buildOverallPerformance($answers),
+            'topic_analysis' => $topicAnalysis,
+            'weak_topics' => $weakTopics,
+            'strong_topics' => $strongTopics,
+            'question_type_analysis' => $questionTypeAnalysis,
+            'recommendations' => $this->buildRecommendations($weakTopics, $strongTopics, $questionTypeAnalysis),
             'challenge_questions' => $this->getChallengeQuestions($studentId),
         ];
     }
 
-    private function getOverallPerformance(int $studentId): array
+    private function departmentIdFor(int $studentId): int
     {
-        $stats = StudentAnswer::whereHas('attempt', function ($query) use ($studentId) {
-            $query->where('user_id', $studentId);
-        })
-        ->select(
-            DB::raw('COUNT(*) as total_attempted'),
-            DB::raw('SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) as correct_count'),
-            DB::raw('SUM(CASE WHEN is_correct = 0 THEN 1 ELSE 0 END) as wrong_count')
-        )
-        ->first();
+        return (int) (DB::table('users')->where('id', $studentId)->value('department_id') ?? 0);
+    }
 
-        $total = $stats->total_attempted ?? 0;
-        $correct = $stats->correct_count ?? 0;
-        $wrong = $stats->wrong_count ?? 0;
+    /**
+     * Latest graded valid answer per question for this student.
+     */
+    private function latestValidAnswers(int $studentId): Collection
+    {
+        $query = ValidPerformanceAnswers::query($studentId)
+            ->select([
+                'sa.id',
+                'sa.attempt_id',
+                'sa.question_id',
+                'sa.is_correct',
+                'sa.selected_option_id',
+                'sa.selected_option',
+                'sa.answer_text',
+                'sa.answered_at',
+                'ea.completed_at',
+                'ea.end_time',
+                'ea.created_at as attempt_created_at',
+                'q.course_id',
+                'q.topic_id',
+                'q.question_type',
+            ]);
+
+        $departmentId = $this->departmentIdFor($studentId);
+        if ($departmentId > 0) {
+            $questionIds = app(StudentDepartmentQuestionBankScope::class)
+                ->forDepartment($departmentId)
+                ->select('q.id')
+                ->distinct();
+            $query->whereIn('sa.question_id', $questionIds);
+        }
+
+        $rows = $query->orderBy('sa.id')->get();
+
+        $attemptOrder = [];
+        foreach ($rows as $row) {
+            $attemptOrder[$row->attempt_id] = $row->completed_at ?? $row->end_time ?? $row->attempt_created_at;
+        }
+
+        $selection = LatestAnswerSelector::select($rows, $attemptOrder);
+
+        return $selection['latest']->values();
+    }
+
+    private function buildOverallPerformance(Collection $answers): array
+    {
+        $total = $answers->count();
+        $correct = $answers->filter(fn ($answer) => (bool) $answer->is_correct)->count();
+        $wrong = $total - $correct;
         $accuracy = $total > 0 ? round(($correct / $total) * 100, 1) : 0;
 
         return [
-            'total_questions_attempted' => (int) $total,
-            'correct_answers' => (int) $correct,
-            'wrong_answers' => (int) $wrong,
+            'total_questions_attempted' => $total,
+            'correct_answers' => $correct,
+            'wrong_answers' => $wrong,
             'accuracy_percentage' => $accuracy,
         ];
     }
 
-    private function getTopicAnalysis(int $studentId): array
+    private function buildTopicAnalysis(int $studentId, Collection $answers): array
     {
-        $questionIds = Question::whereNotNull('topic_id')->pluck('id');
-        
-        $topics = Topic::whereNotNull('topic_name')->get();
-        
-        $result = [];
-        
-        foreach ($topics as $topic) {
-            $topicQuestionIds = Question::where('topic_id', $topic->id)->pluck('id');
-            
-            if ($topicQuestionIds->isEmpty()) {
-                continue;
-            }
+        if ($answers->isEmpty()) {
+            return [];
+        }
 
-            $stats = StudentAnswer::whereHas('attempt', function ($query) use ($studentId) {
-                $query->where('user_id', $studentId);
-            })
-            ->whereIn('question_id', $topicQuestionIds)
-            ->select(
-                DB::raw('COUNT(*) as total_attempted'),
-                DB::raw('SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) as correct_count'),
-                DB::raw('SUM(CASE WHEN is_correct = 0 THEN 1 ELSE 0 END) as wrong_count')
+        $questionIds = $answers->pluck('question_id')->map(fn ($id) => (int) $id)->unique()->values()->all();
+        $departmentId = $this->departmentIdFor($studentId);
+
+        // Question => approved department curriculum locations (course + topic).
+        $locations = [];
+        if ($departmentId > 0 && Schema::hasTable('question_curriculum_mappings')) {
+            $locationRows = DB::query()->fromSub(
+                clone app(StudentDepartmentQuestionBankScope::class)->locationsForDepartment($departmentId),
+                'locations'
             )
-            ->first();
+                ->whereIn('question_id', $questionIds)
+                ->select('question_id', 'course_id', 'topic_id')
+                ->distinct()
+                ->get();
 
-            $total = $stats->total_attempted ?? 0;
-            if ($total == 0) {
-                continue;
+            foreach ($locationRows as $row) {
+                $locations[(int) $row->question_id][] = [
+                    'course_id' => $row->course_id !== null ? (int) $row->course_id : null,
+                    'topic_id' => $row->topic_id !== null ? (int) $row->topic_id : null,
+                ];
             }
+        }
 
-            $correct = $stats->correct_count ?? 0;
-            $wrong = $stats->wrong_count ?? 0;
-            $accuracy = round(($correct / $total) * 100, 1);
+        $groups = [];
+        foreach ($answers as $answer) {
+            $questionId = (int) $answer->question_id;
+            $questionLocations = $locations[$questionId] ?? [[
+                'course_id' => $answer->course_id !== null ? (int) $answer->course_id : null,
+                'topic_id' => $answer->topic_id !== null ? (int) $answer->topic_id : null,
+            ]];
 
-            $classification = 'average';
-            if ($accuracy >= 80) {
-                $classification = 'strong';
-            } elseif ($accuracy < 50) {
-                $classification = 'weak';
+            foreach ($questionLocations as $location) {
+                $key = ($location['course_id'] ?? 'none') . ':' . ($location['topic_id'] ?? 'none');
+                if (!isset($groups[$key])) {
+                    $groups[$key] = [
+                        'course_id' => $location['course_id'],
+                        'topic_id' => $location['topic_id'],
+                        'total' => 0,
+                        'correct' => 0,
+                    ];
+                }
+                $groups[$key]['total']++;
+                if ((bool) $answer->is_correct) {
+                    $groups[$key]['correct']++;
+                }
             }
+        }
+
+        $topicIds = collect($groups)->pluck('topic_id')->filter()->unique()->values()->all();
+        $courseIds = collect($groups)->pluck('course_id')->filter()->unique()->values()->all();
+
+        $topicNames = $topicIds
+            ? DB::table('topics')->whereIn('id', $topicIds)->pluck('topic_name', 'id')->all()
+            : [];
+        $courseNames = $courseIds
+            ? DB::table('courses')->whereIn('id', $courseIds)->pluck('name', 'id')->all()
+            : [];
+
+        $result = [];
+        foreach ($groups as $group) {
+            $total = (int) $group['total'];
+            $correct = (int) $group['correct'];
+            $accuracy = $total > 0 ? round(($correct / $total) * 100, 1) : 0;
+            $topicId = $group['topic_id'];
+            $courseId = $group['course_id'];
 
             $result[] = [
-                'topic_id' => $topic->id,
-                'topic_name' => $topic->topic_name,
-                'total_attempted' => (int) $total,
-                'correct_answers' => (int) $correct,
-                'wrong_answers' => (int) $wrong,
+                'topic_id' => $topicId,
+                'topic_name' => $topicId !== null ? ($topicNames[$topicId] ?? 'Unmapped topic') : 'Unmapped topic',
+                'course_id' => $courseId,
+                'course_name' => $courseId !== null ? ($courseNames[$courseId] ?? 'Unmapped course') : 'Unmapped course',
+                'total_attempted' => $total,
+                'correct_answers' => $correct,
+                'wrong_answers' => $total - $correct,
                 'accuracy_percentage' => $accuracy,
-                'classification' => $classification,
+                'classification' => $accuracy >= 80 ? 'strong' : ($accuracy < 60 ? 'weak' : 'average'),
             ];
         }
 
         usort($result, function ($a, $b) {
-            return $b['total_attempted'] - $a['total_attempted'];
+            return [$b['total_attempted'], $a['topic_id']] <=> [$a['total_attempted'], $b['topic_id']];
         });
 
         return $result;
     }
 
-    private function getWeakTopics(int $studentId): array
+    private function buildQuestionTypeAnalysis(Collection $answers): array
     {
-        $topicAnalysis = $this->getTopicAnalysis($studentId);
-        
-        return array_values(array_filter($topicAnalysis, function ($topic) {
-            return $topic['classification'] === 'weak';
-        }));
-    }
-
-    private function getStrongTopics(int $studentId): array
-    {
-        $topicAnalysis = $this->getTopicAnalysis($studentId);
-        
-        return array_values(array_filter($topicAnalysis, function ($topic) {
-            return $topic['classification'] === 'strong';
-        }));
-    }
-
-    private function getQuestionTypeAnalysis(int $studentId): array
-    {
-        $types = StudentAnswer::whereHas('attempt', function ($query) use ($studentId) {
-            $query->where('user_id', $studentId);
-        })
-        ->join('questions', 'student_answers.question_id', '=', 'questions.id')
-        ->select(
-            'questions.question_type',
-            DB::raw('COUNT(*) as total_attempted'),
-            DB::raw('SUM(CASE WHEN student_answers.is_correct = 1 THEN 1 ELSE 0 END) as correct_count')
-        )
-        ->groupBy('questions.question_type')
-        ->get();
+        $types = [];
+        foreach ($answers as $answer) {
+            $type = $answer->question_type;
+            $type = ($type === null || trim((string) $type) === '') ? 'unknown' : (string) $type;
+            if (!isset($types[$type])) {
+                $types[$type] = ['total' => 0, 'correct' => 0];
+            }
+            $types[$type]['total']++;
+            if ((bool) $answer->is_correct) {
+                $types[$type]['correct']++;
+            }
+        }
 
         $result = [];
         $strongestType = null;
@@ -167,49 +242,48 @@ class StudentPerformanceService
         $strongestAccuracy = 0;
         $weakestAccuracy = 100;
 
-        foreach ($types as $type) {
-            $total = $type->total_attempted;
-            $correct = $type->correct_count ?? 0;
+        foreach ($types as $type => $data) {
+            $total = (int) $data['total'];
+            $correct = (int) $data['correct'];
             $accuracy = $total > 0 ? round(($correct / $total) * 100, 1) : 0;
 
             if ($total >= $this->minAttemptsThreshold) {
-                if ($accuracy > $strongestAccuracy) {
+                if ($strongestType === null || $accuracy > $strongestAccuracy) {
                     $strongestAccuracy = $accuracy;
-                    $strongestType = $type->question_type;
+                    $strongestType = $type;
                 }
-                if ($accuracy < $weakestAccuracy) {
+                if ($weakestType === null || $accuracy < $weakestAccuracy) {
                     $weakestAccuracy = $accuracy;
-                    $weakestType = $type->question_type;
+                    $weakestType = $type;
                 }
             }
 
             $result[] = [
-                'question_type' => $type->question_type,
-                'total_attempted' => (int) $total,
-                'correct_answers' => (int) $correct,
-                'wrong_answers' => (int) ($total - $correct),
+                'question_type' => $type,
+                'total_attempted' => $total,
+                'correct_answers' => $correct,
+                'wrong_answers' => $total - $correct,
                 'accuracy_percentage' => $accuracy,
             ];
         }
 
         usort($result, function ($a, $b) {
-            return $b['total_attempted'] - $a['total_attempted'];
+            return $b['total_attempted'] <=> $a['total_attempted'];
         });
 
         return [
             'types' => $result,
             'strongest_type' => $strongestType,
-            'strongest_accuracy' => $strongestAccuracy,
+            'strongest_accuracy' => $strongestType !== null ? $strongestAccuracy : 0,
             'weakest_type' => $weakestType,
-            'weakest_accuracy' => $weakestAccuracy,
+            'weakest_accuracy' => $weakestType !== null ? $weakestAccuracy : 0,
         ];
     }
 
-    private function generateRecommendations(int $studentId): array
+    private function buildRecommendations(array $weakTopics, array $strongTopics, array $typeAnalysis): array
     {
         $recommendations = [];
-        
-        $weakTopics = $this->getWeakTopics($studentId);
+
         foreach ($weakTopics as $topic) {
             $recommendations[] = [
                 'type' => 'weak_topic',
@@ -221,7 +295,6 @@ class StudentPerformanceService
             ];
         }
 
-        $strongTopics = $this->getStrongTopics($studentId);
         foreach ($strongTopics as $topic) {
             $recommendations[] = [
                 'type' => 'strong_topic',
@@ -233,7 +306,6 @@ class StudentPerformanceService
             ];
         }
 
-        $typeAnalysis = $this->getQuestionTypeAnalysis($studentId);
         if ($typeAnalysis['weakest_type']) {
             $recommendations[] = [
                 'type' => 'weak_question_type',
@@ -260,38 +332,8 @@ class StudentPerformanceService
     public function getChallengeQuestions(?int $studentId = null, string $mode = 'weak_topics'): array
     {
         $studentId = $studentId ?? $this->studentId;
-        
-        $globalStats = Question::whereNotNull('topic_id')
-            ->whereNotNull('question_type')
-            ->where('approved', true)
-            ->withCount(['studentAnswers as total_attempts' => function ($query) {
-                $query->whereNotNull('is_correct');
-            }])
-            ->withCount(['studentAnswers as wrong_answers' => function ($query) {
-                $query->where('is_correct', false);
-            }])
-            ->having('total_attempts', '>=', $this->globalMinAttempts)
-            ->get()
-            ->map(function ($question) {
-                $total = $question->total_attempts ?? 0;
-                $wrong = $question->wrong_answers ?? 0;
-                $failureRate = $total > 0 ? round(($wrong / $total) * 100, 1) : 0;
-                
-                return [
-                    'question_id' => $question->id,
-                    'question_text' => substr($question->question_text, 0, 100),
-                    'topic' => $question->topic->topic_name ?? 'Unknown',
-                    'topic_id' => $question->topic_id,
-                    'question_type' => $question->question_type,
-                    'total_attempts' => (int) $total,
-                    'wrong_answers' => (int) $wrong,
-                    'failure_rate' => $failureRate,
-                ];
-            })
-            ->sortByDesc('failure_rate')
-            ->take(30)
-            ->values()
-            ->toArray();
+
+        $globalStats = $this->globalChallengeStats();
 
         if ($mode === 'global') {
             return $globalStats;
@@ -299,7 +341,7 @@ class StudentPerformanceService
 
         if ($mode === 'weak_topics' && $studentId) {
             $weakTopicIds = array_column($this->getWeakTopics($studentId), 'topic_id');
-            
+
             if (empty($weakTopicIds)) {
                 return $globalStats;
             }
@@ -310,42 +352,90 @@ class StudentPerformanceService
         }
 
         if ($mode === 'mixed' && $studentId) {
-            $weakTopics = $this->getWeakTopics($studentId);
-            $weakTopicIds = array_column($weakTopics, 'topic_id');
-            
+            $weakTopicIds = array_column($this->getWeakTopics($studentId), 'topic_id');
+
             $hardQuestions = array_filter($globalStats, function ($q) use ($weakTopicIds) {
                 return in_array($q['topic_id'], $weakTopicIds);
             });
-            
+
             $randomQuestions = array_filter($globalStats, function ($q) use ($weakTopicIds) {
                 return !in_array($q['topic_id'], $weakTopicIds);
             });
 
-            $challengeQuestions = array_slice($hardQuestions, 0, 10);
-            $randomSlice = array_slice($randomQuestions, 0, 5);
-            
-            return array_values(array_merge($challengeQuestions, $randomSlice));
+            return array_values(array_merge(array_slice($hardQuestions, 0, 10), array_slice($randomQuestions, 0, 5)));
         }
 
         return $globalStats;
     }
 
+    /**
+     * Question bank statistics: only valid graded answers count, so deleted
+     * and unapproved questions cannot be recommended as challenges.
+     */
+    private function globalChallengeStats(): array
+    {
+        $rows = ValidPerformanceAnswers::query()
+            ->whereNotNull('q.topic_id')
+            ->whereNotNull('q.question_type')
+            ->selectRaw(
+                'q.id as question_id, q.topic_id, q.question_type, ' .
+                'COUNT(*) as total_attempts, ' .
+                'SUM(CASE WHEN sa.is_correct = 0 THEN 1 ELSE 0 END) as wrong_answers'
+            )
+            ->groupBy('q.id', 'q.topic_id', 'q.question_type')
+            ->havingRaw('COUNT(*) >= ?', [$this->globalMinAttempts])
+            ->orderByRaw('SUM(CASE WHEN sa.is_correct = 0 THEN 1 ELSE 0 END) / COUNT(*) DESC')
+            ->limit(30)
+            ->get();
+
+        if ($rows->isEmpty()) {
+            return [];
+        }
+
+        $questions = Question::with('topic')
+            ->whereIn('id', $rows->pluck('question_id')->unique()->values()->all())
+            ->get()
+            ->keyBy('id');
+
+        return $rows->map(function ($row) use ($questions) {
+            $question = $questions->get((int) $row->question_id);
+            if (!$question) {
+                return null;
+            }
+            $total = (int) $row->total_attempts;
+            $wrong = (int) $row->wrong_answers;
+
+            return [
+                'question_id' => (int) $row->question_id,
+                'question_text' => substr((string) $question->question_text, 0, 100),
+                'topic' => $question->topic->topic_name ?? 'Unknown',
+                'topic_id' => (int) $row->topic_id,
+                'question_type' => $row->question_type,
+                'total_attempts' => $total,
+                'wrong_answers' => $wrong,
+                'failure_rate' => $total > 0 ? round(($wrong / $total) * 100, 1) : 0,
+            ];
+        })->filter()->values()->all();
+    }
+
+    private function getWeakTopics(int $studentId): array
+    {
+        return array_values(array_filter($this->buildTopicAnalysis($studentId, $this->latestValidAnswers($studentId)), function ($topic) {
+            return $topic['classification'] === 'weak' && $topic['total_attempted'] >= $this->minAttemptsThreshold;
+        }));
+    }
+
     public function searchTopicPerformance(int $studentId, string $searchTerm): array
     {
-        $topicAnalysis = $this->getTopicAnalysis($studentId);
-        
+        $topicAnalysis = $this->buildTopicAnalysis($studentId, $this->latestValidAnswers($studentId));
+
         $matchingTopics = array_filter($topicAnalysis, function ($topic) use ($searchTerm) {
             return stripos($topic['topic_name'], $searchTerm) !== false;
         });
 
         $result = [];
         foreach ($matchingTopics as $topic) {
-            $recommendation = 'average';
-            if ($topic['accuracy_percentage'] < 50) {
-                $recommendation = 'weak';
-            } elseif ($topic['accuracy_percentage'] >= 80) {
-                $recommendation = 'strong';
-            }
+            $recommendation = $topic['classification'];
 
             $result[] = [
                 'topic_id' => $topic['topic_id'],
@@ -353,7 +443,7 @@ class StudentPerformanceService
                 'total_attempted' => $topic['total_attempted'],
                 'accuracy_percentage' => $topic['accuracy_percentage'],
                 'recommendation' => $recommendation,
-                'feedback' => $recommendation === 'weak' 
+                'feedback' => $recommendation === 'weak'
                     ? 'Practice more to improve your understanding'
                     : 'You are doing well!',
             ];
@@ -599,7 +689,7 @@ class StudentPerformanceService
         // Get question-level details with answers
         $questionOrder = $attempt->question_order ?? [];
         $questionIds = !empty($questionOrder) ? $questionOrder : [];
-        
+
         if (empty($questionIds)) {
             // Fallback: get all questions for this exam
             $questionIds = DB::table('exam_questions')

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\V1\Student;
 
 use App\Http\Controllers\Api\V1\BaseController;
+use App\Models\TeacherStudent;
+use App\Services\Performance\ValidPerformanceAnswers;
 use App\Services\StudentPerformanceService;
 use App\Services\StudentDepartmentQuestionBankScope;
 use Illuminate\Http\JsonResponse;
@@ -43,63 +45,11 @@ class StudentPerformanceController extends BaseController
             $departmentQuestionIds = $departmentScopeQuery
                 ? (clone $departmentScopeQuery)->select('q.id')
                 : null;
-            $departmentLocations = null;
-            if ($departmentScopeQuery && Schema::hasTable('question_curriculum_mappings')) {
-                $hasCourseDepartment = Schema::hasTable('course_department');
-                $coursesHaveDepartmentId = Schema::hasColumn('courses', 'department_id');
-
-                // Keep every approved curriculum location for this department.
-                // A question may legitimately belong to more than one course/topic.
-                $mappingLocations = DB::table('question_curriculum_mappings as qcm')
-                    ->join('questions as mapped_q', 'mapped_q.id', '=', 'qcm.question_id')
-                    ->where('qcm.status', 'approved')
-                    ->when(Schema::hasColumn('question_curriculum_mappings', 'deleted_at'), fn ($query) => $query->whereNull('qcm.deleted_at'))
-                    ->where(function ($departmentScope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
-                        $departmentScope->where('qcm.department_id', $departmentId);
-                        if ($hasCourseDepartment) {
-                            $departmentScope->orWhereExists(function ($pivot) use ($departmentId) {
-                                $pivot->selectRaw('1')
-                                    ->from('course_department as cd')
-                                    ->whereColumn('cd.course_id', DB::raw('COALESCE(qcm.course_id, mapped_q.course_id)'))
-                                    ->where('cd.department_id', $departmentId);
-                            });
-                        }
-                        if ($coursesHaveDepartmentId) {
-                            $departmentScope->orWhereExists(function ($course) use ($departmentId) {
-                                $course->selectRaw('1')
-                                    ->from('courses as cdept')
-                                    ->whereColumn('cdept.id', DB::raw('COALESCE(qcm.course_id, mapped_q.course_id)'))
-                                    ->where('cdept.department_id', $departmentId);
-                            });
-                        }
-                    })
-                    ->selectRaw(
-                        'qcm.question_id, ' .
-                        'COALESCE(qcm.course_id, mapped_q.course_id) as course_id, ' .
-                        'COALESCE(qcm.chapter_id, mapped_q.chapter_id) as chapter_id, ' .
-                        'COALESCE(qcm.topic_id, mapped_q.topic_id) as topic_id, ' .
-                        'COALESCE(qcm.sub_topic_id, mapped_q.sub_topic_id) as sub_topic_id'
-                    )
-                    ->distinct();
-
-                // Legacy questions without mapping rows retain their primary columns.
-                $legacyLocations = DB::table('questions as legacy_q')
-                    ->whereIn('legacy_q.id', $departmentQuestionIds)
-                    ->whereNotExists(function ($query) {
-                        $query->selectRaw('1')
-                            ->from('question_curriculum_mappings as qcm_any')
-                            ->whereColumn('qcm_any.question_id', 'legacy_q.id');
-                        if (Schema::hasColumn('question_curriculum_mappings', 'deleted_at')) {
-                            $query->whereNull('qcm_any.deleted_at');
-                        }
-                    })
-                    ->selectRaw(
-                        'legacy_q.id as question_id, legacy_q.course_id, legacy_q.chapter_id, ' .
-                        'legacy_q.topic_id, legacy_q.sub_topic_id'
-                    );
-
-                $departmentLocations = $mappingLocations->union($legacyLocations);
-            }
+            // Approved curriculum locations for this department (mappings union
+            // legacy primary columns). Shared with the performance service.
+            $departmentLocations = ($departmentScopeQuery && Schema::hasTable('question_curriculum_mappings'))
+                ? $this->departmentScope->locationsForDepartment($departmentId)
+                : null;
 
             $departmentCourseLocations = $departmentLocations
                 ? DB::query()->fromSub(clone $departmentLocations, 'course_locations')
@@ -119,34 +69,25 @@ class StudentPerformanceController extends BaseController
                 ? 'q.difficulty'
                 : 'NULL';
 
-            $answers = DB::table('student_answers as sa')
-                ->join('exam_attempts as ea', 'ea.id', '=', 'sa.attempt_id')
-                ->join('questions as q', 'q.id', '=', 'sa.question_id')
-                ->where('ea.user_id', $studentId)
-                ->whereNull('ea.deleted_at')
-                ->whereNull('sa.deleted_at')
-                ->where('ea.status', 'completed')
-                ->whereNotNull('sa.is_correct')
-                // Match the canonical valid-answer rules: approved, non-deleted,
-                // scoreable questions only. Question has no SoftDeletes global scope.
-                ->where('q.approved', true)
-                ->whereNull('q.deleted_at')
-                ->where(function ($type) {
-                    $type->whereNull('q.question_type')
-                        ->orWhereNotIn('q.question_type', ['image', 'view_only', 'view-only']);
-                })
-                ->where(function ($visualization) {
-                    $visualization->whereNull('q.visualization_type')
-                        ->orWhereNotIn('q.visualization_type', ['view_only', 'view-only']);
-                })
-                // Only graded, actually answered rows contribute to accuracy.
-                ->where(function ($query) {
-                    $query->whereNotNull('sa.selected_option_id')
-                        ->orWhereNotNull('sa.selected_option')
-                        ->orWhereRaw("TRIM(COALESCE(sa.answer_text, '')) <> ''");
-                });
+            // Same valid-answer rules and department scope for every metric on
+            // the page. The shared helper also filters these in the service.
+            $answers = ValidPerformanceAnswers::query($studentId)
+                ->when($departmentQuestionIds !== null, fn ($query) => $query->whereIn('sa.question_id', $departmentQuestionIds));
 
-            $summary = (clone $answers)->selectRaw(
+            // A retried question counts once: use the latest graded answer per
+            // question (latest attempt, then latest answer time, then row id).
+            $latestAnswerIds = DB::query()->fromSub(
+                (clone $answers)->selectRaw(
+                    'sa.id as id, ROW_NUMBER() OVER (PARTITION BY sa.question_id ORDER BY ' .
+                    'COALESCE(ea.completed_at, ea.end_time, ea.created_at) DESC, ' .
+                    'COALESCE(sa.answered_at, ea.completed_at, ea.created_at) DESC, sa.id DESC) as answer_rank'
+                ),
+                'ranked_answers'
+            )->where('answer_rank', 1)->select('id');
+
+            $latestAnswers = (clone $answers)->whereIn('sa.id', $latestAnswerIds);
+
+            $summary = (clone $latestAnswers)->selectRaw(
                 'COUNT(*) as total_questions_attempted,
                  SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as total_correct,
                  SUM(CASE WHEN sa.is_correct = 0 THEN 1 ELSE 0 END) as total_incorrect'
@@ -182,7 +123,7 @@ class StudentPerformanceController extends BaseController
             )->value('total_seconds');
 
             $averageTrackedAnswerTime = Schema::hasColumn('student_answers', 'time_taken_seconds')
-                ? (clone $answers)->where('sa.time_taken_seconds', '>', 0)->avg('sa.time_taken_seconds')
+                ? (clone $latestAnswers)->where('sa.time_taken_seconds', '>', 0)->avg('sa.time_taken_seconds')
                 : null;
 
             // All overview breakdowns use the same graded answer rows above.
@@ -195,8 +136,7 @@ class StudentPerformanceController extends BaseController
             $accuracy = $total > 0 ? round(($correct / $total) * 100, 1) : 0.0;
 
             $courseAttribution = $departmentLocations !== null ? 'department_mapping.course_id' : 'q.course_id';
-            $courseAnswerRows = (clone $answers)
-                ->when($departmentQuestionIds !== null, fn ($query) => $query->whereIn('sa.question_id', $departmentQuestionIds))
+            $courseAnswerRows = (clone $latestAnswers)
                 ->when($departmentCourseLocations !== null, fn ($query) => $query->leftJoinSub($departmentCourseLocations, 'department_mapping', function ($join) {
                     $join->on('department_mapping.question_id', '=', 'sa.question_id');
                 }))
@@ -239,8 +179,7 @@ class StudentPerformanceController extends BaseController
 
             $topicCourseAttribution = $departmentLocations !== null ? 'department_mapping.course_id' : 'q.course_id';
             $topicAttribution = $departmentLocations !== null ? 'department_mapping.topic_id' : 'q.topic_id';
-            $topicAnswerRows = (clone $answers)
-                ->when($departmentQuestionIds !== null, fn ($query) => $query->whereIn('sa.question_id', $departmentQuestionIds))
+            $topicAnswerRows = (clone $latestAnswers)
                 ->when($departmentTopicLocations !== null, fn ($query) => $query->leftJoinSub($departmentTopicLocations, 'department_mapping', function ($join) {
                     $join->on('department_mapping.question_id', '=', 'sa.question_id');
                 }))
@@ -280,25 +219,39 @@ class StudentPerformanceController extends BaseController
                 ];
             })->values()->all();
 
-            $bloomRows = (clone $answers)
+            $bloomRows = (clone $latestAnswers)
                 ->selectRaw("COALESCE(NULLIF(q.bloom_level, ''), 'Unclassified') as level, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
                 ->groupBy('q.bloom_level')->get();
             $byBloom = [];
             foreach ($bloomRows as $row) {
                 $key = ucfirst(strtolower((string) $row->level));
                 $n = (int) $row->total;
-                $byBloom[$key] = ['total' => $n, 'correct' => (int) $row->correct, 'accuracy' => $n > 0 ? round(((int) $row->correct / $n) * 100, 1) : 0];
+                $c = (int) $row->correct;
+                $byBloom[$key] ??= ['total' => 0, 'correct' => 0];
+                $byBloom[$key]['total'] += $n;
+                $byBloom[$key]['correct'] += $c;
             }
+            foreach ($byBloom as &$bloomStat) {
+                $bloomStat['accuracy'] = $bloomStat['total'] > 0 ? round(($bloomStat['correct'] / $bloomStat['total']) * 100, 1) : 0;
+            }
+            unset($bloomStat);
 
-            $difficultyRows = (clone $answers)
+            $difficultyRows = (clone $latestAnswers)
                 ->selectRaw("COALESCE(NULLIF(".$difficultyColumn.", ''), 'Unclassified') as level, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
                 ->groupBy(DB::raw($difficultyColumn))->get();
             $byDifficulty = [];
             foreach ($difficultyRows as $row) {
                 $key = ucfirst(strtolower((string) $row->level));
                 $n = (int) $row->total;
-                $byDifficulty[$key] = ['total' => $n, 'correct' => (int) $row->correct, 'accuracy' => $n > 0 ? round(((int) $row->correct / $n) * 100, 1) : 0];
+                $c = (int) $row->correct;
+                $byDifficulty[$key] ??= ['total' => 0, 'correct' => 0];
+                $byDifficulty[$key]['total'] += $n;
+                $byDifficulty[$key]['correct'] += $c;
             }
+            foreach ($byDifficulty as &$difficultyStat) {
+                $difficultyStat['accuracy'] = $difficultyStat['total'] > 0 ? round(($difficultyStat['correct'] / $difficultyStat['total']) * 100, 1) : 0;
+            }
+            unset($difficultyStat);
 
             $activityRows = DB::table('exam_attempts as ea')
                 ->leftJoin('exams as e', 'e.id', '=', 'ea.exam_id')
@@ -326,7 +279,8 @@ class StudentPerformanceController extends BaseController
                             $answered->whereNotNull('sa.selected_option_id')
                                 ->orWhereNotNull('sa.selected_option')
                                 ->orWhereRaw("TRIM(COALESCE(sa.answer_text, '')) <> ''");
-                        });
+                        })
+                        ->when($departmentQuestionIds !== null, fn ($scope) => $scope->whereIn('sa.question_id', $departmentQuestionIds));
                 })
                 ->where('ea.user_id', $studentId)
                 ->whereNull('ea.deleted_at')
