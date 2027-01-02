@@ -90,12 +90,20 @@ class StudentBloomInsightService
         }
 
         $eligibleLookup = array_fill_keys($eligibleIds->all(), true);
+        $courseIdsByQuestion = collect();
+        if ($departmentId) {
+            $courseIdsByQuestion = $this->departmentScope->locationsForDepartment($departmentId)
+                ->get()
+                ->groupBy('question_id')
+                ->map(fn (Collection $locations) => $locations->pluck('course_id')->filter()->map(fn ($id) => (int) $id)->unique()->values());
+        }
+
         $latest = $this->mastery->latestAnswersForStudent($studentId)
             ->filter(fn ($answer) => isset($eligibleLookup[(int) ($answer['question_id'] ?? 0)]))
             ->filter(fn ($answer) => in_array($answer['bloom_level'] ?? null, $levels, true))
             ->values();
 
-        $courseIds = $latest->pluck('course_id')->filter()->unique()->map(fn ($id) => (int) $id);
+        $courseIds = $courseIdsByQuestion->flatten()->unique()->values();
         $courseNames = $courseIds->isEmpty()
             ? collect()
             : DB::table('courses')->whereIn('id', $courseIds)->pluck('name', 'id');
@@ -110,19 +118,28 @@ class StudentBloomInsightService
             $accuracy = $answered > 0 ? round(($correct / $answered) * 100, 1) : null;
             $status = $this->statusFor($available[$level], $answered, $correct);
 
-            $byCourse = $group->groupBy(fn ($answer) => (int) ($answer['course_id'] ?? 0))
-                ->map(function (Collection $courseAnswers, $courseId) use ($courseNames) {
-                    $courseAnswered = $courseAnswers->count();
-                    $courseCorrect = $courseAnswers->where('is_correct', true)->count();
+            $courseBuckets = [];
+            foreach ($group as $answer) {
+                $questionId = (int) ($answer['question_id'] ?? 0);
+                $mappedCourseIds = $courseIdsByQuestion->get($questionId, collect());
+                if ($mappedCourseIds->isEmpty()) $mappedCourseIds = collect([0]);
+                foreach ($mappedCourseIds as $courseId) {
+                    $courseBuckets[(int) $courseId][] = $answer;
+                }
+            }
+            $byCourse = collect($courseBuckets)->map(function (array $courseRows, $courseId) use ($courseNames) {
+                $courseAnswers = collect($courseRows);
+                $courseAnswered = $courseAnswers->count();
+                $courseCorrect = $courseAnswers->where('is_correct', true)->count();
 
-                    return [
-                        'course_id' => $courseId > 0 ? (int) $courseId : null,
-                        'course_name' => $courseNames[$courseId] ?? 'Unassigned course',
-                        'answered' => $courseAnswered,
-                        'correct' => $courseCorrect,
-                        'accuracy' => round(($courseCorrect / max(1, $courseAnswered)) * 100, 1),
-                    ];
-                })->values();
+                return [
+                    'course_id' => $courseId > 0 ? (int) $courseId : null,
+                    'course_name' => $courseNames[$courseId] ?? 'Unassigned course',
+                    'answered' => $courseAnswered,
+                    'correct' => $courseCorrect,
+                    'accuracy' => round(($courseCorrect / max(1, $courseAnswered)) * 100, 1),
+                ];
+            })->values();
 
             $missed = $group->filter(fn ($answer) => !($answer['is_correct'] ?? false))
                 ->sortByDesc('answered_at')
