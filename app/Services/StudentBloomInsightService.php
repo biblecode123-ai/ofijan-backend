@@ -120,6 +120,8 @@ class StudentBloomInsightService
                 'accuracy' => $answered >= 10 ? $accuracy : null,
                 'status' => $status,
                 'enough_data' => $answered >= 10,
+                'latest_answer_at' => $group->sortByDesc('answered_at')->first()['answered_at'] ?? null,
+                'latest_answer_correct' => $group->isEmpty() ? null : (bool) $group->sortByDesc('answered_at')->first()['is_correct'],
                 'practice_balance' => $totalRatedAnswered > 0
                     ? round(($answered / $totalRatedAnswered) * 100, 1)
                     : 0,
