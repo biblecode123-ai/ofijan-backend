@@ -313,7 +313,16 @@ class ValidAnswersTest extends TestCase
             ['course_id' => $otherCourse, 'department_id' => $otherDepartment->id, 'created_at' => now(), 'updated_at' => now()],
         ]);
 
-        $question = $this->question(['course_id' => $ownCourse]);
+        $question = $this->question([
+            'course_id' => $ownCourse,
+            'difficulty' => 'Easy',
+            'bloom_level' => 'Remember',
+        ]);
+        $unassignedQuestion = $this->question([
+            'course_id' => $ownCourse,
+            'difficulty' => null,
+            'bloom_level' => null,
+        ]);
         if (DB::getSchemaBuilder()->hasTable('question_curriculum_mappings')) {
             DB::table('question_curriculum_mappings')->insert($this->required('question_curriculum_mappings', [
                 'question_id' => $question->id,
@@ -329,10 +338,14 @@ class ValidAnswersTest extends TestCase
             ->getJson('/api/v1/student/performance/question-bank')
             ->assertOk();
 
-        $response->assertJsonPath('data.total', 1);
+        $response->assertJsonPath('data.total', 2);
         $courseRows = collect($response->json('data.by_course'));
-        $this->assertSame(1, (int) $courseRows->firstWhere('id', $ownCourse)['total']);
+        $this->assertSame(2, (int) $courseRows->firstWhere('id', $ownCourse)['total']);
         $this->assertSame(0, (int) $courseRows->firstWhere('id', $emptyOwnCourse)['total']);
+        $this->assertSame(1, (int) collect($response->json('data.by_difficulty'))->firstWhere('name', 'Easy')['count']);
+        $this->assertSame(1, (int) collect($response->json('data.by_difficulty'))->firstWhere('name', 'Unassigned')['count']);
+        $this->assertSame(1, (int) collect($response->json('data.by_bloom_level'))->firstWhere('name', 'Remember')['count']);
+        $this->assertSame(1, (int) collect($response->json('data.by_bloom_level'))->firstWhere('name', 'Unassigned')['count']);
     }
 
     /** @test */
