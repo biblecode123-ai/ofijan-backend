@@ -9,6 +9,7 @@ Route::middleware('auth:sanctum')->prefix('insights')->group(function () {
     Route::get('coverage', [StudentInsightController::class, 'coverage']);
     Route::get('bloom', [StudentInsightController::class, 'bloom']);
     Route::get('difficulty', [StudentInsightController::class, 'difficulty']);
+    Route::post('difficulty/practice-questions', [StudentInsightController::class, 'difficultyPracticeQuestions'])->middleware('throttle:exam-content');
     Route::get('mistakes', [StudentInsightController::class, 'mistakes']);
     Route::get('readiness', [StudentInsightController::class, 'readiness']);
     Route::get('recommendations', [StudentInsightController::class, 'recommendations']);

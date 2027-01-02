@@ -248,4 +248,85 @@ class PracticeController extends BaseController
             return $this->serverErrorResponse('Failed to start practice. Please try again later.');
         }
     }
+    /**
+     * Start a private, targeted practice exam using question IDs returned by
+     * the authenticated student's own difficulty report.
+     *
+     * POST /practice/questions/start
+     */
+    public function startSelectedQuestions(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'level' => ['required', 'in:Easy,Medium,Difficult'],
+            'question_ids' => ['required', 'array', 'min:1', 'max:60'],
+            'question_ids.*' => ['required', 'integer', 'distinct', 'exists:questions,id'],
+        ]);
+
+        $user = $request->user();
+        $report = app(\App\Services\StudentDifficultyInsightService::class)->studentReport((int) $user->id);
+        $level = $data['level'];
+        $allowedIds = $level === 'Easy'
+            ? collect($report['easy_missed']['question_ids'] ?? [])
+            : collect($report['level_question_ids'][$level] ?? []);
+        $requestedIds = collect($data['question_ids'])->map(fn ($id) => (int) $id)->unique()->values();
+
+        if ($requestedIds->isEmpty() || $requestedIds->diff($allowedIds)->isNotEmpty()) {
+            return $this->errorResponse('These questions are not available in your personal difficulty practice set.', 422);
+        }
+
+        $questions = Question::query()
+            ->whereIn('id', $requestedIds)
+            ->where('approved', true)
+            ->whereHas('options')
+            ->with('options')
+            ->get();
+
+        if ($questions->count() !== $requestedIds->count()) {
+            return $this->errorResponse('Some questions are no longer available for practice.', 422);
+        }
+
+        try {
+            $courseIds = $questions->pluck('course_id')->filter()->unique()->values();
+            $courseId = $courseIds->count() === 1 ? (int) $courseIds->first() : null;
+            $category = ExamCategory::firstOrCreate(
+                ['slug' => 'practice'],
+                ['name' => 'Targeted Practice', 'description' => 'Private student-targeted practice sets']
+            );
+
+            $exam = DB::transaction(function () use ($user, $questions, $courseId, $category, $level) {
+                $exam = Exam::create([
+                    'exam_title' => $level.' Difficulty Practice',
+                    'description' => 'Personal practice set generated from your difficulty insights.',
+                    'course_id' => $courseId,
+                    'department_id' => $user->department_id,
+                    'category_id' => $category->id,
+                    'total_time' => max(10, (int) ceil($questions->count() * 2)),
+                    'created_by' => $user->id,
+                    'is_active' => true,
+                    'is_premium' => false,
+                ]);
+
+                $sync = $questions->values()->mapWithKeys(fn ($question, $index) => [
+                    $question->id => ['order_number' => $index + 1, 'points' => 1],
+                ])->all();
+                $exam->questions()->sync($sync);
+
+                return $exam;
+            });
+
+            return $this->successResponse([
+                'exam_id' => $exam->id,
+                'question_count' => $questions->count(),
+                'level' => $level,
+                'url' => '/student/exam/'.$exam->id.'/study',
+            ], 'Targeted practice set created');
+        } catch (\Throwable $e) {
+            Log::error('Targeted difficulty practice creation failed: '.$e->getMessage(), [
+                'student_id' => $user->id,
+                'level' => $level,
+            ]);
+            return $this->serverErrorResponse('Your practice set could not be created. Please try again.');
+        }
+    }
+
 }

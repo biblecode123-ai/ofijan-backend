@@ -45,7 +45,7 @@ return [
     */
     'thresholds' => [
         'mastery_min_questions' => 10,
-        'difficulty_min_first_attempts' => 30,
+        'difficulty_min_first_attempts' => (int) env('INSIGHTS_DIFFICULTY_MIN_FIRST_ATTEMPTS', 30),
         'peer_min_students' => 20,
         'trend_min_weeks' => 2,
         'mastery_weak_below' => 50,
@@ -73,8 +73,10 @@ return [
     |--------------------------------------------------------------------------
     */
     'difficulty' => [
-        'easy_at' => 70,
-        'medium_at' => 40,
+        'easy_at' => (float) env('INSIGHTS_DIFFICULTY_EASY_AT', 70),
+        'medium_at' => (float) env('INSIGHTS_DIFFICULTY_MEDIUM_AT', 40),
+        'easy_practice_below' => (float) env('INSIGHTS_EASY_PRACTICE_BELOW', 70),
+        'medium_practice_below' => (float) env('INSIGHTS_MEDIUM_PRACTICE_BELOW', 60),
     ],
 
     /*
