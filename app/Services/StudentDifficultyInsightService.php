@@ -40,6 +40,7 @@ class StudentDifficultyInsightService
         $monthlyRows = [];
         $easyMissed = [];
         $difficultSolved = [];
+        $levelQuestionIds = ['Easy' => [], 'Medium' => [], 'Difficult' => []];
         $notRated = 0;
 
         foreach ($latest as $answer) {
@@ -53,6 +54,7 @@ class StudentDifficultyInsightService
             }
 
             $correct = (bool) ($answer['is_correct'] ?? false);
+            $levelQuestionIds[$level][] = $questionId;
             $summary[$level]['answered']++;
             if ($correct) {
                 $summary[$level]['correct']++;
@@ -128,9 +130,9 @@ class StudentDifficultyInsightService
         if ($easy['answered'] >= $minAnswers && (float) $easy['accuracy'] < (float) config('insights.difficulty.easy_practice_below', 70)) {
             $nextStep = ['level' => 'Easy', 'reason' => 'Build confidence with easy questions.', 'question_ids' => $easyMissed];
         } elseif ($medium['answered'] >= $minAnswers && (float) $medium['accuracy'] < (float) config('insights.difficulty.medium_practice_below', 60)) {
-            $nextStep = ['level' => 'Medium', 'reason' => 'Strengthen your understanding with medium questions.', 'question_ids' => []];
+            $nextStep = ['level' => 'Medium', 'reason' => 'Strengthen your understanding with medium questions.', 'question_ids' => $levelQuestionIds['Medium']];
         } else {
-            $nextStep = ['level' => 'Difficult', 'reason' => 'You are ready to challenge yourself with difficult questions.', 'question_ids' => []];
+            $nextStep = ['level' => 'Difficult', 'reason' => 'You are ready to challenge yourself with difficult questions.', 'question_ids' => $levelQuestionIds['Difficult']];
         }
 
         return [
@@ -144,6 +146,7 @@ class StudentDifficultyInsightService
             'monthly_trend' => collect($monthlyRows)->map(fn ($levels, $month) => ['month' => $month, 'levels' => $levels])->values()->all(),
             'easy_missed' => ['count' => count($easyMissed), 'question_ids' => $easyMissed],
             'difficult_solved' => ['count' => count($difficultSolved), 'question_ids' => $difficultSolved],
+            'level_question_ids' => $levelQuestionIds,
             'not_rated_answered' => $notRated,
             'rated_answered' => $ratedAnswered,
             'next_step' => $nextStep,
