@@ -352,6 +352,45 @@ class ValidAnswersTest extends TestCase
     }
 
     /** @test */
+    public function department_question_bank_counts_primary_course_and_secondary_course_mappings_separately(): void
+    {
+        $department = Department::factory()->create();
+        $this->student->update(['department_id' => $department->id]);
+
+        $primaryCourse = $this->course('Primary course with legacy mapping');
+        $secondaryCourse = $this->course('Secondary mapped course');
+        DB::table('course_department')->insert([
+            ['course_id' => $primaryCourse, 'department_id' => $department->id, 'created_at' => now(), 'updated_at' => now()],
+            ['course_id' => $secondaryCourse, 'department_id' => $department->id, 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        $question = $this->question(['course_id' => $primaryCourse]);
+        if (DB::getSchemaBuilder()->hasTable('question_curriculum_mappings')) {
+            // Simulate older imported data where only a secondary mapping was
+            // saved, while the question's primary course remains authoritative.
+            DB::table('question_curriculum_mappings')->where('question_id', $question->id)->delete();
+            DB::table('question_curriculum_mappings')->insert($this->required('question_curriculum_mappings', [
+                'question_id' => $question->id,
+                'department_id' => $department->id,
+                'course_id' => $secondaryCourse,
+                'status' => 'approved',
+                'role' => 'secondary',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]));
+        }
+
+        $response = $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/performance/question-bank')
+            ->assertOk();
+
+        $response->assertJsonPath('data.total', 1);
+        $courseRows = collect($response->json('data.by_course'));
+        $this->assertSame(1, (int) $courseRows->firstWhere('id', $primaryCourse)['total']);
+        $this->assertSame(1, (int) $courseRows->firstWhere('id', $secondaryCourse)['total']);
+    }
+
+    /** @test */
     public function practice_coverage_does_not_fall_back_to_the_global_bank_without_a_student_department(): void
     {
         $this->student->update(['department_id' => null]);
