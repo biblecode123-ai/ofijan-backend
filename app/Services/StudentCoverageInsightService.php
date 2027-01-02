@@ -257,6 +257,7 @@ class StudentCoverageInsightService
         }
 
         $out = [];
+
         foreach ($courses->get() as $course) {
             $published = (int) (clone $publishedBase)
                 ->whereRaw($courseExpression . ' = ?', [$course->id])
