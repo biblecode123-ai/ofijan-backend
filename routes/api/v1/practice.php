@@ -17,5 +17,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/practice/courses/counts', [PracticeController::class, 'courseCounts']);
 
+Route::post('/practice/questions/start', [PracticeController::class, 'startSelectedQuestions'])
+    ->middleware('throttle:exam-content');
+
 Route::post('/practice/course/{courseId}/start', [PracticeController::class, 'start'])
     ->middleware('throttle:exam-content');
