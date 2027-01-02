@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Services\\Analytics\\ValidAnswers;
-use Carbon\\Carbon;
-use Illuminate\\Support\\Collection;
-use Illuminate\\Support\\Facades\\DB;
+use App\Services\Analytics\ValidAnswers;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Empirical question difficulty and student-specific performance.
