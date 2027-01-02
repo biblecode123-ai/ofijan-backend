@@ -41,7 +41,6 @@ class StudentDifficultyInsightService
         $easyMissed = [];
         $mediumMissed = [];
         $difficultSolved = [];
-        $questionIdsByLevel = ['Easy' => [], 'Medium' => [], 'Difficult' => []];
         $levelQuestionIds = ['Easy' => [], 'Medium' => [], 'Difficult' => []];
         $notRated = 0;
 
@@ -148,7 +147,7 @@ class StudentDifficultyInsightService
             'by_course' => array_values($courseRows),
             'monthly_trend' => collect($monthlyRows)->map(fn ($levels, $month) => ['month' => $month, 'levels' => $levels])->values()->all(),
             'easy_missed' => ['count' => count($easyMissed), 'question_ids' => $easyMissed],
-            'practice_question_ids' => $questionIdsByLevel,
+            'practice_question_ids' => $levelQuestionIds,
             'difficult_solved' => ['count' => count($difficultSolved), 'question_ids' => $difficultSolved],
             'level_question_ids' => $levelQuestionIds,
             'not_rated_answered' => $notRated,
