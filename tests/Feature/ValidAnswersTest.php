@@ -315,8 +315,8 @@ class ValidAnswersTest extends TestCase
 
         $question = $this->question([
             'course_id' => $ownCourse,
-            'difficulty' => 'Easy',
-            'bloom_level' => 'Remember',
+            'difficulty' => 'easy',
+            'bloom_level' => 'remember',
         ]);
         $unassignedQuestion = $this->question([
             'course_id' => $ownCourse,
@@ -345,10 +345,10 @@ class ValidAnswersTest extends TestCase
         $courseRows = collect($response->json('data.by_course'));
         $this->assertSame(2, (int) $courseRows->firstWhere('id', $ownCourse)['total']);
         $this->assertSame(0, (int) $courseRows->firstWhere('id', $emptyOwnCourse)['total']);
-        $this->assertSame(1, (int) collect($response->json('data.by_difficulty'))->firstWhere('name', 'Easy')['count']);
-        $this->assertSame(1, (int) collect($response->json('data.by_difficulty'))->firstWhere('name', 'Unassigned')['count']);
-        $this->assertSame(1, (int) collect($response->json('data.by_bloom_level'))->firstWhere('name', 'Remember')['count']);
-        $this->assertSame(1, (int) collect($response->json('data.by_bloom_level'))->firstWhere('name', 'Unassigned')['count']);
+        $this->assertSame(1, (int) collect($response->json('data.by_difficulty'))->firstWhere('name', 'easy')['total']);
+        $this->assertSame(1, (int) collect($response->json('data.by_difficulty'))->firstWhere('name', 'Unassigned')['total']);
+        $this->assertSame(1, (int) collect($response->json('data.by_bloom_level'))->firstWhere('name', 'remember')['total']);
+        $this->assertSame(1, (int) collect($response->json('data.by_bloom_level'))->firstWhere('name', 'Unassigned')['total']);
     }
 
     /** @test */
