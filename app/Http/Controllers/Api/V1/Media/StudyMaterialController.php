@@ -20,10 +20,17 @@ class StudyMaterialController extends BaseController
 
     public function index(Request $request): JsonResponse
     {
-        $query = StudyMaterial::query()->where('is_active', true);
+        $user = $request->user('sanctum') ?? $request->user();
+        $isStaff = \App\Services\EntitlementService::isStaff($user);
+        $includeInactive = $isStaff && $request->boolean('include_inactive');
+
+        $query = StudyMaterial::query();
+        if (! $includeInactive) {
+            $query->where('is_active', true);
+        }
 
         // Drafts, notes in review and archived notes are for staff only.
-        if (! \App\Services\EntitlementService::isStaff($request->user('sanctum') ?? $request->user())) {
+        if (! $isStaff) {
             $query->where(fn ($q) => $q->where('status', 'published')->orWhereNull('status'));
         }
 
@@ -70,9 +77,11 @@ class StudyMaterialController extends BaseController
         }
 
         // Audience filter: hide premium/tutorial/specific materials the user cannot access
-        \App\Services\EntitlementService::applyAudienceFilter($query, $request->user());
+        \App\Services\EntitlementService::applyAudienceFilter($query, $user);
 
-        $materials = $query->latest()->paginate(15);
+        // Respect the CMS page size while keeping public requests bounded.
+        $perPage = min(100, max(1, $request->integer('per_page', 15)));
+        $materials = $query->latest()->paginate($perPage);
 
         // Never ship note content (or extraction artifacts) through list
         // endpoints — the protected detail endpoint is the only content path.
