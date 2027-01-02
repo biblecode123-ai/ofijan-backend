@@ -324,6 +324,9 @@ class ValidAnswersTest extends TestCase
             'bloom_level' => null,
         ]);
         if (DB::getSchemaBuilder()->hasTable('question_curriculum_mappings')) {
+            // Remove the model-created primary mapping so this fixture has only
+            // an approved mapping in the other department.
+            DB::table('question_curriculum_mappings')->where('question_id', $question->id)->delete();
             DB::table('question_curriculum_mappings')->insert($this->required('question_curriculum_mappings', [
                 'question_id' => $question->id,
                 'department_id' => $otherDepartment->id,
