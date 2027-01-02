@@ -176,6 +176,7 @@ class StudentInsightController extends BaseController
             ->whereIn('id', $allowedIds)
             ->where('approved', true)
             ->whereNull('deleted_at')
+            ->whereHas('options')
             ->with(['options', 'topic'])
             ->get();
 
