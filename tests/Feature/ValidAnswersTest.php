@@ -298,7 +298,7 @@ class ValidAnswersTest extends TestCase
     }
 
     /** @test */
-    public function department_question_bank_keeps_primary_course_questions_with_mappings_for_another_department(): void
+    public function practice_coverage_department_question_bank_keeps_primary_course_questions_with_mappings_for_another_department(): void
     {
         $ownDepartment = Department::factory()->create();
         $otherDepartment = Department::factory()->create();
