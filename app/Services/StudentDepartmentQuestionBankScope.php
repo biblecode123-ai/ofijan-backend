@@ -246,6 +246,17 @@ class StudentDepartmentQuestionBankScope
             )
             ->distinct();
 
+        $legacyCourseMembership = [];
+        if ($hasCourseDepartment) {
+            $legacyCourseMembership[] = "EXISTS (SELECT 1 FROM course_department AS legacy_cd WHERE legacy_cd.course_id = legacy_q.course_id AND legacy_cd.department_id = {$departmentId})";
+        }
+        if ($coursesHaveDepartmentId) {
+            $legacyCourseMembership[] = "EXISTS (SELECT 1 FROM courses AS legacy_course WHERE legacy_course.id = legacy_q.course_id AND legacy_course.department_id = {$departmentId})";
+        }
+        $legacyCourseInDepartment = $legacyCourseMembership
+            ? '(' . implode(' OR ', $legacyCourseMembership) . ')'
+            : '0 = 1';
+
         $legacyLocations = DB::table('questions as legacy_q')
             ->whereIn('legacy_q.id', $this->forDepartment($departmentId)->select('q.id'))
             ->whereNotExists(function ($query) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId, $mappingHasDeletedAt) {
@@ -278,8 +289,10 @@ class StudentDepartmentQuestionBankScope
             })
             ->selectRaw(
                 'legacy_q.id as question_id, ' .
-                'CASE WHEN (EXISTS (SELECT 1 FROM course_department AS legacy_cd WHERE legacy_cd.course_id = legacy_q.course_id AND legacy_cd.department_id = ' . $departmentId . ') OR EXISTS (SELECT 1 FROM courses AS legacy_course WHERE legacy_course.id = legacy_q.course_id AND legacy_course.department_id = ' . $departmentId . ')) THEN legacy_q.course_id ELSE NULL END as course_id, ' .
-                'legacy_q.chapter_id, legacy_q.topic_id, legacy_q.sub_topic_id'
+                'CASE WHEN ' . $legacyCourseInDepartment . ' THEN legacy_q.course_id ELSE NULL END as course_id, ' .
+                'CASE WHEN ' . $legacyCourseInDepartment . ' THEN legacy_q.chapter_id ELSE NULL END as chapter_id, ' .
+                'CASE WHEN ' . $legacyCourseInDepartment . ' THEN legacy_q.topic_id ELSE NULL END as topic_id, ' .
+                'CASE WHEN ' . $legacyCourseInDepartment . ' THEN legacy_q.sub_topic_id ELSE NULL END as sub_topic_id'
             );
 
         return $mappingLocations->union($legacyLocations);
@@ -325,7 +338,7 @@ class StudentDepartmentQuestionBankScope
         }
 
         return Schema::hasTable('question_curriculum_mappings')
-            ? 'COALESCE(department_mapping.' . $column . ', q.' . $column . ')'
+            ? 'department_mapping.' . $column
             : 'q.' . $column;
     }
 
@@ -337,7 +350,7 @@ class StudentDepartmentQuestionBankScope
     public function courseIdExpression(): string
     {
         return Schema::hasTable('question_curriculum_mappings')
-            ? 'COALESCE(department_mapping.course_id, q.course_id)'
+            ? 'department_mapping.course_id'
             : 'q.course_id';
     }
 
