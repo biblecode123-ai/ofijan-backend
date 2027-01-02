@@ -348,7 +348,7 @@ class ValidAnswersTest extends TestCase
         $this->assertSame(1, (int) collect($response->json('data.by_difficulty'))->firstWhere('name', 'easy')['total']);
         $this->assertSame(1, (int) collect($response->json('data.by_difficulty'))->firstWhere('name', 'Unassigned')['total']);
         $this->assertSame(1, (int) collect($response->json('data.by_bloom_level'))->firstWhere('name', 'remember')['total']);
-        $this->assertSame(1, (int) collect($response->json('data.by_bloom_level'))->firstWhere('name', 'Unassigned')['count']);
+        $this->assertSame(1, (int) collect($response->json('data.by_bloom_level'))->firstWhere('name', 'Unassigned')['total']);
     }
 
     /** @test */
