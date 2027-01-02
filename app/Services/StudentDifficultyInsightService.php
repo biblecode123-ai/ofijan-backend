@@ -39,7 +39,6 @@ class StudentDifficultyInsightService
         $courseRows = [];
         $monthlyRows = [];
         $easyMissed = [];
-        $mediumMissed = [];
         $difficultSolved = [];
         $levelQuestionIds = ['Easy' => [], 'Medium' => [], 'Difficult' => []];
         $notRated = 0;
@@ -89,7 +88,6 @@ class StudentDifficultyInsightService
             }
 
             if ($level === 'Easy' && !$correct) $easyMissed[] = $questionId;
-            if ($level === 'Medium' && !$correct) $mediumMissed[] = $questionId;
             if ($level === 'Difficult' && $correct) $difficultSolved[] = $questionId;
         }
 
