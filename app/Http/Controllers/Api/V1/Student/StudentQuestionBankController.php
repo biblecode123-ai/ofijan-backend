@@ -161,88 +161,94 @@ class StudentQuestionBankController extends BaseController
                 })
                 ->values();
 
-            // Build independent distinct aggregates at each hierarchy level.
-            // Summing topic/subtopic counts can double-count a question mapped
-            // to more than one child location in the same chapter.
+            // Build hierarchy from the same approved department locations used
+            // for course attribution. Do not require legacy questions.chapter_id
+            // or questions.sub_topic_id columns: those anchors may live only in
+            // question_curriculum_mappings for newer/secondary curriculum links.
             $chapterRows = collect();
             $hierarchyTopicRows = collect();
             $subTopicRows = collect();
 
-            if (
-                Schema::hasTable('chapters')
-                && Schema::hasTable('topics')
-                && Schema::hasTable('sub_topics')
-                && Schema::hasColumn('questions', 'chapter_id')
-                && Schema::hasColumn('questions', 'topic_id')
-                && Schema::hasColumn('questions', 'sub_topic_id')
-            ) {
-                $chapterRows = (clone $questions)
-                    ->leftJoin('sub_topics as st', function ($join) use ($subTopicIdExpression) {
-                        $join->on('st.id', '=', DB::raw($subTopicIdExpression))
-                            ->whereNull('st.deleted_at');
+            if (Schema::hasTable('chapters') && Schema::hasTable('topics')) {
+                $departmentLocations = $this->departmentScope->locationsForDepartment($departmentId);
+                $eligibleQuestionIds = (clone $questions)->select('q.id');
+                $hierarchyLocations = DB::query()
+                    ->fromSub($departmentLocations, 'location')
+                    ->whereIn('location.question_id', $eligibleQuestionIds);
+
+                $chapterRows = (clone $hierarchyLocations)
+                    ->when(Schema::hasTable('sub_topics'), function ($query) {
+                        $query->leftJoin('sub_topics as st', function ($join) {
+                            $join->on('st.id', '=', 'location.sub_topic_id')
+                                ->whereNull('st.deleted_at');
+                        });
                     })
-                    ->leftJoin('topics as ht', function ($join) use ($topicIdExpression) {
-                        $join->on('ht.id', '=', DB::raw('COALESCE(' . $topicIdExpression . ', st.topic_id)'))
-                            ->whereNull('ht.deleted_at');
+                    ->leftJoin('topics as ht', function ($join) {
+                        $join->on('ht.id', '=', DB::raw(
+                            Schema::hasTable('sub_topics')
+                                ? 'COALESCE(location.topic_id, st.topic_id)'
+                                : 'location.topic_id'
+                        ))->whereNull('ht.deleted_at');
                     })
-                    ->leftJoin('chapters as ch', function ($join) use ($chapterIdExpression) {
-                        $join->on('ch.id', '=', DB::raw('COALESCE(' . $chapterIdExpression . ', ht.chapter_id)'))
+                    ->leftJoin('chapters as ch', function ($join) {
+                        $join->on('ch.id', '=', DB::raw('COALESCE(location.chapter_id, ht.chapter_id)'))
                             ->whereNull('ch.deleted_at');
                     })
                     ->selectRaw(
-                        $courseIdExpression . ' as course_id, ch.id as chapter_id, ' .
-                        'ch.name as chapter_name, COUNT(DISTINCT q.id) as total'
+                        'location.course_id as course_id, ch.id as chapter_id, ' .
+                        'ch.name as chapter_name, COUNT(DISTINCT location.question_id) as total'
                     )
-                    ->groupBy(DB::raw($courseIdExpression), 'ch.id', 'ch.name')
+                    ->groupBy('location.course_id', 'ch.id', 'ch.name')
                     ->get();
 
-                $hierarchyTopicRows = (clone $questions)
-                    ->leftJoin('sub_topics as st', function ($join) use ($subTopicIdExpression) {
-                        $join->on('st.id', '=', DB::raw($subTopicIdExpression))
-                            ->whereNull('st.deleted_at');
+                $hierarchyTopicRows = (clone $hierarchyLocations)
+                    ->when(Schema::hasTable('sub_topics'), function ($query) {
+                        $query->leftJoin('sub_topics as st', function ($join) {
+                            $join->on('st.id', '=', 'location.sub_topic_id')
+                                ->whereNull('st.deleted_at');
+                        });
                     })
-                    ->leftJoin('topics as ht', function ($join) use ($topicIdExpression) {
-                        $join->on('ht.id', '=', DB::raw('COALESCE(' . $topicIdExpression . ', st.topic_id)'))
-                            ->whereNull('ht.deleted_at');
+                    ->leftJoin('topics as ht', function ($join) {
+                        $join->on('ht.id', '=', DB::raw(
+                            Schema::hasTable('sub_topics')
+                                ? 'COALESCE(location.topic_id, st.topic_id)'
+                                : 'location.topic_id'
+                        ))->whereNull('ht.deleted_at');
                     })
-                    ->leftJoin('chapters as ch', function ($join) use ($chapterIdExpression) {
-                        $join->on('ch.id', '=', DB::raw('COALESCE(' . $chapterIdExpression . ', ht.chapter_id)'))
+                    ->leftJoin('chapters as ch', function ($join) {
+                        $join->on('ch.id', '=', DB::raw('COALESCE(location.chapter_id, ht.chapter_id)'))
                             ->whereNull('ch.deleted_at');
                     })
                     ->selectRaw(
-                        $courseIdExpression . ' as course_id, ch.id as chapter_id, ' .
-                        'ht.id as topic_id, ht.topic_name as topic_name, COUNT(DISTINCT q.id) as total'
+                        'location.course_id as course_id, ch.id as chapter_id, ' .
+                        'ht.id as topic_id, ht.topic_name as topic_name, ' .
+                        'COUNT(DISTINCT location.question_id) as total'
                     )
-                    ->groupBy(
-                        DB::raw($courseIdExpression),
-                        'ch.id',
-                        'ht.id',
-                        'ht.topic_name'
-                    )
+                    ->groupBy('location.course_id', 'ch.id', 'ht.id', 'ht.topic_name')
                     ->get();
 
-                if (Schema::hasTable('sub_topics') && Schema::hasColumn('questions', 'sub_topic_id')) {
-                    $subTopicRows = (clone $questions)
-                        ->leftJoin('sub_topics as st', function ($join) use ($subTopicIdExpression) {
-                            $join->on('st.id', '=', DB::raw($subTopicIdExpression))
+                if (Schema::hasTable('sub_topics')) {
+                    $subTopicRows = (clone $hierarchyLocations)
+                        ->leftJoin('sub_topics as st', function ($join) {
+                            $join->on('st.id', '=', 'location.sub_topic_id')
                                 ->whereNull('st.deleted_at');
                         })
-                        ->leftJoin('topics as ht', function ($join) use ($topicIdExpression) {
-                            $join->on('ht.id', '=', DB::raw('COALESCE(' . $topicIdExpression . ', st.topic_id)'))
+                        ->leftJoin('topics as ht', function ($join) {
+                            $join->on('ht.id', '=', DB::raw('COALESCE(location.topic_id, st.topic_id)'))
                                 ->whereNull('ht.deleted_at');
                         })
-                        ->leftJoin('chapters as ch', function ($join) use ($chapterIdExpression) {
-                            $join->on('ch.id', '=', DB::raw('COALESCE(' . $chapterIdExpression . ', ht.chapter_id)'))
+                        ->leftJoin('chapters as ch', function ($join) {
+                            $join->on('ch.id', '=', DB::raw('COALESCE(location.chapter_id, ht.chapter_id)'))
                                 ->whereNull('ch.deleted_at');
                         })
                         ->selectRaw(
-                            $courseIdExpression . ' as course_id, ch.id as chapter_id, ' .
+                            'location.course_id as course_id, ch.id as chapter_id, ' .
                             'ht.id as topic_id, st.id as sub_topic_id, ' .
-                            'COALESCE(NULLIF(st.title, \'\'), st.name) as sub_topic_name, ' .
-                            'COUNT(DISTINCT q.id) as total'
+                            "COALESCE(NULLIF(st.title, ''), st.name) as sub_topic_name, " .
+                            'COUNT(DISTINCT location.question_id) as total'
                         )
                         ->groupBy(
-                            DB::raw($courseIdExpression),
+                            'location.course_id',
                             'ch.id',
                             'ht.id',
                             'st.id',
