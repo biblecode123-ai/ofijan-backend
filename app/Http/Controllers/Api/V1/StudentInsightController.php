@@ -124,8 +124,73 @@ class StudentInsightController extends BaseController
 
     public function bloom(Request $request)
     {
-        $sid = $this->studentId($request);
-        return $this->successResponse($this->bloom->byBloom($sid), 'Bloom breakdown');
+        $student = $request->user();
+        return $this->successResponse(
+            $this->bloom->report((int) $student->id, $student->department_id ? (int) $student->department_id : null),
+            'Bloom skills report'
+        );
+    }
+
+    /**
+     * Retry only the authenticated student's latest incorrect answers at a
+     * selected Bloom level, within the student's own department.
+     */
+    public function bloomPracticeQuestions(Request $request)
+    {
+        $validated = $request->validate([
+            'level' => ['required', 'in:Remember,Understand,Apply,Analyze,Evaluate,Create'],
+            'question_ids' => ['required', 'array', 'min:1', 'max:60'],
+            'question_ids.*' => ['required', 'integer', 'min:1', 'distinct'],
+        ]);
+
+        $student = $request->user();
+        if (! $student->department_id) {
+            return $this->successResponse(['questions' => []], 'No department is assigned to this student.');
+        }
+
+        $eligibleIds = $this->bloomDepartmentScope()->eligibleForPractice((int) $student->department_id)
+            ->distinct()->pluck('q.id')->map(fn ($id) => (int) $id)->all();
+        $eligibleLookup = array_fill_keys($eligibleIds, true);
+        $latest = $this->mastery->latestAnswersForStudent((int) $student->id)->keyBy('question_id');
+
+        $allowedIds = collect($validated['question_ids'])->map(fn ($id) => (int) $id)
+            ->filter(function ($id) use ($eligibleLookup, $latest, $validated) {
+                $answer = $latest->get($id);
+                return isset($eligibleLookup[$id])
+                    && $answer
+                    && ($answer['bloom_level'] ?? null) === $validated['level']
+                    && ! (bool) ($answer['is_correct'] ?? false);
+            })->values();
+
+        $questions = \App\Models\Question::query()
+            ->whereIn('id', $allowedIds)
+            ->where('approved', true)
+            ->whereNull('deleted_at')
+            ->whereHas('options')
+            ->with(['options', 'topic'])
+            ->get();
+
+        return $this->successResponse([
+            'level' => $validated['level'],
+            'questions' => $questions->map(fn ($question) => [
+                'id' => $question->id,
+                'question_text' => $question->question_text,
+                'question_type' => $question->question_type,
+                'media_url' => $question->media_url ?? $question->image_url ?? null,
+                'options' => $question->options->map(fn ($option) => [
+                    'id' => $option->id,
+                    'text' => $option->option_text,
+                    'is_correct' => (bool) $option->is_correct,
+                ])->values(),
+                'explanation' => $question->explanation ?? null,
+                'topic_name' => $question->topic->topic_name ?? null,
+            ])->values(),
+        ], 'Bloom practice questions');
+    }
+
+    private function bloomDepartmentScope(): \App\Services\StudentDepartmentQuestionBankScope
+    {
+        return app(\App\Services\StudentDepartmentQuestionBankScope::class);
     }
 
     public function difficulty(Request $request)
