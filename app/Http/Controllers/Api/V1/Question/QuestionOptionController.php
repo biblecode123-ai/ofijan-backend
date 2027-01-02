@@ -4,10 +4,15 @@ namespace App\Http\Controllers\Api\V1\Question;
 
 use App\Http\Controllers\Api\V1\BaseController;
 use App\Http\Resources\QuestionOptionResource;
+use App\Models\Question;
 use App\Models\QuestionOption;
+use App\Models\QuestionRevision;
+use App\Services\Question\QuestionAuthorizationService;
+use App\Services\Question\QuestionRevisionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 
 class QuestionOptionController extends BaseController
 {
@@ -36,7 +41,15 @@ class QuestionOptionController extends BaseController
             return $this->validationErrorResponse($validator->errors()->toArray());
         }
 
-        $option = QuestionOption::create($request->all());
+        $validated = $validator->validated();
+        $question = Question::findOrFail((int) $validated['question_id']);
+        if ($denial = $this->authorizeQuestion($request, $question)) {
+            return $denial;
+        }
+
+        $beforeSnapshot = $this->captureApprovedSnapshot($request, $question);
+        $option = QuestionOption::create($validated);
+        $this->markTeacherQuestionPendingReview($request, $question, $beforeSnapshot);
         return $this->createdResponse(new QuestionOptionResource($option), 'Option created successfully');
     }
 
@@ -70,7 +83,23 @@ class QuestionOptionController extends BaseController
 
         try {
             $option = QuestionOption::findOrFail($id);
-            $option->update($request->all());
+            $sourceQuestion = $option->question;
+            if ($denial = $this->authorizeQuestion($request, $sourceQuestion)) {
+                return $denial;
+            }
+            $validated = $validator->validated();
+            if (isset($validated['question_id'])) {
+                if ($request->user()->hasRole('teacher') && (int) $validated['question_id'] !== (int) $sourceQuestion->id) {
+                    return $this->errorResponse('Teachers cannot move answer options between questions.', 403);
+                }
+                $destinationQuestion = Question::findOrFail((int) $validated['question_id']);
+                if ($denial = $this->authorizeQuestion($request, $destinationQuestion)) {
+                    return $denial;
+                }
+            }
+            $beforeSnapshot = $this->captureApprovedSnapshot($request, $sourceQuestion);
+            $option->update($validated);
+            $this->markTeacherQuestionPendingReview($request, $sourceQuestion, $beforeSnapshot);
             return $this->successResponse(new QuestionOptionResource($option), 'Option updated successfully');
         } catch (\Exception $e) {
             return $this->notFoundResponse('Option not found');
@@ -80,11 +109,17 @@ class QuestionOptionController extends BaseController
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy($id): JsonResponse
+    public function destroy(Request $request, $id): JsonResponse
     {
         try {
             $option = QuestionOption::findOrFail($id);
+            $question = $option->question;
+            if ($denial = $this->authorizeQuestion($request, $question)) {
+                return $denial;
+            }
+            $beforeSnapshot = $this->captureApprovedSnapshot($request, $question);
             $option->delete();
+            $this->markTeacherQuestionPendingReview($request, $question, $beforeSnapshot);
             return $this->noContentResponse('Option deleted successfully');
         } catch (\Exception $e) {
             return $this->notFoundResponse('Option not found');
@@ -393,6 +428,69 @@ class QuestionOptionController extends BaseController
     /**
      * Get options with images.
      */
+    private function captureApprovedSnapshot(Request $request, Question $question): ?array
+    {
+        if (! $request->user()?->hasRole('teacher')) {
+            return null;
+        }
+
+        $revisions = app(QuestionRevisionService::class);
+        if (! $revisions->available()) {
+            return null;
+        }
+
+        $revisions->captureOriginal($question, (int) $request->user()->id);
+        $currentRevisionId = DB::table('questions')->where('id', $question->id)->value('current_revision_id');
+        $currentRevision = $currentRevisionId ? QuestionRevision::find($currentRevisionId) : null;
+
+        return $currentRevision?->snapshot ?? $revisions->snapshot($question);
+    }
+
+    private function markTeacherQuestionPendingReview(Request $request, Question $question, ?array $beforeSnapshot): void
+    {
+        if (! $request->user()?->hasRole('teacher')) {
+            return;
+        }
+
+        $question->forceFill(['approved' => false])->save();
+
+        $revisions = app(QuestionRevisionService::class);
+        if (! $revisions->available()) {
+            return;
+        }
+
+        $fresh = $question->fresh();
+        $afterSnapshot = $revisions->snapshot($fresh);
+        $beforeSnapshot ??= $afterSnapshot;
+        $changedFields = QuestionRevisionService::changedFields($beforeSnapshot, $afterSnapshot);
+
+        if ($changedFields !== []) {
+            $revisions->createProposed(
+                $fresh,
+                $afterSnapshot,
+                $changedFields,
+                'manual',
+                null,
+                (int) $request->user()->id,
+                'Teacher updated answer options; review required'
+            );
+        }
+    }
+
+    private function authorizeQuestion(Request $request, Question $question): ?JsonResponse
+    {
+        $user = $request->user();
+        if (! $user) {
+            return $this->unauthorizedResponse('Authentication required.');
+        }
+
+        if (! app(QuestionAuthorizationService::class)->canManage($user, $question)) {
+            return $this->errorResponse('You are not allowed to manage options for this question.', 403);
+        }
+
+        return null;
+    }
+
     public function getWithImages(Request $request): JsonResponse
     {
         $perPage = min(max((int) $request->query('per_page', 50), 1), 200);

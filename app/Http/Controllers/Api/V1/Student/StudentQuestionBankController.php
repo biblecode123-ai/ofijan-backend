@@ -6,14 +6,19 @@ use App\Http\Controllers\Api\V1\BaseController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Services\StudentDepartmentQuestionBankScope;
 use Illuminate\Support\Facades\Schema;
 
 class StudentQuestionBankController extends BaseController
 {
+    public function __construct(private readonly StudentDepartmentQuestionBankScope $departmentScope)
+    {
+    }
+
     /**
      * GET /api/v1/student/performance/question-bank
      *
-     * Counts non-deleted questions associated with the authenticated
+     * Counts eligible published questions available to the authenticated
      * student's department. The department is never accepted from input.
      */
     public function index(): JsonResponse
@@ -37,62 +42,12 @@ class StudentQuestionBankController extends BaseController
         }
 
         try {
-            $hasMappings = Schema::hasTable('question_curriculum_mappings');
-
-            $mappingCourses = $hasMappings
-                ? DB::table('question_curriculum_mappings')
-                    ->selectRaw("question_id, COALESCE(MIN(CASE WHEN role = 'primary' THEN course_id END), MIN(course_id)) as course_id")
-                    ->where('department_id', $departmentId)
-                    ->where('status', 'approved')
-                    ->groupBy('question_id')
-                : null;
-
-            $questions = DB::table('questions as q')
-                ->whereNull('q.deleted_at');
-
-            if ($hasMappings) {
-                $questions->leftJoinSub($mappingCourses, 'department_mapping', function ($join) {
-                    $join->on('department_mapping.question_id', '=', 'q.id');
-                });
-                $questions->where(function ($scope) use ($departmentId) {
-                    $scope->whereExists(function ($query) use ($departmentId) {
-                        $query->selectRaw('1')
-                            ->from('question_curriculum_mappings as qcm')
-                            ->whereColumn('qcm.question_id', 'q.id')
-                            ->where('qcm.status', 'approved')
-                            ->where(function ($departmentScope) use ($departmentId) {
-                                $departmentScope->where('qcm.department_id', $departmentId);
-                                if (Schema::hasTable('course_department')) {
-                                    $departmentScope->orWhereExists(function ($pivot) use ($departmentId) {
-                                        $pivot->selectRaw('1')
-                                            ->from('course_department as qcm_cd')
-                                            ->whereColumn('qcm_cd.course_id', DB::raw('COALESCE(qcm.course_id, q.course_id)'))
-                                            ->where('qcm_cd.department_id', $departmentId);
-                                    });
-                                }
-                                if (Schema::hasColumn('courses', 'department_id')) {
-                                    $departmentScope->orWhereExists(function ($course) use ($departmentId) {
-                                        $course->selectRaw('1')
-                                            ->from('courses as qcm_course')
-                                            ->whereColumn('qcm_course.id', DB::raw('COALESCE(qcm.course_id, q.course_id)'))
-                                            ->where('qcm_course.department_id', $departmentId);
-                                    });
-                                }
-                            });
-                    })->orWhere(function ($legacy) use ($departmentId) {
-                        $legacy->whereNotExists(function ($query) {
-                            $query->selectRaw('1')
-                                ->from('question_curriculum_mappings as qcm_any')
-                                ->whereColumn('qcm_any.question_id', 'q.id');
-                        });
-                        $this->applyLegacyDepartmentScope($legacy, $departmentId);
-                    });
-                });
-                $courseIdExpression = 'COALESCE(department_mapping.course_id, q.course_id)';
-            } else {
-                $this->applyLegacyDepartmentScope($questions, $departmentId);
-                $courseIdExpression = 'q.course_id';
-            }
+            // Share the exact department-membership rules with practice coverage.
+            $questions = $this->departmentScope->eligibleForPractice($departmentId);
+            $courseIdExpression = $this->departmentScope->curriculumColumnExpression('course_id');
+            $chapterIdExpression = $this->departmentScope->curriculumColumnExpression('chapter_id');
+            $topicIdExpression = $this->departmentScope->curriculumColumnExpression('topic_id');
+            $subTopicIdExpression = $this->departmentScope->curriculumColumnExpression('sub_topic_id');
 
             $total = (int) (clone $questions)->distinct('q.id')->count('q.id');
 
@@ -147,12 +102,12 @@ class StudentQuestionBankController extends BaseController
 
             $topicRows = Schema::hasTable('topics') && Schema::hasColumn('questions', 'topic_id')
                 ? (clone $questions)
-                    ->leftJoin('topics as t', function ($join) {
-                        $join->on('t.id', '=', 'q.topic_id')
+                    ->leftJoin('topics as t', function ($join) use ($topicIdExpression) {
+                        $join->on('t.id', '=', DB::raw($topicIdExpression))
                             ->whereNull('t.deleted_at');
                     })
-                    ->selectRaw("q.topic_id as topic_id, t.topic_name as raw_name, COUNT(DISTINCT q.id) as total")
-                    ->groupBy('q.topic_id', 't.topic_name')
+                    ->selectRaw($topicIdExpression . " as topic_id, t.topic_name as raw_name, COUNT(DISTINCT q.id) as total")
+                    ->groupBy(DB::raw($topicIdExpression), 't.topic_name')
                     ->get()
                     ->groupBy(function ($row) {
                         $name = trim((string) $row->raw_name);
@@ -206,10 +161,13 @@ class StudentQuestionBankController extends BaseController
                 })
                 ->values();
 
-            // Build the nested curriculum tree from the same department-scoped
-            // question query used by the summary counts. Each question is counted
-            // once at each level, regardless of whether it has a subtopic.
-            $courseHierarchyRows = collect();
+            // Build independent distinct aggregates at each hierarchy level.
+            // Summing topic/subtopic counts can double-count a question mapped
+            // to more than one child location in the same chapter.
+            $chapterRows = collect();
+            $hierarchyTopicRows = collect();
+            $subTopicRows = collect();
+
             if (
                 Schema::hasTable('chapters')
                 && Schema::hasTable('topics')
@@ -218,87 +176,132 @@ class StudentQuestionBankController extends BaseController
                 && Schema::hasColumn('questions', 'topic_id')
                 && Schema::hasColumn('questions', 'sub_topic_id')
             ) {
-                $courseHierarchyRows = (clone $questions)
-                    ->leftJoin('sub_topics as st', function ($join) {
-                        $join->on('st.id', '=', 'q.sub_topic_id')
+                $chapterRows = (clone $questions)
+                    ->leftJoin('sub_topics as st', function ($join) use ($subTopicIdExpression) {
+                        $join->on('st.id', '=', DB::raw($subTopicIdExpression))
                             ->whereNull('st.deleted_at');
                     })
-                    ->leftJoin('topics as ht', function ($join) {
-                        $join->on('ht.id', '=', DB::raw('COALESCE(q.topic_id, st.topic_id)'))
+                    ->leftJoin('topics as ht', function ($join) use ($topicIdExpression) {
+                        $join->on('ht.id', '=', DB::raw('COALESCE(' . $topicIdExpression . ', st.topic_id)'))
                             ->whereNull('ht.deleted_at');
                     })
-                    ->leftJoin('chapters as ch', function ($join) {
-                        $join->on('ch.id', '=', DB::raw('COALESCE(q.chapter_id, ht.chapter_id)'))
+                    ->leftJoin('chapters as ch', function ($join) use ($chapterIdExpression) {
+                        $join->on('ch.id', '=', DB::raw('COALESCE(' . $chapterIdExpression . ', ht.chapter_id)'))
                             ->whereNull('ch.deleted_at');
                     })
                     ->selectRaw(
-                        $courseIdExpression . ' as course_id, ' .
-                        'ch.id as chapter_id, ch.name as chapter_name, ' .
-                        'ht.id as topic_id, ht.topic_name as topic_name, ' .
-                        'st.id as sub_topic_id, COALESCE(NULLIF(st.title, \'\'), st.name) as sub_topic_name, ' .
-                        'COUNT(DISTINCT q.id) as total'
+                        $courseIdExpression . ' as course_id, ch.id as chapter_id, ' .
+                        'ch.name as chapter_name, COUNT(DISTINCT q.id) as total'
+                    )
+                    ->groupBy(DB::raw($courseIdExpression), 'ch.id', 'ch.name')
+                    ->get();
+
+                $hierarchyTopicRows = (clone $questions)
+                    ->leftJoin('sub_topics as st', function ($join) use ($subTopicIdExpression) {
+                        $join->on('st.id', '=', DB::raw($subTopicIdExpression))
+                            ->whereNull('st.deleted_at');
+                    })
+                    ->leftJoin('topics as ht', function ($join) use ($topicIdExpression) {
+                        $join->on('ht.id', '=', DB::raw('COALESCE(' . $topicIdExpression . ', st.topic_id)'))
+                            ->whereNull('ht.deleted_at');
+                    })
+                    ->leftJoin('chapters as ch', function ($join) use ($chapterIdExpression) {
+                        $join->on('ch.id', '=', DB::raw('COALESCE(' . $chapterIdExpression . ', ht.chapter_id)'))
+                            ->whereNull('ch.deleted_at');
+                    })
+                    ->selectRaw(
+                        $courseIdExpression . ' as course_id, ch.id as chapter_id, ' .
+                        'ht.id as topic_id, ht.topic_name as topic_name, COUNT(DISTINCT q.id) as total'
                     )
                     ->groupBy(
                         DB::raw($courseIdExpression),
                         'ch.id',
-                        'ch.name',
                         'ht.id',
-                        'ht.topic_name',
-                        'st.id',
-                        'st.title',
-                        'st.name'
+                        'ht.topic_name'
                     )
                     ->get();
+
+                if (Schema::hasTable('sub_topics') && Schema::hasColumn('questions', 'sub_topic_id')) {
+                    $subTopicRows = (clone $questions)
+                        ->leftJoin('sub_topics as st', function ($join) use ($subTopicIdExpression) {
+                            $join->on('st.id', '=', DB::raw($subTopicIdExpression))
+                                ->whereNull('st.deleted_at');
+                        })
+                        ->leftJoin('topics as ht', function ($join) use ($topicIdExpression) {
+                            $join->on('ht.id', '=', DB::raw('COALESCE(' . $topicIdExpression . ', st.topic_id)'))
+                                ->whereNull('ht.deleted_at');
+                        })
+                        ->leftJoin('chapters as ch', function ($join) use ($chapterIdExpression) {
+                            $join->on('ch.id', '=', DB::raw('COALESCE(' . $chapterIdExpression . ', ht.chapter_id)'))
+                                ->whereNull('ch.deleted_at');
+                        })
+                        ->selectRaw(
+                            $courseIdExpression . ' as course_id, ch.id as chapter_id, ' .
+                            'ht.id as topic_id, st.id as sub_topic_id, ' .
+                            'COALESCE(NULLIF(st.title, \'\'), st.name) as sub_topic_name, ' .
+                            'COUNT(DISTINCT q.id) as total'
+                        )
+                        ->groupBy(
+                            DB::raw($courseIdExpression),
+                            'ch.id',
+                            'ht.id',
+                            'st.id',
+                            'st.title',
+                            'st.name'
+                        )
+                        ->get();
+                }
             }
 
-            $hierarchyByCourse = $courseHierarchyRows
+            $hierarchyByCourse = $chapterRows
                 ->groupBy(fn ($row) => $row->course_id === null ? 'null' : (string) $row->course_id)
-                ->map(function ($courseRows) {
-                    return $courseRows
-                        ->groupBy(fn ($row) => $row->chapter_id === null ? 'null' : (string) $row->chapter_id)
-                        ->map(function ($chapterRows) {
-                            $chapter = $chapterRows->first();
-                            $topics = $chapterRows
-                                ->filter(fn ($row) => $row->topic_id !== null)
-                                ->groupBy(fn ($row) => (string) $row->topic_id)
-                                ->map(function ($topicRows) {
-                                    $topic = $topicRows->first();
-                                    $subTopics = $topicRows
-                                        ->filter(fn ($row) => $row->sub_topic_id !== null)
-                                        ->groupBy(fn ($row) => (string) $row->sub_topic_id)
-                                        ->map(function ($subTopicRows) {
-                                            $subTopic = $subTopicRows->first();
-                                            return [
-                                                'id' => (int) $subTopic->sub_topic_id,
-                                                'name' => trim((string) $subTopic->sub_topic_name) !== ''
-                                                    ? (string) $subTopic->sub_topic_name
-                                                    : 'Untitled subtopic',
-                                                'count' => (int) $subTopicRows->sum('total'),
-                                            ];
-                                        })
-                                        ->values();
+                ->map(function ($courseChapters, $courseKey) use ($hierarchyTopicRows, $subTopicRows) {
+                    return $courseChapters->map(function ($chapter) use ($courseKey, $hierarchyTopicRows, $subTopicRows) {
+                        $chapterKey = $chapter->chapter_id === null ? 'null' : (string) $chapter->chapter_id;
+                        $topics = $hierarchyTopicRows
+                            ->filter(fn ($row) =>
+                                ($row->course_id === null ? 'null' : (string) $row->course_id) === $courseKey
+                                && ($row->chapter_id === null ? 'null' : (string) $row->chapter_id) === $chapterKey
+                                && $row->topic_id !== null
+                            )
+                            ->map(function ($topic) use ($courseKey, $chapterKey, $subTopicRows) {
+                                $topicKey = (string) $topic->topic_id;
+                                $subtopics = $subTopicRows
+                                    ->filter(fn ($row) =>
+                                        ($row->course_id === null ? 'null' : (string) $row->course_id) === $courseKey
+                                        && ($row->chapter_id === null ? 'null' : (string) $row->chapter_id) === $chapterKey
+                                        && (string) $row->topic_id === $topicKey
+                                        && $row->sub_topic_id !== null
+                                    )
+                                    ->map(fn ($row) => [
+                                        'id' => (int) $row->sub_topic_id,
+                                        'name' => trim((string) $row->sub_topic_name) !== ''
+                                            ? (string) $row->sub_topic_name
+                                            : 'Untitled subtopic',
+                                        'count' => (int) $row->total,
+                                    ])
+                                    ->values();
 
-                                    return [
-                                        'id' => (int) $topic->topic_id,
-                                        'name' => trim((string) $topic->topic_name) !== ''
-                                            ? (string) $topic->topic_name
-                                            : 'Untitled topic',
-                                        'count' => (int) $topicRows->sum('total'),
-                                        'subtopics' => $subTopics,
-                                    ];
-                                })
-                                ->values();
+                                return [
+                                    'id' => (int) $topic->topic_id,
+                                    'name' => trim((string) $topic->topic_name) !== ''
+                                        ? (string) $topic->topic_name
+                                        : 'Untitled topic',
+                                    'count' => (int) $topic->total,
+                                    'subtopics' => $subtopics,
+                                ];
+                            })
+                            ->values();
 
-                            return [
-                                'id' => $chapter->chapter_id === null ? null : (int) $chapter->chapter_id,
-                                'name' => trim((string) $chapter->chapter_name) !== ''
-                                    ? (string) $chapter->chapter_name
-                                    : 'Unassigned chapter',
-                                'count' => (int) $chapterRows->sum('total'),
-                                'topics' => $topics,
-                            ];
-                        })
-                        ->values();
+                        return [
+                            'id' => $chapter->chapter_id === null ? null : (int) $chapter->chapter_id,
+                            'name' => trim((string) $chapter->chapter_name) !== ''
+                                ? (string) $chapter->chapter_name
+                                : 'Unassigned chapter',
+                            'count' => (int) $chapter->total,
+                            'topics' => $topics,
+                        ];
+                    })->values();
                 });
 
             $byCourse = $courseRows->map(function ($course) use ($courseDifficultyRows, $courseBloomRows, $hierarchyByCourse) {
@@ -344,27 +347,5 @@ class StudentQuestionBankController extends BaseController
         }
     }
 
-    /**
-     * Legacy questions without curriculum mapping rows are scoped by their
-     * primary course's department or by an exam assigned to the department.
-     */
-    private function applyLegacyDepartmentScope($query, int $departmentId): void
-    {
-        $query->where(function ($scope) use ($departmentId) {
-            $scope->whereExists(function ($pivot) use ($departmentId) {
-                $pivot->selectRaw('1')
-                    ->from('course_department as cd')
-                    ->whereColumn('cd.course_id', 'q.course_id')
-                    ->where('cd.department_id', $departmentId);
-            })->orWhereExists(function ($exam) use ($departmentId) {
-                $exam->selectRaw('1')
-                    ->from('exam_questions as eq')
-                    ->join('exams as e', 'e.id', '=', 'eq.exam_id')
-                    ->whereColumn('eq.question_id', 'q.id')
-                    ->where('e.department_id', $departmentId)
-                    ->where('e.is_active', 1)
-                    ->whereNull('e.deleted_at');
-            });
-        });
-    }
+
 }

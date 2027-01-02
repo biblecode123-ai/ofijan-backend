@@ -26,19 +26,20 @@ class QuestionStatisticsController extends BaseController
             return $this->notFoundResponse('Question not found');
         }
 
-        if ($user->role()?->first()?->slug === 'teacher') {
-            $hasAccess = Exam::where('created_by', $user->id)
-                ->whereHas('questions', function ($q) use ($questionId) {
-                    $q->where('questions.id', $questionId);
-                })
-                ->exists();
+        $ownedExamIds = Exam::where('created_by', $user->id)
+            ->whereHas('questions', function ($query) use ($questionId) {
+                $query->where('questions.id', $questionId);
+            })
+            ->pluck('id');
 
-            if (!$hasAccess) {
-                return $this->forbiddenResponse('Unauthorized access to question statistics');
-            }
+        if ($ownedExamIds->isEmpty()) {
+            return $this->forbiddenResponse('Unauthorized access to question statistics');
         }
 
+        // Question-level statistics are global by default. Teachers must see
+        // only the exams they own, not another teacher's use of a shared item.
         $statistics = QuestionStat::where('question_id', $questionId)
+            ->whereIn('exam_id', $ownedExamIds)
             ->with(['exam:id,exam_title'])
             ->get();
 
@@ -52,15 +53,24 @@ class QuestionStatisticsController extends BaseController
             ? round($totalCorrect / $totalAttempts, 4)
             : 0;
 
-        $optionStats = OptionStatistic::where('question_id', $questionId)
-            ->with(['option:id,option_text,is_correct'])
+        // OptionStatistic is aggregated across all exams and cannot be used
+        // for teacher views. Recompute from completed attempts in owned exams.
+        $optionStats = StudentAnswer::where('question_id', $questionId)
+            ->whereNotNull('selected_option_id')
+            ->whereHas('attempt', function ($query) use ($ownedExamIds) {
+                $query->whereIn('exam_id', $ownedExamIds)
+                    ->where('status', 'completed');
+            })
+            ->selectRaw('selected_option_id as option_id, COUNT(*) as selected_count')
+            ->groupBy('selected_option_id')
+            ->with(['selectedOption:id,option_text,is_correct'])
             ->get()
             ->map(function ($stat) {
                 return [
                     'option_id' => $stat->option_id,
-                    'option_text' => $stat->option->option_text,
-                    'is_correct' => $stat->option->is_correct,
-                    'selected_count' => $stat->selected_count,
+                    'option_text' => $stat->selectedOption?->option_text,
+                    'is_correct' => (bool) ($stat->selectedOption?->is_correct ?? false),
+                    'selected_count' => (int) $stat->selected_count,
                 ];
             });
 
@@ -223,9 +233,30 @@ class QuestionStatisticsController extends BaseController
             return $this->forbiddenResponse('Unauthorized access');
         }
 
+        $questionBelongsToExam = \Illuminate\Support\Facades\DB::table('exam_questions')
+            ->where('exam_id', $examId)
+            ->where('question_id', $questionId)
+            ->exists();
+        if (! $questionBelongsToExam) {
+            return $this->notFoundResponse('Question is not part of this exam');
+        }
+
+        $linkedStudentIds = \Illuminate\Support\Facades\DB::table('teacher_students')
+            ->where('teacher_id', $user->id)
+            ->pluck('student_id');
+
         $answers = StudentAnswer::where('question_id', $questionId)
-            ->whereHas('attempt', function ($q) use ($examId) {
-                $q->where('exam_id', $examId);
+            ->whereHas('attempt', function ($query) use ($examId, $linkedStudentIds) {
+                $query->where('exam_id', $examId)
+                    ->where('status', 'completed')
+                    ->whereIn('user_id', $linkedStudentIds)
+                    ->whereExists(function ($assignment) {
+                        $assignment->select(\Illuminate\Support\Facades\DB::raw(1))
+                            ->from('exam_students')
+                            ->whereColumn('exam_students.student_id', 'exam_attempts.user_id')
+                            ->whereColumn('exam_students.exam_id', 'exam_attempts.exam_id')
+                            ->where('exam_students.is_active', true);
+                    });
             })
             ->with(['attempt:id,user_id', 'attempt.user:id,name,email', 'selectedOption:id,option_text'])
             ->get();

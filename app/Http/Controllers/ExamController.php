@@ -12,6 +12,7 @@ use App\Models\Question;
 use App\Models\Topic;
 use App\Models\User;
 use App\Services\TelegramService;
+use App\Services\Question\QuestionAuthorizationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -341,10 +342,8 @@ class ExamController extends Controller
             }
             $allowedModes = $modeCheck['modes'] ?? $allowedModes;
 
-            // If created_by is not provided or is empty/null, use authenticated user ID
-            if (empty($data['created_by']) && auth()->check()) {
-                $data['created_by'] = auth()->id();
-            }
+            // Never trust a client-supplied creator ID; bind ownership to the authenticated actor.
+            $data['created_by'] = $request->user()->id;
 
             // Set is_active to true by default if not provided
             if (! isset($data['is_active'])) {
@@ -1484,6 +1483,9 @@ class ExamController extends Controller
     public function getPerformanceStatistics($id): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::findOrFail($id);
+        if ($denial = $this->examManagementDenial($exam)) {
+            return $denial;
+        }
 
         $totalAttempts = ExamAttempt::where('exam_id', $id)->count();
         $completedAttempts = ExamAttempt::where('exam_id', $id)->where('status', 'completed')->count();
@@ -1965,6 +1967,19 @@ class ExamController extends Controller
      */
     public function sendViaTelegram(Request $request, $id, TelegramService $telegramService): \Illuminate\Http\JsonResponse
     {
+        $user = $request->user();
+        if (! $user || ! $user->hasRole('admin')) {
+            return response()->json(['message' => 'Only administrators may send platform-wide Telegram broadcasts.'], $user ? 403 : 401);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'user_ids' => 'nullable|array|max:5000',
+            'user_ids.*' => 'integer|exists:users,id',
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['message' => 'Invalid recipient list.', 'errors' => $validator->errors()], 422);
+        }
+
         $exam = Exam::with(['category', 'questions'])
             ->findOrFail($id);
 
@@ -2036,6 +2051,9 @@ class ExamController extends Controller
     public function activate($id): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::findOrFail($id);
+        if ($denial = $this->examManagementDenial($exam)) {
+            return $denial;
+        }
         $exam->update(['is_active' => true]);
 
         return response()->json([
@@ -2052,6 +2070,9 @@ class ExamController extends Controller
     public function deactivate($id): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::findOrFail($id);
+        if ($denial = $this->examManagementDenial($exam)) {
+            return $denial;
+        }
         $exam->update(['is_active' => false]);
 
         return response()->json([
@@ -2068,6 +2089,9 @@ class ExamController extends Controller
     public function toggleStatus($id): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::findOrFail($id);
+        if ($denial = $this->examManagementDenial($exam)) {
+            return $denial;
+        }
         $newStatus = ! $exam->is_active;
         $exam->update(['is_active' => $newStatus]);
 
@@ -2085,6 +2109,9 @@ class ExamController extends Controller
     public function inheritCurriculum($id): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::findOrFail($id);
+        if ($denial = $this->examManagementDenial($exam)) {
+            return $denial;
+        }
 
         if (!$exam->course_id) {
             return response()->json([
@@ -2121,6 +2148,9 @@ class ExamController extends Controller
     public function detectDuplicates($id): \Illuminate\Http\JsonResponse
     {
         $exam = Exam::findOrFail($id);
+        if ($denial = $this->examManagementDenial($exam)) {
+            return $denial;
+        }
         $threshold = (float) (request()->input('threshold', 0.7));
 
         $questions = \Illuminate\Support\Facades\DB::table('exam_questions')
@@ -2189,6 +2219,20 @@ class ExamController extends Controller
             'total_duplicates' => count($duplicates),
             'threshold' => $threshold,
         ]);
+    }
+
+    private function examManagementDenial(Exam $exam): ?\Illuminate\Http\JsonResponse
+    {
+        $user = request()->user();
+        if (! $user) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+
+        if (! app(QuestionAuthorizationService::class)->canManageExam($user, $exam)) {
+            return response()->json(['message' => 'You are not allowed to manage this exam.'], 403);
+        }
+
+        return null;
     }
 
     /**

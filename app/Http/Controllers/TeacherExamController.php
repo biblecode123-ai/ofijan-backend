@@ -8,7 +8,7 @@ use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\Topic;
 use App\Models\ExamCategory;
-use App\Models\TeacherStudent;
+use App\Models\User;
 use App\Services\RealExam\RealExamPasswordService;
 use App\Services\RealExam\RealExamService;
 use App\Support\ExamLifecycle;
@@ -61,13 +61,13 @@ class TeacherExamController extends Controller
             'total_time' => 'required|integer|min:1',
             'password' => 'required|string|min:4|max:255',
             'is_active' => 'boolean',
-            'questions' => 'nullable|array',
+            'questions' => 'nullable|array|max:100',
             'questions.*.question_text' => 'required_with:questions|string',
             'questions.*.question_type' => 'required_with:questions|in:multiple_choice,true_false,matching,essay,blank',
             'questions.*.topic_id' => 'nullable|exists:topics,id',
             'questions.*.explanation' => 'nullable|string',
             'questions.*.points' => 'integer|min:1',
-            'questions.*.options' => 'required_if:questions.*.question_type,multiple_choice|required_if:questions.*.question_type,true_false|array',
+            'questions.*.options' => 'required_if:questions.*.question_type,multiple_choice|required_if:questions.*.question_type,true_false|array|max:10',
             'questions.*.options.*.option_text' => 'required_with:questions.*.options|string',
             'questions.*.options.*.is_correct' => 'required_with:questions.*.options|boolean',
             'questions.*.answer' => 'required_if:questions.*.question_type,blank|string',
@@ -146,7 +146,7 @@ class TeacherExamController extends Controller
                         'answer' => $questionData['answer'] ?? null,
                         'points' => $questionData['points'] ?? 1,
                         'created_by' => $teacher->id,
-                        'approved' => true,
+                        'approved' => false,
                         'passage_id' => $questionData['passage_id'] ?? null,
                     ]);
 
@@ -257,85 +257,61 @@ class TeacherExamController extends Controller
     }
 
     /**
-     * Departments the teacher is allowed to target: the departments of the
-     * students registered on their list. Matching is done by id *and* by
-     * name, because the same department exists once per exam category (a
-     * teacher whose students sit in "Computer Science" of the Study category
-     * may still create a Real Exam for "Computer Science" of the Real Exam
-     * category).
+     * Department authority comes from the teacher's profile assignment, which
+     * must be set by an administrator. Matching by id and name supports the
+     * same department appearing in multiple exam categories without allowing
+     * student enrollment to grant a teacher new department privileges.
      *
      * @return array{0: array<int, int>, 1: array<int, string>}
      */
     private function teacherDepartmentScope(int $teacherId): array
     {
-        $ids = [];
-        $names = [];
-
-        $students = TeacherStudent::query()
-            ->where('teacher_students.teacher_id', $teacherId)
-            ->join('users', 'users.id', '=', 'teacher_students.student_id')
-            ->whereNotNull('users.department_id')
-            ->leftJoin('departments', 'departments.id', '=', 'users.department_id')
-            ->select('users.department_id', 'departments.name as department_name')
-            ->distinct()
-            ->get();
-
-        foreach ($students as $student) {
-            if ($student->department_id) {
-                $ids[] = (int) $student->department_id;
-            }
-            if ($student->department_name) {
-                $names[] = mb_strtolower(trim((string) $student->department_name));
-            }
+        // Department authority must come from an administrator-managed teacher
+        // profile assignment, never from student links that the teacher can
+        // create or import themselves.
+        $teacher = User::find($teacherId);
+        if (! $teacher || ! $teacher->department_id) {
+            return [[], []];
         }
 
-        return [array_values(array_unique($ids)), array_values(array_unique($names))];
+        $department = Department::find($teacher->department_id);
+        if (! $department) {
+            return [[], []];
+        }
+
+        return [
+            [(int) $department->id],
+            [mb_strtolower(trim((string) $department->name))],
+        ];
     }
 
     /**
-     * Validate the department a teacher wants to attach to an exam.
-     * Returns an error response when the department is not allowed, null when
-     * it is.
-     *
-     * Rules:
-     *  - a teacher who already has students may only target the departments
-     *    of those students (matched by id or by name);
-     *  - a teacher without students may target any department of the exam
-     *    category (bootstrap case) or a legacy department that has no
-     *    category assigned.
+     * Teachers may create exams only for their administrator-assigned
+     * department. Matching by name allows the corresponding department in a
+     * different exam category, but does not let a teacher self-assign by
+     * creating a student record.
      */
     private function assertTeacherDepartment(int $teacherId, ?ExamCategory $category, int $departmentId)
     {
         $department = Department::find($departmentId);
-
         if (! $department) {
-            return response()->json([
-                'message' => 'The selected department does not exist.',
-            ], 422);
+            return response()->json(['message' => 'The selected department does not exist.'], 422);
         }
 
         [$allowedIds, $allowedNames] = $this->teacherDepartmentScope($teacherId);
+        if ($allowedIds === [] && $allowedNames === []) {
+            return response()->json([
+                'message' => 'Your account must be assigned a department by an administrator before creating exams.',
+            ], 403);
+        }
 
-        $inCategory = $category
-            && (int) $department->exam_category_id === (int) $category->id;
-        $unclassified = $department->exam_category_id === null;
         $teaches = in_array((int) $department->id, $allowedIds, true)
             || in_array(mb_strtolower(trim((string) $department->name)), $allowedNames, true);
 
-        if ($allowedIds !== [] || $allowedNames !== []) {
-            if (! $teaches) {
-                return response()->json([
-                    'message' => 'You can only create exams for the departments of your own students.',
-                ], 403);
-            }
-
-            return null;
-        }
-
-        if (! $inCategory && ! $unclassified && ! $teaches) {
+        if (! $teaches) {
             return response()->json([
-                'message' => 'The selected department does not belong to the Real Exam category.',
-            ], 422);
+                'message' => 'You can only create exams for your administrator-assigned department.',
+            ], 403);
         }
 
         return null;
@@ -474,7 +450,7 @@ class TeacherExamController extends Controller
                     'answer' => $questionData['answer'] ?? null,
                     'points' => $questionData['points'] ?? 1,
                     'created_by' => $teacher->id,
-                    'approved' => true,
+                    'approved' => false,
                     'passage_id' => $questionData['passage_id'] ?? null,
                 ]);
 
@@ -600,9 +576,39 @@ class TeacherExamController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        $teacher = $request->user();
+        $isAdminOrEncoder = $teacher && $teacher->hasAnyRole(['admin', 'encoder']);
+
+        if (! $isAdminOrEncoder) {
+            [$allowedIds, $allowedNames] = $this->teacherDepartmentScope($teacher->id);
+            if ($allowedIds === [] && $allowedNames === []) {
+                return response()->json(['message' => 'Your account must be assigned a department by an administrator.'], 403);
+            }
+
+            $topic = Topic::with('chapter.course.departments')->findOrFail($topicId);
+            $topicDepartments = $topic->chapter?->course?->departments ?? collect();
+            $topicIsInScope = $topicDepartments->contains(function ($department) use ($allowedIds, $allowedNames) {
+                return in_array((int) $department->id, $allowedIds, true)
+                    || in_array(mb_strtolower(trim((string) $department->name)), $allowedNames, true);
+            });
+
+            if (! $topicIsInScope) {
+                return response()->json(['message' => 'You may only view questions in your assigned department.'], 403);
+            }
+        }
+
         $perPage = min(max((int) $request->input('per_page', 50), 1), 100);
-        $questions = Question::where('topic_id', $topicId)
-            ->with(['topic', 'options', 'createdBy'])
+        $questionQuery = Question::where('topic_id', $topicId)
+            ->with(['topic', 'options', 'createdBy']);
+
+        if (! $isAdminOrEncoder) {
+            $questionQuery->where(function ($query) use ($teacher) {
+                $query->where('approved', true)
+                    ->orWhere('created_by', $teacher->id);
+            });
+        }
+
+        $questions = $questionQuery
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);
 

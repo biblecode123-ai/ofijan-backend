@@ -143,8 +143,12 @@ class GoogleAuthController extends BaseController
         $user = User::where('google_id', $googleUser->id)->first();
 
         if ($user) {
+            if (! $this->isActiveStudent($user)) {
+                return $this->clearGoogleOAuthStateCookie(
+                    $this->frontendRedirect('login', ['error' => 'google_account_not_allowed'])
+                );
+            }
             Auth::login($user);
-            $token = $user->createToken('auth-token')->plainTextToken;
 
             UserActivityLog::create([
                 'user_id' => $user->id,
@@ -154,14 +158,17 @@ class GoogleAuthController extends BaseController
                 'user_agent' => request()->userAgent(),
             ]);
 
-            return $this->clearGoogleOAuthStateCookie(
-                $this->frontendRedirect('auth/success', ['token' => $token, 'auth_action' => 'login'])
-            );
+            return $this->redirectWithLoginCode($user, 'login');
         }
 
         $existingUser = User::where('email', $googleUser->email)->first();
 
         if ($existingUser) {
+            if (! $this->isActiveStudent($existingUser)) {
+                return $this->clearGoogleOAuthStateCookie(
+                    $this->frontendRedirect('login', ['error' => 'google_account_not_allowed'])
+                );
+            }
             if ($existingUser->google_id !== null) {
                 return $this->clearGoogleOAuthStateCookie(
                     $this->frontendRedirect('login', ['error' => 'email_already_linked'])
@@ -175,7 +182,6 @@ class GoogleAuthController extends BaseController
             ]);
 
             Auth::login($existingUser);
-            $token = $existingUser->createToken('auth-token')->plainTextToken;
 
             UserActivityLog::create([
                 'user_id' => $existingUser->id,
@@ -185,9 +191,7 @@ class GoogleAuthController extends BaseController
                 'user_agent' => request()->userAgent(),
             ]);
 
-            return $this->clearGoogleOAuthStateCookie(
-                $this->frontendRedirect('auth/success', ['token' => $token, 'auth_action' => 'login'])
-            );
+            return $this->redirectWithLoginCode($existingUser, 'login');
         }
 
         // Fetch student role id for foreign key
@@ -201,6 +205,7 @@ class GoogleAuthController extends BaseController
             'email_verified' => true,
             'password' => Hash::make(Str::random(24)),
             'role_id' => $studentRole ? $studentRole->id : null,
+            'is_active' => true,
         ]);
 
         // Attribute only newly created Google accounts, never returning logins
@@ -220,7 +225,7 @@ class GoogleAuthController extends BaseController
         }
 
         Auth::login($user);
-        $token = $user->createToken('auth-token')->plainTextToken;
+        $token = $this->issueStudentToken($user);
 
         UserActivityLog::create([
             'user_id' => $user->id,
@@ -230,9 +235,7 @@ class GoogleAuthController extends BaseController
             'user_agent' => request()->userAgent(),
         ]);
 
-        return $this->clearGoogleOAuthStateCookie(
-            $this->frontendRedirect('auth/success', ['token' => $token, 'auth_action' => 'sign_up'])
-        );
+        return $this->redirectWithLoginCode($user, 'sign_up');
     }
 
     /**
@@ -268,8 +271,11 @@ class GoogleAuthController extends BaseController
         $user = User::where('google_id', $claims['sub'])->first();
 
         if ($user) {
+            if (! $this->isActiveStudent($user)) {
+                return $this->errorResponse('Google sign-in is available to active student accounts only.', 403);
+            }
             Auth::login($user);
-            $token = $user->createToken('auth-token')->plainTextToken;
+            $token = $this->issueStudentToken($user);
 
             UserActivityLog::create([
                 'user_id' => $user->id,
@@ -295,6 +301,9 @@ class GoogleAuthController extends BaseController
         $existingUser = User::where('email', $claims['email'])->first();
 
         if ($existingUser) {
+            if (! $this->isActiveStudent($existingUser)) {
+                return $this->errorResponse('Google sign-in is available to active student accounts only.', 403);
+            }
             $existingUser->update([
                 'google_id' => $claims['sub'],
                 'avatar' => $claims['picture'] !== '' ? $claims['picture'] : $existingUser->avatar,
@@ -302,7 +311,7 @@ class GoogleAuthController extends BaseController
             ]);
 
             Auth::login($existingUser);
-            $token = $existingUser->createToken('auth-token')->plainTextToken;
+            $token = $this->issueStudentToken($existingUser);
 
             UserActivityLog::create([
                 'user_id' => $existingUser->id,
@@ -336,6 +345,7 @@ class GoogleAuthController extends BaseController
             'email_verified' => true,
             'password' => Hash::make(Str::random(24)),
             'role_id' => $studentRole ? $studentRole->id : null,
+            'is_active' => true,
         ]);
 
         // Attribute only newly created Google accounts. Existing Google
@@ -362,7 +372,7 @@ class GoogleAuthController extends BaseController
         }
 
         Auth::login($user);
-        $token = $user->createToken('auth-token')->plainTextToken;
+        $token = $this->issueStudentToken($user);
 
         UserActivityLog::create([
             'user_id' => $user->id,
@@ -383,6 +393,119 @@ class GoogleAuthController extends BaseController
             ],
             'token' => $token,
         ], 'Successfully registered with Google');
+    }
+
+    private function isActiveStudent(User $user): bool
+    {
+        $user->loadMissing('role');
+
+        return (bool) $user->is_active && $user->hasRole('student');
+    }
+
+    private function issueStudentToken(User $user): string
+    {
+        return $user->createToken('auth_token', [
+            'read:profile',
+            'update:profile',
+            'read:exams',
+            'exams:attempt',
+            'read:questions',
+            'submit:answers',
+        ])->plainTextToken;
+    }
+
+    /**
+     * Keep the access token out of the redirect URL. The one-time code is
+     * short-lived and redemption also requires an HttpOnly browser binding.
+     */
+    private function redirectWithLoginCode(User $user, string $action)
+    {
+        $code = Str::random(64);
+        $binding = Str::random(64);
+        $key = 'google_oauth_exchange:' . hash('sha256', $code);
+
+        Cache::put($key, [
+            'user_id' => $user->id,
+            'action' => $action,
+            'binding_hash' => hash('sha256', $binding),
+        ], now()->addMinute());
+
+        $response = $this->clearGoogleOAuthStateCookie(
+            $this->frontendRedirect('auth/success', ['code' => $code, 'auth_action' => $action])
+        );
+
+        return $response->withCookie(cookie(
+            'ofijan_google_exchange',
+            $binding,
+            1,
+            '/',
+            config('services.google.state_cookie_domain'),
+            app()->environment('production'),
+            true,
+            false,
+            'lax'
+        ));
+    }
+
+    public function exchangeWebCode(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'code' => 'required|string|size:64',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors()->toArray());
+        }
+
+        $binding = $request->cookie('ofijan_google_exchange');
+        if (! is_string($binding) || $binding === '') {
+            return $this->errorResponse('Google sign-in session is invalid or expired. Please try again.', 401);
+        }
+
+        $key = 'google_oauth_exchange:' . hash('sha256', $request->input('code'));
+        $lock = Cache::lock($key . ':lock', 5);
+        if (! $lock->get()) {
+            return $this->errorResponse('Google sign-in code has already been used. Please try again.', 409);
+        }
+
+        try {
+            $payload = Cache::get($key);
+            if (
+                ! is_array($payload) ||
+                empty($payload['user_id']) ||
+                empty($payload['binding_hash']) ||
+                ! hash_equals((string) $payload['binding_hash'], hash('sha256', $binding))
+            ) {
+                return $this->errorResponse('Google sign-in code is invalid or expired. Please try again.', 401);
+            }
+
+            // Consume only after the browser-binding proof succeeds. The lock
+            // makes this one-time redemption atomic across concurrent requests.
+            $payload = Cache::pull($key);
+            if (! is_array($payload)) {
+                return $this->errorResponse('Google sign-in code has already been used.', 409);
+            }
+
+            $user = User::with('role')->find($payload['user_id']);
+            if (! $user || ! $this->isActiveStudent($user)) {
+                return $this->errorResponse('Google sign-in is available to active student accounts only.', 403);
+            }
+
+            $token = $this->issueStudentToken($user);
+            $response = $this->successResponse([
+                'user' => new \App\Http\Resources\UserResource($user),
+                'token' => $token,
+                'token_type' => 'Bearer',
+            ], 'Google sign-in completed successfully');
+
+            return $response->withCookie(cookie()->forget(
+                'ofijan_google_exchange',
+                '/',
+                config('services.google.state_cookie_domain')
+            ));
+        } finally {
+            $lock->release();
+        }
     }
 
     /**

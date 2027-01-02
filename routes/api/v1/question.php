@@ -46,8 +46,8 @@ Route::middleware(['auth:sanctum', 'roles:admin,encoder,teacher'])->group(functi
 
     Route::post('/questions/duplicate-check', [QuestionController::class, 'checkDuplicates']);
     Route::post('/questions', [QuestionController::class, 'store']);
-    Route::post('/questions/multiple', [QuestionController::class, 'storeMultiple']);
-    Route::post('/questions/bulk-image-upload', [QuestionController::class, 'bulkImageUpload']);
+    Route::post('/questions/multiple', [QuestionController::class, 'storeMultiple'])->middleware('throttle:10,1');
+    Route::post('/questions/bulk-image-upload', [QuestionController::class, 'bulkImageUpload'])->middleware('throttle:5,1');
     Route::put('/questions/{id}', [QuestionController::class, 'update']);
     Route::delete('/questions/{id}', [QuestionController::class, 'destroy']);
     Route::put('/questions/{id}/approve', [QuestionController::class, 'approve']);
