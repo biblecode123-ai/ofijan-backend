@@ -106,7 +106,8 @@ class StudentDepartmentQuestionBankScope
                     $query->selectRaw('1')
                         ->from('question_curriculum_mappings as qcm')
                         ->whereColumn('qcm.question_id', 'q.id')
-                        ->where('qcm.status', 'approved')
+                        // Mapping status controls course attribution, not whether
+                        // the underlying non-deleted question belongs to the department.
                         ->when($mappingHasDeletedAt, fn ($mapping) => $mapping->whereNull('qcm.deleted_at'))
                         ->where(function ($departmentScope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
                             $departmentScope->where('qcm.department_id', $departmentId);
@@ -245,6 +246,17 @@ class StudentDepartmentQuestionBankScope
             )
             ->distinct();
 
+        $legacyCourseMembership = [];
+        if ($hasCourseDepartment) {
+            $legacyCourseMembership[] = "EXISTS (SELECT 1 FROM course_department AS legacy_cd WHERE legacy_cd.course_id = legacy_q.course_id AND legacy_cd.department_id = {$departmentId})";
+        }
+        if ($coursesHaveDepartmentId) {
+            $legacyCourseMembership[] = "EXISTS (SELECT 1 FROM courses AS legacy_course WHERE legacy_course.id = legacy_q.course_id AND legacy_course.department_id = {$departmentId})";
+        }
+        $legacyCourseInDepartment = $legacyCourseMembership
+            ? '(' . implode(' OR ', $legacyCourseMembership) . ')'
+            : '0 = 1';
+
         $legacyLocations = DB::table('questions as legacy_q')
             ->whereIn('legacy_q.id', $this->forDepartment($departmentId)->select('q.id'))
             ->whereNotExists(function ($query) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId, $mappingHasDeletedAt) {
@@ -276,8 +288,11 @@ class StudentDepartmentQuestionBankScope
                     });
             })
             ->selectRaw(
-                'legacy_q.id as question_id, legacy_q.course_id, legacy_q.chapter_id, ' .
-                'legacy_q.topic_id, legacy_q.sub_topic_id'
+                'legacy_q.id as question_id, ' .
+                'CASE WHEN ' . $legacyCourseInDepartment . ' THEN legacy_q.course_id ELSE NULL END as course_id, ' .
+                'CASE WHEN ' . $legacyCourseInDepartment . ' THEN legacy_q.chapter_id ELSE NULL END as chapter_id, ' .
+                'CASE WHEN ' . $legacyCourseInDepartment . ' THEN legacy_q.topic_id ELSE NULL END as topic_id, ' .
+                'CASE WHEN ' . $legacyCourseInDepartment . ' THEN legacy_q.sub_topic_id ELSE NULL END as sub_topic_id'
             );
 
         return $mappingLocations->union($legacyLocations);
@@ -289,24 +304,9 @@ class StudentDepartmentQuestionBankScope
      */
     public function eligibleForPractice(int $departmentId): Builder
     {
-        $query = $this->forDepartment($departmentId)
-            ->where('q.approved', true);
-
-        if (Schema::hasColumn('questions', 'question_type')) {
-            $query->where(function ($scope) {
-                $scope->whereNull('q.question_type')
-                    ->orWhereNotIn('q.question_type', ['image', 'view_only', 'view-only']);
-            });
-        }
-
-        if (Schema::hasColumn('questions', 'visualization_type')) {
-            $query->where(function ($scope) {
-                $scope->whereNull('q.visualization_type')
-                    ->orWhereNotIn('q.visualization_type', ['view_only', 'view-only']);
-            });
-        }
-
-        return $query;
+        // Include every non-deleted question in the department. Approval,
+        // question type, and visualization type do not change bank membership.
+        return $this->forDepartment($departmentId);
     }
 
     /**
@@ -322,7 +322,7 @@ class StudentDepartmentQuestionBankScope
         }
 
         return Schema::hasTable('question_curriculum_mappings')
-            ? 'COALESCE(department_mapping.' . $column . ', q.' . $column . ')'
+            ? 'department_mapping.' . $column
             : 'q.' . $column;
     }
 
@@ -334,7 +334,7 @@ class StudentDepartmentQuestionBankScope
     public function courseIdExpression(): string
     {
         return Schema::hasTable('question_curriculum_mappings')
-            ? 'COALESCE(department_mapping.course_id, q.course_id)'
+            ? 'department_mapping.course_id'
             : 'q.course_id';
     }
 
