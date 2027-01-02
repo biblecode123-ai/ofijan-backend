@@ -132,7 +132,7 @@ class StudentInsightController extends BaseController
     {
         $sid = $this->studentId($request);
         return $this->successResponse([
-            'student' => $this->difficulty->studentByDifficulty($sid),
+            'student' => $this->difficulty->studentReport($sid),
         ], 'Difficulty breakdown');
     }
 
