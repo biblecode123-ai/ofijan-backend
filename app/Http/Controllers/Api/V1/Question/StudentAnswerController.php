@@ -475,7 +475,7 @@ class StudentAnswerController extends BaseController
         }
     }
 
-${helper}    /**
+    /**
      * Get answers for a specific user.
      */
     public function getStudentAnswers($userId): JsonResponse
