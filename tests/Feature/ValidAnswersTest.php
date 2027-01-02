@@ -305,9 +305,11 @@ class ValidAnswersTest extends TestCase
         $this->student->update(['department_id' => $ownDepartment->id]);
 
         $ownCourse = $this->course('Question bank primary course');
+        $emptyOwnCourse = $this->course('Question bank course without questions');
         $otherCourse = $this->course('Question bank mapped course');
         DB::table('course_department')->insert([
             ['course_id' => $ownCourse, 'department_id' => $ownDepartment->id, 'created_at' => now(), 'updated_at' => now()],
+            ['course_id' => $emptyOwnCourse, 'department_id' => $ownDepartment->id, 'created_at' => now(), 'updated_at' => now()],
             ['course_id' => $otherCourse, 'department_id' => $otherDepartment->id, 'created_at' => now(), 'updated_at' => now()],
         ]);
 
@@ -328,7 +330,9 @@ class ValidAnswersTest extends TestCase
             ->assertOk();
 
         $response->assertJsonPath('data.total', 1);
-        $this->assertSame(1, (int) collect($response->json('data.by_course'))->firstWhere('id', $ownCourse)['total']);
+        $courseRows = collect($response->json('data.by_course'));
+        $this->assertSame(1, (int) $courseRows->firstWhere('id', $ownCourse)['total']);
+        $this->assertSame(0, (int) $courseRows->firstWhere('id', $emptyOwnCourse)['total']);
     }
 
     /** @test */
