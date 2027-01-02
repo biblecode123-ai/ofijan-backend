@@ -202,15 +202,91 @@ class StudentCoverageInsightService
             ];
         }
 
+        $coverage = round(($attempted / $available) * 100, 4);
+        $locations = $this->departmentScope->locationsForDepartment((int) $departmentId)
+            ->whereIn('question_id', $eligibleIds->all())
+            ->get(['question_id', 'course_id']);
+        $courseQuestionIds = $locations
+            ->filter(fn ($row) => ! empty($row->course_id))
+            ->groupBy('course_id')
+            ->map(fn ($rows) => $rows->pluck('question_id')->map(fn ($id) => (int) $id)->unique()->values());
+        $courseNames = DB::table('courses')->whereIn('id', $courseQuestionIds->keys())->pluck('name', 'id');
+        $byCourse = $courseQuestionIds->map(function ($questionIds, $courseId) use ($latest, $courseNames) {
+            $lookup = array_fill_keys($questionIds->all(), true);
+            $answered = $latest->filter(fn ($answer) => isset($lookup[(int) ($answer['question_id'] ?? 0)]));
+            return [
+                'course_id' => (int) $courseId,
+                'course_name' => (string) ($courseNames[$courseId] ?? 'Course'),
+                'answered' => $answered->count(),
+                'eligible' => $questionIds->count(),
+                'unanswered' => max(0, $questionIds->count() - $answered->count()),
+                'coverage' => $questionIds->isNotEmpty() ? round(($answered->count() / $questionIds->count()) * 100, 4) : 0,
+            ];
+        })->sortBy('course_name')->values()->all();
+
+        $weekStart = now()->startOfWeek();
+        $firstAnswers = $this->masteryAnswers()->forStudent($studentId);
+        $eligibleLookup = array_fill_keys($eligibleIds->all(), true);
+        $firstByQuestion = $firstAnswers
+            ->filter(fn ($answer) => isset($eligibleLookup[(int) $answer->question_id]))
+            ->groupBy('question_id')
+            ->map(fn ($answers) => $answers->sortBy('answered_at')->first());
+        $newThisWeek = $firstByQuestion->filter(fn ($answer) => $answer->answered_at && $answer->answered_at->greaterThanOrEqualTo($weekStart))->count();
+
+        $latestAttempt = DB::table('exam_attempts as ea')
+            ->where('ea.user_id', $studentId)
+            ->whereNull('ea.deleted_at')
+            ->whereIn('ea.status', ['completed', 'submitted'])
+            ->orderByRaw('COALESCE(ea.completed_at, ea.end_time, ea.updated_at) DESC')
+            ->first(['ea.id', 'ea.exam_id', 'ea.completed_at', 'ea.end_time']);
+        $latestAttemptStats = null;
+        if ($latestAttempt) {
+            $attemptRows = DB::table('student_answers as sa')
+                ->join('questions as q', 'q.id', '=', 'sa.question_id')
+                ->where('sa.attempt_id', $latestAttempt->id)
+                ->whereNull('sa.deleted_at')
+                ->whereNotNull('sa.is_correct')
+                ->whereIn('sa.question_id', $eligibleIds->all())
+                ->groupBy('sa.question_id')
+                ->selectRaw('sa.question_id, MAX(sa.is_correct) as correct')
+                ->get();
+            $latestAttemptStats = [
+                'attempt_id' => (int) $latestAttempt->id,
+                'answered' => $attemptRows->count(),
+                'correct' => $attemptRows->where('correct', 1)->count(),
+                'date' => $latestAttempt->completed_at ?? $latestAttempt->end_time,
+            ];
+        }
+
+        $allLatestAnswers = $this->mastery->latestAnswersForStudent($studentId);
+        $answeredOutsideEligible = $allLatestAnswers->filter(
+            fn ($answer) => ! isset($eligibleLookup[(int) ($answer['question_id'] ?? 0)])
+        )->count();
+        $hasCompletedAttempts = DB::table('exam_attempts')->where('user_id', $studentId)
+            ->whereNull('deleted_at')->whereIn('status', ['completed', 'submitted'])->exists();
+
         return [
             'attempted' => $attempted,
             'available' => $available,
-            'coverage' => round(($attempted / $available) * 100, 2),
+            'coverage' => $coverage,
             'department_id' => (int) $departmentId,
             'scope' => 'department',
             'reason' => null,
-            'status' => 'available',
+            'status' => ($attempted === 0 && $hasCompletedAttempts) ? 'attempts_without_eligible_answers' : 'available',
+            'diagnostics' => [
+                'valid_latest_answers' => $allLatestAnswers->count(),
+                'answered_outside_eligible' => $answeredOutsideEligible,
+                'has_completed_attempts' => $hasCompletedAttempts,
+            ],
+            'by_course' => $byCourse,
+            'new_questions_this_week' => $newThisWeek,
+            'latest_attempt' => $latestAttemptStats,
         ];
+    }
+
+    private function masteryAnswers(): App\Services\Analytics\ValidAnswers
+    {
+        return app(\App\Services\Analytics\ValidAnswers::class);
     }
 
     /**
