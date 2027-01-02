@@ -8,6 +8,8 @@ use App\Models\ExamAttempt;
 use App\Services\Analytics\ValidAnswers;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Mastery calculation following the student-insights specification:
@@ -19,8 +21,10 @@ class StudentMasteryInsightService
     /** @var array<int, Collection> latest answers, kept while one request or job runs */
     private array $latest = [];
 
-    public function __construct(private readonly ValidAnswers $answers)
-    {
+    public function __construct(
+        private readonly ValidAnswers $answers,
+        private readonly StudentDepartmentQuestionBankScope $departmentScope
+    ) {
     }
 
     /**
@@ -79,17 +83,73 @@ class StudentMasteryInsightService
         ];
     }
 
-    public function studentMastery(int $studentId, ?int $courseId = null, ?int $chapterId = null, ?int $topicId = null, ?int $subtopicId = null): array
-    {
+    public function studentMastery(
+        int $studentId,
+        ?int $courseId = null,
+        ?int $chapterId = null,
+        ?int $topicId = null,
+        ?int $subtopicId = null,
+        ?int $departmentId = null
+    ): array {
         $latest = $this->latestAnswersForStudent($studentId);
-        $filter = function ($r) use ($courseId, $chapterId, $topicId, $subtopicId) {
-            if ($courseId !== null && (int) $r['course_id'] !== (int) $courseId) return false;
-            if ($chapterId !== null && (int) $r['chapter_id'] !== (int) $chapterId) return false;
-            if ($topicId !== null && (int) $r['topic_id'] !== (int) $topicId) return false;
-            if ($subtopicId !== null && (int) $r['sub_topic_id'] !== (int) $subtopicId) return false;
-            return true;
-        };
         $hasFilter = $courseId !== null || $chapterId !== null || $topicId !== null || $subtopicId !== null;
+
+        if ($departmentId !== null) {
+            // Readiness must use the same department-specific course attribution
+            // as question-bank counts and practice coverage.
+            $query = $this->departmentScope->eligibleForPractice($departmentId);
+            if ($courseId !== null) {
+                $query->whereRaw($this->departmentScope->curriculumColumnExpression('course_id') . ' = ?', [$courseId]);
+            }
+            if ($chapterId !== null) {
+                $query->whereRaw($this->departmentScope->curriculumColumnExpression('chapter_id') . ' = ?', [$chapterId]);
+            }
+            if ($topicId !== null) {
+                $query->whereRaw($this->departmentScope->curriculumColumnExpression('topic_id') . ' = ?', [$topicId]);
+            }
+            if ($subtopicId !== null) {
+                $query->whereRaw($this->departmentScope->curriculumColumnExpression('sub_topic_id') . ' = ?', [$subtopicId]);
+            }
+
+            $eligibleLookup = array_fill_keys(
+                $query->distinct()->pluck('q.id')->map(fn ($id) => (int) $id)->all(),
+                true
+            );
+            $filter = fn ($answer) => isset($eligibleLookup[(int) ($answer['question_id'] ?? 0)]);
+
+            return $this->aggregate($latest, $filter);
+        }
+
+        // General mastery endpoints without a department context can still
+        // inspect approved curriculum mappings across the student's history.
+        $mappedQuestionIds = [];
+        if ($hasFilter && Schema::hasTable('question_curriculum_mappings')) {
+            $mappingQuery = DB::table('question_curriculum_mappings')
+                ->where('status', 'approved');
+            if ($courseId !== null) $mappingQuery->where('course_id', $courseId);
+            if ($chapterId !== null) $mappingQuery->where('chapter_id', $chapterId);
+            if ($topicId !== null) $mappingQuery->where('topic_id', $topicId);
+            if ($subtopicId !== null) $mappingQuery->where('sub_topic_id', $subtopicId);
+            if (Schema::hasColumn('question_curriculum_mappings', 'deleted_at')) {
+                $mappingQuery->whereNull('deleted_at');
+            }
+            $mappedQuestionIds = array_fill_keys(
+                $mappingQuery->pluck('question_id')->map(fn ($id) => (int) $id)->all(),
+                true
+            );
+        }
+
+        $filter = function ($answer) use ($courseId, $chapterId, $topicId, $subtopicId, $mappedQuestionIds) {
+            $matchesPrimary = true;
+            if ($courseId !== null && (int) ($answer['course_id'] ?? 0) !== $courseId) $matchesPrimary = false;
+            if ($chapterId !== null && (int) ($answer['chapter_id'] ?? 0) !== $chapterId) $matchesPrimary = false;
+            if ($topicId !== null && (int) ($answer['topic_id'] ?? 0) !== $topicId) $matchesPrimary = false;
+            if ($subtopicId !== null && (int) ($answer['sub_topic_id'] ?? 0) !== $subtopicId) $matchesPrimary = false;
+
+            return $matchesPrimary || isset($mappedQuestionIds[(int) ($answer['question_id'] ?? 0)]);
+        };
+
         return $this->aggregate($latest, $hasFilter ? $filter : null);
     }
+
 }
