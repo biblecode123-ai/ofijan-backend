@@ -230,9 +230,10 @@ class StudentPerformanceController extends BaseController
             $bloomColumn = Schema::hasColumn('questions', 'bloom_level')
                 ? "NULLIF(q.bloom_level, '')"
                 : 'NULL';
+            $bloomLevelExpression = "COALESCE(" . $bloomColumn . ", 'Unclassified')";
             $bloomRows = (clone $latestAnswers)
-                ->selectRaw("COALESCE(" . $bloomColumn . ", 'Unclassified') as level, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
-                ->groupBy(DB::raw($bloomColumn))->get();
+                ->selectRaw($bloomLevelExpression . " as level, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
+                ->groupBy(DB::raw($bloomLevelExpression))->get();
             $byBloom = [];
             foreach ($bloomRows as $row) {
                 $key = ucfirst(strtolower((string) $row->level));
@@ -247,9 +248,10 @@ class StudentPerformanceController extends BaseController
             }
             unset($bloomStat);
 
+            $difficultyLevelExpression = "COALESCE(NULLIF(" . $difficultyColumn . ", ''), 'Unclassified')";
             $difficultyRows = (clone $latestAnswers)
-                ->selectRaw("COALESCE(NULLIF(".$difficultyColumn.", ''), 'Unclassified') as level, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
-                ->groupBy(DB::raw($difficultyColumn))->get();
+                ->selectRaw($difficultyLevelExpression . " as level, COUNT(*) as total, SUM(CASE WHEN sa.is_correct = 1 THEN 1 ELSE 0 END) as correct")
+                ->groupBy(DB::raw($difficultyLevelExpression))->get();
             $byDifficulty = [];
             foreach ($difficultyRows as $row) {
                 $key = ucfirst(strtolower((string) $row->level));
