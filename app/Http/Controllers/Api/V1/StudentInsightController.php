@@ -136,6 +136,71 @@ class StudentInsightController extends BaseController
         ], 'Difficulty breakdown');
     }
 
+    /**
+     * Return a private retry set containing only questions this authenticated
+     * student has answered and which match the empirical difficulty level.
+     */
+    public function difficultyPracticeQuestions(Request $request)
+    {
+        $validated = $request->validate([
+            'level' => 'required|in:Easy,Medium,Difficult',
+            'question_ids' => 'required|array|min:1|max:60',
+            'question_ids.*' => 'required|integer|min:1|distinct',
+        ]);
+
+        $studentId = $this->studentId($request);
+        $latest = $this->mastery->latestAnswersForStudent($studentId)->keyBy('question_id');
+        $classifications = $this->difficulty->questionDifficulty();
+        $requestedIds = collect($validated['question_ids'])->map(fn ($id) => (int) $id)->unique()->values();
+
+        $allowedIds = $requestedIds->filter(function ($questionId) use ($latest, $classifications, $validated) {
+            $answer = $latest->get($questionId);
+            $classification = $classifications->get($questionId);
+            if (!$answer || ($classification['level'] ?? null) !== $validated['level']) return false;
+
+            // Easy retry is specifically for Easy questions the student missed.
+            if ($validated['level'] === 'Easy' && (bool) ($answer['is_correct'] ?? false)) return false;
+
+            return true;
+        })->values();
+
+        if ($allowedIds->isEmpty()) {
+            return $this->successResponse(['questions' => []], 'No eligible questions are available for this practice set');
+        }
+
+        $questions = \\App\\Models\\Question::query()
+            ->whereIn('id', $allowedIds)
+            ->where('approved', true)
+            ->whereNull('deleted_at')
+            ->with(['options', 'topic'])
+            ->get();
+
+        $courseNames = \\Illuminate\\Support\\Facades\\DB::table('courses')
+            ->whereIn('id', $questions->pluck('course_id')->filter()->unique())
+            ->pluck('name', 'id');
+
+        return $this->successResponse([
+            'level' => $validated['level'],
+            'questions' => $questions->map(function ($question) use ($courseNames) {
+                return [
+                    'id' => $question->id,
+                    'question_text' => $question->question_text,
+                    'question_type' => $question->question_type,
+                    'media_url' => $question->media_url ?? $question->image_url ?? null,
+                    'options' => $question->options->map(fn ($option) => [
+                        'id' => $option->id,
+                        'text' => $option->option_text,
+                        'is_correct' => (bool) $option->is_correct,
+                    ])->values(),
+                    'explanation' => $question->explanation ?? null,
+                    'reference_source' => $question->reference_source ?? null,
+                    'course_name' => $courseNames[$question->course_id] ?? null,
+                    'topic_name' => $question->topic->topic_name ?? null,
+                ];
+            })->values(),
+        ], 'Difficulty practice questions');
+    }
+
     public function mistakes(Request $request)
     {
         $sid = $this->studentId($request);
