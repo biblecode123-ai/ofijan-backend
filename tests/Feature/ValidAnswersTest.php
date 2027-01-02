@@ -298,6 +298,40 @@ class ValidAnswersTest extends TestCase
     }
 
     /** @test */
+    public function department_question_bank_keeps_primary_course_questions_with_mappings_for_another_department(): void
+    {
+        $ownDepartment = Department::factory()->create();
+        $otherDepartment = Department::factory()->create();
+        $this->student->update(['department_id' => $ownDepartment->id]);
+
+        $ownCourse = $this->course('Question bank primary course');
+        $otherCourse = $this->course('Question bank mapped course');
+        DB::table('course_department')->insert([
+            ['course_id' => $ownCourse, 'department_id' => $ownDepartment->id, 'created_at' => now(), 'updated_at' => now()],
+            ['course_id' => $otherCourse, 'department_id' => $otherDepartment->id, 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        $question = $this->question(['course_id' => $ownCourse]);
+        if (DB::getSchemaBuilder()->hasTable('question_curriculum_mappings')) {
+            DB::table('question_curriculum_mappings')->insert($this->required('question_curriculum_mappings', [
+                'question_id' => $question->id,
+                'department_id' => $otherDepartment->id,
+                'course_id' => $otherCourse,
+                'status' => 'approved',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]));
+        }
+
+        $response = $this->actingAs($this->student, 'sanctum')
+            ->getJson('/api/v1/student/performance/question-bank')
+            ->assertOk();
+
+        $response->assertJsonPath('data.total', 1);
+        $this->assertSame(1, (int) collect($response->json('data.by_course'))->firstWhere('id', $ownCourse)['total']);
+    }
+
+    /** @test */
     public function practice_coverage_does_not_fall_back_to_the_global_bank_without_a_student_department(): void
     {
         $this->student->update(['department_id' => null]);
