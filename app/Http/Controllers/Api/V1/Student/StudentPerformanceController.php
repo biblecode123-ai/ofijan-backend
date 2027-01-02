@@ -271,7 +271,7 @@ class StudentPerformanceController extends BaseController
             $activityRows = DB::table('exam_attempts as ea')
                 ->leftJoin('exams as e', 'e.id', '=', 'ea.exam_id')
                 ->leftJoin('exam_categories as ec', 'ec.id', '=', 'e.category_id')
-                ->leftJoin('student_answers as sa', function ($join) {
+                ->leftJoin('student_answers as sa', function ($join) use ($departmentQuestionIds) {
                     $join->on('sa.attempt_id', '=', 'ea.id')
                         ->whereNull('sa.deleted_at')
                         ->whereNotNull('sa.is_correct')
