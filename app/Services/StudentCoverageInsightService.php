@@ -262,6 +262,8 @@ class StudentCoverageInsightService
         $answeredOutsideEligible = $allLatestAnswers->filter(
             fn ($answer) => ! isset($eligibleLookup[(int) ($answer['question_id'] ?? 0)])
         )->count();
+        $hasAnyAttempts = DB::table('exam_attempts')->where('user_id', $studentId)
+            ->whereNull('deleted_at')->exists();
         $hasCompletedAttempts = DB::table('exam_attempts')->where('user_id', $studentId)
             ->whereNull('deleted_at')->whereIn('status', ['completed', 'submitted'])->exists();
 
@@ -272,11 +274,12 @@ class StudentCoverageInsightService
             'department_id' => (int) $departmentId,
             'scope' => 'department',
             'reason' => null,
-            'status' => ($attempted === 0 && $hasCompletedAttempts) ? 'attempts_without_eligible_answers' : 'available',
+            'status' => ($attempted === 0 && $hasAnyAttempts) ? 'attempts_without_eligible_answers' : 'available',
             'diagnostics' => [
                 'valid_latest_answers' => $allLatestAnswers->count(),
                 'answered_outside_eligible' => $answeredOutsideEligible,
                 'has_completed_attempts' => $hasCompletedAttempts,
+                'has_any_attempts' => $hasAnyAttempts,
             ],
             'by_course' => $byCourse,
             'new_questions_this_week' => $newThisWeek,
