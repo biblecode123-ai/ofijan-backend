@@ -14,6 +14,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
 class StudentAnswerController extends BaseController
 {
@@ -295,18 +297,34 @@ class StudentAnswerController extends BaseController
             'first_answered_at' => $existingAnswer?->first_answered_at ?? $existingAnswer?->answered_at ?? $now,
         ]);
 
-        UserActivityLog::create([
-            'user_id' => $attempt->user_id,
-            'activity_type' => 'question_answered',
-            'description' => 'Answered question: ' . substr($question->question_text, 0, 50) . '...',
-            'reference_id' => $studentAnswer->id,
-            'metadata' => [
-                'is_correct' => $isCorrect,
-                'points_earned' => $pointsEarned,
-                'question_type' => $question->question_type,
-                'exam_mode' => $attempt->mode,
-            ],
-        ]);
+        // Activity logging is secondary to saving the student's answer.
+        // The canonical table is student_activity_logs (student_id), not the
+        // legacy UserActivityLog model's nonexistent user_activity_logs table.
+        // Never turn a successfully saved answer into an HTTP 500 because an
+        // analytics/audit side effect failed.
+        try {
+            DB::table('student_activity_logs')->insert([
+                'student_id' => $attempt->user_id,
+                'activity_type' => 'question_answered',
+                'description' => 'Answered question: ' . substr((string) $question->question_text, 0, 50) . '...',
+                'reference_id' => $studentAnswer->id,
+                'metadata' => json_encode([
+                    'is_correct' => $isCorrect,
+                    'points_earned' => $pointsEarned,
+                    'question_type' => $question->question_type,
+                    'exam_mode' => $attempt->mode,
+                ]),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Student answer saved but activity logging failed', [
+                'attempt_id' => $attempt->id,
+                'question_id' => $question->id,
+                'student_answer_id' => $studentAnswer->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         // The exam_mode relationship is authoritative. Legacy attempts can
         // retain the database default in the mode column while exam_mode_id

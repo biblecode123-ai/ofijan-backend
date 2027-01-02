@@ -155,6 +155,25 @@ class StudentAnswerSubmitContractTest extends TestCase
 
     /* ── tests ───────────────────────────────────────────────── */
 
+    public function test_answer_submission_records_activity_in_the_canonical_student_activity_table(): void
+    {
+        [$student, $attempt, $correctIds] = $this->studyAttempt();
+        $questionId = array_key_first($correctIds);
+
+        $response = $this->actingAs($student, 'sanctum')
+            ->postJson($this->submitUrl($attempt->id), [
+                'attempt_id' => $attempt->id,
+                'question_id' => $questionId,
+                'selected_option_id' => $correctIds[$questionId],
+            ]);
+
+        $response->assertOk();
+        $this->assertDatabaseHas('student_activity_logs', [
+            'student_id' => $student->id,
+            'activity_type' => 'question_answered',
+        ]);
+    }
+
     public function test_accepts_bare_selected_option_id_and_grades_correct_choice(): void
     {
         [$student, $attempt, $correctIds] = $this->studyAttempt();
