@@ -66,6 +66,76 @@ class StudentQuestionBankController extends BaseController
                 ->orderBy('name')
                 ->get();
 
+            // Include every active course assigned to this department, even
+            // when its current eligible question count is zero. Question rows
+            // remain the source of the counts; the department course catalogue
+            // supplies the complete list of courses to display.
+            $departmentCourseIds = collect();
+            if (Schema::hasTable('course_department')) {
+                $departmentCourseIds = $departmentCourseIds->merge(
+                    DB::table('course_department')
+                        ->where('department_id', $departmentId)
+                        ->pluck('course_id')
+                );
+            }
+            if (Schema::hasColumn('courses', 'department_id')) {
+                $departmentCourseIds = $departmentCourseIds->merge(
+                    DB::table('courses')
+                        ->where('department_id', $departmentId)
+                        ->pluck('id')
+                );
+            }
+            if (Schema::hasTable('question_curriculum_mappings')) {
+                $departmentCourseIds = $departmentCourseIds->merge(
+                    DB::table('question_curriculum_mappings')
+                        ->where('department_id', $departmentId)
+                        ->where('status', 'approved')
+                        ->when(Schema::hasColumn('question_curriculum_mappings', 'deleted_at'), function ($query) {
+                            $query->whereNull('deleted_at');
+                        })
+                        ->whereNotNull('course_id')
+                        ->pluck('course_id')
+                );
+            }
+
+            $departmentCourseIds = $departmentCourseIds
+                ->map(fn ($id) => (int) $id)
+                ->filter(fn ($id) => $id > 0)
+                ->unique()
+                ->values();
+
+            if ($departmentCourseIds->isNotEmpty()) {
+                $courseCatalog = DB::table('courses as c')
+                    ->whereIn('c.id', $departmentCourseIds)
+                    ->when(Schema::hasColumn('courses', 'deleted_at'), fn ($query) => $query->whereNull('c.deleted_at'))
+                    ->when(Schema::hasColumn('courses', 'is_active'), fn ($query) => $query->where('c.is_active', 1))
+                    ->orderBy('c.name')
+                    ->get(['c.id', 'c.name']);
+
+                $questionCountsByCourse = $courseRows->keyBy(
+                    fn ($row) => $row->course_id === null ? 'null' : (string) $row->course_id
+                );
+
+                $catalogRows = $courseCatalog->map(function ($course) use ($questionCountsByCourse) {
+                    $existing = $questionCountsByCourse->get((string) $course->id);
+                    return (object) [
+                        'course_id' => (int) $course->id,
+                        'name' => (string) $course->name,
+                        'total' => $existing ? (int) $existing->total : 0,
+                    ];
+                });
+
+                $catalogIds = $courseCatalog->pluck('id')->map(fn ($id) => (string) $id)->all();
+                $unlistedQuestionRows = $courseRows->filter(function ($row) use ($catalogIds) {
+                    return $row->course_id === null || ! in_array((string) $row->course_id, $catalogIds, true);
+                });
+
+                $courseRows = $catalogRows
+                    ->concat($unlistedQuestionRows)
+                    ->sortBy('name')
+                    ->values();
+            }
+
             // Group by the underlying columns, then normalize labels in PHP.
             // MySQL ONLY_FULL_GROUP_BY can reject SELECT expressions that wrap
             // grouped columns (for example TRIM/COALESCE), even when the same
