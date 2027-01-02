@@ -106,7 +106,8 @@ class StudentDepartmentQuestionBankScope
                     $query->selectRaw('1')
                         ->from('question_curriculum_mappings as qcm')
                         ->whereColumn('qcm.question_id', 'q.id')
-                        ->where('qcm.status', 'approved')
+                        // Mapping status controls course attribution, not whether
+                        // the underlying non-deleted question belongs to the department.
                         ->when($mappingHasDeletedAt, fn ($mapping) => $mapping->whereNull('qcm.deleted_at'))
                         ->where(function ($departmentScope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
                             $departmentScope->where('qcm.department_id', $departmentId);
@@ -289,8 +290,9 @@ class StudentDepartmentQuestionBankScope
      */
     public function eligibleForPractice(int $departmentId): Builder
     {
-        $query = $this->forDepartment($departmentId)
-            ->where('q.approved', true);
+        // The department question bank includes every non-deleted question.
+        // Approval is not a membership/counting rule.
+        $query = $this->forDepartment($departmentId);
 
         if (Schema::hasColumn('questions', 'question_type')) {
             $query->where(function ($scope) {
