@@ -170,8 +170,7 @@ class StudentDifficultyInsightService
             $students = (int) $row->students;
             $correct = (int) $row->correct;
             $rate = $students > 0 ? round($correct / $students * 100, 2) : null;
-            $level = $students < $minimum ? 'Not rated'
-                : ($rate >= $easyAt ? 'Easy' : ($rate >= $mediumAt ? 'Medium' : 'Difficult'));
+            $level = $this->classifyRate($students, $correct, $minimum, $easyAt, $mediumAt);
 
             return [
                 'first_attempts' => $students,
@@ -183,9 +182,24 @@ class StudentDifficultyInsightService
         });
     }
 
+    public function classifyRate(int $students, int $correct, ?int $minimum = null, ?float $easyAt = null, ?float $mediumAt = null): string
+    {
+        $minimum = $minimum ?? (int) config('insights.thresholds.difficulty_min_first_attempts', 30);
+        $easyAt = $easyAt ?? (float) config('insights.difficulty.easy_at', 70);
+        $mediumAt = $mediumAt ?? (float) config('insights.difficulty.medium_at', 40);
+        if ($students < $minimum || $students <= 0) return 'Not rated';
+        $rate = ($correct / $students) * 100;
+        return $rate >= $easyAt ? 'Easy' : ($rate >= $mediumAt ? 'Medium' : 'Difficult');
+    }
+
+    public function accuracyForSample(int $answered, int $correct, ?int $minimum = null): ?float
+    {
+        $minimum = $minimum ?? (int) config('insights.thresholds.mastery_min_questions', 10);
+        return $answered >= $minimum ? round(($correct / $answered) * 100, 1) : null;
+    }
+
     private function accuracy(int $answered, int $correct): ?float
     {
-        $minimum = (int) config('insights.thresholds.mastery_min_questions', 10);
-        return $answered >= $minimum ? round(($correct / $answered) * 100, 1) : null;
+        return $this->accuracyForSample($answered, $correct);
     }
 }
