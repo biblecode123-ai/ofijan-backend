@@ -35,6 +35,12 @@ on:
       - "tests/Feature/StudyPlanTaskGeneratorTest.php"
       - ".github/workflows/study-coach-tests.yml"
       - "routes/api/legacy.php"
+      - "routes/api/v1/common.php"
+      - "routes/api/v1/market-intelligence.php"
+      - "routes/api/v1/visualization.php"
+      - "app/Http/Controllers/StudySessionController.php"
+      - "tests/Feature/StudySessionApiTest.php"
+      - "tests/Feature/CriticalRouteAuthorizationTest.php"
       - "database/migrations/2026_12_25_000002_add_soft_deletes_to_teacher_students_table.php"
       - "routes/api/v1/auth.php"
       - "app/Http/Controllers/ExamAttemptController.php"
@@ -43,6 +49,7 @@ on:
       - "app/Http/Controllers/TeacherResultsController.php"
       - "app/Http/Controllers/Api/StudyAdminController.php"
       - "app/Http/Controllers/Api/StudentAnalyticsController.php"
+      - "app/Http/Controllers/Api/V1/Student/StudentPerformanceController.php"
       - "app/Http/Controllers/Api/MasteryController.php"
       - "app/Http/Controllers/Api/LearningProfileController.php"
       - "tests/Feature/LegacyAdminStudentDataAuthorizationTest.php"
@@ -85,6 +92,12 @@ on:
       - "tests/Feature/StudyPlanTaskGeneratorTest.php"
       - ".github/workflows/study-coach-tests.yml"
       - "routes/api/legacy.php"
+      - "routes/api/v1/common.php"
+      - "routes/api/v1/market-intelligence.php"
+      - "routes/api/v1/visualization.php"
+      - "app/Http/Controllers/StudySessionController.php"
+      - "tests/Feature/StudySessionApiTest.php"
+      - "tests/Feature/CriticalRouteAuthorizationTest.php"
       - "database/migrations/2026_12_25_000002_add_soft_deletes_to_teacher_students_table.php"
       - "routes/api/v1/auth.php"
       - "app/Http/Controllers/ExamAttemptController.php"
@@ -93,6 +106,7 @@ on:
       - "app/Http/Controllers/TeacherResultsController.php"
       - "app/Http/Controllers/Api/StudyAdminController.php"
       - "app/Http/Controllers/Api/StudentAnalyticsController.php"
+      - "app/Http/Controllers/Api/V1/Student/StudentPerformanceController.php"
       - "app/Http/Controllers/Api/MasteryController.php"
       - "app/Http/Controllers/Api/LearningProfileController.php"
       - "tests/Feature/LegacyAdminStudentDataAuthorizationTest.php"
@@ -186,6 +200,9 @@ jobs:
           php -l tests/Feature/StudyQuizApiTest.php
           php -l tests/Feature/StudyPlanTaskGeneratorTest.php
           php -l routes/api/legacy.php
+          php -l app/Http/Controllers/StudySessionController.php
+          php -l tests/Feature/StudySessionApiTest.php
+          php -l tests/Feature/CriticalRouteAuthorizationTest.php
           php -l database/migrations/2026_12_25_000002_add_soft_deletes_to_teacher_students_table.php
           php -l routes/api/v1/auth.php
           php -l app/Http/Controllers/ExamAttemptController.php
@@ -194,6 +211,7 @@ jobs:
           php -l app/Http/Controllers/TeacherResultsController.php
           php -l app/Http/Controllers/Api/StudyAdminController.php
           php -l app/Http/Controllers/Api/StudentAnalyticsController.php
+          php -l app/Http/Controllers/Api/V1/Student/StudentPerformanceController.php
           php -l app/Http/Controllers/Api/MasteryController.php
           php -l app/Http/Controllers/Api/LearningProfileController.php
           php -l tests/Feature/LegacyAdminStudentDataAuthorizationTest.php
@@ -201,9 +219,10 @@ jobs:
           php -l tests/Feature/StudentActivityLogOwnershipTest.php
           php -l tests/Feature/TeacherResultsAssignmentAuthorizationTest.php
 
-      - name: Run Study Coach regression tests
+      - name: Run Study Coach and security regression tests
         run: |
-          php artisan test \
+          set -euo pipefail
+          for test_file in \
             tests/Feature/BlueprintAdaptiveStudyPlanTest.php \
             tests/Feature/StudyMaterialApiTest.php \
             tests/Feature/StudyQuizApiTest.php \
@@ -213,4 +232,10 @@ jobs:
             tests/Feature/LegacyAdminStudentDataAuthorizationTest.php \
             tests/Feature/ExamAttemptDepartmentAuthorizationTest.php \
             tests/Feature/StudentActivityLogOwnershipTest.php \
-            tests/Feature/TeacherResultsAssignmentAuthorizationTest.php
+            tests/Feature/TeacherResultsAssignmentAuthorizationTest.php \
+            tests/Feature/StudySessionApiTest.php \
+            tests/Feature/CriticalRouteAuthorizationTest.php
+          do
+            echo "Running ${test_file}"
+            php artisan test "${test_file}"
+          done

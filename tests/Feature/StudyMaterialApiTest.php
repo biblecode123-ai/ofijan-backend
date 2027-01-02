@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\College;
 use App\Models\Course;
 use App\Models\Department;
+use App\Models\ExamCategory;
 use App\Models\StudyPlan;
 use App\Models\StudyPlanTarget;
 use App\Models\StudyPlanTask;
@@ -27,7 +28,14 @@ class StudyMaterialApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
+
+        // DepartmentObserver requires a canonical fallback exam category.
+        ExamCategory::factory()->create([
+            'name' => 'Exit Exam',
+            'slug' => 'exit-exam',
+            'is_real_exam' => true,
+        ]);
+
         $this->student = User::factory()->create();
 
         $college = College::create(['name' => 'Test College']);

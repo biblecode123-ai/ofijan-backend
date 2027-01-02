@@ -36,6 +36,11 @@ class TeacherResultsAssignmentAuthorizationTest extends TestCase
         );
 
         $this->teacher = User::factory()->create(['role_id' => $teacherRole->id]);
+        $category = ExamCategory::factory()->create([
+            'name' => 'Exit Exam',
+            'slug' => 'exit-exam',
+            'is_real_exam' => true,
+        ]);
         $department = Department::factory()->create();
 
         $this->assignedStudent = User::factory()->create([
@@ -52,7 +57,6 @@ class TeacherResultsAssignmentAuthorizationTest extends TestCase
             'student_id' => $this->assignedStudent->id,
         ]);
 
-        $category = ExamCategory::factory()->create();
         $this->exam = Exam::factory()->create([
             'created_by' => $this->teacher->id,
             'category_id' => $category->id,

@@ -30,6 +30,10 @@ class StudySessionController extends Controller
             'metadata' => 'nullable|array',
         ]);
 
+        if (! $this->taskBelongsToCurrentUser($validated['study_plan_task_id'] ?? null)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
         try {
             $session = $this->sessionService->startSession(
                 auth()->id(),
@@ -67,6 +71,11 @@ class StudySessionController extends Controller
 
         try {
             $session = \App\Models\StudySession::findOrFail($id);
+
+            if ((int) $session->user_id !== (int) auth()->id()) {
+                return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+            }
+
             $session = $this->sessionService->endSession($session, $validated);
 
             return response()->json([
@@ -96,6 +105,10 @@ class StudySessionController extends Controller
             'study_plan_task_id' => 'nullable|exists:study_plan_tasks,id',
             'metadata' => 'nullable|array',
         ]);
+
+        if (! $this->taskBelongsToCurrentUser($validated['study_plan_task_id'] ?? null)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
 
         try {
             $session = $this->sessionService->trackMaterialView(
@@ -132,6 +145,10 @@ class StudySessionController extends Controller
             'metadata' => 'nullable|array',
         ]);
 
+        if (! $this->taskBelongsToCurrentUser($validated['study_plan_task_id'] ?? null)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
+
         try {
             $session = $this->sessionService->trackPdfOpen(
                 auth()->id(),
@@ -166,6 +183,10 @@ class StudySessionController extends Controller
             'study_plan_task_id' => 'nullable|exists:study_plan_tasks,id',
             'metadata' => 'nullable|array',
         ]);
+
+        if (! $this->taskBelongsToCurrentUser($validated['study_plan_task_id'] ?? null)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+        }
 
         try {
             $session = $this->sessionService->trackVideoView(
@@ -361,5 +382,22 @@ class StudySessionController extends Controller
                 'progress_percent' => $session->progress_percent,
             ],
         ]);
+    }
+
+    /**
+     * A study session may only be attached to a task owned by the caller.
+     */
+    private function taskBelongsToCurrentUser(?int $taskId): bool
+    {
+        if ($taskId === null) {
+            return true;
+        }
+
+        return \App\Models\StudyPlanTask::query()
+            ->whereKey($taskId)
+            ->whereHas('studyPlan', function ($query) {
+                $query->where('student_id', auth()->id());
+            })
+            ->exists();
     }
 }

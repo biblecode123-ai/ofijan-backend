@@ -79,16 +79,16 @@ Route::get('/general/info', [\App\Http\Controllers\Api\V1\Common\UserController:
 // ---------- PROTECTED COMMON ROUTES ----------
 Route::middleware('auth:sanctum')->group(function () {
     // User Activity Logs
-    Route::get('/user-activity-logs', [UserActivityLogController::class, 'index']);
-    Route::post('/user-activity-logs', [UserActivityLogController::class, 'store']);
-    Route::get('/user-activity-logs/recent', [UserActivityLogController::class, 'getRecent']);
-    Route::get('/user-activity-logs/{id}', [UserActivityLogController::class, 'show']);
-    Route::put('/user-activity-logs/{id}', [UserActivityLogController::class, 'update']);
-    Route::delete('/user-activity-logs/{id}', [UserActivityLogController::class, 'destroy']);
+    Route::get('/user-activity-logs', [UserActivityLogController::class, 'index'])->middleware('role:admin');
+    Route::post('/user-activity-logs', [UserActivityLogController::class, 'store'])->middleware('role:admin');
+    Route::get('/user-activity-logs/recent', [UserActivityLogController::class, 'getRecent'])->middleware('role:admin');
+    Route::get('/user-activity-logs/{id}', [UserActivityLogController::class, 'show'])->middleware('role:admin');
+    Route::put('/user-activity-logs/{id}', [UserActivityLogController::class, 'update'])->middleware('role:admin');
+    Route::delete('/user-activity-logs/{id}', [UserActivityLogController::class, 'destroy'])->middleware('role:admin');
 
-    Route::get('/activities/recent', [UserActivityLogController::class, 'getRecent']);
-    Route::get('/activities/student/{studentId}', [UserActivityLogController::class, 'getStudentLogs']);
-    Route::get('/activities/type/{type}', [UserActivityLogController::class, 'getByType']);
+    Route::get('/activities/recent', [UserActivityLogController::class, 'getRecent'])->middleware('role:admin');
+    Route::get('/activities/student/{studentId}', [UserActivityLogController::class, 'getStudentLogs'])->middleware('role:admin');
+    Route::get('/activities/type/{type}', [UserActivityLogController::class, 'getByType'])->middleware('role:admin');
 
     // Notifications
     Route::get('/notifications', [NotificationController::class, 'index']);

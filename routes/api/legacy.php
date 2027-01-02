@@ -159,9 +159,9 @@ Route::get('/subtopics/{id}/questions', [QuestionController::class, 'getBySubTop
 // ---------- UNIVERSITY SYSTEM ----------
 // Moved to routes/api/v1/university.php — removed from legacy to prevent duplicate routes.
 
-Route::get('/passages', [\App\Http\Controllers\PassageController::class, 'index']);
-Route::get('/passages/list-all', [\App\Http\Controllers\PassageController::class, 'listAll']);
-Route::get('/passages/{id}', [\App\Http\Controllers\PassageController::class, 'show']);
+Route::get('/passages', [\App\Http\Controllers\PassageController::class, 'index'])->middleware(['auth:sanctum', 'roles:admin,encoder,teacher']);
+Route::get('/passages/list-all', [\App\Http\Controllers\PassageController::class, 'listAll'])->middleware(['auth:sanctum', 'roles:admin,encoder,teacher']);
+Route::get('/passages/{id}', [\App\Http\Controllers\PassageController::class, 'show'])->middleware(['auth:sanctum', 'roles:admin,encoder,teacher']);
 Route::get('/passages/{id}/questions', [\App\Http\Controllers\PassageController::class, 'getQuestions'])
     ->middleware(['department', 'exam.access']);
 

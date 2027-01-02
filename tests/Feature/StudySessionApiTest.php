@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Department;
+use App\Models\ExamCategory;
 use App\Models\StudyPlan;
 use App\Models\StudyPlanTask;
 use App\Models\User;
@@ -20,7 +21,13 @@ class StudySessionApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        
+
+        ExamCategory::factory()->create([
+            'name' => 'Exit Exam',
+            'slug' => 'exit-exam',
+            'is_real_exam' => true,
+        ]);
+
         $this->student = User::factory()->create(['role_id' => 3]);
         $department = Department::factory()->create();
 

@@ -425,6 +425,14 @@ class StudentPerformanceController extends BaseController
             return $this->forbiddenResponse('Admin or teacher access required');
         }
 
+        // Teachers may view only students explicitly assigned to them.
+        if ($user->hasRole('teacher') && !TeacherStudent::query()
+            ->where('teacher_id', $user->id)
+            ->where('student_id', $studentId)
+            ->exists()) {
+            return $this->forbiddenResponse('You can only view performance for assigned students');
+        }
+
         try {
             $data = $this->performanceService->getPerformance($studentId);
 
