@@ -329,4 +329,86 @@ class PracticeController extends BaseController
         }
     }
 
+    /**
+     * Create a private practice exam containing only eligible questions the
+     * authenticated student has never answered.
+     *
+     * POST /practice/course/{courseId}/new/start
+     */
+    public function startNewQuestionsForCourse(Request $request, int $courseId): JsonResponse
+    {
+        $user = $request->user();
+        if (! $user || ! $user->department_id) {
+            return $this->forbiddenResponse('A department must be assigned before starting practice.');
+        }
+
+        $course = Course::query()->whereKey($courseId)->first();
+        if (! $course) return $this->notFoundResponse('Course not found');
+
+        try {
+            $scope = app(\\App\\Services\\StudentDepartmentQuestionBankScope::class);
+            $courseColumn = $scope->curriculumColumnExpression('course_id');
+            $eligibleIds = $scope->eligibleForPractice((int) $user->department_id)
+                ->whereRaw($courseColumn.' = ?', [$courseId])
+                ->distinct()->pluck('q.id')->map(fn ($id) => (int) $id)->values();
+
+            $answeredIds = app(\\App\\Services\\StudentMasteryInsightService::class)
+                ->latestAnswersForStudent((int) $user->id)
+                ->pluck('question_id')->map(fn ($id) => (int) $id)->all();
+            $newIds = $eligibleIds->diff($answeredIds)->values();
+
+            $questions = Question::query()
+                ->whereIn('id', $newIds)
+                ->where('approved', true)
+                ->whereNull('deleted_at')
+                ->whereHas('options')
+                ->orderBy('id')
+                ->limit(10)
+                ->get();
+
+            if ($questions->isEmpty()) {
+                return $this->successResponse([
+                    'available' => 0,
+                    'url' => null,
+                    'message' => 'You have answered all currently eligible questions in this course.',
+                ], 'No new questions');
+            }
+
+            $category = ExamCategory::firstOrCreate(
+                ['slug' => 'practice'],
+                ['name' => 'Topic Practice', 'description' => 'Private new-question practice exams']
+            );
+
+            $exam = DB::transaction(function () use ($user, $course, $courseId, $category, $questions) {
+                $exam = Exam::create([
+                    'exam_title' => 'New questions: '.trim($course->name),
+                    'description' => 'A private practice set of unanswered approved questions.',
+                    'course_id' => $courseId,
+                    'department_id' => (int) $user->department_id,
+                    'category_id' => $category->id,
+                    'total_time' => max(10, (int) ceil($questions->count() * 2)),
+                    'created_by' => $user->id,
+                    'is_active' => true,
+                    'is_premium' => false,
+                ]);
+                $sync = $questions->values()->mapWithKeys(fn ($question, $index) => [
+                    $question->id => ['order_number' => $index + 1, 'points' => 1],
+                ])->all();
+                $exam->questions()->sync($sync);
+                return $exam;
+            });
+
+            return $this->successResponse([
+                'available' => $questions->count(),
+                'exam_id' => (int) $exam->id,
+                'url' => '/student/exam/'.$exam->id.'/study',
+            ], 'New-question practice exam created');
+        } catch (\\Throwable $e) {
+            Log::error('New-question course practice creation failed', [
+                'student_id' => $user->id, 'course_id' => $courseId, 'error' => $e->getMessage(),
+            ]);
+            return $this->serverErrorResponse('Could not start new-question practice. Please try again.');
+        }
+    }
+
 }
