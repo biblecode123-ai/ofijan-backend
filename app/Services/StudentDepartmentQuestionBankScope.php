@@ -62,6 +62,41 @@ class StudentDepartmentQuestionBankScope
                 )
                 ->distinct();
 
+            // Preserve the question's primary course as a curriculum location
+            // even when older data has only a secondary approved mapping row.
+            // Without this fallback, the mapping join can replace the primary
+            // course with the secondary course and make the primary course's
+            // count appear as zero.
+            $primaryCourseLocations = DB::table('questions as primary_q')
+                ->whereNotNull('primary_q.course_id')
+                ->whereNull('primary_q.deleted_at')
+                ->where(function ($departmentScope) use ($departmentId, $hasCourseDepartment, $coursesHaveDepartmentId) {
+                    if ($hasCourseDepartment) {
+                        $departmentScope->whereExists(function ($pivot) use ($departmentId) {
+                            $pivot->selectRaw('1')
+                                ->from('course_department as primary_cd')
+                                ->whereColumn('primary_cd.course_id', 'primary_q.course_id')
+                                ->where('primary_cd.department_id', $departmentId);
+                        });
+                    }
+
+                    if ($coursesHaveDepartmentId) {
+                        $method = $hasCourseDepartment ? 'orWhereExists' : 'whereExists';
+                        $departmentScope->{$method}(function ($course) use ($departmentId) {
+                            $course->selectRaw('1')
+                                ->from('courses as primary_course')
+                                ->whereColumn('primary_course.id', 'primary_q.course_id')
+                                ->where('primary_course.department_id', $departmentId);
+                        });
+                    }
+                })
+                ->selectRaw(
+                    'primary_q.id as question_id, primary_q.course_id, primary_q.chapter_id, ' .
+                    'primary_q.topic_id, primary_q.sub_topic_id'
+                );
+
+            $mappingLocations->union($primaryCourseLocations);
+
             $questions->leftJoinSub($mappingLocations, 'department_mapping', function ($join) {
                 $join->on('department_mapping.question_id', '=', 'q.id');
             });
