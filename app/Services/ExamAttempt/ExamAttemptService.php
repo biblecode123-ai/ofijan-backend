@@ -113,7 +113,9 @@ class ExamAttemptService
             'mode' => $mode === 'real_state' ? 'real_exam' : $mode,
             'source' => $source,
             'start_time' => now(),
-            'expires_at' => $exam->getExpiresAtFor(),
+            // Study Mode is deliberate, untimed practice. Timed modes retain
+            // the exam/category duration and server-side expiry enforcement.
+            'expires_at' => $mode === 'study' ? null : $exam->getExpiresAtFor(),
             'status' => 'started',
             'attempt_status' => 'active',
             'total_questions' => $questionCount,
